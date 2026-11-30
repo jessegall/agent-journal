@@ -6,7 +6,7 @@ namespace App\Http\Pages\AskInbox;
 
 use App\Asks\Data\AskCard;
 use App\Asks\Data\AskInbox;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Layout\LayoutPartData;
@@ -24,7 +24,7 @@ final readonly class AskInboxIndex extends AskInboxPage
      * @param  string  $chosen  the id of the ask to read, or '' for none
      * @param  list<LayoutPartData>  $reader
      */
-    public function of(AskInbox $inbox, string $chosen, array $reader): DeclaredLayoutData
+    public function of(AskInbox $inbox, string $chosen, array $reader): LayoutTree
     {
         return ListPage::build()
             ->title('Asks')

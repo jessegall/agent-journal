@@ -6,14 +6,14 @@ namespace Domain\Documents\Http\Pages\Documents;
 
 use Domain\Documents\Http\Pages\Documents\Index as LibraryPageData;
 
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class IndexFields
 {
-    private DeclaredLayoutData $shown;
+    private LayoutTree $shown;
 
-    public function shown(DeclaredLayoutData $shown): self
+    public function shown(LayoutTree $shown): self
     {
         $this->shown = $shown;
 

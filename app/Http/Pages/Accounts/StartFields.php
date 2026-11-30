@@ -6,14 +6,14 @@ namespace App\Http\Pages\Accounts;
 
 use App\Http\Pages\Accounts\Start as StartAccountPageData;
 
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class StartFields
 {
-    private DeclaredLayoutData $shown;
+    private LayoutTree $shown;
 
-    public function shown(DeclaredLayoutData $shown): self
+    public function shown(LayoutTree $shown): self
     {
         $this->shown = $shown;
 

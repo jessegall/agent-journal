@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ClientDeclarations\Library;
 
 use App\Web\Creation\Exceptions\MissingFields;
+use Tests\Fixtures\ClientDeclarations\TextsLayout;
 
 final class BooksPageDataFields
 {
@@ -25,8 +26,6 @@ final class BooksPageDataFields
             throw MissingFields::forType(BooksPageData::class, 'titles');
         }
 
-        return new BooksPageData(
-            titles: $this->titles,
-        );
+        return BooksPageData::showing(TextsLayout::of('books', $this->titles));
     }
 }

@@ -203,16 +203,6 @@ final readonly class ClientManifest
                 'dataType' => $dataType,
             ];
 
-            if ($page->window !== null && $page->windowFile !== null
-                && ! is_subclass_of($page->window->type, \App\Http\Components\Component\Component::class)) {
-                $pane = class_basename($page->window->type);
-
-                $checks["accepts_window_{$name}"] = [
-                    'type' => $pane,
-                    'path' => '../../../'.$this->fromRoot($root, $page->windowFile),
-                    'dataType' => $pane,
-                ];
-            }
         }
 
         ksort($checks);

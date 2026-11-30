@@ -151,7 +151,7 @@ final class ListPageTest extends TestCase
         $more = $content->children[1];
 
         $this->assertSame('more', $more->key);
-        $this->assertTrue($more->action->appends);
+        $this->assertSame('rows', $more->action->appendTo);
         $this->assertSame(['after' => 'abc'], $more->action->query);
 
         $last = ListPage::build()

@@ -6,7 +6,7 @@ namespace Domain\Plans\Http\Pages\Plans;
 
 use Domain\Plans\Http\Pages\Plans\Partials\PhaseTasksPart;
 
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Layout\LayoutPartData;
@@ -28,7 +28,7 @@ final readonly class PlansPhasesShow extends PlansPage
 
     public function __construct(private PlansIndex $index) {}
 
-    public function of(PlanFiltersData $filters, PhaseReaderData $phase): DeclaredLayoutData
+    public function of(PlanFiltersData $filters, PhaseReaderData $phase): LayoutTree
     {
         $plan = route('plans.plan', ['plan' => $phase->planNumber], false);
 

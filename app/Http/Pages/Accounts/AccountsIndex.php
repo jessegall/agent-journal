@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts;
 
+use App\Http\Requests\Profiles\AccountsInput;
 use App\Http\Pages\Accounts\Partials\AddAccountPart;
 
 use App\Http\Pages\Page;
@@ -18,7 +19,7 @@ use App\Accounts\Enums\UsageWindowSlot;
 use App\Accounts\NoAccountsYet;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Settings\Enums\ActionMethod;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Detail\LayoutBackData;
@@ -53,10 +54,7 @@ final readonly class AccountsIndex extends Page
 
     public function __construct(private DriverCatalogue $drivers) {}
 
-    /**
-     * @param  string  $chosen  the id of the account to read, or '' for none
-     */
-    public function of(AccountListPageData $accounts, string $chosen, SlotReference|null $selection): DeclaredLayoutData
+    public function of(AccountListPageData $accounts, AccountsInput $input, SlotReference|null $selection): LayoutTree
     {
         $reader = $accounts->addForm !== null
             ? [LayoutPartData::build()
@@ -70,9 +68,9 @@ final readonly class AccountsIndex extends Page
 
         $adding = LayoutActionData::build()->query(['add' => '1', 'account' => ''])->finish();
 
-        return ListPage::build()
+        $list = ListPage::build()
             ->title('Accounts')
-            ->rows($accounts->rows, fn (AccountRowData $row) => $this->rowOf($row, $chosen))
+            ->rows($accounts->rows, fn (AccountRowData $row) => $this->rowOf($row, $input->account ?? ''))
             ->empty(NoAccountsYet::addingWith($adding))
             ->counting($accounts->total)
             ->paged(ListPaging::build()->page($accounts->page)->lastPage($accounts->lastPage)->finish())
@@ -80,8 +78,17 @@ final readonly class AccountsIndex extends Page
             ->withReader(LayoutBackData::build()
                 ->href(route('accounts.accounts', [], false))
                 ->label('Accounts')
-                ->finish(), ...$reader)
-            ->finish();
+                ->finish(), ...$reader);
+
+        if ($input->back === 'new-chat') {
+            $back = LayoutActionData::build()->href(route('home', ['newChat' => '1'], false))->finish();
+            $list = $list->creatingWith(
+                LayoutPartData::build()->asAction()->key('back-to-chat')->label('Back to New chat')->action($back)->finish(),
+                LayoutPartData::build()->asCreation()->key('add')->label('Add account')->action($adding)->finish(),
+            );
+        }
+
+        return $list->finish();
     }
 
     private function rowOf(AccountRowData $row, string $chosen): LayoutRowData

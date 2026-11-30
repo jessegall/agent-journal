@@ -6,7 +6,7 @@ namespace Domain\Sequences\Http\Pages\SequenceRuns;
 
 use App\Http\Pages\Page;
 
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
@@ -20,7 +20,7 @@ use Domain\Sequences\Models\SequenceRun;
  */
 final readonly class SequenceRunsShow extends Page
 {
-    public function of(SequenceRun $run): DeclaredLayoutData
+    public function of(SequenceRun $run): LayoutTree
     {
         return $this->detailOf($run)->layout();
     }

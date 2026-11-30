@@ -4,22 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Record;
 
-use App\Support\Layout\DeclaredLayoutData;
-
-use App\Navigation\Contracts\PresentsLayout;
-use App\Navigation\Contracts\RecordWindow;
+use App\Http\Components\Layout\LayoutTree;
 use App\Support\RecordIdentity;
 use App\Web\Creation\Buildable;
-use PhpOption\Option;
-use PhpOption\Some;
-use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Data;
 
-/**
- * A record's page shown as a declared layout: the layout the browser gets, and the record it shows, which stays on the
- * server so the window can offer what an installed domain offers for that record.
- */
-final class RecordLayoutData extends Data implements PresentsLayout, RecordWindow
+/** The built layout and record identity for a record page. */
+final class RecordLayoutData
 {
     /** @use Buildable<RecordLayoutDataFields> */
     use Buildable;
@@ -27,19 +17,7 @@ final class RecordLayoutData extends Data implements PresentsLayout, RecordWindo
     protected const string FIELDS = RecordLayoutDataFields::class;
 
     public function __construct(
-        #[Hidden]
-        public readonly DeclaredLayoutData $shown,
-        #[Hidden]
+        public readonly LayoutTree $shown,
         public readonly RecordIdentity $record,
     ) {}
-
-    public function layout(): DeclaredLayoutData
-    {
-        return $this->shown;
-    }
-
-    public function shownRecord(): Option
-    {
-        return new Some($this->record);
-    }
 }

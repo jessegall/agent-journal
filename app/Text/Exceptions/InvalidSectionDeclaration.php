@@ -37,7 +37,7 @@ final class InvalidSectionDeclaration extends ClientDeclarationError
     {
         return new self(
             sprintf(
-                'Section %s is declared as a layout, but its resolver %s does not return DeclaredLayoutData from its read method.',
+                'Section %s requires a component from %s.',
                 $section,
                 $resolver,
             ),

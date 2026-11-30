@@ -36,7 +36,10 @@ final readonly class ListPaging
     public function parts(): array
     {
         if ($this->after !== null) {
-            $more = LayoutActionData::build()->query(['after' => $this->after])->appends(true)->finish();
+            $more = LayoutActionData::build()
+                ->query(['after' => $this->after])
+                ->appendTo(LayoutTableData::ROWS_KEY)
+                ->finish();
 
             return [LayoutPartData::build()
                 ->asAction()

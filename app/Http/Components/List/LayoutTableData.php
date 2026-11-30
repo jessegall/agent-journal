@@ -16,6 +16,8 @@ final class LayoutTableData extends Data
     /** @use Buildable<LayoutTableDataFields> */
     use Buildable;
 
+    public const string ROWS_KEY = 'rows';
+
     protected const string FIELDS = LayoutTableDataFields::class;
 
     /** @param list<LayoutRowData> $rows */
@@ -30,7 +32,7 @@ final class LayoutTableData extends Data
         $parts = [];
 
         foreach (array_chunk($this->rows, LayoutPartData::ROW_LIMIT) as $index => $rows) {
-            $key = $index === 0 ? 'rows' : "rows-{$index}";
+            $key = $index === 0 ? self::ROWS_KEY : "rows-{$index}";
             $parts[] = LayoutPartData::build()->asCollection()->key($key)->style('list')->rows($rows)->finish();
         }
 

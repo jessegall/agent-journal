@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Http\Pages\Login\Partials\SignInForm;
 use App\Http\Pages\Login\Show;
 use App\Http\Pages\Login\ShowBuilder;
 use App\Navigation\Declarations\DomainClient;
@@ -30,7 +31,12 @@ final class CorePages
 
     public static function loginOwner(): DomainClient
     {
-        return DomainClient::declaring('Login', __NAMESPACE__, dirname(__DIR__).'/resources/js', types: [Show::class]);
+        return DomainClient::declaring(
+            'Login',
+            __NAMESPACE__,
+            dirname(__DIR__).'/resources/js',
+            types: [Show::class, SignInForm::class],
+        );
     }
 
     /**

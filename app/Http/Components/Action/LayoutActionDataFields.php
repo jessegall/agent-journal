@@ -17,12 +17,13 @@ final class LayoutActionDataFields
 
     private bool $submits = false;
 
-    private bool $appends = false;
+    private string|Optional $appendTo;
 
     public function __construct()
     {
         $this->href = new Optional();
         $this->reason = new Optional();
+        $this->appendTo = new Optional();
     }
 
     /** @param array<string, string> $query */
@@ -54,9 +55,9 @@ final class LayoutActionDataFields
         return $this;
     }
 
-    public function appends(bool $appends): self
+    public function appendTo(string $key): self
     {
-        $this->appends = $appends;
+        $this->appendTo = $key;
 
         return $this;
     }
@@ -69,7 +70,7 @@ final class LayoutActionDataFields
             href: $this->href,
             reason: $this->reason,
             submits: $this->submits,
-            appends: $this->appends,
+            appendTo: $this->appendTo,
         );
     }
 }

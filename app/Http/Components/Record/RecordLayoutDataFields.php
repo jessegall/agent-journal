@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Record;
 
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 
 use App\Support\RecordIdentity;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class RecordLayoutDataFields
 {
-    private DeclaredLayoutData $shown;
+    private LayoutTree $shown;
 
     private RecordIdentity $record;
 
-    public function shown(DeclaredLayoutData $shown): self
+    public function shown(LayoutTree $shown): self
     {
         $this->shown = $shown;
 

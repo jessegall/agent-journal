@@ -7,7 +7,7 @@ namespace App\Http\Pages\Connections;
 use App\Http\Pages\Page;
 
 use App\Connections\Data\ConnectProjectWindowData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Heading\HeadedPage;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Layout\LayoutPartData;
@@ -24,7 +24,7 @@ final readonly class ConnectionsIndex extends Page
     /**
      * @param  string  $returnAddress  the path on this journal that opened the page, or '' for none
      */
-    public function of(ConnectProjectWindowData $connections, string $returnAddress): DeclaredLayoutData
+    public function of(ConnectProjectWindowData $connections, string $returnAddress): LayoutTree
     {
         $head = [
             LayoutPartData::build()->asText()->key('title')->value('Connected projects')->style('heading')->finish(),

@@ -9,7 +9,7 @@ use App\Http\Pages\ProcessRuns\Partials\RunView;
 use App\Http\Pages\Page;
 
 use App\Processes\Data\RunWindowData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Layout\LayoutPartData;
@@ -20,7 +20,7 @@ use App\Http\Components\Layout\LayoutPartData;
  */
 final readonly class ProcessRunsShow extends Page
 {
-    public function of(RunWindowData $detail): DeclaredLayoutData
+    public function of(RunWindowData $detail): LayoutTree
     {
         return DetailPage::build()->title("Run {$detail->snapshot->runId}")->finish()
             ->withStanding(LayoutPartData::build()
@@ -31,7 +31,7 @@ final readonly class ProcessRunsShow extends Page
             ->layout();
     }
 
-    public function removed(): DeclaredLayoutData
+    public function removed(): LayoutTree
     {
         return DetailPage::removed('run', LayoutBackData::build()
             ->href('/processes/runs')

@@ -25,8 +25,9 @@ final class BooksPaneDataFields
             throw MissingFields::forType(BooksPaneData::class, 'titles');
         }
 
-        return new BooksPaneData(
-            titles: $this->titles,
-        );
+        return BooksPaneData::from([
+            'key' => 'books',
+            'props' => ['titles' => $this->titles],
+        ]);
     }
 }

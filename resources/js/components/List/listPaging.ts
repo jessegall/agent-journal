@@ -7,30 +7,30 @@ import { useSlotPath } from "@/framework/slotPath";
 import { windowIdentity } from "@/framework/windowState";
 import type { InjectionKey, Ref } from "vue";
 
-const APPENDING: InjectionKey<Ref<boolean>> = Symbol("journal.layout-append");
+const APPENDING: InjectionKey<Ref<string | null>> = Symbol("journal.list-append");
 
 /**
  * Lets a layout's Show more notify its rows that the next read adds to them instead of replacing them.
  */
-export function provideLayoutAppend(): void {
-  const pending = ref(false);
-  watch(useLayoutListIdentity(), () => (pending.value = false), {
+export function provideListPaging(): void {
+  const pending = ref<string | null>(null);
+  watch(useListIdentity(), () => (pending.value = null), {
     flush: "sync",
   });
   provide(APPENDING, pending);
 }
 
 /**
- * Whether the read now coming in is added to the rows shown; it is true only while a Show more waits for its answer.
+ * The list receiving the rows from Show more.
  */
-export function useLayoutAppend(): Ref<boolean> {
-  return inject(APPENDING, ref(false));
+export function useAppendTarget(): Ref<string | null> {
+  return inject(APPENDING, ref(null));
 }
 
 /**
  * Identifies the active list independently of its cursor and the query of other panes.
  */
-export function useLayoutListIdentity() {
+export function useListIdentity() {
   const page = usePage();
   const { viewer } = useAppContext();
   const host = useHostProp();

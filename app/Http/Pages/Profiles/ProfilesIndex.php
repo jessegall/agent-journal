@@ -7,7 +7,7 @@ namespace App\Http\Pages\Profiles;
 use App\Http\Pages\Page;
 
 use App\Models\Profiles\Profile;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Layout\LayoutPartData;
@@ -27,7 +27,7 @@ final readonly class ProfilesIndex extends Page
     /**
      * @param  list<LayoutPartData>  $reader  the opened profile's reader, none for the index address
      */
-    public function of(string $selectedKey, array $reader): DeclaredLayoutData
+    public function of(string $selectedKey, array $reader): LayoutTree
     {
         $profiles = Profile::findListed(self::ROWS);
 

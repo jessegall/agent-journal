@@ -26,7 +26,7 @@ use App\Processes\Values\ProvenBranch;
 use App\Profiles\Data\Pages\DeclarationData;
 use App\Profiles\Data\ProposalData;
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Values\CommandClassSet;
 use App\Values\CommandRule;
@@ -49,7 +49,7 @@ final readonly class ShowBuilder implements ContextPageBuilder
         return RequestPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(RequestPageRequest::class, $visit);
 
@@ -85,7 +85,7 @@ final readonly class ShowBuilder implements ContextPageBuilder
             'lineDigest' => $request->source_digest,
         ]);
 
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()

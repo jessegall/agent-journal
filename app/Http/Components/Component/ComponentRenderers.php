@@ -50,6 +50,13 @@ final readonly class ComponentRenderers
         $classes = [];
 
         foreach ([$core, $guest, ...$owners] as $owner) {
+            foreach ($owner->nativeParts as $part) {
+                if (! is_subclass_of($part, Component::class)
+                    || new ReflectionClass($part)->getAttributes(NativeRenderer::class) === []) {
+                    throw InvalidSurfacePolicy::at($part, 'A native part must declare a typed native renderer.');
+                }
+            }
+
             $types = [
                 ...$owner->types,
                 ...$owner->nativeParts,
@@ -97,11 +104,17 @@ final readonly class ComponentRenderers
             $view = $constant->getDeclaringClass()->getName();
             $viewOwner = $classes[$view] ?? throw InvalidSurfacePolicy::at($class, 'Register the renderer owner.');
             $path = $class::rendererPath();
+            $native = new ReflectionClass($view)->getAttributes(NativeRenderer::class) !== [];
+
+            if ($native && ! $reflection->hasProperty('props')) {
+                throw InvalidSurfacePolicy::at($class, 'A native renderer needs typed props.');
+            }
+
             $binding = new RendererBinding(
                 $viewOwner->key,
                 $path,
                 $viewOwner->rendererFile($path),
-                new ReflectionClass($view)->getAttributes(NativeRenderer::class) !== [],
+                $native,
                 is_subclass_of($view, LayoutPartData::class),
             );
             $key = $binding->wireKey();
@@ -120,7 +133,11 @@ final readonly class ComponentRenderers
     /** @param class-string<Component> $class */
     public function wireKey(string $class): string
     {
-        $binding = $this->bindings[$class] ?? throw InvalidSurfacePolicy::at($class, 'Register the renderer binding.');
+        $view = new ReflectionClass($class)->getReflectionConstant('RENDERER');
+        assert($view !== false);
+        $binding = $this->bindings[$class]
+            ?? $this->bindings[$view->getDeclaringClass()->getName()]
+            ?? throw InvalidSurfacePolicy::at($class, 'Register the renderer binding.');
 
         return $binding->wireKey();
     }

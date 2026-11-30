@@ -9,7 +9,7 @@ use Domain\Reminders\Http\Pages\Reminders\Index as RemindersPageData;
 
 use App\Exceptions\ActorNotAllowed;
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
@@ -39,7 +39,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
         return RemindersPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(RemindersRequest::class, $visit);
 
@@ -98,9 +98,9 @@ final readonly class IndexBuilder implements ContextPageBuilder
         );
     }
 
-    private function window(LayoutPartData ...$parts): DeclaredLayoutData
+    private function window(LayoutPartData ...$parts): LayoutTree
     {
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()

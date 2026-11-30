@@ -49,6 +49,6 @@ final readonly class IndexBuilder implements ContextPageBuilder
             ? null
             : SlotReference::forSlot('reader', $slot, $context->window)->expecting($chosen);
 
-        return AccountsPageData::build()->shown($this->layout->of($page, $chosen, $selection))->finish();
+        return AccountsPageData::build()->shown($this->layout->of($page, $input, $selection))->finish();
     }
 }

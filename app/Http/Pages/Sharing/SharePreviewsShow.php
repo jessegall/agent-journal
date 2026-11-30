@@ -10,7 +10,7 @@ use App\Http\Pages\Page;
 
 use App\Sharing\Data\SavedSharePreviewData;
 use App\Sharing\Data\SharePreviewData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Layout\LayoutPartData;
 
@@ -26,7 +26,7 @@ final readonly class SharePreviewsShow extends Page
         'This machine and the share service must keep running for the link to work.',
     ];
 
-    public function of(SharePreviewData $preview): DeclaredLayoutData
+    public function of(SharePreviewData $preview): LayoutTree
     {
         $page = DetailPage::build()->title("Share {$preview->rootTitle}")->finish();
 

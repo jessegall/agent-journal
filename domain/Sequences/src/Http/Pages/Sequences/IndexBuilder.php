@@ -7,7 +7,7 @@ namespace Domain\Sequences\Http\Pages\Sequences;
 use App\Web\Creation\SurfaceContext;
 use Domain\Sequences\Http\Pages\Sequences\Index as SequenceIndexPageData;
 
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Domain\Sequences\Http\Pages\Sequences\SequencesIndex;
 
@@ -23,7 +23,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
         return SequenceIndexPageData::build()->shown($this->content())->finish();
     }
 
-    private function content(): DeclaredLayoutData
+    private function content(): LayoutTree
     {
         return $this->index->of('', []);
     }

@@ -6,7 +6,7 @@ namespace Domain\Sequences\Http\Pages\Sequences;
 
 use App\Http\Pages\Page;
 
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Layout\LayoutPartData;
@@ -22,7 +22,7 @@ final readonly class SequencesShow extends Page
 {
     public function __construct(private SequencesIndex $index) {}
 
-    public function of(Sequence $sequence): DeclaredLayoutData
+    public function of(Sequence $sequence): LayoutTree
     {
         $page = DetailPage::build()->title($sequence->name)->finish();
         $summarisedPage = $sequence->summary === '' ? $page : $page->summarising($sequence->summary);

@@ -11,8 +11,8 @@ final class PageBuilderPlaceTest extends TestCase
     public function test_surface_builders_and_section_readers_live_in_their_http_folders(): void
     {
         $roles = [
-            'PageBuilder' => '/Http/Pages/',
-            'WindowBuilder' => '/Http/Windows/',
+            'ContextPageBuilder' => '/Http/Pages/',
+            'ContextWindowBuilder' => '/Http/Windows/',
             'SectionResolver' => '/Http/',
         ];
 
@@ -54,10 +54,10 @@ final class PageBuilderPlaceTest extends TestCase
 
     public function test_only_the_declared_surface_and_section_contracts_count(): void
     {
-        $this->assertTrue(self::declaresRole('final class HomePageBuilder implements PageBuilder {}', 'PageBuilder'));
-        $this->assertTrue(self::declaresRole('final class FileWindowBuilder implements WindowBuilder {}', 'WindowBuilder'));
+        $this->assertTrue(self::declaresRole('final class HomePageBuilder implements ContextPageBuilder {}', 'ContextPageBuilder'));
+        $this->assertTrue(self::declaresRole('final class FileWindowBuilder implements ContextWindowBuilder {}', 'ContextWindowBuilder'));
         $this->assertTrue(self::declaresRole('final class Notices implements SectionResolver {}', 'SectionResolver'));
-        $this->assertFalse(self::declaresRole('final class TaskRecords implements TaskResolver {}', 'PageBuilder'));
+        $this->assertFalse(self::declaresRole('final class TaskRecords implements TaskResolver {}', 'ContextPageBuilder'));
     }
 
     private static function declaresConcreteBuild(string $source): bool

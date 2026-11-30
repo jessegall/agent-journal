@@ -6,7 +6,7 @@ namespace Tests\Unit\Web;
 
 use App\Actors\ActorStore;
 use App\Navigation\Declarations\DomainClient;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Record\RecordLayoutData;
 use App\Support\RecordIdentity;
@@ -26,21 +26,22 @@ final class DeclaredLayoutResultTest extends TestCase
 {
     public function test_a_record_projection_exposes_the_layout_and_keeps_its_identity_on_the_server(): void
     {
-        $layout = DeclaredLayoutData::build()
+        $layout = LayoutTree::build()
             ->root(LayoutPartData::build()->asText()->key('title')->value('Book')->finish())
             ->finish();
         $record = RecordIdentity::from(['type' => 'library.book', 'id' => '01j00000000000000000000001']);
         $shown = RecordLayoutData::build()->shown($layout)->record($record)->finish();
-        $product = BookRecordPage::from(['shown' => $shown]);
+        $product = BookRecordPage::showingRecord($shown);
 
-        $this->assertSame($layout, $product->layout());
+        $this->assertSame($layout->root, $product->root);
         $this->assertSame($record, $product->shownRecord()->get());
-        $this->assertSame([], $product->toArray());
+        $this->assertArrayNotHasKey('record', $product->toArray());
+        $this->assertSame('core:components/Page/RecipePage', $product->toArray()['renderer']);
     }
 
     public function test_a_layout_that_does_not_dock_asks_for_no_offer(): void
     {
-        $result = $this->resultOf(fn () => DeclaredLayoutData::build()
+        $result = $this->resultOf(fn () => LayoutTree::build()
             ->root(LayoutPartData::build()->asText()->key('title')->value('Shelf')->finish())
             ->finish());
 
@@ -48,7 +49,7 @@ final class DeclaredLayoutResultTest extends TestCase
     }
 
     /**
-     * @param  Closure(): DeclaredLayoutData  $read
+     * @param  Closure(): LayoutTree  $read
      */
     private function resultOf(Closure $read): Data
     {

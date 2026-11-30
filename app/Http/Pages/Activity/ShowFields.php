@@ -6,14 +6,14 @@ namespace App\Http\Pages\Activity;
 
 use App\Http\Pages\Activity\Show as ActivityPageData;
 
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class ShowFields
 {
-    private DeclaredLayoutData $shown;
+    private LayoutTree $shown;
 
-    public function shown(DeclaredLayoutData $shown): self
+    public function shown(LayoutTree $shown): self
     {
         $this->shown = $shown;
 

@@ -16,7 +16,7 @@ use App\Connections\Data\IntegrationServiceData;
 use App\Connections\Integrations\Enums\IntegrationAccountAction;
 use App\Connections\Integrations\Enums\IntegrationAccountStatus;
 use App\Settings\Enums\ActionMethod;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\Action\LayoutActionData;
@@ -53,7 +53,7 @@ final readonly class IntegrationsIndex extends Page
     /**
      * @param  string  $chosen  the key of the service to read, or '' for the first
      */
-    public function of(IntegrationCatalogueData $catalogue, string $chosen): DeclaredLayoutData
+    public function of(IntegrationCatalogueData $catalogue, string $chosen): LayoutTree
     {
         $chosenKey = $chosen === '' && $catalogue->services !== [] ? $catalogue->services[0]->key : $chosen;
 

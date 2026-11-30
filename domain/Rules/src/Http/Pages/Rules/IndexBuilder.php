@@ -9,7 +9,7 @@ use Domain\Rules\Http\Pages\Rules\Index as RulesPageData;
 
 use App\Reads\PageFormRequests;
 use App\Settings\Enums\ActionMethod;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
@@ -41,7 +41,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
         return RulesPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(RulesRequest::class, $visit);
 
@@ -49,7 +49,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
         $page = $this->records->list($filters->toDomain());
         $selected = $filters->onPage($page->page)->rule;
 
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()

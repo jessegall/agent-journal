@@ -9,7 +9,7 @@ use App\Http\Pages\Page;
 use App\Sharing\Data\ShareFiltersData;
 use App\Sharing\Data\ShareRowData;
 use App\Sharing\Enums\ShareStatus;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Field\LayoutFieldData;
@@ -30,7 +30,7 @@ final readonly class SharesIndex extends Page
     /**
      * @param  list<ShareRowData>  $shown
      */
-    public function of(ShareFiltersData $filters, array $shown, string|null $after): DeclaredLayoutData
+    public function of(ShareFiltersData $filters, array $shown, string|null $after): LayoutTree
     {
         $page = ListPage::build()
             ->title('Shares')

@@ -9,7 +9,7 @@ use App\Http\Pages\Home\Partials\HomeDeskPart;
 use App\Http\Pages\Page;
 
 use App\Data\Pages\HomeData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Native\NativePage;
 
 /**
@@ -18,7 +18,7 @@ use App\Http\Components\Native\NativePage;
  */
 final readonly class HomeShow extends Page
 {
-    public function of(HomeData $home): DeclaredLayoutData
+    public function of(HomeData $home): LayoutTree
     {
         return NativePage::of('home', HomeDeskPart::from(['key' => 'home-desk-part', 'props' => $home]));
     }

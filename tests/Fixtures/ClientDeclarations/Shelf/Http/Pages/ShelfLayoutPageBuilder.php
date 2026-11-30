@@ -4,25 +4,25 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages;
 
-use App\Web\Creation\Contracts\PageBuilder;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
-use Illuminate\Http\Request;
+use App\Web\Creation\SurfaceContext;
 
 /**
  * A declared page's reader: a header, a list of two books and an empty notice.
  */
-final readonly class ShelfLayoutPageBuilder implements PageBuilder
+final readonly class ShelfLayoutPageBuilder implements ContextPageBuilder
 {
-    public function build(Request $visit): ShelfLayoutPageData
+    public function build(SurfaceContext $context): ShelfLayoutPageData
     {
         return ShelfLayoutPageData::build()->shown($this->layout())->finish();
     }
 
-    private function layout(): DeclaredLayoutData
+    private function layout(): LayoutTree
     {
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                 ->asBox()

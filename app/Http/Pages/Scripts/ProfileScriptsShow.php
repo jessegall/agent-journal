@@ -9,7 +9,7 @@ use App\Http\Pages\Scripts\Partials\ScriptEditorPart;
 use App\Http\Pages\Page;
 
 use App\Profiles\Data\ProfileScriptData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Layout\LayoutPartData;
 
@@ -19,7 +19,7 @@ use App\Http\Components\Layout\LayoutPartData;
  */
 final readonly class ProfileScriptsShow extends Page
 {
-    public function of(ProfileScriptData $script): DeclaredLayoutData
+    public function of(ProfileScriptData $script): LayoutTree
     {
         return DetailPage::build()->title("Script of {$script->draft->profile}")->finish()
             ->withStanding(LayoutPartData::build()

@@ -11,7 +11,7 @@ use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Tabs\LayoutTabData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 
 use App\Exceptions\LayoutRefused;
 use App\Navigation\Layout\LayoutMenuData;
@@ -178,7 +178,7 @@ final class ListPageFields
         return clone ($this, ['readerWidth' => $width]);
     }
 
-    public function finish(): DeclaredLayoutData
+    public function finish(): LayoutTree
     {
         if (! isset($this->title, $this->table, $this->empty)) {
             throw MissingFields::forType(ListPage::class, 'title', 'rows', 'empty');
@@ -189,7 +189,7 @@ final class ListPageFields
         }
 
         if ($this->table->rows === [] && $this->reader === [] && $this->empty->fillsPage && ! $this->paging?->isAppend) {
-            return DeclaredLayoutData::build()
+            return LayoutTree::build()
                 ->root(
                     LayoutPartData::build()
                         ->asBox()
@@ -207,7 +207,7 @@ final class ListPageFields
         ];
 
         if (! $this->back instanceof LayoutBackData) {
-            return DeclaredLayoutData::build()
+            return LayoutTree::build()
                 ->root(
                     LayoutPartData::build()
                         ->asBox()
@@ -227,7 +227,7 @@ final class ListPageFields
                 ->readerWidth($this->readerWidth)
                 ->finish();
 
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()
@@ -319,7 +319,7 @@ final class ListPageFields
     {
         if ($this->table->rows === []) {
             if ($this->paging?->isAppend) {
-                return [LayoutPartData::build()->asCollection()->key('rows')->style('list')->rows([])->finish()];
+                return [LayoutPartData::build()->asCollection()->key(LayoutTableData::ROWS_KEY)->style('list')->rows([])->finish()];
             }
 
             return $this->empty->parts();

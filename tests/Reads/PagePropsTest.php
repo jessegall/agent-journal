@@ -23,8 +23,8 @@ use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
 use LogicException;
 use Spatie\LaravelData\Lazy;
-use Tests\Fixtures\ClientDeclarations\Library\BooksPaneData;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Windows\BooksWindowBuilder;
+use App\Http\Windows\ActivityWindow;
+use App\Http\Windows\ActivityWindowBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
@@ -136,16 +136,19 @@ final class PagePropsTest extends TestCase
     {
         $keys = $this->app->make(RequestKey::class);
         $results = $this->app->make(WindowResultBuilder::class);
-        $surface = new SurfaceDefinition(BooksPaneData::class, BooksWindowBuilder::class, 'BooksPane.vue');
+        $surface = new SurfaceDefinition(ActivityWindow::class, ActivityWindowBuilder::class, 'ActivityPane.vue');
         $keys->set('one-outer-visit');
 
         $this->app->make(ActorStore::class)->actAsSystem('fixture', function () use ($keys, $results, $surface): void {
             $seen = [];
 
-            $read = function () use ($keys, &$seen): BooksPaneData {
+            $read = function () use ($keys, &$seen): ActivityWindow {
                 $seen[] = $keys->key();
 
-                return BooksPaneData::build()->titles([])->finish();
+                return ActivityWindow::from([
+                    'key' => 'activity',
+                    'props' => ['items' => [], 'fullUrl' => '/web/activity'],
+                ]);
             };
 
             $parts = [

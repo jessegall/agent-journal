@@ -10,7 +10,7 @@ use App\Web\Creation\SurfaceContext;
 use Domain\Sequences\Http\Pages\Sequences\Edit as SequenceEditorPageData;
 
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Domain\Sequences\Data\SequenceEditorPartData;
@@ -38,7 +38,7 @@ final readonly class EditBuilder implements ContextPageBuilder
         return SequenceEditorPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(SequenceRequest::class, $visit);
 

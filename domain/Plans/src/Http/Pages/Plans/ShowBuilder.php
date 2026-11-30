@@ -8,7 +8,7 @@ use App\Web\Creation\SurfaceContext;
 use Domain\Plans\Http\Pages\Plans\Show as PlanPageData;
 
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Data\PlanFiltersData;
@@ -48,7 +48,7 @@ final readonly class ShowBuilder implements ContextPageBuilder
         return PlanPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(PlanRequest::class, $visit);
 

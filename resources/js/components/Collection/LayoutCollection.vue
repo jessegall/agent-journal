@@ -13,7 +13,7 @@ import type { LayoutPartData, LayoutRowData } from "@/generated/types/core";
 import LayoutChoices from "@/components/layout/LayoutChoices.vue";
 import LayoutFacts from "@/components/layout/LayoutFacts.vue";
 import LayoutPart from "@/components/layout/LayoutPart.vue";
-import { useLayoutAppend, useLayoutListIdentity } from "@/components/layout/layoutAppend";
+import { useAppendTarget, useListIdentity } from "@/components/List/listPaging";
 import { rememberRow, restoreRow } from "@/components/layout/listReturn";
 
 // The keyed rows of a declared layout: facts as term and value pairs, choices that set the window's query or open a
@@ -22,9 +22,9 @@ import { rememberRow, restoreRow } from "@/components/layout/listReturn";
 const props = defineProps<{ part: LayoutPartData }>();
 const windowQuery = useWindowQueryChange();
 const choose = useWindowQueryClick();
-const isAppending = useLayoutAppend();
+const appendTarget = useAppendTarget();
 const choosing = useLayoutChoosing();
-const identity = useLayoutListIdentity();
+const identity = useListIdentity();
 const page = usePage();
 const list = useTemplateRef<HTMLElement>("list");
 const shown = ref<LayoutRowData[]>(props.part.rows);
@@ -35,7 +35,7 @@ watch(
     if (
       props.part.style !== "list" ||
       filter !== previousFilter ||
-      !isAppending.value
+      appendTarget.value !== props.part.key
     ) {
       shown.value = rows;
 

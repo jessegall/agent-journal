@@ -9,7 +9,7 @@ use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Heading\HeadedPage;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Publication\PublicationTab;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 
 use App\Web\Creation\Buildable;
 
@@ -96,15 +96,15 @@ final readonly class DetailPage
     /**
      * The page as a layout, showing the tab the window's query chose, or the first when it chose none it has.
      */
-    public function layout(string $chosen = ''): DeclaredLayoutData
+    public function layout(string $chosen = ''): LayoutTree
     {
-        return DeclaredLayoutData::build()->root($this->part($chosen))->finish();
+        return LayoutTree::build()->root($this->part($chosen))->finish();
     }
 
     /**
      * The page standing alone: its title and actions in the head bar, the rest in a padded body under it.
      */
-    public function headed(string $chosen = ''): DeclaredLayoutData
+    public function headed(string $chosen = ''): LayoutTree
     {
         $isInBar = fn (LayoutPartData $part) => in_array($part->key, ['title', 'actions'], true);
         $head = $this->head();
@@ -138,9 +138,9 @@ final readonly class DetailPage
     /**
      * The notice of a record that was removed, with Back to the list that owned it.
      */
-    public static function removed(string $noun, LayoutBackData $back): DeclaredLayoutData
+    public static function removed(string $noun, LayoutBackData $back): LayoutTree
     {
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()

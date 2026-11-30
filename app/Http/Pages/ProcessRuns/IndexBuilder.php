@@ -10,7 +10,7 @@ use App\Web\Creation\SurfaceContext;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Data\RunRowData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
 use App\Web\Creation\Contracts\ContextPageBuilder;
@@ -27,7 +27,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
         return RunListPageData::build()->shown($this->content())->finish();
     }
 
-    private function content(): DeclaredLayoutData
+    private function content(): LayoutTree
     {
         $runs = ProcessRun::query()->forActor()->limit(50)->get();
 
@@ -65,7 +65,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
                 )
                 ->finish();
 
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()

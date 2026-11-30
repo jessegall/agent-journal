@@ -8,7 +8,7 @@ use Domain\Plans\Http\Pages\Plans\Partials\PlanWindow;
 use Domain\Tasks\Http\Pages\Tasks\Partials\TaskGraphPart;
 
 use App\Support\AssignmentData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
@@ -37,7 +37,7 @@ final readonly class PlansShow extends PlansPage
         string $tab,
         Closure $reader,
         Closure $graph,
-    ): DeclaredLayoutData {
+    ): LayoutTree {
         $detail = DetailPage::build()->title($card->title)->finish()
             ->above(LayoutPartData::build()
                 ->asText()

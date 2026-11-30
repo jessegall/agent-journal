@@ -16,7 +16,7 @@ use App\Sharing\Data\GatewayConfigurePartData;
 use App\Sharing\Data\GatewayRevisionData;
 use App\Sharing\Data\RootShareData;
 use App\Sharing\Support\ShareGatewayRegistry;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Form\LayoutFormData;
 use App\Http\Components\Layout\LayoutPartData;
@@ -37,7 +37,7 @@ final readonly class GatewaysBuilder implements ContextPageBuilder
         return GatewaySettingsPageData::build()->shown($this->content())->finish();
     }
 
-    private function content(): DeclaredLayoutData
+    private function content(): LayoutTree
     {
         $revisions = array_map(
             fn (ShareGatewayConfiguration $configuration) => GatewayRevisionData::fromConfiguration(
@@ -111,7 +111,7 @@ final readonly class GatewaysBuilder implements ContextPageBuilder
             )
             ->finish();
 
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(
                 LayoutPartData::build()->asBox()->key('gateways')->style('stack')->children(...$parts)->finish(),
             )

@@ -11,7 +11,7 @@ use App\Http\Pages\Page;
 use App\Connections\Data\FileWindowData;
 use App\Connections\Enums\FileWindowStatus;
 use App\Connections\Layout\LayoutBodyData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Native\NativePage;
 
@@ -22,7 +22,7 @@ use App\Http\Components\Native\NativePage;
  */
 final readonly class FilesShow extends Page
 {
-    public function of(FileWindowData $file): DeclaredLayoutData
+    public function of(FileWindowData $file): LayoutTree
     {
         return match (true) {
             $file->status === FileWindowStatus::None => $this->noticeOf('none', 'No project is connected', null),
@@ -54,7 +54,7 @@ final readonly class FilesShow extends Page
         };
     }
 
-    private function noticeOf(string $key, string $title, string|null $detail): DeclaredLayoutData
+    private function noticeOf(string $key, string $title, string|null $detail): LayoutTree
     {
         return $this->boxOf(LayoutPartData::build()
             ->asNotice()
@@ -65,9 +65,9 @@ final readonly class FilesShow extends Page
             ->finish());
     }
 
-    private function boxOf(LayoutPartData $part): DeclaredLayoutData
+    private function boxOf(LayoutPartData $part): LayoutTree
     {
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(LayoutPartData::build()->asBox()->key('file')->style('stack')->children($part)->finish())
             ->finish();
     }

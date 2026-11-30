@@ -8,7 +8,7 @@ use Domain\Chat\Http\Pages\Chats\Partials\ChatPart;
 
 use App\Http\Pages\Page;
 
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Native\NativePage;
 use Domain\Chat\Data\ChatData;
 
@@ -17,7 +17,7 @@ use Domain\Chat\Data\ChatData;
  */
 final readonly class ChatsShow extends Page
 {
-    public function of(ChatData $chat): DeclaredLayoutData
+    public function of(ChatData $chat): LayoutTree
     {
         return NativePage::of('chat', ChatPart::from(['key' => 'chat-part', 'props' => $chat]));
     }

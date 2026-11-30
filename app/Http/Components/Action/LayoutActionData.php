@@ -30,6 +30,6 @@ final class LayoutActionData extends Data
         public readonly string|Optional $href = new Optional(),
         public readonly string|Optional $reason = new Optional(),
         public readonly bool $submits = false,
-        public readonly bool $appends = false,
+        public readonly string|Optional $appendTo = new Optional(),
     ) {}
 }

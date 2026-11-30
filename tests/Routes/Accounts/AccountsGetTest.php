@@ -44,7 +44,11 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
                 ->where('page.data.root.children.0.children.1.text', '26')
                 ->has('page.data.root.children.1.children.0.children.0.children.0.rows', 1)
                 ->where('page.data.root.children.1.children.0.children.0.children.0.rows.0.label', 'Account 26')
-                ->where('page.data.root.children.1.children.1.children.0.text', 'Account 01'));
+                ->missing('accounts_reader')
+                ->reloadOnly('accounts_reader', fn (AssertableInertia $reader) => $reader
+                    ->where('accounts_reader.status', 'ready')
+                    ->where('accounts_reader.data.key', $first->id)
+                    ->where('accounts_reader.data.body.children.0.children.0.text', 'Account 01')));
     }
 
     public function test_a_signed_in_account_reads_its_defaults_for_new_chats_each_as_a_live_row(): void
@@ -53,10 +57,13 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
         $work = $journal->chosenAccounts()['claude-code'];
         $journal->asOwner(new SetStartDefaultsCommand($work->id, true, 'opus', 'high'));
 
-        $page = AssertableInertia::fromTestResponse(
+        $parts = [];
+        AssertableInertia::fromTestResponse(
             $this->actingAs($journal->ownerUser())->get(route('accounts.accounts', ['account' => $work->id])),
-        )->toArray()['props']['page'];
-        $parts = collect(self::partsOf($page['data']['root']))->keyBy('key');
+        )->reloadOnly('accounts_reader', function (AssertableInertia $reader) use (&$parts): void {
+            $part = $reader->toArray()['props']['accounts_reader']['data']['body'];
+            $parts = collect(self::partsOf($part))->keyBy('key')->all();
+        });
 
         $this->assertTrue($parts['start-defaults-isDefault']['form']['fixed'] !== []);
         $this->assertSame(['model' => 'opus', 'effort' => 'high'], $parts['start-defaults-isDefault']['form']['fixed']);
@@ -64,6 +71,18 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
         $this->assertSame(['isDefault' => '1', 'model' => 'opus'], $parts['start-defaults-effort']['form']['fixed']);
         $this->assertStringEndsWith("/accounts/{$work->id}/start-defaults", $parts['start-defaults-model']['form']['href']);
         $this->assertSame('opus', $parts['model']['field']['value']);
+    }
+
+    public function test_the_accounts_link_from_new_chat_has_a_way_back(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $page = AssertableInertia::fromTestResponse(
+            $this->actingAs($journal->ownerUser())->get(route('accounts.accounts', ['back' => 'new-chat'])),
+        )->toArray()['props']['page'];
+        $parts = collect(self::partsOf($page['data']['root']))->keyBy('key');
+
+        $this->assertSame('Back to New chat', $parts['back-to-chat']['text']);
+        $this->assertSame('/?newChat=1', $parts['back-to-chat']['action']['href']);
     }
 
     /**

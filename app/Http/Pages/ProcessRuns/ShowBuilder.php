@@ -18,7 +18,7 @@ use App\Processes\Data\RunWindowData;
 use App\Processes\Resolvers\Support\RunSnapshotReader;
 use App\Processes\StoredOutput;
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Illuminate\Http\Request;
 
@@ -44,7 +44,7 @@ final readonly class ShowBuilder implements ContextPageBuilder
         return RunPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(RunPageRequest::class, $visit);
 

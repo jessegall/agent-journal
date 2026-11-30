@@ -10,9 +10,9 @@ use App\Http\Pages\CreationDialog;
 use App\Navigation\Contracts\DraftProducers;
 use App\Navigation\Contracts\RecordMenus;
 use App\Settings\Enums\ActionMethod;
-use App\Support\Layout\Contracts\ProjectField;
-use App\Support\Layout\Contracts\ProjectRowLabel;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\Contracts\ProjectField;
+use App\Http\Components\Layout\Contracts\ProjectRowLabel;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Detail\LayoutBackData;
@@ -51,7 +51,7 @@ final readonly class DocumentsIndex extends Page
         PublicationList|null $documents,
         PublicationList|null $reports,
         LayoutPartData ...$reader,
-    ): DeclaredLayoutData {
+    ): LayoutTree {
         $rows = [];
 
         if ($documents !== null) {

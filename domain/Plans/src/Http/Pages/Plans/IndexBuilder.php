@@ -8,7 +8,7 @@ use App\Web\Creation\SurfaceContext;
 use Domain\Plans\Http\Pages\Plans\Index as PlansPageData;
 
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Domain\Plans\Http\Pages\Plans\PlansIndex;
 use Domain\Plans\Http\Requests\PlansRequest;
@@ -32,7 +32,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
         return PlansPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(PlansRequest::class, $visit);
 

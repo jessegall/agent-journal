@@ -8,7 +8,7 @@ use App\Web\Creation\SurfaceContext;
 use Domain\Tasks\Http\Pages\Tasks\Index as TasksPageData;
 
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Domain\Tasks\Http\Pages\Tasks\TasksIndex;
 use Domain\Tasks\Http\Requests\TasksRequest;
@@ -32,7 +32,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
         return TasksPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(TasksRequest::class, $visit);
 

@@ -10,7 +10,7 @@ use Domain\Sequences\Http\Pages\SequenceRuns\Show as SequenceRunPageData;
 use App\Actors\Contracts\ActorVisibility;
 use App\Exceptions\InvalidActorText;
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Http\Pages\SequenceRuns\SequenceRunsIndex;
@@ -41,7 +41,7 @@ final readonly class ShowBuilder implements ContextPageBuilder
         return SequenceRunPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(SequenceRunRequest::class, $visit);
 
@@ -65,7 +65,7 @@ final readonly class ShowBuilder implements ContextPageBuilder
     /**
      * The run beside the runs list it was opened from, the actor and page kept, so Back returns there.
      */
-    private function besideItsList(SequenceRunRequest $input, SequenceRun $run): DeclaredLayoutData
+    private function besideItsList(SequenceRunRequest $input, SequenceRun $run): LayoutTree
     {
         $follower = $input->hasFollower() ? $input->follower() : $run->owningActor();
 

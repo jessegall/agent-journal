@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Layout\Contracts;
+namespace App\Http\Components\Layout\Contracts;
 
 use App\Http\Components\Layout\LayoutPartData;
 

@@ -14,7 +14,7 @@ use App\Processes\Data\RecoveryRefusalPartData;
 use App\Processes\Data\RuntimeEntryData;
 use App\Processes\Data\RuntimeStatus;
 use App\Sessions\Contracts\RuntimeResolver;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Web\Creation\Contracts\ContextPageBuilder;
@@ -37,7 +37,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
         return RuntimeStatusPageData::build()->shown($this->content())->finish();
     }
 
-    private function content(): DeclaredLayoutData
+    private function content(): LayoutTree
     {
         $runtimeEntries = array_map(fn (RuntimeStatus $status) => RuntimeEntryData::from([
             'status' => $status,
@@ -78,7 +78,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
             $parts[] = $this->cardOf($entry);
         }
 
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(
                 LayoutPartData::build()->asBox()->key('runtimes')->style('stack')->children(...$parts)->finish(),
             )

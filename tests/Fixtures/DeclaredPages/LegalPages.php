@@ -7,7 +7,7 @@ namespace Tests\Fixtures\DeclaredPages;
 use App\Declarations\Page;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
-use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Pages\Login\Partials\SignInForm;
 use App\Http\Components\List\ListPage;
 use App\Web\Creation\SurfaceDefinition;
 
@@ -26,7 +26,7 @@ final class LegalPages
                 ->declaredLayout()
                 ->withWindow('OrdersPaneData', 'OrdersPaneBuilder', 'OrdersPane.vue')
                 ->finish(),
-            LayoutNativeData::build()->component('orders/OrderForm')->props([])->finish(),
+            SignInForm::from([]),
             ListPage::build(),
             new SurfaceDefinition('LoginPage', 'LoginPageBuilder', DomainClient::GUEST_LAYOUT),
         ];

@@ -12,7 +12,7 @@ use App\Agents\Enums\AccessType;
 use App\CommandRules\Enums\ReadView;
 use App\Navigation\Contracts\SlotSections;
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Support\NumberedPage;
 use App\Support\RecordIdentity;
@@ -78,7 +78,7 @@ final readonly class ShowBuilder implements ContextPageBuilder
         return TaskPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(TaskRequest::class, $visit);
 

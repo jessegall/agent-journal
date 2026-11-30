@@ -4,7 +4,7 @@ import { router } from '@inertiajs/vue3';
 import { defineComponent, h } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import { provideHostProp } from '@/framework/hostProp';
-import DeclaredLayout from '@/pages/layout/DeclaredLayout.vue';
+import RecipePage from '@/components/Page/RecipePage.vue';
 import type { LayoutPartData } from '@/generated/types/core';
 
 // A visit's page as the shell gives it: the list identity reads its address and its viewer.
@@ -15,7 +15,7 @@ vi.mock('@inertiajs/vue3', async (actual) => ({
 
 function part(
     fields: Partial<LayoutPartData> &
-        Pick<LayoutPartData, 'tag' | 'key' | 'style'>,
+        Pick<LayoutPartData, 'tag' | 'key' | 'style' | 'renderer'>,
 ): LayoutPartData {
     return {
         size: null,
@@ -30,9 +30,12 @@ function part(
 
 describe('a declared layout', () => {
     it('draws a heading, facts as term and value pairs, and an error notice as an alert', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'root',
@@ -78,9 +81,12 @@ describe('a declared layout', () => {
     });
 
     it('names why an action cannot run, keeps an action to its own window query pressable, and tones a badge', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'root',
@@ -96,7 +102,6 @@ describe('a declared layout', () => {
                                     query: {},
                                     reason: 'Only the owner approves',
                                     submits: false,
-                                    appends: false,
                                 },
                             }),
                             part({
@@ -108,7 +113,6 @@ describe('a declared layout', () => {
                                 action: {
                                     query: { cursor: 'abc' },
                                     submits: false,
-                                    appends: false,
                                 },
                             }),
                             part({
@@ -153,8 +157,11 @@ describe('a declared layout', () => {
                     provideHostProp('window_documents_report');
 
                     return () =>
-                        h(DeclaredLayout, {
-                            data: {
+                        h(RecipePage, {
+                            node: {
+                                key: 'recipe',
+                                title: '',
+                                renderer: 'core:components/Page/RecipePage',
                                 root: part({
                                     tag: 'form', renderer: 'core:components/Form/LayoutForm',
                                     key: 'settle',
@@ -189,7 +196,6 @@ describe('a declared layout', () => {
                                             action: {
                                                 query: {},
                                                 submits: true,
-                                                appends: false,
                                             },
                                         }),
                                     ],
@@ -231,8 +237,11 @@ describe('a declared layout', () => {
                     provideHostProp('window_handbook_entry');
 
                     return () =>
-                        h(DeclaredLayout, {
-                            data: {
+                        h(RecipePage, {
+                            node: {
+                                key: 'recipe',
+                                title: '',
+                                renderer: 'core:components/Page/RecipePage',
                                 root: part({
                                     tag: 'tabs', renderer: 'core:components/Tabs/LayoutTabs',
                                     key: 'tabs',
@@ -318,16 +327,16 @@ describe('a declared layout', () => {
                         action: {
                             query: { after: 'b' },
                             submits: false,
-                            appends: true,
+                            appendTo: 'rows',
                         },
                     }),
                 );
             }
 
-            return { root: part({ tag: 'box', renderer: 'core:components/Box/LayoutBox', key: 'root', style: 'stack', children }) };
+            return { renderer: 'core:components/Page/RecipePage' as const, key: 'recipe', title: '', root: part({ tag: 'box', renderer: 'core:components/Box/LayoutBox', key: 'root', style: 'stack', children }) };
         };
-        const view = mount(DeclaredLayout, {
-            props: { data: layout(['a', 'b'], true) },
+        const view = mount(RecipePage, {
+            props: { node: layout(['a', 'b'], true) },
         });
 
         await view.find('button').trigger('click');
@@ -341,7 +350,7 @@ describe('a declared layout', () => {
         expect(view.find('[role="alert"]').exists()).toBe(true);
 
         await view.find('button').trigger('click');
-        await view.setProps({ data: layout(['b', 'c', 'c', 'd'], true) });
+        await view.setProps({ node: layout(['b', 'c', 'c', 'd'], true) });
         reload.mock.calls[1][0]?.onFinish?.({} as never);
         await view.vm.$nextTick();
         expect(view.findAll('li').map((item) => item.text())).toEqual([
@@ -351,7 +360,7 @@ describe('a declared layout', () => {
             'd',
         ]);
         await view.find('button').trigger('click');
-        await view.setProps({ data: layout([], false) });
+        await view.setProps({ node: layout([], false) });
         reload.mock.calls[2][0]?.onFinish?.({} as never);
         expect(view.findAll('li').map((item) => item.text())).toEqual(['a', 'b', 'c', 'd']);
         view.unmount();
@@ -362,9 +371,12 @@ describe('a declared layout', () => {
         const reload = vi
             .spyOn(router, 'reload')
             .mockImplementation(() => undefined);
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'root',
@@ -400,9 +412,12 @@ describe('a declared layout', () => {
     });
 
     it('draws a measured reading as a fluid meter that speaks its value, maximum and label, or as a counted progress', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'root',
@@ -436,9 +451,12 @@ describe('a declared layout', () => {
     });
 
     it('draws an allowance in use as its meter with the percent used, or in a row as the meter alone', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'root',
@@ -469,9 +487,12 @@ describe('a declared layout', () => {
     });
 
     it('draws the share of pieces finished as a short meter with its rounded percent beside it', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'progress', renderer: 'core:components/Progress/LayoutProgress',
                         key: 'plan',
@@ -487,9 +508,12 @@ describe('a declared layout', () => {
     });
 
     it('draws the leading and trailing parts of a row with only its title linking, and each fact piece as its own link', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'root',
@@ -558,9 +582,12 @@ describe('a declared layout', () => {
     });
 
     it('follows the row link when the row is clicked anywhere, and draws the hover only on a row that opens', async () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'collection', renderer: 'core:components/Collection/LayoutCollection',
                         key: 'rows',
@@ -609,9 +636,12 @@ describe('a declared layout', () => {
 
     it('draws a row in columns as a grid whose state stands in the last column, with or without a meter before it', () => {
         const state = part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'state', style: 'badge', text: 'Signed in' });
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'collection', renderer: 'core:components/Collection/LayoutCollection',
                         key: 'rows',
@@ -653,9 +683,12 @@ describe('a declared layout', () => {
     });
 
     it('draws a settings group in the kit rows with the value below its label in a block row, chips and a switch only where declared', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'settings',
@@ -698,10 +731,13 @@ describe('a declared layout', () => {
     });
 
     it('opens the menu of a focused row with the Menu key or Shift and F10, only when the row has one', async () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             attachTo: document.body,
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'collection', renderer: 'core:components/Collection/LayoutCollection',
                         key: 'rows',
@@ -741,9 +777,12 @@ describe('a declared layout', () => {
     });
 
     it('draws a card box as a labelled group with its icon, title, badge and permitted action', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'question-4',
@@ -770,7 +809,7 @@ describe('a declared layout', () => {
                                         style: 'bordered',
                                         size: 'normal',
                                         text: 'Answer',
-                                        action: { query: {}, href: '/chat/4', submits: false, appends: false },
+                                        action: { query: {}, href: '/chat/4', submits: false },
                                     }),
                                 ],
                             }),
@@ -788,9 +827,12 @@ describe('a declared layout', () => {
     });
 
     it('shows only the reader with Back to the owning list at a record address, and sets the reader width', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'split',
@@ -817,9 +859,12 @@ describe('a declared layout', () => {
     });
 
     it('keeps the title and creation on the first line of the bar, the views and search after them', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'header',
@@ -839,9 +884,12 @@ describe('a declared layout', () => {
     });
 
     it('draws a reader box in the kit Reader: the wrapping title, the metadata line, the actions and the body', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'detail',
@@ -874,10 +922,13 @@ describe('a declared layout', () => {
     });
 
     it('opens a dialog from its opener, keeps its form inside, and returns the focus to the opener on Cancel', async () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             attachTo: document.body,
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'dialog', renderer: 'core:components/Dialog/LayoutDialog',
                         key: 'create',
@@ -890,7 +941,7 @@ describe('a declared layout', () => {
                                 style: 'bordered',
                                 size: 'normal',
                                 text: 'Create task',
-                                action: { query: {}, submits: false, appends: false },
+                                action: { query: {}, submits: false },
                             }),
                             part({
                                 tag: 'form', renderer: 'core:components/Form/LayoutForm',
@@ -924,9 +975,12 @@ describe('a declared layout', () => {
     });
 
     it('draws a page of one full-height part edge to edge with no head and no padding', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'home',
@@ -946,9 +1000,12 @@ describe('a declared layout', () => {
     });
 
     it('draws a headed page as a head bar above its padded body', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'detail',
@@ -978,9 +1035,12 @@ describe('a declared layout', () => {
     });
 
     it('draws a polite status line, a failure with Retry, a zoned time, a fact with its badge and a count in its own words', () => {
-        const view = mount(DeclaredLayout, {
+        const view = mount(RecipePage, {
             props: {
-                data: {
+                node: {
+                    key: 'recipe',
+                    title: '',
+                    renderer: 'core:components/Page/RecipePage',
                     root: part({
                         tag: 'box', renderer: 'core:components/Box/LayoutBox',
                         key: 'root',

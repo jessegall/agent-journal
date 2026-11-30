@@ -191,7 +191,7 @@ function noAccountsYet(): LayoutPartData {
         key: "add",
         style: "primary",
         text: "Add account",
-        action: { query: {}, submits: false, appends: false, href: "/accounts?add=1" },
+        action: { query: {}, submits: false, href: "/accounts?add=1" },
       }),
     ],
   });

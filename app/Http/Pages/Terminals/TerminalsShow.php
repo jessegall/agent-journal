@@ -8,7 +8,7 @@ use App\Http\Pages\Terminals\Partials\AgentTerminalPart;
 
 use App\Http\Pages\Page;
 
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Native\NativePage;
 use App\Terminals\Data\TerminalWindowData;
 
@@ -17,7 +17,7 @@ use App\Terminals\Data\TerminalWindowData;
  */
 final readonly class TerminalsShow extends Page
 {
-    public function of(TerminalWindowData $terminal): DeclaredLayoutData
+    public function of(TerminalWindowData $terminal): LayoutTree
     {
         return NativePage::of(
             'terminal',

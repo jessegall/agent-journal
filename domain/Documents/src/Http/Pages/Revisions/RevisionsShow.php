@@ -7,7 +7,7 @@ namespace Domain\Documents\Http\Pages\Revisions;
 use App\Http\Pages\Page;
 
 use App\Connections\Layout\LayoutBodyData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Publication\PublicationPage;
@@ -22,7 +22,7 @@ final readonly class RevisionsShow extends Page
 {
     private const string NO_TEXT = '_This revision has no text._';
 
-    public function of(RevisionView $revision): DeclaredLayoutData
+    public function of(RevisionView $revision): LayoutTree
     {
         $metadata = [
             LayoutPartData::build()

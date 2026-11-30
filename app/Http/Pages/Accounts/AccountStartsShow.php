@@ -9,7 +9,7 @@ use App\Http\Pages\Page;
 use App\Accounts\Data\StartAccountData;
 use App\Accounts\Enums\AccountStatus;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
@@ -22,7 +22,7 @@ final readonly class AccountStartsShow extends Page
 {
     public function __construct(private DriverCatalogue $drivers) {}
 
-    public function of(StartAccountData $use): DeclaredLayoutData
+    public function of(StartAccountData $use): LayoutTree
     {
         $ended = $use->endedAt === null
             ? LayoutPartData::build()->asText()->key('ended')->value('Still running')->style('muted')->finish()

@@ -9,7 +9,7 @@ use Domain\Plans\Http\Pages\Plans\Task as PlanTaskPageData;
 
 use App\CommandRules\Enums\ReadView;
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Http\Pages\Plans\PlansTasksShow;
@@ -41,7 +41,7 @@ final readonly class TaskBuilder implements ContextPageBuilder
         return PlanTaskPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(PlanTaskRequest::class, $visit);
 

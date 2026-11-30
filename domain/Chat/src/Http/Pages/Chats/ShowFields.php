@@ -6,14 +6,14 @@ namespace Domain\Chat\Http\Pages\Chats;
 
 use Domain\Chat\Http\Pages\Chats\Show as ChatPageData;
 
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class ShowFields
 {
-    private DeclaredLayoutData $shown;
+    private LayoutTree $shown;
 
-    public function shown(DeclaredLayoutData $shown): self
+    public function shown(LayoutTree $shown): self
     {
         $this->shown = $shown;
 

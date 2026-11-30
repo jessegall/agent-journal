@@ -25,8 +25,6 @@ final class NotesPageDataFields
             throw MissingFields::forType(NotesPageData::class, 'texts');
         }
 
-        return new NotesPageData(
-            texts: $this->texts,
-        );
+        return NotesPageData::showing(NotesLayout::of('notes', $this->texts));
     }
 }

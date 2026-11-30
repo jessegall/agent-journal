@@ -11,7 +11,7 @@ use App\Http\Pages\Profiles\ProfilesIndex;
 use App\Http\Pages\Profiles\ProfilesShow;
 use App\Http\Requests\Profiles\ProfilePageRequest;
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Illuminate\Http\Request;
 
@@ -33,7 +33,7 @@ final readonly class ShowBuilder implements ContextPageBuilder
         return ProfilePageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(ProfilePageRequest::class, $visit);
 

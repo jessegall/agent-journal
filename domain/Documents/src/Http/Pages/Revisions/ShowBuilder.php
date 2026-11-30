@@ -8,7 +8,7 @@ use App\Web\Creation\SurfaceContext;
 use Domain\Documents\Http\Pages\Revisions\Show as RevisionPageData;
 
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Domain\Documents\Contracts\Documents\DocumentResolver;
 use Domain\Documents\Http\Pages\Revisions\RevisionsShow;
@@ -33,7 +33,7 @@ final readonly class ShowBuilder implements ContextPageBuilder
         return RevisionPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(RevisionPageRequest::class, $visit);
 

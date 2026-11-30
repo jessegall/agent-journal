@@ -9,10 +9,7 @@ use App\Navigation\Declarations\DomainClient;
 use App\Reflection\Contracts\ReflectorFactory;
 use App\Support\ClientDeclarations;
 use App\Support\DeclaredType;
-use App\Support\Reflector;
-use App\Web\Creation\Contracts\WindowBuilder;
 use App\Web\Creation\Exceptions\InvalidSurface;
-use Spatie\LaravelData\Data;
 
 final class DeclaredSurfaceCheck
 {
@@ -63,17 +60,6 @@ final class DeclaredSurfaceCheck
     {
         $this->assertProduct($owner, $key, $window);
         $this->assertBuilder($key, $window, $this->windows);
-
-        $type = $this->reflectors->find($window->type)->getOrCall(
-            static fn () => throw InvalidSurface::windowType($key, $window->type),
-        );
-
-        $parent = $type->parent();
-
-        if (is_subclass_of($window->builder, WindowBuilder::class)
-            && $parent->filter(static fn (Reflector $class): bool => $class->name() === Data::class)->isEmpty()) {
-            throw InvalidSurface::windowType($key, $window->type);
-        }
 
         $file = $owner->componentFile($key, $window->component);
 

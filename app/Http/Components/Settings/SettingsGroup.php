@@ -9,7 +9,7 @@ use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
 use App\Http\Components\Heading\HeadedPage;
 use App\Http\Components\Layout\LayoutPartData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 
 use App\Web\Creation\Buildable;
 
@@ -39,7 +39,7 @@ final readonly class SettingsGroup
         private bool $isLeading = false,
     ) {}
 
-    public static function page(self ...$groups): DeclaredLayoutData
+    public static function page(self ...$groups): LayoutTree
     {
         return HeadedPage::of(
             'settings',

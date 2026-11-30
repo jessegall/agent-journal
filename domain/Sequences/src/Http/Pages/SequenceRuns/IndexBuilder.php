@@ -10,7 +10,7 @@ use Domain\Sequences\Http\Pages\SequenceRuns\Index as SequenceRunsPageData;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\Exceptions\InvalidActorText;
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Domain\Sequences\Http\Pages\SequenceRuns\SequenceRunsIndex;
 use Domain\Sequences\Http\Requests\SequenceRunsRequest;
@@ -37,7 +37,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
         return SequenceRunsPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(SequenceRunsRequest::class, $visit);
 

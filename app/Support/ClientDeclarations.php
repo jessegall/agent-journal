@@ -236,39 +236,6 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
     }
 
     /**
-     * Every native part a declared layout may mount, by the name a layout part gives it, with its component file.
-     *
-     * @return array<string, string>
-     */
-    public function nativeParts(): array
-    {
-        $parts = [];
-
-        foreach ($this->owners as $owner) {
-            foreach ($owner->nativeParts as $part) {
-                $binding = $this->renderers->bindings[$part];
-                $parts[$binding->wireKey()] = $binding->file;
-            }
-        }
-
-        return $parts;
-    }
-
-    public function sectionsIn(string $page, string $slot, WindowInstance|null $instance = null): array
-    {
-        return array_values(array_map(
-            fn (RegisteredSection $section) => SlotSectionData::from([
-                'propName' => $instance?->prop($section->propName) ?? $section->propName,
-                'component' => $section->componentName(),
-            ]),
-            array_filter(
-                $this->sections(),
-                fn (RegisteredSection $section) => $section->host->key === $page && $section->slot->key === $slot,
-            ),
-        ));
-    }
-
-    /**
      * @return list<RegisteredAction>
      */
     public function actions(): array

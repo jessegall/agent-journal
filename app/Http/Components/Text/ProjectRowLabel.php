@@ -10,7 +10,7 @@ use App\Http\Components\Layout\LayoutPartData;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Enums\ProjectSelectionType;
-use App\Support\Layout\Contracts\ProjectRowLabel as ProjectRowLabelContract;
+use App\Http\Components\Layout\Contracts\ProjectRowLabel as ProjectRowLabelContract;
 use App\Values\ProjectOwner;
 
 /**

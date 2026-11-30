@@ -6,16 +6,16 @@ namespace App\Http\Components\Native;
 
 use App\Http\Components\Component\Component;
 use App\Http\Components\Layout\LayoutPartData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 
 /**
  * A page that is one native part at full height, with no head and no padding, such as Home or a terminal.
  */
 final readonly class NativePage
 {
-    public static function of(string $key, Component $native): DeclaredLayoutData
+    public static function of(string $key, Component $native): LayoutTree
     {
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()

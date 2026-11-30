@@ -11,7 +11,7 @@ use App\Projects\Contracts\ProjectDestination;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectSelectionType;
-use App\Support\Layout\Contracts\ProjectField as ProjectFieldContract;
+use App\Http\Components\Layout\Contracts\ProjectField as ProjectFieldContract;
 
 /**
  * The Project field of a create dialog: under All projects a choice of every project, by label with the key beside a

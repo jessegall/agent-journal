@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { Component } from "vue";
 import { computed, onScopeDispose } from "vue";
 import { isPropStale } from "@/composables/usePageChanges";
 import { useWindowProps } from "@/composables/useWindowProps";
@@ -16,7 +15,6 @@ import ResultView from "./ResultView.vue";
  */
 const props = withDefaults(
   defineProps<{
-    component?: Component;
     propName: string;
     pageKey?: string;
     askOnStart?: boolean;
@@ -59,12 +57,6 @@ const { result, keptData, retry } = useWindowProps(
     >
       <template #content="{ data }">
         <ComponentView v-if="isComponentNode(data)" :node="data" />
-        <component v-else-if="pageKey === undefined" :is="component" :data="data" />
-        <component
-          v-else
-          :is="component"
-          v-bind="data as Record<string, unknown>"
-        />
       </template>
     </ResultView>
   </div>

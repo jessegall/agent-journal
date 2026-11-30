@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace App\Declarations;
 
 use App\Http\Components\Page\Page as DrawablePage;
-use App\Navigation\Contracts\PresentsLayout;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
 use App\Support\Reflector;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use App\Web\Creation\Contracts\ContextWindowBuilder;
-use App\Web\Creation\Contracts\PageBuilder;
-use App\Web\Creation\Contracts\WindowBuilder;
 use App\Web\Creation\Exceptions\MissingFields;
 use App\Web\Creation\SurfaceDefinition;
 use App\Web\Exceptions\InvalidPageDeclaration;
@@ -29,7 +26,7 @@ final class PageFields
     /** @var class-string<Data> */
     private string $pageType;
 
-    /** @var class-string<PageBuilder|ContextPageBuilder> */
+    /** @var class-string<ContextPageBuilder> */
     private string $pageBuilder;
 
     private string $component;
@@ -65,7 +62,7 @@ final class PageFields
         return $this;
     }
 
-    /** @param  class-string<PageBuilder|ContextPageBuilder>  $builder */
+    /** @param  class-string<ContextPageBuilder>  $builder */
     public function pageBuilder(string $builder): self
     {
         $this->pageBuilder = $builder;
@@ -85,7 +82,7 @@ final class PageFields
 
     /**
      * @param  class-string<Data>  $type
-     * @param  class-string<WindowBuilder|ContextWindowBuilder>  $builder
+     * @param  class-string<ContextWindowBuilder>  $builder
      */
     public function withWindow(string $type, string $builder, string $component): self
     {
@@ -111,7 +108,7 @@ final class PageFields
 
         $type = Reflector::factory()->make($this->pageType);
 
-        if (! $type->isSubclassOf(PresentsLayout::class) && ! $type->isSubclassOf(DrawablePage::class)) {
+        if (! $type->isSubclassOf(DrawablePage::class)) {
             throw InvalidPageDeclaration::typePresentsNoLayout($this->key, $this->pageType);
         }
 

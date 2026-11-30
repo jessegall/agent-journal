@@ -8,7 +8,7 @@ use App\Web\Creation\SurfaceContext;
 use Domain\Sequences\Http\Pages\Sequences\Show as SequencePageData;
 
 use App\Reads\PageFormRequests;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Domain\Sequences\Exceptions\SequenceMissing;
 use Domain\Sequences\Http\Pages\Sequences\SequencesShow;
@@ -35,7 +35,7 @@ final readonly class ShowBuilder implements ContextPageBuilder
         return SequencePageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(SequenceRequest::class, $visit);
 

@@ -12,7 +12,6 @@ import { providePaneLayout } from '@/components/panes/usePaneLayout';
 import { useWindowKeys } from '@/components/panes/useWindowKeys';
 import WindowHost from '@/components/framework/WindowHost.vue';
 import type { WindowResult } from '@/generated/types/page-props';
-import { componentNamed } from '@/framework/manifestComponents';
 import type { HomeData, HomeWindowData } from '@/types/generated';
 import AgentBar from './AgentBar.vue';
 import InformationBar from './InformationBar.vue';
@@ -159,7 +158,6 @@ function showIn(hosted: { propName: string; queryKey: string }, path: string): v
                 :key="section.propName"
             >
                 <WindowHost
-                    :component="componentNamed(section.component)"
                     :prop-name="section.propName"
                     :ask-on-start="false"
                 />

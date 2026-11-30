@@ -11,7 +11,7 @@ use App\Http\Pages\Page;
 use App\Notifications\Data\ReadReceiptPartData;
 use App\Processes\Data\RunOutcomeData;
 use App\Processes\Data\RunOutcomeSummaryData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Layout\LayoutPartData;
@@ -23,7 +23,7 @@ use App\Http\Components\Collection\LayoutRowData;
  */
 final readonly class ProcessRunsOutcome extends Page
 {
-    public function of(RunOutcomeData $outcome): DeclaredLayoutData
+    public function of(RunOutcomeData $outcome): LayoutTree
     {
         if (! $outcome->summary instanceof RunOutcomeSummaryData) {
             return DetailPage::build()->title('Run outcome')->finish()

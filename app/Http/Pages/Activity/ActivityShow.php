@@ -9,7 +9,7 @@ use App\Http\Pages\Activity\Partials\ActivityFeedPart;
 use App\Http\Pages\Page;
 
 use App\Agents\Activity\Data\ActivityWindowData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Native\NativePage;
 
 /**
@@ -17,7 +17,7 @@ use App\Http\Components\Native\NativePage;
  */
 final readonly class ActivityShow extends Page
 {
-    public function of(ActivityWindowData $activity): DeclaredLayoutData
+    public function of(ActivityWindowData $activity): LayoutTree
     {
         return NativePage::of(
             'activity',

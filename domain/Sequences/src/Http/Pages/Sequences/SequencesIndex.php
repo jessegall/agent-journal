@@ -9,7 +9,7 @@ use App\Http\Pages\Page;
 use App\Http\Pages\CreationDialog;
 use App\Navigation\Contracts\DraftProducers;
 use App\Settings\Enums\ActionMethod;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Detail\LayoutBackData;
@@ -33,7 +33,7 @@ final readonly class SequencesIndex extends Page
     /**
      * @param  list<LayoutPartData>  $reader  the chosen sequence's reader, none for the index address
      */
-    public function of(string $chosenId, array $reader): DeclaredLayoutData
+    public function of(string $chosenId, array $reader): LayoutTree
     {
         $sequences = array_values(Sequence::query()->newestCreatedFirst()->limit(self::LIST_LIMIT)->get()->all());
 

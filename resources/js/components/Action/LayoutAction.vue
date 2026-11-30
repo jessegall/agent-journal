@@ -8,7 +8,7 @@ import { useHostProp } from "@/framework/hostProp";
 import { useWindowReload } from "@/framework/useWindowQuery";
 import type { LayoutPartData } from "@/generated/types/core";
 import type { WindowResult } from "@/generated/types/page-props";
-import { useLayoutAppend } from "@/components/layout/layoutAppend";
+import { useAppendTarget } from "@/components/List/listPaging";
 import { useLayoutForm } from "@/components/layout/layoutForm";
 
 // An action of a declared layout: a link to a page, led by its icon, a link that changes only its own window's query,
@@ -19,7 +19,7 @@ const reload = useWindowReload();
 const page = usePage();
 const form = useLayoutForm();
 const hostProp = useHostProp();
-const isAppending = useLayoutAppend();
+const appendTarget = useAppendTarget();
 const isReading = ref(false);
 const failed = ref(false);
 const reasonId = `layout-reason-${useId()}`;
@@ -39,15 +39,17 @@ function act(): void {
 }
 
 function showMore(): void {
-  if (isReading.value || props.part.action === undefined) {
+  const action = props.part.action;
+  if (isReading.value || action?.appendTo === undefined) {
     return;
   }
 
+  const target = action.appendTo;
   isReading.value = true;
   failed.value = false;
-  isAppending.value = true;
+  appendTarget.value = target;
 
-  reload(props.part.action.query, {
+  reload(action.query, {
     onSuccess: () => {
       const result = page.props[hostProp] as WindowResult<unknown> | undefined;
       failed.value = result?.status !== "ready";
@@ -64,7 +66,7 @@ function showMore(): void {
     },
     onFinish: () => {
       isReading.value = false;
-      isAppending.value = failed.value;
+      appendTarget.value = failed.value ? target : null;
     },
   });
 }
@@ -94,7 +96,7 @@ function showMore(): void {
       >{{ part.text }}</Button
     >
   </template>
-  <template v-else-if="part.action?.appends">
+  <template v-else-if="part.action?.appendTo">
     <span class="inline-flex items-center gap-2">
       <Button
         :variant="style"

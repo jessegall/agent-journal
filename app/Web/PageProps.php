@@ -167,9 +167,11 @@ final readonly class PageProps
         foreach ($page->page->componentSlots as $slot) {
             $policy = $this->policies->forType($slot->type);
             $name = $slot->propFor($instance);
-            $selected = $request->isPartialFor($component)
-                ? $request->selectsProp($component, $name)
-                : ! $policy->prop->isOptional && $policy->prop->deferred === null;
+            $selected = match (true) {
+                $policy->prop->isOptional => $request->asksFor($component, $name),
+                $request->isPartialFor($component) => $request->selectsProp($component, $name),
+                default => $policy->prop->deferred === null,
+            };
             $checks = [...$page->visibilityChecks(), ...$policy->checks];
 
             if (! $this->owners->isAvailable($page->owner) || ! $this->visibility->allow($checks)) {
@@ -196,9 +198,9 @@ final readonly class PageProps
         array $checks,
     ): mixed {
         $policy = $this->policies->forType($slot->type);
-        $reader = Container::getInstance()->make($slot->reader);
         $context = $this->surfaceContexts->forVisit($request, window: $instance, tableSlot: $slot->table);
-        $input = $selected ? $reader->validate($context, $slot) : null;
+        $reader = $selected ? Container::getInstance()->make($slot->reader) : null;
+        $input = $reader?->validate($context, $slot);
         $admitted = $this->surfaceContexts->forVisit(
             $request,
             window: $instance,
@@ -206,7 +208,8 @@ final readonly class PageProps
             tableSlot: $slot->table,
         );
         $read = fn () => $this->windowResults->slot($name, $slot, $checks, function () use ($reader, $admitted, $slot) {
-            $node = $reader->read($admitted, $slot);
+            $source = $reader ?? Container::getInstance()->make($slot->reader);
+            $node = $source->read($admitted, $slot);
             $this->componentTree->assertValid($node);
 
             return $node;

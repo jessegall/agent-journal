@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Components\Publication;
 
 use App\Http\Components\Layout\LayoutPartData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 
 use App\Connections\Layout\LayoutBodyData;
 use App\Web\Creation\Buildable;
@@ -49,7 +49,7 @@ final readonly class PublicationPage
     /**
      * The page as a layout, showing the tab the window's query chose, or the first when it chose none it has.
      */
-    public function layout(string $chosen): DeclaredLayoutData
+    public function layout(string $chosen): LayoutTree
     {
         $header = LayoutPartData::build()
             ->asBox()
@@ -67,7 +67,7 @@ final readonly class PublicationPage
             )
             ->finish();
 
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()

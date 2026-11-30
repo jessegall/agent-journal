@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects;
 
+use App\Http\Pages\Page;
+
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
 use App\Projects\Contracts\ProjectDirectory;
@@ -11,30 +13,30 @@ use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectLocationData;
 use App\Projects\Values\WorkspacePlace;
 use App\Settings\Enums\ActionMethod;
-use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\EmptyListState;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\ListPage;
-use App\Support\Layout\ListPaging;
-use App\Support\Layout\SettingsGroup;
-use App\Support\Layout\SettingsRow;
-use App\Support\Layout\SettingsRowFields;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\List\ListPage;
+use App\Http\Components\List\ListPaging;
+use App\Http\Components\Settings\SettingsGroup;
+use App\Http\Components\Settings\SettingsRow;
+use App\Http\Components\Settings\SettingsRowFields;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
-final readonly class ProjectsIndex extends ProjectsPage
+final readonly class ProjectsIndex extends Page
 {
     private const string CONSEQUENCES = 'A running session ends. Tasks and plans it holds in the project it leaves '
         .'are released. Its memories go with it.';
 
     public function __construct(private ProjectDirectory $projects) {}
 
-    public function of(string $shown, int $assignedPage, int $otherPage): DeclaredLayoutData
+    public function of(string $shown, int $assignedPage, int $otherPage): LayoutTree
     {
         $projects = $this->projects->listed();
         $chosenId = $shown === '' && $projects !== [] ? $projects[0]->id : $shown;

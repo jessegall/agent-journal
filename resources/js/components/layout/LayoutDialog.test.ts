@@ -45,8 +45,8 @@ function dialog(
 ): LayoutPartData {
   const action: NonNullable<LayoutPartData["action"]> =
     href === undefined
-      ? { query: {}, submits: false, appends: false }
-      : { query: {}, submits: false, appends: false, href };
+      ? { query: {}, submits: false }
+      : { query: {}, submits: false, href };
 
   return part({
     tag: "dialog", renderer: "core:components/Dialog/LayoutDialog",

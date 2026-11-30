@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Layout;
+namespace App\Http\Components\Layout;
 
-use App\Http\Components\Layout\LayoutPartData;
 
 use App\Web\Creation\Exceptions\MissingFields;
 
-final class DeclaredLayoutDataFields
+final class LayoutTreeFields
 {
     private LayoutPartData $root;
 
@@ -19,13 +18,13 @@ final class DeclaredLayoutDataFields
         return $this;
     }
 
-    public function finish(): DeclaredLayoutData
+    public function finish(): LayoutTree
     {
         if (! isset($this->root)) {
-            throw MissingFields::forType(DeclaredLayoutData::class, 'root');
+            throw MissingFields::forType(LayoutTree::class, 'root');
         }
 
-        return new DeclaredLayoutData(
+        return new LayoutTree(
             root: $this->root,
         );
     }

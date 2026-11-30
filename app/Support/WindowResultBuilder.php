@@ -14,7 +14,6 @@ use App\Declarations\ResolverDefinition;
 use App\Engine\Enums\RefusalCode;
 use App\Exceptions\PrivateRecordMissing;
 use App\Exceptions\ReaderDataMismatch;
-use App\Navigation\Contracts\PresentsLayout;
 use App\Navigation\Contracts\RecordWindow;
 use App\Navigation\Contracts\WindowOffers;
 use App\Navigation\Contracts\WindowResults as WindowResultsContract;
@@ -115,10 +114,7 @@ final readonly class WindowResultBuilder implements WindowResultsContract
             $record = $windowContent instanceof RecordWindow ? $windowContent->shownRecord() : None::create();
             $offer = $record->flatMap($this->offers->offerFor(...));
 
-            // A layout result is sent as the layout it presents, never with its server-only facts.
-            $shown = $windowContent instanceof PresentsLayout
-                ? $windowContent->layout()->toArray()
-                : $windowContent->toArray();
+            $shown = $windowContent->toArray();
 
             return $offer->map(fn (WindowOfferData $made) => ReadyWindow::offering($shown, $made))
                 ->getOrCall(fn () => ReadyWindow::of($shown));

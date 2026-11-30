@@ -49,7 +49,7 @@ final class FileGetTest extends GuardedRouteEntryTestCase
         $offline = $layout->of($this->file(FileWindowStatus::Offline, Optional::create()))->root;
 
         $this->assertSame('markdown', $markdown->children[0]->children[0]->key);
-        $this->assertSame('connections/FileLinesPart', $code->children[0]->toArray()['native']['component']);
+        $this->assertSame('connections:connections/pages/connections/FileLinesPart', $code->children[0]->toArray()['native']['renderer']);
         $this->assertSame('retry', $offline->children[0]->style);
     }
 

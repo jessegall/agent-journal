@@ -30,7 +30,7 @@ use App\Settings\Enums\SettingSource;
 use App\Settings\Enums\SettingType;
 use App\Settings\SettingRegistry;
 use App\Settings\SettingsValues;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Detail\LayoutBackData;
@@ -83,7 +83,7 @@ final readonly class SettingsIndex extends Page
      * @param  string  $chosen  the key of the group to read, or '' for the first
      * @param  bool  $isFromIntegrations  whether the Integrations warning sent the owner here, so the page leads back
      */
-    public function layout(ConnectionCursors $cursors, string $chosen, bool $isFromIntegrations): DeclaredLayoutData
+    public function layout(ConnectionCursors $cursors, string $chosen, bool $isFromIntegrations): LayoutTree
     {
         $groups = [];
 

@@ -57,7 +57,7 @@ vi.mock("@inertiajs/vue3", () => ({
       options.onCancelToken?.({ cancel: () => undefined });
       options.only.forEach(
         (prop) =>
-          (page.props[prop] = { status: "ready", data: { name: "Plans" } }),
+          (page.props[prop] = { status: "ready", data: { renderer: "plans:sample", key: "plans", name: "Plans" } }),
       );
       options.onSuccess?.(page);
       options.onFinish?.();
@@ -72,18 +72,19 @@ vi.mock("@/framework/appContext", () => ({
   useAppContext: () => ({ viewer: { value: { id: "user-1" } } }),
 }));
 
+vi.mock("@/components/ComponentView/componentNode", () => ({
+  isComponentNode: () => true,
+}));
+vi.mock("@/components/ComponentView/ComponentView.vue", () => ({
+  default: { props: ["node"], template: "<p>The {{ node.name.toLowerCase() }}</p>" },
+}));
+
 const { useLiveVisits } = await import("@/composables/usePageChanges");
 const { default: WindowHost } = await import("./WindowHost.vue");
-
-const PlansWindow = defineComponent({
-  props: { name: { type: String, required: true } },
-  setup: (props) => () => h("p", `The ${props.name.toLowerCase()}`),
-});
 
 function openPlansWindow() {
   return mount(WindowHost, {
     props: {
-      component: PlansWindow,
       propName: "window_plans",
       pageKey: "plans",
       subject: "Plans",

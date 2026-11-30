@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Components\Page;
 
 use App\Http\Components\Layout\LayoutPartData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
@@ -20,7 +20,7 @@ class RecipePage extends Page
         parent::__construct($key, $title);
     }
 
-    final public static function showing(DeclaredLayoutData $layout): static
+    final public static function showing(LayoutTree $layout): static
     {
         return static::from([
             'key' => $layout->root->key,

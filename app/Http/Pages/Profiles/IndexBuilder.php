@@ -8,7 +8,7 @@ use App\Http\Pages\Profiles\Index as ProfilesPageData;
 use App\Web\Creation\SurfaceContext;
 
 use App\Http\Pages\Profiles\ProfilesIndex;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 
 /**
@@ -23,7 +23,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
         return ProfilesPageData::build()->shown($this->content())->finish();
     }
 
-    private function content(): DeclaredLayoutData
+    private function content(): LayoutTree
     {
         return $this->index->of('', []);
     }

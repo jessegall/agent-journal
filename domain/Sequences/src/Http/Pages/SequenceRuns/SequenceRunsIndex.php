@@ -8,7 +8,7 @@ use App\Http\Pages\Page;
 
 use App\Actors\Contracts\ActorLabels;
 use App\Support\ActorReference;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Layout\LayoutPartData;
@@ -40,7 +40,7 @@ final readonly class SequenceRunsIndex extends Page
         SequenceRunPage $runs,
         string $chosenRunId = '',
         array $reader = [],
-    ): DeclaredLayoutData {
+    ): LayoutTree {
         $query = [
             'actor' => $follower->text(),
             'page' => $runs->page->number,
@@ -64,7 +64,7 @@ final readonly class SequenceRunsIndex extends Page
     /**
      * The list when no actor follows a run yet.
      */
-    public function none(): DeclaredLayoutData
+    public function none(): LayoutTree
     {
         return ListPage::build()
             ->title('Runs')

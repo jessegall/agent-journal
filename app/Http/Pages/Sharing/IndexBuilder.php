@@ -12,7 +12,7 @@ use App\Models\Sharing\Share;
 use App\Models\Sharing\ShareGatewayConfiguration;
 use App\Reads\PageFormRequests;
 use App\Sharing\Data\ShareRowData;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Illuminate\Http\Request;
 
@@ -33,7 +33,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
         return ShareListPageData::build()->shown($this->content($visit))->finish();
     }
 
-    private function content(Request $visit): DeclaredLayoutData
+    private function content(Request $visit): LayoutTree
     {
         $input = $this->requests->forVisit(ShareListRequest::class, $visit);
 

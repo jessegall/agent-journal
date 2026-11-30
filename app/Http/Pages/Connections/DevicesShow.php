@@ -8,7 +8,7 @@ use App\Http\Pages\Page;
 
 use App\Connections\Data\DeviceApprovalData;
 use App\Settings\Enums\ActionMethod;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Form\LayoutFormData;
@@ -22,7 +22,7 @@ use App\Http\Components\Collection\LayoutRowData;
  */
 final readonly class DevicesShow extends Page
 {
-    public function of(DeviceApprovalData $request): DeclaredLayoutData
+    public function of(DeviceApprovalData $request): LayoutTree
     {
         $isRevoked = $request->isBindingRevoked || $request->state === 'revoked';
         $canApprove = $request->state === 'pending' && ! $request->isBindingRevoked;

@@ -38,9 +38,6 @@ final class CollectionPageDataFields
             throw MissingFields::forType(CollectionPageData::class, 'texts');
         }
 
-        return new CollectionPageData(
-            collection: $this->collection,
-            texts: $this->texts,
-        );
+        return CollectionPageData::showing(NotesLayout::of('collection', $this->texts));
     }
 }

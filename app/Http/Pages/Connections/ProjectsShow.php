@@ -10,7 +10,7 @@ use App\Http\Pages\Page;
 
 use App\Connections\Data\ProjectWindowData;
 use App\Projects\Enums\ProjectWindowStatus;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Native\NativePage;
@@ -22,7 +22,7 @@ use App\Http\Components\Native\NativePage;
  */
 final readonly class ProjectsShow extends Page
 {
-    public function of(ProjectWindowData $project): DeclaredLayoutData
+    public function of(ProjectWindowData $project): LayoutTree
     {
         return match ($project->status) {
             ProjectWindowStatus::None => $this->boxOf(
@@ -53,9 +53,9 @@ final readonly class ProjectsShow extends Page
         };
     }
 
-    private function boxOf(LayoutPartData ...$parts): DeclaredLayoutData
+    private function boxOf(LayoutPartData ...$parts): LayoutTree
     {
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(LayoutPartData::build()->asBox()->key('project')->style('stack')->children(...$parts)->finish())
             ->finish();
     }

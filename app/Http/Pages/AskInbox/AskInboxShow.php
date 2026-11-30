@@ -7,7 +7,7 @@ namespace App\Http\Pages\AskInbox;
 use App\Asks\Data\AskCard;
 use App\Asks\Data\AskDetail;
 use App\Asks\Data\AskInbox;
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
@@ -20,7 +20,7 @@ final readonly class AskInboxShow extends AskInboxPage
 {
     public function __construct(private AskInboxIndex $index) {}
 
-    public function of(AskInbox $inbox, AskDetail $ask): DeclaredLayoutData
+    public function of(AskInbox $inbox, AskDetail $ask): LayoutTree
     {
         $card = $ask->card;
 
