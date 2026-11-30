@@ -158,6 +158,7 @@ final class RecordedRunEvents implements RunEvents
             return;
         }
 
+        $this->run->markEnded();
         $this->outcomes->record($this->run, RunLogicalResult::ofRootStatus($rootStatus), RunResultSource::Signed);
     }
 

@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -55,6 +56,8 @@ type CallReplay struct {
 	// closed ends every call still held in its order, once the replay is closed.
 	closed    chan struct{}
 	closeOnce sync.Once
+
+	restarting atomic.Bool
 }
 
 // NewCallReplay plays the scenario's calls on the wire, in the order they were answered.
@@ -122,6 +125,7 @@ func (replay *CallReplay) ServeHTTP(writer http.ResponseWriter, request *http.Re
 	}
 	if call.Answered.IsUpgraded {
 		if replay.isOrdered(index) && !replay.awaitEarlier(request, index) {
+			replay.release(request, index)
 			return
 		}
 		time.Sleep(min(call.Gap, LongestGap))
@@ -138,6 +142,7 @@ func (replay *CallReplay) ServeHTTP(writer http.ResponseWriter, request *http.Re
 		flusher.Flush()
 	}
 	if replay.isOrdered(index) && !replay.awaitEarlier(request, index) {
+		replay.release(request, index)
 		return
 	}
 	time.Sleep(min(call.Gap, LongestGap))
@@ -186,6 +191,40 @@ func (replay *CallReplay) HasUnplayed(method, path string) bool {
 	return false
 }
 
+// RestartHost marks the polls the ending host leaves waiting as never asked, for the host that starts after it.
+func (replay *CallReplay) RestartHost() {
+	replay.restarting.Store(true)
+}
+
+// NextUnplayedIs answers whether the earliest required call still to be asked, in recorded order, has the method and
+// path: every call recorded before it has been asked.
+func (replay *CallReplay) NextUnplayedIs(method, path string) bool {
+	replay.mutex.Lock()
+	defer replay.mutex.Unlock()
+	for index, call := range replay.calls {
+		if replay.played[index] || !replay.isRequired(index) {
+			continue
+		}
+		request := call.Request()
+		return request.Method == method && request.Path == path
+	}
+	return false
+}
+
+// PlayedCount answers how many calls of the method and path have been asked so far.
+func (replay *CallReplay) PlayedCount(method, path string) int {
+	replay.mutex.Lock()
+	defer replay.mutex.Unlock()
+	count := 0
+	for index, call := range replay.calls {
+		request := call.Request()
+		if replay.played[index] && request.Method == method && request.Path == path {
+			count++
+		}
+	}
+	return count
+}
+
 func (replay *CallReplay) isOrdered(index int) bool {
 	call := replay.calls[index]
 	return replay.isLongPoll(call) && replay.OrderGroup != nil && replay.OrderGroup(call) != "" &&
@@ -207,6 +246,17 @@ func (replay *CallReplay) isRequired(index int) bool {
 
 // awaitEarlier waits until every call that was asked while the call waited for its answer, when recorded, was asked
 // here, and answers whether the request is still there to be answered.
+// release gives a recorded poll back when its asker left before its turn came while the replay restarts its host: the
+// call was never answered, so the next lifetime's poll takes it.
+func (replay *CallReplay) release(request *http.Request, index int) {
+	if request.Context().Err() == nil || !replay.restarting.Load() {
+		return
+	}
+	replay.mutex.Lock()
+	defer replay.mutex.Unlock()
+	replay.played[index] = false
+}
+
 func (replay *CallReplay) awaitEarlier(request *http.Request, index int) bool {
 	for !replay.isEarlierPlayed(index) {
 		select {

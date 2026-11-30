@@ -6,6 +6,7 @@ namespace App\Processes\Commands\ReconcileLostRuns;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\RunReconciler;
+use Carbon\CarbonImmutable;
 
 final readonly class ReconcileLostRunsHandler implements CommandHandler
 {
@@ -13,6 +14,6 @@ final readonly class ReconcileLostRunsHandler implements CommandHandler
 
     public function handle(ReconcileLostRunsCommand $command): int
     {
-        return $this->reconciler->reconcile();
+        return $this->reconciler->reconcile(CarbonImmutable::now()->addSeconds($command->secondsAhead));
     }
 }

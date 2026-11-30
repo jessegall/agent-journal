@@ -45,6 +45,8 @@ enum ScenarioStepType: string
     case WaitFor = 'wait-for';
     case RestartHost = 'restart-host';
 
+    case ReconcileRuns = 'reconcile-runs';
+
     /**
      * Whether a step of this type is carried out by a bus command the owner sends, as the application sends it.
      */
@@ -152,7 +154,7 @@ enum ScenarioStepType: string
             ],
             self::KillAgents, self::KillExecutors, self::StopDaemon, self::StartDaemon, self::Install, self::Update,
             self::Repair,
-            self::RestartHost => [],
+            self::RestartHost, self::ReconcileRuns => [],
         };
     }
 }

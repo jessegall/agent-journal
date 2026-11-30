@@ -6,8 +6,10 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"io/fs"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -161,6 +163,37 @@ func TestEachRecordedOutputStopPlaysThroughTheHostWhole(t *testing.T) {
 }
 
 // playThroughTheHostWhole runs the host against both wires of the recording until every recorded call was asked.
+// keptStateOf copies the folders and files of a host's state folder as a killed host leaves them; its sockets died
+// with it and are left out.
+func keptStateOf(t *testing.T, stateFolder string) string {
+	t.Helper()
+	kept := t.TempDir()
+	err := filepath.WalkDir(stateFolder, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		relative, _ := filepath.Rel(stateFolder, path)
+		if entry.IsDir() {
+			return os.MkdirAll(filepath.Join(kept, relative), 0o700)
+		}
+		if !entry.Type().IsRegular() {
+			return nil
+		}
+		content, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(filepath.Join(kept, relative), content, 0o600)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return kept
+}
+
+// inventoryPath is where a host sends its inventory, once at the start of each of its lifetimes.
+const inventoryPath = "/host/inventory"
+
 func playThroughTheHostWhole(t *testing.T, scenario recorded.Scenario) {
 	t.Helper()
 	makeRecordedFolders(t, scenario)
@@ -177,19 +210,40 @@ func playThroughTheHostWhole(t *testing.T, scenario recorded.Scenario) {
 	journal := client.New(enrollment).WithArrangement(string(host.Contained))
 	ctx, stop := context.WithTimeout(t.Context(), replayDeadline)
 	defer stop()
-
-	if _, err := startHostProtocol(ctx, journal, enrollment, t.TempDir(), map[string]string{}, containers,
-		"development", hostProtocolOptions{}); err != nil {
-		t.Fatal(err)
+	stateFolder := t.TempDir()
+	startLifetime := func(stateFolder string) context.CancelFunc {
+		lifetime, end := context.WithCancel(ctx)
+		if _, err := startHostProtocol(lifetime, journal, enrollment, stateFolder, map[string]string{}, containers,
+			"development", hostProtocolOptions{}); err != nil {
+			t.Fatal(err)
+		}
+		return end
 	}
+	endLifetime := startLifetime(stateFolder)
+	lifetimes := 1
 
 	for !journalWire.Calls.IsPlayedWhole() {
 		select {
 		case <-ctx.Done():
+			endLifetime()
 			journalWire.Calls.AssertPlayedWhole(t)
 			docker.AssertPlayedWhole(t)
 			return
 		case <-time.After(100 * time.Millisecond):
 		}
+		// The host restarted where the recording holds its next inventory: once the lifetime sent its own and has
+		// asked all it recorded, it ends, and a new one starts from its state folder as it stood, as a killed host
+		// leaves it with nothing tidied.
+		calls := journalWire.Calls
+		if calls.PlayedCount(http.MethodPost, inventoryPath) == lifetimes &&
+			calls.NextUnplayedIs(http.MethodPost, inventoryPath) {
+			kept := keptStateOf(t, stateFolder)
+			calls.RestartHost()
+			endLifetime()
+			stateFolder = kept
+			endLifetime = startLifetime(stateFolder)
+			lifetimes++
+		}
 	}
+	endLifetime()
 }

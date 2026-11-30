@@ -149,6 +149,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
             // A restart, a crash or a passed deadline leaves Connect work behind, an open gateway among it.
             $schedule
                 ->call(fn (ReconcileIntegrations $integrations) => $integrations->reconcile(CarbonImmutable::now()))
+                ->name('integration reconcile')
                 ->everyMinute()
                 ->withoutOverlapping();
 

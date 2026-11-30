@@ -60,4 +60,23 @@ final class RecordRunEventsTest extends TestCase
             [$run->refresh()->lifecycle, RunOutcome::query()->where('run_id', $run->id)->sole()->result],
         );
     }
+
+    public function test_a_run_that_finishes_is_no_longer_running_and_keeps_its_result(): void
+    {
+        $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
+            ->processRun('Build', 'go build ./...')
+            ->runningPart('Build', new PartKey(1, 1, 'go'))
+            ->processRunCalled('Build');
+        $run->consumeFor('runner-key', (string) config('app.key'));
+
+        $this->app->make(CommandBus::class)->run(new RecordRunEventsCommand(
+            $run->id,
+            json_encode(['events' => [['sequence' => 1, 'type' => RunEventType::RunFinished->value, 'code' => 0]]], JSON_THROW_ON_ERROR),
+        ));
+
+        $this->assertSame(
+            [LifecycleStatus::Ended, RunLogicalResult::Succeeded],
+            [$run->refresh()->lifecycle, RunOutcome::query()->where('run_id', $run->id)->sole()->result],
+        );
+    }
 }

@@ -269,8 +269,15 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     }
 
     /**
-     * Records that the run was stopped and why; a stopped run never ends with a pass.
-     *
+     * Records that the run's supervisor reported its end, so it is no longer running.
+     */
+    public function markEnded(): void
+    {
+        $this->lifecycle = LifecycleStatus::Ended;
+        $this->save();
+    }
+
+    /**
      * Nothing more will come from the run's supervisor; its unfinished parts were marked lost.
      */
     public function markLost(): void
