@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support\Assertions\Facts;
 
-use App\Stacks\AgentStack;
-use App\Stacks\StateLoading\StateValues;
+use App\States\AgentStack;
+use App\States\StateLoading\StateValues;
 use Tests\Support\Assertions\Contracts\Facts;
 
 /**

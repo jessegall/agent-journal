@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use App\Stacks\Contracts\Work\AgentFocusStore;
+use App\States\Contracts\Work\AgentFocusStore;
 use Domain\Tasks\Commands\FocusTask\FocusTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;

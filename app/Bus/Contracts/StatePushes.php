@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use App\Values\StackTarget;
 
 /**

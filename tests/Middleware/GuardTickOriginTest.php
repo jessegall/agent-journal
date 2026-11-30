@@ -16,7 +16,7 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\EngineFrameTime;
 use App\Projects\Contracts\CurrentProject;
 use App\Sessions\Commands\MarkSilentSessions\MarkSilentSessionsCommand;
-use App\Stacks\StateLoading\RegisteredStateType;
+use App\States\StateLoading\RegisteredStateType;
 use App\Support\Ticks\TickCommands;
 use App\Time\Contracts\MonotonicClock;
 use App\Time\Contracts\ServerClock;

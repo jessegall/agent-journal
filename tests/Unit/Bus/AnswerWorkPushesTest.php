@@ -8,7 +8,7 @@ use App\Bus\Answers\AnswerFrame;
 use App\Bus\Answers\AnswerWork;
 use App\Bus\Enums\AnswerSlot;
 use App\Bus\EventUnit;
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Bus\Answers\MockOrigin;
 use Tests\Fixtures\Bus\Answers\RecordingStatePushes;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks\StateEffects;
 
 use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use App\Support\Inputs\StopRequested;
 use App\Support\RecordIdentity;
 

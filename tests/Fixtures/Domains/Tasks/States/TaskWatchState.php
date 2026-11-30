@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Tasks\States;
 
-use App\Stacks\AgentState;
-use App\Stacks\Attributes\StateType;
-use App\Stacks\Contracts\Work\DurableState;
-use App\Stacks\Decisions\ContextLine;
-use App\Stacks\References\SubjectReference;
+use App\States\AgentState;
+use App\States\Attributes\StateType;
+use App\States\Contracts\Work\DurableState;
+use App\States\Decisions\ContextLine;
+use App\States\References\SubjectReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use Domain\Tasks\Events\TaskCancelled;

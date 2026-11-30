@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use Closure;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ShellAdmission as ShellAdmissionContract;
 use App\Access\ShellAdmission;
@@ -81,8 +82,9 @@ final class ProcessesServiceProvider extends ServiceProvider
         $this->app->scoped(ActiveRules::class);
         $this->app->scoped(ShellAdmissionContract::class, ShellAdmission::class);
 
+        // A Closure parameter is built by its type, so the binding names Closure, not the parameter.
         $this->app->when(ShellAdmission::class)
-            ->needs('$classifier')
+            ->needs(Closure::class)
             ->give(fn (Application $app) => fn () => $app->make(CommandClassifierContract::class));
 
         $this->app->scoped(VerificationTiming::class, OpenTiming::class);

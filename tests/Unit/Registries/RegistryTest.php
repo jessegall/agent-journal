@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Registries;
 
-use App\Stacks\Exceptions\StateTypeRepeated;
-use App\Stacks\Exceptions\StateTypeUnknown;
+use App\States\Exceptions\StateTypeRepeated;
+use App\States\Exceptions\StateTypeUnknown;
 use App\Support\Registry;
 use PHPUnit\Framework\TestCase;
 

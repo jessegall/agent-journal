@@ -21,7 +21,7 @@ final readonly class JsonDecodeScan implements FileScan
 {
     public function key(): string
     {
-        return 'json-decodes-2';
+        return 'json-decodes-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -41,13 +41,27 @@ final readonly class JsonDecodeScan implements FileScan
 
             $results[] = [
                 'line' => $call->getStartLine(),
-                'class' => $isStatic ? $receivingCall->class->toString() : null,
+                'class' => $isStatic ? self::classOf($receivingCall->class, $call) : null,
                 'method' => $isStatic ? $receivingCall->name->toString() : null,
                 'marked' => self::markedMethod($call),
             ];
         }
 
         return $results;
+    }
+
+    /**
+     * The class a static call names, its enclosing class for self or static.
+     */
+    private static function classOf(Node\Name $name, Node $call): string
+    {
+        if (! in_array($name->toLowerString(), ['self', 'static'], true)) {
+            return $name->toString();
+        }
+
+        $class = DeclaredTypes::enclosing($call, Node\Stmt\ClassLike::class);
+
+        return $class?->namespacedName?->toString() ?? $name->toString();
     }
 
     /**

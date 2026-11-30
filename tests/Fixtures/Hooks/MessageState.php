@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\Stacks\AgentState;
-use App\Stacks\Decisions\MessageLine;
+use App\States\AgentState;
+use App\States\Decisions\MessageLine;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\StopRequested;
 use Tests\Support\TestText;

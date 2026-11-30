@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support\StateCatalog\Registration\Contracts;
 
-use App\Stacks\Exceptions\StateTypeRepeated;
-use App\Stacks\Exceptions\StateTypesFrozen;
-use App\Stacks\StateLoading\RegisteredStateType;
+use App\States\Exceptions\StateTypeRepeated;
+use App\States\Exceptions\StateTypesFrozen;
+use App\States\StateLoading\RegisteredStateType;
 
 /**
  * Where a domain registers its own state types, while the state types are built once per worker.

@@ -257,6 +257,7 @@ Load older
 Loading
 Loading notifications…
 Make it the default once it is ready
+Manage agents
 Mark all read
 Mark read
 Menus and lists
@@ -543,6 +544,7 @@ Terminal size: {{ view.geometry }}
 Tests and checks
 That conversation belongs to another agent.
 That conversation is not one this agent can continue.
+That conversation ran in a different workspace. Start a new conversation.
 That conversation ran on another driver; start a new conversation instead.
 That conversation was for other work; start a new conversation instead.
 That item is no longer available.

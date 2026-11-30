@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Mcp\Tools\JournalTool;
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use App\Support\Command;
 use App\Support\Reflector;
 use PHPUnit\Framework\TestCase;

@@ -11,9 +11,9 @@ use App\Bus\Exceptions\ChildDispatchFailed;
 use App\Bus\Exceptions\DroppedAnswerOrigin;
 use App\Bus\Exceptions\HandlerAnswerRefused;
 use App\Contracts\Events\Event;
-use App\Stacks\AgentState;
-use App\Stacks\Decisions\ContextLine;
-use App\Stacks\Decisions\MessageLine;
+use App\States\AgentState;
+use App\States\Decisions\ContextLine;
+use App\States\Decisions\MessageLine;
 use App\Support\Decisions\Decision;
 use Throwable;
 

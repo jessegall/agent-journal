@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes;
 
 use App\Bus\Contracts\Command;
-use App\Stacks\AgentState;
-use App\Stacks\Attributes\StateType;
-use App\Stacks\Contracts\Work\DurableState;
+use App\States\AgentState;
+use App\States\Attributes\StateType;
+use App\States\Contracts\Work\DurableState;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Values\AgentText;

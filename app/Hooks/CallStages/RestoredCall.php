@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Hooks\CallStages;
 
 use App\Models\Agents\AgentStackRow;
-use App\Stacks\AgentStack;
-use App\Stacks\HookAnswer;
+use App\States\AgentStack;
+use App\States\HookAnswer;
 
 /**
  * A hook call with its agent's stack restored as the call found it.

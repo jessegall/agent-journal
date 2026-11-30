@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\WorkStates;
 
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\FileEditRequested;
 use Tests\Support\TestText;

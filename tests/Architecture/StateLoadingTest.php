@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Reflection\ReflectedProperty;
-use App\Stacks\Attributes\StateType;
-use App\Stacks\StateLoading\RegisteredStateType;
-use App\Stacks\StateLoading\StateValues;
-use App\Stacks\StateTypes;
+use App\States\Attributes\StateType;
+use App\States\StateLoading\RegisteredStateType;
+use App\States\StateLoading\StateValues;
+use App\States\StateTypes;
 use App\Support\Reflector;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;

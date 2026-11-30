@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Mcp\Support;
 
 use App\Mcp\Data\ToolResult;
-use App\Stacks\Contracts\Work\CurrentState;
-use App\Stacks\Frames\Frame;
+use App\States\Contracts\Work\CurrentState;
+use App\States\Frames\Frame;
 use App\Support\AgentContext;
 use App\Values\StackTarget;
 use Illuminate\Contracts\Container\Container;

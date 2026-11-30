@@ -25425,10 +25425,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "9a2f8f6e696c2dd82ba1933021a021bd9a7b39fc",
-        "old_path": "app/Stacks/Declarations/StateEventDeclaration.php",
-        "old_class": "App\\Stacks\\Declarations\\StateEventDeclaration",
-        "final_path": "app/Stacks/Declarations/StateEventDeclaration.php",
-        "final_class": "App\\Stacks\\Declarations\\StateEventDeclaration",
+        "old_path": "app/States/Declarations/StateEventDeclaration.php",
+        "old_class": "App\\States\\Declarations\\StateEventDeclaration",
+        "final_path": "app/States/Declarations/StateEventDeclaration.php",
+        "final_class": "App\\States\\Declarations\\StateEventDeclaration",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -25444,10 +25444,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "b4b2936550243898416786f081857e87250b2a44",
-        "old_path": "app/Stacks/Declarations/StateEvents.php",
-        "old_class": "App\\Stacks\\Declarations\\StateEvents",
-        "final_path": "app/Stacks/Declarations/StateEvents.php",
-        "final_class": "App\\Stacks\\Declarations\\StateEvents",
+        "old_path": "app/States/Declarations/StateEvents.php",
+        "old_class": "App\\States\\Declarations\\StateEvents",
+        "final_path": "app/States/Declarations/StateEvents.php",
+        "final_class": "App\\States\\Declarations\\StateEvents",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -25463,10 +25463,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "2bca3aa59f13ead80174a7aa086c2081693f8a7c",
-        "old_path": "app/Stacks/Declarations/StateMethod.php",
-        "old_class": "App\\Stacks\\Declarations\\StateMethod",
-        "final_path": "app/Stacks/Declarations/StateMethod.php",
-        "final_class": "App\\Stacks\\Declarations\\StateMethod",
+        "old_path": "app/States/Declarations/StateMethod.php",
+        "old_class": "App\\States\\Declarations\\StateMethod",
+        "final_path": "app/States/Declarations/StateMethod.php",
+        "final_class": "App\\States\\Declarations\\StateMethod",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -25482,10 +25482,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "55305569228e61e21e37f2b333fc5d7577acc202",
-        "old_path": "app/Stacks/Declarations/StateMethods.php",
-        "old_class": "App\\Stacks\\Declarations\\StateMethods",
-        "final_path": "app/Stacks/Declarations/StateMethods.php",
-        "final_class": "App\\Stacks\\Declarations\\StateMethods",
+        "old_path": "app/States/Declarations/StateMethods.php",
+        "old_class": "App\\States\\Declarations\\StateMethods",
+        "final_path": "app/States/Declarations/StateMethods.php",
+        "final_class": "App\\States\\Declarations\\StateMethods",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -34968,10 +34968,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "834712bc354fccd6c3ec617231fd15466a167b8c",
-        "old_path": "app/Stacks/Exceptions/BottomStateCannotFinish.php",
-        "old_class": "App\\Stacks\\Exceptions\\BottomStateCannotFinish",
-        "final_path": "app/Stacks/Exceptions/BottomStateCannotFinish.php",
-        "final_class": "App\\Stacks\\Exceptions\\BottomStateCannotFinish",
+        "old_path": "app/States/Exceptions/BottomStateCannotFinish.php",
+        "old_class": "App\\States\\Exceptions\\BottomStateCannotFinish",
+        "final_path": "app/States/Exceptions/BottomStateCannotFinish.php",
+        "final_class": "App\\States\\Exceptions\\BottomStateCannotFinish",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -37666,10 +37666,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "697a7849e9ea013d734f343ee7b0c78f1b5510cc",
-        "old_path": "app/Stacks/Exceptions/HookAnswerRefused.php",
-        "old_class": "App\\Stacks\\Exceptions\\HookAnswerRefused",
-        "final_path": "app/Stacks/Exceptions/HookAnswerRefused.php",
-        "final_class": "App\\Stacks\\Exceptions\\HookAnswerRefused",
+        "old_path": "app/States/Exceptions/HookAnswerRefused.php",
+        "old_class": "App\\States\\Exceptions\\HookAnswerRefused",
+        "final_path": "app/States/Exceptions/HookAnswerRefused.php",
+        "final_class": "App\\States\\Exceptions\\HookAnswerRefused",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -37723,10 +37723,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "6b64a85d2fc370a48b99014c9bffa3c1d4d0ceab",
-        "old_path": "app/Stacks/Exceptions/HookIdentityExpired.php",
-        "old_class": "App\\Stacks\\Exceptions\\HookIdentityExpired",
-        "final_path": "app/Stacks/Exceptions/HookIdentityExpired.php",
-        "final_class": "App\\Stacks\\Exceptions\\HookIdentityExpired",
+        "old_path": "app/States/Exceptions/HookIdentityExpired.php",
+        "old_class": "App\\States\\Exceptions\\HookIdentityExpired",
+        "final_path": "app/States/Exceptions/HookIdentityExpired.php",
+        "final_class": "App\\States\\Exceptions\\HookIdentityExpired",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -37989,10 +37989,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "1996718538ff2b71f62527e1f7f83c02a118106c",
-        "old_path": "app/Stacks/Exceptions/IncomingWorkFailed.php",
-        "old_class": "App\\Stacks\\Exceptions\\IncomingWorkFailed",
-        "final_path": "app/Stacks/Exceptions/IncomingWorkFailed.php",
-        "final_class": "App\\Stacks\\Exceptions\\IncomingWorkFailed",
+        "old_path": "app/States/Exceptions/IncomingWorkFailed.php",
+        "old_class": "App\\States\\Exceptions\\IncomingWorkFailed",
+        "final_path": "app/States/Exceptions/IncomingWorkFailed.php",
+        "final_class": "App\\States\\Exceptions\\IncomingWorkFailed",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38008,10 +38008,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "8f4149e7eec6e6c086c81bbcce276dd0ed15c3d5",
-        "old_path": "app/Stacks/Exceptions/IncomingWorkRepeated.php",
-        "old_class": "App\\Stacks\\Exceptions\\IncomingWorkRepeated",
-        "final_path": "app/Stacks/Exceptions/IncomingWorkRepeated.php",
-        "final_class": "App\\Stacks\\Exceptions\\IncomingWorkRepeated",
+        "old_path": "app/States/Exceptions/IncomingWorkRepeated.php",
+        "old_class": "App\\States\\Exceptions\\IncomingWorkRepeated",
+        "final_path": "app/States/Exceptions/IncomingWorkRepeated.php",
+        "final_class": "App\\States\\Exceptions\\IncomingWorkRepeated",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38255,10 +38255,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "7d0df7d20a0516cd034a8eaccb577c658ca5d56f",
-        "old_path": "app/Stacks/Exceptions/InvalidHookAnswer.php",
-        "old_class": "App\\Stacks\\Exceptions\\InvalidHookAnswer",
-        "final_path": "app/Stacks/Exceptions/InvalidHookAnswer.php",
-        "final_class": "App\\Stacks\\Exceptions\\InvalidHookAnswer",
+        "old_path": "app/States/Exceptions/InvalidHookAnswer.php",
+        "old_class": "App\\States\\Exceptions\\InvalidHookAnswer",
+        "final_path": "app/States/Exceptions/InvalidHookAnswer.php",
+        "final_class": "App\\States\\Exceptions\\InvalidHookAnswer",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38483,10 +38483,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "510fe44c5be608df2e9b23ef96e9d556ae6fb6df",
-        "old_path": "app/Stacks/Exceptions/InvalidStateMethod.php",
-        "old_class": "App\\Stacks\\Exceptions\\InvalidStateMethod",
-        "final_path": "app/Stacks/Exceptions/InvalidStateMethod.php",
-        "final_class": "App\\Stacks\\Exceptions\\InvalidStateMethod",
+        "old_path": "app/States/Exceptions/InvalidStateMethod.php",
+        "old_class": "App\\States\\Exceptions\\InvalidStateMethod",
+        "final_path": "app/States/Exceptions/InvalidStateMethod.php",
+        "final_class": "App\\States\\Exceptions\\InvalidStateMethod",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -39148,10 +39148,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "89218792ea5060159ef013d44c40978ea0c75587",
-        "old_path": "app/Stacks/Exceptions/MissingBottomState.php",
-        "old_class": "App\\Stacks\\Exceptions\\MissingBottomState",
-        "final_path": "app/Stacks/Exceptions/MissingBottomState.php",
-        "final_class": "App\\Stacks\\Exceptions\\MissingBottomState",
+        "old_path": "app/States/Exceptions/MissingBottomState.php",
+        "old_class": "App\\States\\Exceptions\\MissingBottomState",
+        "final_path": "app/States/Exceptions/MissingBottomState.php",
+        "final_class": "App\\States\\Exceptions\\MissingBottomState",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -40649,10 +40649,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "310ba331492ceac7a6885771eae0ab73ec136393",
-        "old_path": "app/Stacks/Exceptions/RepeatedCommandRewrite.php",
-        "old_class": "App\\Stacks\\Exceptions\\RepeatedCommandRewrite",
-        "final_path": "app/Stacks/Exceptions/RepeatedCommandRewrite.php",
-        "final_class": "App\\Stacks\\Exceptions\\RepeatedCommandRewrite",
+        "old_path": "app/States/Exceptions/RepeatedCommandRewrite.php",
+        "old_class": "App\\States\\Exceptions\\RepeatedCommandRewrite",
+        "final_path": "app/States/Exceptions/RepeatedCommandRewrite.php",
+        "final_class": "App\\States\\Exceptions\\RepeatedCommandRewrite",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -42720,10 +42720,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "9a71cc5ef7c1117d8a8f460b47a2f34fb2018080",
-        "old_path": "app/Stacks/Exceptions/StackTooDeep.php",
-        "old_class": "App\\Stacks\\Exceptions\\StackTooDeep",
-        "final_path": "app/Stacks/Exceptions/StackTooDeep.php",
-        "final_class": "App\\Stacks\\Exceptions\\StackTooDeep",
+        "old_path": "app/States/Exceptions/StackTooDeep.php",
+        "old_class": "App\\States\\Exceptions\\StackTooDeep",
+        "final_path": "app/States/Exceptions/StackTooDeep.php",
+        "final_class": "App\\States\\Exceptions\\StackTooDeep",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -43005,10 +43005,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d40d777f3bb9b338cf54c3bdd9b49144743c4bc8",
-        "old_path": "app/Stacks/Exceptions/StateAnswerRefused.php",
-        "old_class": "App\\Stacks\\Exceptions\\StateAnswerRefused",
-        "final_path": "app/Stacks/Exceptions/StateAnswerRefused.php",
-        "final_class": "App\\Stacks\\Exceptions\\StateAnswerRefused",
+        "old_path": "app/States/Exceptions/StateAnswerRefused.php",
+        "old_class": "App\\States\\Exceptions\\StateAnswerRefused",
+        "final_path": "app/States/Exceptions/StateAnswerRefused.php",
+        "final_class": "App\\States\\Exceptions\\StateAnswerRefused",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -43119,10 +43119,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4e3a7998f135f1c0e5aa95e9cffdb53687444d26",
-        "old_path": "app/Stacks/Exceptions/StateSchemaUnknown.php",
-        "old_class": "App\\Stacks\\Exceptions\\StateSchemaUnknown",
-        "final_path": "app/Stacks/Exceptions/StateSchemaUnknown.php",
-        "final_class": "App\\Stacks\\Exceptions\\StateSchemaUnknown",
+        "old_path": "app/States/Exceptions/StateSchemaUnknown.php",
+        "old_class": "App\\States\\Exceptions\\StateSchemaUnknown",
+        "final_path": "app/States/Exceptions/StateSchemaUnknown.php",
+        "final_class": "App\\States\\Exceptions\\StateSchemaUnknown",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -43157,10 +43157,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "af8290252937e8f311502a6d0b807bc79dd82e5f",
-        "old_path": "app/Stacks/Exceptions/StateTransferUnknown.php",
-        "old_class": "App\\Stacks\\Exceptions\\StateTransferUnknown",
-        "final_path": "app/Stacks/Exceptions/StateTransferUnknown.php",
-        "final_class": "App\\Stacks\\Exceptions\\StateTransferUnknown",
+        "old_path": "app/States/Exceptions/StateTransferUnknown.php",
+        "old_class": "App\\States\\Exceptions\\StateTransferUnknown",
+        "final_path": "app/States/Exceptions/StateTransferUnknown.php",
+        "final_class": "App\\States\\Exceptions\\StateTransferUnknown",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -43195,10 +43195,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ba86147bf11268f94e8e8ea7e104024b84a51ab5",
-        "old_path": "app/Stacks/Exceptions/StateTypeRepeated.php",
-        "old_class": "App\\Stacks\\Exceptions\\StateTypeRepeated",
-        "final_path": "app/Stacks/Exceptions/StateTypeRepeated.php",
-        "final_class": "App\\Stacks\\Exceptions\\StateTypeRepeated",
+        "old_path": "app/States/Exceptions/StateTypeRepeated.php",
+        "old_class": "App\\States\\Exceptions\\StateTypeRepeated",
+        "final_path": "app/States/Exceptions/StateTypeRepeated.php",
+        "final_class": "App\\States\\Exceptions\\StateTypeRepeated",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -43214,10 +43214,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f6425df6ef3ba45bcc3126b87a54758d241f0812",
-        "old_path": "app/Stacks/Exceptions/StateTypeUnknown.php",
-        "old_class": "App\\Stacks\\Exceptions\\StateTypeUnknown",
-        "final_path": "app/Stacks/Exceptions/StateTypeUnknown.php",
-        "final_class": "App\\Stacks\\Exceptions\\StateTypeUnknown",
+        "old_path": "app/States/Exceptions/StateTypeUnknown.php",
+        "old_class": "App\\States\\Exceptions\\StateTypeUnknown",
+        "final_path": "app/States/Exceptions/StateTypeUnknown.php",
+        "final_class": "App\\States\\Exceptions\\StateTypeUnknown",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -43233,10 +43233,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "152a5c94bd328e5f8acc8a2d77ec196b3332fb6b",
-        "old_path": "app/Stacks/Exceptions/StateTypesFrozen.php",
-        "old_class": "App\\Stacks\\Exceptions\\StateTypesFrozen",
-        "final_path": "app/Stacks/Exceptions/StateTypesFrozen.php",
-        "final_class": "App\\Stacks\\Exceptions\\StateTypesFrozen",
+        "old_path": "app/States/Exceptions/StateTypesFrozen.php",
+        "old_class": "App\\States\\Exceptions\\StateTypesFrozen",
+        "final_path": "app/States/Exceptions/StateTypesFrozen.php",
+        "final_class": "App\\States\\Exceptions\\StateTypesFrozen",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -72031,10 +72031,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a144c1816aed1ac8ffc7b85f942b21e4bc0d0213",
-        "old_path": "app/Stacks/AddressedStackPush.php",
-        "old_class": "App\\Stacks\\AddressedStackPush",
-        "final_path": "app/Stacks/AddressedStackPush.php",
-        "final_class": "App\\Stacks\\AddressedStackPush",
+        "old_path": "app/States/AddressedStackPush.php",
+        "old_class": "App\\States\\AddressedStackPush",
+        "final_path": "app/States/AddressedStackPush.php",
+        "final_class": "App\\States\\AddressedStackPush",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -72715,10 +72715,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "6c07ab6ebae9fa36bee9c1618eee49b74afdd113",
-        "old_path": "app/Stacks/AgentStacks.php",
-        "old_class": "App\\Stacks\\AgentStacks",
-        "final_path": "app/Stacks/AgentStacks.php",
-        "final_class": "App\\Stacks\\AgentStacks",
+        "old_path": "app/States/AgentStacks.php",
+        "old_class": "App\\States\\AgentStacks",
+        "final_path": "app/States/AgentStacks.php",
+        "final_class": "App\\States\\AgentStacks",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -76762,10 +76762,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "812231d163de1269eadb431e586203a44e2beea8",
-        "old_path": "app/Stacks/Decisions/ContextLine.php",
-        "old_class": "App\\Stacks\\Decisions\\ContextLine",
-        "final_path": "app/Stacks/Decisions/ContextLine.php",
-        "final_class": "App\\Stacks\\Decisions\\ContextLine",
+        "old_path": "app/States/Decisions/ContextLine.php",
+        "old_class": "App\\States\\Decisions\\ContextLine",
+        "final_path": "app/States/Decisions/ContextLine.php",
+        "final_class": "App\\States\\Decisions\\ContextLine",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -76781,10 +76781,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "51689f44da1e37fa88c12c2daed79dfcf6e0d649",
-        "old_path": "app/Stacks/Decisions/Contracts/AnswerPart.php",
-        "old_class": "App\\Stacks\\Decisions\\Contracts\\AnswerPart",
-        "final_path": "app/Stacks/Decisions/Contracts/AnswerPart.php",
-        "final_class": "App\\Stacks\\Decisions\\Contracts\\AnswerPart",
+        "old_path": "app/States/Decisions/Contracts/AnswerPart.php",
+        "old_class": "App\\States\\Decisions\\Contracts\\AnswerPart",
+        "final_path": "app/States/Decisions/Contracts/AnswerPart.php",
+        "final_class": "App\\States\\Decisions\\Contracts\\AnswerPart",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -76857,10 +76857,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "04fdc165e5c0dc44cc1712324b3e06a3253e1bf5",
-        "old_path": "app/Stacks/Decisions/MessageLine.php",
-        "old_class": "App\\Stacks\\Decisions\\MessageLine",
-        "final_path": "app/Stacks/Decisions/MessageLine.php",
-        "final_class": "App\\Stacks\\Decisions\\MessageLine",
+        "old_path": "app/States/Decisions/MessageLine.php",
+        "old_class": "App\\States\\Decisions\\MessageLine",
+        "final_path": "app/States/Decisions/MessageLine.php",
+        "final_class": "App\\States\\Decisions\\MessageLine",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -78890,10 +78890,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "b209f5971902dfab13076746eeecdcd0cfed2d7b",
-        "old_path": "app/Stacks/EngineStacks.php",
-        "old_class": "App\\Stacks\\EngineStacks",
-        "final_path": "app/Stacks/EngineStacks.php",
-        "final_class": "App\\Stacks\\EngineStacks",
+        "old_path": "app/States/EngineStacks.php",
+        "old_class": "App\\States\\EngineStacks",
+        "final_path": "app/States/EngineStacks.php",
+        "final_class": "App\\States\\EngineStacks",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -83545,10 +83545,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "3ee96a946129f22435152a5907d190a2151d32db",
-        "old_path": "app/Stacks/Mutations/StatePush.php",
-        "old_class": "App\\Stacks\\Mutations\\StatePush",
-        "final_path": "app/Stacks/Mutations/StatePush.php",
-        "final_class": "App\\Stacks\\Mutations\\StatePush",
+        "old_path": "app/States/Mutations/StatePush.php",
+        "old_class": "App\\States\\Mutations\\StatePush",
+        "final_path": "app/States/Mutations/StatePush.php",
+        "final_class": "App\\States\\Mutations\\StatePush",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -84685,10 +84685,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "443056196b06ef91e1c51b82c53ccc579e983acb",
-        "old_path": "app/Stacks/PendingAgentMessageCounter.php",
-        "old_class": "App\\Stacks\\PendingAgentMessageCounter",
-        "final_path": "app/Stacks/PendingAgentMessageCounter.php",
-        "final_class": "App\\Stacks\\PendingAgentMessageCounter",
+        "old_path": "app/States/PendingAgentMessageCounter.php",
+        "old_class": "App\\States\\PendingAgentMessageCounter",
+        "final_path": "app/States/PendingAgentMessageCounter.php",
+        "final_class": "App\\States\\PendingAgentMessageCounter",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -84742,10 +84742,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d1a3aa3572b79602967e702d8f0665a89622058f",
-        "old_path": "app/Stacks/PendingWorkSources.php",
-        "old_class": "App\\Stacks\\PendingWorkSources",
-        "final_path": "app/Stacks/PendingWorkSources.php",
-        "final_class": "App\\Stacks\\PendingWorkSources",
+        "old_path": "app/States/PendingWorkSources.php",
+        "old_class": "App\\States\\PendingWorkSources",
+        "final_path": "app/States/PendingWorkSources.php",
+        "final_class": "App\\States\\PendingWorkSources",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -86585,10 +86585,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "6c8bfdde3090c7e8be32a1d7a0fdc169f2354161",
-        "old_path": "app/Stacks/References/Exceptions/ActivationRefused.php",
-        "old_class": "App\\Stacks\\References\\Exceptions\\ActivationRefused",
-        "final_path": "app/Stacks/References/Exceptions/ActivationRefused.php",
-        "final_class": "App\\Stacks\\References\\Exceptions\\ActivationRefused",
+        "old_path": "app/States/References/Exceptions/ActivationRefused.php",
+        "old_class": "App\\States\\References\\Exceptions\\ActivationRefused",
+        "final_path": "app/States/References/Exceptions/ActivationRefused.php",
+        "final_class": "App\\States\\References\\Exceptions\\ActivationRefused",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -86642,10 +86642,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "fd4761254773762b015af4e555973c37372ac809",
-        "old_path": "app/Stacks/References/SubjectReference.php",
-        "old_class": "App\\Stacks\\References\\SubjectReference",
-        "final_path": "app/Stacks/References/SubjectReference.php",
-        "final_class": "App\\Stacks\\References\\SubjectReference",
+        "old_path": "app/States/References/SubjectReference.php",
+        "old_class": "App\\States\\References\\SubjectReference",
+        "final_path": "app/States/References/SubjectReference.php",
+        "final_class": "App\\States\\References\\SubjectReference",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90708,10 +90708,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "64da39f2518bb5f2eb6717737a7f89a33c89f0ba",
-        "old_path": "app/Stacks/AgentStack.php",
-        "old_class": "App\\Stacks\\AgentStack",
-        "final_path": "app/Stacks/AgentStack.php",
-        "final_class": "App\\Stacks\\AgentStack",
+        "old_path": "app/States/AgentStack.php",
+        "old_class": "App\\States\\AgentStack",
+        "final_path": "app/States/AgentStack.php",
+        "final_class": "App\\States\\AgentStack",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90765,10 +90765,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "8f8b1522da12e541b4682cf7b34b44093b0f35d8",
-        "old_path": "app/Stacks/Frames/Frame.php",
-        "old_class": "App\\Stacks\\Frames\\Frame",
-        "final_path": "app/Stacks/Frames/Frame.php",
-        "final_class": "App\\Stacks\\Frames\\Frame",
+        "old_path": "app/States/Frames/Frame.php",
+        "old_class": "App\\States\\Frames\\Frame",
+        "final_path": "app/States/Frames/Frame.php",
+        "final_class": "App\\States\\Frames\\Frame",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90784,10 +90784,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "30b77fc1898311c6165204f7b8c653c6b1d66aaf",
-        "old_path": "app/Stacks/HookAnswer.php",
-        "old_class": "App\\Stacks\\HookAnswer",
-        "final_path": "app/Stacks/HookAnswer.php",
-        "final_class": "App\\Stacks\\HookAnswer",
+        "old_path": "app/States/HookAnswer.php",
+        "old_class": "App\\States\\HookAnswer",
+        "final_path": "app/States/HookAnswer.php",
+        "final_class": "App\\States\\HookAnswer",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90803,10 +90803,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "49f397d58d07be85d4f83a993821de33e42b020a",
-        "old_path": "app/Stacks/HookRewrite.php",
-        "old_class": "App\\Stacks\\HookRewrite",
-        "final_path": "app/Stacks/HookRewrite.php",
-        "final_class": "App\\Stacks\\HookRewrite",
+        "old_path": "app/States/HookRewrite.php",
+        "old_class": "App\\States\\HookRewrite",
+        "final_path": "app/States/HookRewrite.php",
+        "final_class": "App\\States\\HookRewrite",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90841,10 +90841,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "0d779af9142b5ba85642ec07209c2767e2b7a3ae",
-        "old_path": "app/Stacks/SelectedStateMethod.php",
-        "old_class": "App\\Stacks\\SelectedStateMethod",
-        "final_path": "app/Stacks/SelectedStateMethod.php",
-        "final_class": "App\\Stacks\\SelectedStateMethod",
+        "old_path": "app/States/SelectedStateMethod.php",
+        "old_class": "App\\States\\SelectedStateMethod",
+        "final_path": "app/States/SelectedStateMethod.php",
+        "final_class": "App\\States\\SelectedStateMethod",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90860,10 +90860,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "95f872896716afcb159f699c4e61707f6102b8d0",
-        "old_path": "app/Stacks/SessionStartStep.php",
-        "old_class": "App\\Stacks\\SessionStartStep",
-        "final_path": "app/Stacks/SessionStartStep.php",
-        "final_class": "App\\Stacks\\SessionStartStep",
+        "old_path": "app/States/SessionStartStep.php",
+        "old_class": "App\\States\\SessionStartStep",
+        "final_path": "app/States/SessionStartStep.php",
+        "final_class": "App\\States\\SessionStartStep",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90879,10 +90879,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "25039e652975711061b7636701f4cc27aad49605",
-        "old_path": "app/Stacks/StackRestorer.php",
-        "old_class": "App\\Stacks\\StackRestorer",
-        "final_path": "app/Stacks/StackRestorer.php",
-        "final_class": "App\\Stacks\\StackRestorer",
+        "old_path": "app/States/StackRestorer.php",
+        "old_class": "App\\States\\StackRestorer",
+        "final_path": "app/States/StackRestorer.php",
+        "final_class": "App\\States\\StackRestorer",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90917,10 +90917,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "9514690c291ecbcf53918c344573f1bf8ccc6f0d",
-        "old_path": "app/Stacks/StateMethodSelector.php",
-        "old_class": "App\\Stacks\\StateMethodSelector",
-        "final_path": "app/Stacks/StateMethodSelector.php",
-        "final_class": "App\\Stacks\\StateMethodSelector",
+        "old_path": "app/States/StateMethodSelector.php",
+        "old_class": "App\\States\\StateMethodSelector",
+        "final_path": "app/States/StateMethodSelector.php",
+        "final_class": "App\\States\\StateMethodSelector",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90936,10 +90936,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "4a42ba7792b1afc42eeed3ecffe826a64c4e0756",
-        "old_path": "app/Stacks/StateTypes.php",
-        "old_class": "App\\Stacks\\StateTypes",
-        "final_path": "app/Stacks/StateTypes.php",
-        "final_class": "App\\Stacks\\StateTypes",
+        "old_path": "app/States/StateTypes.php",
+        "old_class": "App\\States\\StateTypes",
+        "final_path": "app/States/StateTypes.php",
+        "final_class": "App\\States\\StateTypes",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90974,10 +90974,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "8ad5062290d00fe23e2fd1e965bd1dcd0a7cf678",
-        "old_path": "app/Stacks/StackAccess.php",
-        "old_class": "App\\Stacks\\StackAccess",
-        "final_path": "app/Stacks/StackAccess.php",
-        "final_class": "App\\Stacks\\StackAccess",
+        "old_path": "app/States/StackAccess.php",
+        "old_class": "App\\States\\StackAccess",
+        "final_path": "app/States/StackAccess.php",
+        "final_class": "App\\States\\StackAccess",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -91753,10 +91753,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ea0ee48d5365de659a15b5c1a19737097a8168be",
-        "old_path": "app/Stacks/StateListenerDeclarations.php",
-        "old_class": "App\\Stacks\\StateListenerDeclarations",
-        "final_path": "app/Stacks/StateListenerDeclarations.php",
-        "final_class": "App\\Stacks\\StateListenerDeclarations",
+        "old_path": "app/States/StateListenerDeclarations.php",
+        "old_class": "App\\States\\StateListenerDeclarations",
+        "final_path": "app/States/StateListenerDeclarations.php",
+        "final_class": "App\\States\\StateListenerDeclarations",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -91886,10 +91886,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "e377de674f4a3035f39a554fa733d20532ad6109",
-        "old_path": "app/Stacks/AgentState.php",
-        "old_class": "App\\Stacks\\AgentState",
-        "final_path": "app/Stacks/AgentState.php",
-        "final_class": "App\\Stacks\\AgentState",
+        "old_path": "app/States/AgentState.php",
+        "old_class": "App\\States\\AgentState",
+        "final_path": "app/States/AgentState.php",
+        "final_class": "App\\States\\AgentState",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -91905,10 +91905,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "003f4ed5f7408c008c5aa53c7bb139d45a8f8ee5",
-        "old_path": "app/Stacks/AnswerAskState.php",
-        "old_class": "App\\Stacks\\AnswerAskState",
-        "final_path": "app/Stacks/AnswerAskState.php",
-        "final_class": "App\\Stacks\\AnswerAskState",
+        "old_path": "app/States/AnswerAskState.php",
+        "old_class": "App\\States\\AnswerAskState",
+        "final_path": "app/States/AnswerAskState.php",
+        "final_class": "App\\States\\AnswerAskState",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -91924,10 +91924,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a0b0a04f9af732b829fc034183c682fab7508f90",
-        "old_path": "app/Stacks/AnswerMessageState.php",
-        "old_class": "App\\Stacks\\AnswerMessageState",
-        "final_path": "app/Stacks/AnswerMessageState.php",
-        "final_class": "App\\Stacks\\AnswerMessageState",
+        "old_path": "app/States/AnswerMessageState.php",
+        "old_class": "App\\States\\AnswerMessageState",
+        "final_path": "app/States/AnswerMessageState.php",
+        "final_class": "App\\States\\AnswerMessageState",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -91981,10 +91981,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "7e049a05d22bf15ac65e810738e71fe9582c3842",
-        "old_path": "app/Stacks/Exceptions/InvalidStateClass.php",
-        "old_class": "App\\Stacks\\Exceptions\\InvalidStateClass",
-        "final_path": "app/Stacks/Exceptions/InvalidStateClass.php",
-        "final_class": "App\\Stacks\\Exceptions\\InvalidStateClass",
+        "old_path": "app/States/Exceptions/InvalidStateClass.php",
+        "old_class": "App\\States\\Exceptions\\InvalidStateClass",
+        "final_path": "app/States/Exceptions/InvalidStateClass.php",
+        "final_class": "App\\States\\Exceptions\\InvalidStateClass",
         "status": "stay",
         "kind": "class",
         "generator": {

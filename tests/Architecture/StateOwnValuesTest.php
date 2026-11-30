@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Reflection\ReflectedProperty;
-use App\Stacks\AgentState;
-use App\Stacks\Contracts\StartPayload;
-use App\Stacks\StateLoading\StateValues;
-use App\Stacks\States;
-use App\Stacks\StateTypes;
+use App\States\AgentState;
+use App\States\Contracts\StartPayload;
+use App\States\StateLoading\StateValues;
+use App\States\States;
+use App\States\StateTypes;
 use App\Support\Reflector;
 use Tests\Fixtures\Hooks\StateLoading\HandedCountState;
 use Tests\Fixtures\Hooks\StateLoading\HandedFlagState;

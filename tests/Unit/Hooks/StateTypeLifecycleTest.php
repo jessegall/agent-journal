@@ -6,9 +6,9 @@ namespace Tests\Unit\Hooks;
 
 use App\Engine\Enums\NoSubject;
 use App\Reflection\ReflectedProperty;
-use App\Stacks\Contracts\FrameFactory;
-use App\Stacks\StackRestorer;
-use App\Stacks\StateTypes;
+use App\States\Contracts\FrameFactory;
+use App\States\StackRestorer;
+use App\States\StateTypes;
 use App\Support\Reflector;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;

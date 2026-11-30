@@ -6,8 +6,8 @@ namespace App\Support\Inspection;
 
 use App\Agents\Enums\StackStatus;
 use App\Models\Agents\AgentStackRow;
-use App\Stacks\AgentStack;
-use App\Stacks\Frames\Frame;
+use App\States\AgentStack;
+use App\States\Frames\Frame;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\FocusTask;
 
-use App\Stacks\Contracts\Work\AgentFocusStore;
-use App\Stacks\Contracts\Work\AgentStacks;
-use App\Stacks\Exceptions\FrameNotHeld;
-use App\Stacks\States;
+use App\States\Contracts\Work\AgentFocusStore;
+use App\States\Contracts\Work\AgentStacks;
+use App\States\Exceptions\FrameNotHeld;
+use App\States\States;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Models\Task;

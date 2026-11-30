@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\PhpStan;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use App\Support\ReflectedMethod;
 use App\Support\Reflector;
 use PhpParser\Node;

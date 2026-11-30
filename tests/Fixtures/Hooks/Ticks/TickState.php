@@ -6,11 +6,11 @@ namespace Tests\Fixtures\Hooks\Ticks;
 
 use App\Contracts\Work\TickableState;
 use App\Engine\Ticks\TickContext;
-use App\Stacks\AgentState;
-use App\Stacks\Attributes\Ticks;
-use App\Stacks\References\SubjectReference;
+use App\States\AgentState;
+use App\States\Attributes\Ticks;
+use App\States\References\SubjectReference;
 use App\Support\Ticks\TickCommands;
-use Tests\Fixtures\Hooks\Stacks\FinishedSubjects;
+use Tests\Fixtures\Hooks\States\FinishedSubjects;
 
 /**
  * A ticking state about one subject that asks for nothing, finished once the test has finished that subject.

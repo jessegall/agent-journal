@@ -6,12 +6,12 @@ namespace App\Support\StateEvents;
 
 use App\Engine\Enums\CommandOriginStatus;
 use App\Hooks\StateEvents\StateEventActivity;
-use App\Stacks\AgentStack;
-use App\Stacks\Declarations\StateMethod;
-use App\Stacks\Declarations\StateMethods;
-use App\Stacks\Frames\Frame;
-use App\Stacks\SelectedStateMethod;
-use App\Stacks\StateMethodSelector;
+use App\States\AgentStack;
+use App\States\Declarations\StateMethod;
+use App\States\Declarations\StateMethods;
+use App\States\Frames\Frame;
+use App\States\SelectedStateMethod;
+use App\States\StateMethodSelector;
 
 /**
  * Checks the same originating frame against the current authorized snapshot in the command transaction.

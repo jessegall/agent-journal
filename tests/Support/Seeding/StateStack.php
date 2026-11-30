@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Models\Agents\AgentStackRow;
-use App\Stacks\AgentStack;
-use App\Stacks\AgentState;
-use App\Stacks\Contracts\FrameFactory;
-use App\Stacks\Frames\Frame;
-use App\Stacks\StackRestorer;
+use App\States\AgentStack;
+use App\States\AgentState;
+use App\States\Contracts\FrameFactory;
+use App\States\Frames\Frame;
+use App\States\StackRestorer;
 use App\Values\StackTarget;
 use Illuminate\Contracts\Foundation\Application;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;

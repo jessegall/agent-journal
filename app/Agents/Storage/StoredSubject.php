@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Storage;
 
-use App\Stacks\References\SubjectReference;
+use App\States\References\SubjectReference;
 use Spatie\LaravelData\Data;
 
 /**

@@ -6,7 +6,7 @@ namespace Domain\Sequences\Tests\Commands;
 
 use App\Agents\Exceptions\StackAlreadyClosed;
 use App\Models\Agents\AgentStackRow;
-use App\Stacks\States;
+use App\States\States;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
 use Domain\Sequences\Enums\SequenceRunStatus;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Hooks\CallStages;
 
 use App\Models\Agents\AgentStackRow;
-use App\Stacks\AgentStack;
+use App\States\AgentStack;
 
 /**
  * A hook call answered for the first time, with the reminders its context start brings.

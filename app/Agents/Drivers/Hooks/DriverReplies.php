@@ -14,7 +14,7 @@ use App\Agents\Exceptions\InvalidShellAnswer;
 use App\Agents\Exceptions\InvalidStopAnswer;
 use App\Hooks\Enums\AnswerType;
 use App\Hooks\Enums\HookEvent;
-use App\Stacks\HookAnswer;
+use App\States\HookAnswer;
 use App\Support\Inputs\Values\DriverToolInput;
 use App\Values\AgentText;
 

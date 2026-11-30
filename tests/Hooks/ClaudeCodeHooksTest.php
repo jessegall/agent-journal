@@ -38,7 +38,7 @@ use App\Sessions\IsolatedHookSettings;
 use App\Sessions\StartedAgent;
 use App\Sessions\StartHeartbeats;
 use App\Sessions\StartSessions;
-use App\Stacks\References\SubjectReference;
+use App\States\References\SubjectReference;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
 use App\Support\Inputs\Values\HookIdentity;

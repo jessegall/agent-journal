@@ -20,8 +20,8 @@ final class StackPersistenceTest extends TestCase
      * stack, history pruning and the stack row itself.
      */
     private const array SHARED_PATH = [
-        'app/Stacks/Mutations/StatePush.php',
-        'app/Stacks/EngineStacks.php',
+        'app/States/Mutations/StatePush.php',
+        'app/States/EngineStacks.php',
         'app/Hooks/Pipes/Answer/SaveCall.php',
         'app/Sessions/States/Support/SessionStateLifecycle.php',
         'app/Hooks/HookHistoryRetention.php',

@@ -121,7 +121,7 @@ use App\Sessions\StartHeartbeats;
 use App\Sessions\StartPreflight;
 use App\Settings\Contracts\SettingsResolver;
 use App\Settings\CoreSettings;
-use App\Stacks\PendingWorkSources;
+use App\States\PendingWorkSources;
 use App\Support\AgentContext;
 use App\Support\ApiRegistrar;
 use App\Support\DockerImageVerifier;

@@ -12,7 +12,7 @@ use App\Hooks\Enums\AnswerType;
 use App\Hooks\Exceptions\HookDeadlineExpired;
 use App\Models\Agents\AgentStackRow;
 use App\Models\Drivers\HookCall;
-use App\Stacks\HookAnswer;
+use App\States\HookAnswer;
 use App\Support\StackOperationDeadline;
 use App\Support\Storage\WalkStep;
 use Closure;

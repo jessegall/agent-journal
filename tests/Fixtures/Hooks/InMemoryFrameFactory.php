@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\Stacks\AgentState;
-use App\Stacks\Contracts\FrameFactory;
-use App\Stacks\Frames\Frame;
+use App\States\AgentState;
+use App\States\Contracts\FrameFactory;
+use App\States\Frames\Frame;
 use Carbon\CarbonImmutable;
 
 /**

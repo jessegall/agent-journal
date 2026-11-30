@@ -8,7 +8,7 @@ use App\Asks\Contracts\Answer;
 use App\Exceptions\NoRefusalReason;
 use App\Exceptions\NoReplacementLine;
 use App\Hooks\Enums\AnswerType;
-use App\Stacks\Decisions\Contracts\AnswerPart;
+use App\States\Decisions\Contracts\AnswerPart;
 use App\Support\Decisions\Enums\SimpleAnswer;
 use App\Values\AgentText;
 

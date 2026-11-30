@@ -6,7 +6,7 @@ namespace App\Hooks\CallStages;
 
 use App\Actors\Contracts\AgentTexts;
 use App\Models\Agents\AgentStackRow;
-use App\Stacks\HookAnswer;
+use App\States\HookAnswer;
 
 /**
  * A hook call whose frames that left, arrived or came back on top were told so.

@@ -6,8 +6,8 @@ namespace App\Hooks\CallStages;
 
 use App\Actors\AttentionOrigin;
 use App\Models\Agents\AgentStackRow;
-use App\Stacks\AgentStack;
-use App\Stacks\HookAnswer;
+use App\States\AgentStack;
+use App\States\HookAnswer;
 use App\Support\ActorReference;
 
 /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\References;
 
 use App\Engine\Enums\NoSubject;
-use App\Stacks\References\SubjectReference;
+use App\States\References\SubjectReference;
 
 /**
  * One occurrence of the work a frame stands for: its state type, its subject and the run of that subject, such as run

@@ -7,7 +7,7 @@ namespace App\Pipelines;
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipes\StateLoading\ConvertPropertyValues;
 use App\Pipes\StateLoading\RestoreState;
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use App\Support\StateLoading\StateArguments;
 
 /**

@@ -7,10 +7,10 @@ namespace App\Support\StateEvents;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
 use App\Engine\Enums\StackMoment;
-use App\Stacks\AgentState;
-use App\Stacks\Declarations\StateMethod;
-use App\Stacks\FrameMoment;
-use App\Stacks\SelectedStateMethod;
+use App\States\AgentState;
+use App\States\Declarations\StateMethod;
+use App\States\FrameMoment;
+use App\States\SelectedStateMethod;
 use App\Support\Storage\FrameRecord;
 
 /**

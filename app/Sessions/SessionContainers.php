@@ -73,7 +73,7 @@ final readonly class SessionContainers
 
         $workspace = $frozen->map(fn (FrozenWorkspace $workspace) => SessionWorkspace::ofFrozen(
             $workspace,
-            $runtime->session->agent_id,
+            $start->agent_id,
             $policy->access->changesFiles(),
         ));
 

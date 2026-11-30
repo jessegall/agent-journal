@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\HookDeciders;
 
 use App\Hooks\Contracts\HookDecider;
-use App\Stacks\Decisions\MessageLine;
+use App\States\Decisions\MessageLine;
 use App\Values\AgentText;
 
 /**

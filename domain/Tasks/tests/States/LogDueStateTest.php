@@ -6,8 +6,8 @@ namespace Domain\Tasks\Tests\States;
 
 use App\Hooks\Enums\AnswerType;
 use App\Processes\Contracts\ShellCommandParser;
-use App\Stacks\AgentState;
-use App\Stacks\States;
+use App\States\AgentState;
+use App\States\States;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Support\States\LogDueState;
 use Domain\Tasks\Support\States\StartPayloads\TaskLogStart;

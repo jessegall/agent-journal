@@ -10,7 +10,7 @@ use App\Listeners\BroadcastPageChange;
 use App\Providers\DomainEventServiceProvider;
 use App\Providers\DomainServiceProvider;
 use App\Reflection\ReflectedProperty;
-use App\Stacks\StateTypes;
+use App\States\StateTypes;
 use App\Support\DomainRegistry;
 use App\Support\Reflector;
 use Domain\Comments\CommentsDomain;

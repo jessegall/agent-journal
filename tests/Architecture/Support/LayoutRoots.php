@@ -88,7 +88,7 @@ final readonly class LayoutRoots
         'Settings',
         'Sharing',
         'Skills',
-        'Stacks',
+        'States',
         'Terminals',
         'Text',
         'Time',

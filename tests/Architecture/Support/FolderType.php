@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use App\Support\Command;
 use App\Support\Reflector;
 use Illuminate\Console\Command as ArtisanCommand;
@@ -69,6 +69,11 @@ enum FolderType: string
                 basename($folder).'Handler' => self::Handlers,
                 default => self::CommandPair,
             };
+        }
+
+        // At app level, States is the state machine's subject; only a States folder inside a subject holds states.
+        if (basename($folder) === self::States->value && dirname($folder) === app_path()) {
+            return null;
         }
 
         $type = self::tryFrom(basename($folder));

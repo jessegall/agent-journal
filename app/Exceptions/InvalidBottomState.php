@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Exceptions;
 
 use App\Sessions\States\ReadyState;
-use App\Stacks\StateTypes;
+use App\States\StateTypes;
 use UnexpectedValueException;
 
 /**

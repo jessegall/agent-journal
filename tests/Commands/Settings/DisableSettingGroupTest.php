@@ -22,7 +22,7 @@ use App\Settings\SettingRegistry;
 use App\Settings\Values\GroupReference;
 use App\Settings\Values\SettingReference;
 use App\Settings\Values\SettingsChange;
-use App\Stacks\StateTypes;
+use App\States\StateTypes;
 use App\Support\ActorReference;
 use App\Support\DomainRegistry;
 use Tests\Support\CommitsHookRows;

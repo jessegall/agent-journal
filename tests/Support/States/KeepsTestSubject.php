@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\States;
 
 use App\Engine\Enums\NoSubject;
-use App\Stacks\References\SubjectReference;
+use App\States\References\SubjectReference;
 
 /**
  * A fixture state's subject, kept as its own values from the TestStart it was made from, so a restored frame answers

@@ -13,7 +13,7 @@ use App\Events\Hooks\ContextStarted;
 use App\Hooks\ContextBudget;
 use App\Hooks\Enums\ContextStartType;
 use App\Hooks\Enums\HookEvent;
-use App\Stacks\HookAnswer;
+use App\States\HookAnswer;
 use App\Support\Inputs\SessionStarted;
 use App\Support\StackOperationDeadline;
 use Domain\Memory\MemoryDomain;

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support\States;
 
 use App\Contracts\Events\Event;
-use App\Stacks\AgentState;
-use App\Stacks\Attributes\StateType;
-use App\Stacks\Contracts\Work\UniqueSubjectState;
-use App\Stacks\References\SubjectReference;
+use App\States\AgentState;
+use App\States\Attributes\StateType;
+use App\States\Contracts\Work\UniqueSubjectState;
+use App\States\References\SubjectReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\ShellCommandRequested;

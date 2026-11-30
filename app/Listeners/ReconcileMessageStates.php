@@ -10,9 +10,9 @@ use App\Events\Sessions\SessionOpened;
 use App\Messages\GrantedWorkDelivery;
 use App\Models\Agents\Agent;
 use App\Models\Messages\Message;
-use App\Stacks\Contracts\Work\AgentStacks;
-use App\Stacks\StartPayloads\InboxReading;
-use App\Stacks\States;
+use App\States\Contracts\Work\AgentStacks;
+use App\States\StartPayloads\InboxReading;
+use App\States\States;
 use App\Support\ActorReference;
 
 /**

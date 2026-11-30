@@ -21,7 +21,7 @@ use App\Actors\Exceptions\ActorProviderRepeated;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\Contracts\Work\ActorStackSessions;
 use App\Exceptions\ActorUnavailable;
-use App\Stacks\Contracts\Work\ActorStackSessionProvider;
+use App\States\Contracts\Work\ActorStackSessionProvider;
 use App\Support\ActorNames;
 use App\Support\ActorReference;
 use App\Support\Reflector;

@@ -6,8 +6,8 @@ namespace Domain\Sequences\Listeners;
 
 use App\Attributes\Listeners\InCommandTransaction;
 use App\Contracts\Events\Listener;
-use App\Stacks\Contracts\Work\AgentStacks;
-use App\Stacks\States;
+use App\States\Contracts\Work\AgentStacks;
+use App\States\States;
 use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Resolvers\Support\SequenceRunReader;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;

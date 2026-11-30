@@ -10,7 +10,7 @@ use App\Agents\Drivers\Enums\RewriteSupport;
 use App\Hooks\Enums\AnswerType;
 use App\Models\Agents\AgentSession;
 use App\Providers\DomainEventServiceProvider;
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Fixtures\Domains\Counting\CountingDomain;
 use Tests\Fixtures\Domains\Counting\Events\SubjectSeen;

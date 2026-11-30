@@ -12,10 +12,10 @@ use App\Events\Sessions\DriverRequestCancelled;
 use App\Events\Sessions\DriverRequestRepaired;
 use App\Events\Sessions\DriverRequestResolvedAsNotApplied;
 use App\Events\Sessions\DriverRequestSuperseded;
-use App\Stacks\AgentState;
-use App\Stacks\Attributes\StateType;
-use App\Stacks\References\SubjectReference;
-use App\Stacks\StartPayloads\DriverSettingStart;
+use App\States\AgentState;
+use App\States\Attributes\StateType;
+use App\States\References\SubjectReference;
+use App\States\StartPayloads\DriverSettingStart;
 
 /**
  * A session asked to run at another model: it holds the model and the driver request that carries it, and once the

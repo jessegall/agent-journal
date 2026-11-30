@@ -6,12 +6,12 @@ namespace Domain\Tasks\Support\States;
 
 use App\Contracts\Events\Event;
 use App\Events\Assignments\AssignmentsEnded;
-use App\Stacks\AgentState;
-use App\Stacks\Attributes\StateType;
-use App\Stacks\Contracts\Work\DurableState;
-use App\Stacks\Contracts\Work\WorkState;
-use App\Stacks\References\SubjectReference;
-use App\Stacks\States;
+use App\States\AgentState;
+use App\States\Attributes\StateType;
+use App\States\Contracts\Work\DurableState;
+use App\States\Contracts\Work\WorkState;
+use App\States\References\SubjectReference;
+use App\States\States;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\ToolFinished;

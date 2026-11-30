@@ -11,7 +11,7 @@ use App\Bus\Contracts\Work\UnitOfWork;
 use App\Contracts\Work\StackTransaction;
 use App\Contracts\Work\StackTransactionRunner;
 use App\Sessions\Contracts\StartTransaction;
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Reflector;
 use App\Support\StackTransaction as StackTransactionOwner;

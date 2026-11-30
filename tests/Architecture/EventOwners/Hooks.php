@@ -42,7 +42,7 @@ return [
         'role' => EventRole::Request,
         'migrated' => false,
         'producers' => [
-            'app/Stacks/StateTypes.php',
+            'app/States/StateTypes.php',
         ],
     ],
     ToolCallFinished::class => [

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\States\StartPayloads;
 
-use App\Stacks\Contracts\StartPayload;
+use App\States\Contracts\StartPayload;
 
 /**
  * A plan an agent works on: its id.

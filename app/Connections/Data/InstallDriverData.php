@@ -11,7 +11,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * One driver a connected machine's installer seals: the official install it takes from the machine's PATH, the
  * build that install must report, the arguments that make it report its build, the name plans call it by, and the
- * programs it runs from beside its executable.
+ * companion executables it runs from beside its own.
  */
 #[MapOutputName(SnakeCaseMapper::class)]
 final class InstallDriverData extends Data

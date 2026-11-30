@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\Stacks\Contracts\Work\IncomingWork;
+use App\States\Contracts\Work\IncomingWork;
 use Tests\Support\Exceptions\SimulatedFailure;
 
 /**

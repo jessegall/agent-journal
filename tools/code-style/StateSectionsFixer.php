@@ -38,7 +38,7 @@ final class StateSectionsFixer implements FixerInterface
     /**
      * The contract whose hook methods a state's Hooks section follows, in the order it declares them.
      */
-    private const string HOOK_CONTRACT = 'app/Stacks/Inputs/Contracts/HookHandler.php';
+    private const string HOOK_CONTRACT = 'app/States/Inputs/Contracts/HookHandler.php';
 
     private Parser $parser;
 

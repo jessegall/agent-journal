@@ -164,6 +164,13 @@ final class StartRefusalCopyTest extends TestCase
                 'Start a new conversation',
                 'Start a new conversation',
             ],
+            'other-workspace' => [
+                ResumeRefusal::OtherWorkspace,
+                'This conversation used a different workspace.',
+                StartRemedyType::StartNewConversation,
+                'Start a new conversation',
+                'Start a new conversation',
+            ],
             'unknown' => [
                 StartRefusalReason::Unknown,
                 'The host declined this request.',
