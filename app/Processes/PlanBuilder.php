@@ -162,7 +162,9 @@ final class PlanBuilder
             return $this->shell($node, $context, $argv, $redirects, $children, self::SHELLS[basename($program)]);
         }
 
-        $type = in_array($program, self::BUILTINS, true) ? StepType::Builtin : StepType::Command;
+        $type = in_array($program, self::BUILTINS, true) && ! self::printsToAFile($program, $redirects)
+            ? StepType::Builtin
+            : StepType::Command;
 
         $nodeId = $this->firstNode + $node->id;
 
@@ -316,6 +318,17 @@ final class PlanBuilder
                 ),
             ),
         );
+    }
+
+    /**
+     * Whether an echo or printf writes to a file: it then runs as the program of that name, so its file is written
+     * where its command runs, in a session's container too.
+     *
+     * @param  list<PlanRedirect>  $redirects
+     */
+    private static function printsToAFile(string|null $program, array $redirects): bool
+    {
+        return in_array($program, ['echo', 'printf'], true) && $redirects !== [];
     }
 
     /**

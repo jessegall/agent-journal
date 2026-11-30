@@ -175,17 +175,21 @@ func (server Server) start(command *exec.Cmd, request Frame, peer *peerConn) (io
 	}
 
 	command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-	input, err := command.StdinPipe()
+	files, err := openRedirects(command.Dir, request.Redirects)
 	if err != nil {
 		return nil, nil, err
 	}
+	defer closeFiles(files)
 
-	stdout, err := command.StdoutPipe()
+	input, err := pipedOrFile(files[0], command.StdinPipe, func(file *os.File) { command.Stdin = file })
 	if err != nil {
 		return nil, nil, err
 	}
-
-	stderr, err := command.StderrPipe()
+	stdout, err := outputOrFile(files[1], command.StdoutPipe, func(file *os.File) { command.Stdout = file })
+	if err != nil {
+		return nil, nil, err
+	}
+	stderr, err := outputOrFile(files[2], command.StderrPipe, func(file *os.File) { command.Stderr = file })
 	if err != nil {
 		return nil, nil, err
 	}
@@ -194,11 +198,78 @@ func (server Server) start(command *exec.Cmd, request Frame, peer *peerConn) (io
 		return nil, nil, err
 	}
 
-	streams.Go(func() { peer.copyOut(FrameStdout, stdout) })
-	streams.Go(func() { peer.copyOut(FrameStderr, stderr) })
+	if stdout != nil {
+		streams.Go(func() { peer.copyOut(FrameStdout, stdout) })
+	}
+	if stderr != nil {
+		streams.Go(func() { peer.copyOut(FrameStderr, stderr) })
+	}
 
 	return input, streams, nil
 }
+
+// ErrRedirectRefused is a redirect of another descriptor than 0, 1 or 2, or of an unknown mode.
+var ErrRedirectRefused = errors.New("the redirect is refused")
+
+// openRedirects opens each redirect's file in the container, a relative path inside the working folder, by descriptor.
+func openRedirects(folder string, redirects []Redirect) (map[int]*os.File, error) {
+	files := map[int]*os.File{}
+	for _, redirect := range redirects {
+		flags, isKnown := redirectFlags[redirect.Mode]
+		if !isKnown || redirect.Descriptor < 0 || redirect.Descriptor > 2 {
+			closeFiles(files)
+			return nil, ErrRedirectRefused
+		}
+		path := redirect.Path
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(folder, path)
+		}
+		file, err := os.OpenFile(path, flags, 0o660)
+		if err != nil {
+			closeFiles(files)
+			return nil, err
+		}
+		files[redirect.Descriptor] = file
+	}
+	return files, nil
+}
+
+// redirectFlags are how each mode opens its file: read, write emptied first, or append.
+var redirectFlags = map[string]int{
+	"read":   os.O_RDONLY,
+	"write":  os.O_WRONLY | os.O_CREATE | os.O_TRUNC,
+	"append": os.O_WRONLY | os.O_CREATE | os.O_APPEND,
+}
+
+func closeFiles(files map[int]*os.File) {
+	for _, file := range files {
+		_ = file.Close()
+	}
+}
+
+// pipedOrFile is the command's input pipe, or none when the input comes from a file; a file input takes no frames.
+func pipedOrFile(file *os.File, pipe func() (io.WriteCloser, error), useFile func(*os.File)) (io.WriteCloser, error) {
+	if file == nil {
+		return pipe()
+	}
+	useFile(file)
+	return discardInput{}, nil
+}
+
+// outputOrFile is the command's output pipe, or none when the output goes to a file.
+func outputOrFile(file *os.File, pipe func() (io.ReadCloser, error), useFile func(*os.File)) (io.ReadCloser, error) {
+	if file == nil {
+		return pipe()
+	}
+	useFile(file)
+	return nil, nil
+}
+
+// discardInput takes the frames a peer sends to a command whose input is a file.
+type discardInput struct{}
+
+func (discardInput) Write(piece []byte) (int, error) { return len(piece), nil }
+func (discardInput) Close() error                    { return nil }
 
 // exitFrame is the command's exit code, or the signal that ended it.
 func exitFrame(command *exec.Cmd, waitErr error) Frame {

@@ -20,12 +20,13 @@ var ErrRefused = errors.New("the executor refused the command")
 
 // Request is what the program may ask for: command data, a working folder in the workspace and a terminal or not.
 type Request struct {
-	Argv []string
-	Cwd  string
-	Env  []string
-	Tty  bool
-	Rows uint16
-	Cols uint16
+	Argv      []string
+	Cwd       string
+	Env       []string
+	Redirects []Redirect
+	Tty       bool
+	Rows      uint16
+	Cols      uint16
 }
 
 // Streams are where the command's input comes from and its output goes, and the resizes and signals to pass on.
@@ -63,7 +64,7 @@ func Dial(ctx context.Context, path string) (*Client, error) {
 // cancelled context closes the connection, which stops the command's whole group.
 func (client *Client) Run(ctx context.Context, request Request, streams Streams) (Exit, error) {
 	defer client.conn.Close()
-	if err := WriteFrame(client.conn, Frame{Type: FrameRequest, Argv: request.Argv, Cwd: request.Cwd, Env: request.Env,
+	if err := WriteFrame(client.conn, Frame{Type: FrameRequest, Argv: request.Argv, Cwd: request.Cwd, Env: request.Env, Redirects: request.Redirects,
 		Tty: request.Tty, Rows: request.Rows, Cols: request.Cols}); err != nil {
 		return Exit{}, err
 	}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
+use App\CommandRules\Enums\StepType;
 use App\Exceptions\ExecutionPlanRefused;
 use App\Processes\ExecutionPlanner;
 use App\Processes\Values\PlanStep;
@@ -43,6 +44,18 @@ final class ExecutionPlannerTest extends TestCase
         $plain = $this->plan('pwd')->root;
 
         $this->assertSame(['go build', 'pwd'], [$build->operation, $plain->operation]);
+    }
+
+    /**
+     * A printf that writes to a file runs as the printf program, so its file is written where its commands run, a
+     * session's container too; without a redirect it stays the shell's own.
+     */
+    public function test_a_printf_into_a_file_runs_as_its_program(): void
+    {
+        $this->assertSame(
+            [StepType::Command, StepType::Builtin],
+            [$this->plan("printf 'x' > out.txt")->root->type, $this->plan("printf 'x'")->root->type],
+        );
     }
 
     public function test_a_quoted_here_document_runs_its_body_as_written(): void

@@ -37,14 +37,16 @@ type Frame struct {
 	Argv []string `json:"argv,omitempty"`
 	Cwd  string   `json:"cwd,omitempty"`
 	// Env is the variables the part's own line set, NAME=VALUE, over the executor's fixed environment.
-	Env    []string `json:"env,omitempty"`
-	Tty    bool     `json:"tty,omitempty"`
-	Rows   uint16   `json:"rows,omitempty"`
-	Cols   uint16   `json:"cols,omitempty"`
-	Data   []byte   `json:"data,omitempty"`
-	Signal string   `json:"signal,omitempty"`
-	Code   int      `json:"code,omitempty"`
-	Reason string   `json:"reason,omitempty"`
+	Env []string `json:"env,omitempty"`
+	// Redirects are the part's file redirects, opened here in the container rather than where the supervisor runs.
+	Redirects []Redirect `json:"redirects,omitempty"`
+	Tty       bool       `json:"tty,omitempty"`
+	Rows      uint16     `json:"rows,omitempty"`
+	Cols      uint16     `json:"cols,omitempty"`
+	Data      []byte     `json:"data,omitempty"`
+	Signal    string     `json:"signal,omitempty"`
+	Code      int        `json:"code,omitempty"`
+	Reason    string     `json:"reason,omitempty"`
 }
 
 // WriteFrame writes the frame as a four-byte big-endian length and its JSON.
@@ -84,4 +86,11 @@ func ReadFrame(reader io.Reader) (Frame, error) {
 	}
 
 	return frame, nil
+}
+
+// Redirect is one of a part's descriptors taken from a file: 0 reads it, 1 or 2 writes it, emptied first or appended to.
+type Redirect struct {
+	Descriptor int    `json:"descriptor"`
+	Mode       string `json:"mode"`
+	Path       string `json:"path"`
 }

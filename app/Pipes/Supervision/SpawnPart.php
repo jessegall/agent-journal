@@ -6,6 +6,7 @@ namespace App\Pipes\Supervision;
 
 use App\Bus\Contracts\Pipe;
 use App\Processes\Contracts\SpawnablePart;
+use App\Processes\Execution\QueuedPart;
 use App\Processes\Execution\SpawnedPart;
 use App\Processes\Execution\SpawnedProcess;
 
@@ -38,8 +39,7 @@ final readonly class SpawnPart implements Pipe
         }
 
         $process = SpawnedProcess::start(
-            ...$this->placed($queued->argv(), $queued->context->workingFolder, $queued->environment()),
-            descriptors: $queued->descriptors(),
+            ...$this->placed($queued),
             environment: $queued->environment(),
         );
 
@@ -55,25 +55,29 @@ final readonly class SpawnPart implements Pipe
     }
 
     /**
-     * Where the part runs: here as it is, or, for a session in its own container, through the runner's relay to the
-     * container's executor, which runs the argv in the workspace folder as the tools user.
+     * Where the part runs: here as it is, or through the runner's relay to its session container's executor, with
+     * only the variables its line set and its file redirects opened in the container, not on this machine.
      *
-     * The container's part takes only the variables its own line set or changed: the supervisor's own stay here.
-     *
-     * @param  list<string>  $argv
-     * @param  array<string, string>  $environment
-     * @return array{argv: list<string>, folder: string}
+     * @return array{argv: list<string>, folder: string, descriptors: array<int, array<int, string|int>>}
      */
-    private function placed(array $argv, string $folder, array $environment): array
+    private function placed(QueuedPart $queued): array
     {
         $socket = getenv(self::EXECUTOR_VARIABLE);
         $relay = getenv(self::RELAY_VARIABLE);
+        $folder = $queued->context->workingFolder;
 
         if ($socket === false || $relay === false) {
             return [
-                'argv' => $argv,
+                'argv' => $queued->argv(),
                 'folder' => $folder,
+                'descriptors' => $queued->descriptors(),
             ];
+        }
+
+        $redirects = [];
+
+        foreach ($queued->containedRedirects() as $redirect) {
+            $redirects = [...$redirects, '--redirect', $redirect];
         }
 
         return [
@@ -84,11 +88,13 @@ final readonly class SpawnPart implements Pipe
                 $socket,
                 '--cwd',
                 $folder,
-                ...$this->lineVariables($environment),
+                ...$this->lineVariables($queued->environment()),
+                ...$redirects,
                 '--',
-                ...$argv,
+                ...$queued->argv(),
             ],
             'folder' => '/',
+            'descriptors' => $queued->containedDescriptors(),
         ];
     }
 

@@ -10,23 +10,45 @@ use App\CommandRules\Execution\BuiltinCall;
 use App\CommandRules\Execution\BuiltinEnded;
 use App\Files\Enums\PlaceExemption;
 use App\Processes\Enums\ExitStatus;
+use App\Processes\Execution\ContainerFolders;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * cd: moves the run into one folder, or home without one; a folder that is not there fails and moves nothing.
  */
 final readonly class ChangeFolder implements Pipe
 {
-    #[OutsideThePlaces(PlaceExemption::CommandFileSystem)]
+    public function __construct(private ContainerFolders $containers) {}
+
     public function handle(BuiltinCall $call): BuiltinEnded
     {
         $context = $call->context();
         $target = $call->arguments[0] ?? ($context->environment['HOME'] ?? $context->workingFolder);
-        $folder = realpath(str_starts_with($target, '/') ? $target : rtrim($context->workingFolder, '/').'/'.$target);
+        $folder = $this->folderOf($target, $context->workingFolder);
 
-        if ($folder === false || ! is_dir($folder)) {
+        if ($folder->isEmpty()) {
             return $call->ended(ExitStatus::Failure->status(), $context, '', "cd: {$target}: No such file or directory\n");
         }
 
-        return $call->ended(ExitStatus::Success->status(), $context->withWorkingFolder($folder));
+        return $call->ended(ExitStatus::Success->status(), $context->withWorkingFolder($folder->get()));
+    }
+
+    /**
+     * The real folder the target names, where the line's commands run: in its session's container, when it has one.
+     *
+     * @return Option<string>
+     */
+    #[OutsideThePlaces(PlaceExemption::CommandFileSystem)]
+    private function folderOf(string $target, string $workingFolder): Option
+    {
+        if ($this->containers->isContained()) {
+            return $this->containers->folderOf($target, $workingFolder);
+        }
+
+        $folder = realpath(str_starts_with($target, '/') ? $target : rtrim($workingFolder, '/').'/'.$target);
+
+        return $folder !== false && is_dir($folder) ? Some::create($folder) : None::create();
     }
 }

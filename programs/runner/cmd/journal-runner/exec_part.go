@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 
@@ -26,6 +28,8 @@ func execPart(arguments []string) error {
 	cwd := flags.String("cwd", "", "the folder of the workspace the part runs in")
 	var set variables
 	flags.Var(&set, "env", "a variable the part's own line set, NAME=VALUE; repeat it for each")
+	var redirected redirects
+	flags.Var(&redirected, "redirect", "a file redirect, DESCRIPTOR:read|write|append:PATH; repeat it for each")
 	if err := flags.Parse(arguments); err != nil {
 		return err
 	}
@@ -37,7 +41,7 @@ func execPart(arguments []string) error {
 	if err != nil {
 		return err
 	}
-	exit, err := client.Run(context.Background(), executor.Request{Argv: flags.Args(), Cwd: *cwd, Env: set},
+	exit, err := client.Run(context.Background(), executor.Request{Argv: flags.Args(), Cwd: *cwd, Env: set, Redirects: redirected},
 		executor.Streams{Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr, Signals: relaySignals()})
 	if err != nil {
 		return err
@@ -58,6 +62,22 @@ func (set *variables) String() string { return strings.Join(*set, " ") }
 
 func (set *variables) Set(assignment string) error {
 	*set = append(*set, assignment)
+	return nil
+}
+
+// redirects are the --redirect values in the order given, each opened by the executor in the container.
+type redirects []executor.Redirect
+
+func (list *redirects) String() string { return fmt.Sprint(*list) }
+
+func (list *redirects) Set(value string) error {
+	descriptor, rest, isWhole := strings.Cut(value, ":")
+	mode, path, hasPath := strings.Cut(rest, ":")
+	number, err := strconv.Atoi(descriptor)
+	if !isWhole || !hasPath || err != nil || path == "" {
+		return fmt.Errorf("a redirect is DESCRIPTOR:MODE:PATH, not %q", value)
+	}
+	*list = append(*list, executor.Redirect{Descriptor: number, Mode: mode, Path: path})
 	return nil
 }
 

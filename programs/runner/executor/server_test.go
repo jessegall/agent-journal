@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"net"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -70,6 +71,27 @@ func TestAFixedArgvRunsWithoutAShellAndARequestWithoutOneIsRefused(t *testing.T)
 	}
 	if _, _, err := run(Request{Cwd: server.Workspace}); !errors.Is(err, ErrRefused) {
 		t.Fatalf("a request with no argv got %v, want ErrRefused", err)
+	}
+
+	// A variable the part's line set reaches the command, over a fixed one of the same name; a malformed one does not.
+	output, exit, err = run(Request{Argv: []string{"sh", "-c", `printf %s-%s "$CGO_ENABLED" "$LANG"`}, Cwd: server.Workspace,
+		Env: []string{"CGO_ENABLED=0", "LANG=nl_NL.UTF-8", "2BAD=1"}})
+	if err != nil || exit.Code != 0 || output != "0-nl_NL.UTF-8" {
+		t.Fatalf("the line's variables answered %q %+v %v", output, exit, err)
+	}
+
+	// A file redirect is opened here, in the working folder: the output goes to the file, the input comes from it.
+	written := filepath.Join(server.Workspace, "main.go")
+	output, exit, err = run(Request{Argv: []string{"printf", "package main"}, Cwd: server.Workspace,
+		Redirects: []Redirect{{Descriptor: 1, Mode: "write", Path: "main.go"}}})
+	read, _ := os.ReadFile(written)
+	if err != nil || exit.Code != 0 || output != "" || string(read) != "package main" {
+		t.Fatalf("the write redirect answered %q %+v %v and wrote %q", output, exit, err, read)
+	}
+	output, exit, err = run(Request{Argv: []string{"cat"}, Cwd: server.Workspace,
+		Redirects: []Redirect{{Descriptor: 0, Mode: "read", Path: written}}})
+	if err != nil || exit.Code != 0 || output != "package main" {
+		t.Fatalf("the read redirect answered %q %+v %v", output, exit, err)
 	}
 }
 
