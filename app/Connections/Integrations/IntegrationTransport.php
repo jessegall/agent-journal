@@ -7,6 +7,7 @@ namespace App\Connections\Integrations;
 use App\Connections\Exceptions\DestinationRefused;
 use App\Connections\Integrations\Values\Recipient;
 use App\Connections\Integrations\Values\TrustedInstance;
+use App\Projects\Contracts\HostAddresses;
 use GuzzleHttp\TransferStats;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\Factory;
@@ -54,6 +55,7 @@ final readonly class IntegrationTransport
      */
     public function __construct(
         private Factory $http,
+        private HostAddresses $addresses,
         #[Config('journal.integrations.trusted_instances')]
         private array $trustedInstances,
         #[Config('app.url')]
@@ -92,7 +94,7 @@ final readonly class IntegrationTransport
             throw DestinationRefused::journalItself($recipient->host);
         }
 
-        $addresses = $this->addressesOf($recipient->host);
+        $addresses = $this->addresses->of($recipient->host);
 
         if ($addresses === []) {
             throw DestinationRefused::unresolved($recipient->host);
@@ -129,19 +131,6 @@ final readonly class IntegrationTransport
      *
      * @return list<string>
      */
-    private function addressesOf(string $host): array
-    {
-        $literal = trim($host, '[]');
-
-        if (filter_var($literal, FILTER_VALIDATE_IP) !== false) {
-            return [$literal];
-        }
-
-        $records = dns_get_record($host, DNS_A | DNS_AAAA);
-
-        return array_map(fn (array $record) => $record['ip'] ?? $record['ipv6'], $records ?: []);
-    }
-
     private function literal(string $address): string
     {
         if (str_contains($address, ':')) {

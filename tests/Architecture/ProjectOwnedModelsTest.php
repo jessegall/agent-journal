@@ -55,6 +55,7 @@ final class ProjectOwnedModelsTest extends TestCase
         'app/Models/Projects/Host.php' => 'a host relays connected folders of any project; its calls belong to none',
         'app/Models/Projects/ProjectBinding.php' => 'a relay host finds the binding it serves before any project is chosen',
         'app/Models/Sharing/Share.php' => 'a token opens its share in any project; a public reader is in none',
+        'app/Models/Projects/ProjectImport.php' => 'a transfer lease reads its import in any project; a clone reads in none',
         'app/Agents/AgentWorkspaces.php' => 'the label of a workspace names its environment or folder in any project',
         'app/Agents/Commands/DispatchAgent/DispatchAgentHandler.php' => 'a dispatch learns the project of the source it names '
             .'to tell a subagent of another project apart',

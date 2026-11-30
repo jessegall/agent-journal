@@ -22,7 +22,7 @@ final readonly class GitRepositoryAccess
 {
     public function addressFor(GitTransferLease $lease, GitOperation $operation): string
     {
-        $import = ProjectImport::query()->findOrFail($lease->import_id);
+        $import = ProjectImport::findOfLease($lease->import_id);
         $account = IntegrationAccount::query()->findOrFail($lease->integration_account_id);
         $application = IntegrationApplication::query()->findOrFail($account->application_id);
 

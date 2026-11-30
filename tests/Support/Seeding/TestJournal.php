@@ -78,6 +78,7 @@ final class TestJournal
     use AssertsResults;
     use ObservesEvents;
     use OpensRuntimes;
+    use PlaysProviderRecordings;
     use PlaysScenarios;
     use PushesStates;
     use RecordsCommands;

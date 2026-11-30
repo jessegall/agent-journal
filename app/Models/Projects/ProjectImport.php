@@ -272,6 +272,15 @@ final class ProjectImport extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
+     * The import a transfer lease names, in whichever project it imports into: a clone reading through the relay has
+     * no project chosen, and its lease is its authority.
+     */
+    public static function findOfLease(string $importId): self
+    {
+        return self::query()->acrossProjects()->findOrFail($importId);
+    }
+
+    /**
      * @return CursorPaginator<int, self>
      */
     public static function findStartLocationsAfter(

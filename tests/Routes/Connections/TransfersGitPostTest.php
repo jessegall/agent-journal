@@ -4,26 +4,27 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
-use Tests\Support\Entries\Attributes\Generated;
+use Tests\Support\Connections\LeasesGitReads;
 use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Exceptions\EntryTestNeedsArrangement;
+use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Entries\RouteEntryTestCase;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The entry test of POST connections.transfers.git, as the generator wrote it.
+ * A private import's clone negotiates with its leased repository through the journal's relay, with its lease token.
  */
-#[Generated]
 #[TestsRoute('POST', 'connections.transfers.git')]
 final class TransfersGitPostTest extends RouteEntryTestCase
 {
+    use LeasesGitReads;
+
     protected function arrange(TestJournal $journal): RouteCall
     {
-        throw EntryTestNeedsArrangement::for('POST connections.transfers.git', [
-            '{lease}',
-            '{operation}',
-            'the payload',
-        ]);
+        [$lease, $headers] = $this->leaseGitReads($journal);
+
+        return RouteCall::as(Caller::Public)
+            ->parameters(['lease' => $lease, 'operation' => 'git-upload-pack'])
+            ->headers([...$headers, 'Content-Type' => 'application/x-git-upload-pack-request']);
     }
 }

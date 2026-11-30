@@ -1,0 +1,5 @@
+{
+    "source": "dig gitlab.com A and AAAA on 30 Nov 2026",
+    "host": "gitlab.com",
+    "addresses": ["172.65.251.78", "2606:4700:90:0:f22e:fbec:5bed:a9b9"]
+}
