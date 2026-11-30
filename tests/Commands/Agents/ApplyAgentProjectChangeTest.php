@@ -48,6 +48,32 @@ final class ApplyAgentProjectChangeTest extends TestCase
         $this->assertTrue($agent->fresh()?->projectOwner()->isGlobal());
     }
 
+    public function test_a_removal_waits_while_the_end_is_only_inferred_and_applies_once_the_exit_is_proven(): void
+    {
+        $this->journal->owner()->idleAgent('Ava')->startSession('Ava', 'first');
+        $agent = $this->journal->agentCalled('Ava');
+        $session = $this->journal->sessionCalled('first');
+        $change = AgentProjectChange::create(
+            $agent,
+            TestSelections::requestId(),
+            ProjectAccessEdit::remove($this->localWorkspace()->projectId),
+            $session,
+        );
+        $command = new ApplyAgentProjectChangeCommand($agent->id, $change->id);
+
+        $session->endUnconfirmedWithEvidenceAt(CarbonImmutable::now(), 'its host was revoked');
+        $this->journal->asSystem($command);
+        $whileUnconfirmed = $change->fresh()?->stage;
+
+        $session->confirmExitAt(CarbonImmutable::now());
+        $this->journal->asSystem($command);
+
+        $this->assertSame(
+            [AgentProjectChangeStage::Pending, AgentProjectChangeStage::Applied, true],
+            [$whileUnconfirmed, $change->fresh()?->stage, $agent->fresh()?->projectOwner()->isGlobal()],
+        );
+    }
+
     public function test_a_cancelled_change_does_not_apply_when_the_session_ends(): void
     {
         $this->journal->owner()->idleAgent('Ava')->startSession('Ava', 'first');

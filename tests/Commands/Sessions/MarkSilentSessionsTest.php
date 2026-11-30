@@ -16,6 +16,7 @@ use App\Engine\Exceptions\EngineAccessRefused;
 use App\Engine\Ticks\ElapsedTime;
 use App\Events\Engine\EngineTicked;
 use App\Hosts\EnrolledHost;
+use App\Hosts\Protocol\HostProcessReportType;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentStackRow;
 use App\Sessions\Commands\MarkSilentSessions\MarkSilentSessionsCommand;
@@ -31,6 +32,8 @@ use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Engine\RunsEnginePasses;
 use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Hosts\TestEnrolledHost;
+use Tests\Support\Hosts\TestHostProcess;
 use Tests\TestCase;
 
 /**
@@ -117,12 +120,33 @@ final class MarkSilentSessionsTest extends TestCase
         $this->app->make(StartHeartbeats::class)->markSilentStarts();
 
         $this->assertSame(
-            [true, false],
+            [true, false, false],
             [
                 AgentSession::query()->findOrFail($served->sessionId)->isActive(),
                 AgentSession::query()->findOrFail($unserved->sessionId)->isActive(),
+                AgentSession::query()->findOrFail($unserved->sessionId)->hasConfirmedExit(),
             ],
         );
+    }
+
+    public function test_an_unserved_end_is_confirmed_only_once_its_host_reports_its_process_gone(): void
+    {
+        [$host, $served] = $this->openRuntime();
+        $unserved = $this->secondRuntimeOn($host);
+        AgentSession::query()->whereKey($served->sessionId)->update(['last_heartbeat_at' => CarbonImmutable::now()]);
+        $this->journal->host('Test host 1', fn (TestEnrolledHost $box) => $box
+            ->openProcessForStart('unserved', $unserved->sessionId));
+        $this->journal->hostProcess('unserved', fn (TestHostProcess $process) => $process
+            ->report(HostProcessReportType::Running));
+        $this->silenceSince($unserved, CarbonImmutable::now()->subMinutes(11));
+        $this->app->make(StartHeartbeats::class)->markSilentStarts();
+        $session = AgentSession::query()->findOrFail($unserved->sessionId);
+        $beforeReport = $session->hasConfirmedExit();
+
+        $this->journal->hostProcess('unserved', fn (TestHostProcess $process) => $process
+            ->report(HostProcessReportType::Lost));
+
+        $this->assertSame([false, true], [$beforeReport, $session->refresh()->hasConfirmedExit()]);
     }
 
     public function test_a_session_long_silent_alone_on_a_host_that_still_answers_is_ended_as_unserved(): void

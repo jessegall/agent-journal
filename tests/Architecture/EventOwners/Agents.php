@@ -47,6 +47,7 @@ use App\Events\Sessions\AgentSessionConversationEntered;
 use App\Events\Sessions\AgentSessionDriverImageFrozen;
 use App\Events\Sessions\AgentSessionDriverLabelKept;
 use App\Events\Sessions\AgentSessionEnded;
+use App\Events\Sessions\AgentSessionExitConfirmed;
 use App\Events\Sessions\AgentSessionHeartbeatRecorded;
 use App\Events\Sessions\AgentSessionSelectionUsed;
 use App\Events\Sessions\AgentSessionSkillsGenerated;
@@ -725,10 +726,17 @@ return [
     ],
     AgentSessionEnded::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'AgentSession::endAt',
+        'owner' => 'AgentSession::endUnconfirmedAt',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentSessionEnded('session'),
+    ],
+    AgentSessionExitConfirmed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentSession::confirmExitAt',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentSessionExitConfirmed('session'),
     ],
     AgentSessionHeartbeatRecorded::class => [
         'role' => EventRole::RowFact,

@@ -88,8 +88,12 @@ final readonly class NotifyHostInventoryHandler implements CommandHandler
             }
         }
 
-        // A container no process still live runs in was left by a crash, a lost answer or a process the journal forgot.
-        $stillLive = array_filter($liveProcesses, fn (HostProcess $process) => $process->isLive());
+        // A container no process still live runs in was left by a crash, a lost answer or a process the journal forgot;
+        // one of a session the journal already ended is fenced, so it is removed rather than taken up again.
+        $stillLive = array_filter(
+            $liveProcesses,
+            fn (HostProcess $process) => $process->isLive() && ! $process->servesEndedSession(),
+        );
         $heldContainers = array_map(fn (HostProcess $process) => $process->container_name, $stillLive);
 
         foreach (array_diff($inventory->containers, $heldContainers) as $leftContainer) {

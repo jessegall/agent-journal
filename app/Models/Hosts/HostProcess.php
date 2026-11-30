@@ -26,6 +26,7 @@ use App\Hosts\Enums\RestartPolicy;
 use App\Hosts\Protocol\HostProcessType;
 use App\Hosts\Values\ProcessExit;
 use App\Models\Agents\AgentRuntime;
+use App\Models\Agents\AgentSession;
 use App\Models\Projects\Host;
 use App\Models\Sessions\SessionProcess;
 use App\Models\Support\Accessor;
@@ -313,6 +314,17 @@ final class HostProcess extends JournalModel implements ReadableModel
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the process serves a session the journal already ended: such a generation is fenced and never taken up
+     * again, whatever its host still holds.
+     */
+    public function servesEndedSession(): bool
+    {
+        $sessionId = $this->sessionId();
+
+        return $sessionId !== null && AgentSession::hasEndedWithId($sessionId);
+    }
 
     /**
      * Whether the host answered the open order by that instruction, or already reported running a process it opened.

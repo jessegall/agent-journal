@@ -35,6 +35,8 @@ final readonly class DriverHeartbeatSource
 
         // An exit that arrives after the session ended, such as one its stop ended on, only confirms that end.
         if (! $session->isActive()) {
+            $this->heartbeats->confirmExit($session);
+
             return;
         }
 

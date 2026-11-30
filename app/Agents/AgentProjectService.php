@@ -257,7 +257,7 @@ final readonly class AgentProjectService
 
             $session->refresh();
 
-            return $session->hasEnded();
+            return $session->hasConfirmedExit();
         }
 
         yield new StopAgentCommand($session->agent_id, $session->id, $key, $runtime->process_generation);

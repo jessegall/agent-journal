@@ -158,9 +158,13 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
         return $this->stage === AgentProjectChangeStage::Failed;
     }
 
-    public function hasEndedAwaitedSession(): bool
+    /**
+     * Whether the host proved that nothing of the awaited session runs any more; an end the journal only inferred
+     * leaves the old access possibly usable, so the change keeps waiting.
+     */
+    public function hasConfirmedAwaitedExit(): bool
     {
-        return $this->session()->ended()->exists();
+        return $this->session()->exitConfirmed()->exists();
     }
 
     // ----------[ Answers ]----------
@@ -425,6 +429,6 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
     #[Scope]
     protected function afterSessionEnd(Builder $query): void
     {
-        $query->whereHas('session', fn (Builder $sessions) => $sessions->ended())->orderBy('id');
+        $query->whereHas('session', fn (Builder $sessions) => $sessions->exitConfirmed())->orderBy('id');
     }
 }

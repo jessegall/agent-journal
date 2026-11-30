@@ -141,7 +141,27 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
      */
     public function endIdle(AgentSession $session, string $evidence): void
     {
-        $this->endSession($session, $evidence);
+        $this->endSession($session, fn () => $session->endWithEvidenceAt(CarbonImmutable::now(), $evidence));
+    }
+
+    /**
+     * A host proved that nothing of an ended session runs any more, such as by reporting its exit after the end.
+     */
+    public function confirmExit(AgentSession $session): void
+    {
+        $this->transaction->runForSession($session->id, fn () => $session->confirmExitAt(CarbonImmutable::now()));
+    }
+
+    /**
+     * A session nothing serves any more ends on that inference, such as one on a revoked host: what it ran may still
+     * run there, so its exit waits for a host to prove it.
+     */
+    public function endUnconfirmed(AgentSession $session, string $evidence): void
+    {
+        $this->endSession(
+            $session,
+            fn () => $session->endUnconfirmedWithEvidenceAt(CarbonImmutable::now(), $evidence),
+        );
     }
 
     /**
@@ -149,20 +169,22 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
      */
     public function markExited(AgentSession $session, string $evidence): void
     {
-        $this->endSession($session, "host reported exit: {$evidence}");
+        $this->endIdle($session, "host reported exit: {$evidence}");
     }
 
     /**
-     * Ends the session with its evidence: its credentials are revoked, its runtime closes and the agent can start
-     * again.
+     * Ends the session as the given end records it: its credentials are revoked, its runtime closes and the agent can
+     * start again.
+     *
+     * @param  Closure(): void  $end
      */
-    private function endSession(AgentSession $session, string $evidence): void
+    private function endSession(AgentSession $session, Closure $end): void
     {
         $this->transaction->runForSession($session->id, fn () => $this->answers->driveScoped(function () use (
             $session,
-            $evidence,
+            $end,
         ): Generator {
-            $session->endWithEvidenceAt(CarbonImmutable::now(), $evidence);
+            $end();
             $this->credentials->revoke($session);
 
             AgentRuntime::query()
@@ -221,7 +243,7 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
             ->withAnyId(AgentRuntime::query()->ofHosts($liveHosts)->sessionIds())
             ->limit(self::UNSERVED_ENDED_LIMIT)
             ->get()
-            ->each(fn (AgentSession $session) => $this->endSession(
+            ->each(fn (AgentSession $session) => $this->endUnconfirmed(
                 $session,
                 'its host is present but sent no heartbeat for it, so nothing serves it any more',
             ));

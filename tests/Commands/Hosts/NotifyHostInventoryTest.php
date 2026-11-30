@@ -18,10 +18,13 @@ use App\Hosts\Protocol\HostProcessType;
 use App\Hosts\Protocol\HostProtocolVersion;
 use App\Hosts\Protocol\HostRefusal;
 use App\Hosts\Protocol\Payloads\HostInventoryPayload;
+use App\Models\Agents\AgentSession;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Projects\HostDriverImage;
 use App\Values\HostInstructionSource;
 use App\Values\RowGuard;
+use Carbon\CarbonImmutable;
+use Tests\Support\Agents\TestAgent;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Hosts\TestEnrolledHost;
 use Tests\Support\Hosts\TestHostInstruction;
@@ -126,6 +129,43 @@ final class NotifyHostInventoryTest extends TestCase
             [['journal-process-crashed'], HostProcessStatus::Running],
             [$removed, $owned->refresh()->status],
         );
+    }
+
+    public function test_a_restarted_host_still_holding_an_ended_sessions_process_has_its_container_removed(): void
+    {
+        $this->journal->owner()->showDriverArrangements()->idleAgent('Ava')->enrollHost('Mac', [base_path()])
+            ->chooseActiveAccount('claude-code', 'Work', '/journal/accounts/work')
+            ->withAgent('Ava', fn (TestAgent $ava) => $ava->openRuntime('Mac', base_path()));
+        $opened = $this->journal->openedRuntimeOf('Ava');
+        $this->journal->host('Mac', fn (TestEnrolledHost $mac) => $mac->openProcess('fenced', runtimeId: $opened->runtimeId))
+            ->hostProcess('fenced', fn (TestHostProcess $fenced) => $fenced->report(HostProcessReportType::Running));
+        $fenced = $this->journal->hostProcessCalled('fenced');
+        AgentSession::query()->findOrFail($opened->sessionId)
+            ->endUnconfirmedWithEvidenceAt(CarbonImmutable::now(), 'its host went silent');
+        $inventory = HostInventoryPayload::from([
+            'protocol' => 1,
+            'release' => '6.0.0',
+            'capabilities' => [],
+            'processes' => [[
+                'process_id' => $fenced->id,
+                'identity' => 'container:fenced',
+                'is_alive' => true,
+                'is_terminal_held' => false,
+                'spool_offset' => 0,
+            ]],
+            'containers' => [$fenced->container_name],
+        ]);
+
+        $this->journal->asSystem(new NotifyHostInventoryCommand($fenced->host_id, $inventory));
+
+        $removed = array_map(
+            fn (HostInstruction $removal) => $this->journal->payloadOf($removal)['container'],
+            array_values(array_filter(
+                $this->journal->hostInstructionsOn('Mac'),
+                fn (HostInstruction $instruction) => $instruction->type === HostInstructionType::Remove,
+            )),
+        );
+        $this->assertSame([$fenced->container_name], $removed);
     }
 
     public function test_a_pipe_whose_host_holds_less_output_than_it_sent_is_lost(): void

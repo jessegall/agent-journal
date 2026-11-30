@@ -17,6 +17,7 @@ use App\Events\Sessions\AgentSessionConversationEntered;
 use App\Events\Sessions\AgentSessionDriverImageFrozen;
 use App\Events\Sessions\AgentSessionDriverLabelKept;
 use App\Events\Sessions\AgentSessionEnded;
+use App\Events\Sessions\AgentSessionExitConfirmed;
 use App\Events\Sessions\AgentSessionHeartbeatRecorded;
 use App\Events\Sessions\AgentSessionSelectionUsed;
 use App\Events\Sessions\AgentSessionSkillsGenerated;
@@ -77,6 +78,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $current_conversation_id
  * @property SessionStatus $status
  * @property CarbonImmutable|null $ended_at
+ * @property CarbonImmutable|null $exit_confirmed_at
  * @property CarbonImmutable|null $last_heartbeat_at
  * @property CarbonImmutable|null $silent_since
  * @property string|null $end_evidence
@@ -116,6 +118,7 @@ final class AgentSession extends JournalModel implements ReadableModel
         return [
             'status' => SessionStatus::class,
             'ended_at' => 'immutable_datetime',
+            'exit_confirmed_at' => 'immutable_datetime',
             'last_heartbeat_at' => 'immutable_datetime',
             'silent_since' => 'immutable_datetime',
             'discovered_at' => 'immutable_datetime',
@@ -185,14 +188,40 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
-     * Ends the session at the given time, so its start records can release their account use.
+     * Ends the session at the given time, so its start records can release their account use; nothing of it runs any
+     * more, as the host proved or as nothing of it ever ran.
      */
     public function endAt(CarbonImmutable $time): void
+    {
+        $this->endUnconfirmedAt($time);
+        $this->confirmExitAt($time);
+    }
+
+    /**
+     * Ends the session on the journal's own inference, such as a host that went silent or was revoked: what it ran may
+     * still run, so its exit is confirmed only when a host proves it.
+     */
+    public function endUnconfirmedAt(CarbonImmutable $time): void
     {
         $this->status = SessionStatus::Ended;
         $this->ended_at = $time;
         $this->saveAndAssert();
         $this->raise(new AgentSessionEnded($this->id));
+    }
+
+    /**
+     * The host proved that nothing of the session runs any more; a later proof of an exit already confirmed changes
+     * nothing.
+     */
+    public function confirmExitAt(CarbonImmutable $time): void
+    {
+        if ($this->exit_confirmed_at !== null) {
+            return;
+        }
+
+        $this->exit_confirmed_at = $time;
+        $this->saveAndAssert();
+        $this->raise(new AgentSessionExitConfirmed($this->id));
     }
 
     /**
@@ -227,6 +256,23 @@ final class AgentSession extends JournalModel implements ReadableModel
     {
         $this->end_evidence = $evidence;
         $this->endAt($time);
+    }
+
+    /**
+     * The session ended on an inference, with the evidence that says what the journal knows.
+     */
+    public function endUnconfirmedWithEvidenceAt(CarbonImmutable $time, string $evidence): void
+    {
+        $this->end_evidence = $evidence;
+        $this->endUnconfirmedAt($time);
+    }
+
+    /**
+     * Whether the host proved that nothing of the session runs any more.
+     */
+    public function hasConfirmedExit(): bool
+    {
+        return $this->exit_confirmed_at !== null;
     }
 
     /**
@@ -429,6 +475,14 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * Whether the session of this id has ended.
+     */
+    public static function hasEndedWithId(string $id): bool
+    {
+        return self::query()->whereKey($id)->ended()->exists();
+    }
 
     /**
      * @param  list<RecordIdentity>  $accounts
@@ -667,6 +721,17 @@ final class AgentSession extends JournalModel implements ReadableModel
     protected function ended(Builder $query): void
     {
         $query->where('status', SessionStatus::Ended);
+    }
+
+    /**
+     * Sessions the host proved nothing of runs any more.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function exitConfirmed(Builder $query): void
+    {
+        $query->whereNotNull('exit_confirmed_at');
     }
 
     /**

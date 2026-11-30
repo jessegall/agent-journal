@@ -23,7 +23,7 @@ final readonly class EndSessionsOfRevokedHost implements Listener
             $session = AgentSession::query()->findOrFail($sessionId);
 
             if (! $session->hasEnded()) {
-                $this->heartbeats->endIdle($session, self::EVIDENCE);
+                $this->heartbeats->endUnconfirmed($session, self::EVIDENCE);
             }
         }
     }
