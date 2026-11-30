@@ -254,6 +254,14 @@ final class CommandReceipt extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
+     * Whether the actor ran the command under a request key of its own, such as an agent reading its numbered output.
+     */
+    public static function hasCommandBy(string $command, string $authorId): bool
+    {
+        return self::query()->withoutGlobalScope('caller')->ofCommandBy($command, $authorId)->exists();
+    }
+
+    /**
      * The caller's receipt of the command under the key, read without a lock, if it has one.
      */
     public static function findReadFor(ReceiptCaller $caller, string $command, string $requestKey): self|null
@@ -316,6 +324,17 @@ final class CommandReceipt extends JournalModel implements ReadableModel
         $query->where('command', $command)
             ->where('contract_major', self::CONTRACT_MAJOR)
             ->where('request_key', $requestKey);
+    }
+
+    /**
+     * The receipts of the command its author ran.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofCommandBy(Builder $query, string $command, string $authorId): void
+    {
+        $query->where('command', $command)->where('author_id', $authorId);
     }
 
     /**

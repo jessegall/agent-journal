@@ -7,12 +7,13 @@ namespace App\Support\Recordings\Scenarios\Enums;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Models\Accounts\SignInAttempt;
 use App\Models\Agents\AgentSession;
-use App\Models\CommandRules\EvidenceRead;
+use App\Models\CommandRules\CommandReceipt;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Projects\Host;
 use App\Models\Sessions\SessionProcess;
 use App\Models\Sessions\SessionRequest;
+use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
 use App\Support\Recordings\Scenarios\Exceptions\ScenarioInvalid;
 use App\Support\Recordings\Scenarios\ScenarioRun;
 
@@ -71,8 +72,8 @@ enum ScenarioFact: string
             self::Connected => $run->isConnected(),
             self::RelayHeartbeat => $run->hasRelayHeartbeat(),
             self::InstructionsAnswered => HostInstruction::hasAnsweredAllSince($run->startedAt),
-            // The agent read a command that went on past its wait under a number, once it ended: the hand-over came round.
-            self::OutputRead => EvidenceRead::hasEndedNumberedReadBy($run->lastAgent()->id),
+            // The agent read a command that went on past its wait under its number: the hand-over came round to it.
+            self::OutputRead => CommandReceipt::hasCommandBy(ReadNumberedOutputCommand::class, $run->lastAgent()->id),
         };
     }
 
