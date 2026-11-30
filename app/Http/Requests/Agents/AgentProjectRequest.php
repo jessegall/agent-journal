@@ -11,6 +11,9 @@ use Illuminate\Foundation\Http\FormRequest;
 
 abstract class AgentProjectRequest extends FormRequest
 {
+    /**
+     * Admits the owner of the journal to manage the agent’s project.
+     */
     public function authorize(CurrentActor $actors, OwnerAuthorizerProvider $owners): bool
     {
         if (! $actors->hasActor()) {
@@ -22,7 +25,11 @@ abstract class AgentProjectRequest extends FormRequest
         return $actor->isUser() && $owners->isOwner($actor);
     }
 
-    /** @return array<string, list<string>> */
+    /**
+     * The placement revision and waiting change seen when the caller chose.
+     *
+     * @return array<string, list<string>>
+     */
     public function rules(): array
     {
         return [
@@ -32,6 +39,9 @@ abstract class AgentProjectRequest extends FormRequest
         ];
     }
 
+    /**
+     * The waiting change on the reviewed placement, if there was one.
+     */
     protected function seenChangeId(): string|null
     {
         $key = $this->string('seenChange')->lower()->toString();

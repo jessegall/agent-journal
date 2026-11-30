@@ -37,7 +37,9 @@ final class AgentProjectNotice
     {
         $target = $receipt->cancelledTarget;
         assert($target !== null);
-        $destination = $target->isGlobal() ? 'The request to unassign' : 'The move to '.Project::findForId($target->projectId())->label;
+        $destination = $target->isGlobal()
+            ? 'The request to unassign'
+            : 'The move to '.Project::findForId($target->projectId())->label;
 
         return "{$destination} was withdrawn. {$agent} stays {$present}. "
             .'Its session was already asked to stop and may still end.';

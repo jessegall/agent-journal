@@ -28,7 +28,7 @@ use App\Support\Layout\SettingsRow;
 use App\Support\Layout\SettingsRowFields;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
-final readonly class ProjectsIndex
+final readonly class ProjectsIndex extends ProjectsPage
 {
     private const string CONSEQUENCES = 'A running session ends. Tasks and plans it holds in the project it leaves '
         .'are released. Its memories go with it.';
@@ -38,11 +38,11 @@ final readonly class ProjectsIndex
     public function of(string $shown, int $assignedPage, int $otherPage): DeclaredLayoutData
     {
         $projects = $this->projects->listed();
-        $shown = $shown === '' && $projects !== [] ? $projects[0]->id : $shown;
+        $chosenId = $shown === '' && $projects !== [] ? $projects[0]->id : $shown;
         $reader = [];
 
         foreach ($projects as $project) {
-            if ($project->id === $shown) {
+            if ($project->id === $chosenId) {
                 $reader = [$this->readerOf($project, $assignedPage, $otherPage)];
 
                 break;
@@ -55,7 +55,7 @@ final readonly class ProjectsIndex
                 ->key($project->id)
                 ->label($project->label)
                 ->query(['shown' => $project->id, 'assignedPage' => '1', 'otherPage' => '1'])
-                ->isCurrent($project->id === $shown)
+                ->isCurrent($project->id === $chosenId)
                 ->finish())
             ->empty(EmptyListState::build()
                 ->title('No projects')
@@ -75,10 +75,10 @@ final readonly class ProjectsIndex
     {
         $places = $this->projects->locationsOfProject($project->id);
         $place = $this->placeField($places->locations);
-        $assigned = Agent::listedInProject($project->id, $assignedPage);
-        $others = Agent::listedOutsideProject($project->id, $otherPage);
+        $assigned = Agent::findListedInProject($project->id, $assignedPage);
+        $others = Agent::findListedOutsideProject($project->id, $otherPage);
         $agents = [...$assigned->items(), ...$others->items()];
-        $changes = AgentProjectChange::latestOfAgents(array_map(fn (Agent $agent) => $agent->id, $agents));
+        $changes = AgentProjectChange::findLatestOfAgents(array_map(fn (Agent $agent) => $agent->id, $agents));
 
         $assignedRows = array_map(fn (Agent $agent) => $this->agentRow($agent, $changes[$agent->id] ?? null)
             ->control($this->form($agent, $changes[$agent->id] ?? null, $project))
@@ -115,7 +115,7 @@ final readonly class ProjectsIndex
                     ->title('Assign an agent')
                     ->help($assignmentHelp)
                     ->finish()->withRows(...$otherRows)->part(),
-                ...($place === null ? [] : $this->paging($others, 'otherPage')),
+                ...$this->paging($others, 'otherPage'),
             ])
             ->part();
     }
@@ -148,7 +148,9 @@ final readonly class ProjectsIndex
             ->finish()];
     }
 
-    /** @param list<ProjectLocationData> $places */
+    /**
+     * @param  list<ProjectLocationData>  $places
+     */
     private function placeField(array $places): LayoutPartData|null
     {
         $keys = [''];
@@ -172,7 +174,8 @@ final readonly class ProjectsIndex
 
         $field = LayoutFieldData::build()->name('place')->options($keys)->optionLabels($labels)->finish();
 
-        return LayoutPartData::build()->asField()->key('place')->label('Place')->style('choice')->field($field)->finish();
+        return LayoutPartData::build()
+            ->asField()->key('place')->label('Place')->style('choice')->field($field)->finish();
     }
 
     private function form(
@@ -194,7 +197,7 @@ final readonly class ProjectsIndex
                 'seenChange' => $change?->isPending() === true ? $change->id : 'none',
             ])
             ->isKeyed(true)
-            ->holdsSeen(true)
+            ->holdSeen(true)
             ->confirmation($question.' '.self::CONSEQUENCES)
             ->finish();
 

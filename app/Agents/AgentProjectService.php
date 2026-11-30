@@ -49,7 +49,9 @@ final readonly class AgentProjectService
         private RequestKey $keys,
     ) {}
 
-    /** @return Generator<int, StopAgentCommand|CancelSessionStartCommand, mixed, AgentProjectReceipt> */
+    /**
+     * @return Generator<int, StopAgentCommand|CancelSessionStartCommand, mixed, AgentProjectReceipt>
+     */
     public function change(
         string $agentId,
         ProjectWorkspace|NoProject|CurrentPlacement $target,
@@ -59,7 +61,7 @@ final readonly class AgentProjectService
     ): Generator {
         $this->sessions->holdChangeLock($agentId);
         $agent = $this->agents->lockExclusive($agentId);
-        $active = AgentSession::query()->runningFor($agent->id)->orderBy('id')->lockForUpdate()->get();
+        $active = AgentSession::query()->runningFor($agent->id)->oldestFirst()->lockForUpdate()->get();
 
         if ($agent->isRetired()) {
             throw AgentProjectChangeRefused::retired($agent->name);
@@ -99,12 +101,12 @@ final readonly class AgentProjectService
         }
 
         if (AgentSession::query()->runningFor($agent->id)->exists()) {
-            return new AgentProjectReceipt($agent->id, $change->targetOwner(), AgentProjectOutcome::Pending, $ended);
+            return new AgentProjectReceipt($agent->id, $change->target_owner, AgentProjectOutcome::Pending, $ended);
         }
 
         $this->apply($agent, $change, $caller);
 
-        return new AgentProjectReceipt($agent->id, $change->targetOwner(), AgentProjectOutcome::Applied, $ended);
+        return new AgentProjectReceipt($agent->id, $change->target_owner, AgentProjectOutcome::Applied, $ended);
     }
 
     /**
@@ -120,7 +122,7 @@ final readonly class AgentProjectService
         $this->assertUsable($target);
 
         // An unsupported holding refuses the release before anything is deleted or the agent's revision changes.
-        $released = $this->assignments->releaseUnjoinable($agent->assigneeIdentity(), $change->targetOwner());
+        $released = $this->assignments->releaseUnjoinable($agent->assigneeIdentity(), $change->target_owner);
 
         if ($target instanceof ProjectWorkspace) {
             $agent->assignWorkspace($target);
@@ -158,11 +160,13 @@ final readonly class AgentProjectService
             $agent->projectOwner(),
             AgentProjectOutcome::Cancelled,
             false,
-            $waiting->targetOwner(),
+            $waiting->target_owner,
         );
     }
 
-    /** @return Generator<int, StopAgentCommand|CancelSessionStartCommand, mixed, bool> */
+    /**
+     * @return Generator<int, StopAgentCommand|CancelSessionStartCommand, mixed, bool>
+     */
     private function endSession(AgentSession $session): Generator
     {
         $runtime = AgentRuntime::findForSession($session->id);
@@ -185,7 +189,9 @@ final readonly class AgentProjectService
         if (! HostProcess::hasLiveOfSession($session->id)) {
             yield new CancelSessionStartCommand($session->agent_id, $session->id, $key);
 
-            return AgentSession::query()->findOrFail($session->id)->hasEnded();
+            $session->refresh();
+
+            return $session->hasEnded();
         }
 
         yield new StopAgentCommand($session->agent_id, $session->id, $key, $runtime->process_generation);

@@ -7,20 +7,23 @@ namespace App\Models\Agents;
 use App\Agents\Enums\AgentProjectChangeStage;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
 use App\Events\Sessions\AgentProjectChangeApplied;
-use App\Events\Sessions\AgentProjectChangeFailed;
-use App\Events\Sessions\AgentProjectChangeRequested;
-use App\Events\Sessions\AgentProjectChangeReplaced;
 use App\Events\Sessions\AgentProjectChangeCancelled;
+use App\Events\Sessions\AgentProjectChangeFailed;
+use App\Events\Sessions\AgentProjectChangeReplaced;
+use App\Events\Sessions\AgentProjectChangeRequested;
+use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
-use App\Sessions\Enums\SessionStatus;
+use App\Records\Contracts\ReadableModel;
 use App\Values\ProjectOwner;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -36,12 +39,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property AgentProjectChangeStage $stage
  * @property string|null $failure_reason
  * @property string|null $target_label
+ * @property-read ProjectOwner $target_owner
  */
-final class AgentProjectChange extends JournalModel
+final class AgentProjectChange extends JournalModel implements ReadableModel
 {
     use BoundedReads;
+    use Linkable;
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -81,39 +88,51 @@ final class AgentProjectChange extends JournalModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Records that the agent moved to the requested workspace.
+     */
     public function markApplied(): void
     {
-        $this->finish(AgentProjectChangeStage::Applied, null);
+        $this->setFinished(AgentProjectChangeStage::Applied, null);
+        $this->saveAndAssert();
         $this->raise(new AgentProjectChangeApplied($this->id, $this->agent_id));
     }
 
+    /**
+     * Records why the requested workspace could not be applied.
+     */
     public function fail(string $reason): void
     {
-        $this->finish(AgentProjectChangeStage::Failed, $reason);
+        $this->setFinished(AgentProjectChangeStage::Failed, $reason);
+        $this->saveAndAssert();
         $this->raise(new AgentProjectChangeFailed($this->id, $this->agent_id, $reason));
     }
 
+    /**
+     * Closes the request when a newer one takes its place.
+     */
     public function replace(): void
     {
-        $this->finish(AgentProjectChangeStage::Replaced, null);
+        $this->setFinished(AgentProjectChangeStage::Replaced, null);
+        $this->saveAndAssert();
         $this->raise(new AgentProjectChangeReplaced($this->id, $this->agent_id));
     }
 
+    /**
+     * Closes the request when the owner takes it back.
+     */
     public function cancel(): void
     {
-        $this->finish(AgentProjectChangeStage::Cancelled, null);
+        $this->setFinished(AgentProjectChangeStage::Cancelled, null);
+        $this->saveAndAssert();
         $this->raise(new AgentProjectChangeCancelled($this->id, $this->agent_id));
     }
 
-    private function finish(AgentProjectChangeStage $stage, string|null $reason): void
+    private function setFinished(AgentProjectChangeStage $stage, string|null $reason): void
     {
-        if (! $this->isPending()) {
-            throw AgentProjectChangeRefused::finished($this->id, $this->stage);
-        }
-
+        $this->assertPending();
         $this->stage = $stage;
         $this->failure_reason = $reason;
-        $this->saveAndAssert();
     }
 
     // ----------[ Predicates ]----------
@@ -125,15 +144,10 @@ final class AgentProjectChange extends JournalModel
 
     public function hasEndedAwaitedSession(): bool
     {
-        return $this->session()->where('status', SessionStatus::Ended)->exists();
+        return $this->session()->ended()->exists();
     }
 
-    // ----------[ Answers ]----------
-
-    public function targetOwner(): ProjectOwner
-    {
-        return $this->project_id === null ? ProjectOwner::global() : ProjectOwner::ofProject($this->project_id);
-    }
+    // ----------[ Transformers ]----------
 
     public function targetWorkspace(): ProjectWorkspace|NoProject
     {
@@ -155,34 +169,7 @@ final class AgentProjectChange extends JournalModel
         );
     }
 
-    // ----------[ Relations ]----------
-
-    /** @return BelongsTo<AgentSession, $this> */
-    public function session(): BelongsTo
-    {
-        return $this->belongsTo(AgentSession::class);
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * @param  list<string>  $agentIds
-     * @return array<string, self>
-     */
-    public static function latestOfAgents(array $agentIds): array
-    {
-        return self::query()
-            ->whereIn('agent_project_changes.agent_id', $agentIds)
-            ->leftJoin('projects', 'projects.id', '=', 'agent_project_changes.project_id')
-            ->select('agent_project_changes.*', 'projects.label as target_label')
-            ->distinct('agent_project_changes.agent_id')
-            ->orderBy('agent_project_changes.agent_id')
-            ->orderByDesc('agent_project_changes.id')
-            ->limit(count($agentIds))
-            ->get()
-            ->keyBy('agent_id')
-            ->all();
-    }
+    // ----------[ Answers ]----------
 
     public function waitingLine(string|null $project): string|null
     {
@@ -194,6 +181,54 @@ final class AgentProjectChange extends JournalModel
         $next = $this->target_label === null ? 'has no project' : "moves to {$this->target_label}";
 
         return "{$current} until its session ends, then {$next}";
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<ProjectOwner, never>
+     */
+    protected function targetOwner(): Attribute
+    {
+        return Accessor::get(fn () => $this->project_id === null
+            ? ProjectOwner::global()
+            : ProjectOwner::ofProject($this->project_id));
+    }
+
+    // ----------[ Asserts ]----------
+
+    private function assertPending(): void
+    {
+        if (! $this->isPending()) {
+            throw AgentProjectChangeRefused::finished($this->id, $this->stage);
+        }
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<AgentSession, $this>
+     */
+    public function session(): BelongsTo
+    {
+        return $this->belongsTo(AgentSession::class);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * @param  list<string>  $ids
+     * @return array<string, self>
+     */
+    public static function findLatestOfAgents(array $ids): array
+    {
+        return self::query()
+            ->forAgents($ids)
+            ->latestWithTarget()
+            ->limit(count($ids))
+            ->get()
+            ->keyBy('agent_id')
+            ->all();
     }
 
     public static function findOpenOf(string $agentId): self|null
@@ -208,34 +243,80 @@ final class AgentProjectChange extends JournalModel
 
     public static function findWaitingFor(string $sessionId): self|null
     {
-        return self::query()->pending()->where('session_id', $sessionId)->first();
+        return self::query()->pending()->awaiting($sessionId)->first();
     }
 
-    /** @return list<self> */
+    /**
+     * @return list<self>
+     */
     public static function findReadyToApply(int $limit): array
     {
-        return self::query()
+        return array_values(self::query()
             ->pending()
-            ->whereHas('session', fn (Builder $query) => $query->where('status', SessionStatus::Ended))
-            ->orderBy('id')
+            ->afterSessionEnd()
             ->limit($limit)
             ->get()
-            ->all();
+            ->all());
     }
 
     // ----------[ Scopes ]----------
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function pending(Builder $query): void
     {
         $query->where('stage', AgentProjectChangeStage::Pending);
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function ofAgent(Builder $query, string $agentId): void
     {
         $query->where('agent_id', $agentId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function forAgents(Builder $query, array $ids): void
+    {
+        $query->whereIn('agent_project_changes.agent_id', $ids);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function latestWithTarget(Builder $query): void
+    {
+        $query->leftJoin('projects', 'projects.id', '=', 'agent_project_changes.project_id')
+            ->select('agent_project_changes.*', 'projects.label as target_label')
+            ->distinct('agent_project_changes.agent_id')
+            ->orderBy('agent_project_changes.agent_id')
+            ->orderByDesc('agent_project_changes.id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function awaiting(Builder $query, string $sessionId): void
+    {
+        $query->where('session_id', $sessionId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function afterSessionEnd(Builder $query): void
+    {
+        $query->whereHas('session', fn (Builder $sessions) => $sessions->ended())->orderBy('id');
     }
 }

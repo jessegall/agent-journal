@@ -17,7 +17,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class LayoutFormData extends Data
 {
-    /** @use Buildable<LayoutFormDataFields> */
+    /**
+     * @use Buildable<LayoutFormDataFields>
+     */
     use Buildable;
 
     protected const string FIELDS = LayoutFormDataFields::class;

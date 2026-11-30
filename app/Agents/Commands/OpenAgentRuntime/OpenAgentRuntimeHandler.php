@@ -78,11 +78,12 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
             $command->shouldSaveDriverType,
         );
 
+        $agent = Agent::query()->findOrFail($command->agentId);
         $requestId = $this->sessions->lockForStart(
-            Agent::query()->findOrFail($command->agentId),
+            $agent,
             fn () => (string) Str::ulid(),
         );
-        $agent = Agent::query()->findOrFail($command->agentId);
+        $agent->refresh();
         $workspace = FrozenWorkspace::ofAgent($agent);
 
         if ($workspace->isEmpty()) {

@@ -8,7 +8,9 @@ use App\Accounts\Enums\CommandEntry;
 use App\Attributes\Commands\Entry;
 use App\Support\Command;
 
-/** @extends Command<void> */
+/**
+ * @extends Command<void>
+ */
 #[Entry(CommandEntry::HostControl)]
 final readonly class ApplyAgentProjectChangeCommand extends Command
 {

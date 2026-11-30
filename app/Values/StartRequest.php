@@ -43,23 +43,7 @@ final readonly class StartRequest
      */
     public function again(string $requestId): self
     {
-        return new self(
-            $requestId,
-            $this->agentId,
-            $this->selection,
-            $this->origin,
-            $this->ownerWork,
-            $this->contextReference,
-            $this->conversationMode,
-            $this->parentSessionId,
-            $this->policy,
-            $this->driverType,
-            $this->conversationTarget,
-            $this->chosenAccount,
-            $this->savesDriverType,
-            $this->previewRevision,
-            $this->conversationId,
-        );
+        return clone ($this, ['requestId' => $requestId]);
     }
 
     /**

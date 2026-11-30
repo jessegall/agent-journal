@@ -114,14 +114,24 @@ final readonly class ArrangementSetting
     {
         return match ($workspace->sourceType) {
             ProjectSourceType::Installation => $this->installationSource(),
-            ProjectSourceType::Binding => LinkedFolderWorkspace::of(
-                ProjectBinding::findServingInstall($workspace->sourceId)
-                    ?? throw WorkspaceSourceMissing::forLinkedFolder($workspace->sourceId),
-            ),
-            ProjectSourceType::Import => ImportVolumeWorkspace::of(
-                ProjectImport::findReadyById($workspace->sourceId) ?? throw WorkspaceSourceMissing::forImport(),
-            ),
+            ProjectSourceType::Binding => $this->linkedSource($workspace),
+            ProjectSourceType::Import => $this->importSource($workspace),
         };
+    }
+
+    private function linkedSource(ProjectWorkspace $workspace): LinkedFolderWorkspace
+    {
+        $binding = ProjectBinding::findServingInstall($workspace->sourceId)
+            ?? throw WorkspaceSourceMissing::forLinkedFolder($workspace->sourceId);
+
+        return LinkedFolderWorkspace::of($binding);
+    }
+
+    private function importSource(ProjectWorkspace $workspace): ImportVolumeWorkspace
+    {
+        $import = ProjectImport::findReadyById($workspace->sourceId) ?? throw WorkspaceSourceMissing::forImport();
+
+        return ImportVolumeWorkspace::of($import);
     }
 
     /**

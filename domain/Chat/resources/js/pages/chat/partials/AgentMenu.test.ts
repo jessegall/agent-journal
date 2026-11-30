@@ -144,7 +144,12 @@ describe("AgentMenu", () => {
     const menu = await openMenu(agent);
     await menu.get("[data-agent-project]").trigger("click");
     await menu.setProps({ agent: { ...agent, projectRevision: 5, waitingChangeId: "change-2" } });
-    const withdraw = () => menu.get("[data-withdraw-agent-project]").trigger("click");
+    const withdraw = async () => {
+      const button = document.body.querySelector<HTMLButtonElement>("[data-withdraw-agent-project]");
+      expect(button?.disabled).toBe(false);
+      button?.click();
+      await flushPromises();
+    };
 
     await withdraw();
     expect(posts[0].body).toEqual({ seenRevision: 4, seenChange: "change-1", withdraw: "1" });

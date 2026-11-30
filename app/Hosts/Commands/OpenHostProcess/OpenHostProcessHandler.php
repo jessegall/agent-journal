@@ -25,7 +25,11 @@ final readonly class OpenHostProcessHandler implements CommandHandler
     {
         $host = $this->placement->orderingHost($command->hostId);
         $host->assertProcessCanOpen();
-        $runtime = $command->runtimeId === null ? null : AgentRuntime::query()->whereKey($command->runtimeId)->sole();
+        $runtime = null;
+
+        if ($command->runtimeId !== null) {
+            $runtime = AgentRuntime::query()->whereKey($command->runtimeId)->sole();
+        }
 
         $start = null;
         $plan = $command->plan;
@@ -36,7 +40,7 @@ final readonly class OpenHostProcessHandler implements CommandHandler
             $plan = $plan->withGate($start->session_id);
         }
 
-        if ($plan->container === null && $runtime !== null && $this->requiresScratchFolder($runtime)) {
+        if ($plan->container === null && $this->requiresScratchFolder($runtime)) {
             $plan = $plan->makingFolder();
         }
 
@@ -46,11 +50,14 @@ final readonly class OpenHostProcessHandler implements CommandHandler
         return $process->getKey();
     }
 
-    private function requiresScratchFolder(AgentRuntime $runtime): bool
+    private function requiresScratchFolder(AgentRuntime|null $runtime): bool
     {
-        $sessionId = $runtime->agent_session_id;
+        if ($runtime === null || ! $this->policies->isFrozenFor($runtime->agent_session_id)) {
+            return false;
+        }
 
-        return $this->policies->isFrozenFor($sessionId)
-            && $this->policies->policyFor($sessionId)->execution->workspace === null;
+        $policy = $this->policies->policyFor($runtime->agent_session_id);
+
+        return $policy->execution->workspace === null;
     }
 }

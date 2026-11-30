@@ -30,6 +30,7 @@ use App\Models\Projects\Project;
 use App\Models\Support\HasProjectColumn;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectScope;
+use App\Projects\Contracts\AgentPlacement;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
@@ -76,6 +77,7 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 final class Agent extends JournalModel implements
+    AgentPlacement,
     Assignee,
     EventSource,
     MessageReceiver,
@@ -128,6 +130,9 @@ final class Agent extends JournalModel implements
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Moves the agent to a different workspace and advances the project revision.
+     */
     public function assignWorkspace(ProjectWorkspace $workspace): void
     {
         $earlier = $this->projectOwner();
@@ -137,6 +142,9 @@ final class Agent extends JournalModel implements
         $this->raise(new AgentProjectAssigned($this->id, $workspace->projectId, $earlier->key()));
     }
 
+    /**
+     * Clears the workspace and advances the project revision.
+     */
     public function unassignProject(): void
     {
         $earlier = $this->projectOwner()->projectId();
@@ -156,6 +164,9 @@ final class Agent extends JournalModel implements
         $this->workspace_mode = $chosen?->mode;
     }
 
+    /**
+     * Keeps the serving host for the agent’s next scratch start.
+     */
     public function keepScratchHost(string $hostId): void
     {
         if ($this->scratch_host_id === $hostId) {
@@ -234,18 +245,6 @@ final class Agent extends JournalModel implements
         return Some::create(new RunningRuntime($target, $this->runtime_generation));
     }
 
-    // ----------[ Answers ]----------
-
-    public function actorType(): string
-    {
-        return self::storedType();
-    }
-
-    public function actorId(): string
-    {
-        return $this->id;
-    }
-
     /**
      * The workspace the agent uses on its next start, if it has a project.
      *
@@ -269,6 +268,18 @@ final class Agent extends JournalModel implements
             $this->source_id,
             $this->workspace_mode,
         ));
+    }
+
+    // ----------[ Answers ]----------
+
+    public function actorType(): string
+    {
+        return self::storedType();
+    }
+
+    public function actorId(): string
+    {
+        return $this->id;
     }
 
     // ----------[ Asserts ]----------
@@ -308,9 +319,8 @@ final class Agent extends JournalModel implements
      */
     public static function resolveProjectOwnerOf(string $agentId): ProjectOwner
     {
-        return self::query()
-            ->whereKey($agentId)
-            ->firstOr(ModelMissing::throwing()->for(self::class, $agentId))
+        return self::findWithId($agentId)
+            ->getOrThrow(ModelMissing::for(self::class, $agentId))
             ->projectOwner();
     }
 
@@ -361,14 +371,18 @@ final class Agent extends JournalModel implements
         return $agents->keyBy('id')->all();
     }
 
-    /** @return LengthAwarePaginator<int, self> */
-    public static function listedInProject(string $projectId, int $page): LengthAwarePaginator
+    /**
+     * @return LengthAwarePaginator<int, self>
+     */
+    public static function findListedInProject(string $projectId, int $page): LengthAwarePaginator
     {
         return self::listedPage(self::query()->inSelection(ProjectSelection::of($projectId)), $page);
     }
 
-    /** @return LengthAwarePaginator<int, self> */
-    public static function listedOutsideProject(string $projectId, int $page): LengthAwarePaginator
+    /**
+     * @return LengthAwarePaginator<int, self>
+     */
+    public static function findListedOutsideProject(string $projectId, int $page): LengthAwarePaginator
     {
         return self::listedPage(self::query()->outsideProject($projectId), $page);
     }
@@ -432,10 +446,14 @@ final class Agent extends JournalModel implements
         new ProjectScope(static fn () => $selection, false)->apply($query, $query->getModel());
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function outsideProject(Builder $query, string $projectId): void
     {
-        $query->where(fn (Builder $outside) => $outside->where('project_id', '!=', $projectId)->orWhereNull('project_id'));
+        $query->where(fn (Builder $outside) => $outside
+            ->where('project_id', '!=', $projectId)
+            ->orWhereNull('project_id'));
     }
 }

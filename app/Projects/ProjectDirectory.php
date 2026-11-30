@@ -169,8 +169,13 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
         return ProjectLocationPageData::from([
             'locations' => $locations,
             'nextCursor' => $nextCursor,
-            'scratchFolderDescription' => $this->arrangement->scratchFolderDescription(),
+            'scratchFolderDescription' => $this->scratchFolderDescription(),
         ]);
+    }
+
+    public function scratchFolderDescription(): string
+    {
+        return $this->arrangement->scratchFolderDescription();
     }
 
     public function workspaceFor(
@@ -218,7 +223,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
                 $workspace->sourceId,
                 $workspace->sourceType,
                 $workspace->mode,
-                static fn (string $projectId): bool => $projectId === $workspace->projectId,
+                static fn (string $projectId) => $projectId === $workspace->projectId,
             ),
         );
 
@@ -227,7 +232,9 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
         }
     }
 
-    /** @param callable(string): bool $admits */
+    /**
+     * @param  callable(string): bool  $admits
+     */
     private function workspaceAt(
         string $sourceId,
         ProjectSourceType $sourceType,
@@ -271,7 +278,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      */
     private function importWorkspace(string $sourceId, WorkspaceMode $mode, callable $admits): ProjectWorkspace
     {
-        $import = ProjectImport::query()->whereKey($sourceId)->first();
+        $import = ProjectImport::findWithHost($sourceId);
 
         if ($import === null || $import->project_id === null || ! $admits($import->project_id)) {
             throw ProjectLocationRefused::inaccessible();
@@ -281,7 +288,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             throw ProjectLocationRefused::because(LocationRefusal::ImportsUnavailable);
         }
 
-        $refusal = self::importRefusal($import, $import->volumeHost());
+        $refusal = self::importRefusal($import, $import->host);
 
         if ($refusal !== null) {
             throw ProjectLocationRefused::because($refusal);

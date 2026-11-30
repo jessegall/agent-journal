@@ -115,8 +115,8 @@ function cancelChange(): void {
         @choose="choose"
         @locations="receiveRows"
       />
-      <FilesChoice
-        v-if="location !== null"
+      <template v-if="location !== null">
+        <FilesChoice
         v-model:mode="mode"
         v-model:writes-directly="writesDirectly"
         :location="location"
@@ -124,17 +124,24 @@ function cancelChange(): void {
         :disabled="change.pending.value"
         :starting-mode="startingMode"
       />
-      <div v-if="seen.changeId !== null" class="space-y-1">
+      </template>
+      <template v-if="seen.changeId !== null">
+        <div class="space-y-1">
         <p class="m-0 text-small text-text-2" data-waiting-project>{{ seen.waitingLine }}</p>
         <p class="m-0 text-small text-text-3">It stays here. Its session was already asked to stop and may still end.</p>
         <Button :disabled="change.pending.value" data-withdraw-agent-project @click="cancelChange">Withdraw</Button>
       </div>
+      </template>
       <p class="m-0 text-small text-text-3">
         <template v-if="seen.hasSession">Its running session ends. </template>
         Tasks and plans it holds in the project it leaves are released. Its memories go with it.
       </p>
-      <p v-if="reason" class="m-0 text-small text-text-3" data-agent-project-reason>{{ reason }}</p>
-      <p v-if="change.refusal.value" class="m-0 text-small text-danger" role="alert">{{ change.refusal.value }}</p>
+      <template v-if="reason">
+        <p class="m-0 text-small text-text-3" data-agent-project-reason>{{ reason }}</p>
+      </template>
+      <template v-if="change.refusal.value">
+        <p class="m-0 text-small text-danger" role="alert">{{ change.refusal.value }}</p>
+      </template>
     </div>
     <template #footer>
       <Button :disabled="change.pending.value" @click="close">Cancel</Button>

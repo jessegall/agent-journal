@@ -155,6 +155,11 @@ final class SelectProjectTest extends TestCase
                 return [];
             }
 
+            public function scratchFolderDescription(): string
+            {
+                return 'An empty folder for the agent.';
+            }
+
             public function locationsOfProject(string $projectId): ProjectLocationPageData
             {
                 return $this->locations('', null);

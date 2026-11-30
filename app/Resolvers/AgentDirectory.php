@@ -155,7 +155,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
 
         $identities = $agents->mapWithKeys(fn (Agent $agent) => [$agent->id => WorkspaceIdentity::ofAgent($agent)]);
         $conversations = DriverConversation::query()->ofAgents($ids)
-            ->whereIn('workspace_identity', $identities->unique()->values()->all())
+            ->inWorkspaces(array_values($identities->unique()->all()))
             ->newestCreatedFirst()
             ->limit(self::AGENTS_SHOWN * self::CONVERSATIONS_SHOWN)
             ->get()
@@ -163,7 +163,9 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             ->groupBy('agent_id');
 
         $workspaces = AgentWorkspaces::summariesOf($agents);
-        $projectChanges = AgentProjectChange::latestOfAgents($agents->map(fn (Agent $agent) => $agent->id)->all());
+        $projectChanges = AgentProjectChange::findLatestOfAgents(array_values($agents->map(
+            fn (Agent $agent) => $agent->id,
+        )->all()));
 
         $now = $this->clock->now();
 

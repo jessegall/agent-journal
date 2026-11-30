@@ -7,6 +7,9 @@ namespace App\Sessions\Values;
 use App\Agents\Enums\ExecutionModeType;
 use App\Sessions\Exceptions\ExecutionPolicyInvalid;
 use App\Values\ExecutionBudgets;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -46,6 +49,14 @@ final class ExecutionPolicy extends Data
     public function isOwnContainer(): bool
     {
         return $this->mode === ExecutionModeType::RequiredContainer;
+    }
+
+    /**
+     * @return Option<FrozenWorkspace>
+     */
+    public function chosenWorkspace(): Option
+    {
+        return $this->workspace === null ? None::create() : new Some($this->workspace);
     }
 
     /**

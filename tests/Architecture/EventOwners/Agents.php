@@ -15,6 +15,13 @@ use App\Events\Sessions\AgentFocusCleared;
 use App\Events\Sessions\AgentFocusMoved;
 use App\Events\Sessions\AgentHoldReleased;
 use App\Events\Sessions\AgentImageRefused;
+use App\Events\Sessions\AgentProjectAssigned;
+use App\Events\Sessions\AgentProjectChangeApplied;
+use App\Events\Sessions\AgentProjectChangeCancelled;
+use App\Events\Sessions\AgentProjectChangeFailed;
+use App\Events\Sessions\AgentProjectChangeReplaced;
+use App\Events\Sessions\AgentProjectChangeRequested;
+use App\Events\Sessions\AgentProjectUnassigned;
 use App\Events\Sessions\AgentRetired;
 use App\Events\Sessions\AgentRuntimeAdopted;
 use App\Events\Sessions\AgentRuntimeClosed;
@@ -33,6 +40,7 @@ use App\Events\Sessions\AgentRuntimeStartGrantClaimed;
 use App\Events\Sessions\AgentRuntimeStartGrantHeld;
 use App\Events\Sessions\AgentRuntimeStartProven;
 use App\Events\Sessions\AgentRuntimeStopRequested;
+use App\Events\Sessions\AgentScratchHostKept;
 use App\Events\Sessions\AgentSessionConversationEntered;
 use App\Events\Sessions\AgentSessionDriverImageFrozen;
 use App\Events\Sessions\AgentSessionDriverLabelKept;
@@ -142,6 +150,62 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
+    AgentProjectAssigned::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Agent::assignWorkspace',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentProjectAssigned('agent', 'project', 'global'),
+    ],
+    AgentProjectUnassigned::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Agent::unassignProject',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentProjectUnassigned('agent', 'project'),
+    ],
+    AgentScratchHostKept::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Agent::keepScratchHost',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentScratchHostKept('agent', 'host'),
+    ],
+    AgentProjectChangeApplied::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentProjectChange::markApplied',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentProjectChangeApplied('change', 'agent'),
+    ],
+    AgentProjectChangeCancelled::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentProjectChange::cancel',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentProjectChangeCancelled('change', 'agent'),
+    ],
+    AgentProjectChangeFailed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentProjectChange::fail',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentProjectChangeFailed('change', 'agent', 'reason'),
+    ],
+    AgentProjectChangeReplaced::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentProjectChange::replace',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentProjectChangeReplaced('change', 'agent'),
+    ],
+    AgentProjectChangeRequested::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentProjectChange::create',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentProjectChangeRequested('change', 'agent'),
+    ],
     ActivityRecorded::class => [
         'role' => EventRole::Projection,
         'migrated' => false,

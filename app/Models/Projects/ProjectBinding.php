@@ -76,6 +76,7 @@ use PhpOption\Option;
  * @property string|null $docker_daemon_id
  * @property int $docker_generation
  * @property list<string> $docker_capabilities
+ * @property-read StartPlace $start_place
  * @property-read Environment|null $environment
  * @property-read Host $host
  * @property-read Collection<int, BindingRuntimeLease> $leases
@@ -355,7 +356,13 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     {
         $this->assertEnvironmentAssigned();
 
-        return new ProjectWorkspace($this->project_id, $this->environment_id, ProjectSourceType::Binding, $this->id, $mode);
+        return new ProjectWorkspace(
+            $this->project_id,
+            $this->environment_id,
+            ProjectSourceType::Binding,
+            $this->id,
+            $mode,
+        );
     }
 
     /**
@@ -392,6 +399,14 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<StartPlace, never>
+     */
+    protected function startPlace(): Attribute
+    {
+        return Accessor::get(fn () => new StartPlace($this->host_id, $this->canonical_root));
+    }
 
     /**
      * What the journal holds of the binding's presence now, with its effective readiness and last confirmed contact.
@@ -465,6 +480,30 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     // ----------[ Asserts ]----------
 
     /**
+     * @throws StartRefused
+     */
+    private static function assertStartBindingExists(FrozenWorkspace $workspace): never
+    {
+        throw StartRefused::projectNotServed(Project::findForId($workspace->projectId)->label);
+    }
+
+    /**
+     * @throws StartRefused
+     */
+    private function assertServesStart(
+        FrozenWorkspace $workspace,
+        ExecutionModeType $placement,
+    ): void {
+        $now = CarbonImmutable::now();
+
+        if ($this->project_id !== $workspace->projectId
+            || $this->readinessAt($now) !== BindingReadiness::Ready
+            || ! $this->servesPlacementAt($placement, $now)) {
+            throw StartRefused::projectNotServed(Project::findForId($workspace->projectId)->label);
+        }
+    }
+
+    /**
      * @throws BindingRuntimeRefused when the binding works in no environment yet
      *
      * @phpstan-assert !null $this->environment_id
@@ -536,22 +575,11 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
      */
     public static function findServingStart(FrozenWorkspace $workspace, ExecutionModeType $placement): self
     {
-        $now = CarbonImmutable::now();
-        $binding = self::findServingInstall($workspace->sourceId);
-
-        if ($binding === null
-            || $binding->project_id !== $workspace->projectId
-            || $binding->readinessAt($now) !== BindingReadiness::Ready
-            || ! $binding->servesPlacementAt($placement, $now)) {
-            throw StartRefused::projectNotServed(Project::findForId($workspace->projectId)->label);
-        }
+        $binding = self::query()->acrossProjects()->unrevoked()->withHost()->whereKey($workspace->sourceId)
+            ->firstOr(fn () => self::assertStartBindingExists($workspace));
+        $binding->assertServesStart($workspace, $placement);
 
         return $binding;
-    }
-
-    public function startPlace(): StartPlace
-    {
-        return new StartPlace($this->host_id, $this->canonical_root);
     }
 
     /**
@@ -570,7 +598,7 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
         return self::query()
             ->unrevoked()
             ->ofProjectWhenNamed($projectId)
-            ->labelsHolding($search)
+            ->searchLabels($search)
             ->with(['host', 'environment'])
             ->inStartLocationOrder()
             ->cursorPaginate($limit, cursor: $cursor);
@@ -785,7 +813,7 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function labelsHolding(Builder $query, string $search): void
+    protected function searchLabels(Builder $query, string $search): void
     {
         if (trim($search) === '') {
             return;
@@ -847,7 +875,9 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
         $query->whereHas('host', fn (Builder $host) => $host->where('arrangement', ArrangementType::Local));
     }
 
-    /** @param  Builder<self>  $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function withHost(Builder $query): void
     {

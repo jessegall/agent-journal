@@ -37,16 +37,23 @@ final readonly class DispatchAgentHandler implements CommandHandler
     public function handle(DispatchAgentCommand $command): DispatchAnswer
     {
         $actor = $this->actors->actor();
-        $parent = $actor->isAgent() ? Agent::query()->findOrFail($actor->id) : null;
 
-        if ($parent === null || $parent->current_session_id === null) {
+        if (! $actor->isAgent()) {
             throw DispatchRefused::noParentAgent();
         }
 
-        $profile = $this->profiles->selectForSubagent($command->profile, AgentSession::query()->findOrFail($parent->current_session_id)->selection->driver);
+        $parent = Agent::query()->findOrFail($actor->id);
+
+        if ($parent->current_session_id === null) {
+            throw DispatchRefused::noParentAgent();
+        }
+
+        $session = AgentSession::query()->findOrFail($parent->current_session_id);
+        $profile = $this->profiles->selectForSubagent($command->profile, $session->selection->driver);
         $writes = $profile->base->canChangeWorkspaceFiles();
         $mode = $command->workspaceMode ?? ($writes ? WorkspaceMode::Worktree : WorkspaceMode::Direct);
-        $mustFinishClean = $profile->startPolicy()->stopConditions->requiresCleanWorktree();
+        $policy = $profile->startPolicy();
+        $mustFinishClean = $policy->stopConditions->requiresCleanWorktree();
 
         if ($mode === WorkspaceMode::Direct && $writes && $mustFinishClean) {
             throw DispatchRefused::cleanWorktreeNeedsIsolation($command->profile->key);

@@ -17,7 +17,9 @@ final readonly class AssignAgentProjectHandler implements CommandHandler
 {
     public function __construct(private AgentProjectService $projects) {}
 
-    /** @return Generator<int, StopAgentCommand|CancelSessionStartCommand, mixed, AgentProjectReceipt> */
+    /**
+     * @return Generator<int, StopAgentCommand|CancelSessionStartCommand, mixed, AgentProjectReceipt>
+     */
     public function handle(AssignAgentProjectCommand $command): Generator
     {
         return yield from $this->projects->change(

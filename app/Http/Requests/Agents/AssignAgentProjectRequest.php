@@ -14,7 +14,9 @@ use App\Projects\Values\WorkspacePlace;
 
 final class AssignAgentProjectRequest extends AgentProjectRequest
 {
-    /** @return array<string, list<string>> */
+    /**
+     * @return array<string, list<string>>
+     */
     public function rules(): array
     {
         $rules = parent::rules();
@@ -26,7 +28,9 @@ final class AssignAgentProjectRequest extends AgentProjectRequest
         return [
             ...$rules,
             'withdraw' => ['sometimes', 'accepted', 'prohibits:place,allowsDirectWrites'],
-            'place' => ['missing_with:withdraw', 'required_without:withdraw', 'string', WorkspacePlace::validationRule()],
+            'place' => [
+                'missing_with:withdraw', 'required_without:withdraw', 'string', WorkspacePlace::validationRule(),
+            ],
             'allowsDirectWrites' => $this->string('place')->endsWith(':'.WorkspaceMode::Direct->value)
                 ? ['required', 'accepted']
                 : ['missing_with:withdraw', 'sometimes', 'boolean'],

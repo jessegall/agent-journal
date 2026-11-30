@@ -41,9 +41,12 @@ export function useAgentProject() {
     const route = choice.action === "unassign" ? unassignAgentProject : assignAgentProject;
     const address = route.url(seen.id);
     const fields = { seenRevision: seen.revision, seenChange: seen.changeId ?? "none" };
-    const body = choice.action === "assign"
-      ? { ...fields, place: choice.place, ...(choice.writes ? { allowsDirectWrites: "1" } : {}) }
-      : choice.action === "withdraw" ? { ...fields, withdraw: "1" } : fields;
+    const body: Record<string, string | number> = { ...fields };
+    if (choice.action === "assign") {
+      body.place = choice.place;
+      if (choice.writes) body.allowsDirectWrites = "1";
+    }
+    if (choice.action === "withdraw") body.withdraw = "1";
     const intent = JSON.stringify([address, body]);
 
     if (outstanding?.intent !== intent) outstanding = { intent, key: newRequestId() };

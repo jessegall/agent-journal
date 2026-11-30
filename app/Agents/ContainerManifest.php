@@ -173,7 +173,8 @@ final readonly class ContainerManifest
     {
         $scratch = array_filter(
             $this->mounts,
-            fn (ManifestMount $mount) => $mount->isScratch() && dirname($mount->target) === HelperMounts::ACCOUNT_TARGET,
+            fn (ManifestMount $mount) => $mount->isScratch()
+                && dirname($mount->target) === HelperMounts::ACCOUNT_TARGET,
         );
 
         return array_values(array_map(fn (ManifestMount $mount) => basename($mount->target), $scratch));

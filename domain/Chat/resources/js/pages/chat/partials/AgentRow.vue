@@ -62,11 +62,12 @@ const settings = computed(() =>
           <template v-if="workspaceLine !== ''">
             <span class="text-meta truncate text-text-4 @max-[700px]:hidden" data-agent-workspace>{{ workspaceLine }}</span>
           </template>
-          <span
-            v-if="agent.waitingProjectLine || agent.failedProjectReason"
+          <template v-if="agent.waitingProjectLine || agent.failedProjectReason">
+            <span
             class="text-meta truncate text-text-3 @max-[700px]:hidden"
             data-agent-project-change
           >{{ agent.waitingProjectLine || agent.failedProjectReason }}</span>
+          </template>
           <Icon name="caret" :size="13" class="rotate-180 text-text-3" />
         </span>
       </template>

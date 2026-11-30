@@ -163,6 +163,17 @@ final class ReflectedProperty
     }
 
     /**
+     * The single declared type's name, if the property declares a named type.
+     *
+     * @return Option<string>
+     */
+    public function namedType(): Option
+    {
+        return $this->type()->filter(fn (DeclaredType $type) => $type->isNamed())
+            ->map(fn (DeclaredType $type) => $type->name());
+    }
+
+    /**
      * @return Option<string>
      */
     public function docComment(): Option

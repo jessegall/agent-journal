@@ -48,17 +48,17 @@ final class PlayScenarioCommand extends Command
      */
     public const string LAST_FAILURE = 'storage/recordings/last-failure.txt';
 
+    /**
+     * The profile an agent the scenario makes works under: a worker, as the scenarios' agents write code.
+     */
+    private const string AGENT_PROFILE = 'journal-worker';
+
     protected $signature = 'recordings:play
         {scenario : The scenario as driver/name, its file under resources/recordings/scenarios}
         {--owner= : The owner the steps run as, by email}
         {--machine-value=* : A value of the recording machine to fake, such as its home folder or its user name}';
 
     protected $description = 'Play a scenario on this journal and write its recording';
-
-    /**
-     * The profile an agent the scenario makes works under: a worker, as the scenarios' agents write code.
-     */
-    private const string AGENT_PROFILE = 'journal-worker';
 
     public function handle(
         RecordingDrafts $drafts,
@@ -163,7 +163,11 @@ final class PlayScenarioCommand extends Command
      */
     private function stopAgentsOf(ScenarioRun|null $run, OwnerCommands $commands): void
     {
-        foreach ($run?->runningAgents() ?? [] as $agent) {
+        if ($run === null) {
+            return;
+        }
+
+        foreach ($run->runningAgents() as $agent) {
             $session = (string) $agent->current_session_id;
 
             // A session still starting has nothing to stop yet; its start is cancelled instead.

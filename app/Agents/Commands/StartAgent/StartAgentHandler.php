@@ -105,8 +105,9 @@ final readonly class StartAgentHandler implements CommandHandler
         }
 
         // Reserve before reading the workspace, then admit the container and account before opening a session.
-        $this->sessions->reserveStart(Agent::query()->findOrFail($request->agentId));
         $agent = Agent::query()->findOrFail($request->agentId);
+        $this->sessions->reserveStart($agent);
+        $agent->refresh();
         $workspace = FrozenWorkspace::ofAgent($agent);
         $this->assertResume($request, WorkspaceIdentity::of($workspace, $agent->project_revision));
         $runtime = $this->hostRuntimeOf($request, $agent, $workspace);

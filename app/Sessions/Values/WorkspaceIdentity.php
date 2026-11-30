@@ -14,7 +14,9 @@ final class WorkspaceIdentity
         return self::of(FrozenWorkspace::ofAgent($agent), $agent->project_revision);
     }
 
-    /** @param Option<FrozenWorkspace> $workspace */
+    /**
+     * @param  Option<FrozenWorkspace>  $workspace
+     */
     public static function of(Option $workspace, int $projectRevision): string
     {
         $chosen = $workspace->getOrElse(null);

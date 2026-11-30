@@ -19,7 +19,7 @@ use Illuminate\Validation\Rules\Enum;
 
 /**
  * The form for adding a main agent: the driver, the model (a name or default) and, optionally, the signed-in account
- * with the sign-in revision shown. The new-chat dialog also supplies its effort, title and workspace choice.
+ * with the sign-in revision shown. The start dialog also supplies its effort, title and workspace choice.
  */
 final class CreateMainAgentRequest extends FormRequest
 {
@@ -109,8 +109,8 @@ final class CreateMainAgentRequest extends FormRequest
 
         return $projects->workspaceFor(
             $this->string('sourceId')->lower()->toString(),
-            $this->enum('sourceType', ProjectSourceType::class) ?? ProjectSourceType::Installation,
-            $this->enum('workspaceMode', WorkspaceMode::class) ?? WorkspaceMode::Direct,
+            ProjectSourceType::from($this->string('sourceType')->toString()),
+            WorkspaceMode::from($this->string('workspaceMode')->toString()),
         );
     }
 

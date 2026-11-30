@@ -237,7 +237,7 @@ final class AgentStackRow extends JournalModel implements ReadableModel
         $agentStackRow = self::query()
             ->withoutGlobalScope(AgentSessionScope::class)
             ->ofAgentOutsideSession($target)
-            ->whereIn('session_id', AgentSession::idsOfConversation($target->agentId, $conversationId))
+            ->ofConversation($target, $conversationId)
             ->inStatus(StackStatus::Closed)
             ->lastClosedFirst()
             ->first();
@@ -303,6 +303,15 @@ final class AgentStackRow extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofConversation(Builder $query, StackTarget $target, string $id): void
+    {
+        $query->whereIn('session_id', AgentSession::findIdsOfConversation($target->agentId, $id));
+    }
 
     /**
      * @param  Builder<self>  $query

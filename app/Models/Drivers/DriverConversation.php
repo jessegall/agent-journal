@@ -56,7 +56,7 @@ final class DriverConversation extends JournalModel implements ReadableModel
         $driverConversation->settings_identity = $settingsIdentity;
         $driverConversation->native_id = $nativeId;
         $driverConversation->agent_id = $session->agent_id;
-        $driverConversation->workspace_identity = SessionPolicy::workspaceIdentityOf($session->id);
+        $driverConversation->workspace_identity = SessionPolicy::resolveWorkspaceIdentityOf($session->id);
         $driverConversation->context_reference = $context;
         $driverConversation->save();
 
@@ -148,6 +148,16 @@ final class DriverConversation extends JournalModel implements ReadableModel
             'settings_identity',
             $settingsIdentity,
         )->where('native_id', $nativeId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $identities
+     */
+    #[Scope]
+    protected function inWorkspaces(Builder $query, array $identities): void
+    {
+        $query->whereIn('workspace_identity', $identities);
     }
 
     /**

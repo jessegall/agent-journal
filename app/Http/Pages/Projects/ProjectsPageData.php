@@ -15,7 +15,9 @@ use App\Web\Creation\LayoutPageData;
 #[PermissionGated(ConnectionsOwnerCheck::class)]
 final class ProjectsPageData extends LayoutPageData
 {
-    /** @use Buildable<ProjectsPageDataFields> */
+    /**
+     * @use Buildable<ProjectsPageDataFields>
+     */
     use Buildable;
 
     protected const string FIELDS = ProjectsPageDataFields::class;

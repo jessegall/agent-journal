@@ -20,16 +20,13 @@ export function useStartLocations({ everyProject = false } = {}) {
         const query = search.value;
         isLoading.value = true;
 
+        const data = { locationQuery: query, locationCursor: cursor ?? '', locationEveryProject: everyProject };
         router.reload({
             only: ['startLocations'],
             async: true,
             preserveUrl: true,
             preserveErrors: true,
-            data: {
-                locationQuery: query,
-                locationCursor: cursor ?? '',
-                ...(everyProject ? { locationEveryProject: '1' } : {}),
-            },
+            data,
             onSuccess: (visit) => {
                 const page = visit.props.startLocations as ProjectLocationPageData | undefined;
 

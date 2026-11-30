@@ -44,7 +44,9 @@ final readonly class LocationQuery
 
         $isAcrossProjects = $request->boolean('locationEveryProject');
 
-        return new self($search, self::unwrap($cursor, $search, $viewer, $isAcrossProjects), $viewer, $isAcrossProjects);
+        $boundCursor = self::unwrap($cursor, $search, $viewer, $isAcrossProjects);
+
+        return new self($search, $boundCursor, $viewer, $isAcrossProjects);
     }
 
     /**
@@ -65,7 +67,12 @@ final readonly class LocationQuery
 
     private function wrap(string $cursor): string
     {
-        $json = new LocationCursorData($this->search, $this->viewer->text(), $cursor, $this->isAcrossProjects)->toJson();
+        $json = LocationCursorData::from([
+            's' => $this->search,
+            'v' => $this->viewer->text(),
+            'c' => $cursor,
+            'a' => $this->isAcrossProjects,
+        ])->toJson();
 
         return rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
     }
@@ -73,8 +80,12 @@ final readonly class LocationQuery
     /**
      * The directory's cursor the wrapped one carries, when it was made for this search and viewer; none otherwise.
      */
-    private static function unwrap(string $wrapped, string $search, ActorReference $viewer, bool $isAcrossProjects): string|null
-    {
+    private static function unwrap(
+        string $wrapped,
+        string $search,
+        ActorReference $viewer,
+        bool $isAcrossProjects,
+    ): string|null {
         if ($wrapped === '' || strlen($wrapped) > self::CURSOR_MAXIMUM) {
             return null;
         }

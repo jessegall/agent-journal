@@ -35,6 +35,14 @@ final class JournalActingTest extends TestCase
 
     protected const array TABLES = ['projects', 'project_environments'];
 
+    public function test_an_agent_presented_to_the_journal_is_available_by_name(): void
+    {
+        $agent = $this->journal->owner()->idleAgent('Ava')->agentCalled('Ava');
+        $this->journal->rememberAgent('Reader', $agent);
+
+        $this->assertSame($agent, $this->journal->agentCalled('Reader'));
+    }
+
     public function test_a_user_known_by_id_acts_and_stands_in_as_owner_while_the_journal_has_none(): void
     {
         $this->journal->actAsUserId('user-1');

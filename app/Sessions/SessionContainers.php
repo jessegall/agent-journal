@@ -23,7 +23,6 @@ use App\Sessions\Values\SessionContainer;
 use App\Support\HelperMounts;
 use App\Values\SelectedAccount;
 use Illuminate\Container\Attributes\Config;
-use PhpOption\Option;
 
 /**
  * The container a contained session's start runs in: its frozen policy's image, budgets and access, its workspace,
@@ -70,7 +69,7 @@ final readonly class SessionContainers
             $start->account_generation,
         );
 
-        $frozen = Option::fromValue($policy->execution->workspace);
+        $frozen = $policy->execution->chosenWorkspace();
         $workspace = $frozen->map(fn (FrozenWorkspace $workspace) => SessionWorkspace::ofFrozen(
             $workspace,
             $runtime->session->agent_id,

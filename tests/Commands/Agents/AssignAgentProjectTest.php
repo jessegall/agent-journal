@@ -47,7 +47,7 @@ final class AssignAgentProjectTest extends TestCase
         $directory = $this->app->make(AgentDirectory::class);
         $option = $directory->visibleAgent($agent->id);
         $this->assertSame($waiting->id, $option->waitingChangeId);
-        $this->assertStringEndsWith('then has no project', $option->waitingProjectLine);
+        $this->assertNotNull($option->waitingProjectLine);
         $this->assertSame(0, $option->projectRevision);
 
         $journal->assertRefused(

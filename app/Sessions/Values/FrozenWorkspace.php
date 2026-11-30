@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions\Values;
 
 use App\Files\Values\RelativeWorkspacePath;
-use App\Models\Agents\Agent;
+use App\Projects\Contracts\AgentPlacement;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Values\ProjectWorkspace;
@@ -33,7 +33,7 @@ final class FrozenWorkspace extends Data
     /**
      * @return Option<self>
      */
-    public static function ofAgent(Agent $agent): Option
+    public static function ofAgent(AgentPlacement $agent): Option
     {
         return $agent->chosenWorkspace()->map(fn (ProjectWorkspace $workspace) => self::from([
             'project_id' => $workspace->projectId,
@@ -42,7 +42,7 @@ final class FrozenWorkspace extends Data
             'source_id' => $workspace->sourceId,
             'mode' => $workspace->mode,
             'worktree' => $workspace->mode === WorkspaceMode::Worktree
-                ? RelativeWorkspacePath::agentWorktree($workspace->environmentId, $agent->id)->path
+                ? RelativeWorkspacePath::agentWorktree($workspace->environmentId, $agent->actorId())->path
                 : null,
         ]));
     }

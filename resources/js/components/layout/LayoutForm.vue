@@ -79,9 +79,12 @@ watch(
   () => {
     if (isTakingServerValues.value) return;
 
+    const hadUnansweredPost = unanswered !== undefined;
     unanswered = undefined;
     const target = props.part.form;
-    if (target?.holdsSeen) seenTarget = copyTarget(target);
+    if (target?.holdsSeen && (seenTarget === undefined || hadUnansweredPost)) {
+      seenTarget = copyTarget(target);
+    }
 
     if (props.part.style === "live") {
       clearTimeout(livePause.value);

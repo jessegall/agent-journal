@@ -45,7 +45,7 @@ use App\Values\ExecutionPlan;
 use App\Values\PartClassification;
 use App\Values\RunAdmission;
 use App\Values\ShellTree;
-use Illuminate\Contracts\Container\Container;
+use Closure;
 
 /**
  * The one admission of a shell line: syntax, classification by the project's rules, output visibility, the actor's
@@ -54,9 +54,12 @@ use Illuminate\Contracts\Container\Container;
  */
 final readonly class ShellAdmission implements ShellAdmissionContract
 {
+    /**
+     * @param  Closure(): CommandClassifier  $classifier
+     */
     public function __construct(
         private TreeParser $syntax,
-        private Container $container,
+        private Closure $classifier,
         private OutputPolicy $outputs,
         private CommandPermissionResolver $permissions,
         private VerificationTiming $timing,
@@ -107,7 +110,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         try {
             // Made here, inside the try: making the classifier reads the project rules, and an unreadable rule store
             // refuses the line instead of failing the admission itself.
-            $classification = $this->container->make(CommandClassifier::class)->classify($tree, $context);
+            $classification = ($this->classifier)()->classify($tree, $context);
             $refusal = $this->firstRefusal($tree, $classification, $context, $actor);
         } catch (ClassificationUnavailable $unavailable) {
             return $this->failed(AdmissionRefusalCode::ClassificationUnavailable, $tree, $unavailable);
@@ -141,7 +144,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         }
 
         try {
-            $classification = $this->container->make(CommandClassifier::class)->classify($tree, $context);
+            $classification = ($this->classifier)()->classify($tree, $context);
         } catch (ClassificationUnavailable $unavailable) {
             return $this->unreadable(AdmissionRefusalCode::ClassificationUnavailable, $tree, $unavailable);
         } catch (CommandRuleConflict $conflict) {

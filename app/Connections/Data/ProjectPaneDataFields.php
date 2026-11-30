@@ -9,7 +9,9 @@ use App\Web\Creation\Exceptions\MissingFields;
 
 final class ProjectPaneDataFields
 {
-    /** @var list<ProjectTreeEntryData> */
+    /**
+     * @var list<ProjectTreeEntryData>
+     */
     private array $items;
 
     private string $fullUrl;
@@ -20,7 +22,9 @@ final class ProjectPaneDataFields
 
     private string|null $projectId = null;
 
-    /** @param list<ProjectTreeEntryData> $items */
+    /**
+     * @param  list<ProjectTreeEntryData>  $items
+     */
     public function items(array $items): self
     {
         $this->items = $items;

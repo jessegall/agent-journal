@@ -87,18 +87,18 @@ final class ProjectImportTest extends TestCase
         $import = ProjectImport::create($owner, 'key-1', self::REPOSITORY, $enrolled->hostId);
         $project = Project::create('shop-import', $import->label);
         $import->finish($project, Environment::createForDefault($project));
-        $host = $import->volumeHost();
+        $host = $import->host()->firstOrFail();
         $other = Host::query()->findOrFail($localHostId);
         $placement = ExecutionModeType::RequiredContainer;
 
         $this->assertFalse($import->hostCanRun($other, $placement));
-        $this->assertSame($host->id, ProjectImport::findImportStart($import->id, $placement)->hostId);
+        $this->assertSame($host->id, ProjectImport::resolveImportStart($import->id, $placement)->hostId);
 
         $host->revokeAt(CarbonImmutable::now());
 
         $this->journal->assertRefused(
             StartRefused::class,
-            fn () => ProjectImport::findImportStart($import->id, $placement),
+            fn () => ProjectImport::resolveImportStart($import->id, $placement),
         );
     }
 

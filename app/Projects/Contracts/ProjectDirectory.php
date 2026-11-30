@@ -34,9 +34,20 @@ interface ProjectDirectory
      */
     public function locations(string $search, string|null $cursor): ProjectLocationPageData;
 
+    /**
+     * One page of searchable start locations across the owner’s projects.
+     */
     public function ownerLocations(string $search, string|null $cursor): ProjectLocationPageData;
 
+    /**
+     * The owner’s start locations for one project, with a cursor if there are more.
+     */
     public function locationsOfProject(string $projectId): ProjectLocationPageData;
+
+    /**
+     * The folder an agent can use without choosing a project.
+     */
+    public function scratchFolderDescription(): string;
 
     /**
      * The workspace of the start location the starter named, its authorization checked again now; a location it may

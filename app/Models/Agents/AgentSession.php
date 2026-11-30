@@ -644,12 +644,30 @@ final class AgentSession extends JournalModel implements ReadableModel
     /**
      * @return Builder<self>
      */
-    public static function idsOfConversation(string $agentId, string $conversationId): Builder
+    public static function findIdsOfConversation(string $agentId, string $conversationId): Builder
     {
-        return self::query()->ofAgent($agentId)->where('current_conversation_id', $conversationId)->ids();
+        return self::query()->ofAgent($agentId)->ofConversation($conversationId)->ids();
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofConversation(Builder $query, string $id): void
+    {
+        $query->where('current_conversation_id', $id);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ended(Builder $query): void
+    {
+        $query->where('status', SessionStatus::Ended);
+    }
 
     /**
      * Only the id of each session, as a subquery.
@@ -1007,14 +1025,18 @@ final class AgentSession extends JournalModel implements ReadableModel
         );
     }
 
-    /** @param  Builder<self>  $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function frozenRecipeDigests(Builder $query): void
     {
         $query->select('driver_recipe_digest');
     }
 
-    /** @param  Builder<self>  $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function inAccountRank(Builder $query, int $limit): void
     {

@@ -96,7 +96,7 @@ final readonly class PropertyRules
      */
     private function typeRuleOf(Reflector $command, ReflectedProperty $property): string
     {
-        $name = self::namedTypeOf($property);
+        $name = $property->namedType()->getOrElse('');
 
         if (Reflector::exists($name) && $this->reflectors->make($name)->isEnum()) {
             $problem = sprintf(
@@ -259,16 +259,5 @@ final readonly class PropertyRules
 
             $this->refuseRulesInsideValue($command, $inside, $seen);
         }
-    }
-
-    /**
-     * The one name of the property's declared type; empty for an untyped property or a union or intersection.
-     */
-    private static function namedTypeOf(ReflectedProperty $property): string
-    {
-        return $property->type()
-            ->filter(fn ($type) => $type->isNamed())
-            ->map(fn ($type) => $type->name())
-            ->getOrElse('');
     }
 }

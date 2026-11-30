@@ -75,24 +75,19 @@ final class SessionPolicy extends JournalModel implements ReadableModel
         StartPolicy $policy,
         int $projectRevision = 0,
     ): self {
-        $policy = $policy->freezeWorkspace($workspace, $projectRevision);
+        $snapshot = $policy->freezeWorkspace($workspace, $projectRevision);
         $frozen = new self();
         $frozen->session_id = $session->id;
-        $frozen->profile_key = $policy->profileKey;
-        $frozen->profile_revision = $policy->profileRevision;
-        $frozen->configuration_hash = $policy->configurationDigest;
-        $frozen->access_policy = $policy->access;
-        $frozen->stop_conditions = $policy->stopConditions;
-        $frozen->execution_policy = $policy->execution;
-        $frozen->policy_digest = $policy->digest();
+        $frozen->profile_key = $snapshot->profileKey;
+        $frozen->profile_revision = $snapshot->profileRevision;
+        $frozen->configuration_hash = $snapshot->configurationDigest;
+        $frozen->access_policy = $snapshot->access;
+        $frozen->stop_conditions = $snapshot->stopConditions;
+        $frozen->execution_policy = $snapshot->execution;
+        $frozen->policy_digest = $snapshot->digest();
         $frozen->save();
 
         return $frozen;
-    }
-
-    public static function workspaceIdentityOf(string $sessionId): string|null
-    {
-        return self::query()->ofSession($sessionId)->first()?->execution_policy->workspaceIdentity;
     }
 
     /**
@@ -141,6 +136,11 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    public static function resolveWorkspaceIdentityOf(string $sessionId): string|null
+    {
+        return self::query()->ofSession($sessionId)->first()?->execution_policy->workspaceIdentity;
+    }
 
     /**
      * When each session's start must have ended: its start plus the wall budget frozen with it, by session id. A

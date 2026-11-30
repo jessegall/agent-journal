@@ -38,7 +38,7 @@ final readonly class TaskRunAssignmentProvider implements AssignableProvider
 
     public function ownersOf(array $records): array
     {
-        return TaskRun::projectOwnersAmong(array_map(fn (RecordIdentity $record) => $record->id, $records));
+        return TaskRun::resolveProjectOwnersAmong(array_map(fn (RecordIdentity $record) => $record->id, $records));
     }
 
     public function finishedRecords(array $records): array

@@ -26,6 +26,6 @@ final readonly class ProjectWorkspace
      */
     public function withMode(WorkspaceMode $mode): self
     {
-        return new self($this->projectId, $this->environmentId, $this->sourceType, $this->sourceId, $mode);
+        return clone ($this, ['mode' => $mode]);
     }
 }

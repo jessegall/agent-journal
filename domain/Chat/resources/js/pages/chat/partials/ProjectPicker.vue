@@ -90,15 +90,21 @@ onMounted(() => reader.find(""));
       @keydown.down.prevent="open"
     >
       <Icon name="folder" :size="14" class="flex-none text-text-3" />
-      <span v-if="location !== null" class="min-w-0 flex-1 truncate">
+      <template v-if="location !== null">
+        <span class="min-w-0 flex-1 truncate">
         <span class="text-text">{{ location.label }}</span>
         <span class="ml-1.5 text-text-3">{{ location.machine }}</span>
       </span>
-      <span v-else-if="shownChoice" class="min-w-0 flex-1 truncate">
+      </template>
+      <template v-else-if="shownChoice">
+        <span class="min-w-0 flex-1 truncate">
         <span class="text-text">{{ shownChoice.label }}</span>
         <span class="ml-1.5 text-text-3">{{ shownChoice.machine }}</span>
       </span>
-      <span v-else class="flex-1 text-text">No project</span>
+      </template>
+      <template v-else>
+        <span class="flex-1 text-text">No project</span>
+      </template>
       <Icon name="caret" :size="13" class="flex-none text-text-3" />
     </Button>
     <Popover v-model:open="isOpen" label="Projects" :anchor="anchor" :width="348" class="max-w-[calc(100vw-12px)]">
@@ -120,8 +126,8 @@ onMounted(() => reader.find(""));
         class="max-h-[300px] overflow-y-auto pb-1"
         data-project-rows
       >
-        <MenuItem
-          v-if="search.trim() === ''"
+        <template v-if="search.trim() === ''">
+          <MenuItem
           :id="noProjectId"
           option
           :checked="location === null && !shownChoice"
@@ -130,10 +136,10 @@ onMounted(() => reader.find(""));
         >
           <span class="text-text">No project</span>
         </MenuItem>
-        <MenuItem
-          v-for="row in reader.locations.value"
+        </template>
+        <template v-for="row in reader.locations.value" :key="rowId(row)">
+          <MenuItem
           :id="rowId(row)"
-          :key="rowId(row)"
           option
           :checked="location !== null && rowId(location) === rowId(row)"
           data-project-row
@@ -145,20 +151,31 @@ onMounted(() => reader.find(""));
             <span class="text-meta text-text-3" data-tag-unavailable>{{ row.isReady ? "Unlinked" : "Offline" }}</span>
           </template>
         </MenuItem>
+        </template>
       </ListBox>
-      <p v-if="reader.isLoading.value" class="px-3 py-2 text-small text-text-3" role="status">Loading projects…</p>
-      <p v-else-if="reader.locations.value.length === 0" class="px-3 py-2 text-small text-text-3">No project matches.</p>
-      <div v-if="reader.nextCursor.value !== null" class="border-t border-line px-3 py-2">
+      <template v-if="reader.isLoading.value">
+        <p class="px-3 py-2 text-small text-text-3" role="status">Loading projects…</p>
+      </template>
+      <template v-else-if="reader.locations.value.length === 0">
+        <p class="px-3 py-2 text-small text-text-3">No project matches.</p>
+      </template>
+      <template v-if="reader.nextCursor.value !== null">
+        <div class="border-t border-line px-3 py-2">
         <Button variant="word" :pending="reader.isLoading.value" data-show-more-projects @click="reader.showMore()">
           Show more
         </Button>
       </div>
+      </template>
     </Popover>
-    <p v-if="location === null && !shownChoice" class="m-0 text-small text-text-3" data-empty-folder>
+    <template v-if="location === null && !shownChoice">
+      <p class="m-0 text-small text-text-3" data-empty-folder>
       {{ reader.scratchFolderDescription.value }}
     </p>
-    <p v-else-if="location && location.refusal !== null" class="m-0 text-small text-danger" role="alert" data-project-refusal>
+    </template>
+    <template v-else-if="location && location.refusal !== null">
+      <p class="m-0 text-small text-danger" role="alert" data-project-refusal>
       {{ location.refusal }}
     </p>
+    </template>
   </div>
 </template>

@@ -103,7 +103,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
      */
     public function releaseAll(AssigneeIdentity $holder): AssignmentResult
     {
-        return $this->releaseWhere($holder, static fn (array $rows): array => $rows);
+        return $this->releaseWhere($holder, static fn (array $rows) => $rows);
     }
 
     public function releaseWhere(AssigneeIdentity $holder, Closure $choose): AssignmentResult
@@ -116,7 +116,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
             ->lockForUpdate()
             ->get();
 
-        $released = $choose($rows->map(fn (AssignmentRecord $row) => $row->to_assignment)->values()->all());
+        $released = $choose(array_values($rows->map(fn (AssignmentRecord $row) => $row->to_assignment)->all()));
 
         if ($released !== []) {
             $endedIds = array_map(fn (Assignment $assignment) => $assignment->reference->id, $released);

@@ -37,8 +37,6 @@ final readonly class AgentSessions
      *
      * @param  Closure(): TResult  $work
      * @return TResult
-     *
-     * @throws StartRefused
      */
     public function lockForStart(Agent $agent, Closure $work): mixed
     {

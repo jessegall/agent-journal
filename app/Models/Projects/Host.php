@@ -224,7 +224,8 @@ final class Host extends JournalModel implements ReadableModel
     {
         $this->last_answered_at = $at;
 
-        if ($this->failing_route !== null && self::routeWithoutIds($route) === self::routeWithoutIds($this->failing_route)) {
+        if ($this->failing_route !== null
+            && self::routeWithoutIds($route) === self::routeWithoutIds($this->failing_route)) {
             $this->failing_since = null;
             $this->failing_route = null;
             $this->last_failure = null;
@@ -367,7 +368,9 @@ final class Host extends JournalModel implements ReadableModel
         $this->raise(new HostUpgradeFailed($this->id, $instructionId, $release));
     }
 
-    /** Keeps the host protocol version named by its inventory. */
+    /**
+     * Keeps the host protocol version named by its inventory.
+     */
     public function recordProtocol(int $protocol): void
     {
         $this->protocol = $protocol;
@@ -819,8 +822,8 @@ final class Host extends JournalModel implements ReadableModel
     ): StartPlace {
         return match ($workspace->sourceType) {
             ProjectSourceType::Installation => self::installationStart($driver, $placement, $driverType),
-            ProjectSourceType::Binding => ProjectBinding::findServingStart($workspace, $placement)->startPlace(),
-            ProjectSourceType::Import => ProjectImport::findImportStart($workspace->sourceId, $placement),
+            ProjectSourceType::Binding => ProjectBinding::findServingStart($workspace, $placement)->start_place,
+            ProjectSourceType::Import => ProjectImport::resolveImportStart($workspace->sourceId, $placement),
         };
     }
 
@@ -843,13 +846,14 @@ final class Host extends JournalModel implements ReadableModel
         ExecutionModeType $placement,
         DriverType $driverType,
     ): StartPlace {
-        $host = $agent->scratch_host_id === null
-            ? self::findScratchHost($placement)
-            : self::findKeptScratchHost($agent->scratch_host_id, $placement);
+        $query = self::query()->availableForScratch($placement);
+        $kept = $agent->scratch_host_id;
 
-        if ($host === null) {
-            throw HostUnavailable::forStart($driver, $driverType);
+        if ($kept !== null && self::query()->find($kept)?->isRevoked() !== true) {
+            $query->whereKey($kept);
         }
+
+        $host = $query->byScratchHostId()->firstOr(HostUnavailable::throwing()->forStart($driver, $driverType));
 
         return new StartPlace($host->id, $host->scratchFolderFor($agent));
     }
@@ -859,23 +863,16 @@ final class Host extends JournalModel implements ReadableModel
         return RelativeWorkspacePath::agentScratch($agent->id)->under(rtrim($this->startFolder(), '/'));
     }
 
-    public static function findScratchHost(ExecutionModeType $placement): self|null
-    {
-        return self::query()->availableForScratch($placement)->orderBy('id')->first();
-    }
-
-    private static function findKeptScratchHost(string $id, ExecutionModeType $placement): self|null
-    {
-        $host = self::query()->find($id);
-
-        if ($host !== null && $host->isRevoked()) {
-            return self::findScratchHost($placement);
-        }
-
-        return self::query()->availableForScratch($placement)->find($id);
-    }
-
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function byScratchHostId(Builder $query): void
+    {
+        $query->orderBy('id');
+    }
 
     /**
      * @param  Builder<self>  $query

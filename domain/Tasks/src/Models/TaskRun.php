@@ -146,10 +146,10 @@ final class TaskRun extends JournalModel implements Assignable, ReadableModel
      * @param  list<string>  $ids
      * @return array<string, ProjectOwner>
      */
-    public static function projectOwnersAmong(array $ids): array
+    public static function resolveProjectOwnersAmong(array $ids): array
     {
         $projects = self::query()->whereKey($ids)
-            ->join('tasks', 'tasks.id', '=', 'task_runs.task_id')
+            ->withProjectOfTask()
             ->limit(count($ids))
             ->pluck('tasks.project_id', 'task_runs.id')
             ->all();
@@ -199,6 +199,15 @@ final class TaskRun extends JournalModel implements Assignable, ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withProjectOfTask(Builder $query): void
+    {
+        $query->join('tasks', 'tasks.id', '=', 'task_runs.task_id');
+    }
 
     /**
      * The task's run of that number.

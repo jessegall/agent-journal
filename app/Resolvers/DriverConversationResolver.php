@@ -23,7 +23,7 @@ final readonly class DriverConversationResolver implements DriverConversationRes
         $conversations = DriverConversation::query()->ownedBy($agentId)
             ->withResumeProtocol($driver)
             ->withContextReference($contextReference)
-            ->where('workspace_identity', WorkspaceIdentity::ofAgent($agent))
+            ->inWorkspaces([WorkspaceIdentity::ofAgent($agent)])
             ->limit(self::MOST_CONVERSATIONS)->get()->keyBy('id');
 
         $lastVisits = ConversationVisit::query()->ofConversations($conversations->keys()->all())->newestObservedFirst()

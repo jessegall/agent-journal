@@ -11,7 +11,9 @@ use App\Attributes\Commands\RetainedActorRequestKey;
 use App\Policies\AgentCleanupPolicy;
 use App\Support\Command;
 
-/** @extends Command<AgentProjectReceipt> */
+/**
+ * @extends Command<AgentProjectReceipt>
+ */
 #[RetainedActorRequestKey(answerDays: 30)]
 #[Authorize(AgentCleanupPolicy::class, AccessType::Edit)]
 final readonly class UnassignAgentProjectCommand extends Command

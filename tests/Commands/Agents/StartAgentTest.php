@@ -323,7 +323,7 @@ final class StartAgentTest extends TestCase
 
     public function test_an_agent_of_a_connected_project_starts_on_its_serving_bindings_host_in_its_folder(): void
     {
-        $shop = $this->journal->project('Shop')->projectCalled('Shop');
+        $shop = Project::create('shop', 'Shop');
         $this->servingBindingOf($shop, 'First');
         $binding = $this->servingBindingOf($shop, 'Second');
         $shopper = Agent::create('Shopper', 'read-only-helper', $binding->workspace(WorkspaceMode::Direct));
@@ -336,7 +336,7 @@ final class StartAgentTest extends TestCase
 
     public function test_an_agent_of_a_project_no_folder_serves_is_refused_and_nothing_is_reserved(): void
     {
-        $shop = $this->journal->project('Shop')->projectCalled('Shop');
+        $shop = Project::create('shop', 'Shop');
         $this->servingBindingOf($shop, 'First');
         $binding = $this->servingBindingOf($shop, 'Second');
         $shopper = Agent::create('Shopper', 'read-only-helper', $binding->workspace(WorkspaceMode::Direct));

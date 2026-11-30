@@ -14,7 +14,9 @@ final class LayoutFormDataFields
 
     private string $href;
 
-    /** @var array<string, string|int> */
+    /**
+     * @var array<string, string|int>
+     */
     private array $fixed = [];
 
     private bool $isKeyed = false;
@@ -29,9 +31,9 @@ final class LayoutFormDataFields
 
     public function __construct()
     {
-        $this->confirmation = new Optional();
-        $this->confirmed = new Optional();
-        $this->undo = new Optional();
+        $this->confirmation = Optional::create();
+        $this->confirmed = Optional::create();
+        $this->undo = Optional::create();
     }
 
     public function method(ActionMethod $method): self
@@ -48,7 +50,9 @@ final class LayoutFormDataFields
         return $this;
     }
 
-    /** @param array<string, string|int> $fixed */
+    /**
+     * @param  array<string, string|int>  $fixed
+     */
     public function fixed(array $fixed): self
     {
         $this->fixed = $fixed;
@@ -63,9 +67,9 @@ final class LayoutFormDataFields
         return $this;
     }
 
-    public function holdsSeen(bool $holdsSeen): self
+    public function holdSeen(bool $isHeld): self
     {
-        $this->holdsSeen = $holdsSeen;
+        $this->holdsSeen = $isHeld;
 
         return $this;
     }

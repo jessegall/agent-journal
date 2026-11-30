@@ -151,7 +151,8 @@ function endSession(): void {
             <small class="text-badge text-text-3">Another driver or account</small>
           </Button>
         </div>
-        <div v-if="canChangeProject" class="border-t border-line px-1.5 py-1">
+        <template v-if="canChangeProject">
+          <div class="border-t border-line px-1.5 py-1">
           <Button
             variant="bare"
             type="button"
@@ -164,6 +165,7 @@ function endSession(): void {
             <span class="truncate text-badge text-text-3">{{ projectLabel }}</span>
           </Button>
         </div>
+        </template>
         <div class="border-t border-line px-1.5 py-1">
           <Button
             variant="bare"
@@ -179,7 +181,9 @@ function endSession(): void {
         </div>
       </div>
     </Popover>
-    <AgentProjectDialog v-if="isProjectOpen" :agent="agent" @close="closeProject" />
+    <template v-if="isProjectOpen">
+      <AgentProjectDialog :agent="agent" @close="closeProject" />
+    </template>
     <template v-if="isEndAsked">
       <StopConfirmation
         :agent-name="agent.name"

@@ -25,12 +25,18 @@ const { isAbandoned, retry } = usePendingPoll(
         <SwitchCase :value="isAbandoned ? 'failed' : status">
             <template #ready>
                 <ul class="divide-y divide-border">
-                    <li v-for="entry in items" :key="entry.path" class="py-2">
-                        <span v-if="entry.isFolder" class="break-all">{{ entry.name }}/</span>
-                        <Button variant="bare" v-else class="break-all text-left hover:underline" @click="openFile(entry.path)">
+                    <template v-for="entry in items" :key="entry.path">
+                      <li class="py-2">
+                        <template v-if="entry.isFolder">
+                          <span class="break-all">{{ entry.name }}/</span>
+                        </template>
+                        <template v-else>
+                          <Button variant="bare" class="break-all text-left hover:underline" @click="openFile(entry.path)">
                             {{ entry.name }}
                         </Button>
+                        </template>
                     </li>
+                    </template>
                 </ul>
             </template>
             <template #none>
@@ -45,12 +51,13 @@ const { isAbandoned, retry } = usePendingPoll(
         </SwitchCase>
         <div class="mt-2 flex flex-wrap gap-3 text-xs font-medium">
             <Link :href="fullUrl" class="underline">Open project</Link>
-            <Link
-                v-if="viewer.type === 'owner' && projectId !== null"
+            <template v-if="viewer.type === 'owner' && projectId !== null">
+              <Link
                 :href="projects.url({ query: { shown: projectId } })"
                 class="underline"
                 data-project-agents
             >Manage agents</Link>
+            </template>
         </div>
     </div>
 </template>

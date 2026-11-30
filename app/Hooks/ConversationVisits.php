@@ -56,7 +56,7 @@ final readonly class ConversationVisits implements ConversationVisitsContract
         if ($conversation !== null && ! $conversation->admits(
             $session->agent_id,
             $context,
-            SessionPolicy::workspaceIdentityOf($session->id),
+            SessionPolicy::resolveWorkspaceIdentityOf($session->id),
         )) {
             throw ConversationIncompatible::forSession($session->id);
         }

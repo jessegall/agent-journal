@@ -94,7 +94,8 @@ final readonly class StartClaims
             return;
         }
 
-        $workspace = $this->policies->policyFor($agentSession->id)->execution->workspace;
+        $policy = $this->policies->policyFor($agentSession->id);
+        $workspace = $policy->execution->workspace;
 
         if ($workspace?->sourceType !== ProjectSourceType::Binding || $workspace->sourceId !== $grant->source_id) {
             return;

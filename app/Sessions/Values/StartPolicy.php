@@ -82,17 +82,14 @@ final readonly class StartPolicy
         return $this->freezeWorkspace(Some::create($workspace), 0);
     }
 
-    /** @param Option<FrozenWorkspace> $workspace */
+    /**
+     * @param  Option<FrozenWorkspace>  $workspace
+     */
     public function freezeWorkspace(Option $workspace, int $projectRevision): self
     {
-        return new self(
-            $this->access,
-            $this->stopConditions,
-            $this->execution->inWorkspace($workspace->getOrElse(null), WorkspaceIdentity::of($workspace, $projectRevision)),
-            $this->profileKey,
-            $this->profileRevision,
-            $this->configurationDigest,
-        );
+        $identity = WorkspaceIdentity::of($workspace, $projectRevision);
+
+        return clone ($this, ['execution' => $this->execution->inWorkspace($workspace->getOrElse(null), $identity)]);
     }
 
     /**
