@@ -4,12 +4,23 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
+use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
+use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
 use App\CommandRules\Commands\ProveReader\ProveReaderCommand;
+use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
+use App\CommandRules\Enums\ProposalStatus;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Exceptions\ReaderProofFailed;
 use App\Exceptions\RevisionImmutable;
+use App\Models\CommandRules\ClassificationRule;
+use App\Models\CommandRules\RuleProposal;
 use App\Models\Runs\ReaderProof;
 use App\Models\Runs\ReaderRevision;
+use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
+use App\Processes\Enums\OutputStream;
+use App\Values\EvidenceRange;
+use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\RunsAcmeRequests;
 use Tests\Support\RefreshHookDatabase;
@@ -88,6 +99,39 @@ final class ProveReaderTest extends TestCase
         $this->assertThrows(fn () => $proof->save(), RevisionImmutable::class);
     }
 
+    /**
+     * A reader of a command the project already allows, proven on its agent's runs, is approved by its proof: the
+     * agent never waits on the owner for how it reads its own output.
+     */
+    public function test_a_proven_reader_of_a_command_already_allowed_is_approved_at_once(): void
+    {
+        $this->approvePair();
+        $this->requestId = $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id)
+            ->runUnkeyed(new OpenCommandRequestCommand(
+                'acme verify',
+                str_repeat('b', 64),
+                'acme verify',
+                sys_get_temp_dir(),
+                RequestPauseReason::ReaderRequired,
+            ));
+        $this->journal->runAsStart(
+            $this->start,
+            new ProposeCommandRuleCommand($this->requestId, 'request-2', AcmeDeclarations::proposedVerify()),
+        );
+        $passed = $this->ownReadRun(0, self::PASSED_OUTPUT);
+        $results = $this->ownReadRun(1, self::RESULTS_OUTPUT);
+
+        $this->journal->runAsStart(
+            $this->start,
+            new ProveReaderCommand($this->requestId, $this->reader(), [$passed, $results]),
+        );
+
+        $this->assertSame(
+            [2, ProposalStatus::Approved],
+            [ClassificationRule::query()->sole()->active_revision, RuleProposal::query()->latest('id')->firstOrFail()->status],
+        );
+    }
+
     public function test_a_changed_reader_is_a_new_draft_without_a_proof(): void
     {
         $passed = $this->sample(0, self::PASSED_OUTPUT, isRead: true);
@@ -105,6 +149,19 @@ final class ProveReaderTest extends TestCase
     /**
      * @param  list<string>  $runs
      */
+    /**
+     * One of the agent's own ordinary runs of the command, ended and read by the agent, as it proves a reader with.
+     */
+    private function ownReadRun(int $status, string $output): string
+    {
+        $part = $this->normalRun($status, $output);
+        $runId = $part->process_run_id;
+        $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($runId, [EvidenceRange::envelope($part->id)]));
+        $this->journal->runAsStart($this->start, new ReadOutputTailCommand($runId, 1, OutputStream::Stdout, 50));
+
+        return $runId;
+    }
+
     private function failedProof(string $reader, array $runs): ReaderProofFailed
     {
         try {

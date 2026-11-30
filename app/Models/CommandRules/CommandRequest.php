@@ -177,11 +177,12 @@ final class CommandRequest extends JournalModel implements ProjectOwned, Readabl
     }
 
     /**
-     * Whether the request waits for a proven reader, the one state a proof may be given in.
+     * Whether the request takes a proven reader: after its sample, or before any, when its agent proves the reader on
+     * its own runs of the command instead of a sample the owner allows.
      */
     public function awaitsProof(): bool
     {
-        return $this->status === RequestStatus::AwaitingProof;
+        return $this->status === RequestStatus::AwaitingProof || $this->status === RequestStatus::AwaitingSampleApproval;
     }
 
     /**

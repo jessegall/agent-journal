@@ -71,6 +71,7 @@ enum RequestStatus: string
                 self::ReadyForSample,
                 self::CollectingDeclaration,
                 self::Active,
+                self::AwaitingApproval,
             ],
             self::ReadyForSample => [self::CapturingSample],
             self::CapturingSample => [
