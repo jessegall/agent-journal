@@ -138,6 +138,14 @@ final readonly class SurfaceContext
         return WindowVisitState::ofVisit($this->visit)->stateFor($this->window->name())->fieldsFor($path);
     }
 
+    public function chosenTab(string $page): string
+    {
+        $instance = $this->window?->name() ?? $page;
+        $tab = WindowVisitState::ofVisit($this->visit)->stateFor($instance)->fields['tab'] ?? null;
+
+        return is_string($tab) ? $tab : '';
+    }
+
     public function fullUrlWith(string $key, int $value): string
     {
         return $this->visit->fullUrlWithQuery([$key => $value]);

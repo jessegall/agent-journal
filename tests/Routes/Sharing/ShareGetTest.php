@@ -8,6 +8,7 @@ use App\Models\Sharing\ShareGatewayConfiguration;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -23,6 +24,20 @@ use Tests\Support\TestProjects;
 #[TestsRoute('GET', 'sharing.share')]
 final class ShareGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_a_publication_body_can_change_without_rereading_the_page(): void
+    {
+        $this->arrange($this->journal);
+        $share = $this->journal->shareCalled('Design');
+
+        $this->get(route('sharing.share', ['share' => $share->id]))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->where('share_body.data.shown.choices.0.isChosen', true)
+                ->reloadOnly('share_body', fn (AssertableInertia $part) => $part
+                    ->missing('page')
+                    ->where('share_body.data.shown.choices.0.key', 'share')),
+        );
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(DocumentsDomain::class);

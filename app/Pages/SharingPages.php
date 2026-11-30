@@ -19,8 +19,15 @@ use App\Http\Controllers\Sharing\RevokeShareController;
 use App\Http\Controllers\Sharing\SharePreviewController;
 use App\Http\Pages\Sharing\GatewaySettingsPageBuilder;
 use App\Http\Pages\Sharing\GatewaySettingsPageData;
-use App\Http\Pages\Sharing\ShareDetailPageBuilder;
-use App\Http\Pages\Sharing\ShareDetailPageData;
+use App\Http\Pages\Sharing\Show;
+use App\Http\Pages\Sharing\ShowBuilder;
+use App\Http\Pages\Sharing\Partials\Audit;
+use App\Http\Pages\Sharing\Partials\Body;
+use App\Http\Pages\Sharing\Partials\Controls;
+use App\Http\Pages\Sharing\Partials\Details;
+use App\Http\Pages\Sharing\Partials\Runtime;
+use App\Http\Pages\Sharing\Resolvers\ShareBodySlotReader;
+use App\Web\Declarations\ComponentSlot;
 use App\Http\Pages\Sharing\ShareListPageBuilder;
 use App\Http\Pages\Sharing\ShareListPageData;
 use App\Http\Pages\Sharing\SharePreviewPageBuilder;
@@ -77,6 +84,10 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
             ShareFiltersData::class,
             ShareLinkData::class,
             ShareMemberData::class,
+            Audit::class,
+            Controls::class,
+            Details::class,
+            Runtime::class,
             SharePreviewData::class,
             ShareProposalStatusData::class,
             ShareRowData::class,
@@ -100,10 +111,7 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
     public function nativeParts(): array
     {
         return [
-            'AuditSection.vue',
             'GatewayConfigureForm.vue',
-            'RuntimeSection.vue',
-            'ShareControls.vue',
             'SharePreviewPart.vue',
         ];
     }
@@ -124,11 +132,13 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
                 ->key('share')
                 ->title('Share')
                 ->icon(Icon::Docs)
-                ->pageType(ShareDetailPageData::class)
-                ->pageBuilder(ShareDetailPageBuilder::class)
+                ->pageType(Show::class)
+                ->pageBuilder(ShowBuilder::class)
                 ->declaredLayout()
                 ->finish()
                 ->at('shares/{share}')
+                ->withWindowFields('tab', 'auditAfter')
+                ->withComponentSlots(new ComponentSlot('body', 'share_body', Body::class, ShareBodySlotReader::class))
                 ->visibleWhen(SharingOwnerCheck::class)
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('shares/{share}/link', RevealShareLinkController::class, 'reveal-share-link')

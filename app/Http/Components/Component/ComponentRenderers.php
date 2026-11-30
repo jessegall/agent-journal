@@ -8,6 +8,8 @@ use App\CorePages;
 use App\Exceptions\ClientKeyRepeated;
 use App\Http\Components\Stack\Stack;
 use App\Http\Components\Slot\SlotReference;
+use App\Http\Components\Notice\Notice;
+use App\Http\Components\Tabs\Tabs;
 use App\Navigation\Declarations\DomainClient;
 use App\Support\ClientDeclarations;
 use App\Web\Creation\Exceptions\InvalidSurfacePolicy;
@@ -33,7 +35,7 @@ final readonly class ComponentRenderers
             'Core',
             $guest->namespace,
             $guest->scriptFolder,
-            types: [Stack::class, SlotReference::class],
+            types: [Stack::class, SlotReference::class, Notice::class, Tabs::class],
         );
         $classes = [];
 

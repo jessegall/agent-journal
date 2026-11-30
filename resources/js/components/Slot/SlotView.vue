@@ -6,7 +6,7 @@ import ResultView from '@/components/framework/ResultView.vue';
 import { provideHostProp } from '@/framework/hostProp';
 import { provideSlotPath } from '@/framework/slotPath';
 import { useViewInstance } from '@/framework/useWindowQuery';
-import { bindWindowProp, propWindowIdentity } from '@/framework/windowState';
+import { bindWindowProp, slotHostIdentity } from '@/framework/windowState';
 import type { SlotReference } from '@/generated/types/core';
 import type { SlotResult } from '@/generated/types/component-nodes';
 
@@ -21,7 +21,7 @@ if (instance !== null) {
     onScopeDispose(bindWindowProp(props.node.prop, instance, props.node.path));
 }
 
-const identity = computed(() => propWindowIdentity(props.node.prop));
+const identity = computed(() => instance === null ? '' : slotHostIdentity(instance));
 const deliveredIdentity = ref(identity.value);
 const result = computed(() => deliveredIdentity.value === identity.value ? delivered.value : undefined);
 watch(delivered, () => { deliveredIdentity.value = identity.value; }, { flush: 'sync' });

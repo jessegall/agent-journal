@@ -97,6 +97,10 @@ final readonly class TypeOwners
             $pageTypes = array_map(fn ($page) => $page->surface->type, $owner->pages);
             $drawables = array_filter($pageTypes, fn (string $type) => is_subclass_of($type, Component::class));
 
+            foreach ($owner->pages as $page) {
+                array_push($drawables, ...array_column($page->componentSlots, 'type'));
+            }
+
             foreach (array_unique([...$owner->types, ...$drawables]) as $className) {
                 if (array_key_exists($className, $claims)) {
                     throw TypeOwnerRepeated::forClass($className, $claims[$className], $owner->key);

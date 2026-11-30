@@ -146,6 +146,16 @@ export function propWindowIdentity(prop: string): string {
     return instance === null ? activeScope.value : windowIdentity(instance, pathsByProp.get(prop) ?? null);
 }
 
+export function slotHostIdentity(instance: string): string {
+    const fields = windowFields(instance);
+    const record = Object.fromEntries(Object.entries(fields).filter(
+        ([name]) => name === 'agent' || name === 'inbox' || name === 'session' || name === 'task'
+            || name === 'plan' || name === 'document',
+    ));
+
+    return JSON.stringify([activeScope.value, instance, filterIdentity(record)]);
+}
+
 function encode(value: unknown): string {
     const bytes = new TextEncoder().encode(JSON.stringify(value));
     return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
