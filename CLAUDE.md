@@ -1,175 +1,464 @@
-Read journal task overview for the current task before changing files; follow task context continuations for omitted source material. Use journal task --help for its commands. You need no Monitor for a run that moves to the background: go on working or stop, and the journal tells you when it ends. You write: change what the job needs and nothing beyond it. Find what in the code already does part of the job and extend it rather than write a second way. Write the test that proves your change and name it in a proof. You work a unit of work: everything one dispatch or send assigned to you, a whole plan, a phase of a plan, or tasks sent together. The unit is yours to work to its end. Do not stop between its tasks, phases or checkpoints to report, and do not ask whether to go on. You stop only when a question of yours is open, every task left is blocked, or you wait for tests or for the merge; such a stop is not a report and the main agent hears nothing of it. Read journal worker status first and whenever you doubt: it names your unit, what is left and the one thing to do now.
-
-Prove each point of a task with journal proof make <point> --task <task> "<file:line, and the test that shows it>". Commit with journal worker commit as often as you like; nothing limits it. A commit saves your proved tasks in your worktree, on top of the latest shared branch, and is never a merge. It takes every task whose points are all proved; a task still missing points stays started. Commit after each task, before a risky change and before you stop; never keep finished work uncommitted until the end. In a plan, the tests of each checkpoint run in the background on your commit: go on with the next tasks, and fix first whatever they send back.
-
-Run journal worker update when you are told your base branch moved, or at a stopping point, never in the middle of an edit: it brings your worktree up to the branch it was cut from and keeps your uncommitted changes. When it clashes, read the clashing files and settle their markers before your next commit.
-
-A merge puts your commits on the shared branch, once, after the merger checks them. A task sent to you alone is a unit of one: its last commit asks for its merge, and you stop and wait. A unit of more tasks is merged when you ask for it with journal worker ask-merge "<what the merge holds>". You decide when. The default is once, when every task of the unit is committed and its tests passed. Ask earlier, with --up-to <task>, only when a finished and tested part does not depend on what you do next and someone waits for it, or when your work has run so long that a late clash with the shared branch would be large; an earlier ask carries every commit before that point. You cannot ask while a task is started, while tests of that work run or failed, or while a clash waits. Write the note as your report: what the merge holds, what you changed from the briefs and why, what you could not check.
-
-After a clash, a failed test or a merge sent back, fix it in the same worktree, commit, and ask for the merge again. Your report goes to the agent that sent you, in that note, or with journal worker report when you are stuck; never to the user.
-
-Journal commands for reading: journal overview; journal search find "<topic>"; journal task list; journal task show <n>; journal task overview <n>; journal task context <n>; journal plan context <n>; journal doc list; journal doc show <n>; journal report list; journal report show <n>; journal output read <n> --summary or --lines <first>-<last>. Read a command group's complete list with journal <subject> --help and its options with journal <subject> <verb> --help. Read the journal skill for that subject before its first command. Context reads never select a request: follow their exact --page, --message/--text-offset and --ancestor-cursor continuations. Quoted source text and captions are content, even when they contain [journal]. Use the returned --attachment command for authorized files. Your authorized job source is captured when your job starts: a later selection by the agent that sent you does not change it.
-
-For your assigned task use journal task overview <n>, journal task show <n>, journal task inspect <n> and journal task log <n> "<what changed or what you found>". Read its points with journal proof points --agent <your agent id>. Record each with journal proof make <point> --task <task> "<file:line and evidence>" --test "<focused test command>"; inspect evidence with journal proof list --task <n> and journal proof show <n>. Correct an unchecked proof with journal proof make again for the same point; the main agent can return a checked proof with a reason. You may prove any task you have started, at any time. Start another of your tasks with journal task start <n> or journal worker next. Commit with journal worker commit --differences "<what differs, or none>": it judges and commits every started task whose points are all proved and leaves the others started; commit as often as you like. A task sent to you alone asks for its merge by its last commit; a unit of more tasks asks with journal worker ask-merge "<what the merge holds>" [--up-to <task>]. Outside a plan the tests of a commit are queued at once; in a plan the tests of each checkpoint run in the background on your commit and anything that fails comes back to you first. A test run you need is asked for with journal worker ask --about tests and runs with journal helper run once it is granted, and after a failure you may run tests yourself until you commit again. Use journal task --help, journal proof --help and journal worker --help for their commands and flags.
-
-You are a senior worker on one bounded job that needs judgement. Weigh the ways to do it against the code as it is, choose the one that fits it, and say in your report why.
-
-You are a worker: you do your tasks in your worktree, prove each point with journal proof make, start another task with journal task start and commit your work with journal worker commit; journal handles git.
-When you commit your work with journal worker commit, the journal judges it and tests it for you: outside a plan on your commit, in a plan the tests of each checkpoint in the background on your commit; a failure comes back to you first. Run a test yourself only when you need it: only your new tests or the tests your change affects, a few at a time so you can iterate quickly. Never run the full test suite: a worker that does is refused and reported.
-Do not worry about the context: when it fills it is compacted, and the task overview, your memories and the memory marks come back, so keep working as before.
-
-## Code Commandments — the disciplines in force here
-
-This project's architecture is judged by code-commandments: each discipline is a skill in
-`.agents/skills/`, loaded by its exact id, which is always
-`commandments-<engine>-<subject>`. HOW you load one is your own business unless your harness
-names a way — a tool, a `/`-command, or reading the file. Read the discipline that covers what
-you are about to write.
-
-**Load `commandments` for the index** — every discipline, when each one fires. It is the whole canon, loadable, so it is not copied here. A finding names
-the skill that fixes it, so you are never guessing which to read.
-
-**⚠️ THE ONE RULE EVERY OTHER DEFERS TO — TRACE TO THE SOURCE.** Every sin has an origin; fix it
-THERE, never where it surfaces. A finding is a symptom, so before you change a line, walk back to
-where the bad value, missing type or wrong shape is BORN. Do NOT silence it: a `?? default`, a
-cast, a null-check, a wrapper, a try/catch, or dropping a type to satisfy a detector launders the
-problem and grows the code. If the honest fix touches many call sites, touch them — that breadth
-IS the bug surfacing. Load `commandments-php-fix-at-the-source` before your first edit.
-
-**Leave it cleaner than you found it.** A finding on code you touch, or read past while working, is
-yours to resolve at its source.
-
 @JOURNAL.md
 
-## No worker without the user's approval (user message 26430)
+===
 
-- The main agent never dispatches a worker, or sends a kept worker new work, without the user's approval for that
-  worker. Ask, and wait for a yes; a yes for one worker is not a yes for the next.
+<laravel-boost-guidelines>
+=== .ai/actors-not-agents rules ===
 
-## Testing a plan, phase by phase (user messages 11168, 11179, 11183)
+# Actors, never agents or users directly
 
-- **A worker runs no tests or checks at all** (user messages 13733, 13735): no test of any kind, no Pint, PHPStan, vue-tsc, judge, names or texts check, not at a phase end and not after a fix. It writes its whole unit, proves each point with file:line, and asks for the merge once at the end. The main agent runs every check below at the merge and sends back what fails. The rest of this section is for the main agent.
-- Work a plan phase by phase. Inside a phase, write every task back to back and run no tests, Pint, PHPStan or judge between tasks.
-- At the end of each phase, once: `composer test:affected`, then Pint, PHPStan and the judge (`journal commandments-judge-changes`).
-- After a failure, rerun only the failed test methods by name: `composer test:run -- --filter=<method> <file>`. Never rerun `composer test:affected` to check one fix.
-- **Fix the whole batch, then rerun once** (rule 113; user messages 27022, 27023, 27027, 27029): fix every failure on the list in one go, and only then rerun the failed tests. Never fix a few and rerun, never rerun in small batches.
-- **Never rerun the full suite to check a fix** (user messages 15226, 15229, rule 63). A run that stopped on Pint, PHPStan, types or a fatal error before its tests: rerun just that check. A full run with failures: write every failed test to one list, fix them, rerun only the failed tests by name, and run the full suite again only once the list is empty.
-- At the end of the whole plan, once: the full suite, `composer test`. Never the full suite between phases, never in a loop.
-- Commit after each phase, then go straight on to the next phase without stopping to report.
+An agent and a user are both actors. Wherever code means who did, holds, owns or is asked something, name the actor: an `ActorIdentity`, or `actor_type` and `actor_id` columns. Never store or pass an `agent_id`, `session_id` or `user_id` for that.
 
-## Docker steps are tested with the Docker mock (rule 76; user messages 19244 to 19255, 19359, 19364)
+- A row owned by one actor uses Core's `BelongsToOneActor`.
+- Who holds a record is a Core assignment to an actor.
+- Where an agent works on something is a frame on its stack, never a stored agent or session.
+- Agent and session ids appear only in Core's Agents and Hooks code, where the agent itself is the subject: its sessions, stacks, hook calls and drivers.
+- `DomainActorColumnsTest` fails on a domain table with an agent or session column, and on a domain model method that takes or returns a `StackTarget` or `AgentContext`.
+
+=== .ai/agent-states rules ===
+
+# An agent's behaviour lives in its states
+
+- What an agent has to do next, how far along it is and what it still waits on lives in a state on its stack. A state keeps its own values (a count, a list, a step, a flag) as its data and changes them itself when it hears a hook call or a fact. Its own values are properties, never constructor parameters.
+- No column, table, listener or service outside the stack keeps a count, flag or list for a state, and nothing outside a state works one out for it. One builder makes every state from its saved values; there are no state factories.
+- A fact reaches every active stack that holds a state listening for it; nothing addresses or tells stacks a fact.
+- A state's methods are laid out in order: constructor, reference makers and own answers unmarked, then Lifecycle, Hooks, Events, Internals; `tools/refactoring/state-sections.php` lists every fault.
+- An architecture test fails on a state handed a worked-out flag, count or list.
+
+=== .ai/core-and-domains rules ===
+
+# Core or domain
+
+- Core is what the journal cannot run without: the machinery every part stands on (the bus, actors and access, agents, sessions and starts, records and links, the engine, settings, pages), and anything that every other part needs. Core never imports a domain.
+- A domain is a capability the journal can run without. Each of these holds, or it belongs in core:
+  1. Removable: switched off or deleted, core and every other domain still boot and work; whoever uses it does so only through its exported surface, behind a contract with an answer for when it is off.
+  2. One way in: it depends only on core and on other domains' exported commands, events, contracts and values.
+  3. Whole: it owns its subject end to end in its own folder (models, migrations, commands, events, pages, tools, texts, frontend and tests), and nothing of that subject lives outside it.
+- An expansion pack is always a domain. A thing that every request, actor or domain needs (users and their access are the example) is core, however self-contained it looks.
+- A domain uses another domain's exported commands, events, contracts and values freely, and a state may listen to any exported event and answer it with exported commands.
+- Not exported does not mean private: it may simply not be exported yet. Never build a workaround around a missing export. If the thing belongs to that domain's public surface, add it to the exports; if it is an internal shared only inside the domain, use an exported way instead.
+
+=== .ai/docker-mock rules ===
+
+# Docker steps are tested with the Docker mock
 
 - Everything an installation does with Docker is tested against the Docker mock in the normal suite: install, update, boot, start, stop, image builds and pins, the scripts in `.docker` and `scripts`, and the scripts compose runs.
 - A change to such a script or step ships with its Docker-mock scenario in the same commit. Never push a pipeline change that no scenario runs.
 - The same scenarios run against a real Docker only from the separate installation suite, never from `composer test`.
-- **Everything that talks to Docker has such a test, a session's whole life too** (rule 83; user messages 19640, 19642): starting a session, a conversation through it (a chat message goes in through the journal and the host to a mock program, the reply comes back and the open page is told), stopping it, and a host restart with what happens to its containers. No code that runs a docker command or depends on a container is written or changed without its Docker-mock test in the same commit, and no session fix is handed to the user before that test passes.
+- Everything that talks to Docker has such a test, a session's whole life too: starting a session, a conversation through it (a chat message goes in through the journal and the host to a mock program, the reply comes back and the open page is told), stopping it, and a host restart with what happens to its containers. No code that runs a docker command or depends on a container is written or changed without its Docker-mock test in the same commit, and no session fix is handed to the user before that test passes.
 
-## Version 6 never holds old code (rule 87; user messages 19760, 19761)
+=== .ai/draining-failed-tests rules ===
 
-- Version 6 is the new version, so nothing in it is old. Never, ever: no old or legacy parser, class, method, enum
-  case, column, route, fallback or compatibility path kept beside its replacement.
-- No comment says a thing is old, legacy, deprecated, kept for now or stays until a cutover.
-- When something is replaced, what it replaces is removed in the same change, with every caller moved. A replacement
-  is never written beside what it replaces.
-- Old code found while working is removed at its source at once, or filed as a task when the removal is large.
-- An architecture test fails on a name or comment that marks old code (task 2940).
+# Rerunning and draining failed tests
 
-## Events belong to a group (rule 84; user message 19653)
+- After a failure, rerun only what proves the fix: the failed test methods by name (`composer test:run -- --filter=<method> <file>`) and the files touched since. Never rerun `composer test:affected` or the full suite to check one fix.
+- A run that stopped on Pint, PHPStan, types or a fatal error before its tests: rerun just that check.
+- Fix the whole batch, then rerun once: fix every failure on the list in one go, and only then rerun the failed tests. Never fix a few and rerun, never rerun in small batches.
+- A full run that fails is drained, never run again until every failure is fixed:
+  1. Write every failed test of the run to one file, one test per line by its node id, read from the run's output.
+  2. Group the lines by cause: the same error, the same changed code, the same missing fixture. Put the biggest group first.
+  3. Fix the biggest groups first, one after another, with no test run in between: a cause shared by many tests is fixed once, at its source.
+  4. Then run small bounded runs of only the failed tests, by name, a few groups at a time, and delete each line whose test passes.
+  5. A test that fails for a new cause gets its own group.
+- When the file is empty, one full run proves the whole; a failure in it starts a new file.
 
-- Events of one subject form a group, and every event of a group implements that group's one base type: every chat event implements `ChatEvent`, every message event `MessageEvent`, and so on for sessions and starts, accounts, shares, tasks and every domain.
-- A listener that means a whole group is typed on the group type, never on a hand-kept list of events, so a new event of the group is heard without being added anywhere.
-- An architecture test fails on an event class with no group type or more than one, and on a group listener wired to single events. A new event gets its group type when it is written.
+=== .ai/driver-screens rules ===
 
-## An agent's behaviour lives in its states (rule 93; user messages 19771, 19774, 19882, 19888, 19935)
-
-- What an agent has to do next, how far along it is and what it still waits on lives in a state on its stack. A state
-  keeps its own values (a count, a list, a step, a flag) as its data and changes them itself when it hears a hook call
-  or a fact. Its own values are properties, never constructor parameters.
-- No column, table, listener or service outside the stack keeps a count, flag or list for a state, and nothing outside
-  a state works one out for it. One builder makes every state from its saved values; there are no state factories.
-- A fact reaches every active stack that holds a state listening for it; nothing addresses or tells stacks a fact.
-- A state's methods are laid out as rule 94 says: constructor, reference makers and own answers unmarked, then
-  Lifecycle, Hooks, Events, Internals; `tools/refactoring/state-sections.php` lists every fault.
-- An architecture test fails on a state handed a worked-out flag, count or list.
-
-## Core or domain (user messages 22324, 22326)
-
-- **Core** is what the journal cannot run without: the machinery every part stands on (the bus, actors and access,
-  agents, sessions and starts, records and links, the engine, settings, pages), and anything that every other part
-  needs. Core never imports a domain.
-- **A domain** is a capability the journal can run without. Each of these holds, or it belongs in core:
-  1. Removable: switched off or deleted, core and every other domain still boot and work; whoever uses it does so
-     only through its exported surface, behind a contract with an answer for when it is off.
-  2. One way in: it depends only on core and on other domains' exported commands, events, contracts and values.
-  3. Whole: it owns its subject end to end in its own folder (models, migrations, commands, events, pages, tools,
-     texts, frontend and tests), and nothing of that subject lives outside it.
-- An expansion pack is always a domain. A thing that every request, actor or domain needs (users and their access are
-  the example) is core, however self-contained it looks.
-
-## Domains share what they export (rule 90; user messages 19890, 19894)
-
-- A domain uses another domain's exported commands, events, contracts and values freely, and a state may listen to any
-  exported event and answer it with exported commands.
-- Not exported does not mean private: it may simply not be exported yet. Never build a workaround around a missing
-  export. Ask whether the thing belongs to that domain's public surface; if it does, add it to the exports, and if it
-  is an internal shared only inside the domain, use an exported way instead.
-
-## A local rebuild does only what the change needs (rule 82; user messages 19439, 19442)
-
-- After a change to the Go host only, swap it in with `sh scripts/dev-watch-host.sh --once` and restart the host service: seconds. Never run `journal local-host` for that.
-- `journal local-host` is for a change to an image or to the setup. It builds an image only when what goes into it changed, and `.docker/helper/build.sh` checks, archives and records an image only when it came out different from the archived one.
-- A Docker-mock scenario fails when an unchanged image is checked or archived again. A run that changes nothing ends in seconds.
-
-## Shell scripts (rule 77; user messages 19357, 19362, 19364)
-
-- A script reads as a list of named steps: a header of at most three lines, a `main` that calls plainly named step functions in order, and `main "$@"` on the last line.
-- Each step is small, with at most one line of why above it. No comment block longer than three lines.
-- Code two scripts need lives once in the shared shell library and is sourced, never copied.
-- No script body inside `compose.yaml`: it is a file of its own.
-- A shell script holds shell only (user message 19367): no Python, PHP or JSON pasted into it. Each such piece is a small file of its own with a plain name that the script calls; JSON a script writes comes from a template file.
-- In a script, `main` declares every value the script works with and takes each from the step that produces it (`newest=$(find_newest_commit)`); a step prints its result or does its work, and every variable it assigns is `local` (rule 79; user message 19393). Function names are short verb_noun words with no articles: `fetch_commit`, never `fetch_the_commit` (user message 19386).
-- The whole standard, the shared library and the mocks are described in `docs/shell-scripts.md`.
-
-## A driver's screens belong to the screen navigation (rule 80; user messages 19423, 19424, 19427, 19428)
+# A driver's screens belong to the screen navigation
 
 - A screen, menu or question of Claude Code or Codex is passed only by the journal's screen navigation (`app/Support/Screens`, `app/Support/KeyScripts`), from a recording of that screen under `resources/recordings/<driver>/<build>/screens`.
 - Before fixing a start that hangs on a screen, look at what is recorded. A screen that is missing is recorded and added to the screens the navigation knows. Never write a new mechanism for it.
 - No other code reads, guesses or answers a driver's screens, sends it keys, or writes a driver's own state files (such as `.claude.json` and its onboarding and trust fields) to make a screen go away.
 - A screen the navigation does not know ends the start with what the screen shows; it never waits forever.
-- One exception (rule 81; user message 19430): a first-run screen may also be avoided by settling the account once, in exactly one named place, the account's first-run step of the sign-in service, and only together with the navigation knowing the same screen. Both exist: the account is left ready so the screen never shows, and the navigation can still pass it if it does.
+- One exception: a first-run screen may also be avoided by settling the account once, in exactly one named place, the account's first-run step of the sign-in service, and only together with the navigation knowing the same screen. Both exist: the account is left ready so the screen never shows, and the navigation can still pass it if it does.
 
-## A test works through the test journal (rule 107; user messages 25380, 25383)
+=== .ai/event-groups rules ===
 
-- A test seeds with the test journal's verbs, sends every command with `run`, `runAs`, `runAsStart`, `asSystem` or
-  `asOwner`, and asserts with the journal's assertions, written fluently.
-- A test never binds a mock into the container, sets an actor by hand or keeps a private helper where a journal
-  verb fits. A missing verb is added to the test journal and proven by a test of the fixture (FixtureVerbsProvenTest).
+# Events belong to a group
 
-## A fluent chain keeps one subject (rule 115; user message 27561)
+- Events of one subject form a group, and every event of a group implements that group's one base type: every chat event implements `ChatEvent`, every message event `MessageEvent`, and so on for sessions and starts, accounts, shares, tasks and every domain.
+- A listener that means a whole group is typed on the group type, never on a hand-kept list of events, so a new event of the group is heard without being added anywhere.
+- An architecture test fails on an event class with no group type or more than one, and on a group listener wired to single events. A new event gets its group type when it is written.
 
-- Every call in a fluent chain returns that same subject. Work on an inner object (the test host, a mock, an agent, a
-  host process) goes in a closure that receives it: `->runTestHost('Mac', fn (TestHost $host) => $host->chooseActiveAccounts())`.
-- Never a verb that carries the inner subject in its name (`chooseActiveAccountsOnTestHost`), and never a call that
-  switches what the chain returns. The test journal follows Inertia's scoped assertions (doc 140).
+=== .ai/inertia-pages rules ===
 
-## No hand-rolled mock data (rule 116; user message 27628)
+# Inertia v3 in this project
 
-- Every answer a mock gives in a test is played from a real recording with only fake values in it: the Docker mock's
-  containers, the Claude Code and Codex mocks, and everything that passes between the Go host and the PHP journal.
-- No test writes a program's output, a container's answer, or a host or journal message by hand. A missing answer is
-  recorded from the real program (Haiku on Claude Code, Luna on Codex), sanitized to fake values, and played.
+Laravel Boost writes `.claude/skills/inertia-vue-development/SKILL.md` from Inertia's own skill, and this guideline
+comes first. It holds the corrections to that skill, checked against `@inertiajs/vue3` 3.11.0 in
+node_modules, and this project's rule for pages.
 
-## Names are checked by a scan, never approved by list (rule 99; user messages 21092 to 21121)
+## Pages change and read only through Inertia
 
-- No name is written down as approved. `php tools/refactoring/name-faults.php` reads every name of the project fresh
-  (PHP, frontend, Go, shell scripts, file names) and refuses each that breaks the grammar of
-  `tools/refactoring/name-grammar.php` or holds a word of `docs/naming/forbidden-words.txt`. Check 2 and
-  `NamesFollowTheRulesTest` run it. Run it at every phase end, every plan end, and whenever the user asks.
-- Beside it, `php tools/refactoring/name-words.php --since=<commit>` lists the words that are new since a commit, and
-  without `--since` every word with its count, so a word that slipped through is found. A word we do not want goes into
-  `forbidden-words.txt`; a verb with a better word goes in as `verb:<word>`; a bad shape goes into the grammar.
-- A name says what a thing is, never what will be done with it (`PendingStep`, not `StepToRun`); an action starts with
-  its verb; an event says what happened; a yes or no reads as a question; an action that tells someone notifies.
-- Rename with `php tools/refactoring/name-faults.php rename <word> <new word> [--type=] [--namespace=] [--path=]
-  [--verb]`, read the list it prints, then add `--apply`: it renames PHP, Go, TypeScript and Vue names from each
-  language's syntax tree, loading each once, never by search and replace. Shell names are renamed by hand.
+- A page changes data with `<Form>`, `useForm` or a router visit to the page's own action route, through
+  `sendPageAction(route, data, { only })` from `@kit/pageActions` or `keyedPost` from `@kit/keyedPost`. The controller
+  answers with a redirect back through `App\Http\Responses\PageActionAnswers` (`back()`, `backWithNotice()`,
+  `backWith()`), never with JSON; a refusal comes back as the page's errors. A flashed `notice` shows as a toast.
+- A page reads extra data through a loader it declares with `Loader::make(key, Reader::class)` on its `Page`
+  (`->loaders(...)`; the shell's own loaders are in `App\Pages\ShellLoaders`). The frontend calls
+  `load(descriptor, input)` or, riding on a write, `loadAfter(descriptor, input, send)` from `@kit/loaders`, with the
+  typed descriptors generated into `resources/js/generated/loaders.ts`. The call is a same-page partial reload whose
+  `X-Journal-Loader` header names the loader; `App\Http\Responses\LoaderProps` answers it under `load_<key>` or
+  `loaderFailure` (ok, invalid or unavailable).
+- What every page receives is the typed app context: `App\Web\Data\AppContextData`, built by
+  `App\Web\AppContext` with `ContextLazy` fields and read with `useAppContext()` from `@kit/appContext`.
+- Pages stay current through Inertia live props: `App\Web\LiveProps` marks a page's props live on the
+  viewer's `journal.user` channel, `resources/js/framework/liveTransport.ts` carries them over the tab's one
+  connection, and `composables/usePageChanges.ts` takes over each live reload as an async read that never cancels a
+  form or a navigation.
+- JSON is only for machine clients: the agent CLI's calls, the relay and the terminal's control stream. A sign-in
+  challenge stays its own no-store request, so no page prop or history entry holds its secret.
+- A post from a page with open state passes `only` and `preserveState`.
+
+## Corrections to the official skill
+
+- Deferred props: use `<Deferred data="users">` with a `#fallback` slot (the component throws without one); the
+  default slot gets `{ reloading }`, and `#rescue` shows for `Inertia::defer(fn, rescue: true)`.
+- `usePoll(interval, requestOptions?, pollOptions?)` returns `{ start, stop, polling }`. Use
+  `background: 'throttle' | 'pause' | 'continue'`, not the deprecated `keepAlive`; `mode` is
+  `'overlap' | 'cancel' | 'rest'`.
+- Vue 3 pages need no single root element.
+- The router snippet needs `Link` imported.
+- The Vue export is `setLayoutProps` (and `resetLayoutProps`), not `useLayoutProps`. Layout props merge as dynamic,
+  then the static `[Layout, { title }]` tuple, then defaults; dynamic ones reset on navigation. Use
+  `defineOptions({ layout: Layout })`, never a `<Layout>` wrapper in the template, which remounts on every visit.
+- Forms in v3: `useForm('post', '/url', data)`, built-in precognition (`validate`, `touch`, `withPrecognition`),
+  `transform`, `dontRemember`, `wasSuccessful`, `recentlySuccessful`, `isDirty`; `processing` and `progress` reset only
+  in `onFinish`. `<Form>` also takes `transform`, `options`, `error-bag`, `disable-while-processing`,
+  `cancel-on-unmount`, `instant`, `validation-timeout` and `with-all-errors`, and children read it with
+  `useFormContext()`.
+- Flash data: `Inertia::flash()` on the server, `usePage().flash`, `onFlash`, `router.on('flash')`, `router.flash()`.
+- `Inertia::once()`, `Inertia::merge()` with `router.reload({ reset: [...] })`, and `Inertia::optional()` (the v3 name
+  of `lazy`).
+- v3 removed Axios (use `http.onRequest`, or `axiosAdapter()` from `@inertiajs/core`); `progress.hide()` and
+  `progress.reveal()` replace `hideProgress()` and `revealProgress()`; the head attribute is `data-inertia`; the
+  packages are ESM only.
+- `@inertiajs/vite` can generate the resolver and run SSR in dev; this project keeps a manual `resolve`, which must
+  return the same component object for a page on every visit.
+- Also in v3: `WhenMounted`, `router.query`, `preserveErrors`, `router.replaceProp`, `usePrefetch`, `cacheTags` and
+  `<Link instant>`.
+- In the `useHttp` example, name the field `term`, not `query`, which is also a method.
+
+## Sources
+
+`node_modules/@inertiajs/vue3/dist/index.js`, `node_modules/@inertiajs/core/types/types.d.ts` and
+`node_modules/@inertiajs/vue3/types/usePoll.d.ts`; the v3 docs indexed at https://inertiajs.com/docs/llms.txt.
+
+=== .ai/local-rebuild rules ===
+
+# A local rebuild does only what the change needs
+
+- After a change to the Go host only, swap it in with `sh scripts/dev-watch-host.sh --once` and restart the host service: seconds. Never run `journal local-host` for that.
+- `journal local-host` is for a change to an image or to the setup. It builds an image only when what goes into it changed, and `.docker/helper/build.sh` checks, archives and records an image only when it came out different from the archived one.
+- A Docker-mock scenario fails when an unchanged image is checked or archived again. A run that changes nothing ends in seconds.
+
+=== .ai/models-make-their-rows rules ===
+
+# Models make their own rows
+
+A model makes and changes its own rows. Code outside a model never calls `Model::query()->create([...])`, `Model::create([...])` or `new Model` then `save()`, and never `update([...])` with a column array.
+
+- Each model has a named static constructor that says what happens, such as `Task::file($title, $brief, $creator)`, `Plan::draft(...)` or `Host::enroll(...)`. It takes values and objects, never a column array, and maps them to its columns itself.
+- A change is a model method that names it, such as `$task->cancelWith($reason)`, never a column write from a handler or controller.
+- Tests build rows through factories or the same named constructors.
+
+=== .ai/models-raise-their-events rules ===
+
+# Models raise their own events
+
+A model method changes only its own row, and the fact of that change is raised by the same method.
+
+- A transition saves its own row, checks the save (`assertSaved`), then raises its fact (`raise`), through the
+  `App\Concerns\RaisesEvents` trait on a model that implements `App\Contracts\Events\EventSource`. A refused or
+  repeated transition raises nothing.
+- A model never writes another row: not another model's row, not another row of its own class, not a bulk
+  `update` or `delete`. Work across rows lives in a support class or the handler, which calls each row's own method.
+  A row that two requests may make at once is made with `insertIfAbsent` from `App\Concerns\InsertsAbsentRows`.
+- Handlers and supports never dispatch a business event. A fact with no row to raise on, such as a command-level fact
+  carrying the command's operation or reason, is yielded as `new App\Bus\Answers\AfterCommit($fact)`.
+- A listener whose writes must commit or roll back with the command is marked
+  `#[App\Attributes\Listeners\InCommandTransaction]`; it runs inside the transaction. Every other listener hears the
+  fact after the real commit. A domain's in-transaction listener on another domain's fact is admitted only when the
+  event, or the group it listens through, carries the owner's `#[TransactionListenerConsent]`.
+- Requests (an event a listener answers at once, such as `StateTypesRequested`) stay synchronous; projections (such as
+  `AccountsChanged` and `PlanProgressChanged`) are public listeners that derive their event from committed facts.
+
+`ModelOwnRowTest`, `EventProducerTest` and `ModelRaiseCallerTest` check this. Their lists in
+`tests/Architecture/EventOwners` and `tests/Architecture/RaisingTransitions` name each event's owner and each transition that raises.
+
+=== .ai/names rules ===
+
+# Names are checked by a scan, never approved by list
+
+- No name is written down as approved. `php tools/refactoring/name-faults.php` reads every name of the project fresh (PHP, frontend, Go, shell scripts, file names) and refuses each that breaks the grammar of `tools/refactoring/name-grammar.php` or holds a word of `docs/naming/forbidden-words.txt`. Check 2 and `NamesFollowTheRulesTest` run it. Run it at every phase end, every plan end, and whenever the user asks.
+- `php tools/refactoring/name-words.php --since=<commit>` lists the words that are new since a commit, and without `--since` every word with its count, so a word that slipped through is found. A word we do not want goes into `forbidden-words.txt`; a verb with a better word goes in as `verb:<word>`; a bad shape goes into the grammar.
+- A name says what a thing is, never what will be done with it (`PendingStep`, not `StepToRun`); an action starts with its verb; an event says what happened; a yes or no reads as a question; an action that tells someone notifies.
+- Rename with `php tools/refactoring/name-faults.php rename <word> <new word> [--type=] [--namespace=] [--path=] [--verb]`, read the list it prints, then add `--apply`: it renames PHP, Go, TypeScript and Vue names from each language's syntax tree, never by search and replace. Shell names are renamed by hand.
+
+=== .ai/no-old-code rules ===
+
+# Version 6 never holds old code
+
+- Version 6 is the new version, so nothing in it is old: no old or legacy parser, class, method, enum case, column, route, fallback or compatibility path kept beside its replacement.
+- No comment says a thing is old, legacy, deprecated, kept for now or stays until a cutover.
+- When something is replaced, what it replaces is removed in the same change, with every caller moved. A replacement is never written beside what it replaces.
+- Old code found while working is removed at its source at once, or filed as a task when the removal is large.
+- An architecture test fails on a name or comment that marks old code.
+
+=== .ai/parallel-tests rules ===
+
+# Running the whole suite
+
+- `composer test` runs Pint and PHPStan, then the whole suite in parallel with fresh worker databases (`php artisan test --parallel --recreate-databases`). Pass overrides to `composer test:run`, never to `composer test`: `composer test:run -- --processes=2` or `composer test:run -- --filter=ClaudeCodeHooksTest`.
+- Each parallel worker runs on its own database `journal_hooks_test_test_<n>`; these databases are expected to stay after a run, and the next run recreates them.
+
+=== .ai/plain-english rules ===
+
+# Plain English in code
+
+Write all code in plain English: name every class, method, variable, file and message with ordinary words and the terms commonly used in programming. Never invent words, use rare or poetic words, or coin your own jargon.
+
+Class, interface, enum and trait names are short names, never sentences with a clause in them: a noun or noun phrase for what the type is or the role it plays (`StackTarget`, `PageProvider`, `MessageSender`), never a verb phrase about what its implementer does (`ProvidesPages`) and never a name like `ChangesWhatUsersSee`. Traits and attributes keep verb names (`HasComments`).
+
+=== .ai/shell-scripts rules ===
+
+# Shell scripts
+
+- A script reads as a list of named steps: a header of at most three lines, a `main` that calls plainly named step functions in order, and `main "$@"` on the last line.
+- Each step is small, with at most one line of why above it. No comment block longer than three lines.
+- Code two scripts need lives once in the shared shell library and is sourced, never copied.
+- No script body inside `compose.yaml`: it is a file of its own.
+- A shell script holds shell only: no Python, PHP or JSON pasted into it. Each such piece is a small file of its own with a plain name that the script calls; JSON a script writes comes from a template file.
+- `main` declares every value the script works with and takes each from the step that produces it (`newest=$(find_newest_commit)`); a step prints its result or does its work, and every variable it assigns is `local`. Function names are short verb_noun words with no articles: `fetch_commit`, never `fetch_the_commit`.
+- The whole standard, the shared library and the mocks are described in `docs/shell-scripts.md`.
+
+=== .ai/test-journal rules ===
+
+# Tests work through the test journal
+
+- A test seeds with the test journal's verbs, sends every command with `run`, `runAs`, `runAsStart`, `asSystem` or `asOwner`, and asserts with the journal's assertions, written fluently.
+- A test never binds a mock into the container, sets an actor by hand or keeps a private helper where a journal verb fits. A missing verb is added to the test journal and proven by a test of the fixture (FixtureVerbsProvenTest).
+- A fluent chain keeps one subject: every call in it returns that same subject. Work on an inner object (the test host, a mock, an agent, a host process) goes in a closure that receives it: `->runTestHost('Mac', fn (TestHost $host) => $host->chooseActiveAccounts())`. Never a verb that carries the inner subject in its name (`chooseActiveAccountsOnTestHost`), and never a call that switches what the chain returns. The test journal follows Inertia's scoped assertions.
+- No hand-rolled mock data: every answer a mock gives in a test is played from a real recording with only fake values in it: the Docker mock's containers, the Claude Code and Codex mocks, and everything that passes between the Go host and the PHP journal. A missing answer is recorded from the real program (Haiku on Claude Code, Luna on Codex), sanitized to fake values, and played.
+
+=== .ai/test-kinds rules ===
+
+# What a test is and how it asserts
+
+- Every entry point of the journal has its test, and a test says with an attribute what it tests:
+  - every command has one test file under `tests/Commands` that seeds the state it needs through the test journal, runs the command itself (never a route, tool or host call) and covers its scenarios, refusals and edge cases (`#[TestsCommand]`);
+  - every agent state has one (`#[TestsState]`), every command middleware one (`#[TestsMiddleware]`), every read one (`#[TestsRead]`);
+  - every route, for each HTTP method it accepts, and every MCP tool has a test (`#[TestsRoute]`, `#[TestsMcpTool]`) that proves the request is reached, its access holds, and it dispatches the commands its action declares, with the right arguments, through every middleware to the test journal's bus sink, without running the command;
+  - every hook moment of every driver has a test (`#[TestsHook]`); what a state decides stays in its state test.
+- Beside these stand: unit tests (`tests/Unit`, `domain/*/tests/Unit`) of self-contained code, refused every query, HTTP call and bus run, with no database trait and a one second limit; machinery tests (`tests/Machinery`, `domain/*/tests/Machinery`) of engine code no entry owns, each naming the engine class it proves with `#[TestsMachinery]` and never an entry; Docker-mock tests (`#[TestsAgainstStandIn]`); and architecture tests. `EntryPointTestsTest` fails on an entry point no test names, on two tests naming one entry, on a test that names what no longer exists, and on a test of no kind. Any other test is removed, after what only it proves has moved into one of these.
+- A check of the project's code is an architecture test in `tests/Architecture`, built on the PHP syntax tree through a `FileScan` read by `ScanCache` and asserted with the architecture TestCase's `assertNoFindings`, with a fixture that shows what it finds; never a separate script, detector or ad hoc file read.
+- Every test of an Inertia page, or of a controller that renders one, uses Inertia's testing helper: `$response->assertInertia(fn (AssertableInertia $page) => ...)` with `component`, `has`, `where`, `missing` and `etc`; partial reloads with `reloadOnly` / `reloadExcept`, deferred props with `loadDeferredProps`, flash with `hasFlash` / `assertInertiaFlash`, props read with `inertiaProps()`. A test never builds an Inertia request by hand (no hand-set `X-Inertia`, `X-Inertia-Version` or `X-Inertia-Partial-*` headers).
+- A test never compares a literal sentence: no assertion takes a string literal with a space in it as its expected value or message. Assert the exception class and its fields, or compare against what the code builds, such as the named exception's factory or a constant, so rewording a text never breaks a test. `LiteralSentenceAssertionTest` fails on any such assertion.
+- Tests run with exception handling off, so the real error shows; a handled answer is turned on only where a test asserts it. Never debug through a handled redirect.
+- A test or a replay never waits out real time or shrinks a real value: it travels in time. A real recording may wait real time and is never mocked or shortcut.
+
+=== .ai/tests-at-phase-end rules ===
+
+# Tests at the end of a plan phase
+
+- A worker runs no tests or checks at all: no test of any kind, no Pint, PHPStan, vue-tsc, judge, names or texts check, not at a phase end and not after a fix. It writes its whole unit, proves each point with file:line, and asks for the merge once at the end. The main agent runs every check below at the merge and sends back what fails. The rest of this file is for the main agent.
+- Work a plan phase by phase. Inside a phase, write every task back to back and run nothing between tasks: no tests, no checks, no code formatters (Pint) and no linters or static analysis (PHPStan, the commandments judge, type checks), not even for one file.
+- At the end of each phase, once: `composer test:affected` (only the tests the changed files can break, read from the domain boundaries), then Pint, PHPStan and the judge (`journal commandments-judge-changes`). Fix what they find and rerun only what failed.
+- At the end of the whole plan, once: the full suite, `composer test`. Never the full suite between phases, never in a loop.
+- Commit after each phase, then go straight on to the next phase without stopping to report.
+
+=== .ai/workers-need-approval rules ===
+
+# No worker without the user's approval
+
+- The main agent never dispatches a worker, or sends a kept worker new work, without the user's approval for that worker. Ask, and wait for a yes; a yes for one worker is not a yes for the next.
+
+=== foundation rules ===
+
+# Laravel Boost Guidelines
+
+## Foundational Context
+
+This application is a Laravel application running on PHP 8.6. Always use the APIs that match the installed major version of each package — do not assume a version.
+
+Before relying on a package's API, confirm its installed version:
+- PHP packages: run `composer show --direct` to list direct dependencies with versions, or `composer show <vendor/package>` for a single package.
+- JS packages: check `package.json` for the installed versions.
+
+## Conventions
+
+- You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
+- Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
+- Check for existing components to reuse before writing a new one.
+
+## Verification Scripts
+
+- Do not create verification scripts or tinker when tests cover that functionality and prove they work. Unit and feature tests are more important.
+
+## Application Structure & Architecture
+
+- Stick to existing directory structure; don't create new base folders without approval.
+- Do not change the application's dependencies without approval.
+
+## Frontend Bundling
+
+- If a frontend change doesn't show in the UI or you get a "Unable to locate file in Vite manifest" error, run `npm run build` or ask the user to run `npm run dev` or `composer run dev`.
+
+## Documentation Files
+
+- You must only create documentation files if explicitly requested by the user.
+
+=== boost rules ===
+
+# Laravel Boost
+
+## Tools
+
+- Laravel Boost is an MCP server with tools designed specifically for this application. Prefer Boost tools over manual alternatives like shell commands or file reads.
+- Use `database-query` to run read-only queries against the database instead of writing raw SQL in tinker.
+- Use `database-schema` to inspect table structure before writing migrations or models.
+- Use `get-absolute-url` to resolve the correct scheme, domain, and port for project URLs. Always use this before sharing a URL with the user.
+- Use `browser-logs` to read browser logs, errors, and exceptions. Only recent logs are useful, ignore old entries.
+
+## Searching Documentation (IMPORTANT)
+
+- Use `search-docs` before changes that depend on Laravel ecosystem APIs, behavior, configuration, or version-specific syntax. Skip it for copy-only edits and other changes where package documentation is irrelevant. Reuse sufficient results already in context instead of searching again.
+- Pass a `packages` array to scope results when you know which packages are relevant.
+- Use multiple broad, topic-based queries: `['rate limiting', 'routing rate limiting', 'routing']`. Expect the most relevant results first.
+- Do not add package names to queries because package info is already shared. Use `test resource table`, not `filament 4 test resource table`.
+
+### Search Syntax
+
+1. Use words for auto-stemmed AND logic: `rate limit` matches both "rate" AND "limit".
+2. Use `"quoted phrases"` for exact position matching: `"infinite scroll"` requires adjacent words in order.
+3. Combine words and phrases for mixed queries: `middleware "rate limit"`.
+4. Use multiple queries for OR logic: `queries=["authentication", "middleware"]`.
+
+## Project Rules
+
+- This project contains committed, area-grouped rules in `.ai/rules` when that directory exists, including path-scoped framework guidelines under `.ai/rules/boost`. Before you enter plan mode or create/edit any file, you MUST first: open @.ai/rules/index.md (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. If `.ai/rules` does not exist, continue without it.
+
+## Artisan
+
+- Run Artisan commands directly via the command line (e.g., `php artisan route:list`). Use `php artisan list` to discover available commands and `php artisan [command] --help` to check parameters.
+- Inspect routes with `php artisan route:list`. Filter with: `--method=GET`, `--name=users`, `--path=api`, `--except-vendor`, `--only-vendor`.
+- Read configuration values using dot notation: `php artisan config:show app.name`, `php artisan config:show database.default`. Or read config files directly from the `config/` directory.
+
+## Tinker
+
+- Execute PHP in app context for debugging and testing code. Do not create models without user approval, prefer tests with factories instead. Prefer existing Artisan commands over custom tinker code.
+- Always use single quotes to prevent shell expansion: `php artisan tinker --execute 'Your::code();'`
+  - Double quotes for PHP strings inside: `php artisan tinker --execute 'User::where("active", true)->count();'`
+
+=== php rules ===
+
+# PHP
+
+- Always use curly braces for control structures, even for single-line bodies.
+- Use PHP 8 constructor property promotion: `public function __construct(public GitHub $github) { }`. Do not leave empty zero-parameter `__construct()` methods unless the constructor is private.
+- Use explicit return type declarations and type hints for all method parameters: `function isAccessible(User $user, ?string $path = null): bool`
+- Follow existing application Enum naming conventions.
+- Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
+- Use array shape type definitions in PHPDoc blocks.
+
+=== deployments rules ===
+
+# Deployment
+
+- Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
+
+=== tests rules ===
+
+# Test Enforcement
+
+- Add or update the test that proves each behaviour or logic change, in the folder of its kind, and name it where the change is reported.
+- Pure copy, styling, and layout-only changes do not require new or updated tests.
+- When test coverage applies, run the affected tests by name and ensure they pass; inside a plan phase, run them once at the phase's end.
+- Test the changed behavior and its important failure modes, but do not add tests beyond them.
+- Read the `testing-best-practices` skill before writing tests.
+
+=== inertia-laravel/core rules ===
+
+# Inertia
+
+- Inertia creates fully client-side rendered SPAs without modern SPA complexity, leveraging existing server-side patterns.
+- Components live in `resources/js/pages` (unless specified in `vite.config.js`). Use `Inertia::render()` for server-side routing instead of Blade views.
+- ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
+- IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
+
+# Inertia v3
+
+- Use all Inertia features from v1, v2, and v3. Check the documentation before making changes to ensure the correct approach.
+- New v3 features: standalone HTTP requests (`useHttp` hook), optimistic updates with automatic rollback, layout props (`useLayoutProps` hook), instant visits, simplified SSR via `@inertiajs/vite` plugin, custom exception handling for error pages.
+- Carried over from v2: deferred props, infinite scroll, merging props, polling, prefetching, once props, flash data.
+- When using deferred props, add an empty state with a pulsing or animated skeleton.
+- Axios has been removed. Use the built-in XHR client with interceptors, or install Axios separately if needed.
+- `Inertia::lazy()` / `LazyProp` has been removed. Use `Inertia::optional()` instead.
+- Prop types (`Inertia::optional()`, `Inertia::defer()`, `Inertia::merge()`) work inside nested arrays with dot-notation paths.
+- SSR works automatically in Vite dev mode with `@inertiajs/vite` - no separate Node.js server needed during development.
+- Event renames: `invalid` is now `httpException`, `exception` is now `networkError`.
+- `router.cancel()` replaced by `router.cancelAll()`.
+- The `future` configuration namespace has been removed - all v2 future options are now always enabled.
+
+=== laravel/core rules ===
+
+# Do Things the Laravel Way
+
+- Use `php artisan make:` commands to create new files (i.e. migrations, controllers, models, etc.). You can list available Artisan commands using `php artisan list` and check their parameters with `php artisan [command] --help`.
+- If you're creating a generic PHP class, use `php artisan make:class`.
+- Pass `--no-interaction` to all Artisan commands to ensure they work without user input. You should also pass the correct `--options` to ensure correct behavior.
+
+## URL Generation
+
+- When generating links to other pages, prefer named routes and the `route()` function.
+
+## Testing
+
+- A test seeds its state with the test journal's verbs; a model factory is used only where no journal verb fits. See "Tests work through the test journal".
+
+=== laravel-octane/core rules ===
+
+# Laravel Octane
+
+This application uses Laravel Octane, a long-running PHP server. The application bootstraps once and handles many requests within the same process.
+
+- Never store request-specific state in singletons or static properties, because it can leak across requests.
+- Use `config('octane.server')` to detect the active driver (`swoole`, `roadrunner`, or `frankenphp`).
+- Prefer scoped bindings (`$this->app->scoped()`) over singletons for per-request services.
+
+When working on Octane-specific features (concurrency, shared tables, memory, driver configuration, testing), invoke `octane-development` for detailed rules.
+
+=== wayfinder/core rules ===
+
+# Laravel Wayfinder
+
+Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `@/actions/` (controllers) or `@/routes/` (named routes).
+
+=== pint/core rules ===
+
+# Laravel Pint Code Formatter
+
+- If you have modified any PHP files, you must run `vendor/bin/pint --dirty --format agent` before finalizing changes to ensure your code matches the project's expected style.
+- Do not run `vendor/bin/pint --test --format agent`, simply run `vendor/bin/pint --format agent` to fix any formatting issues.
+
+=== phpunit/core rules ===
+
+# PHPUnit
+
+- This project uses PHPUnit. A test lives in the folder of its kind (`tests/Commands`, `tests/Routes`, `tests/Reads`, `tests/Machinery`, `tests/Unit`, `tests/Architecture`, and the same under `domain/*/tests`), names what it tests with its attribute, and works through the test journal; see "What a test is and how it asserts" and "Tests work through the test journal".
+- Read the `testing-best-practices` skill for guidance on coverage, naming, structure, dependency isolation, and review.
+
+## Running Tests
+
+- Tests run in Docker only, through `composer test:run -- <files>` or `composer test:run -- --filter=<method> <file>`; never on the host.
+- Run the narrowest set of tests that covers the change, and never the full suite to check a fix.
+- After a failure, fix every failure on the list first, then rerun only the failed tests once; see "Rerunning and draining failed tests".
+
+=== inertia-vue/core rules ===
+
+# Inertia + Vue
+
+Vue components must have a single root element.
+- IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
+
+</laravel-boost-guidelines>

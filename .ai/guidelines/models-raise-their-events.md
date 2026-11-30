@@ -1,6 +1,6 @@
 # Models raise their own events
 
-A model method changes only its own row, and the fact of that change is raised by the same method (plan 40).
+A model method changes only its own row, and the fact of that change is raised by the same method.
 
 - A transition saves its own row, checks the save (`assertSaved`), then raises its fact (`raise`), through the
   `App\Concerns\RaisesEvents` trait on a model that implements `App\Contracts\Events\EventSource`. A refused or

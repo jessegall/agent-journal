@@ -1,5 +1,7 @@
-# Tests and the judge at the end of a plan phase
+# Tests at the end of a plan phase
 
-- While working a plan phase, write every task of the phase first and run nothing between tasks: no tests, no checks, no code formatters (Pint) and no linters or static analysis (PHPStan, the commandments judge, type checks), not even for one file.
-- At the end of the phase, run all of them once: the phase's tests, Pint, PHPStan and the judge; fix what they find, and rerun only what failed.
-- The standard test run is `composer test:affected`: it runs only the tests the changed files can break, read from the domain boundaries. Run the whole suite at the end of a plan, or where a phase checkpoint or the user asks for it.
+- A worker runs no tests or checks at all: no test of any kind, no Pint, PHPStan, vue-tsc, judge, names or texts check, not at a phase end and not after a fix. It writes its whole unit, proves each point with file:line, and asks for the merge once at the end. The main agent runs every check below at the merge and sends back what fails. The rest of this file is for the main agent.
+- Work a plan phase by phase. Inside a phase, write every task back to back and run nothing between tasks: no tests, no checks, no code formatters (Pint) and no linters or static analysis (PHPStan, the commandments judge, type checks), not even for one file.
+- At the end of each phase, once: `composer test:affected` (only the tests the changed files can break, read from the domain boundaries), then Pint, PHPStan and the judge (`journal commandments-judge-changes`). Fix what they find and rerun only what failed.
+- At the end of the whole plan, once: the full suite, `composer test`. Never the full suite between phases, never in a loop.
+- Commit after each phase, then go straight on to the next phase without stopping to report.

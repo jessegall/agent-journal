@@ -1,6 +1,6 @@
 # Actors, never agents or users directly
 
-An agent and a user are both actors. Wherever code means who did, holds, owns or is asked something, name the actor: an `ActorIdentity`, or `actor_type` and `actor_id` columns. Never store or pass an `agent_id`, `session_id` or `user_id` for that (rule 37).
+An agent and a user are both actors. Wherever code means who did, holds, owns or is asked something, name the actor: an `ActorIdentity`, or `actor_type` and `actor_id` columns. Never store or pass an `agent_id`, `session_id` or `user_id` for that.
 
 - A row owned by one actor uses Core's `BelongsToOneActor`.
 - Who holds a record is a Core assignment to an actor.

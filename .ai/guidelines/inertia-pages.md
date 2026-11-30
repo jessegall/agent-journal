@@ -1,7 +1,7 @@
 # Inertia v3 in this project
 
 Laravel Boost writes `.claude/skills/inertia-vue-development/SKILL.md` from Inertia's own skill, and this guideline
-comes first. It holds the corrections of report 350 to that skill, checked against `@inertiajs/vue3` 3.11.0 in
+comes first. It holds the corrections to that skill, checked against `@inertiajs/vue3` 3.11.0 in
 node_modules, and this project's rule for pages.
 
 ## Pages change and read only through Inertia
@@ -24,7 +24,7 @@ node_modules, and this project's rule for pages.
   form or a navigation.
 - JSON is only for machine clients: the agent CLI's calls, the relay and the terminal's control stream. A sign-in
   challenge stays its own no-store request, so no page prop or history entry holds its secret.
-- A post from a page with open state passes `only` and `preserveState` (rule 56).
+- A post from a page with open state passes `only` and `preserveState`.
 
 ## Corrections to the official skill
 
@@ -57,5 +57,5 @@ node_modules, and this project's rule for pages.
 
 ## Sources
 
-Report 350; `node_modules/@inertiajs/vue3/dist/index.js`, `node_modules/@inertiajs/core/types/types.d.ts` and
+`node_modules/@inertiajs/vue3/dist/index.js`, `node_modules/@inertiajs/core/types/types.d.ts` and
 `node_modules/@inertiajs/vue3/types/usePoll.d.ts`; the v3 docs indexed at https://inertiajs.com/docs/llms.txt.
