@@ -6,7 +6,6 @@ namespace Domain\Plans;
 
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Enums\AccessType;
 use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignableContributor;
@@ -17,7 +16,6 @@ use App\Concerns\HasStates;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageSlots;
-use App\Http\Components\Component\Component;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Navigation\Contracts\DraftProducerProvider;
 use App\Navigation\Contracts\NavigationProvider;
@@ -67,11 +65,6 @@ use Domain\Plans\Http\Controllers\RequestPlanReviewPageController;
 use Domain\Plans\Http\Controllers\StartPlanController;
 use Domain\Plans\Http\Controllers\SuggestPlanGraphPageController;
 use Domain\Plans\Http\Controllers\UndoPlanGraphPageController;
-use Domain\Plans\Http\Pages\Plans\Partials\PhaseTasksPart;
-use Domain\Plans\Http\Pages\Plans\Phase as PhasePageData;
-use Domain\Plans\Http\Pages\Plans\PhaseBuilder as PhasePageBuilder;
-use Domain\Plans\Http\Pages\Plans\Task as PlanTaskPageData;
-use Domain\Plans\Http\Pages\Plans\TaskBuilder as PlanTaskPageBuilder;
 use Domain\Plans\Http\Pages\Resolvers\TaskPlanSection;
 use Domain\Plans\Http\Pages\Resolvers\WaitingPlansSection;
 use Domain\Plans\Http\Windows\PlansWindow;
@@ -112,7 +105,6 @@ final class PlansDomain extends Domain implements
     DraftProducerProvider,
     LinkRecordProvider,
     McpToolProvider,
-    NativePartProvider,
     NavigationProvider,
     PageProvider,
     PolicyProvider,
@@ -240,19 +232,6 @@ final class PlansDomain extends Domain implements
         return [PlanSkill::class];
     }
 
-    /**
-     * The native parts the plan layouts mount: the plan's reader with its outline, start and review, and a phase's
-     * tasks a page at a time.
-     *
-     * @return list<class-string<Component>>
-     */
-    public function nativeParts(): array
-    {
-        return [
-            PhaseTasksPart::class,
-        ];
-    }
-
     public function pages(): array
     {
         return [
@@ -272,9 +251,7 @@ final class PlansDomain extends Domain implements
                 ->key('plan-task')
                 ->title('Plan task')
                 ->icon(Icon::Plan)
-                ->pageType(PlanTaskPageData::class)
-                ->pageBuilder(PlanTaskPageBuilder::class)
-                ->declaredLayout()
+                ->controller([PlansController::class, 'planTask'])
                 ->finish()
                 ->at('{plan}/tasks/{task}'),
             Page::build()
@@ -314,9 +291,7 @@ final class PlansDomain extends Domain implements
                 ->key('phase')
                 ->title('Phase')
                 ->icon(Icon::Plan)
-                ->pageType(PhasePageData::class)
-                ->pageBuilder(PhasePageBuilder::class)
-                ->declaredLayout()
+                ->controller([PlansController::class, 'phase'])
                 ->finish()
                 ->at('{plan}/phases/{phase}'),
         ];

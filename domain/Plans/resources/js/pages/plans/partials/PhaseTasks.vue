@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { PhaseTasksPartData } from '@generated/types/plans';
-import PhaseTaskList from './partials/PhaseTaskList.vue';
-import { usePhasePages } from '../../usePhasePages';
+import type { PhaseTaskPageData } from '@generated/types/plans';
+import PhaseTaskList from './PhaseTaskList.vue';
+import { usePhasePages } from '../../../usePhasePages';
 
 /**
  * A phase's tasks a page at a time: Load more appends the next page and keeps the rows shown, and Retry reads a failed
  * page again.
  */
-const props = defineProps<PhaseTasksPartData>();
-// A new object per answer, so the pages see each reload as the window's data prop did.
+const props = defineProps<{ number: string; tasks: PhaseTaskPageData }>();
+// A new object per answer, so the pages see each reload as a new page of tasks.
 const data = computed(() => ({ ...props }));
 
 const { phases: pages, loadMore, retry } = usePhasePages(() => data.value.tasks, false);

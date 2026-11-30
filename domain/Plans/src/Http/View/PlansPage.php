@@ -7,12 +7,15 @@ namespace Domain\Plans\Http\View;
 use App\Http\Components\Layout\Contracts\ProjectRowLabel;
 use App\Navigation\Contracts\DraftProducers;
 use Domain\Plans\Contracts\PlanResolver;
+use Domain\Plans\Data\PhaseReaderData;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Data\PlanReaderData;
 use Domain\Plans\Enums\PlanType;
+use Domain\Plans\Http\Requests\PhaseRequest;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Http\Requests\PlansRequest;
+use Domain\Plans\Http\Requests\PlanTaskRequest;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver as PlanCardResolver;
 use Domain\Plans\Support\PlanGraphEditor;
@@ -28,8 +31,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The Plans page: the filters it was asked with, the page of plans they find, what a new plan may be, and the plan open
- * beside them when one is.
+ * The Plans page: the filters it was asked with, the page of plans they find, what a new plan may be, and the plan, phase
+ * or plan's task open beside them when one is.
  */
 #[TypeScript]
 final class PlansPage extends Data
@@ -45,6 +48,10 @@ final class PlansPage extends Data
     public readonly array $types;
 
     public readonly Lazy|PlanReaderView|null $reader;
+
+    public readonly Lazy|PhaseReaderData|null $phase;
+
+    public readonly Lazy|PlanTaskView|null $planTask;
 
     public function __construct(
         // ----------[ Dependencies ]----------
@@ -69,14 +76,26 @@ final class PlansPage extends Data
         public readonly TaskGraphResolver $graphs,
         #[Hidden, FromContainer(PlanGraphEditor::class)]
         public readonly PlanGraphEditor $editing,
+        #[Hidden, FromContainer(PhaseReaderRead::class)]
+        public readonly PhaseReaderRead $phaseRead,
+        #[Hidden, FromContainer(PlanTaskRead::class)]
+        public readonly PlanTaskRead $planTaskRead,
         #[Hidden]
         public readonly string|null $planId = null,
+        #[Hidden]
+        public readonly PhaseRequest|null $phaseRequest = null,
+        #[Hidden]
+        public readonly PlanTaskRequest|null $planTaskRequest = null,
     ) {
         $this->filters = $this->request->filters();
         $this->canDraft = $this->producers->offersGuided('plan');
         $this->types = PlanType::cases();
         $this->plans = Lazy::closure(fn () => $this->resolvePlans());
         $this->reader = Lazy::closure(fn () => $this->resolveReader());
+        $this->phase = Lazy::closure(fn () => $this->phaseRequest === null ? null : $this->phaseRead->read($this->phaseRequest));
+        $this->planTask = Lazy::closure(
+            fn () => $this->planTaskRequest === null ? null : $this->planTaskRead->read($this->planTaskRequest),
+        );
     }
 
     // ----------[ Resolvers ]----------

@@ -14,7 +14,9 @@ import { useListQuery } from '@library/useListQuery';
 import { provideRecordQuery } from '@library/useRecordQuery';
 import { createPlan, list, plan as planRoute } from '@generated/routes/plans';
 import type { PlanFiltersData, PlansPage } from '@generated/types/plans';
+import PhaseDetail from './partials/PhaseDetail.vue';
 import PlanDetail from './partials/PlanDetail.vue';
+import PlanTaskDetail from './partials/PlanTaskDetail.vue';
 
 /**
  * The plans a page at a time, by search and state; a plan opens in the reader beside the list, on its own address.
@@ -25,7 +27,10 @@ const props = defineProps<{
     canDraft: PlansPage['canDraft'];
     types: PlansPage['types'];
     reader: PlansPage['reader'];
+    phase: PlansPage['phase'];
+    planTask: PlansPage['planTask'];
 }>();
+const isOpen = () => Boolean(props.reader || props.phase || props.planTask);
 const { visit } = useListQuery();
 provideRecordQuery(['reader']);
 
@@ -51,8 +56,8 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
 
 <template>
     <ListReaderLayout
-        :narrow-shows="reader ? 'reader' : 'list'"
-        :back="reader ? { href: list.url({ query: queryOf(filters) }), label: 'Plans' } : undefined"
+        :narrow-shows="isOpen() ? 'reader' : 'list'"
+        :back="isOpen() ? { href: list.url({ query: queryOf(filters) }), label: 'Plans' } : undefined"
         reader-width="unrestricted"
     >
         <template #top>
@@ -90,7 +95,7 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
                     <template v-for="row in plans.rows" :key="row.card.id">
                         <li>
                             <Link :href="planRoute.url(row.card.number, { query: queryOf(filters) })" class="block" preserve-scroll>
-                                <ListRow opens :selected="row.card.number === reader?.card.number" :data-plan-row="row.card.number">
+                                <ListRow opens :selected="row.card.number === (reader?.card.number ?? phase?.planNumber ?? planTask?.planNumber)" :data-plan-row="row.card.number">
                                     <template #lead><span class="text-text-3">{{ row.card.number }}</span></template>
                                     <template #title>{{ row.card.title }}</template>
                                     <template #trail>
@@ -117,6 +122,8 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
         </template>
         <template #reader>
             <template v-if="reader"><PlanDetail :key="reader.card.number" :view="reader" /></template>
+            <template v-else-if="phase"><PhaseDetail :key="`${phase.planNumber}-${phase.number}`" :phase="phase" /></template>
+            <template v-else-if="planTask"><PlanTaskDetail :task="planTask" /></template>
             <template v-else><EmptyState title="Nothing selected" /></template>
         </template>
     </ListReaderLayout>

@@ -94,6 +94,8 @@ Back to Accounts
 Back to Integrations
 Back to agent chat
 Back to chat
+Back to its plan
+Back to plan {{ task.planNumber }}
 Before you share
 Block
 Blocked
@@ -122,6 +124,8 @@ Check comment
 Check for more
 Check output restored to the disk
 Check plan
+Check receipt: None yet
+Check receipt: {{ phase.checkReceipt.operation }}, {{ phase.checkReceipt.outcome }}, {{ phase.checkReceipt.isAfterLastChange ? 'after the last task change' : 'before a later task change' }} (
 Check screen
 Check status
 Check task
@@ -556,6 +560,7 @@ Open a window
 Open chats
 Open commands
 Open full file
+Open full record
 Open full run
 Open in the document reader
 Open keyboard help
@@ -599,6 +604,7 @@ Phase {{ heading.number }}
 Phase {{ phaseNumber }}
 Phases
 Plan
+Plan {{ phase.planNumber }}, phase {{ phase.number }}
 Plan {{ planNumber }}
 Planned
 Plans
@@ -771,7 +777,6 @@ Search
 Search again
 Search all
 Search commands, pages and records
-Search documents
 Search for the task to wait for.
 Search plans
 Search results
@@ -802,6 +807,7 @@ Session not verified
 Set up the tunnel
 Setting up
 Settings
+Settings are being set up
 Settled
 Severity
 Share
@@ -922,7 +928,7 @@ That conversation ran on another driver; start a new conversation instead.
 That conversation was for other work; start a new conversation instead.
 That item is no longer available.
 That log line is no longer available.
-That passage of the brief is no longer there; search again.
+That part of the brief is no longer there; search again.
 The address is not available.
 The agent gets the problem, what happened and what was tried in its chat.
 The chat never changes: every message stays, and one line marks the switch.
@@ -937,6 +943,7 @@ The driver needs your attention
 The driver's own
 The effort new starts run on this account; the driver's own when none is chosen.
 The gateway provider can see the public address and everything a share shows.
+The host is still setting up the main agent profile.
 The journal cannot be reached to check this line is still valid, so it cannot be copied now.
 The kind of agent it is.
 The model new starts run on this account; the driver's own when none is chosen.
@@ -994,6 +1001,7 @@ Turn opened
 Turn request
 Turn request failed
 Turn requested
+Turn stopped
 Turning off the project it works in releases the tasks and plans it holds there.
 Turning off traffic inspection does not hide the content from the provider.
 Type
@@ -1017,6 +1025,7 @@ Use the defaults
 Use the light color scheme
 Use the terminal
 Use these lines
+Used by main agent
 Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
 Verification pending
 Verifying session

@@ -31,6 +31,8 @@ describe("the Plans page", () => {
         plans: { rows: [{ card, project: null }], total: 1, page: 1, lastPage: 1 },
         canDraft: false,
         reader: null,
+        phase: null,
+        planTask: null,
         types: ["build", "fix", "research", "cleanup"] as const,
       },
     });

@@ -2,16 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Domain\Plans\Http\Pages\Plans;
+namespace Domain\Plans\Http\View;
 
-use App\Reads\PageFormRequests;
 use App\Time\Contracts\VerificationTiming;
-use App\Web\Creation\Contracts\ContextPageBuilder;
-use App\Web\Creation\SurfaceContext;
 use Domain\Plans\Data\PhaseCheckData;
 use Domain\Plans\Data\PhaseReaderData;
-use Domain\Plans\Data\PlanFiltersData;
-use Domain\Plans\Http\Pages\Plans\Phase as PhasePageData;
 use Domain\Plans\Http\Requests\PhaseRequest;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
@@ -19,30 +14,21 @@ use Domain\Plans\Support\PlanOutline;
 use Spatie\LaravelData\Optional;
 
 /**
- * One phase's record page, read beside the plans column: the phase within its plan, its counts from the phase's tallies, whether it is the plan's
- * current phase, whether the caller may run checks now, its latest check receipt, and the page of its tasks the reader
- * asked for, the same first page the plan's outline shows.
+ * One phase read for its reader beside the plans: its plan, progress, whether it is current, whether checks may run,
+ * its latest check receipt and its tasks a page at a time.
  */
-final readonly class PhaseBuilder implements ContextPageBuilder
+final readonly class PhaseReaderRead
 {
-    public function __construct(
-        private PageFormRequests $requests,
-        private PlanOutline $outline,
-        private VerificationTiming $timing,
-        private PlansPhasesShow $layout,
-    ) {}
+    public function __construct(private PlanOutline $outline, private VerificationTiming $timing) {}
 
-    public function build(SurfaceContext $context): PhasePageData
+    public function read(PhaseRequest $input): PhaseReaderData
     {
-        $visit = $context->visit();
-
-        $input = $this->requests->forVisit(PhaseRequest::class, $visit);
 
         $phase = $input->phase();
         $ask = $input->outlinePageAsk();
         $progress = $phase->progress;
 
-        $reader = PhaseReaderData::build()
+        return PhaseReaderData::build()
             ->planNumber((string) $phase->plan->number)
             ->planTitle($phase->plan->title)
             ->number((string) $phase->number)
@@ -59,10 +45,6 @@ final readonly class PhaseBuilder implements ContextPageBuilder
             ->tasks($this->outline->tasksOf($phase, $ask->tasksAfter, $ask->revision))
             ->checkReceipt(self::checkReceiptOf($phase))
             ->finish();
-
-        $filters = PlanFiltersData::from([...$input->filters()->toArray(), 'plan' => (string) $phase->plan->number]);
-
-        return PhasePageData::build()->shown($this->layout->of($filters, $reader))->finish();
     }
 
     /**
