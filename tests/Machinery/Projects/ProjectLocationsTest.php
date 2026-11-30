@@ -40,8 +40,6 @@ final class ProjectLocationsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    private ProjectDirectory $directory;
-
     /**
      * @var list<string>
      */
@@ -53,7 +51,6 @@ final class ProjectLocationsTest extends TestCase
 
         TestProjects::local();
         $this->journal->owner()->inAllProjects();
-        $this->directory = $this->app->make(ProjectDirectory::class);
     }
 
     public function test_duplicate_labels_are_told_apart_by_machine_and_environment_in_a_stable_order(): void
@@ -69,7 +66,7 @@ final class ProjectLocationsTest extends TestCase
             ],
             array_map(
                 fn (ProjectLocationData $location) => [$location->label, $location->environment, $location->machine],
-                $this->directory->locations('', null)->locations,
+                $this->directory()->locations('', null)->locations,
             ),
         );
     }
@@ -80,8 +77,8 @@ final class ProjectLocationsTest extends TestCase
             $this->readyBinding("Project {$number}", 'Owner laptop');
         }
 
-        $first = $this->directory->locations('', null);
-        $second = $this->directory->locations('', $first->nextCursor);
+        $first = $this->directory()->locations('', null);
+        $second = $this->directory()->locations('', $first->nextCursor);
 
         $this->assertSame(
             [
@@ -95,8 +92,8 @@ final class ProjectLocationsTest extends TestCase
                 $this->labelsOf($first->locations),
                 $this->labelsOf($second->locations),
                 $second->nextCursor,
-                $this->labelsOf($this->directory->locations('project 7', null)->locations),
-                $this->labelsOf($this->directory->locations('this journal', null)->locations),
+                $this->labelsOf($this->directory()->locations('project 7', null)->locations),
+                $this->labelsOf($this->directory()->locations('this journal', null)->locations),
             ],
         );
     }
@@ -105,7 +102,7 @@ final class ProjectLocationsTest extends TestCase
     {
         $this->bindingOf('Shop', 'Owner laptop', 'Shop work');
 
-        $folder = $this->directory->locations('shop', null)->locations[0];
+        $folder = $this->directory()->locations('shop', null)->locations[0];
 
         $this->assertSame(
             [false, LocationRefusal::FolderPending->text(), false, [WorkspaceMode::Direct]],
@@ -119,10 +116,10 @@ final class ProjectLocationsTest extends TestCase
         $this->readyBinding('Shop', 'Owner laptop');
         $this->journal->selectProject('Shop');
 
-        $this->assertSame(['Shop'], $this->labelsOf($this->directory->locations('', null)->locations));
+        $this->assertSame(['Shop'], $this->labelsOf($this->directory()->locations('', null)->locations));
         $this->assertRefusedWith(
             LocationRefusal::Unavailable,
-            fn () => $this->directory->workspaceFor($other->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
+            fn () => $this->directory()->workspaceFor($other->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
         );
     }
 
@@ -139,8 +136,8 @@ final class ProjectLocationsTest extends TestCase
         $this->journal->asSystem(new FinishProjectImportCommand($import->id, 1, ProjectCloneResult::Published));
         $this->journal->selectProject('Shop');
 
-        $this->assertSame([], $this->directory->locations('catalog', null)->locations);
-        $location = $this->directory->ownerLocations('catalog', null)->locations[0];
+        $this->assertSame([], $this->directory()->locations('catalog', null)->locations);
+        $location = $this->directory()->ownerLocations('catalog', null)->locations[0];
         $this->assertSame($import->id, $location->sourceId);
         $this->assertSame(ProjectSourceType::Import, $location->sourceType);
         $this->assertSame(WorkspaceMode::cases(), $location->modes);
@@ -164,8 +161,8 @@ final class ProjectLocationsTest extends TestCase
                 $main->installation_workspace,
             ],
             [
-                $this->directory->workspaceFor($chosen->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
-                $this->directory->workspaceFor($main->id, ProjectSourceType::Installation, WorkspaceMode::Direct),
+                $this->directory()->workspaceFor($chosen->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
+                $this->directory()->workspaceFor($main->id, ProjectSourceType::Installation, WorkspaceMode::Direct),
             ],
         );
     }
@@ -180,19 +177,19 @@ final class ProjectLocationsTest extends TestCase
 
         $this->assertRefusedWith(
             LocationRefusal::Unavailable,
-            fn () => $this->directory->workspaceFor($revoked->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
+            fn () => $this->directory()->workspaceFor($revoked->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
         );
         $this->assertRefusedWith(
             LocationRefusal::MachineOffline,
-            fn () => $this->directory->workspaceFor($offline->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
+            fn () => $this->directory()->workspaceFor($offline->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
         );
         $this->assertRefusedWith(
             LocationRefusal::GitUnproved,
-            fn () => $this->directory->workspaceFor($ready->id, ProjectSourceType::Binding, WorkspaceMode::Worktree),
+            fn () => $this->directory()->workspaceFor($ready->id, ProjectSourceType::Binding, WorkspaceMode::Worktree),
         );
         $this->assertRefusedWith(
             LocationRefusal::Unavailable,
-            fn () => $this->directory->workspaceFor($ready->id, ProjectSourceType::Import, WorkspaceMode::Direct),
+            fn () => $this->directory()->workspaceFor($ready->id, ProjectSourceType::Import, WorkspaceMode::Direct),
         );
     }
 
@@ -213,7 +210,7 @@ final class ProjectLocationsTest extends TestCase
         $now = CarbonImmutable::now();
         $containerRefusals = array_map(
             fn (ProjectLocationData $location) => [$location->machine, $location->containerRefusal],
-            $this->directory->locations('shop', null)->locations,
+            $this->directory()->locations('shop', null)->locations,
         );
 
         $this->assertSame(
@@ -286,5 +283,11 @@ final class ProjectLocationsTest extends TestCase
                 bin2hex(random_bytes(8)),
             ),
         );
+    }
+
+    /** The directory as the current scope builds it: a command run in between gives the scope a new project selection. */
+    private function directory(): ProjectDirectory
+    {
+        return $this->app->make(ProjectDirectory::class);
     }
 }
