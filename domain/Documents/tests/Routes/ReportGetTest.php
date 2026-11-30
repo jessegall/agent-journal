@@ -6,6 +6,8 @@ namespace Domain\Documents\Tests\Routes;
 
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\DocumentsDomain;
+use Domain\Documents\Http\Controllers\DocumentsController;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -20,6 +22,23 @@ use Tests\Support\TestProjects;
 #[TestsRoute('GET', 'documents.report')]
 final class ReportGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_the_report_opens_on_its_page_with_its_text_as_html(): void
+    {
+        $call = $this->arrangedCall();
+        $this->journal->installProfiles();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('documents.report', $call->parameters))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component(DocumentsController::PAGE)
+                ->where('record.report.title', 'Trace')
+                ->where('record.tab', 'text')
+                ->where('record.bodyHtml', fn (string $html) => str_contains($html, 'Found it.'))
+                ->has('record.comments')
+                ->where('record.details', null)
+                ->etc());
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(DocumentsDomain::class);
@@ -27,7 +46,7 @@ final class ReportGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
 
         $report = $journal->run(
             new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjects::local()->id),

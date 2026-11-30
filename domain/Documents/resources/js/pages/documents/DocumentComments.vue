@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useHostProp } from '@library/hostProp';
+import { useRecordProps } from '@library/useRecordQuery';
 import { router } from '@inertiajs/vue3';
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import Block from '@library/Block';
@@ -18,7 +18,7 @@ import { draftFor, sendLineComment } from '@library/lineComments';
  * and a failed send offers Retry.
  */
 const props = defineProps<DocumentCommentsPartData>();
-const hostProp = useHostProp();
+const recordProps = useRecordProps();
 
 const state = ref<'idle' | 'sending' | 'failed'>('idle');
 const feedback = useTemplateRef<HTMLElement>('feedback');
@@ -60,7 +60,7 @@ function send(from: number, to: number, close: () => void): void {
     const { first, last } = linesOf(from, to);
     state.value = 'sending';
     sendLineComment(props.commentAddress, props.target, props.revision, first, last, {
-        only: [hostProp],
+        only: recordProps,
         onSent: () => {
             state.value = 'idle';
             close();

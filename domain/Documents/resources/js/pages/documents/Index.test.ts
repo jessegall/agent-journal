@@ -23,6 +23,7 @@ describe("the Documents page", () => {
         documents: { rows: [{ card: card("3", "Design"), project: null }], next: null, total: 3 },
         reports: { rows: [{ card: card("8", "Review"), project: null }], next: null, total: 2 },
         canDraft: false,
+        record: null,
         shown: { ...card("8", "Review"), body, creatorType: "user", creatorId: "user-1", filedAt: "2026-11-30" },
       },
     });
@@ -38,7 +39,7 @@ describe("the Documents page", () => {
 
   it("offers Show more for one type while there are more rows", () => {
     const view = mount(Index, {
-      props: { filters, type: "doc" as const, documents: { rows: [{ card: card("3", "Design"), project: null }], next: "cursor-1", total: 2 }, reports: null, canDraft: false, shown: null },
+      props: { filters, type: "doc" as const, documents: { rows: [{ card: card("3", "Design"), project: null }], next: "cursor-1", total: 2 }, reports: null, canDraft: false, shown: null, record: null },
     });
 
     expect(view.find("[data-show-more]").exists()).toBe(true);

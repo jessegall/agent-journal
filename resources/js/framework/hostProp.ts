@@ -1,4 +1,5 @@
 import { inject, provide } from "vue";
+import { provideRecordProps } from "@/composables/useRecordQuery";
 
 const HOST_PROP = Symbol("journal.host-prop");
 
@@ -8,6 +9,7 @@ const HOST_PROP = Symbol("journal.host-prop");
  */
 export function provideHostProp(propName: string): void {
   provide(HOST_PROP, propName);
+  provideRecordProps([propName]);
 }
 
 /**

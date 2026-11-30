@@ -16,6 +16,7 @@ use Domain\Documents\Data\PublicationList;
 use Domain\Documents\Data\ReportView;
 use Domain\Documents\Enums\LibraryTypeFilter;
 use Domain\Documents\Http\Requests\ListRecordsRequest;
+use Domain\Documents\Http\Requests\RecordPageRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
@@ -23,7 +24,8 @@ use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Documents page: the library's filters and type, and the documents and reports they find.
+ * The Documents page: the library's filters and type, the documents and reports they find, and the document or report
+ * open on its own page beside them.
  */
 #[TypeScript]
 final class DocumentsPage extends Data
@@ -41,6 +43,8 @@ final class DocumentsPage extends Data
     /** Whether an agent can draft a new document after asking a few questions. */
     public readonly bool $canDraft;
 
+    public readonly Lazy|DocumentRecordView|ReportRecordView|null $record;
+
     public function __construct(
         // ----------[ Dependencies ]----------
 
@@ -54,6 +58,12 @@ final class DocumentsPage extends Data
         public readonly DraftProducers $producers,
         #[Hidden, FromContainer(ListRecordsRequest::class)]
         public readonly ListRecordsRequest $request,
+        #[Hidden, FromContainer(DocumentRecordRead::class)]
+        public readonly DocumentRecordRead $documentRead,
+        #[Hidden, FromContainer(ReportRecordRead::class)]
+        public readonly ReportRecordRead $reportRead,
+        #[Hidden]
+        public readonly RecordPageRequest|null $recordRequest = null,
     ) {
         $this->filters = $this->request->filters();
         $this->type = $this->request->typeFilter();
@@ -61,6 +71,7 @@ final class DocumentsPage extends Data
         $this->documents = Lazy::closure(fn () => $this->resolveDocuments());
         $this->reports = Lazy::closure(fn () => $this->resolveReports());
         $this->shown = Lazy::closure(fn () => $this->resolveShown());
+        $this->record = Lazy::closure(fn () => $this->resolveRecord());
     }
 
     // ----------[ Resolvers ]----------
@@ -98,5 +109,18 @@ final class DocumentsPage extends Data
             'next' => $list->next,
             'total' => $list->total,
         ]);
+    }
+
+    private function resolveRecord(): DocumentRecordView|ReportRecordView|null
+    {
+        if ($this->recordRequest === null) {
+            return null;
+        }
+
+        if ($this->recordRequest->isForReport()) {
+            return $this->reportRead->read($this->recordRequest);
+        }
+
+        return $this->documentRead->read($this->recordRequest);
     }
 }

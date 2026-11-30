@@ -6,13 +6,11 @@ namespace Domain\Documents;
 
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Enums\AccessType;
 use App\Concerns\HasLinkRecords;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageSlots;
-use App\Http\Components\Component\Component;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalTool;
@@ -94,18 +92,6 @@ use Domain\Documents\Http\Controllers\RecoverDocumentPageController;
 use Domain\Documents\Http\Controllers\SaveDraftPageController;
 use Domain\Documents\Http\Controllers\SettleDocumentPageController;
 use Domain\Documents\Http\Controllers\SettleReportPageController;
-use Domain\Documents\Http\Pages\Documents\Partials\DocumentComments;
-use Domain\Documents\Http\Pages\Documents\Partials\DocumentFeedback;
-use Domain\Documents\Http\Pages\Documents\Partials\DraftEditor;
-use Domain\Documents\Http\Pages\Documents\Partials\RecordLinks;
-use Domain\Documents\Http\Pages\Documents\Partials\RecordShare;
-use Domain\Documents\Http\Pages\Documents\Partials\RecoverForm;
-use Domain\Documents\Http\Pages\Documents\Show as DocumentPageData;
-use Domain\Documents\Http\Pages\Documents\ShowBuilder as DocumentPageBuilder;
-use Domain\Documents\Http\Pages\Reports\Show as ReportPageData;
-use Domain\Documents\Http\Pages\Reports\ShowBuilder as ReportPageBuilder;
-use Domain\Documents\Http\Pages\Revisions\Show as RevisionPageData;
-use Domain\Documents\Http\Pages\Revisions\ShowBuilder as RevisionPageBuilder;
 use Domain\Documents\Http\Windows\DocumentsWindow;
 use Domain\Documents\Http\Windows\DocumentsWindowBuilder;
 use Domain\Documents\Models\Document;
@@ -137,7 +123,6 @@ final class DocumentsDomain extends Domain implements
     LinkRecordProvider,
     McpToolProvider,
     MenuProvider,
-    NativePartProvider,
     NavigationProvider,
     PageProvider,
     PolicyProvider,
@@ -321,24 +306,6 @@ final class DocumentsDomain extends Domain implements
         ];
     }
 
-    /**
-     * The native parts the record layouts mount: a record's comments, a document's line comments and feedback, its links
-     * and its share control, and a document's draft editor and the form that recovers a held draft.
-     *
-     * @return list<class-string<Component>>
-     */
-    public function nativeParts(): array
-    {
-        return [
-            DocumentComments::class,
-            DocumentFeedback::class,
-            DraftEditor::class,
-            RecordLinks::class,
-            RecordShare::class,
-            RecoverForm::class,
-        ];
-    }
-
     public function pages(): array
     {
         return [
@@ -346,7 +313,7 @@ final class DocumentsDomain extends Domain implements
                 ->key('library')
                 ->title('Documents')
                 ->icon(Icon::Docs)
-                ->controller(DocumentsController::class)
+                ->controller([DocumentsController::class, 'index'])
                 ->withWindow(DocumentsWindow::class, DocumentsWindowBuilder::class, 'DocumentsPane.vue')
                 ->finish()
                 ->onHome(27)
@@ -358,12 +325,9 @@ final class DocumentsDomain extends Domain implements
                 ->key('document')
                 ->title('Document')
                 ->icon(Icon::Docs)
-                ->pageType(DocumentPageData::class)
-                ->pageBuilder(DocumentPageBuilder::class)
-                ->declaredLayout()
+                ->controller([DocumentsController::class, 'document'])
                 ->finish()
                 ->at('docs/{document}')
-                ->inInspector()
                 ->withWindowFields('tab', 'commentLocation', 'sectionsVersion', 'textVersion', 'firstLine', 'lastLine')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('docs/{document}/open', OpenDocumentPageController::class, 'open-document')
@@ -381,18 +345,14 @@ final class DocumentsDomain extends Domain implements
                 ->key('revision')
                 ->title('Revision')
                 ->icon(Icon::Docs)
-                ->pageType(RevisionPageData::class)
-                ->pageBuilder(RevisionPageBuilder::class)
-                ->declaredLayout()
+                ->controller([DocumentsController::class, 'revision'])
                 ->finish()
                 ->at('docs/{document}/revisions/{revision}'),
             Page::build()
                 ->key('report')
                 ->title('Report')
                 ->icon(Icon::Docs)
-                ->pageType(ReportPageData::class)
-                ->pageBuilder(ReportPageBuilder::class)
-                ->declaredLayout()
+                ->controller([DocumentsController::class, 'report'])
                 ->finish()
                 ->at('reports/{report}')
                 ->actions(fn (PageActions $actions) => $actions

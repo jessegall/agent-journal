@@ -1,0 +1,66 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import Button from '@library/Button';
+import FactItem from '@library/FactItem';
+import FactList from '@library/FactList';
+import Input from '@library/Input';
+import { keyedPost } from '@library/keyedPost';
+import { newRequestId } from '@library/requestId';
+import type { AttentionStatus, SettlementCard } from '@generated/types/documents';
+import RecordShare from '../RecordShare.vue';
+
+/**
+ * A document's or report's Details tab: who edits it and whether it asks for attention, its settlements, Settle with a
+ * reason while it is active, sent at the revision on screen, and Share.
+ */
+const props = defineProps<{
+    label: string;
+    editing: string;
+    attention: AttentionStatus;
+    settlements: SettlementCard[];
+    settleUrl: string;
+    revision: number;
+}>();
+
+const reason = ref('');
+const pending = ref(false);
+const refusal = ref<string | null>(null);
+
+function settle(): void {
+    pending.value = true;
+    refusal.value = null;
+    keyedPost(props.settleUrl, { revision: props.revision, reason: reason.value }, newRequestId(), {
+        onAccepted: () => (reason.value = ''),
+        onRefused: (words) => (refusal.value = words),
+        onUncertain: () => undefined,
+        onFinish: () => (pending.value = false),
+    });
+}
+</script>
+
+<template>
+    <div class="flex flex-col gap-4" data-record-details>
+        <FactList>
+            <FactItem term="Editing">{{ editing }}</FactItem>
+            <FactItem term="Attention">{{ attention }}</FactItem>
+        </FactList>
+        <template v-if="settlements.length > 0">
+            <ul class="flex flex-col gap-1 text-small" aria-label="Settlements">
+                <template v-for="settlement in settlements" :key="settlement.settledAt">
+                    <li>
+                        <span class="text-text-3">Settled {{ settlement.settledAt }} by {{ settlement.actorType }} {{ settlement.actorId }}</span>
+                        · {{ settlement.reason }}
+                    </li>
+                </template>
+            </ul>
+        </template>
+        <template v-if="attention === 'active'">
+            <form class="flex items-center gap-2" @submit.prevent="settle">
+                <Input v-model="reason" aria-label="Why it needs no action" placeholder="Reason" />
+                <Button type="submit" size="small" :pending="pending">Settle</Button>
+            </form>
+            <template v-if="refusal"><p role="alert" class="text-small text-danger">{{ refusal }}</p></template>
+        </template>
+        <RecordShare :reference="label" />
+    </div>
+</template>

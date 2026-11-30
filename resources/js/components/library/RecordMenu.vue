@@ -3,7 +3,7 @@ import { router } from "@inertiajs/vue3";
 import { useTemplateRef } from "vue";
 import { inertiaMethods } from "@/components/layout/layoutForm";
 import { formSendingHooks } from "@/composables/usePageChanges";
-import { useHostProp } from "@/framework/hostProp";
+import { useRecordProps } from "@/composables/useRecordQuery";
 import type {
   LayoutMenuData,
   LayoutMenuItemData,
@@ -21,12 +21,12 @@ import MenuSeparator from "./MenuSeparator.vue";
  */
 const props = defineProps<{ menu: LayoutMenuData }>();
 const actions = useTemplateRef<InstanceType<typeof Menu>>("actions");
-const hostProp = useHostProp();
+const recordProps = useRecordProps();
 
 function send(item: LayoutMenuItemData): void {
   router.visit(item.href, {
     method: inertiaMethods[item.method],
-    only: [hostProp],
+    only: recordProps,
     preserveState: true,
     preserveScroll: true,
     ...formSendingHooks(),

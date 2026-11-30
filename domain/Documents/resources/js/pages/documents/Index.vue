@@ -9,12 +9,16 @@ import ListRow from '@library/ListRow';
 import PageHeader from '@library/PageHeader';
 import StateBadge from '@library/StateBadge';
 import { useListQuery } from '@library/useListQuery';
+import { provideRecordQuery } from '@library/useRecordQuery';
 import { createDocument, createReport, document as documentRoute, library, report as reportRoute } from '@generated/routes/documents';
 import type { DocumentsPage, LibraryList, LibraryRow, PublicationCard } from '@generated/types/documents';
 import DocumentActions from './partials/DocumentActions.vue';
+import DocumentRecord from './partials/DocumentRecord.vue';
+import ReportRecord from './partials/ReportRecord.vue';
 
 /**
- * The library lists documents and reports, with the selected record beside the list.
+ * The library lists documents and reports, with the selected record beside the list, or a document or report opened on
+ * its own page with all its tabs.
  */
 const props = defineProps<{
     filters: DocumentsPage['filters'];
@@ -23,8 +27,10 @@ const props = defineProps<{
     reports: DocumentsPage['reports'];
     canDraft: DocumentsPage['canDraft'];
     shown: DocumentsPage['shown'];
+    record: DocumentsPage['record'];
 }>();
 const { visit } = useListQuery();
+provideRecordQuery(['record']);
 
 setLayoutProps({ title: 'Documents' });
 
@@ -82,7 +88,7 @@ function readUrl(item: Shown): string {
 
 <template>
     <ListReaderLayout
-        :narrow-shows="shown ? 'reader' : 'list'"
+        :narrow-shows="shown || record ? 'reader' : 'list'"
         :back="{ href: library.url({ query: libraryQuery() }), label: 'Documents' }"
     >
         <template #top>
@@ -141,7 +147,9 @@ function readUrl(item: Shown): string {
             </template>
         </template>
         <template #reader>
-            <article v-if="shown" class="flex flex-col gap-3 p-4" data-library-reader>
+            <template v-if="record && 'document' in record"><DocumentRecord :key="record.document.number" :view="record" /></template>
+            <template v-else-if="record && 'report' in record"><ReportRecord :key="record.report.number" :view="record" /></template>
+            <article v-else-if="shown" class="flex flex-col gap-3 p-4" data-library-reader>
                 <PageHeader :title="shown.title">
                     <template #actions>
                         <Button

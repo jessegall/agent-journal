@@ -26,9 +26,16 @@ export function useRecordProps(): string[] {
 }
 
 /**
+ * Names the props the record views under this component are shown in, which their changes read again.
+ */
+export function provideRecordProps(only: string[]): void {
+    provide(RECORD_PROPS, only);
+}
+
+/**
  * Names the props a record's view reloads on this page, such as the reader beside a list.
  */
 export function provideRecordQuery(only: string[]): void {
-    provide(RECORD_PROPS, only);
+    provideRecordProps(only);
     provide(RECORD_QUERY, (values, options = {}) => router.reload({ data: values, only, preserveErrors: true, ...options }));
 }

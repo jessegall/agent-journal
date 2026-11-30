@@ -221,6 +221,7 @@ Couldn't load notifications
 Couldn't refresh notifications
 Current phase
 Current phase {{ card.phase }}
+Current text
 Dark
 Decline
 Default
@@ -231,6 +232,7 @@ Denied
 Deny
 Detach
 Detail
+Details
 Device
 Disable
 Disabled
@@ -241,13 +243,16 @@ Disconnected. The events below are kept.
 Disconnected. The messages, your place and your draft are kept.
 Dismiss
 Dismissed
+Doc ${props.revision.documentNumber}, revision ${props.revision.number}
 Doc {{ number }} · {{ title }}
+Doc {{ view.document.number }} · revision {{ view.document.revision }}
 Dock
 Dock above
 Dock below
 Dock left
 Dock right
 Docked to this chat
+Document
 Document actions
 Document text
 Documents
@@ -336,6 +341,7 @@ Held by {{ holder.name }} ({{ holder.type }}), assignment {{ holder.reference }}
 Helpers
 Hide it until it changes
 Hide pop-ups for now
+Historical
 Historical approval: the plan changed after review {{ receipt.editionNumber }} approved it.
 History
 Hosted addresses:
@@ -704,6 +710,7 @@ Replace
 Reply
 Reply to message {{ targetNumber }}
 Replying to “{{ replyingTo.body.slice(0, 80) }}”
+Report
 Reports
 Repositories
 Repository address
@@ -737,6 +744,7 @@ Review this proposal
 Review {{ review.reviewNumber }} is open. The plan can't change until it is decided or withdrawn.
 Reviewing
 Revision {{ revision.revision }}: {{ revision.operation }} ({{ revision.owner }})
+Revisions
 Revoke
 Revoke chosen ({{ chosen.size }})
 Revoke connection
@@ -808,7 +816,10 @@ Set up the tunnel
 Setting up
 Settings
 Settings are being set up
+Settle
 Settled
+Settled {{ settlement.settledAt }} by {{ settlement.actorType }} {{ settlement.actorId }}
+Settlements
 Severity
 Share
 Share ${props.preview.rootTitle}
@@ -969,6 +980,7 @@ These tasks could not be read.
 This account must sign in again.
 This browser did not let the journal copy the line. Select the line above and copy it with your keyboard.
 This chat
+This document is shared publicly: a comment you leave here will be public.
 This driver cannot run in a container.
 This file is too large to preview.
 This installation has no main agent yet. Run
@@ -981,6 +993,8 @@ This profile is retired.
 This project has no place an agent can work in now.
 This project is empty
 This release cannot do {{ release.missingCapabilities.join(', ') }} yet.
+This report is shared publicly: a comment you leave here will be public.
+This revision has no text.
 This rule does not exist.
 This run was removed.
 This search expired.
@@ -1062,6 +1076,7 @@ Whether one is reused or a new one starts for each job.
 Who
 Who helps
 Why
+Why it needs no action
 Why you close this draft
 Window menu
 Windows to add
@@ -1109,6 +1124,7 @@ creator
 current" :aria-current="index === current ? 'step' : undefined" :aria-expanded="index
 default for new starts
 depth
+doc {{ revision.documentNumber }}, revision {{ revision.number }}
 document
 effort
 errors
@@ -1160,6 +1176,7 @@ recover
 refused
 report
 revision
+revision {{ revision.number }}
 script
 selected
 sequence run {{ run.number }}
@@ -1194,6 +1211,7 @@ warnings
 {{ failure }} Choose fewer lines, or comment on the lines instead of a quote.
 {{ guidedWay }} instead
 {{ holder }} holds a draft at version {{ held.version }}, last saved {{ held.savedAt }}. Recovering keeps this text:
+{{ holder }} is editing this document.
 {{ list.total }} requests
 {{ loaded.length }} docked
 {{ name }} could not be read.

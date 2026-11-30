@@ -66,11 +66,11 @@ final class RecordPageRequest extends FormRequest
     }
 
     /**
-     * The tab of the record's page the window chose; none chooses the page's first.
+     * The tab of the record's page the reader chose, or the page's first tab when it chose none.
      */
-    public function chosenTab(): string
+    public function chosenTab(string $firstTab): string
     {
-        return $this->string('tab')->toString();
+        return $this->filled('tab') ? $this->string('tab')->toString() : $firstTab;
     }
 
     /**
@@ -138,5 +138,13 @@ final class RecordPageRequest extends FormRequest
     public function reportNumber(): int
     {
         return $this->routeNumber('report');
+    }
+
+    /**
+     * Whether the page's route names a report rather than a document.
+     */
+    public function isForReport(): bool
+    {
+        return $this->route('report') !== null;
     }
 }

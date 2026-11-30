@@ -4,7 +4,7 @@ import Textarea from '@library/Textarea';
 import { router, useForm } from '@inertiajs/vue3';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { DraftEditorPartData } from '@generated/types/documents';
-import { useHostProp } from '@library/hostProp';
+import { useRecordProps } from '@library/useRecordQuery';
 import Button from '@library/Button';
 import FormErrors from '@library/FormErrors';
 import { formSendingHooks } from '@library/usePageChanges';
@@ -26,7 +26,7 @@ const form = useForm({
 
 const isConflicted = ref(false);
 const takesNextDraft = ref(false);
-const hostProp = useHostProp();
+const recordProps = useRecordProps();
 const base = `/documents/docs/${props.number}`;
 
 watch(
@@ -69,7 +69,7 @@ function close(): void {
 
 function refresh(): void {
     takesNextDraft.value = true;
-    router.reload({ only: [hostProp] });
+    router.reload({ only: recordProps });
 }
 
 function copy(): void {
@@ -81,7 +81,7 @@ function disposesThisEditor(visit: { method: string; url: URL; only: string[] })
         return false;
     }
 
-    if (visit.only.length > 0 && !visit.only.includes(hostProp)) {
+    if (visit.only.length > 0 && !visit.only.some((prop) => recordProps.includes(prop))) {
         return false;
     }
 
