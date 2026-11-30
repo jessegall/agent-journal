@@ -35,7 +35,7 @@ final class RunState
     public function queue(PlanStep $step): PartKey
     {
         $this->attempts[$step->node] = ($this->attempts[$step->node] ?? 0) + 1;
-        $part = new PartKey($step->node, $this->attempts[$step->node], (string) ($step->argv[0] ?? null)?->literal());
+        $part = new PartKey($step->node, $this->attempts[$step->node], $step->operation);
         $this->events->queued($part);
 
         return $part;

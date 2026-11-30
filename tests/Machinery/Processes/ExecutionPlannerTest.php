@@ -33,6 +33,18 @@ final class ExecutionPlannerTest extends TestCase
         $this->assertSame(array_values(array_unique($nodes)), $nodes);
     }
 
+    /**
+     * A build's part runs as its rule's operation, the name its reader and approvals use; any other command as its
+     * program.
+     */
+    public function test_a_build_runs_as_its_rules_operation_and_a_plain_command_as_its_program(): void
+    {
+        $build = $this->plan('go build -o /tmp/hello main.go')->root;
+        $plain = $this->plan('pwd')->root;
+
+        $this->assertSame(['go build', 'pwd'], [$build->operation, $plain->operation]);
+    }
+
     public function test_a_quoted_here_document_runs_its_body_as_written(): void
     {
         $plan = $this->plan("cat <<'END'\n".self::HERE_BODY.'END');

@@ -401,7 +401,7 @@ final readonly class ContainerManifest
     }
 
     /**
-     * The memory folders every container writes to: /tmp, the program's home and the tools user's home, whose caches a
+     * The memory folders every container writes to: /tmp, the driver user's home and the tools user's home, whose caches a
      * compile or a package install writes, sized by the budgets, and the journal's run folder.
      *
      * @return list<HostContainerTmpfsPayload>

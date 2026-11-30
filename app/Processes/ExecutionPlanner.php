@@ -32,7 +32,13 @@ final readonly class ExecutionPlanner
         }
 
         return new ExecutionPlan(
-            new PlanBuilder($tree, $this->syntax, [], new PartNumbers(count($tree->nodes)))->root(),
+            new PlanBuilder(
+                $tree,
+                $this->syntax,
+                [],
+                new PartNumbers(count($tree->nodes)),
+                $classification->verifiedOperations(),
+            )->root(),
             hash('sha256', $tree->dialect->value."\0".$tree->source),
         );
     }
