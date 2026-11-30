@@ -29,7 +29,17 @@ final readonly class RunReconciler
         $moment = CarbonImmutable::now()->subSeconds(self::REPLAY_WINDOW_SECONDS);
         $runs = ProcessRun::query()->acrossActors()->silentSince($moment)->limit(200)->get();
 
-        foreach ($runs as $run) {
+        $lost = 0;
+
+        foreach ($runs as $candidate) {
+            // A heartbeat may land between the read and the loss: the run is locked and judged silent again first.
+            $run = ProcessRun::query()->acrossActors()->silentSince($moment)->whereKey($candidate->id)
+                ->lockForUpdate()->first();
+
+            if ($run === null) {
+                continue;
+            }
+
             $parts = $run->parts()->limit(ProcessRun::PART_LIMIT)->get();
             $open = $parts->reject(fn (PartRun $part) => $part->lifecycle->isFinal());
 
@@ -39,8 +49,9 @@ final readonly class RunReconciler
 
             $run->markLost();
             $this->outcomes->record($run, RunLogicalResult::Unknown, RunResultSource::Provisional);
+            $lost++;
         }
 
-        return $runs->count();
+        return $lost;
     }
 }

@@ -66,6 +66,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $heartbeat_at
  * @property CarbonImmutable|null $shown_at
  * @property CarbonImmutable|null $started_at
+ * @property CarbonImmutable|null $stop_requested_at
  * @property CarbonImmutable|null $ended_at
  * @property RunRequestIntent $request_intent
  * @property string|null $responsible_type
@@ -117,6 +118,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
             'lifecycle' => LifecycleStatus::class,
             'capture_state' => CaptureStatus::class,
             'started_at' => 'immutable_datetime',
+            'stop_requested_at' => 'immutable_datetime',
             'ended_at' => 'immutable_datetime',
             'plan' => ExecutionPlan::class,
             'wait_policy' => WaitPolicy::class,
@@ -269,6 +271,29 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
         $this->lifecycle = LifecycleStatus::Lost;
         $this->save();
         $this->raise(new ProcessRunLost($this->id));
+    }
+
+    /**
+     * Asks the run to stop, once: it starts no further part, and it is stopped only when its supervisor reports that
+     * its process group ended, so the journal never claims a stop it has no evidence of.
+     */
+    public function requestStop(string $reason): void
+    {
+        if ($this->stop_requested_at !== null) {
+            return;
+        }
+
+        $this->stop_reason = $reason;
+        $this->stop_requested_at = CarbonImmutable::now();
+        $this->markStale("stopped: {$reason}");
+    }
+
+    /**
+     * Whether its admission was never consumed, so nothing of it can have started and a stop needs no evidence.
+     */
+    public function isUnclaimed(): bool
+    {
+        return $this->consumed_at === null;
     }
 
     /**

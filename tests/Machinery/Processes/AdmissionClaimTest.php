@@ -67,6 +67,19 @@ final class AdmissionClaimTest extends TestCase
         $this->assertSame([null, true], [$claimed, $run->fresh()?->started_at !== null]);
     }
 
+    public function test_a_command_that_can_outlast_its_wait_needs_room_the_disk_reports(): void
+    {
+        config(['filesystems.disks.process-output.root' => base_path('storage/no-such-output-disk')]);
+
+        $this->assertSame(
+            [true, false],
+            [
+                $this->admit('php artisan test', base_path(), 'timed')->decision instanceof AdmissionRefusal,
+                $this->admit('cat composer.json', base_path(), 'foreground')->decision instanceof AdmissionRefusal,
+            ],
+        );
+    }
+
     private function admit(string $line, string $folder, string $key): Admission
     {
         return $this->app->make(ShellAdmission::class)->admit(

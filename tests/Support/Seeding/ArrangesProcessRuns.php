@@ -28,6 +28,17 @@ trait ArrangesProcessRuns
      */
     public function processRun(string $name, string $line): self
     {
+        $this->admittedProcessRun($name, $line);
+        $this->processRunCalled($name)->consumeFor("consume-{$name}", (string) config('app.key'));
+
+        return $this;
+    }
+
+    /**
+     * Admits the line for the acting agent under a request key of the run's name; no runner has taken it yet.
+     */
+    public function admittedProcessRun(string $name, string $line): self
+    {
         if (array_key_exists($name, $this->processRunIds)) {
             throw FixtureRefused::occupiedAlias($name, ProcessRun::class);
         }
@@ -36,9 +47,16 @@ trait ArrangesProcessRuns
         $admission = $this->app->make(ShellAdmission::class)
             ->admit($line, ShellDialect::Bash, ExecutionContext::inFolder(base_path()), "process-{$name}");
         $this->processRunIds[$name] = $admission->runId();
-        $this->processRunCalled($name)->consumeFor("consume-{$name}", (string) config('app.key'));
 
         return $this;
+    }
+
+    /**
+     * The run the verb admits and no runner has taken yet, given back at once.
+     */
+    public function createAdmittedProcessRun(string $name, string $line): ProcessRun
+    {
+        return $this->admittedProcessRun($name, $line)->processRunCalled($name);
     }
 
     /**

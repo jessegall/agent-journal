@@ -116,6 +116,14 @@ final class JournalSkillsTest extends TestCase
         $this->assertTrue($run->is($this->journal->processRunCalled('Read')));
     }
 
+    public function test_an_admitted_process_run_is_not_yet_taken_by_a_runner(): void
+    {
+        $created = $this->journal->actAs('Writer')->createAdmittedProcessRun('Read', 'cat composer.json');
+        $named = $this->journal->admittedProcessRun('Check', 'cat composer.json')->processRunCalled('Check');
+
+        $this->assertSame([true, true], [$created->isUnclaimed(), $named->isUnclaimed()]);
+    }
+
     public function test_a_process_run_is_admitted_for_the_agent_with_its_part_started(): void
     {
         $this->journal->actAs('Writer')->processRun('Read', 'cat composer.json')->runningPart(

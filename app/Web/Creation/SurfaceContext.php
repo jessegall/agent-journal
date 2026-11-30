@@ -14,6 +14,7 @@ use App\Exceptions\RecordUnavailable;
 use App\Exceptions\StackTargetRefused;
 use App\Projects\Contracts\CurrentProject;
 use App\Records\Contracts\RecordResolver;
+use App\Reflection\Contracts\ReflectorFactory;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionResolver;
@@ -21,7 +22,6 @@ use App\Support\ActorReference;
 use App\Support\HomeAgent;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
-use App\Support\Reflector;
 use App\Values\ProjectSelection;
 use App\Values\StackTarget;
 use App\Web\Creation\Exceptions\InvalidSurfaceInput;
@@ -48,6 +48,7 @@ final readonly class SurfaceContext
         private AgentDirectory $agents,
         private SessionResolver $visibleSessions,
         private RecordResolver $records,
+        private ReflectorFactory $reflectors,
         public WindowInstance|null $window = null,
         public SlotContext|null $slot = null,
         public RecordIdentity|null $inspector = null,
@@ -123,7 +124,7 @@ final readonly class SurfaceContext
      */
     public function validatedSlotInput(string $type): Data
     {
-        if (! Reflector::of($type)->isInstance($this->slotInput)) {
+        if (! $this->reflectors->make($type)->isInstance($this->slotInput)) {
             throw InvalidSurfaceInput::missing($type, 'slot input');
         }
 

@@ -65,7 +65,11 @@ final class PipelinePump
                 break;
             }
 
-            foreach ($readers as $key => $pipe) {
+            // Only the descriptors select found ready are read, so a stage whose next command lags is left alone
+            // until its waiting bytes fall under the bound.
+            $ready = array_filter($readers, fn ($pipe) => in_array($pipe, $read, true));
+
+            foreach ($ready as $key => $pipe) {
                 [$index, $descriptor] = array_map(intval(...), explode(':', $key));
                 $bytes = fread($pipe, 65_536);
 
@@ -84,8 +88,14 @@ final class PipelinePump
                 $consumerEnded = $commands[$index]->hasEnded();
 
                 if ($waiting[$index - 1] !== '' && ! $consumerEnded) {
+                    // A full pipe takes nothing and keeps every byte for the next round; a pipe the next command
+                    // closed fails, which ends the stage as its end would.
                     $written = @fwrite($input, $waiting[$index - 1]);
-                    $waiting[$index - 1] = $written === false ? '' : substr($waiting[$index - 1], $written);
+                    $consumerEnded = $written === false;
+
+                    if (! $consumerEnded) {
+                        $waiting[$index - 1] = substr($waiting[$index - 1], $written);
+                    }
                 }
 
                 $producerDone = ! isset($readers[($index - 1).':1']);

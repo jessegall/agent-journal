@@ -12,10 +12,28 @@ use App\Support\CallKey;
  */
 final readonly class PendingAdmission
 {
-    private const array SECRET_VARIABLES = [
-        'JOURNAL_START_TOKEN',
-        'JOURNAL_EVENT_KEY',
+    /**
+     * The variables a command's own process is given from the caller's environment; everything else, the service's
+     * credentials among it, stays with the caller.
+     */
+    private const array PERMITTED_VARIABLES = [
+        'PATH',
+        'HOME',
+        'USER',
+        'LOGNAME',
+        'SHELL',
+        'PWD',
+        'TMPDIR',
+        'TZ',
+        'TERM',
+        'COLORTERM',
+        'NO_COLOR',
+        'LANG',
+        'LANGUAGE',
     ];
+
+    /** The locale variables, LC_ALL, LC_CTYPE and the rest, which a command reads under their shared prefix. */
+    private const string LOCALE_PREFIX = 'LC_';
 
     /**
      * @param  array<string, string>  $environment
@@ -27,11 +45,19 @@ final readonly class PendingAdmission
     ) {}
 
     /**
+     * The environment snapshot a command runs with, taken at submission from an allowlist, so a variable only the
+     * worker holds never reaches the command.
+     *
      * @return array<string, string>
      */
     public static function childEnvironment(): array
     {
-        return array_diff_key(getenv(), array_flip(self::SECRET_VARIABLES));
+        return array_filter(
+            getenv(),
+            fn (string $name) => in_array($name, self::PERMITTED_VARIABLES, true)
+                || str_starts_with($name, self::LOCALE_PREFIX),
+            ARRAY_FILTER_USE_KEY,
+        );
     }
 
     public function isNamed(): bool

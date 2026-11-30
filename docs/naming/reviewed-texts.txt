@@ -755,3 +755,4 @@ Share details
 Record
 Expires
 No linked record is shared with it.
+The output disk does not say how much room it has, so a command that can outlast your wait does not start.

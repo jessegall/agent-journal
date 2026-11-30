@@ -8,6 +8,9 @@ use App\Exceptions\PlaceUnavailable;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
 use Illuminate\Container\Attributes\Config;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Whether the output disk has room for a new run's full capture; while it does not, admission starts nothing, and the
@@ -27,12 +30,27 @@ final readonly class OutputDiskCapacity
      */
     public function hasRoom(): bool
     {
-        try {
-            $free = $this->files->freeSpace(Place::ProcessOutput);
-        } catch (PlaceUnavailable) {
-            return true;
-        }
+        return $this->freeBytes()->map(fn (int $free) => $free >= $this->minimumFreeBytes)->getOrElse(true);
+    }
 
-        return $free >= $this->minimumFreeBytes;
+    /**
+     * Whether the disk shows the room the settings ask for: a command that can outlast its agent's wait starts only
+     * on room the disk reports, never on room it cannot read.
+     */
+    public function hasKnownRoom(): bool
+    {
+        return $this->freeBytes()->map(fn (int $free) => $free >= $this->minimumFreeBytes)->getOrElse(false);
+    }
+
+    /**
+     * @return Option<int> the free bytes of the process-output place, or none when the disk cannot say
+     */
+    private function freeBytes(): Option
+    {
+        try {
+            return Some::create($this->files->freeSpace(Place::ProcessOutput));
+        } catch (PlaceUnavailable) {
+            return None::create();
+        }
     }
 }

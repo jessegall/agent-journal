@@ -219,12 +219,23 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             }
         }
 
+        $freeDisk = AgentText::of('core.shell.free_disk');
+
         if (! $this->capacity->hasRoom()) {
             return $this->refusal(
                 AdmissionRefusalCode::RunnerUnavailable,
                 $tree,
                 AgentText::of('core.shell.disk_full'),
-                AgentText::of('core.shell.free_disk'),
+                $freeDisk,
+            );
+        }
+
+        if ($classification->waitDecision()->isTimed() && ! $this->capacity->hasKnownRoom()) {
+            return $this->refusal(
+                AdmissionRefusalCode::RunnerUnavailable,
+                $tree,
+                AgentText::of('core.shell.disk_unknown'),
+                $freeDisk,
             );
         }
 

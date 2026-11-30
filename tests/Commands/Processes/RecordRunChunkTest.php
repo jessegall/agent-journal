@@ -7,6 +7,7 @@ namespace Tests\Commands\Processes;
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Exceptions\ChunkRefused;
 use App\Processes\Values\PartKey;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -35,5 +36,48 @@ final class RecordRunChunkTest extends TestCase
         $this->assertSame(6, $chunk(0, 'hello '));
         $this->assertSame(11, $chunk(6, 'world'));
         $this->assertSame(11, $chunk(0, 'hello '));
+    }
+
+    public function test_a_resent_chunk_that_reaches_past_the_held_bytes_adds_only_its_new_tail(): void
+    {
+        $chunk = $this->chunkOfRun();
+
+        $chunk(0, 'hello ');
+
+        $this->assertSame([11, 14], [$chunk(0, 'hello world'), $chunk(6, 'world!!!')]);
+    }
+
+    public function test_a_chunk_after_a_gap_or_with_broken_bytes_is_refused(): void
+    {
+        $chunk = $this->chunkOfRun();
+        $chunk(0, 'hello ');
+
+        $this->assertThrows(fn () => $chunk(9, 'late'), ChunkRefused::class);
+        $this->assertThrows(fn () => $chunk(6, null), ChunkRefused::class);
+        $this->assertSame(11, $chunk(6, 'world'));
+    }
+
+    /**
+     * Sends a chunk of a running part's output at an offset; null sends bytes that are not base64.
+     *
+     * @return callable(int, string|null): int
+     */
+    private function chunkOfRun(): callable
+    {
+        $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
+            ->processRun('Read', 'cat composer.json')
+            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->processRunCalled('Read');
+        $bus = $this->app->make(CommandBus::class);
+
+        return fn (int $offset, string|null $text) => $bus->run(new RecordRunChunkCommand(
+            $run->id,
+            1,
+            1,
+            'cat',
+            OutputStream::Stdout,
+            $offset,
+            $text === null ? '%%%' : base64_encode($text),
+        ));
     }
 }

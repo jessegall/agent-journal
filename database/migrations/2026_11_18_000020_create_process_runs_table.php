@@ -25,6 +25,7 @@ return new class extends Migration
             $table->string('lifecycle', 16);
             $table->string('capture_state', 16);
             $table->string('stop_reason')->nullable();
+            $table->timestampTz('stop_requested_at')->nullable();
             $table->string('stale_reason')->default('');
             $table->unsignedBigInteger('update_sequence')->default(0);
             $table->string('event_key_hash', 64)->default('');

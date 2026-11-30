@@ -186,25 +186,87 @@ final class SpawnedProcess
 
     /**
      * Stops the process and every descendant in its group: a polite signal, then after the grace period a forced one.
-     * It reports false when something still runs after the forced signal.
+     * It reports true only once the whole group is gone, not just its first process, so a stop is never claimed while
+     * a descendant still runs.
      */
     public function stopGroup(float $graceSeconds): bool
     {
         posix_kill(-$this->pid, SIGTERM);
         $deadline = microtime(true) + $graceSeconds;
 
-        while (! $this->hasEnded() && microtime(true) < $deadline) {
+        while (! $this->isGroupGone() && microtime(true) < $deadline) {
             usleep(20_000);
         }
 
         posix_kill(-$this->pid, SIGKILL);
         $deadline = microtime(true) + 1;
 
-        while (! $this->hasEnded() && microtime(true) < $deadline) {
+        while (! $this->isGroupGone() && microtime(true) < $deadline) {
             usleep(20_000);
         }
 
-        return $this->hasEnded();
+        return $this->isGroupGone();
+    }
+
+    /**
+     * Whether the process ended and no other process of its group still lives: a signal of zero reaches none, or
+     * every one it reaches is a zombie that has ended and only waits to be reaped.
+     */
+    public function isGroupGone(): bool
+    {
+        if (! $this->hasEnded()) {
+            return false;
+        }
+
+        if (! posix_kill(-$this->pid, 0)) {
+            return true;
+        }
+
+        foreach (self::processStates() as [$group, $state]) {
+            if ($group === $this->pid && $state !== 'Z') {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The process group and the one-letter state of every process, read from the process table as ps would show it:
+     * /proc on Linux, which a slim image ships without ps, and ps elsewhere.
+     *
+     * @return list<array{int, string}>
+     */
+    private static function processStates(): array
+    {
+        $states = [];
+
+        if (PHP_OS_FAMILY === 'Linux') {
+            // Each stat line is: pid (name) state ppid pgrp ...; the name may hold spaces, so it is read after its ')'.
+            foreach (explode("\n", (string) shell_exec('cat /proc/[0-9]*/stat 2>/dev/null')) as $line) {
+                $fields = explode(' ', trim(substr($line, (int) strrpos($line, ')') + 1)));
+
+                if (count($fields) >= 3) {
+                    $states[] = [
+                        (int) $fields[2],
+                        $fields[0],
+                    ];
+                }
+            }
+
+            return $states;
+        }
+
+        foreach (explode("\n", trim((string) shell_exec('ps -A -o pgid= -o stat='))) as $line) {
+            [$group, $state] = array_pad(preg_split('/\s+/', trim($line)) ?: [], 2, '');
+
+            $states[] = [
+                (int) $group,
+                substr($state, 0, 1),
+            ];
+        }
+
+        return $states;
     }
 
     /**

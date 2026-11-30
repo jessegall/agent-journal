@@ -10,6 +10,7 @@ use App\Actors\Contracts\CurrentUserResolver;
 use App\Declarations\SlotContext;
 use App\Projects\Contracts\CurrentProject;
 use App\Records\Contracts\RecordResolver;
+use App\Reflection\Contracts\ReflectorFactory;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionResolver;
@@ -30,6 +31,7 @@ final readonly class SurfaceContexts
         private AgentDirectory $agents,
         private SessionResolver $visibleSessions,
         private RecordResolver $records,
+        private ReflectorFactory $reflectors,
     ) {}
 
     public function forVisit(
@@ -50,6 +52,7 @@ final readonly class SurfaceContexts
             $this->agents,
             $this->visibleSessions,
             $this->records,
+            $this->reflectors,
             $window ?? WindowInstance::ofVisit($visit),
             $slot,
             $inspector,

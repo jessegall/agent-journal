@@ -39,6 +39,7 @@ return [
         'run_unpiped' => 'Run it unpiped and read its stored output.',
         'no_reader' => 'No proven reader is approved for it.',
         'disk_full' => 'The output disk is full.',
+        'disk_unknown' => 'The output disk does not say how much room it has, so a command that can outlast your wait does not start.',
         'free_disk' => 'Free space on the output disk, then run it again.',
         'host_runs_nothing' => 'This host does not run lines.',
         'use_runner_host' => 'Use a host whose runner is on.',

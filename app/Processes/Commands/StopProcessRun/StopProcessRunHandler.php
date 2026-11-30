@@ -13,8 +13,8 @@ use App\Processes\ProcessAdministration;
 use App\Processes\RunOutcomes;
 
 /**
- * Marks the run stopped with the reason and stale for its supervisor, which then starts no further part; the
- * attempt's logical result is Stopped, a deliberate stop the journal decided.
+ * Asks a claimed run to stop: it is stale for its supervisor, which starts no further part, stops its process group
+ * and reports the stop; a run never claimed stops at once, with Stopped as the result the journal decided.
  */
 final readonly class StopProcessRunHandler implements CommandHandler
 {
@@ -36,9 +36,16 @@ final readonly class StopProcessRunHandler implements CommandHandler
             throw StopRefused::ended($run->id);
         }
 
-        $run->markStale("stopped: {$command->reason}");
-        $run->markStopped($command->reason);
-        $this->outcomes->record($run, RunLogicalResult::Stopped, RunResultSource::Journal);
+        // An unclaimed run never started, so it stops now; a claimed one stops when its supervisor reports its end.
+        if ($run->isUnclaimed()) {
+            $run->markStale("stopped: {$command->reason}");
+            $run->markStopped($command->reason);
+            $this->outcomes->record($run, RunLogicalResult::Stopped, RunResultSource::Journal);
+
+            return $run->getKey();
+        }
+
+        $run->requestStop($command->reason);
 
         return $run->getKey();
     }
