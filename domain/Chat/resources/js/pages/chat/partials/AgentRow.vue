@@ -23,26 +23,6 @@ const emit = defineEmits<{ switchDriver: []; sessionEnded: [] }>();
 
 const name = computed(() => (props.agent.isMain ? `${props.agent.name} · main` : props.agent.name));
 // The model and effort in quiet text; an agent with no session names none.
-// Where the next session starts.
-const workspaceLine = computed(() => {
-  const workspace = props.agent.workspace;
-
-  if (!workspace) {
-    return props.agent.scratchFolderDescription
-      ? `No project · ${props.agent.scratchFolderDescription}`
-      : "No project";
-  }
-
-  const access = props.agent.projectAccess.find((project) => project.projectId === workspace.projectId);
-  const details = [
-    workspace.mode === "worktree" ? `Git worktree ${workspace.branch ?? ""}`.trim() : "the files directly",
-  ];
-
-  if (props.agent.runsInContainer) details.push("in a container");
-  if (access?.effective === "read_only") details.push("read only");
-
-  return `${workspace.project} on ${workspace.machine} · ${details.join(" · ")}`;
-});
 const settings = computed(() =>
   [props.agent.sessionModel, props.agent.sessionEffort].filter((part) => part !== null && part !== "").join(" · "),
 );
@@ -70,7 +50,6 @@ const settings = computed(() =>
     </template>
   </AgentMenu>
   <div class="min-w-0 basis-full text-meta [overflow-wrap:anywhere]">
-    <p class="m-0 text-text-4" data-agent-workspace>{{ workspaceLine }}</p>
     <p
       v-if="agent.waitingProjectLine || agent.failedProjectReason"
       class="m-0 text-text-3"

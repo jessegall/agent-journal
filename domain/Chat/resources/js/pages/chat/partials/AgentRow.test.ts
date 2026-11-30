@@ -5,7 +5,7 @@ import type { AgentOptionData } from "@generated/types/chat";
 
 vi.mock("@inertiajs/vue3", () => ({
   usePage: () => ({ url: "/", props: { drivers: [], viewer: { id: "user-row" } } }),
-  router: { reload: () => undefined },
+  router: { on: () => () => undefined, reload: () => undefined },
 }));
 vi.mock("./AgentSessionActions.vue", () => ({ default: { template: "<div data-session-actions />" } }));
 vi.mock("./RunningCommand.vue", () => ({ default: { template: "<p data-running-strip>thinking</p>" } }));
@@ -51,39 +51,12 @@ describe("AgentRow", () => {
     expect(row.get("[data-agent-settings]").text()).toBe("opus · high");
   });
 
-  it("names the project, machine and worktree the next session starts in, and No project without a workspace", () => {
-    const worktree = rowOf(
-      agentWith({
-        workspace: { project: "agent-journal", projectId: "journal", sourceType: "installation", sourceId: "local", environment: "Main", machine: "MacBook Pro", mode: "worktree", branch: "journal/env/agent-1", grantCount: 1 },
-      }),
-    );
-    const direct = rowOf(
-      agentWith({ workspace: { project: "Shop", projectId: "shop", sourceType: "binding", sourceId: "shop-binding", environment: "Main", machine: "Owner laptop", mode: "direct", branch: null, grantCount: 1 } }),
-    );
-
-    expect(worktree.get("[data-agent-workspace]").text()).toBe("agent-journal on MacBook Pro · Git worktree journal/env/agent-1");
-    expect(direct.get("[data-agent-workspace]").text()).toBe("Shop on Owner laptop · the files directly");
-    expect(rowOf(agentWith()).get("[data-agent-workspace]").text()).toBe("No project");
-  });
-
   it("names a helper by its name alone and shows no settings for an agent with no session", () => {
     const row = rowOf(agentWith({ isMain: false, name: "Reviewer", sessionModel: null, sessionEffort: null }));
 
     expect(row.get('[data-agent-chip="agent-1"]').text()).toContain("Reviewer");
     expect(row.get('[data-agent-chip="agent-1"]').text()).not.toContain("· main");
     expect(row.find("[data-agent-settings]").exists()).toBe(false);
-  });
-
-  it("shows a contained session and the access its project grant holds", () => {
-    const row = rowOf(agentWith({
-      runsInContainer: true,
-      workspace: { project: "Shop", projectId: "shop", sourceType: "binding", sourceId: "shop-binding", environment: "Main", machine: "Owner laptop", mode: "direct", branch: null, grantCount: 1 },
-      projectAccess: [{ projectId: "shop", project: "Shop", desired: "writable", effective: "read_only", status: "pending", place: null, failureReason: null }],
-    }));
-
-    const workspace = row.get("[data-agent-workspace]").text();
-    expect(workspace).toMatch(/\bin a container\b/);
-    expect(workspace).toMatch(/\bread only\b/);
   });
 
   it("shows a pending project change below the agent controls", () => {
