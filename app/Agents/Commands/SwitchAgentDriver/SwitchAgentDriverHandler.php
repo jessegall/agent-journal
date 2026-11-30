@@ -33,10 +33,9 @@ final readonly class SwitchAgentDriverHandler implements CommandHandler
     ) {}
 
     /**
-     * @throws DriverSwitchStale
-     */
-    /**
      * @return Generator<int, StopAgentCommand|InterruptAgentCommand, mixed, DriverSwitchReceipt>
+     *
+     * @throws DriverSwitchStale
      */
     public function handle(SwitchAgentDriverCommand $command): Generator
     {
@@ -82,8 +81,7 @@ final readonly class SwitchAgentDriverHandler implements CommandHandler
 
     /**
      * Ends the current turn first when the owner chose not to wait for it, so the switch starts at once.
-     */
-    /**
+     *
      * @return Generator<int, InterruptAgentCommand, mixed, void>
      */
     private function stopTurn(SwitchAgentDriverCommand $command): Generator

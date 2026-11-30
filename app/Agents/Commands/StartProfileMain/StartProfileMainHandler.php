@@ -33,10 +33,9 @@ final readonly class StartProfileMainHandler implements CommandHandler
     ) {}
 
     /**
-     * @throws ProfileCannotCoordinate
-     */
-    /**
      * @return Generator<int, StartAgentCommand, StartReceipt, StartReceipt>
+     *
+     * @throws ProfileCannotCoordinate
      */
     public function handle(StartProfileMainCommand $command): Generator
     {

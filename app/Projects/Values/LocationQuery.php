@@ -9,9 +9,6 @@ use App\Projects\Data\LocationCursorData;
 use App\Projects\Data\ProjectLocationPageData;
 use App\Support\ActorReference;
 use Illuminate\Http\Request;
-use JsonException;
-use Spatie\LaravelData\Exceptions\CannotCreateData;
-use TypeError;
 
 /**
  * What a reload of the start locations asks: a search over project, environment and machine, and where the page
@@ -67,14 +64,12 @@ final readonly class LocationQuery
 
     private function wrap(string $cursor): string
     {
-        $json = LocationCursorData::from([
+        return LocationCursorData::from([
             's' => $this->search,
             'v' => $this->viewer->text(),
             'c' => $cursor,
             'a' => $this->isAcrossProjects,
-        ])->toJson();
-
-        return rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
+        ])->encode();
     }
 
     /**
@@ -90,15 +85,9 @@ final readonly class LocationQuery
             return null;
         }
 
-        try {
-            $cursor = LocationCursorData::from(
-                json_decode((string) base64_decode(strtr($wrapped, '-_', '+/'), true), true, 3, JSON_THROW_ON_ERROR),
-            );
-        } catch (JsonException|CannotCreateData|TypeError) {
-            return null;
-        }
+        $cursor = LocationCursorData::decode($wrapped);
 
-        if ($cursor->isBoundTo($search, $viewer->text(), $isAcrossProjects)) {
+        if ($cursor?->isBoundTo($search, $viewer->text(), $isAcrossProjects)) {
             return $cursor->cursor;
         }
 

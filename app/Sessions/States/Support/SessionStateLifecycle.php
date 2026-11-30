@@ -44,9 +44,7 @@ final readonly class SessionStateLifecycle
      */
     public function openFor(SessionOpened $event): void
     {
-        $target = new StackTarget($event->agentId, $event->sessionId);
-
-        $this->open($target, $event->conversationId);
+        $this->open($event->stackTarget(), $event->conversationId);
     }
 
     /**

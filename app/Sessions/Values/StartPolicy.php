@@ -32,7 +32,7 @@ final readonly class StartPolicy
     public static function withoutProfile(ExecutionPolicy $execution): self
     {
         return new self(
-            AccessPolicy::from(['paths' => [], 'destinations' => [], 'processes' => ProcessGrants::everything()]),
+            AccessPolicy::forPaths([], ProcessGrants::everything()),
             new StopConditions([]),
             $execution,
             null,

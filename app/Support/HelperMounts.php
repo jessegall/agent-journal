@@ -94,8 +94,7 @@ final readonly class HelperMounts
     /**
      * The rules of a contained session: its volumes open with the installation name, its workspace comes from its
      * environment's declared source, and the one account folder it may mount, when it has an account, is its own.
-     */
-    /**
+     *
      * @param  list<ManifestMount>  $driverMounts
      */
     public static function contained(
