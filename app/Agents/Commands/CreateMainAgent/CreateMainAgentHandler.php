@@ -37,8 +37,8 @@ final readonly class CreateMainAgentHandler implements CommandHandler
      */
     public function handle(CreateMainAgentCommand $command): Generator
     {
-        $number = Agent::query()->count() + 1;
-        $name = "Agent {$number}";
+        // The name the owner gave the new chat names its agent; with none it is numbered.
+        $name = $command->conversation?->title ?? 'Agent '.(Agent::query()->count() + 1);
 
         $actor = yield new CreateAgentCommand($name, ProfileBase::mainAgent()->key, $command->workspace);
 
@@ -59,7 +59,7 @@ final readonly class CreateMainAgentHandler implements CommandHandler
         $conversation = $command->conversation;
         assert($conversation !== null);
 
-        $this->conversations->open($actor, $conversation->title ?? $name);
+        $this->conversations->open($actor, $name);
 
         $this->keys->forPart('start', fn () => $this->commands->run(new StartProfileMainCommand(
             strtolower((string) Str::ulid()),

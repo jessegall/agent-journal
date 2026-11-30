@@ -81,18 +81,18 @@ final class CreateMainAgentTest extends TestCase
         $this->assertSame($agents, Agent::query()->count());
     }
 
-    public function test_a_new_chat_opens_under_its_title_or_the_agents_name(): void
+    public function test_a_new_chat_names_its_agent_and_its_chat_after_its_title_or_numbers_them(): void
     {
         $this->journal->owner();
         $opened = new ArrayObject();
         $this->app->instance(MainAgentConversations::class, new class($opened) implements MainAgentConversations
         {
-            /** @param  ArrayObject<int, string>  $opened */
+            /** @param  ArrayObject<int, array{string, string}>  $opened */
             public function __construct(private ArrayObject $opened) {}
 
             public function open(ActorReference $agent, string $title): string
             {
-                $this->opened->append($title);
+                $this->opened->append([Agent::query()->findOrFail($agent->id)->name, $title]);
 
                 throw new RuntimeException('stop after the chat is named');
             }
@@ -106,8 +106,8 @@ final class CreateMainAgentTest extends TestCase
             $this->assertThrows(fn () => $this->journal->runAs('Owner', $command), RuntimeException::class);
         }
 
-        $this->assertSame($titled->title, $opened[0]);
-        $this->assertNotSame($titled->title, $opened[1]);
-        $this->assertStringStartsWith('Agent', $opened[1]);
+        $this->assertSame([$titled->title, $titled->title], $opened[0]);
+        $this->assertSame($opened[1][0], $opened[1][1]);
+        $this->assertStringStartsWith('Agent', $opened[1][0]);
     }
 }
