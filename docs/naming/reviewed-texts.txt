@@ -24,6 +24,7 @@ A note for it (optional)
 A prerequisite you cannot see
 A private repository needs a connected account:
 A sample run: it shows what the command does and gives no result.
+A share of a {{ recordType }}.
 A task, its state, its log and what it waits on.
 Abandoned
 About the whole record
@@ -686,7 +687,6 @@ Recheck
 Reconnect
 Reconnecting to the sign-in…
 Reconnecting…
-Record
 Record inspector
 Record type
 Recorded

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Sharing;
 
+use App\Http\Controllers\Sharing\SharingPagesController;
 use App\Models\Sharing\ShareGatewayConfiguration;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
@@ -24,7 +25,7 @@ use Tests\Support\TestProjects;
 #[TestsRoute('GET', 'sharing.share')]
 final class ShareGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_a_publication_body_can_change_without_rereading_the_page(): void
+    public function test_the_share_opens_at_its_details_with_the_audit_unread(): void
     {
         $this->arrange($this->journal);
         $this->journal->installProfiles();
@@ -32,11 +33,30 @@ final class ShareGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($this->journal->ownerUser())->get(route('sharing.share', ['share' => $share->id]))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->where('share_body.data.shown.choices.0.isChosen', true)
-                ->reloadOnly('share_body', fn (AssertableInertia $part) => $part
-                    ->missing('page')
-                    ->where('share_body.data.shown.choices.0.key', 'share')),
+                ->component(SharingPagesController::SHARE_PAGE)
+                ->where('number', $share->number)
+                ->where('tab', 'share')
+                ->has('controls')
+                ->has('runtime')
+                ->has('details.members')
+                ->where('audit', null)
+                ->etc(),
         );
+    }
+
+    public function test_the_audit_tab_reads_the_audit_alone(): void
+    {
+        $this->arrange($this->journal);
+        $this->journal->installProfiles();
+        $share = $this->journal->shareCalled('Design');
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('sharing.share', ['share' => $share->id, 'tab' => 'audit']))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('tab', 'audit')
+                ->has('audit')
+                ->where('details', null)
+                ->etc());
     }
 
     protected static function bootedDomains(): array
@@ -46,7 +66,7 @@ final class ShareGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $document = $journal->owner()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
+        $document = $journal->owner()->installProfiles()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
         $root = Document::query()->findOrFail($document->id)->shareIdentity();
         $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
         $journal->shareForADay('Design', $root, $configuration);

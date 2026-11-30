@@ -2,7 +2,7 @@
 import Button from '@library/Button';
 import { dateTime } from '@library/format';
 import type { ShareAuditData } from '@generated/types/sharing';
-import { useWindowReload } from '@library/useWindowQuery';
+import { useRecordQuery } from '@library/useRecordQuery';
 
 /**
  * A share's audit as a native part of its page, a page at a time: public reads set apart from the steps of its life,
@@ -15,7 +15,7 @@ const actorNames = {
     visitor: 'Unknown visitor',
 } as const;
 const audit = defineProps<ShareAuditData>();
-const reload = useWindowReload();
+const reload = useRecordQuery();
 
 type AuditEntry = ShareAuditData['entries'][number];
 

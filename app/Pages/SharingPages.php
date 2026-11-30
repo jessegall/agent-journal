@@ -17,14 +17,6 @@ use App\Http\Controllers\Sharing\RevealShareLinkController;
 use App\Http\Controllers\Sharing\RevokeShareController;
 use App\Http\Controllers\Sharing\SharePreviewController;
 use App\Http\Controllers\Sharing\SharingPagesController;
-use App\Http\Pages\Sharing\Partials\Audit;
-use App\Http\Pages\Sharing\Partials\Body;
-use App\Http\Pages\Sharing\Partials\Controls;
-use App\Http\Pages\Sharing\Partials\Details;
-use App\Http\Pages\Sharing\Partials\Runtime;
-use App\Http\Pages\Sharing\Resolvers\ShareBodySlotReader;
-use App\Http\Pages\Sharing\Show;
-use App\Http\Pages\Sharing\ShowBuilder;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
@@ -52,7 +44,6 @@ use App\Sharing\Enums\ShareAuditActor;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Support\SharingOwnerCheck;
-use App\Web\Declarations\ComponentSlot;
 
 /**
  * The pages Core's Sharing declares, for the owner alone, at /sharing: the list of shares and proposals, one share with
@@ -78,10 +69,6 @@ final class SharingPages implements PageProvider, TypeProvider
             ShareFiltersData::class,
             ShareLinkData::class,
             ShareMemberData::class,
-            Audit::class,
-            Controls::class,
-            Details::class,
-            Runtime::class,
             SharePreviewData::class,
             ShareProposalStatusData::class,
             ShareRowData::class,
@@ -110,13 +97,9 @@ final class SharingPages implements PageProvider, TypeProvider
                 ->key('share')
                 ->title('Share')
                 ->icon(Icon::Docs)
-                ->pageType(Show::class)
-                ->pageBuilder(ShowBuilder::class)
-                ->declaredLayout()
+                ->controller([SharingPagesController::class, 'share'])
                 ->finish()
                 ->at('shares/{share}')
-                ->withWindowFields('tab', 'auditAfter')
-                ->withComponentSlots(new ComponentSlot('body', 'share_body', Body::class, ShareBodySlotReader::class))
                 ->visibleWhen(SharingOwnerCheck::class)
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('shares/{share}/link', RevealShareLinkController::class, 'reveal-share-link')

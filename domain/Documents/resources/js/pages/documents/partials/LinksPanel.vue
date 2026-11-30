@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Input from '@library/Input';
 import { sendPageAction } from '@library/pageActions';
-import { useForm } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import type { RecordCard } from '@library/CoreTypes';
 import Button from '@library/Button';
 import { addLink, removeLink } from '@library/linkRoutes';
@@ -34,10 +34,10 @@ function remove(link: RecordCard): void {
         <h2 class="text-heading">Links</h2>
         <template v-for="link in links" :key="link.id">
             <div class="flex items-center gap-2">
-                <a :href="link.route ?? undefined" class="flex gap-2">
+                <component :is="link.route ? Link : 'span'" :href="link.route ?? undefined" class="flex gap-2">
                     <span class="font-mono tabular-nums">{{ link.label }}</span>
                     <span>{{ link.title }}</span>
-                </a>
+                </component>
                 <Button @click="remove(link)">Remove</Button>
             </div>
         </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { newRequestId } from '@library/requestId';
 import type { ProjectImportRowData } from '@library/CoreTypes';
 import type { IntegrationAccountData, IntegrationRepositoryData } from '@library/CoreTypes';
@@ -128,7 +129,7 @@ const accountOptions = computed(() => [
         </template>
         <template v-else>
             <p class="m-0 text-small text-text-3">
-                A private repository needs a connected account: <a :href="integrations().url">connect one in Integrations</a>.
+                A private repository needs a connected account: <Link :href="integrations().url">connect one in Integrations</Link>.
             </p>
         </template>
         <template v-if="accountId !== ANONYMOUS">

@@ -1,17 +1,25 @@
 <script setup lang="ts">
+import type { UrlMethodPair } from "@inertiajs/core";
+import { Link } from "@inertiajs/vue3";
+import { computed } from "vue";
+
 /**
- * An action that reads as part of the text: a button when it acts, an anchor when it goes somewhere. Inline is
- * underlined text; quiet (the reply link) is small and muted and darkens on hover.
+ * An action that reads as part of the text: a button when it acts, an Inertia link to a page of the journal, or a
+ * plain anchor to another site or a place on this page. Inline is underlined; quiet is small, muted and darkens.
  */
-withDefaults(defineProps<{ variant?: "inline" | "quiet"; href?: string }>(), {
+const props = withDefaults(defineProps<{ variant?: "inline" | "quiet"; href?: string | UrlMethodPair }>(), {
   variant: "inline",
   href: undefined,
 });
+// A route object or an address of this journal is a page of the app; anything else is another site or a place here.
+const isJournalPage = computed(() =>
+  typeof props.href === "object" || (props.href?.startsWith("/") === true && !props.href.startsWith("//")),
+);
 </script>
 
 <template>
   <component
-    :is="href ? 'a' : 'button'"
+    :is="href ? (isJournalPage ? Link : 'a') : 'button'"
     :href="href"
     :type="href ? undefined : 'button'"
     class="inline cursor-pointer underline decoration-border-3 underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"

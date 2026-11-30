@@ -6,7 +6,11 @@ namespace App\Http\Requests\Sharing;
 
 use App\Http\Requests\Concerns\ReadsOptionalText;
 use App\Http\Requests\Sharing\Concerns\ReadsShareId;
+use App\Models\Sharing\Share;
+use App\Sharing\Exceptions\ShareUnavailable;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The share the owner's detail page or reveal action names, the tab the detail shows and the audit page it shows.
@@ -36,11 +40,28 @@ final class ShareRequest extends FormRequest
     }
 
     /**
-     * The tab of the detail the window chose; none chooses the first.
+     * The tab of the share the reader chose, or the page's first tab when it chose none.
      */
-    public function chosenTab(): string
+    public function chosenTab(string $firstTab): string
     {
-        return $this->string('tab')->toString();
+        return $this->filled('tab') ? $this->string('tab')->toString() : $firstTab;
+    }
+
+    /**
+     * The share the page's route names; an address that is no share id finds none.
+     *
+     * @throws NotFoundHttpException
+     * @throws ShareUnavailable
+     */
+    public function share(): Share
+    {
+        $id = $this->shareId();
+
+        if (! Str::isUlid($id)) {
+            throw new NotFoundHttpException();
+        }
+
+        return Share::findById(strtolower($id))->getOrThrow(ShareUnavailable::for($id));
     }
 
     /**

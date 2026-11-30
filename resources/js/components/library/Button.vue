@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { UrlMethodPair } from "@inertiajs/core";
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import Spinner from "./Spinner.vue";
@@ -21,7 +22,7 @@ const props = withDefaults(
       | "bare";
     size?: "sm" | "md" | "small" | "normal" | "large";
     type?: "button" | "submit";
-    href?: string;
+    href?: string | UrlMethodPair;
     pending?: boolean;
     disabled?: boolean;
     pressed?: boolean;

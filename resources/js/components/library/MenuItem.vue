@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { UrlMethodPair } from "@inertiajs/core";
 import { Link } from "@inertiajs/vue3";
 import { computed, inject, ref } from "vue";
 import Icon from "./Icon.vue";
@@ -14,7 +15,7 @@ const props = withDefaults(
   defineProps<{
     id?: string;
     option?: boolean;
-    href?: string;
+    href?: string | UrlMethodPair;
     type?: "button" | "submit";
     checked?: boolean;
     radio?: boolean;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { onMounted, ref, watch } from 'vue';
 import type { RecordCommentLocation, TextCommentLocation } from '@generated/types/comments';
 import Button from '@library/Button';
@@ -52,7 +52,7 @@ onMounted(() => {
             <template #found="{ item: found }">
                 <SwitchItem :item="found.place" by="type">
                     <template #record="{ item: record }">
-                        <a :href="record.target.route ?? undefined" class="text-small underline">Open {{ record.target.label }}</a>
+                        <component :is="record.target.route ? Link : 'span'" :href="record.target.route ?? undefined" class="text-small underline">Open {{ record.target.label }}</component>
                     </template>
                     <template #text="{ item: text }">
                         <CommentSource :location="text" />

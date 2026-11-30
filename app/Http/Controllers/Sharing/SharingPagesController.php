@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
+use App\Http\Requests\Sharing\ShareRequest;
 use App\Http\View\Sharing\GatewaysPage;
+use App\Http\View\Sharing\SharePage;
 use App\Http\View\Sharing\SharePreviewPage;
 use App\Http\View\Sharing\SharesPage;
 use Inertia\Response;
@@ -22,6 +24,8 @@ final readonly class SharingPagesController
 
     public const string GATEWAYS_PAGE = 'sharing/Gateways';
 
+    public const string SHARE_PAGE = 'sharing/Share';
+
     public function __construct(private ResponseFactory $inertia) {}
 
     public function shares(): Response
@@ -37,5 +41,10 @@ final readonly class SharingPagesController
     public function gateways(): Response
     {
         return $this->inertia->render(self::GATEWAYS_PAGE, GatewaysPage::from());
+    }
+
+    public function share(ShareRequest $request): Response
+    {
+        return $this->inertia->render(self::SHARE_PAGE, SharePage::from(['share' => $request->share()]));
     }
 }

@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Sharing\Partials;
+namespace App\Http\View\Sharing;
 
-use App\Http\Components\Component\Component;
 use App\Sharing\Data\ShareMemberData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+/**
+ * A share's own tab: its state, the type of record it shares, its gateway, when it expires and the records it holds.
+ */
 #[TypeScript]
-final class Details extends Component
+final class ShareDetailsView extends Data
 {
-    protected const string RENDERER = 'pages/sharing/partials/Details';
-
-    /** @param list<ShareMemberData> $members */
+    /**
+     * @param  list<ShareMemberData>  $members
+     */
     public function __construct(
-        string $key,
         public readonly string $state,
         public readonly string $recordType,
         public readonly string|null $gateway,
         public readonly string $expires,
         #[DataCollectionOf(ShareMemberData::class)]
         public readonly array $members,
-    ) {
-        parent::__construct($key);
-    }
+    ) {}
 }
