@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Sharing;
 
+use App\Http\Pages\Sharing\Partials\GatewayConfigureForm;
+
 use App\Http\Pages\Sharing\Gateways as GatewaySettingsPageData;
 use App\Web\Creation\SurfaceContext;
 
@@ -17,7 +19,6 @@ use App\Sharing\Support\ShareGatewayRegistry;
 use App\Support\Layout\DeclaredLayoutData;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
 use App\Web\Creation\Contracts\ContextPageBuilder;
@@ -106,7 +107,7 @@ final readonly class GatewaysBuilder implements ContextPageBuilder
             ->asNative()
             ->key('configure')
             ->native(
-                LayoutNativeData::build()->component('sharing/GatewayConfigureForm')->props($configure)->finish(),
+                GatewayConfigureForm::from(['key' => 'gateway-configure-form', 'props' => $configure]),
             )
             ->finish();
 

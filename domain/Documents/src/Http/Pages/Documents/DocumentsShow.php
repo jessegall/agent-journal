@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
+use Domain\Comments\Http\Pages\Records\Partials\RecordComments;
+use Domain\Documents\Http\Pages\Documents\Partials\DocumentComments;
+use Domain\Documents\Http\Pages\Documents\Partials\DocumentFeedback;
+use Domain\Documents\Http\Pages\Documents\Partials\DraftEditor;
+use Domain\Documents\Http\Pages\Documents\Partials\RecordLinks;
+use Domain\Documents\Http\Pages\Documents\Partials\RecordShare;
+use Domain\Documents\Http\Pages\Documents\Partials\RecoverForm;
+
 use App\Http\Pages\Page;
 
 use App\Data\Pages\RecordCard;
@@ -15,7 +23,6 @@ use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Publication\PublicationTab;
@@ -111,12 +118,10 @@ final readonly class DocumentsShow extends Page
                     ->asNative()
                     ->key('links')
                     ->native(
-                        LayoutNativeData::build()
-                            ->component('documents/RecordLinks')
-                            ->props(
-                                RecordLinksPartData::from(['source' => $label, 'links' => $links()]),
-                            )
-                            ->finish(),
+                        RecordLinks::from([
+                            'key' => 'record-links',
+                            'props' => RecordLinksPartData::from(['source' => $label, 'links' => $links()]),
+                        ]),
                     )
                     ->finish()),
                 PublicationTab::deferred(
@@ -161,7 +166,7 @@ final readonly class DocumentsShow extends Page
             ->asNative()
             ->key('lines')
             ->native(
-                LayoutNativeData::build()->component('documents/DocumentComments')->props($lines)->finish(),
+                DocumentComments::from(['key' => 'document-comments', 'props' => $lines]),
             )
             ->finish();
 
@@ -176,7 +181,7 @@ final readonly class DocumentsShow extends Page
             ->asNative()
             ->key('comments')
             ->native(
-                LayoutNativeData::build()->component('comments/RecordComments')->props($comments)->finish(),
+                RecordComments::from(['key' => 'record-comments', 'props' => $comments]),
             )
             ->finish();
 
@@ -198,7 +203,7 @@ final readonly class DocumentsShow extends Page
             ->asNative()
             ->key('feedback')
             ->native(
-                LayoutNativeData::build()->component('documents/DocumentFeedback')->props($feedback)->finish(),
+                DocumentFeedback::from(['key' => 'document-feedback', 'props' => $feedback]),
             )
             ->finish()];
     }
@@ -218,7 +223,7 @@ final readonly class DocumentsShow extends Page
                 ->asNative()
                 ->key('editing')
                 ->native(
-                    LayoutNativeData::build()->component('documents/DraftEditor')->props($editor)->finish(),
+                    DraftEditor::from(['key' => 'draft-editor', 'props' => $editor]),
                 )
                 ->finish()];
         }
@@ -234,7 +239,7 @@ final readonly class DocumentsShow extends Page
                 ->asNative()
                 ->key('editing')
                 ->native(
-                    LayoutNativeData::build()->component('documents/RecoverForm')->props($recovery)->finish(),
+                    RecoverForm::from(['key' => 'recover-form', 'props' => $recovery]),
                 )
                 ->finish()];
         }
@@ -336,7 +341,7 @@ final readonly class DocumentsShow extends Page
         $parts[] = LayoutPartData::build()
             ->asNative()
             ->key('share')
-            ->native(LayoutNativeData::build()->component('documents/RecordShare')->props($share)->finish())
+            ->native(RecordShare::from(['key' => 'record-share', 'props' => $share]))
             ->finish();
 
         return LayoutPartData::build()->asBox()->key('details')->style('stack')->children(...$parts)->finish();

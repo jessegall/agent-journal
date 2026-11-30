@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Resolvers;
 
+use Domain\Chat\Http\Pages\Chats\Partials\ChosenAgent;
+
 use App\Declarations\SlotContext;
 use App\Navigation\Contracts\SectionResolver;
 use App\Sessions\Contracts\AgentDirectory;
@@ -25,7 +27,12 @@ final readonly class ChosenAgentSection implements SectionResolver
         private AgentList $listing,
     ) {}
 
-    public function read(SlotContext $context): ChatData
+    public function read(SlotContext $context): ChosenAgent
+    {
+        return ChosenAgent::from(['key' => 'chosen-agent', 'props' => $this->content()]);
+    }
+
+    private function content(): ChatData
     {
         $main = $this->agents->mainAgentId();
         $chosen = $this->request->chosenAgent()->orElse($main)->map($this->agents->visibleAgent(...));

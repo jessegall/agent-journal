@@ -13,11 +13,12 @@ use App\Http\Requests\Connections\FileWindowRequest;
 use App\Models\Projects\ProjectBinding;
 use App\Projects\Enums\ProjectReadStatus;
 use App\Reads\PageFormRequests;
-use App\Web\Creation\Contracts\WindowBuilder;
+use App\Web\Creation\Contracts\ContextWindowBuilder;
+use App\Web\Creation\SurfaceContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 
-final readonly class FileWindowBuilder implements WindowBuilder
+final readonly class FileWindowBuilder implements ContextWindowBuilder
 {
     private const int LINE_COUNT_LIMIT = 40;
 
@@ -29,7 +30,17 @@ final readonly class FileWindowBuilder implements WindowBuilder
         private PageFormRequests $requests,
     ) {}
 
-    public function build(Request $visit): FilePaneData
+    public function build(SurfaceContext $context): FileWindow
+    {
+        $props = $this->pane($context->visit());
+
+        return FileWindow::from([
+            'key' => $context->window?->name() ?? 'connections-filewindow',
+            'props' => $props,
+        ]);
+    }
+
+    private function pane(Request $visit): FilePaneData
     {
         $path = $this->requests->forVisit(FileWindowRequest::class, $visit)->path();
 

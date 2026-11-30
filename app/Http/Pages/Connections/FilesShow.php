@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
+use App\Http\Pages\Connections\Partials\FileLinesPart;
+
 use App\Http\Pages\Page;
 
 use App\Connections\Data\FileWindowData;
 use App\Connections\Enums\FileWindowStatus;
 use App\Connections\Layout\LayoutBodyData;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Native\NativePage;
 
@@ -49,10 +50,7 @@ final readonly class FilesShow extends Page
                     ->children(LayoutPartData::build()->asBody()->key('markdown')->body($file->markdown)->finish())
                     ->finish(),
             ),
-            default => NativePage::of('file', LayoutNativeData::build()
-                ->component('connections/FileLinesPart')
-                ->props($file)
-                ->finish()),
+            default => NativePage::of('file', FileLinesPart::from(['key' => 'file-lines-part', 'props' => $file])),
         };
     }
 

@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
+use App\Http\Pages\Connections\Partials\ProjectTreePart;
+
 use App\Http\Pages\Page;
 
 use App\Connections\Data\ProjectWindowData;
 use App\Projects\Enums\ProjectWindowStatus;
 use App\Support\Layout\DeclaredLayoutData;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Native\NativePage;
 
@@ -45,10 +46,10 @@ final readonly class ProjectsShow extends Page
                 ->style('retry')
                 ->text("{$project->machineLabel} is not connected, so {$project->projectLabel} cannot be read.")
                 ->finish()),
-            default => NativePage::of('project', LayoutNativeData::build()
-                ->component('connections/ProjectTreePart')
-                ->props($project)
-                ->finish()),
+            default => NativePage::of('project', ProjectTreePart::from([
+                'key' => 'project-tree-part',
+                'props' => $project,
+            ])),
         };
     }
 

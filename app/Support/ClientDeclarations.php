@@ -245,11 +245,9 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
         $parts = [];
 
         foreach ($this->owners as $owner) {
-            foreach ($owner->nativeParts as $component) {
-                $parts[$owner->presentationName($component, false)] = $owner->componentFile(
-                    "{$owner->key} native part",
-                    $component,
-                );
+            foreach ($owner->nativeParts as $part) {
+                $binding = $this->renderers->bindings[$part];
+                $parts[$binding->wireKey()] = $binding->file;
             }
         }
 

@@ -6,9 +6,9 @@ namespace Domain\Rules\Tests\Routes;
 
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
-use Domain\Rules\Data\RulesPaneData;
 use Domain\Rules\Http\Pages\Rules\IndexBuilder as RulesPageBuilder;
 use Domain\Rules\Http\Pages\Rules\Index as RulesPageData;
+use Domain\Rules\Http\Windows\RulesWindow;
 use Domain\Rules\Http\Windows\RulesWindowBuilder;
 use Domain\Rules\RulesDomain;
 use Illuminate\Http\Request;
@@ -39,9 +39,9 @@ final class ListGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner();
         $factory = new WindowFactory($this->app);
-        $factory->register(RulesPaneData::class, RulesWindowBuilder::class);
+        $factory->register(RulesWindow::class, RulesWindowBuilder::class);
 
-        $pane = $factory->create(RulesPaneData::class, Request::create('/?q=example'));
+        $pane = $factory->create(RulesWindow::class, Request::create('/?q=example'))->props;
 
         $this->assertSame([], $pane->items);
         $this->assertSame('/rules?q=example', $pane->fullUrl);

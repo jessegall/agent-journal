@@ -6,7 +6,9 @@ namespace App\Web;
 
 use App\Access\Contracts\VisibilityCheck;
 use App\Data\Pages\RefusedWindow;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Component\ComponentTree;
+use App\Http\Components\Native\NativeWindow;
 use App\Http\Requests\Web\DeclaredPageRequest;
 use App\Navigation\Contracts\ClientOwnerAvailability;
 use App\Navigation\Contracts\WindowResults;
@@ -54,6 +56,8 @@ final readonly class PageProps
     public const string PAGE = 'page';
 
     public const string INSPECTOR = 'inspector';
+
+    public const string INSPECTOR_SECTIONS = 'inspectorSections';
 
     public const string PAGE_KEY = 'pageKey';
 
@@ -114,11 +118,24 @@ final readonly class PageProps
             );
         }
 
-        if ($request->asksFor($component, self::INSPECTOR)) {
+        if ($request->asksFor($component, self::INSPECTOR)
+            || ($request->inspectedPage() !== '' && $request->selectsProp($component, self::INSPECTOR))) {
             $props[self::INSPECTOR] = $this->scheduled(Lazy::inertia(fn () => $this->inspectorResult($request)));
         }
 
-        foreach ($this->inspectedPage($request)->map($this->sectionsOf(...))->getOrElse([]) as $section) {
+        $inspected = $this->inspectedPage($request);
+        $sections = $inspected->map($this->sectionsOf(...))->getOrElse([]);
+
+        if ($request->selectsProp($component, self::INSPECTOR_SECTIONS)) {
+            $props[self::INSPECTOR_SECTIONS] = fn () => array_values(array_map(
+                fn (RegisteredSection $section) => "inspector_{$section->propName}",
+                array_filter($sections, fn (RegisteredSection $section) => $this->visibility->allow(
+                    $section->visibilityChecks(),
+                )),
+            ));
+        }
+
+        foreach ($sections as $section) {
             $name = "inspector_{$section->propName}";
 
             if ($request->asksFor($component, $name)) {
@@ -279,23 +296,33 @@ final readonly class PageProps
 
             foreach ($instances as $instance) {
                 $name = $instance->prop($page->propName);
+                $selected = $request->asksFor($component, $name);
+                $selectedSections = array_filter($sections, fn (RegisteredSection $section) => $request->asksFor(
+                    $component,
+                    $instance->prop($section->propName),
+                ));
+                $selectedSlots = array_filter($page->page->componentSlots, fn (ComponentSlot $slot) => $request->asksFor(
+                    $component,
+                    $slot->propFor($instance),
+                ));
+
+                if (! $selected && $selectedSections === [] && $selectedSlots === []) {
+                    continue;
+                }
+
                 $available = $this->owners->isAvailable($page->owner)
                     && ($instance->copyId === null || $policy->isCopyScoped)
                     && $this->visibility->allow($checks);
 
-                if ($request->asksFor($component, $name)) {
+                if ($selected) {
                     $props[$name] = $available ? $this->scheduled(
                         $this->lazy(fn () => $this->windowResult($page, $window, $request, $instance), $policy->prop),
                         $policy->prop->live,
                     ) : RefusedWindow::make();
                 }
 
-                foreach ($sections as $section) {
+                foreach ($selectedSections as $section) {
                     $sectionName = $instance->prop($section->propName);
-
-                    if (! $request->asksFor($component, $sectionName)) {
-                        continue;
-                    }
 
                     $props[$sectionName] = $available && $this->owners->isAvailable($section->owner)
                         ? $this->scheduled(Lazy::inertia(
@@ -304,8 +331,12 @@ final readonly class PageProps
                         : RefusedWindow::make();
                 }
 
-                if ($available && $request->isPartialFor($component)) {
+                if ($available && $selectedSlots !== []) {
                     $props = [...$props, ...$this->componentSlots($page, $request, $component, $instance)];
+                } elseif (! $available) {
+                    foreach ($selectedSlots as $slot) {
+                        $props[$slot->propFor($instance)] = RefusedWindow::make();
+                    }
                 }
             }
         }
@@ -361,6 +392,10 @@ final readonly class PageProps
                 $made = $this->windows->create($window->type, $request->windowVisit($instance), window: $instance);
                 $policy->assertRows($made);
 
+                if ($made instanceof NativeWindow) {
+                    $this->policies->forType($made->props::class)->assertRows($made->props);
+                }
+
                 return $made;
             },
         );
@@ -400,9 +435,8 @@ final readonly class PageProps
     private function inspectedPage(DeclaredPageRequest $request): Option
     {
         return $this->declarations->pageOrNone($request->inspectedPage())->filter(
-            fn (
-                RegisteredPage $found,
-            ) => $found->page->opensIn === PageDestination::Inspector,
+            fn (RegisteredPage $found) => $found->page->opensIn === PageDestination::Inspector
+                && $this->owners->isAvailable($found->owner),
         );
     }
 
@@ -449,11 +483,19 @@ final readonly class PageProps
             $section->key,
             $section->visibilityChecks(),
             $section->resolver,
-            fn () => $this->readers->sectionReader(
-                $section->key,
-                $section->resolver,
-                $instance === null ? $request->visit($request->plainQuery(), $route) : $request->windowVisit($instance),
-            )->read($this->contexts->contextFor($section->slot, $argument->get())),
+            function () use ($section, $request, $route, $instance, $argument): Data {
+                $visit = $instance === null
+                    ? $request->visit($request->plainQuery(), $route)
+                    : $request->windowVisit($instance);
+                $reader = $this->readers->sectionReader($section->key, $section->resolver, $visit);
+                $part = $reader->read($this->contexts->contextFor($section->slot, $argument->get()));
+
+                if ($part instanceof Component) {
+                    $this->componentTree->assertValid($part);
+                }
+
+                return $part;
+            },
         );
     }
 

@@ -26,7 +26,7 @@ final class HomeGetTest extends GuardedRouteEntryTestCase
                 ->component('layout/DeclaredLayout')
                 ->where('page.status', 'ready')
                 ->where('page.data.root.style', 'full')
-                ->where('page.data.root.children.0.native.component', 'web/HomeDeskPart')
+                ->where('page.data.root.children.0.native.renderer', 'web:web/pages/web/HomeDeskPart')
                 ->has('page.data.root.children.0.native.props.windows')
                 ->missing('page.data.shown'),
         );
@@ -45,6 +45,7 @@ final class HomeGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner()->installProfiles();
         $copy = 'window_web_asks__123456abcdef';
+        $secondCopy = 'window_web_asks__abcdef123456';
         $notices = 'section_web_bar_accounts_notices';
 
         $this->actingAs($journal->ownerUser())->get(route('home'))->assertInertia(
@@ -52,15 +53,19 @@ final class HomeGetTest extends GuardedRouteEntryTestCase
                 ->has('page')
                 ->missing($copy)
                 ->missing($notices)
-                ->reloadOnly($copy, fn (AssertableInertia $same) => $same
+                ->reloadOnly([$copy, $secondCopy], fn (AssertableInertia $same) => $same
                     ->where('title', 'Home')
                     ->where("{$copy}.status", 'ready')
-                    ->where("{$copy}.data.items", [])
+                    ->where("{$copy}.data.key", 'web.asks~123456abcdef')
+                    ->where("{$copy}.data.props.items", [])
+                    ->where("{$secondCopy}.data.key", 'web.asks~abcdef123456')
+                    ->where("{$secondCopy}.data.props.items", [])
                     ->missing('page')
                     ->missing($notices))
                 ->loadDeferredProps($notices, fn (AssertableInertia $later) => $later
                     ->where('title', 'Home')
                     ->where("{$notices}.status", 'ready')
+                    ->where("{$notices}.data.renderer", 'accounts:profiles/pages/accounts/AccountNotices')
                     ->missing($copy)
                     ->missing('page'))
                 ->reload(

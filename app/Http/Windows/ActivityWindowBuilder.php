@@ -8,16 +8,26 @@ use App\Agents\Activity\Data\ActivityPaneData;
 use App\Hosts\Contracts\ServedEnvironment;
 use App\Models\Agents\ActivityEntry;
 use App\Http\Components\Collection\LayoutRowData;
-use App\Web\Creation\Contracts\WindowBuilder;
+use App\Web\Creation\Contracts\ContextWindowBuilder;
+use App\Web\Creation\SurfaceContext;
 use App\Web\Creation\SurfaceAttributeMap;
 use App\Web\Values\PaneExcerpt;
-use Illuminate\Http\Request;
 
-final readonly class ActivityWindowBuilder implements WindowBuilder
+final readonly class ActivityWindowBuilder implements ContextWindowBuilder
 {
     public function __construct(private ServedEnvironment $served, private SurfaceAttributeMap $policies) {}
 
-    public function build(Request $visit): ActivityPaneData
+    public function build(SurfaceContext $context): ActivityWindow
+    {
+        $props = $this->pane();
+
+        return ActivityWindow::from([
+            'key' => $context->window?->name() ?? 'web-activitywindow',
+            'props' => $props,
+        ]);
+    }
+
+    private function pane(): ActivityPaneData
     {
         $policy = $this->policies->forType(ActivityPaneData::class);
 

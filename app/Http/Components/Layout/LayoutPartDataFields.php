@@ -10,7 +10,7 @@ use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Dialog\LayoutDialogData;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Progress\LayoutProgressData;
 use App\Http\Components\Tabs\LayoutTabData;
 
@@ -53,7 +53,7 @@ final class LayoutPartDataFields
 
     private LayoutBodyData|Optional $body;
 
-    private LayoutNativeData|Optional $native;
+    private Component|Optional $native;
 
     private LayoutMenuData|Optional $menu;
 
@@ -173,7 +173,7 @@ final class LayoutPartDataFields
         return $this;
     }
 
-    public function native(LayoutNativeData|Optional $native): self
+    public function native(Component|Optional $native): self
     {
         $this->native = $native;
 

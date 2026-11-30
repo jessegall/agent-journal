@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Resolvers;
 
+use Domain\Plans\Http\Pages\Plans\Partials\TaskPlan;
+
 use App\Actors\Contracts\CurrentActor;
 use App\Declarations\SlotContext;
 use App\Navigation\Contracts\SectionResolver;
@@ -23,7 +25,12 @@ final readonly class TaskPlanSection implements SectionResolver
         private TaskVisibility $tasks,
     ) {}
 
-    public function read(SlotContext $context): TaskPlanData
+    public function read(SlotContext $context): TaskPlan
+    {
+        return TaskPlan::from(['key' => 'task-plan', 'props' => $this->content($context)]);
+    }
+
+    private function content(SlotContext $context): TaskPlanData
     {
         $this->actors->actor();
         $taskId = (string) $context->id;

@@ -4,6 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Documents;
 
+use Domain\Documents\Http\Pages\Documents\Partials\RecoverForm;
+
+use Domain\Documents\Http\Pages\Documents\Partials\DraftEditor;
+
+use Domain\Documents\Http\Pages\Documents\Partials\DocumentFeedback;
+
+use Domain\Documents\Http\Pages\Documents\Partials\DocumentComments;
+
+use Domain\Documents\Http\Pages\Documents\Partials\RecordShare;
+
+use Domain\Documents\Http\Pages\Documents\Partials\RecordLinks;
+
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -101,6 +113,7 @@ use Domain\Documents\Http\Pages\Reports\ShowBuilder as ReportPageBuilder;
 use Domain\Documents\Http\Pages\Reports\Show as ReportPageData;
 use Domain\Documents\Http\Pages\Revisions\ShowBuilder as RevisionPageBuilder;
 use Domain\Documents\Http\Pages\Revisions\Show as RevisionPageData;
+use Domain\Documents\Http\Windows\DocumentsWindow;
 use Domain\Documents\Http\Windows\DocumentsWindowBuilder;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
@@ -319,17 +332,17 @@ final class DocumentsDomain extends Domain implements
      * The native parts the record layouts mount: a record's comments, a document's line comments and feedback, its links
      * and its share control, and a document's draft editor and the form that recovers a held draft.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
         return [
-            'DocumentComments.vue',
-            'DocumentFeedback.vue',
-            'DraftEditor.vue',
-            'RecordLinks.vue',
-            'RecordShare.vue',
-            'RecoverForm.vue',
+            DocumentComments::class,
+            DocumentFeedback::class,
+            DraftEditor::class,
+            RecordLinks::class,
+            RecordShare::class,
+            RecoverForm::class,
         ];
     }
 
@@ -343,7 +356,7 @@ final class DocumentsDomain extends Domain implements
                 ->pageType(LibraryPageData::class)
                 ->pageBuilder(LibraryPageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(DocumentsPaneData::class, DocumentsWindowBuilder::class, 'DocumentsPane.vue')
+                ->withWindow(DocumentsWindow::class, DocumentsWindowBuilder::class, 'DocumentsPane.vue')
                 ->finish()
                 ->onHome(27)
                 ->withWindowFields('page', 'query', 'state', 'after', 'type')

@@ -6,10 +6,10 @@ namespace Domain\Documents\Tests\Routes;
 
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
-use Domain\Documents\Data\DocumentsPaneData;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Http\Pages\Documents\IndexBuilder as LibraryPageBuilder;
 use Domain\Documents\Http\Pages\Documents\Index as LibraryPageData;
+use Domain\Documents\Http\Windows\DocumentsWindow;
 use Domain\Documents\Http\Windows\DocumentsWindowBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -30,9 +30,9 @@ final class LibraryGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner();
         $factory = new WindowFactory($this->app);
-        $factory->register(DocumentsPaneData::class, DocumentsWindowBuilder::class);
+        $factory->register(DocumentsWindow::class, DocumentsWindowBuilder::class);
 
-        $pane = $factory->create(DocumentsPaneData::class, Request::create('/?type=report'));
+        $pane = $factory->create(DocumentsWindow::class, Request::create('/?type=report'))->props;
 
         $this->assertSame([], $pane->items);
         $this->assertSame('/documents?type=report', $pane->fullUrl);

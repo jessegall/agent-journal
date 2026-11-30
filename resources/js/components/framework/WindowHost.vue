@@ -6,6 +6,8 @@ import { useWindowProps } from "@/composables/useWindowProps";
 import { provideHostProp } from "../../framework/hostProp";
 import { provideWindowKey } from "../../framework/useWindowQuery";
 import { bindWindowProp } from "@/framework/windowState";
+import ComponentView from "@/components/ComponentView/ComponentView.vue";
+import { isComponentNode } from "@/components/ComponentView/componentNode";
 import ResultView from "./ResultView.vue";
 
 /**
@@ -14,7 +16,7 @@ import ResultView from "./ResultView.vue";
  */
 const props = withDefaults(
   defineProps<{
-    component: Component;
+    component?: Component;
     propName: string;
     pageKey?: string;
     askOnStart?: boolean;
@@ -56,7 +58,8 @@ const { result, keptData, retry } = useWindowProps(
       @close="emit('close')"
     >
       <template #content="{ data }">
-        <component v-if="pageKey === undefined" :is="component" :data="data" />
+        <ComponentView v-if="isComponentNode(data)" :node="data" />
+        <component v-else-if="pageKey === undefined" :is="component" :data="data" />
         <component
           v-else
           :is="component"

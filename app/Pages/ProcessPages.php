@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Http\Pages\ProcessRuns\Partials\RunView;
+
+use App\Http\Pages\Requests\Partials\RequestWindow;
+
 use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\CommandRules\Enums\AdmissionRefusalCode;
 use App\CommandRules\Enums\AnalysisLimit;
@@ -129,13 +133,13 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
      * The native parts the process layouts mount: the bundle activations of the review list, one request's review and
      * one run's live cards with their streamed output.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
         return [
-            'RequestWindow.vue',
-            'RunView.vue',
+            RequestWindow::class,
+            RunView::class,
         ];
     }
 

@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Activity;
 
+use App\Http\Pages\Activity\Partials\ActivityFeedPart;
+
 use App\Http\Pages\Page;
 
 use App\Agents\Activity\Data\ActivityWindowData;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Native\NativePage;
 
 /**
@@ -20,7 +21,7 @@ final readonly class ActivityShow extends Page
     {
         return NativePage::of(
             'activity',
-            LayoutNativeData::build()->component('web/ActivityFeedPart')->props($activity)->finish(),
+            ActivityFeedPart::from(['key' => 'activity-feed-part', 'props' => $activity]),
         );
     }
 }

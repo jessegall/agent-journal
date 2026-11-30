@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Activity;
+namespace App\Http\Pages\Terminals;
+
+use App\Http\Pages\Terminals\Show as TerminalPageData;
 
 use App\Support\Layout\DeclaredLayoutData;
 use App\Web\Creation\Exceptions\MissingFields;
 
-final class ActivityPageDataFields
+final class ShowFields
 {
     private DeclaredLayoutData $shown;
 
@@ -18,12 +20,12 @@ final class ActivityPageDataFields
         return $this;
     }
 
-    public function finish(): ActivityPageData
+    public function finish(): TerminalPageData
     {
         if (! isset($this->shown)) {
-            throw MissingFields::forType(ActivityPageData::class, 'shown');
+            throw MissingFields::forType(TerminalPageData::class, 'shown');
         }
 
-        return new ActivityPageData(shown: $this->shown);
+        return TerminalPageData::showing($this->shown);
     }
 }

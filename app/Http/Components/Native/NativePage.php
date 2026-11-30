@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Native;
 
+use App\Http\Components\Component\Component;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Support\Layout\DeclaredLayoutData;
 
@@ -12,7 +13,7 @@ use App\Support\Layout\DeclaredLayoutData;
  */
 final readonly class NativePage
 {
-    public static function of(string $key, LayoutNativeData $native): DeclaredLayoutData
+    public static function of(string $key, Component $native): DeclaredLayoutData
     {
         return DeclaredLayoutData::build()
             ->root(

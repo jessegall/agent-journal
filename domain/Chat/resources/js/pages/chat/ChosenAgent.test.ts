@@ -29,7 +29,7 @@ function chatWith(agent: Partial<AgentOptionData>, isSetupRequired = false): Cha
 
 describe("ChosenAgent", () => {
   it("is the chat bar's tabs alone: no agent picker, status or session actions of its own", () => {
-    const bar = mount(ChosenAgent, { props: { data: chatWith({}) } });
+    const bar = mount(ChosenAgent, { props: chatWith({}) });
 
     expect(bar.find("[data-chat-tabs]").exists()).toBe(true);
     expect(bar.find("[data-chat-list-trigger]").exists()).toBe(false);
@@ -39,7 +39,7 @@ describe("ChosenAgent", () => {
   });
 
   it("says when the installation has no main agent yet", () => {
-    const bar = mount(ChosenAgent, { props: { data: chatWith({}, true) } });
+    const bar = mount(ChosenAgent, { props: chatWith({}, true) });
 
     expect(bar.text()).toContain("No main agent yet");
   });

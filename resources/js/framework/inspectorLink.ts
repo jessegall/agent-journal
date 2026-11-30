@@ -9,13 +9,13 @@ import { setWindowFields, windowFields } from "./windowState";
 export function openInspector(page: string, record: Record<string, string>): void {
   const cleared = Object.fromEntries(Object.keys(windowFields("inspector")).map((key) => [key, undefined]));
   setWindowFields("inspector", { ...cleared, ...record, page });
-  router.reload({ only: ["inspector"], preserveErrors: true });
+  router.reload({ only: ["inspector", "inspectorSections"], preserveErrors: true });
 }
 
 export function closeInspector(): void {
   const cleared = Object.fromEntries(Object.keys(windowFields("inspector")).map((key) => [key, undefined]));
   setWindowFields("inspector", cleared);
-  router.reload({ only: ["inspector"], preserveErrors: true });
+  router.reload({ only: ["inspector", "inspectorSections"], preserveErrors: true });
 }
 
 /**

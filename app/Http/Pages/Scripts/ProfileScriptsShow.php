@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Scripts;
 
+use App\Http\Pages\Scripts\Partials\ScriptEditorPart;
+
 use App\Http\Pages\Page;
 
 use App\Profiles\Data\ProfileScriptData;
 use App\Support\Layout\DeclaredLayoutData;
 use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 
 /**
@@ -24,7 +25,7 @@ final readonly class ProfileScriptsShow extends Page
             ->withStanding(LayoutPartData::build()
                 ->asNative()
                 ->key('editor')
-                ->native(LayoutNativeData::build()->component('scripts/ScriptEditorPart')->props($script)->finish())
+                ->native(ScriptEditorPart::from(['key' => 'script-editor-part', 'props' => $script]))
                 ->finish())
             ->headed();
     }

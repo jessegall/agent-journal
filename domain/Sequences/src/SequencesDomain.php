@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences;
 
+use Domain\Sequences\Http\Pages\Sequences\Partials\SequenceEditor;
+
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -87,11 +89,11 @@ final class SequencesDomain extends Domain implements
     /**
      * The native part a declared page mounts to edit the steps of a sequence definition.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
-        return ['SequenceEditor.vue'];
+        return [SequenceEditor::class];
     }
 
     public function navigation(): array

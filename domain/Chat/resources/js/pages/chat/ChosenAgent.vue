@@ -11,21 +11,21 @@ import { useChatListShortcut } from "../../composables/useChatBarAsks";
  * Home's part of the one chat bar: the open chats as tabs with New chat and the chat layout. The chosen agent is named
  * in its chat, above the composer; here its state changes are read out, and Option+F opens its chat list.
  */
-const props = defineProps<{ data: ChatData }>();
+const props = defineProps<ChatData>();
 
 const viewerId = useAppContext().viewer.value.id ?? "guest";
 const openChats = useOpenChats(viewerId);
 
 // Option+F opens the list of the chosen agent's chat: one listener for Home.
-useChatListShortcut(() => props.data.selectedAgentId);
+useChatListShortcut(() => props.selectedAgentId);
 
 // The chats that have a column now: the chosen one, and side by side those beside it.
 const columnAgentIds = computed(() =>
-  openChats.chats.columns > 1 && props.data.selectedAgentId !== undefined
-    ? [props.data.selectedAgentId, ...openChats.besideOf(props.data.selectedAgentId)]
+  openChats.chats.columns > 1 && props.selectedAgentId !== undefined
+    ? [props.selectedAgentId, ...openChats.besideOf(props.selectedAgentId)]
     : [],
 );
-const selected = computed(() => props.data.agents.find((agent) => agent.id === props.data.selectedAgentId));
+const selected = computed(() => props.agents.find((agent) => agent.id === props.selectedAgentId));
 const announcement = useStatusAnnouncement(
   () => selected.value?.status,
   () => false,
@@ -35,12 +35,12 @@ const announcement = useStatusAnnouncement(
 <template>
   <div class="relative z-90 flex h-full min-w-0 flex-1 items-center gap-2" data-chosen-agent>
     <ChatTabs
-      :agents="data.agents"
-      :next-agents="data.nextAgents"
-      :selected-agent-id="data.selectedAgentId"
+      :agents="agents"
+      :next-agents="nextAgents"
+      :selected-agent-id="selectedAgentId"
       :column-agent-ids="columnAgentIds"
     />
-    <template v-if="data.isSetupRequired">
+    <template v-if="isSetupRequired">
       <span class="text-small whitespace-nowrap text-text-3"
         >No main agent yet: run <code>php artisan agents:install</code>.</span
       >

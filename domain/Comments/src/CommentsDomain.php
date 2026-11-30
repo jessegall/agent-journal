@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments;
 
+use Domain\Comments\Http\Pages\Records\Partials\RecordComments;
+
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -89,11 +91,11 @@ final class CommentsDomain extends Domain implements
     /**
      * The native part a record page mounts for its comments.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
-        return ['RecordComments.vue'];
+        return [RecordComments::class];
     }
 
     public function linkRecords(): array

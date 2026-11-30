@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import type { Component } from 'vue';
 import { computed, reactive } from 'vue';
 import PaneGrid from '@/web/pages/web/partials/PaneGrid.vue';
 import { showWindow } from '@/components/panes/arrangement';
@@ -33,10 +32,10 @@ const openingFiles = reactive(new Set<string>());
  */
 function resultOf(
     propName: string,
-): WindowResult<{ path?: string }> | undefined {
+): WindowResult<{ props: { path?: string } }> | undefined {
     // page.props is replaced on each visit, so it is read here, never kept.
     return page.props[propName] as
-        | WindowResult<{ path?: string }>
+        | WindowResult<{ props: { path?: string } }>
         | undefined;
 }
 
@@ -53,7 +52,7 @@ const layout = providePaneLayout('home-layout', () =>
         const hosted = hostedWindow(key);
         const result = hosted === undefined ? undefined : resultOf(hosted.propName);
 
-        return result?.status === 'ready' ? result.data.path?.split('/').pop() : undefined;
+        return result?.status === 'ready' ? result.data.props.path?.split('/').pop() : undefined;
     },
 );
 
@@ -150,9 +149,6 @@ function showIn(hosted: { propName: string; queryKey: string }, path: string): v
     });
 }
 
-function componentOf(window: HomeWindowData): Component {
-    return componentNamed(window.component);
-}
 </script>
 
 <template>
@@ -179,7 +175,6 @@ function componentOf(window: HomeWindowData): Component {
                     >
                         <template v-if="hosted !== undefined">
                             <WindowHost
-                                :component="componentOf(hosted.window)"
                                 :prop-name="hosted.propName"
                                 :page-key="hosted.queryKey"
                                 :subject="hosted.window.title"

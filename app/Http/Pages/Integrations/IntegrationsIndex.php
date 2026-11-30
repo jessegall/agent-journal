@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Integrations;
 
+use App\Http\Pages\Integrations\Partials\IntegrationConnectPart;
+
 use App\Http\Pages\Page;
 
 use App\Connections\Data\IntegrationAccountData;
@@ -20,7 +22,6 @@ use App\Http\Components\List\EmptyListState;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\List\ListPage;
@@ -315,7 +316,7 @@ final readonly class IntegrationsIndex extends Page
         return LayoutPartData::build()
             ->asNative()
             ->key('connect')
-            ->native(LayoutNativeData::build()->component('connections/IntegrationConnectPart')->props($props)->finish())
+            ->native(IntegrationConnectPart::from(['key' => 'integration-connect-part', 'props' => $props]))
             ->finish();
     }
 

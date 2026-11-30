@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
+use App\Http\Pages\Connections\Partials\ConnectedProjectsPart;
+
 use App\Http\Pages\Page;
 
 use App\Connections\Data\ConnectProjectWindowData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Settings\SettingsRow;
 
@@ -23,10 +24,7 @@ final readonly class ConnectedProjectsGroup extends Page
             ->asNative()
             ->key('projects')
             ->native(
-                LayoutNativeData::build()
-                    ->component('connections/ConnectedProjectsPart')
-                    ->props($connections)
-                    ->finish(),
+                ConnectedProjectsPart::from(['key' => 'connected-projects-part', 'props' => $connections]),
             )
             ->finish();
 

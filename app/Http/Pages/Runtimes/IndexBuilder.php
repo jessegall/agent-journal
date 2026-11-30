@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Runtimes;
 
+use App\Http\Pages\Runtimes\Partials\RuntimeCard;
+use App\Http\Pages\Runtimes\Partials\RuntimeRefusal;
+
 use App\Http\Pages\Runtimes\Index as RuntimeStatusPageData;
 use App\Web\Creation\SurfaceContext;
 
@@ -13,7 +16,6 @@ use App\Processes\Data\RuntimeStatus;
 use App\Sessions\Contracts\RuntimeResolver;
 use App\Support\Layout\DeclaredLayoutData;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 
@@ -55,10 +57,10 @@ final readonly class IndexBuilder implements ContextPageBuilder
                 ->asNative()
                 ->key('refusal')
                 ->native(
-                    LayoutNativeData::build()
-                        ->component('web/RuntimeRefusal')
-                        ->props(RecoveryRefusalPartData::from(['errorKey' => 'review']))
-                        ->finish(),
+                    RuntimeRefusal::from([
+                        'key' => 'runtime-refusal',
+                        'props' => RecoveryRefusalPartData::from(['errorKey' => 'review']),
+                    ]),
                 )
                 ->finish(),
         ];
@@ -145,7 +147,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
                 LayoutPartData::build()
                     ->asNative()
                     ->key('live')
-                    ->native(LayoutNativeData::build()->component('web/RuntimeCard')->props($entry)->finish())
+                    ->native(RuntimeCard::from(['key' => 'runtime-card', 'props' => $entry]))
                     ->finish(),
             )
             ->finish();

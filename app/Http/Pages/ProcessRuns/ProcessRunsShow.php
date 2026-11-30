@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ProcessRuns;
 
+use App\Http\Pages\ProcessRuns\Partials\RunView;
+
 use App\Http\Pages\Page;
 
 use App\Processes\Data\RunWindowData;
 use App\Support\Layout\DeclaredLayoutData;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Detail\LayoutBackData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 
 /**
@@ -25,7 +26,7 @@ final readonly class ProcessRunsShow extends Page
             ->withStanding(LayoutPartData::build()
                 ->asNative()
                 ->key('detail')
-                ->native(LayoutNativeData::build()->component('processes/RunView')->props($detail)->finish())
+                ->native(RunView::from(['key' => 'run-view', 'props' => $detail]))
                 ->finish())
             ->layout();
     }

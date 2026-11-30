@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Terminals;
 
+use App\Http\Pages\Terminals\Partials\AgentTerminalPart;
+
 use App\Http\Pages\Page;
 
 use App\Support\Layout\DeclaredLayoutData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Native\NativePage;
 use App\Terminals\Data\TerminalWindowData;
 
@@ -20,7 +21,7 @@ final readonly class TerminalsShow extends Page
     {
         return NativePage::of(
             'terminal',
-            LayoutNativeData::build()->component('web/AgentTerminalPart')->props($terminal)->finish(),
+            AgentTerminalPart::from(['key' => 'agent-terminal-part', 'props' => $terminal]),
         );
     }
 }

@@ -34,6 +34,7 @@ use Domain\Rules\Http\Controllers\ApproveRuleController;
 use Domain\Rules\Http\Controllers\DenyRuleController;
 use Domain\Rules\Http\Pages\Rules\IndexBuilder as RulesPageBuilder;
 use Domain\Rules\Http\Pages\Rules\Index as RulesPageData;
+use Domain\Rules\Http\Windows\RulesWindow;
 use Domain\Rules\Http\Windows\RulesWindowBuilder;
 use Domain\Rules\Mcp\Resources\RulesResource;
 use Domain\Rules\Mcp\Tools\ProposeRuleTool;
@@ -112,7 +113,7 @@ final class RulesDomain extends Domain implements
                 ->pageType(RulesPageData::class)
                 ->pageBuilder(RulesPageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(RulesPaneData::class, RulesWindowBuilder::class, 'RulesPane.vue')
+                ->withWindow(RulesWindow::class, RulesWindowBuilder::class, 'RulesPane.vue')
                 ->finish()
                 ->onHome(30)
                 ->withWindowFields('q', 'page', 'rule', 'state', 'status')

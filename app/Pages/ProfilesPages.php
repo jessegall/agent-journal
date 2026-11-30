@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Http\Pages\Accounts\Partials\AddAccountPart;
+
 use App\Http\Pages\Accounts\Partials\Reader;
 use App\Http\Pages\Accounts\Resolvers\SelectedAccountReader;
 use App\Web\Declarations\ComponentSlot;
@@ -92,13 +94,12 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
      * The native parts the Accounts layout mounts: the account list with its setup, sign-in and recovery, and the
      * add-account wizard its Add account action opens.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
         return [
-            'AccountsWindow.vue',
-            'AddAccountPart.vue',
+            AddAccountPart::class,
         ];
     }
 

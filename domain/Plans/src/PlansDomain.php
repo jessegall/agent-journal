@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans;
 
+use Domain\Plans\Http\Pages\Plans\Partials\PlanWindow;
+
+use Domain\Plans\Http\Pages\Plans\Partials\PhaseTasksPart;
+
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -76,6 +80,7 @@ use Domain\Plans\Http\Pages\Plans\TaskBuilder as PlanTaskPageBuilder;
 use Domain\Plans\Http\Pages\Plans\Task as PlanTaskPageData;
 use Domain\Plans\Http\Pages\Resolvers\TaskPlanSection;
 use Domain\Plans\Http\Pages\Resolvers\WaitingPlansSection;
+use Domain\Plans\Http\Windows\PlansWindow;
 use Domain\Plans\Http\Windows\PlansWindowBuilder;
 use Domain\Plans\Mcp\Resources\PlanResource;
 use Domain\Plans\Models\Phase;
@@ -245,13 +250,13 @@ final class PlansDomain extends Domain implements
      * The native parts the plan layouts mount: the plan's reader with its outline, start and review, and a phase's
      * tasks a page at a time.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
         return [
-            'PhaseTasksPart.vue',
-            'PlanWindow.vue',
+            PhaseTasksPart::class,
+            PlanWindow::class,
         ];
     }
 
@@ -265,7 +270,7 @@ final class PlansDomain extends Domain implements
                 ->pageType(PlansPageData::class)
                 ->pageBuilder(PlansPageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(PlansPaneData::class, PlansWindowBuilder::class, 'PlansPane.vue')
+                ->withWindow(PlansWindow::class, PlansWindowBuilder::class, 'PlansPane.vue')
                 ->finish()
                 ->onHome(20)
                 ->withWindowFields('q', 'page', 'state', 'plan')

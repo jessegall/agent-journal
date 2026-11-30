@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Reports;
 
+use App\Http\Pages\Records\Partials\ReadReceipt;
+use Domain\Comments\Http\Pages\Records\Partials\RecordComments;
+use Domain\Documents\Http\Pages\Documents\Partials\RecordLinks;
+use Domain\Documents\Http\Pages\Documents\Partials\RecordShare;
+
 use App\Http\Pages\Page;
 
 use App\Connections\Layout\LayoutBodyData;
@@ -14,7 +19,6 @@ use App\Support\Layout\DeclaredLayoutData;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Publication\PublicationPage;
@@ -63,10 +67,10 @@ final readonly class ReportsShow extends Page
                         ->asNative()
                         ->key('receipt')
                         ->native(
-                            LayoutNativeData::build()
-                                ->component('web/ReadReceipt')
-                                ->props(new ReadReceiptPartData('report', (string) $number))
-                                ->finish(),
+                            ReadReceipt::from([
+                                'key' => 'read-receipt',
+                                'props' => new ReadReceiptPartData('report', (string) $number),
+                            ]),
                         )
                         ->finish(),
                 ],
@@ -80,12 +84,10 @@ final readonly class ReportsShow extends Page
                         ->asNative()
                         ->key('links')
                         ->native(
-                            LayoutNativeData::build()
-                                ->component('documents/RecordLinks')
-                                ->props(
-                                    RecordLinksPartData::from(['source' => $label, 'links' => $links()]),
-                                )
-                                ->finish(),
+                            RecordLinks::from([
+                                'key' => 'record-links',
+                                'props' => RecordLinksPartData::from(['source' => $label, 'links' => $links()]),
+                            ]),
                         )
                         ->finish()),
                     PublicationTab::deferred(
@@ -119,7 +121,7 @@ final readonly class ReportsShow extends Page
             ->asNative()
             ->key('comments')
             ->native(
-                LayoutNativeData::build()->component('comments/RecordComments')->props($comments)->finish(),
+                RecordComments::from(['key' => 'record-comments', 'props' => $comments]),
             )
             ->finish();
 
@@ -207,7 +209,7 @@ final readonly class ReportsShow extends Page
         $parts[] = LayoutPartData::build()
             ->asNative()
             ->key('share')
-            ->native(LayoutNativeData::build()->component('documents/RecordShare')->props($share)->finish())
+            ->native(RecordShare::from(['key' => 'record-share', 'props' => $share]))
             ->finish();
 
         return LayoutPartData::build()->asBox()->key('details')->style('stack')->children(...$parts)->finish();

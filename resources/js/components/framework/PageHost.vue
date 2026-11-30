@@ -13,6 +13,7 @@ import {
 } from "@/composables/usePageChanges";
 import WindowOfferPicker from "./WindowOfferPicker.vue";
 import ResultView from "./ResultView.vue";
+import Inspector from "./Inspector.vue";
 
 /**
  * A declared page of its own: its reader's result, handed to the page's component as its one data prop, and the
@@ -62,7 +63,9 @@ watch(
   <template v-if="page.status === 'ready' && page.offer !== undefined">
     <WindowOfferPicker :offer="page.offer" />
   </template>
-  <ResultView
+  <div class="flex h-full min-h-0">
+    <div class="min-w-0 flex-1">
+      <ResultView
     :result="page"
     :kept-data="keptData"
     is-window
@@ -74,5 +77,8 @@ watch(
     <template #content="{ data }">
       <component :is="component" :data="data" />
     </template>
-  </ResultView>
+      </ResultView>
+    </div>
+    <Inspector />
+  </div>
 </template>

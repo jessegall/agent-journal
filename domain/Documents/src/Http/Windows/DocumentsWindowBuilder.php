@@ -6,7 +6,8 @@ namespace Domain\Documents\Http\Windows;
 
 use App\Reads\PageFormRequests;
 use App\Http\Components\Collection\LayoutRowData;
-use App\Web\Creation\Contracts\WindowBuilder;
+use App\Web\Creation\Contracts\ContextWindowBuilder;
+use App\Web\Creation\SurfaceContext;
 use App\Web\Creation\SurfaceAttributeMap;
 use Domain\Documents\Contracts\Documents\DocumentResolver;
 use Domain\Documents\Contracts\Reports\ReportResolver;
@@ -16,7 +17,7 @@ use Domain\Documents\Enums\LibraryTypeFilter;
 use Domain\Documents\Http\Requests\ListRecordsRequest;
 use Illuminate\Http\Request;
 
-final readonly class DocumentsWindowBuilder implements WindowBuilder
+final readonly class DocumentsWindowBuilder implements ContextWindowBuilder
 {
     public function __construct(
         private PageFormRequests $requests,
@@ -25,7 +26,17 @@ final readonly class DocumentsWindowBuilder implements WindowBuilder
         private ReportResolver $reports,
     ) {}
 
-    public function build(Request $visit): DocumentsPaneData
+    public function build(SurfaceContext $context): DocumentsWindow
+    {
+        $props = $this->pane($context->visit());
+
+        return DocumentsWindow::from([
+            'key' => $context->window?->name() ?? 'documents-documentswindow',
+            'props' => $props,
+        ]);
+    }
+
+    private function pane(Request $visit): DocumentsPaneData
     {
         $input = $this->requests->forVisit(ListRecordsRequest::class, $visit);
         $filters = $input->filters();

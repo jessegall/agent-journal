@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Home;
 
+use App\Http\Pages\Home\Partials\HomeDeskPart;
+
 use App\Http\Pages\Page;
 
 use App\Data\Pages\HomeData;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Native\NativePage;
 
 /**
@@ -19,6 +20,6 @@ final readonly class HomeShow extends Page
 {
     public function of(HomeData $home): DeclaredLayoutData
     {
-        return NativePage::of('home', LayoutNativeData::build()->component('web/HomeDeskPart')->props($home)->finish());
+        return NativePage::of('home', HomeDeskPart::from(['key' => 'home-desk-part', 'props' => $home]));
     }
 }

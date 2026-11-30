@@ -141,7 +141,8 @@ export function windowIdentity(instance: string, path: string | null = null): st
 }
 
 export function propWindowIdentity(prop: string): string {
-    const instance = instancesByProp.get(prop) ?? (prop === 'inspector' ? 'inspector' : null);
+    const isInspector = prop === 'inspector' || prop === 'inspectorSections' || prop.startsWith('inspector_');
+    const instance = instancesByProp.get(prop) ?? (isInspector ? 'inspector' : null);
 
     return instance === null ? activeScope.value : windowIdentity(instance, pathsByProp.get(prop) ?? null);
 }

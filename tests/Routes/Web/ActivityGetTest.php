@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Web;
 
-use App\Agents\Activity\Data\ActivityPaneData;
+use App\Http\Windows\ActivityWindow;
 use App\Http\Windows\ActivityWindowBuilder;
 use App\Web\Creation\WindowFactory;
 use Illuminate\Http\Request;
@@ -25,9 +25,9 @@ final class ActivityGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner();
         $factory = new WindowFactory($this->app);
-        $factory->register(ActivityPaneData::class, ActivityWindowBuilder::class);
+        $factory->register(ActivityWindow::class, ActivityWindowBuilder::class);
 
-        $pane = $factory->create(ActivityPaneData::class, Request::create('/'));
+        $pane = $factory->create(ActivityWindow::class, Request::create('/'))->props;
 
         $this->assertCount(0, $pane->items);
         $this->assertSame(route('web.activity', absolute: false), $pane->fullUrl);
@@ -42,7 +42,7 @@ final class ActivityGetTest extends GuardedRouteEntryTestCase
                 ->component('layout/DeclaredLayout')
                 ->where('page.status', 'ready')
                 ->where('page.data.root.style', 'full')
-                ->where('page.data.root.children.0.native.component', 'web/ActivityFeedPart')
+                ->where('page.data.root.children.0.native.renderer', 'web:web/pages/web/ActivityFeedPart')
                 ->has('page.data.root.children.0.native.props.events')
                 ->missing('page.data.shown'),
         );

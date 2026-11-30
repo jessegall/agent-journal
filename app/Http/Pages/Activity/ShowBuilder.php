@@ -2,26 +2,28 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages;
+namespace App\Http\Pages\Activity;
+
+use App\Web\Creation\SurfaceContext;
 
 use App\Actors\Contracts\ActorLabels;
 use App\Agents\Activity\Data\ActivityEventData;
 use App\Agents\Activity\Data\ActivityWindowData;
 use App\Hosts\Contracts\ServedEnvironment;
-use App\Http\Pages\Activity\ActivityPageData;
+use App\Http\Pages\Activity\Show as ActivityPageData;
 use App\Http\Pages\Activity\ActivityShow;
 use App\Http\Requests\ActivityWindowRequest;
 use App\Models\Agents\ActivityEntry;
 use App\Reads\PageFormRequests;
 use App\Support\ActorNames;
-use App\Web\Creation\Contracts\PageBuilder;
+use App\Web\Creation\Contracts\ContextPageBuilder;
 use Illuminate\Http\Request;
 
 /**
  * The Activity window's feed: the newest entries of the environment served, or, with before, the ones older than
  * that entry, sent oldest first with every level, since the window filters levels itself.
  */
-final readonly class ActivityPageBuilder implements PageBuilder
+final readonly class ShowBuilder implements ContextPageBuilder
 {
     public function __construct(
         private ServedEnvironment $served,
@@ -30,8 +32,10 @@ final readonly class ActivityPageBuilder implements PageBuilder
         private ActivityShow $layout,
     ) {}
 
-    public function build(Request $visit): ActivityPageData
+    public function build(SurfaceContext $context): ActivityPageData
     {
+        $visit = $context->visit();
+
         return ActivityPageData::build()->shown($this->layout->of($this->activity($visit)))->finish();
     }
 

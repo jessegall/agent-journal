@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Requests;
 
+use App\Http\Pages\Requests\Partials\RequestWindow;
+
 use App\Http\Pages\Requests\Show as RequestPageData;
 use App\Web\Creation\SurfaceContext;
 
@@ -25,7 +27,6 @@ use App\Profiles\Data\Pages\DeclarationData;
 use App\Profiles\Data\ProposalData;
 use App\Reads\PageFormRequests;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Values\CommandClassSet;
 use App\Values\CommandRule;
@@ -108,7 +109,7 @@ final readonly class ShowBuilder implements ContextPageBuilder
                             ->asNative()
                             ->key('detail')
                             ->native(
-                                LayoutNativeData::build()->component('processes/RequestWindow')->props($detail)->finish(),
+                                RequestWindow::from(['key' => 'request-window', 'props' => $detail]),
                             )
                             ->finish(),
                     )

@@ -179,10 +179,6 @@ final readonly class ClientManifest
             $components[$section->componentName()] = $this->fromRoot($root, $section->componentFile);
         }
 
-        foreach ($this->declarations->nativeParts() as $name => $file) {
-            $components[$name] = $this->fromRoot($root, $file);
-        }
-
         ksort($components);
 
         return $components;
@@ -207,7 +203,8 @@ final readonly class ClientManifest
                 'dataType' => $dataType,
             ];
 
-            if ($page->window !== null && $page->windowFile !== null) {
+            if ($page->window !== null && $page->windowFile !== null
+                && ! is_subclass_of($page->window->type, \App\Http\Components\Component\Component::class)) {
                 $pane = class_basename($page->window->type);
 
                 $checks["accepts_window_{$name}"] = [

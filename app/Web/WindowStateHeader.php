@@ -104,6 +104,16 @@ final readonly class WindowStateHeader
                 throw $this->invalid();
             }
 
+            foreach ($page->path->parameters as $parameter) {
+                $value = $fields[$parameter] ?? null;
+
+                if (! is_string($value) || preg_match('/\A[1-9][0-9]{0,17}\z/', $value) !== 1) {
+                    if (! is_string($value) || ! Str::isUlid($value)) {
+                        throw $this->invalid();
+                    }
+                }
+            }
+
             return ['page', ...$page->path->parameters, ...$page->page->windowFields];
         }
 

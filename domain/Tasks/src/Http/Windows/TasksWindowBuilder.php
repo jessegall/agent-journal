@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Windows;
 
 use App\Reads\PageFormRequests;
-use App\Web\Creation\Contracts\WindowBuilder;
+use App\Web\Creation\Contracts\ContextWindowBuilder;
+use App\Web\Creation\SurfaceContext;
 use App\Web\Creation\SurfaceAttributeMap;
 use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Data\TasksPaneData;
@@ -13,7 +14,7 @@ use Domain\Tasks\Enums\TaskHolderFilter;
 use Domain\Tasks\Http\Requests\TasksRequest;
 use Illuminate\Http\Request;
 
-final readonly class TasksWindowBuilder implements WindowBuilder
+final readonly class TasksWindowBuilder implements ContextWindowBuilder
 {
     public function __construct(
         private PageFormRequests $requests,
@@ -21,7 +22,17 @@ final readonly class TasksWindowBuilder implements WindowBuilder
         private TaskResolver $tasks,
     ) {}
 
-    public function build(Request $visit): TasksPaneData
+    public function build(SurfaceContext $context): TasksWindow
+    {
+        $props = $this->pane($context->visit());
+
+        return TasksWindow::from([
+            'key' => $context->window?->name() ?? 'tasks-taskswindow',
+            'props' => $props,
+        ]);
+    }
+
+    private function pane(Request $visit): TasksPaneData
     {
         $filters = $this->requests->forVisit(TasksRequest::class, $visit)->filters();
         $policy = $this->policies->forType(TasksPaneData::class);

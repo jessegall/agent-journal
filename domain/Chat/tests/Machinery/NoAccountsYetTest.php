@@ -6,10 +6,11 @@ namespace Domain\Chat\Tests\Machinery;
 
 use App\Accounts\NoAccountsYet;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Native\LayoutNativeData;
+use App\Web\Creation\SurfaceContexts;
 use App\Http\Components\Layout\LayoutPartData;
 use Domain\Chat\Data\ChatData;
-use Domain\Chat\Http\Pages\ChatPageBuilder;
+use Domain\Chat\Http\Pages\Chats\Partials\ChatPart;
+use Domain\Chat\Http\Pages\Chats\ShowBuilder as ChatPageBuilder;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Http\Request;
 use Spatie\LaravelData\Optional;
@@ -55,9 +56,10 @@ final class NoAccountsYetTest extends TestCase
      */
     private function window(): ChatData
     {
-        $native = $this->app->make(ChatPageBuilder::class)->build(Request::create('/'))->layout()->root->children[0]->native;
-        $this->assertInstanceOf(LayoutNativeData::class, $native);
+        $context = $this->app->make(SurfaceContexts::class)->forVisit(Request::create('/'));
+        $native = $this->app->make(ChatPageBuilder::class)->build($context)->root->children[0]->native;
+        $this->assertInstanceOf(ChatPart::class, $native);
 
-        return ChatData::from($native->props);
+        return $native->props;
     }
 }

@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Terminals;
+namespace Domain\Chat\Http\Pages\Chats;
+
+use Domain\Chat\Http\Pages\Chats\Show as ChatPageData;
 
 use App\Support\Layout\DeclaredLayoutData;
 use App\Web\Creation\Exceptions\MissingFields;
 
-final class TerminalPageDataFields
+final class ShowFields
 {
     private DeclaredLayoutData $shown;
 
@@ -18,12 +20,12 @@ final class TerminalPageDataFields
         return $this;
     }
 
-    public function finish(): TerminalPageData
+    public function finish(): ChatPageData
     {
         if (! isset($this->shown)) {
-            throw MissingFields::forType(TerminalPageData::class, 'shown');
+            throw MissingFields::forType(ChatPageData::class, 'shown');
         }
 
-        return new TerminalPageData(shown: $this->shown);
+        return ChatPageData::showing($this->shown);
     }
 }

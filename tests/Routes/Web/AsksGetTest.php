@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Web;
 
-use App\Asks\Data\AskInboxPaneData;
 use App\Asks\Enums\CoreAskType;
 use App\Asks\Values\AskSubject;
+use App\Http\Windows\AskInboxWindow;
 use App\Http\Windows\AskInboxWindowBuilder;
 use App\Models\Asks\Ask;
 use App\Support\ActorReference;
@@ -48,9 +48,9 @@ final class AsksGetTest extends GuardedRouteEntryTestCase
         }
 
         $factory = new WindowFactory($this->app);
-        $factory->register(AskInboxPaneData::class, AskInboxWindowBuilder::class);
+        $factory->register(AskInboxWindow::class, AskInboxWindowBuilder::class);
 
-        $pane = $factory->create(AskInboxPaneData::class, Request::create('/'));
+        $pane = $factory->create(AskInboxWindow::class, Request::create('/'))->props;
 
         $this->assertCount(5, $pane->items);
         $this->assertSame(PaneExcerpt::of("Can you check this?\nQuestion 6"), $pane->items[0]->excerpt);

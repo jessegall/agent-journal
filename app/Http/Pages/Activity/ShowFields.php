@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Http\Pages;
+namespace App\Http\Pages\Activity;
+
+use App\Http\Pages\Activity\Show as ActivityPageData;
 
 use App\Support\Layout\DeclaredLayoutData;
 use App\Web\Creation\Exceptions\MissingFields;
 
-final class ChatPageDataFields
+final class ShowFields
 {
     private DeclaredLayoutData $shown;
 
@@ -18,12 +20,12 @@ final class ChatPageDataFields
         return $this;
     }
 
-    public function finish(): ChatPageData
+    public function finish(): ActivityPageData
     {
         if (! isset($this->shown)) {
-            throw MissingFields::forType(ChatPageData::class, 'shown');
+            throw MissingFields::forType(ActivityPageData::class, 'shown');
         }
 
-        return new ChatPageData(shown: $this->shown);
+        return ActivityPageData::showing($this->shown);
     }
 }

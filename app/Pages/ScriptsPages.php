@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Http\Pages\Scripts\Partials\ScriptEditorPart;
+
 use App\Accounts\AccountOwnerCheck;
 use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\CommandRules\Enums\SyntaxForm;
@@ -61,11 +63,11 @@ final class ScriptsPages implements NativePartProvider, PageProvider, TypeProvid
     /**
      * The native part the script page mounts: the editor that highlights, completes, checks and saves a draft.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
-        return ['ScriptEditorPart.vue'];
+        return [ScriptEditorPart::class];
     }
 
     /**

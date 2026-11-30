@@ -2,24 +2,25 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages;
+namespace App\Http\Pages\Home;
+
+use App\Web\Creation\SurfaceContext;
 
 use App\Data\Pages\HomeData;
 use App\Data\Pages\HomeWindowData;
-use App\Http\Pages\Home\HomePageData;
+use App\Http\Pages\Home\Show as HomePageData;
 use App\Http\Pages\Home\HomeShow;
 use App\Navigation\Contracts\ClientOwnerAvailability;
 use App\Support\ClientDeclarations;
 use App\Support\Views\SavedLayouts;
-use App\Web\Creation\Contracts\PageBuilder;
+use App\Web\Creation\Contracts\ContextPageBuilder;
 use App\Web\Declarations\RegisteredPage;
-use Illuminate\Http\Request;
 
 /**
  * Home's own data, owned by Web alone: the saved layouts, the windows the installed domains put on Home, and the
  * props of the sections in Home's bar. Each window's data comes as its own prop, read by its owner.
  */
-final readonly class HomePageBuilder implements PageBuilder
+final readonly class ShowBuilder implements ContextPageBuilder
 {
     public function __construct(
         private ClientDeclarations $declarations,
@@ -28,7 +29,7 @@ final readonly class HomePageBuilder implements PageBuilder
         private HomeShow $layout,
     ) {}
 
-    public function build(Request $visit): HomePageData
+    public function build(SurfaceContext $context): HomePageData
     {
         return HomePageData::build()->shown($this->layout->of($this->home()))->finish();
     }
@@ -58,9 +59,7 @@ final readonly class HomePageBuilder implements PageBuilder
         $panes = [];
 
         foreach ($windows as $page) {
-            $component = $page->windowComponentName();
-
-            if ($component === null || ! $this->owners->isAvailable($page->owner)) {
+            if ($page->window === null || ! $this->owners->isAvailable($page->owner)) {
                 continue;
             }
 
@@ -68,7 +67,6 @@ final readonly class HomePageBuilder implements PageBuilder
                 ->paneKey($owners[$page->owner->key] === 1 ? $page->owner->key : $page->key)
                 ->key($page->key)
                 ->propName($page->propName)
-                ->component($component)
                 ->title($page->page->title)
                 ->icon($page->page->icon)
                 ->place($page->page->place)

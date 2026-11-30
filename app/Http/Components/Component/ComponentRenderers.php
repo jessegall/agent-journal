@@ -52,11 +52,17 @@ final readonly class ComponentRenderers
         foreach ([$core, $guest, ...$owners] as $owner) {
             $types = [
                 ...$owner->types,
+                ...$owner->nativeParts,
                 ...array_map(fn ($page) => $page->surface->type, $owner->pages),
+                ...array_column($owner->sections, 'dataClass'),
             ];
 
             foreach ($owner->pages as $page) {
                 array_push($types, ...array_column($page->componentSlots, 'type'));
+
+                if ($page->window !== null) {
+                    $types[] = $page->window->type;
+                }
             }
 
             foreach (array_unique($types) as $type) {

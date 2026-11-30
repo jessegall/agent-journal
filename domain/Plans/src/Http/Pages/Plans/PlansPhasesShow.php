@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
+use Domain\Plans\Http\Pages\Plans\Partials\PhaseTasksPart;
+
 use App\Support\Layout\DeclaredLayoutData;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Progress\LayoutProgressData;
 use App\Http\Components\Collection\LayoutRowData;
@@ -59,10 +60,10 @@ final readonly class PlansPhasesShow extends PlansPage
                 LayoutPartData::build()
                     ->asNative()
                     ->key('tasks')
-                    ->native(LayoutNativeData::build()
-                        ->component('plans/PhaseTasksPart')
-                        ->props(new PhaseTasksPartData($phase->number, $phase->tasks))
-                        ->finish())
+                    ->native(PhaseTasksPart::from([
+                        'key' => 'phase-tasks-part',
+                        'props' => new PhaseTasksPartData($phase->number, $phase->tasks),
+                    ]))
                     ->finish(),
                 ...$this->backOf($phase, $plan),
             ]);

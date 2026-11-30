@@ -8,12 +8,12 @@ use App\Declarations\SlotContext;
 use App\Navigation\Contracts\SectionResolver;
 use App\Sessions\Contracts\SessionResolver;
 use App\Support\AssignmentData;
-use App\Support\Layout\DeclaredLayoutData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
 use Domain\Plans\Contracts\PlanResolver;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Enums\PlanStateGroup;
+use Domain\Plans\Http\Pages\Plans\Partials\WaitingPlans;
 use Domain\Plans\Values\PlanFilters;
 
 /**
@@ -28,25 +28,16 @@ final readonly class WaitingPlansSection implements SectionResolver
         private PlanResolver $records,
     ) {}
 
-    public function read(SlotContext $context): DeclaredLayoutData
+    public function read(SlotContext $context): WaitingPlans
     {
         $this->sessions->requireActive((string) $context->id);
         $filters = new PlanFilters(states: PlanStateGroup::Waiting->states());
         $cards = array_map(PlanCardData::fromPlanCard(...), $this->records->list($filters)->cards);
 
-        if ($cards === []) {
-            return DeclaredLayoutData::build()
-                ->root(LayoutPartData::build()->asBox()->key('waiting')->style('stack')->finish())
-                ->finish();
-        }
+        $root = LayoutPartData::build()->asBox()->key('waiting')->style('stack');
 
-        return DeclaredLayoutData::build()
-            ->root(
-                LayoutPartData::build()
-                    ->asBox()
-                    ->key('waiting')
-                    ->style('stack')
-                    ->children(
+        if ($cards !== []) {
+            $root->children(
                         LayoutPartData::build()
                             ->asCollection()
                             ->key('plans')
@@ -68,9 +59,9 @@ final readonly class WaitingPlansSection implements SectionResolver
                                     ->finish(), $cards),
                             )
                             ->finish(),
-                    )
-                    ->finish(),
-            )
-            ->finish();
+            );
+        }
+
+        return WaitingPlans::from(['key' => 'waiting-plans', 'root' => $root->finish()]);
     }
 }

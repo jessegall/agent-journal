@@ -6,10 +6,10 @@ namespace App\Text\Declarations;
 
 use App\Access\Contracts\VisibilityCheck;
 use App\Declarations\ActionRoute;
+use App\Http\Components\Component\Component;
 use App\Navigation\Contracts\SectionResolver;
 use App\Navigation\Declarations\DomainClient;
 use App\Profiles\Enums\SlotContextType;
-use App\Support\Layout\DeclaredLayoutData;
 use App\Text\Exceptions\InvalidSectionDeclaration;
 use Spatie\LaravelData\Data;
 
@@ -80,7 +80,7 @@ final class Section
     ): self {
         $section = self::make($key, $title, $slot, $takes, $resolver, DomainClient::DECLARED_LAYOUT);
 
-        if ($section->dataClass !== DeclaredLayoutData::class) {
+        if (! is_subclass_of($section->dataClass, Component::class)) {
             throw InvalidSectionDeclaration::readerReturnsNoLayout($key, $resolver);
         }
 

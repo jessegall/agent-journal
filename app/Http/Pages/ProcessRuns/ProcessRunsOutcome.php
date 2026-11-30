@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ProcessRuns;
 
+use App\Http\Pages\Records\Partials\ReadReceipt;
+
 use App\Http\Pages\Page;
 
 use App\Notifications\Data\ReadReceiptPartData;
@@ -12,7 +14,6 @@ use App\Processes\Data\RunOutcomeSummaryData;
 use App\Support\Layout\DeclaredLayoutData;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
 
@@ -51,10 +52,10 @@ final readonly class ProcessRunsOutcome extends Page
             ->withStanding(LayoutPartData::build()
                 ->asNative()
                 ->key('receipt')
-                ->native(LayoutNativeData::build()
-                    ->component('web/ReadReceipt')
-                    ->props(new ReadReceiptPartData('run', $outcome->runId))
-                    ->finish())
+                ->native(ReadReceipt::from([
+                    'key' => 'read-receipt',
+                    'props' => new ReadReceiptPartData('run', $outcome->runId),
+                ]))
                 ->finish());
 
         if (! $summary->canOpenFullRun) {

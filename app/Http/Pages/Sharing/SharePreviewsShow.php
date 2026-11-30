@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Sharing;
 
+use App\Http\Pages\Sharing\Partials\SharePreviewPart;
+
 use App\Http\Pages\Page;
 
 use App\Sharing\Data\SavedSharePreviewData;
 use App\Sharing\Data\SharePreviewData;
 use App\Support\Layout\DeclaredLayoutData;
 use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 
 /**
@@ -45,7 +46,7 @@ final readonly class SharePreviewsShow extends Page
                     ->asNative()
                     ->key('preview')
                     ->native(
-                        LayoutNativeData::build()->component('sharing/SharePreviewPart')->props($preview)->finish(),
+                        SharePreviewPart::from(['key' => 'share-preview-part', 'props' => $preview]),
                     )
                     ->finish(),
             )

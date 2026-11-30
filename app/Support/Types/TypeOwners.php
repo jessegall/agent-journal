@@ -95,13 +95,20 @@ final readonly class TypeOwners
         foreach ([CorePages::loginOwner(), ...$declarations->owners()] as $owner) {
             $symbols = [];
             $pageTypes = array_map(fn ($page) => $page->surface->type, $owner->pages);
-            $drawables = array_filter($pageTypes, fn (string $type) => is_subclass_of($type, Component::class));
+            $drawables = array_filter(
+                [...$pageTypes, ...array_column($owner->sections, 'dataClass')],
+                fn (string $type) => is_subclass_of($type, Component::class),
+            );
 
             foreach ($owner->pages as $page) {
                 array_push($drawables, ...array_column($page->componentSlots, 'type'));
+
+                if ($page->window !== null && is_subclass_of($page->window->type, Component::class)) {
+                    $drawables[] = $page->window->type;
+                }
             }
 
-            foreach (array_unique([...$owner->types, ...$drawables]) as $className) {
+            foreach (array_unique([...$owner->types, ...$owner->nativeParts, ...$drawables]) as $className) {
                 if (array_key_exists($className, $claims)) {
                     throw TypeOwnerRepeated::forClass($className, $claims[$className], $owner->key);
                 }

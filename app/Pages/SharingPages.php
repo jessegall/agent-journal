@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Http\Pages\Sharing\Partials\GatewayConfigureForm;
+
+use App\Http\Pages\Sharing\Partials\SharePreviewPart;
+
 use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
@@ -106,13 +110,13 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
      * The native parts the share layouts mount: a share's direct controls, its gateway's runtime and its audit, the
      * form that configures a gateway, and the share preview's choices and confirmations.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
         return [
-            'GatewayConfigureForm.vue',
-            'SharePreviewPart.vue',
+            GatewayConfigureForm::class,
+            SharePreviewPart::class,
         ];
     }
 

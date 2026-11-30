@@ -10,7 +10,6 @@ use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Dialog\LayoutDialogData;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Progress\LayoutProgressData;
 use App\Http\Components\Tabs\LayoutTabData;
 
@@ -83,7 +82,7 @@ abstract class LayoutPartData extends Component
         #[DataCollectionOf(LayoutTabData::class)]
         public readonly array $tabs = [],
         public readonly LayoutBodyData|Optional $body = new Optional(),
-        public readonly LayoutNativeData|Optional $native = new Optional(),
+        public readonly Component|Optional $native = new Optional(),
         public readonly LayoutMenuData|Optional $menu = new Optional(),
         public readonly int|Optional $placeholders = new Optional(),
         public readonly LayoutSplitData|Optional $split = new Optional(),
@@ -121,6 +120,10 @@ abstract class LayoutPartData extends Component
     final public function builtChildren(): iterable
     {
         yield from $this->children;
+
+        if ($this->native instanceof Component) {
+            yield $this->native;
+        }
 
         foreach ($this->rows as $row) {
             foreach ($row->parts() as $part) {

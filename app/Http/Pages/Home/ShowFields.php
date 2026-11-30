@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Home;
 
+use App\Http\Pages\Home\Show as HomePageData;
+
 use App\Support\Layout\DeclaredLayoutData;
 use App\Web\Creation\Exceptions\MissingFields;
 
-final class HomePageDataFields
+final class ShowFields
 {
     private DeclaredLayoutData $shown;
 
@@ -24,6 +26,6 @@ final class HomePageDataFields
             throw MissingFields::forType(HomePageData::class, 'shown');
         }
 
-        return new HomePageData(shown: $this->shown);
+        return HomePageData::showing($this->shown);
     }
 }

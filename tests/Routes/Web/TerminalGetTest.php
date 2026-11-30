@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Web;
 
-use App\Http\Pages\TerminalPageBuilder;
-use App\Http\Pages\Terminals\TerminalPageData;
+use App\Http\Pages\Terminals\ShowBuilder as TerminalPageBuilder;
+use App\Http\Pages\Terminals\Show as TerminalPageData;
 use App\Web\Creation\PageFactory;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
@@ -35,9 +35,9 @@ final class TerminalGetTest extends GuardedRouteEntryTestCase
         $route->bind($visit);
         $visit->setRouteResolver(static fn () => $route);
 
-        $part = $factory->create(TerminalPageData::class, $visit)->layout()->root->children[0]->toArray()['native'];
+        $part = $factory->create(TerminalPageData::class, $visit)->root->children[0]->toArray()['native'];
 
-        $this->assertSame('web/AgentTerminalPart', $part['component']);
+        $this->assertSame('web:web/pages/web/AgentTerminalPart', $part['renderer']);
         $this->assertSame('target', $part['props']['agentId']);
     }
 

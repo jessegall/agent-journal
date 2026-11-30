@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Unit\Ui;
 
 use App\Connections\Layout\LayoutBodyData;
-use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Pages\Terminals\Partials\AgentTerminalPart;
+use App\Terminals\Data\TerminalWindowData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Publication\PublicationPage;
 use App\Http\Components\Publication\PublicationTab;
 use App\Terminals\Enums\LayoutTag;
-use Tests\Fixtures\ClientDeclarations\RecentNotesData;
 use Tests\TestCase;
 
 /**
@@ -65,19 +65,20 @@ final class PublicationPageTest extends TestCase
     {
         $part = LayoutPartData::build()
             ->asNative()
-            ->key('comments')
+            ->key('terminal-mount')
             ->native(
-                LayoutNativeData::build()
-                    ->component('documents/Comments')
-                    ->props(new RecentNotesData(['a']))
-                    ->finish(),
+                AgentTerminalPart::from([
+                    'key' => 'terminal',
+                    'props' => ['agentId' => 'terminal-agent'],
+                ]),
             )
             ->finish();
 
-        $this->assertSame(1, $part->assertWithinCatalogue());
-        $this->assertInstanceOf(LayoutNativeData::class, $part->native);
-        $this->assertSame('documents/Comments', $part->native->component);
-        $this->assertSame(['titles' => ['a']], $part->native->props);
+        $this->assertSame(2, $part->assertWithinCatalogue());
+        $this->assertInstanceOf(AgentTerminalPart::class, $part->native);
+        $this->assertSame('web:web/pages/web/AgentTerminalPart', $part->native->renderer);
+        $this->assertInstanceOf(TerminalWindowData::class, $part->native->props);
+        $this->assertSame('terminal-agent', $part->native->props->agentId);
     }
 
     private function page(): PublicationPage

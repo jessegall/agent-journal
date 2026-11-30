@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences;
 
+use Domain\Sequences\Http\Pages\Sequences\Partials\SequenceEditor;
+
 use App\Web\Creation\SurfaceContext;
 use Domain\Sequences\Http\Pages\Sequences\Create as NewSequencePageData;
 
 use App\Reads\PageFormRequests;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use Domain\Sequences\Data\SequenceEditorPartData;
@@ -57,7 +58,7 @@ final readonly class CreateBuilder implements ContextPageBuilder
                 ->asNative()
                 ->key('editor')
                 ->native(
-                    LayoutNativeData::build()->component('sequences/SequenceEditor')->props($editor)->finish(),
+                    SequenceEditor::from(['key' => 'sequence-editor', 'props' => $editor]),
                 )
                 ->finish()],
         );

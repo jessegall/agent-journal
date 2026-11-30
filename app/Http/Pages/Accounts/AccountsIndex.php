@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts;
 
+use App\Http\Pages\Accounts\Partials\AddAccountPart;
+
 use App\Http\Pages\Page;
 
 use App\Accounts\Data\AccountListPageData;
@@ -22,7 +24,6 @@ use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Native\LayoutNativeData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Progress\LayoutProgressData;
 use App\Http\Components\Collection\LayoutRowData;
@@ -62,7 +63,7 @@ final readonly class AccountsIndex extends Page
                 ->asNative()
                 ->key('sign-in')
                 ->native(
-                    LayoutNativeData::build()->component('accounts/AddAccountPart')->props($accounts->addForm)->finish(),
+                    AddAccountPart::from(['key' => 'add-account-part', 'props' => $accounts->addForm]),
                 )
                 ->finish()]
             : ($selection === null ? [] : [LayoutSlot::from(['reference' => $selection])]);
