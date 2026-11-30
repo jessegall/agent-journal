@@ -113,7 +113,22 @@ func recordedStartupImages(t *testing.T, scenario recorded.Scenario) host.Pinned
 // TestARecordedTerminalTurnPlaysThroughTheHostWhole runs the host against both wires of a recorded terminal turn,
 // from startup through the last recorded cleanup request.
 func TestARecordedTerminalTurnPlaysThroughTheHostWhole(t *testing.T) {
-	scenario := recorded.MustLoad(t, "terminal-turn")
+	playThroughTheHostWhole(t, recorded.MustLoad(t, "terminal-turn"))
+}
+
+// TestEachRecordedOutputHandoverPlaysThroughTheHostWhole plays each driver's recorded build that went on under its
+// output number past its wait, and was read by that number, through the host from startup to its last call.
+func TestEachRecordedOutputHandoverPlaysThroughTheHostWhole(t *testing.T) {
+	for _, name := range []string{"claude-code-container-output-handover", "codex-container-output-handover"} {
+		t.Run(name, func(t *testing.T) {
+			playThroughTheHostWhole(t, recorded.MustLoad(t, name))
+		})
+	}
+}
+
+// playThroughTheHostWhole runs the host against both wires of the recording until every recorded call was asked.
+func playThroughTheHostWhole(t *testing.T, scenario recorded.Scenario) {
+	t.Helper()
 	journalWire := hostapitest.Replay(t, scenario)
 	docker := dockermock.Play(t, scenario)
 	if err := verifyArrangement(host.Contained, recordedStartupImages(t, scenario), docker.Host(), ""); err != nil {
