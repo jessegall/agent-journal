@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers;
+
+use App\Actors\Contracts\CurrentActor;
+use App\Agents\AgentInspection;
+use App\Agents\Enums\AgentAction;
+use App\Agents\Enums\AgentPresence;
+use App\Drivers\DriverService;
+use App\Exceptions\StackTargetRefused;
+use App\Models\Agents\Agent;
+use App\Models\Agents\AgentSession;
+use App\Sessions\Contracts\AgentDirectory as AgentDirectoryContract;
+use App\Sessions\Enums\SessionActivityStatus;
+use App\Support\AgentStatus;
+use App\Support\HomeAgent;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+
+/**
+ * Reads the agents the actor may see, each with its live session, in two queries: the agents, and their running
+ * sessions.
+ */
+final readonly class AgentDirectory implements AgentDirectoryContract
+{
+    /**
+     * How many agents Home lists; more agents than this is not a working setup.
+     */
+    public const int AGENTS_SHOWN = 50;
+
+    public function __construct(
+        private CurrentActor $actors,
+        private AgentInspection $inspection,
+        private DriverService $drivers,
+    ) {}
+
+    public function visible(): array
+    {
+        return $this->optionsOf($this->visibleQuery()->byCreatedAt()->limit(self::AGENTS_SHOWN)->get());
+    }
+
+    public function visibleAmong(array $ids): array
+    {
+        $positions = array_flip($ids);
+        $found = $this->visibleQuery()->whereKey($ids)->limit(count($ids))->get();
+
+        return $this->optionsOf($found->sortBy(fn (Agent $agent) => $positions[$agent->id])->values());
+    }
+
+    public function visibleAgent(string $agentId): HomeAgent
+    {
+        $found = $this->visibleAmong([$agentId]);
+
+        if ($found === []) {
+            throw StackTargetRefused::forTarget("agent {$agentId}");
+        }
+
+        return $found[0];
+    }
+
+    public function visibleQuery(): Builder
+    {
+        return $this->inspection->agentsSeenBy($this->actors->actor());
+    }
+
+    /**
+     * @param  EloquentCollection<int, Agent>  $agents
+     * @return list<HomeAgent>
+     */
+    private function optionsOf(EloquentCollection $agents): array
+    {
+        $sessions = AgentSession::query()->ofAgents($agents->modelKeys())->running()->get()->keyBy('agent_id');
+
+        return array_values($agents->map(
+            fn (Agent $agent) => $this->optionOf($agent, $sessions->get($agent->id)),
+        )->all());
+    }
+
+    private function optionOf(Agent $agent, AgentSession|null $session): HomeAgent
+    {
+        $isLive = $session !== null;
+        $presence = AgentPresence::of($agent->isRetired(), $isLive);
+        $status = new AgentStatus(
+            $isLive ? SessionActivityStatus::Idle : SessionActivityStatus::Stopped,
+            $presence->label(),
+            null,
+            null,
+            null,
+            null,
+            null,
+            [],
+        );
+
+        return new HomeAgent(
+            $agent->id,
+            $agent->name,
+            $agent->profile_key,
+            $agent->assigneeIdentity(),
+            $agent->isRetired(),
+            $presence,
+            $session?->id,
+            AgentAction::offeredFor($agent->isRetired(), $isLive),
+            $status,
+            sessionDriver: $session?->driver_key,
+            sessionDriverLabel: $session === null ? null : $this->drivers->get($session->driver_key)->label(),
+            sessionModel: $session?->model,
+            sessionEffort: $session?->effort,
+            projectRevision: $agent->project_revision,
+        );
+    }
+}

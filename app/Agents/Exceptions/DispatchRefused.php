@@ -44,13 +44,6 @@ final class DispatchRefused extends RuntimeException implements CodedRefusal, Co
         );
     }
 
-    public static function cleanWorktreeNeedsIsolation(string $profile): self
-    {
-        return new self(
-            "The profile {$profile} must finish on a clean worktree, so its subagent works in a Git worktree of its own.",
-            RefusalCode::InvalidInput,
-        );
-    }
 
     public static function decidedAlready(string $requestId): self
     {

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\ActivateProfiles;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Agents\Enums\ExecutionModeType;
 use App\Bus\Contracts\CommandHandler;
 use App\Exceptions\GrantNotRegistered;
 use App\Models\Profiles\Profile;
@@ -23,7 +22,6 @@ use App\Profiles\Values\ScriptDiff;
 use App\Scripts\Contracts\ScriptCompilation;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Support\ActorReference;
-use App\Support\ContainerAdmission;
 use App\Values\CompiledScript;
 use App\Values\ProfileDefinition;
 use App\Values\ScriptSource;
@@ -38,7 +36,6 @@ final readonly class ActivateProfilesHandler implements CommandHandler
         private PolicyResolver $resolver,
         private ProfileResolver $profiles,
         private PolicyCatalogue $catalogue,
-        private ContainerAdmission $containers,
         private ScriptCompilation $scripts,
     ) {}
 
@@ -79,7 +76,6 @@ final readonly class ActivateProfilesHandler implements CommandHandler
 
         foreach ($definitions as $definition) {
             $definition->authorization->assertGrantableIn($this->catalogue);
-            $this->assertContainerSupport($definition);
         }
 
         $changes = array_map($this->changeOf(...), $definitions);
@@ -158,15 +154,6 @@ final readonly class ActivateProfilesHandler implements CommandHandler
         }
 
         return ProfileChangeType::Unchanged;
-    }
-
-    private function assertContainerSupport(ProfileDefinition $definition): void
-    {
-        $start = $definition->start;
-
-        if ($start->execution->mode === ExecutionModeType::RequiredContainer && $start->preferredDriver !== null) {
-            $this->containers->assertSupported($start->preferredDriver);
-        }
     }
 
     /**

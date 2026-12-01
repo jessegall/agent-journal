@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Enums\MarkTone;
 use App\Drivers\Values\AgentRun;
 
 /**
@@ -26,6 +27,16 @@ final readonly class ClaudeDriver implements AgentDriver
     public function label(): string
     {
         return 'Claude Code';
+    }
+
+    public function markUrl(): string
+    {
+        return '/images/drivers/claude-code.svg';
+    }
+
+    public function markTone(): MarkTone
+    {
+        return MarkTone::Own;
     }
 
     public function loginLabel(): string

@@ -13,7 +13,6 @@ use App\Actors\CurrentUser;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverService;
 use App\Models\Accounts\Account;
-use App\Models\Projects\Host;
 use App\Navigation\Contracts\NavigationRecords;
 use App\Navigation\Data\NavigationCountsData;
 use App\Navigation\Data\NavigationData;
@@ -234,7 +233,6 @@ final class AppContextData extends Data
         return InstallationData::from([
             'name' => $this->settings->string($this->core->displayName),
             'version' => $this->version->label(),
-            'canRunOnMachine' => $this->type === ViewerType::Owner && Host::hasMachineHost(),
         ]);
     }
 

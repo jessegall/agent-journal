@@ -16,7 +16,6 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapName(SnakeCaseMapper::class)]
 final class StopCondition extends Data
 {
-    public const string CLEAN_WORKTREE = 'clean-worktree';
 
     public const int DEFAULT_SECONDS = 10;
 

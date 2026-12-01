@@ -26,7 +26,6 @@ final class ConversationData extends Data
         public readonly string $label,
         public readonly string|null $agentId,
         public readonly string|null $sessionId,
-        public readonly int $sessionGeneration,
         public readonly string $viewer,
         #[DataCollectionOf(ParticipantData::class)]
         public readonly array $participants,

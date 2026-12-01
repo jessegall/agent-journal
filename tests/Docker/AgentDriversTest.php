@@ -22,7 +22,14 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 900, reason: 'A first start builds the driver image, and each driver answers over the network.')]
 final class AgentDriversTest extends DockerTestCase
 {
-    private const string PROMPT = 'Answer with one short greeting.';
+    /**
+     * The word the first run is told to keep, and the second run must name from the conversation it continues.
+     */
+    private const string KEPT_WORD = 'ORCHID';
+
+    private const string FIRST_PROMPT = 'Remember the word '.self::KEPT_WORD.' and answer with one short greeting.';
+
+    private const string SECOND_PROMPT = 'Which word did I ask you to remember? Answer with that word only.';
 
     /**
      * @return array<string, array{AgentDriver, string, string}>
@@ -47,17 +54,27 @@ final class AgentDriversTest extends DockerTestCase
 
         $agent = $this->testAgent();
 
-        foreach ([false, true] as $continues) {
-            $container = $this->app->make(AgentContainerService::class)->start(
-                $driver,
-                new AgentRun($model, 'low', self::PROMPT, $account, $agent, $continues),
-                'journal-docker-test-'.Str::lower(Str::random(8)),
-                'no-session',
-            );
-            $this->started($container);
+        $this->runOnce($driver, new AgentRun($model, 'low', self::FIRST_PROMPT, $account, $agent, false));
+        $answer = $this->runOnce($driver, new AgentRun($model, 'low', self::SECOND_PROMPT, $account, $agent, true));
 
-            $this->assertSame(0, $this->exitCodeOf($container));
-            $this->assertNotSame('', trim($this->logsOf($container)));
-        }
+        $this->assertStringContainsStringIgnoringCase(self::KEPT_WORD, $answer);
+    }
+
+    /**
+     * Runs the driver once to its end and returns what it printed.
+     */
+    private function runOnce(AgentDriver $driver, AgentRun $run): string
+    {
+        $container = $this->app->make(AgentContainerService::class)->start(
+            $driver,
+            $run,
+            'journal-docker-test-'.Str::lower(Str::random(8)),
+            'no-session',
+        );
+        $this->started($container);
+
+        $this->assertSame(0, $this->exitCodeOf($container));
+
+        return $this->logsOf($container);
     }
 }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Accounts\Contracts\StartAccounts;
 use App\Exceptions\PrivateRecordMissing;
 use App\Exceptions\StackTargetRefused;
+use App\Models\Accounts\Account;
 use App\Models\Agents\Agent;
 use App\Models\Inboxes\Inbox;
 use App\Models\Inboxes\InboxMember;
@@ -29,7 +29,6 @@ final readonly class ChatReader
         private ChatWindowReader $pages,
         private ChatDirectory $chats,
         private AgentList $listing,
-        private StartAccounts $startAccounts,
     ) {}
 
     /**
@@ -89,11 +88,11 @@ final readonly class ChatReader
     }
 
     /**
-     * The account wizard's address while no account is signed in, so the page offers it in place of the conversation.
+     * The Accounts page's address while no account exists, so the page offers it in place of the conversation.
      */
     private function addAccountAddress(): string|Optional
     {
-        if ($this->startAccounts->hasSignedInAccount()) {
+        if (Account::hasAny()) {
             return Optional::create();
         }
 

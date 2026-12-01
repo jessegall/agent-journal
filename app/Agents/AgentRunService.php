@@ -28,7 +28,7 @@ final readonly class AgentRunService
     public function run(AgentSession $session, string $prompt): Container
     {
         $continues = $session->container_id !== null;
-        $token = $continues ? $this->tokens->rotate($session) : $this->tokens->issue($session);
+        $token = $this->tokens->newTokenFor($session);
         $run = new AgentRun(
             $session->model,
             $session->effort,

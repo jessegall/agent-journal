@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Skills;
+
+use App\Access\Contracts\FileAccessPolicy as FileAccessPolicyContract;
+use App\Files\Enums\FileAccess;
+use App\Values\AgentText;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * Keeps the skills the journal delivers its own: an agent never writes a SKILL.md.
+ */
+final readonly class FileAccessPolicy implements FileAccessPolicyContract
+{
+    private const string SKILL_FILE = 'SKILL.md';
+
+    public function refusalFor(string $sessionId, FileAccess $access, string $path): Option
+    {
+        if ($access === FileAccess::Write && basename($path) === self::SKILL_FILE) {
+            return Some::create(AgentText::of('core.drivers.delivered_skill'));
+        }
+
+        return None::create();
+    }
+}

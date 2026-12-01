@@ -16,6 +16,8 @@ use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\CurrentAgentRuntimes as CurrentAgentRuntimesContract;
 use App\Actors\Resolvers\CurrentAgentRuntimes;
+use App\Agents\Activity\Contracts\ActivityLog as ActivityLogContract;
+use App\Agents\ActivityLog;
 use App\Agents\ActivityRetention;
 use App\Agents\AgentActivity;
 use App\Agents\AgentActors;
@@ -53,10 +55,12 @@ use App\Policies\AgentTerminalControlPolicy;
 use App\Projects\WorkspaceReader;
 use App\Reads\ReadGrant;
 use App\Resolvers\AgentAuthority;
+use App\Resolvers\AgentDirectory;
 use App\Resolvers\AgentLabels;
 use App\Resolvers\SessionResolver;
 use App\Sessions\AgentClientSettings;
 use App\Sessions\Contracts\AgentCallContext;
+use App\Sessions\Contracts\AgentDirectory as AgentDirectoryContract;
 use App\Sessions\Contracts\AgentResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionPolicyReader as SessionPolicyReaderContract;
@@ -96,6 +100,8 @@ final class AgentsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->bind(AgentDirectoryContract::class, AgentDirectory::class);
+        $this->app->bind(ActivityLogContract::class, ActivityLog::class);
         $this->app->bind(AgentDriversContract::class, AgentDrivers::class);
         $this->app->bind(ReadGrantContract::class, ReadGrant::class);
         $this->app->bind(AgentResolver::class, AgentLabels::class);
@@ -131,7 +137,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bind(ApiSenderContract::class, ApiSender::class);
         $this->app->bind(ApiRegistrarContract::class, ApiRegistrar::class);
 
-
         $this->app->bind(SessionPolicyReaderContract::class, SessionPolicyReader::class);
         $this->app->bind(SessionProvenanceContract::class, SessionProvenance::class);
 
@@ -140,7 +145,6 @@ final class AgentsServiceProvider extends ServiceProvider
             $this->app->make('config')->integer('journal.agents.driver_budgets.long_poll_max_seconds'),
             $this->app->make('config')->integer('journal.agents.driver_budgets.deliver_max_bytes'),
         ));
-
 
         $this->app->singleton(PublishedReleases::class, fn () => new PublishedReleases(
             $this->app->make(Files::class),
@@ -154,13 +158,10 @@ final class AgentsServiceProvider extends ServiceProvider
             $this->app->make(ServerOrigin::class),
         ));
 
-
         $this->app->singleton(ServerOrigin::class, fn () => new ServerOrigin(
             $this->app->make('config')->string('journal.agents.server_origin'),
             $this->app->isLocal(),
         ));
-
-
 
         $this->app->bindIf(StartTransaction::class, DatabaseStartTransaction::class);
         $this->app->bind(StartEnvironment::class, StartEnvironment::ofThisProcess(...));
@@ -217,7 +218,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $assignments->registerAssignees(new AssigneeDefinition(Agent::storedType(), AgentAssignees::class));
 
         $assignments->registerOwner(self::OWNER, []);
-
 
         $assignments->registerActivity(new ActivityDefinition(Agent::storedType(), AgentActivity::class));
         $presentActors->register(AgentSessionCounter::class);

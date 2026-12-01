@@ -28,7 +28,7 @@ final readonly class ProposedProfile
         public ProfileKey $key,
         public string $label,
         public ProfileBase $base,
-        public string|null $instructions,
+        public string $instructions,
         public ModelTier $tier,
         public string|null $preferredDriver,
         public ExecutionModeType|null $container,

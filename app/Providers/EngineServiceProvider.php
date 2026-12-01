@@ -20,7 +20,6 @@ use App\Engine\TickOrigins;
 use App\Processes\Contracts\LoopTimeout as LoopTimeoutContract;
 use App\Processes\Contracts\StopTimes as StopTimesContract;
 use App\Reads\SelfMeasuredCommands;
-use App\Sessions\MarkSilentSessionsOnTick;
 use App\Support\PassedStopCertifier;
 use App\Time\Contracts\MonotonicClock as MonotonicClockContract;
 use App\Time\Contracts\Sleeper as SleeperContract;
@@ -61,7 +60,6 @@ final class EngineServiceProvider extends ServiceProvider
         SelfMeasuredCommands $selfMeasured,
         EngineListenerSet $listeners,
     ): void {
-        $listeners->add(MarkSilentSessionsOnTick::class);
         $listeners->add(PassedStopCertifier::class);
         $selfMeasured->add('engine:tick');
         $this->commands([TickCommand::class]);

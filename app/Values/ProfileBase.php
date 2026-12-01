@@ -102,7 +102,7 @@ final readonly class ProfileBase
             [HostAccess::root('.', [...self::looking(), ...self::changing(), ...self::running()])],
             ExecutionModeType::RequiredContainer,
             true,
-            [StopCondition::cleanWorktree()],
+            [],
             OfflineReplyMode::Refuse,
             false,
             ExecutionBudgets::defaults(),

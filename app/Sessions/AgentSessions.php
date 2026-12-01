@@ -69,7 +69,8 @@ final readonly class AgentSessions
     }
 
     /**
-     * Opens a session of the agent on the driver and account, with its profile's current revision pinned.
+     * Opens a session of the agent on the driver and account, with its profile's current revision pinned, and makes it
+     * the agent's current one.
      *
      * @throws StartRefused
      */
@@ -77,10 +78,12 @@ final readonly class AgentSessions
     {
         $pin = $this->pinOf($agent);
 
-        return $this->lockForStart(
-            $agent,
-            fn () => AgentSession::open($agent, $driver, $accountId, $model, $effort, $pin),
-        );
+        return $this->lockForStart($agent, function () use ($agent, $driver, $accountId, $model, $effort, $pin) {
+            $session = AgentSession::open($agent, $driver, $accountId, $model, $effort, $pin);
+            $agent->adoptRuntime($session);
+
+            return $session;
+        });
     }
 
     public function end(AgentSession $session): void

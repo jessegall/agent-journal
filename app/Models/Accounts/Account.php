@@ -67,4 +67,12 @@ final class Account extends JournalModel implements EventSource
     {
         return self::query()->orderBy('label')->get()->all();
     }
+
+    /**
+     * Whether any account exists to start an agent on.
+     */
+    public static function hasAny(): bool
+    {
+        return self::query()->exists();
+    }
 }

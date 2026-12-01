@@ -114,10 +114,6 @@ final class ProfilesServiceProvider extends ServiceProvider
 
         $this->scopeAccountsToOwner($events);
 
-        $this->callAfterResolving(
-            Schedule::class,
-            fn (Schedule $schedule) => $schedule->command('accounts:end-overdue')->everyMinute()->withoutOverlapping(),
-        );
 
         $authorizers->register(Agent::class, ProfileAuthorizerProvider::class);
         $this->loadCoreRoutes('profiles/web.php');

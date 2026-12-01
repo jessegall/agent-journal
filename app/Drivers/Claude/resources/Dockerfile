@@ -5,4 +5,6 @@ RUN apt-get update \
     && npm install -g @anthropic-ai/claude-code \
     && rm -rf /var/lib/apt/lists/* /root/.npm
 COPY managed-settings.json managed-mcp.json /etc/claude-code/
+# Its own folder, where it keeps its conversations and the account's login is mounted, belongs to the agent.
+RUN install -d -o agent -g agent /home/agent/.claude
 COPY --chown=agent:agent claude.json /home/agent/.claude.json

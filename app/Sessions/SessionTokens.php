@@ -16,26 +16,21 @@ use Illuminate\Support\Str;
 final readonly class SessionTokens
 {
     /**
-     * @return string the token, which the journal never shows or stores again
-     */
-    public function issue(AgentSession $session): string
-    {
-        $token = Str::random(64);
-        new SessionToken()->issueFor($session, self::digestOf($token));
-
-        return $token;
-    }
-
-    /**
-     * A new token for the session in place of its old one, after the old process is proven stopped.
+     * A new token for the session's next run: its first, or one in place of the last, whose run has ended.
      *
      * @return string the token, which the journal never shows or stores again
      */
-    public function rotate(AgentSession $session): string
+    public function newTokenFor(AgentSession $session): string
     {
         $token = Str::random(64);
-        $credential = $session->loadMissing('sessionToken')->sessionToken ?? throw CredentialRefused::unknown();
-        $credential->rotateTo(self::digestOf($token));
+        $digest = self::digestOf($token);
+        $credential = $session->loadMissing('sessionToken')->sessionToken;
+
+        if ($credential === null) {
+            new SessionToken()->issueFor($session, $digest);
+        } else {
+            $credential->rotateTo($digest);
+        }
 
         return $token;
     }

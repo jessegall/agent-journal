@@ -13,6 +13,8 @@ use App\Actors\Contracts\ActorInboxResolver as ActorInboxResolverContract;
 use App\Actors\Contracts\ActorTypes;
 use App\Actors\Contracts\PersonalInboxProvisioner as PersonalInboxProvisionerContract;
 use App\Actors\PersonalInboxProvisioner;
+use App\Agents\AgentNotices;
+use App\Agents\Contracts\AgentNotices as AgentNoticesContract;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\AssignmentDestinationResolver;
@@ -68,6 +70,7 @@ final class CommunicationServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->bind(AgentNoticesContract::class, AgentNotices::class);
         $this->app->bind(NotificationDeliveryContract::class, NotificationDelivery::class);
         $this->app->scoped(MessageParticipants::class);
         $this->app->bind(MessageParticipantsContract::class, MessageParticipants::class);

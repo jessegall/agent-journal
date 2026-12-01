@@ -34,7 +34,7 @@ final class BuiltInProfiles
             ProfileKey::from($base->key),
             $base->label,
             $base,
-            null,
+            '',
             $base->tier,
             null,
             null,

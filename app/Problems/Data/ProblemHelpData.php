@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Problems\Data;
 
-use App\Accounts\Data\EligibleAccountsData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -20,9 +19,6 @@ final class ProblemHelpData extends Data
         /** @var list<ProblemRecipientData> */
         #[DataCollectionOf(ProblemRecipientData::class)]
         public readonly array $recipients,
-        /** @var list<EligibleAccountsData> */
-        #[DataCollectionOf(EligibleAccountsData::class)]
-        public readonly array $startAccounts,
         public readonly string|null $next,
         public readonly string|null $previous,
     ) {}

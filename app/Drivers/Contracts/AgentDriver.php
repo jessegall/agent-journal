@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Contracts;
 
 use App\Docker\Contracts\DockerImage;
+use App\Drivers\Enums\MarkTone;
 use App\Drivers\Values\AgentRun;
 
 /**
@@ -23,6 +24,16 @@ interface AgentDriver extends DockerImage
      * The driver's name as the owner reads it.
      */
     public function label(): string;
+
+    /**
+     * The address of the driver's mark, its product's own logo.
+     */
+    public function markUrl(): string;
+
+    /**
+     * How the mark is drawn.
+     */
+    public function markTone(): MarkTone;
 
     /**
      * What the owner pastes to log an account of this driver in, such as a setup token or an API key.

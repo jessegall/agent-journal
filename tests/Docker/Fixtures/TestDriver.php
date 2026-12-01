@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Docker\Fixtures;
 
 use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Enums\MarkTone;
 use App\Drivers\Values\AgentRun;
 
 /**
@@ -24,6 +25,16 @@ final readonly class TestDriver implements AgentDriver
     public function label(): string
     {
         return 'Test driver';
+    }
+
+    public function markUrl(): string
+    {
+        return '/images/drivers/codex.svg';
+    }
+
+    public function markTone(): MarkTone
+    {
+        return MarkTone::CurrentColor;
     }
 
     public function loginLabel(): string

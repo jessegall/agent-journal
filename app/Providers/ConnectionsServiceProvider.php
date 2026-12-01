@@ -21,13 +21,14 @@ use App\Models\Projects\ProjectFile;
 use App\Policies\ConnectionsPolicy;
 use App\Policies\ProjectFilesPolicy;
 use App\Projects\AgentProjectService;
-use App\Projects\Contracts\AgentProjects;
 use App\Projects\CommandRunEvidence;
+use App\Projects\Contracts\AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
 use App\Projects\Contracts\FileComments;
 use App\Projects\Contracts\HeldFileVersions;
 use App\Projects\Contracts\HostAddresses as HostAddressesContract;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
+use App\Projects\Contracts\ProjectDirectory as ProjectDirectoryContract;
 use App\Projects\Contracts\ProjectEdges as ProjectEdgesContract;
 use App\Projects\CurrentProject;
 use App\Projects\HostAddresses;
@@ -35,6 +36,7 @@ use App\Projects\NoFileComments;
 use App\Projects\NoHeldFileVersions;
 use App\Projects\ProjectCommands;
 use App\Projects\ProjectDestination;
+use App\Projects\ProjectDirectory;
 use App\Projects\ProjectEdges;
 use App\Records\Contracts\RecordProviderRegistration;
 use App\Sharing\Support\GatewayDemands;
@@ -51,6 +53,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->bind(ProjectDirectoryContract::class, ProjectDirectory::class);
         $this->app->bind(ProjectEdgesContract::class, ProjectEdges::class);
 
         // Each purpose of process the journal drives has its process driver; a test adds its mock drivers.

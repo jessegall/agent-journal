@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Problems;
 
-use App\Accounts\Contracts\StartAccounts;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Problems\Problem;
 use App\Problems\Contracts\ProblemConversation;
@@ -31,7 +30,6 @@ final readonly class ProblemHelp
         private CommandBus $commands,
         private ProblemAccess $access,
         private ProblemConversation $conversation,
-        private StartAccounts $starts,
     ) {}
 
     /**
@@ -64,7 +62,6 @@ final readonly class ProblemHelp
                 'state' => $agent->presence->label(),
                 'expectedSessionId' => $agent->sessionId,
             ]), $shown),
-            'startAccounts' => $picker->isChoosingStart ? $this->starts->forMainAgentStart() : [],
             'next' => count($matching) > $picker->page->offset + ProblemPage::SIZE ? $picker->page->next($owner) : null,
             'previous' => $picker->page->previous($owner),
         ]);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Enums\MarkTone;
 use App\Drivers\Values\AgentRun;
 
 /**
@@ -22,6 +23,16 @@ final readonly class CodexDriver implements AgentDriver
     public function label(): string
     {
         return 'Codex';
+    }
+
+    public function markUrl(): string
+    {
+        return '/images/drivers/codex.svg';
+    }
+
+    public function markTone(): MarkTone
+    {
+        return MarkTone::CurrentColor;
     }
 
     public function loginLabel(): string

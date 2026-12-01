@@ -6,11 +6,11 @@ namespace App\Actors;
 
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\AgentRunService;
-use App\Docker\Contracts\Docker;
+use App\Agents\Jobs\SessionRun;
 use App\Models\Agents\AgentSession;
 use App\Support\ActorReference;
 use App\Values\AgentText;
+use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Asks an agent to look at what is new for it: an agent whose session is idle gets a run that tells it to read and
@@ -18,7 +18,7 @@ use App\Values\AgentText;
  */
 final readonly class ActorAttention implements ActorAttentionContract
 {
-    public function __construct(private AgentRunService $runs, private Docker $docker, private AgentTexts $texts) {}
+    public function __construct(private Dispatcher $jobs, private AgentTexts $texts) {}
 
     public function request(ActorReference $actor, AttentionOrigin $origin): AttentionOutcome
     {
@@ -26,15 +26,12 @@ final readonly class ActorAttention implements ActorAttentionContract
             return AttentionOutcome::noRuntime();
         }
 
-        $session = AgentSession::findLiveOf($actor->id);
-
-        if ($session === null) {
+        if (AgentSession::findLiveOf($actor->id) === null) {
             return AttentionOutcome::noRuntime();
         }
 
-        if ($session->container_id === null || ! $this->docker->isRunning($session->container_id)) {
-            $this->runs->run($session, $this->texts->render(AgentText::of('core.messages.attention')));
-        }
+        $prompt = $this->texts->render(AgentText::of('core.messages.attention'));
+        $this->jobs->dispatch(new SessionRun($actor->id, $prompt));
 
         return AttentionOutcome::accepted($origin->keyFor($actor), 0);
     }

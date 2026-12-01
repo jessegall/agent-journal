@@ -65,16 +65,6 @@ final class StopConditions extends Data
         return $this->conditions === [];
     }
 
-    /**
-     * Whether the work must finish on a clean worktree, which only a worktree of its own can promise.
-     */
-    public function requiresCleanWorktree(): bool
-    {
-        return array_any(
-            $this->conditions,
-            fn (StopCondition $condition) => $condition->key === StopCondition::CLEAN_WORKTREE,
-        );
-    }
 
     /**
      * Every condition's key with the hash of its definition, in declaration order.
