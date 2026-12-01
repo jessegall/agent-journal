@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { projectsPage } from "@library/sessionStarts";
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, ref } from "vue";
@@ -104,6 +105,13 @@ describe("the Project picker", () => {
             "ArchiveOwner laptop · MainOffline",
         ]);
         expect(view.get("[data-project-combobox]").attributes("aria-expanded")).toBe("true");
+    });
+
+    it("offers Add a project, which leads to the Projects page", async () => {
+        const { view } = picker();
+        await openList(view);
+
+        expect(view.get("[data-add-project]").attributes("href")).toBe(projectsPage().url);
     });
 
     it("searches from its search line", async () => {

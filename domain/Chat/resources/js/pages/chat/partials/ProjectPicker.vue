@@ -5,6 +5,7 @@ import ListBox from "@library/ListBox";
 import MenuItem from "@library/MenuItem";
 import Popover from "@library/Popover";
 import SearchField from "@library/SearchField";
+import { projectsPage } from "@library/sessionStarts";
 import { useStartLocations } from "@library/useStartLocations";
 import type { ProjectLocationData } from "@library/CoreTypes";
 import { computed, nextTick, onMounted, ref, useId, useTemplateRef, watch } from "vue";
@@ -165,6 +166,12 @@ onMounted(() => reader.find(""));
             <template v-else-if="reader.locations.value.length === 0">
                 <p class="px-3 py-2 text-small text-text-3">No project matches.</p>
             </template>
+            <div class="border-t border-line py-1">
+                <MenuItem :href="projectsPage()" data-add-project>
+                    <template #leading><Icon name="plus" :size="14" /></template>
+                    <span class="text-text">Add a project</span>
+                </MenuItem>
+            </div>
             <template v-if="reader.nextCursor.value !== null">
                 <div class="border-t border-line px-3 py-2">
                     <Button
