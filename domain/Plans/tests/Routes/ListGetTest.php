@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Routes;
 
+use App\Http\Responses\PageActionAnswers;
+use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
+use App\Settings\Values\GroupReference;
+use App\Support\DomainRegistry;
 use Domain\Plans\Http\Controllers\PlansController;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
@@ -46,5 +50,16 @@ final class ListGetTest extends GuardedRouteEntryTestCase
         $journal->owner()->installProfiles();
 
         return RouteCall::as(Caller::User);
+    }
+
+    public function test_with_plans_switched_off_the_page_leads_to_its_switch_in_settings_and_says_why(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $journal->asOwner(new DisableSettingGroupCommand(new GroupReference('Core', DomainRegistry::switchKeyOf('Plans')), 0));
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('plans.list'))
+            ->assertRedirect(route('settings.settings', ['section' => DomainRegistry::switchKeyOf('Plans')], false))
+            ->assertInertiaFlash(PageActionAnswers::NOTICE);
     }
 }

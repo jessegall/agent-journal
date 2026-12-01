@@ -213,6 +213,14 @@ final readonly class DomainRegistry
     }
 
     /**
+     * The key of a domain's switch in Settings, which is also the section that shows it.
+     */
+    public static function switchKeyOf(string $domainName): string
+    {
+        return 'domain_'.strtolower($domainName);
+    }
+
+    /**
      * Every owner's settings, Core's first and then the domains in bootstrap/domains.php order, checked together, with
      * one Core switch per domain keyed domain_<name>, on by default, whose hint says whether the domain has pages.
      * Start-up stops at the first wrong declaration.
@@ -225,7 +233,7 @@ final readonly class DomainRegistry
 
         foreach ($this->all() as $entry) {
             $groups[$entry->name] = ToggleGroup::make(
-                'domain_'.strtolower($entry->name),
+                self::switchKeyOf($entry->name),
                 $entry->name,
                 true,
                 [],

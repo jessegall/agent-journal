@@ -38,6 +38,16 @@ final readonly class PageActionAnswers
     }
 
     /**
+     * To another page, with a notice it shows as a toast, such as why the page asked for could not open.
+     */
+    public function toWithNotice(string $url, string $notice): RedirectResponse
+    {
+        $this->inertia->flash(self::NOTICE, $notice);
+
+        return $this->redirect->to($url, 303);
+    }
+
+    /**
      * Back to the page, with a value the form reads from its own answer, such as the id of what it made.
      */
     public function backWith(string $key, mixed $value): RedirectResponse

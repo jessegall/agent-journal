@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Middleware\Web;
 
 use App\Bootstrap\Contracts\Domains\DomainAvailability;
+use App\Http\Responses\PageActionAnswers;
+use App\Support\DomainRegistry;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,17 +18,25 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class RequireDomain
 {
-    public function __construct(private DomainAvailability $domains) {}
+    public function __construct(private DomainAvailability $domains, private PageActionAnswers $answers) {}
 
     /**
      * @param  Closure(Request): Response  $next
      */
     public function handle(Request $request, Closure $next, string $domain): Response
     {
-        if (! $this->domains->isEnabled($domain)) {
+        if ($this->domains->isEnabled($domain)) {
+            return $next($request);
+        }
+
+        // A page of a switched-off area leads to its switch in Settings and says so; any other request finds nothing.
+        if (! $request->isMethod('GET') || $request->expectsJson()) {
             throw new NotFoundHttpException();
         }
 
-        return $next($request);
+        return $this->answers->toWithNotice(
+            route('settings.settings', ['section' => DomainRegistry::switchKeyOf($domain)], false),
+            "{$domain} is switched off. Switch it on here to open its pages.",
+        );
     }
 }
