@@ -33,8 +33,8 @@ final class BindingRulesTest extends TestCase
 
     /**
      * The files that may name the actor store or set the actor: the store and its contracts, the middleware that
-     * authenticate a request or a host, the host enrollment command, the engine pass, the actor provider, the public
-     * share bridge, and the consoles and listeners that act as the owner or the system.
+     * authenticate a request, the engine pass, the actor provider, the public share bridge, and the consoles and
+     * listeners that act as the owner or the system.
      */
     private const array ACTOR_SITES = [
         'app/Actors/ActorStore.php',
@@ -43,8 +43,6 @@ final class BindingRulesTest extends TestCase
         'app/Actors/Contracts/CurrentActorSetter.php',
         'app/Http/Middleware/Agents/AuthenticateAgent.php',
         'app/Agents/AgentActorScope.php',
-        'app/Http/Middleware/Agents/AuthenticateHost.php',
-        'app/Http/Middleware/AuthenticateDeviceGrant.php',
         'app/Bus/ConsoleOwner.php',
         'app/Bus/JournalCommands.php',
         'app/Http/Middleware/AuthenticateUser.php',

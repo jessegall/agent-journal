@@ -20,7 +20,6 @@ final class ServiceNamesTest extends TestCase
         'DispatcherFactStaging' => 'an implementation of the FactStaging contract',
         'OpenTiming' => 'an implementation of the VerificationTiming contract',
         'PhaseTiming' => 'an implementation of the VerificationTiming contract',
-        'StartSetting' => 'one named value a host sets for a start',
         'TextReading' => 'a bounded read of a text, a value',
         'RecordReading' => 'a bounded read of a document or report, a value',
         'ActorProvisioning' => 'the only implementation of the ActorProvisioning contract, named after it',

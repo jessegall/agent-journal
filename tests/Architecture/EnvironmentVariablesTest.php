@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use Tests\TestCase;
 
 /**
- * Every variable the setup writes (.env.example and scripts/local-host.sh) is read by something: the journal's config,
+ * Every variable the setup writes (.env.example) is read by something: the journal's config,
  * compose.yaml, the frontend or a script. A variable written and read by nothing, such as the address
  * a session container reaches the journal at once the host stopped reading it, fails here.
  */
@@ -30,7 +30,6 @@ final class EnvironmentVariablesTest extends TestCase
     {
         return array_values(array_unique([
             ...$this->groupsFound('/^([A-Z][A-Z0-9_]*)=/m', ['.env.example']),
-            ...$this->groupsFound('/set_setting ([A-Z][A-Z0-9_]*)/', ['scripts/local-host.sh']),
         ]));
     }
 

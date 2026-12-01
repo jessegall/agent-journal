@@ -39,7 +39,6 @@ final class CommandTestRequestsTest extends TestCase
         'mcpFrame',
         'mcpRequest',
         'agentCall',
-        'hostCall',
     ];
 
     /**

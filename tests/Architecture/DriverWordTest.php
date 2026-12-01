@@ -95,15 +95,6 @@ final class DriverWordTest extends TestCase
         'app/Processes/Values/ProgramIdentity.php',
         'app/CommandRules/Values/ProgramSpellings.php',
         'app/Values/WrapperRule.php',
-        'app/Hosts/Data/HostProgramData.php',
-        'app/Hosts/Data/HostProtocolData.php',
-        'app/Hosts/Exceptions/ProgramLineRefused.php',
-        'app/Hosts/GoProtocolRenderer.php',
-        'app/Hosts/HostProtocolRenderer.php',
-        'app/Hosts/PhpProtocolRenderer.php',
-        'app/Hosts/ProgramLines.php',
-        'app/Hosts/Protocol/ContainedPlanFields.php',
-        'app/Hosts/Protocol/HostProgramLines.php',
         'resources/js/sharing/pages/sharing/GatewayConfigureForm.vue',
     ];
 

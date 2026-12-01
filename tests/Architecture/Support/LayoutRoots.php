@@ -67,7 +67,6 @@ final readonly class LayoutRoots
         'Drivers',
         'Engine',
         'Files',
-        'Hosts',
         'Inboxes',
         'Links',
         'Messages',
