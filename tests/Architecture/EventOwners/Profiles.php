@@ -16,6 +16,7 @@ use App\Events\Accounts\ProfileRunStarted;
 use App\Events\Accounts\ProfileRunSuspended;
 use App\Events\Accounts\SignInAttemptChanged;
 use App\Profiles\Enums\ProfileRunStatus;
+use App\Values\ProfileKey;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -73,11 +74,11 @@ return [
         'sample' => fn () => new SignInAttemptChanged('attempt', 'claude', SignInStatus::Waiting),
     ],
     ProfileRevisionRevoked::class => [
-        'role' => EventRole::CommandFact,
-        'migrated' => false,
-        'producers' => [
-            'app/Profiles/Commands/RevokeProfiles/RevokeProfilesHandler.php',
-        ],
+        'role' => EventRole::RowFact,
+        'owner' => 'ProfileRevisionRetirement::create',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProfileRevisionRevoked(ProfileKey::from('agent'), 1, 'revision'),
     ],
     AccountRemoved::class => [
         'role' => EventRole::RowFact,

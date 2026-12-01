@@ -123,7 +123,7 @@ final readonly class AgentStack implements HookDecider
     }
 
     /**
-     * Whether the agent rests: nothing above its base, the ready state and the base states every session holds.
+     * Whether the agent rests: nothing above its base, the base states every session holds.
      */
     public function isResting(): bool
     {

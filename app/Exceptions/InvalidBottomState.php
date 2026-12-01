@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
-use App\Sessions\States\ReadyState;
+use App\Sessions\States\ProfileState;
 use App\States\StateTypes;
 use UnexpectedValueException;
 
 /**
- * A stored stack whose bottom is missing, not first, repeated or of another type than the one ready state.
+ * A stored stack whose bottom is missing, not first, repeated or of another type than the one profile state.
  */
 final class InvalidBottomState extends UnexpectedValueException
 {
@@ -25,7 +25,7 @@ final class InvalidBottomState extends UnexpectedValueException
 
     public static function ofAnotherType(string $typeKey): self
     {
-        $expected = StateTypes::keyOf(ReadyState::class);
+        $expected = StateTypes::keyOf(ProfileState::class);
 
         return new self("The stored stack's bottom state is {$typeKey}, but every stack's bottom is {$expected}.");
     }

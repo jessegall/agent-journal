@@ -6,7 +6,6 @@ namespace App\States;
 
 use App\Events\Hooks\StateTypesRequested;
 use App\Sessions\States\ProfileState;
-use App\Sessions\States\ReadyState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\WorkOccurrenceGuard;
 use App\States\StateCatalog\StateTypeRegistry;
@@ -27,7 +26,6 @@ final class StateTypes implements StateTypesContract
      * Core's own states; every domain registers its own when the registry is built.
      */
     private const array CORE_STATES = [
-        ReadyState::class,
         ProfileState::class,
         ReadMessageState::class,
         AnswerMessageState::class,

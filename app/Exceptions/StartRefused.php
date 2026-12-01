@@ -26,6 +26,11 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self("The account {$account} is not an account of {$driver}.");
     }
 
+    public static function retiredProfileRevision(string $profile, int $revision): self
+    {
+        return new self("Revision {$revision} of the profile {$profile} was retired, so it starts no session.");
+    }
+
     public static function notRunning(string $agent): self
     {
         return new self("{$agent} runs no session: start it first.");

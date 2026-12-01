@@ -34,7 +34,7 @@ use App\Processes\Readers\WorkProgress;
 use App\Resolvers\StopEvidence;
 use App\Scripts\NoStopPreparation;
 use App\Sessions\Contracts\StartTransaction;
-use App\Sessions\States\ReadyState;
+use App\Sessions\States\ProfileState;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\States\ActorStackSessionProvider;
 use App\States\AgentFocusStore;
@@ -176,7 +176,7 @@ final class HooksServiceProvider extends ServiceProvider
     }
 
     /**
-     * The base states config/journal.php lists, read once at boot; a list that does not start with the ready state,
+     * The base states config/journal.php lists, read once at boot; a list that does not start with the profile state,
      * or names a class that is no state starting from its session, fails the boot.
      *
      * @param  array<array-key, mixed>  $entries
@@ -188,8 +188,8 @@ final class HooksServiceProvider extends ServiceProvider
     {
         $states = array_values(array_map(self::baseStateOf(...), $entries));
 
-        if (($states[0] ?? null) !== ReadyState::class) {
-            throw InvalidBaseState::notReadyFirst();
+        if (($states[0] ?? null) !== ProfileState::class) {
+            throw InvalidBaseState::notProfileFirst();
         }
 
         return $states;

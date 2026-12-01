@@ -10,6 +10,8 @@ use App\Support\Command;
 
 /**
  * The queue worker marks the agent's running session as starting a turn, before its container is made.
+ *
+ * @extends Command<null>
  */
 #[Entry(CommandEntry::DriverWorker)]
 final readonly class StartTurnCommand extends Command

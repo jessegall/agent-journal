@@ -142,6 +142,7 @@ return [
     ],
     'access' => [
         'refused' => 'Not allowed: {reason}',
+        'revoked' => 'Not allowed: the profile revision this session started from was retired, so it uses no more tools. Stop now.',
         'policy_denies' => 'The policy denies {operation}.',
         'protected_path' => '{operation} reaches a protected path, which no policy grants.',
         'unclassified' => '{operation} declares no access or an operand that cannot be judged, so it cannot be granted.',

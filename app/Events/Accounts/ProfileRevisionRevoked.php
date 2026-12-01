@@ -7,8 +7,8 @@ namespace App\Events\Accounts;
 use App\Values\ProfileKey;
 
 /**
- * A profile's revision was revoked, after its transaction committed. The hold of its sessions is already retained in
- * that transaction; this fact is for other subscribers and is not kept to replay.
+ * A profile's revision was retired exactly: its sessions are refused new turns. Raised once by the retirement's own
+ * row, and delivered after its transaction commits.
  */
 final readonly class ProfileRevisionRevoked implements AccountEvent
 {

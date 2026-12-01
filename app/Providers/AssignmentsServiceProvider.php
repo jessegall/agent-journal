@@ -24,7 +24,6 @@ use App\Assignments\Contracts\AssignmentTransaction as AssignmentTransactionCont
 use App\Assignments\Contracts\AssignmentWriter;
 use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\Contracts\AutoAssignmentResolver;
-use App\Assignments\Contracts\AutoAssignmentTrigger as AutoAssignmentTriggerContract;
 use App\Assignments\Contracts\AutoAssignmentWriter;
 use App\Assignments\Contracts\CleanupAssignmentWriter;
 use App\Assignments\Contracts\ResponsibilityWriter as ResponsibilityWriterContract;
@@ -40,7 +39,6 @@ use App\Policies\AssignmentRecipientPolicy;
 use App\Resolvers\ActorNameReader;
 use App\Resolvers\AssignedWorkResolver;
 use App\Resolvers\AssignmentResolver;
-use App\Support\AutoAssignmentTrigger;
 use App\Support\DenyAllAutoAssignmentAccess;
 use App\Support\Registry\AssignmentRegistry;
 use App\Support\Storage\AssignmentQuery;
@@ -73,7 +71,6 @@ final class AssignmentsServiceProvider extends ServiceProvider
         $this->app->scoped(AssignmentQueryContract::class, AssignmentQuery::class);
         $this->app->scoped(AssignedWorkResolverContract::class, AssignedWorkResolver::class);
         $this->app->scoped(AutoAssignmentResolver::class, DatabaseAutoAssignments::class);
-        $this->app->scoped(AutoAssignmentTriggerContract::class, AutoAssignmentTrigger::class);
         $this->app->alias(DatabaseAutoAssignments::class, AutoAssignmentWriter::class);
         $this->app->scoped(AssignmentRoom::class);
         $this->app->scoped(DatabaseAutoAssignments::class);

@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Console\Commands;
+
+use App\Agents\Commands\StopAgent\StopAgentCommand;
+use App\Bus\ConsoleOwner;
+use App\Bus\Contracts\CommandBus;
+use App\Exceptions\ConsoleOwnerMissing;
+use App\Models\Agents\AgentStackRow;
+use App\Sessions\States\ProfileState;
+use App\States\StateTypes;
+use Illuminate\Console\Command;
+
+/**
+ * Ends every live session whose stack does not rest on the profile state, stopping its container first, so the next
+ * start of each agent opens a stack on the current bottom. Messages, questions, outputs and drafts stay in their own
+ * rows, where the states that need them find them again.
+ */
+final class RebuildSessionStacksCommand extends Command
+{
+    protected $signature = 'sessions:rebuild-stacks';
+
+    protected $description = 'End every live session whose stack does not rest on the profile state';
+
+    /**
+     * @throws ConsoleOwnerMissing
+     */
+    public function handle(ConsoleOwner $owner, CommandBus $commands): int
+    {
+        return $owner->within(function () use ($commands): int {
+            $targets = AgentStackRow::targetsWithBottomOtherThan(StateTypes::keyOf(ProfileState::class));
+
+            foreach ($targets as $target) {
+                $commands->run(new StopAgentCommand($target->agentId));
+            }
+
+            $this->line(sprintf('Ended %d sessions; each agent starts on the profile state next time.', count($targets)));
+
+            return self::SUCCESS;
+        });
+    }
+}

@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Codex\CodexDriver;
 use App\Sessions\States\ProfileState;
-use App\Sessions\States\ReadyState;
 
 $tunnels = env('SHARING_TUNNELS_DIR', storage_path('sharing'));
 
@@ -17,13 +16,12 @@ return [
         |--------------------------------------------------------------------------
         |
         | These states are held by every session for its whole life, listed from
-        | the bottom up. The ready state must come first. Each entry may be a
+        | the bottom up. The profile state must come first. Each entry may be a
         | state class or the reference class that builds it for a session.
         |
         */
 
         'base_states' => [
-            ReadyState::class,
             ProfileState::class,
         ],
 

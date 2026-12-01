@@ -29,6 +29,8 @@ final class AgentToolCallsData extends Data
      */
     public static function fromAgentToolCalls(Collection $calls): self
     {
-        return new self($calls->map(fn (AgentToolCall $call) => AgentToolCallRowData::fromAgentToolCall($call))->all());
+        $rows = $calls->map(fn (AgentToolCall $call) => AgentToolCallRowData::fromAgentToolCall($call));
+
+        return new self(array_values($rows->all()));
     }
 }

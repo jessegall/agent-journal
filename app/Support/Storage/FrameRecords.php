@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Storage;
 
 use App\Exceptions\InvalidBottomState;
-use App\Sessions\States\ReadyState;
+use App\Sessions\States\ProfileState;
 use App\States\StateTypes;
 use App\Support\Ticks\TickingTypes;
 use App\Values\WorkReference;
@@ -91,7 +91,17 @@ final readonly class FrameRecords
     }
 
     /**
-     * @throws InvalidBottomState unless the first frame, and only the first, is the ready bottom state
+     * Whether the first frame is the stack's bottom and of the type.
+     */
+    public function hasBottomOf(string $typeKey): bool
+    {
+        $first = $this->records[0] ?? null;
+
+        return $first !== null && $first->isBottom && $first->typeKey === $typeKey;
+    }
+
+    /**
+     * @throws InvalidBottomState unless the first frame, and only the first, is the profile bottom state
      */
     public function checkBottom(): void
     {
@@ -101,7 +111,7 @@ final readonly class FrameRecords
             throw InvalidBottomState::missing();
         }
 
-        if ($first->typeKey !== StateTypes::keyOf(ReadyState::class)) {
+        if ($first->typeKey !== StateTypes::keyOf(ProfileState::class)) {
             throw InvalidBottomState::ofAnotherType($first->typeKey);
         }
 
