@@ -575,11 +575,12 @@
         @apply mb-1;
     }
 
-    .rich-text :where(a) {
+    /* Inline text drawn inside a block of its own, such as a document's paragraph, keeps the block's size. */
+    :where(.rich-text, .rich-inline) :where(a) {
         @apply underline decoration-border-3 underline-offset-2;
     }
 
-    .rich-text :where(code) {
+    :where(.rich-text, .rich-inline) :where(code) {
         @apply rounded-[3px] bg-code-bg px-0.75 font-mono text-small;
     }
 

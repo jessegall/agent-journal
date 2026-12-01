@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
+use App\Support\MarkdownText;
 use Domain\Documents\Data\DocumentBlockData;
 use Domain\Documents\Enums\DocumentBlockType;
 
@@ -31,7 +32,7 @@ final readonly class MarkdownBlocks
             if (str_starts_with($line, self::FENCE)) {
                 $end = self::fenceEnd($lines, $index);
                 $code = implode("\n", array_slice($lines, $index + 1, max(0, $end - $index - 1)));
-                $blocks[] = new DocumentBlockData(DocumentBlockType::Code, $code, $index + 1, $end + 1);
+                $blocks[] = new DocumentBlockData(DocumentBlockType::Code, $code, e($code), $index + 1, $end + 1);
                 $index = $end + 1;
 
                 continue;
@@ -66,13 +67,18 @@ final readonly class MarkdownBlocks
     private static function lineBlock(string $line, int $number): DocumentBlockData
     {
         if (preg_match('/^#{1,3} (.*)$/', $line, $heading) === 1) {
-            return new DocumentBlockData(DocumentBlockType::Heading, $heading[1], $number, $number);
+            return self::inlineBlock(DocumentBlockType::Heading, $heading[1], $number);
         }
 
         if (str_starts_with($line, '- ')) {
-            return new DocumentBlockData(DocumentBlockType::Item, substr($line, 2), $number, $number);
+            return self::inlineBlock(DocumentBlockType::Item, substr($line, 2), $number);
         }
 
-        return new DocumentBlockData(DocumentBlockType::Paragraph, $line, $number, $number);
+        return self::inlineBlock(DocumentBlockType::Paragraph, $line, $number);
+    }
+
+    private static function inlineBlock(DocumentBlockType $type, string $text, int $number): DocumentBlockData
+    {
+        return new DocumentBlockData($type, $text, MarkdownText::inlineHtmlOf($text), $number, $number);
     }
 }

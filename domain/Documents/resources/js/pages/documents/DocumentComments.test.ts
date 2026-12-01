@@ -14,6 +14,7 @@ function part(overrides: Partial<DocumentCommentsPartData> = {}): DocumentCommen
         blocks: [1, 2, 3, 4].map((line) => ({
             type: "paragraph",
             text: `Line ${line}`,
+            html: `Line ${line}`,
             firstLine: line,
             lastLine: line,
         })),

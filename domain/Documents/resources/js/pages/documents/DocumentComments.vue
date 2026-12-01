@@ -43,11 +43,6 @@ function textOf(from: number, to: number): string {
         .join(" ");
 }
 
-/** A block's text cut where `code` starts and ends, so the code reads in mono. */
-function piecesOf(text: string): { text: string; isCode: boolean }[] {
-    return text.split(/`([^`]+)`/).map((piece, index) => ({ text: piece, isCode: index % 2 === 1 }));
-}
-
 function threadsEndingAt(block: number) {
     return props.threads.filter((thread) => blockOf(thread.lastLine) === block);
 }
@@ -104,12 +99,8 @@ function sendFeedback(recipientId: string, from: number, to: number): void {
                     @step="step"
                     @comment="comment"
                     :class="{ 'ml-4.5 list-item': blocks[line - 1].type === 'item' }"
-                    ><template v-for="(piece, index) in piecesOf(blocks[line - 1].text)" :key="index"
-                        ><template v-if="piece.isCode"
-                            ><code class="font-mono text-small">{{ piece.text }}</code></template
-                        ><template v-else>{{ piece.text }}</template></template
-                    ></Block
-                >
+                    ><span class="rich-inline" v-html="blocks[line - 1].html"></span
+                ></Block>
             </template>
             <template #thread="{ line }">
                 <template v-for="thread in threadsEndingAt(line)" :key="thread.id">

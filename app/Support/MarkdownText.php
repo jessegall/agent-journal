@@ -18,6 +18,7 @@ use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use League\CommonMark\Extension\CommonMark\Node\Block\IndentedCode;
 use League\CommonMark\Extension\CommonMark\Node\Block\ListItem;
+use League\CommonMark\Extension\InlinesOnly\InlinesOnlyExtension;
 use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Node\Block\AbstractBlock;
 use League\CommonMark\Node\Block\Document;
@@ -358,6 +359,19 @@ final readonly class MarkdownText
     }
 
     /**
+     * HTML for one line of Markdown drawn inside a block of its own, such as a document's paragraph: its emphasis, code
+     * and links, with no paragraph around it, made safe the same way as a body.
+     */
+    public static function inlineHtmlOf(string $text): string
+    {
+        $environment = new Environment(['html_input' => 'escape', 'allow_unsafe_links' => false]);
+
+        $environment->addExtension(new InlinesOnlyExtension());
+
+        return self::withSafeLinks(rtrim((string) new MarkdownConverter($environment)->convert($text), "\n"));
+    }
+
+    /**
      * HTML for text shown to the public through a share: safe as any body, and with every link that does not leave for
      * an http or https address shown as its plain text, since no server-approved path stands behind it.
      */
@@ -387,8 +401,14 @@ final readonly class MarkdownText
             );
         }
 
-        $html = (string) new MarkdownConverter($environment)->convert($text);
+        return self::withSafeLinks((string) new MarkdownConverter($environment)->convert($text));
+    }
 
+    /**
+     * Rendered HTML with each image shown as a link and every link opened without its opener or referrer.
+     */
+    private static function withSafeLinks(string $html): string
+    {
         $html = (string) preg_replace(
             '/<img src="([^"]*)" alt="([^"]*)"[^>]*>/',
             '<a href="$1" rel="noopener noreferrer">$2</a>',
