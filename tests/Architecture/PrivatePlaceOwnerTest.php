@@ -19,13 +19,12 @@ final class PrivatePlaceOwnerTest extends TestCase
 {
     /**
      * The subject words of the file paths that may name each private place: accounts, their sign-in and the drivers
-     * that run in them; sharing and its gateways; hooks and the relay that runs them.
+     * that run in them; sharing and its gateways.
      */
     private const array OWNERS = [
         'Accounts' => '#Account|Profile|Hook|SignIn|Driver#',
         'SharingSecrets' => '#Shar(e|ing)|Gateway#',
         'SharingTunnels' => '#Shar(e|ing)|Gateway#',
-        'HookRuntime' => '#Hook|Relay#',
     ];
 
     /**

@@ -19,7 +19,6 @@ use App\Access\Values\PolicyDefinition;
 use App\Access\Values\ReadEntitlement;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
-use App\Agents\SignInEgress;
 use App\Bus\Contracts\CommandAdmission as CommandAdmissionContract;
 use App\Bus\Contracts\CommandPermissionResolver as CommandPermissionResolverContract;
 use App\Concerns\LoadsCoreRoutes;
@@ -41,7 +40,6 @@ use App\Scripts\Contracts\ProfileScripts;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Sessions\Contracts\ProfileRules;
 use App\Support\AgentImage;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\ServiceProvider;
@@ -69,12 +67,6 @@ final class ProfilesServiceProvider extends ServiceProvider
         $this->app->singleton(AgentImage::class, fn () => AgentImage::fromConfig(
             $this->app->make('config')->string('journal.agents.agent_image'),
         ));
-
-
-        $this->app->singleton(SignInEgress::class, fn () => new SignInEgress(
-            $this->app->make('config')->string('journal.accounts.egress_proxy'),
-        ));
-
     }
 
     public function boot(
@@ -113,7 +105,6 @@ final class ProfilesServiceProvider extends ServiceProvider
         ));
 
         $this->scopeAccountsToOwner($events);
-
 
         $authorizers->register(Agent::class, ProfileAuthorizerProvider::class);
         $this->loadCoreRoutes('profiles/web.php');

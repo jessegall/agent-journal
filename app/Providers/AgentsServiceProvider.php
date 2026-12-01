@@ -142,9 +142,7 @@ final class AgentsServiceProvider extends ServiceProvider
         AuthorizerProviderRegistry $authorizers,
         PolicyCatalogue $policies,
         Dispatcher $events,
-        // read at boot so an unknown AGENTS_ARRANGEMENT stops the journal at once, naming the value
     ): void {
-
         $this->callAfterResolving(
             Schedule::class,
             fn (Schedule $schedule) => $schedule

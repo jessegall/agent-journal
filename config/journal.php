@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Drivers\Claude\ClaudeDriver;
+use App\Drivers\Codex\CodexDriver;
 use App\Sessions\States\ProfileState;
 use App\Sessions\States\ReadyState;
 
@@ -9,7 +11,6 @@ $tunnels = env('SHARING_TUNNELS_DIR', storage_path('sharing'));
 
 return [
     'sessions' => [
-
         /*
         |--------------------------------------------------------------------------
         | Base States
@@ -69,18 +70,6 @@ return [
         */
 
         'root' => env('ACCOUNTS_ROOT', '/srv/journal/accounts'),
-
-        /*
-        |--------------------------------------------------------------------------
-        | Egress Proxy
-        |--------------------------------------------------------------------------
-        |
-        | The allow-list proxy every sign-in program goes out through on a server
-        | (doc 61, decision 5); empty on the Mac.
-        |
-        */
-
-        'egress_proxy' => (string) env('JOURNAL_EGRESS_PROXY', ''),
     ],
 
     'actors' => [
@@ -125,22 +114,6 @@ return [
     ],
 
     'agents' => [
-        'transport_profile' => (string) env('AGENTS_TRANSPORT_PROFILE', 'mcp'),
-
-        /*
-        |--------------------------------------------------------------------------
-        | Arrangement
-        |--------------------------------------------------------------------------
-        |
-        | Where agents run: local (on this machine, the default) or contained
-        | (each in a container of the agent daemon, docker compose --profile
-        | contained; doc 61). A start on a host of the other arrangement is
-        | refused.
-        |
-        */
-
-        'arrangement' => (string) env('AGENTS_ARRANGEMENT', 'local'),
-
         /*
         |--------------------------------------------------------------------------
         | Agent Image
@@ -154,74 +127,10 @@ return [
         'agent_image' => (string) env('AGENT_IMAGE', ''),
 
         /*
-        | Local development only: the agent daemon's folder of the checkout's own builds of the image's programs, bound
-        | over the image's copies in every agent container so a change to them needs no image build; empty elsewhere.
-        */
-        'development_binaries' => (string) env('AGENTS_DEVELOPMENT_PROGRAMS', ''),
-
-        /*
         | The journal's address on the installation's private network, where the contained agent host enrolls and its
         | run supervisor reaches the journal; a start token may travel to it without HTTPS, as to this machine.
         */
         'private_journal_url' => (string) env('AGENTS_JOURNAL_URL', 'http://app:8000'),
-
-        /*
-        |--------------------------------------------------------------------------
-        | Session Journal URL
-        |--------------------------------------------------------------------------
-        |
-        | The address a session container reaches the journal at; a host that runs
-        | agents itself fills in its own.
-        |
-        */
-
-        'session_journal_url' => (string) env('AGENTS_SESSION_JOURNAL_URL', ''),
-
-        /*
-        |--------------------------------------------------------------------------
-        | Installation Name
-        |--------------------------------------------------------------------------
-        |
-        | The prefix of every container, network and volume of this journal on the
-        | agent daemon, required when contained; compose passes its project name.
-        | The profiles folder holds the seccomp and AppArmor profiles a manifest
-        | may name.
-        |
-        */
-
-        'installation_name' => (string) env('AGENTS_INSTALLATION_NAME', (string) env('COMPOSE_PROJECT_NAME', '')),
-        'security_profiles' => (string) env('AGENTS_SECURITY_PROFILES', ''),
-
-
-
-
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Navigation
-        |--------------------------------------------------------------------------
-        |
-        | Navigation requests: how long one waits for the main agent before it
-        | expires, and how soon a runtime that waits behind another runtime's open
-        | request of the same menu asks again (doc 54, section 5).
-        |
-        */
-
-        'navigation' => [
-            'expire_minutes' => (int) env('AGENTS_NAVIGATION_EXPIRE_MINUTES', 30),
-            'retry_after_seconds' => (int) env('AGENTS_NAVIGATION_RETRY_AFTER_SECONDS', 30),
-        ],
-
-        /*
-        |--------------------------------------------------------------------------
-        | A host's idle window
-        |--------------------------------------------------------------------------
-        |
-        | How long, in seconds, a host that holds no live process stays online, as each claim answer tells it; a connected
-        | folder's relay leaves once it passed.
-        */
-        'idle_window_seconds' => (int) env('AGENTS_HOST_IDLE_WINDOW_SECONDS', 600),
     ],
 
     'engine' => [
@@ -335,28 +244,6 @@ return [
         'places' => [
             'project' => base_path(),
             'temporary' => sys_get_temp_dir(),
-            /*
-            |--------------------------------------------------------------------------
-            | Hook Runtime
-            |--------------------------------------------------------------------------
-            |
-            | The agent host's runtime folder of one start, set by the hook relay
-            | from the folder of its bypass log.
-            |
-            */
-
-            'hook-runtime' => null,
-            /*
-            |--------------------------------------------------------------------------
-            | Releases
-            |--------------------------------------------------------------------------
-            |
-            | The published journal-runner releases, one folder per version as
-            | journal-release writes it.
-            |
-            */
-
-            'releases' => env('JOURNAL_RELEASES_FOLDER', storage_path('app/releases')),
         ],
 
         /*
@@ -384,8 +271,8 @@ return [
     */
 
     'drivers' => [
-        App\Drivers\Claude\ClaudeDriver::class,
-        App\Drivers\Codex\CodexDriver::class,
+        ClaudeDriver::class,
+        CodexDriver::class,
     ],
 
     'docker' => [
@@ -628,8 +515,6 @@ return [
         'default_limit' => 50,
 
         'page_max' => 100,
-
-        'batch_size' => 100,
     ],
 
     'sharing' => [

@@ -87,7 +87,6 @@
             "Tests\\Fixtures\\Modules\\Notes\\": "tests/Fixtures/Modules/Notes/src/",
             "Tests\\Fixtures\\Modules\\Notes\\Tests\\": "tests/Fixtures/Modules/Notes/tests/",
             "Tests\\": "tests/",
-            "Tools\\InstallationChecks\\": "tools/installation-checks/src/",
             "Tools\\CodeStyle\\": "tools/code-style/",
             "Tools\\ModelDocs\\": "tools/model-docs/"
         }
@@ -177,10 +176,6 @@
         "test:run-inside": [
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/run-tests.php"
-        ],
-        "installation-checks": [
-            "Composer\\Config::disableProcessTimeout",
-            "php tools/installation-checks/run.php"
         ],
         "installation-suite": [
             "Composer\\Config::disableProcessTimeout",

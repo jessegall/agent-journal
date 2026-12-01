@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 /**
  * Every variable the setup writes (.env.example and scripts/local-host.sh) is read by something: the journal's config,
- * compose.yaml, the frontend, the Go programs or a script. A variable written and read by nothing, such as the address
+ * compose.yaml, the frontend or a script. A variable written and read by nothing, such as the address
  * a session container reaches the journal at once the host stopped reading it, fails here.
  */
 final class EnvironmentVariablesTest extends TestCase
@@ -43,8 +43,8 @@ final class EnvironmentVariablesTest extends TestCase
             ...$this->groupsFound("/env\\('([A-Z0-9_]+)'/", ['config/*.php', 'vendor/laravel/framework/config/*.php']),
             ...$this->groupsFound('/\$\{([A-Z][A-Z0-9_]*)/', ['compose.yaml']),
             ...$this->groupsFound('/(VITE_[A-Z0-9_]+)/', ['resources/js/**/*.ts', 'domain/*/resources/js/**/*.ts']),
-            ...$this->groupsFound('/Getenv\("([A-Z0-9_]+)"\)/', ['programs/**/*.go']),
             ...$this->groupsFound('/\$\{?([A-Z][A-Z0-9_]*)/', ['scripts/**/*.sh', '.docker/**/*.sh']),
+            ...$this->groupsFound('/read_setting ([A-Z][A-Z0-9_]*)/', ['scripts/**/*.sh', '.docker/**/*.sh']),
             ...$this->groupsFound('/^ARG ([A-Z][A-Z0-9_]*)/m', ['.docker/**/Dockerfile']),
         ]));
     }

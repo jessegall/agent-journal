@@ -4,8 +4,6 @@ x-journal-environment: &journal-environment
     # boot (two per processor) are the floor and are never removed.
     OCTANE_MAX_THREADS: ${OCTANE_MAX_THREADS:-32}
     # Where agents run (doc 61): local on this machine, or contained in the agent daemon's containers.
-    AGENTS_ARRANGEMENT: ${AGENTS_ARRANGEMENT:-local}
-    AGENTS_INSTALLATION_NAME: ${AGENTS_INSTALLATION_NAME:-journal}
 
 services:
     app:
@@ -37,13 +35,10 @@ services:
             start_period: 60s
         networks:
             default:
-            journal-api:
             # The agent daemon's network, at the fixed address agents' containers reach the journal at.
             agent-egress:
                 ipv4_address: ${JOURNAL_DOCKER_JOURNAL_ADDRESS:-172.30.209.10}
-        # The signed host releases install lines hand out (files.places.releases); the updater publishes one per install.
         volumes:
-            - releases:/app/storage/app/releases
             # The record of the images built for this installation, which no image holds (.dockerignore): the builds
             # write it, and a start is admitted only on an image it records.
             - ./docs/accounts:/app/docs/accounts:ro
@@ -259,28 +254,6 @@ services:
             timeout: 5s
             retries: 30
 
-    # The allow-list proxy: CONNECT on 443 to the domains in .docker/egress/allowed-domains.txt and nothing else.
-    # It is the one contained service with a way out.
-    egress:
-        profiles: [contained]
-        restart: unless-stopped
-        image: ${EGRESS_PROXY_IMAGE:-ubuntu/squid:6.13-25.04_beta}
-        volumes:
-            - ./.docker/egress/squid.conf:/etc/squid/squid.conf:ro
-            - ./.docker/egress/allowed-domains.txt:/etc/squid/allowed-domains.txt:ro
-        networks:
-            - egress-internal
-            - default
-        healthcheck:
-            test:
-                [
-                    "CMD-SHELL",
-                    'squidclient -h 127.0.0.1 -p 3128 mgr:info >/dev/null 2>&1 || bash -c "exec 3<>/dev/tcp/127.0.0.1/3128"',
-                ]
-            interval: 10s
-            timeout: 5s
-            retries: 6
-
     updater:
         profiles: [updater]
         build:
@@ -298,7 +271,6 @@ services:
             - updater-mirror:/var/lib/journal-updater
 
 volumes:
-    releases:
     updater-mirror:
     postgres-data:
     redis-data:
@@ -319,10 +291,3 @@ networks:
         ipam:
             config:
                 - subnet: 172.30.209.0/24
-    # The internal network the app shares with the contained agent host and the sign-in service; it reaches no
-    # outside address.
-    journal-api:
-        internal: true
-    # The sign-in service's network to the egress proxy; it reaches no outside address itself.
-    egress-internal:
-        internal: true

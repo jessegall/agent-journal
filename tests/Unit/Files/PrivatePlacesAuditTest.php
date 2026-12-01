@@ -85,24 +85,6 @@ final class PrivatePlacesAuditTest extends TestCase
         $this->files()->filePathOf("{$this->project}/storage/app/private/accounts/a/.credentials.json");
     }
 
-    public function test_the_sealed_integration_credentials_never_reach_a_project_read(): void
-    {
-        $secrets = "{$this->project}/storage/integration-secrets";
-        mkdir($secrets, 0o700, true);
-        file_put_contents("{$secrets}/bundle.sealed", 'sealed');
-        config(['journal.files.places.integration-secrets' => $secrets]);
-
-        $paths = array_map(
-            fn (FolderEntry $entry) => $entry->path->relative,
-            $this->files()->list(FilePath::in(Place::Project, 'storage'), Depth::levels(6))->entries,
-        );
-
-        $this->assertNotContains('storage/integration-secrets/bundle.sealed', $paths);
-        $this->expectExceptionObject(FolderClosed::privatePlace(Place::IntegrationSecrets));
-
-        $this->files()->filePathOf("{$secrets}/bundle.sealed");
-    }
-
     private function failureOf(callable $work): RuntimeException
     {
         try {

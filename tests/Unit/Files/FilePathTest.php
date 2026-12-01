@@ -68,12 +68,10 @@ final class FilePathTest extends TestCase
     {
         $this->assertTrue(Place::Accounts->isPrivate());
         $this->assertFalse(Place::Project->isPrivate());
-        $this->assertTrue(Place::IntegrationSecrets->isPrivate());
         $this->assertSame(0o700, Place::SharingSecrets->folderMode());
-        $this->assertSame(0o700, Place::IntegrationSecrets->folderMode());
         $this->assertSame(0o755, Place::Temporary->folderMode());
         $this->assertSame(
-            [Place::Project, Place::Temporary, Place::ProcessOutput, Place::Releases, Place::Integrations],
+            [Place::Project, Place::Temporary, Place::ProcessOutput],
             Place::notPrivate(),
         );
     }
