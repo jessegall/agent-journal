@@ -7,14 +7,12 @@ namespace App\Bootstrap;
 use App\Support\ProjectCode;
 
 /**
- * Core's Listeners folders, app/Listeners and the project imports' own, for the checked listener
- * provider to discover.
+ * Core's Listeners folder, app/Listeners, for the checked listener provider to discover.
  */
 final readonly class CoreListenerFolders
 {
     private const array FOLDERS = [
         'Listeners',
-        'Projects/Listeners',
     ];
 
     /**
