@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { count, counted, dateOnly, dateTime, dollars, elapsed, seconds, size, timeAgo, timeOfDay } from "./format";
+import { count, counted, dateOnly, dateTime, dollars, elapsed, seconds, size, timeAgo, timeOfDay, timeOfDayToTheSecond } from "./format";
 
 describe("format", () => {
     const now = Date.parse("2026-11-21T12:00:00Z");
@@ -21,6 +21,13 @@ describe("format", () => {
             expect(written).not.toContain("Z");
         }
         expect(dateOnly(at)).toContain("2026");
+    });
+
+    it("writes a time of day to the second", () => {
+        const written = timeOfDayToTheSecond("2026-11-03T12:19:07Z");
+
+        expect(written).toContain(":07");
+        expect(written).not.toContain("Z");
     });
 
     it("writes how long something ran in its two largest units", () => {
