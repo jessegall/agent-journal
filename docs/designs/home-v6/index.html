@@ -5170,6 +5170,323 @@ if(dn)dn.insertAdjacentHTML('beforeend',R35_NOTES.map(([t,x])=>`<div><b>${t}</b>
 }
 /* Round 36's steps (its code sits in round 10's block, beside New chat), listed after the latest step. */
 ['pj45','pj46','pj47','pj48'].forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=STEPS[k][0];b.onclick=()=>{step=k;page='home';load()};$('#steps').append(b)});
+/* =====================================================================================================================
+   Round 37 (users 38223 and 38244): Skills, a list page of every skill, on or off, each given to profiles as Access or
+   Mandatory; the same choice in a Skills section on each profile's page. Documents open without windows: from the
+   chat, Home splits in two (the chat left, the document right); from anywhere else, a side panel, and side panels
+   stack, each one under the top moved a little further left.
+   ===================================================================================================================== */
+{
+document.querySelector('svg defs').insertAdjacentHTML('beforeend',
+  '<symbol id="skill" viewBox="0 0 16 16"><path d="M8 4.3C6.8 3.4 5 3.1 2.5 3.3v9.2c2.5-.2 4.3.1 5.5 1 1.2-.9 3-1.2 5.5-1V3.3C11 3.1 9.2 3.4 8 4.3Z"/><path d="M8 4.3v9.2"/></symbol>'
+  +'<symbol id="panel37" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M9.5 3v10"/></symbol>'
+  +'<symbol id="split37" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M8 3v10"/></symbol>'
+  +'<symbol id="expand37" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></symbol>'
+  +'<symbol id="back37" viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></symbol>'
+  +'<symbol id="lock37" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></symbol>');
+
+/* ---------- Skills ---------- */
+/* Each skill: its name, where it comes from, its file, one line, whether it is on, and per profile 'a' (Access) or 'm'
+   (Mandatory); a profile not named cannot load it. */
+const SKILL_ROWS=()=>[
+  {id:'journal',src:'Ships with the journal',path:'.claude/skills/journal/SKILL.md',on:true,lock:true,prof:{designer:'m',reviewer:'m',planner:'m',worker:'m'},
+    d:'Find your way in the journal: what it is, its basic ideas and which skill to load for what.',
+    body:'### What it covers\nWhat the journal is, its basic ideas, and which skill to read for each kind of work.\n- Every command is `journal <subject> <verb>`.\n- A line that starts with [journal] is the journal speaking, never the user.\n### When to read it\nAt the start of every session, before the first command.'},
+  {id:'journal-documents',src:'Ships with the journal',path:'.claude/skills/journal-documents/SKILL.md',on:true,prof:{designer:'m',reviewer:'m',planner:'a',worker:'a'},
+    d:'Write lasting knowledge as documents and what was checked as reports.',
+    body:'### Documents and reports\nA document holds knowledge that lasts: a design, a decision, how something works. A report says what was checked and what was found.\n- `journal doc make "<title>" --abstract "<one line>"`\n- `journal report make` takes the same options.'},
+  {id:'journal-tasks',src:'Ships with the journal',path:'.claude/skills/journal-tasks/SKILL.md',on:true,prof:{planner:'m',worker:'a'},
+    d:'Use tasks to declare, log and finish the current work.',
+    body:'### Tasks\nDeclare a task before you write. Log what you do on it, and finish it when each point of its brief holds.'},
+  {id:'journal-planning',src:'Ships with the journal',path:'.claude/skills/journal-planning/SKILL.md',on:true,prof:{planner:'m'},
+    d:'Build a thorough plan with real steps in each phase, one task per step.',
+    body:'### A plan\nPhases in order, each with real steps, and one task for each step with a brief that can be carried out alone.'},
+  {id:'journal-worker',src:'Ships with the journal',path:'.claude/skills/journal-worker/SKILL.md',on:true,prof:{worker:'m'},
+    d:'Work your assigned tasks in your worktree, prove them, commit and ask for the merge.',
+    body:'### As a worker\nWork in your own worktree. Prove each point of the brief with a file and a line, commit, and ask for the merge once.'},
+  {id:'journal-graphify',src:'Ships with the journal',path:'.claude/skills/journal-graphify/SKILL.md',on:false,prof:{worker:'m',reviewer:'a'},
+    d:'Find code through the project\'s knowledge graph, using names from the code.',
+    body:'### The knowledge graph\nAsk `graphify query` with names from the code, not with questions. Use `explain` for one name and `path` for how two connect.'},
+  {id:'artifact-design',src:'Comes with Claude Code',path:'~/.claude/skills/artifact-design/SKILL.md',on:true,prof:{designer:'m'},
+    d:'Design guidance and fundamentals for pages published as Artifacts.',
+    body:'### Before the first page\nRespect the design system that exists. Design both themes. Make the page complete at rest, and work at phone width.'},
+  {id:'artifact-capabilities',src:'Comes with Claude Code',path:'~/.claude/skills/artifact-capabilities/SKILL.md',on:true,prof:{designer:'a'},
+    d:'What a published page can do at runtime: shared data, files, who is viewing.',
+    body:'### Capabilities\nA page declares what it needs, such as a shared database or file storage, and gets only that.'},
+  {id:'commandments',src:'This project',path:'.agents/skills/commandments/SKILL.md',on:true,prof:{worker:'m',reviewer:'a'},
+    d:'The index of this project\'s architectural disciplines and when each one applies.',
+    body:'### Trace to the source\nEvery finding has an origin: fix it there, never where it shows.\n- `journal sins --changes` judges your uncommitted work.'},
+  {id:'testing-best-practices',src:'Laravel Boost',path:'.claude/skills/testing-best-practices/SKILL.md',on:true,prof:{worker:'a',reviewer:'a'},
+    d:'Laravel test design and review: coverage, naming, structure and isolation.',
+    body:'### Tests\nTest the changed behaviour and its important failure modes, and nothing beyond them.'},
+  {id:'inertia-vue-development',src:'Laravel Boost',path:'.claude/skills/inertia-vue-development/SKILL.md',on:true,prof:{worker:'a',designer:'a'},
+    d:'Pages, forms and navigation in Inertia v3 with Vue.',
+    body:'### Pages\nA page is a controller that renders its page object; the Vue page decides what is shown.'},
+  {id:'tailwindcss-development',src:'Laravel Boost',path:'.claude/skills/tailwindcss-development/SKILL.md',on:false,prof:{},
+    d:'Writing and fixing Tailwind utility classes in templates.',
+    body:'### Tailwind\nUtility classes in templates, with dark mode variants, and no hand-written CSS for what a utility does.'}];
+let SKILLS=SKILL_ROWS(),SKSEL='artifact-design',SKF='all',SKQ='';
+const skillOf=id=>SKILLS.find(s=>s.id===id);
+const profName=id=>(PROFILES.find(p=>p[0]===id)||[id,id])[1];
+const counts37=list=>{const m=list.filter(v=>v==='m').length,a=list.filter(v=>v==='a').length;return `${m} mandatory · ${a} with access`};
+const ACCESS37={n:['No access','Cannot load it.'],a:['Access','Loads it when its work calls for it.'],m:['Mandatory','Reads it before it starts.']};
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+
+function skRow(s){const n=Object.keys(s.prof).length;
+  return `<button class="lrow two ${s.on?'':'off37'}" data-item="sk:${s.id}" data-fk="row:sk:${s.id}" ${SKSEL===s.id?'aria-selected="true"':''}><span class="nm2"><span class="t mono37">${s.id}</span><small>${esc(s.d)}</small></span>`
+    +`<span class="cnt37">${s.on?(n?n+(n===1?' profile':' profiles'):'No profiles'):'<span class="chip faint">Off</span>'}</span></button>`}
+function accessSeg(s,pid,v,choices){return `<div class="segc" role="radiogroup" aria-label="${profName(pid)}: ${s.id}">${choices.map(k=>`<button role="radio" aria-checked="${v===k}" aria-pressed="${v===k}" data-skset="${s.id}:${pid}:${k}" data-fk="skset:${s.id}:${pid}:${k}" ${s.lock?'disabled':''} title="${ACCESS37[k][1]}">${ACCESS37[k][0]}</button>`).join('')}</div>`}
+function skReader(s){const vals=Object.values(s.prof),mandOff=s.on?[]:PROFILES.filter(p=>s.prof[p[0]]==='m').map(p=>p[1]);
+  return `<div class="reader sk37"><div class="meta">Skill · ${esc(s.src)}</div><h2 style="margin-top:4px">${s.id}</h2><p class="ab">${esc(s.d)}</p>
+    <div class="sgroup"><div class="srow"><div class="t">${s.on?'On':'Off'}<small>${s.lock?'Every agent reads it, so it cannot be turned off.':s.on?'Agents whose profile has it can load it.':'Still listed, but no agent can load it. The profiles keep their choice for when it is on again.'}</small></div>
+      ${s.lock?`<span class="chip faint">${I('lock37','s13')}Always on</span>`:`<button class="toggle" role="switch" aria-checked="${s.on}" aria-label="${s.id} on" data-skon="${s.id}" data-fk="skon"></button>`}</div></div>
+    ${mandOff.length?`<div class="warn37" role="note">${I('alert','s14')}<span>Mandatory for ${andList(mandOff)}, but off: ${mandOff.length>1?'they start':'a '+mandOff[0]+' starts'} without it. Turn it on, or make it Access for ${mandOff.length>1?'them':'it'}.</span></div>`:''}
+    <div class="sech37"><div class="sec">Profiles</div><span class="sum">${counts37(vals)}</span></div>
+    <div class="sgroup">${PROFILES.map(p=>{const v=s.prof[p[0]]||'n';
+      return `<div class="srow ${s.on?'':'dim37'}"><div class="t"><button class="lk" data-goprof="${p[0]}" data-fk="goprof:${p[0]}">${p[1]}</button><small>${ACCESS37[v][1]}</small></div>${accessSeg(s,p[0],v,['n','a','m'])}</div>`}).join('')}</div>
+    <div class="sec">What it says</div>
+    <div class="skmd37 docbody"><div class="fm37">name: ${s.id}<br>description: ${esc(s.d)}</div>${mdBlocks(s.body).map(([k,t])=>k==='h3'?`<h3>${inline(t)}</h3>`:k==='li'?`<div class="para" style="display:list-item;margin-left:18px">${inline(t)}</div>`:`<div class="para">${inline(t)}</div>`).join('')}</div>
+    <div class="meta" style="margin-top:10px">${esc(s.path)}</div></div>`}
+function skStart(){return `<div class="emptyfull st34" role="region" aria-label="Skills"><div class="in"><span class="mark">${I('skill')}</span><b>Skills</b>A skill is a file of instructions an agent reads. Choose one to read it and to choose which profiles get it.
+  <div class="qa34"><button class="btn sm bordered" data-goskill="journal" data-fk="startq:0">Open journal</button></div></div></div>`}
+function skillsHtml(){
+  if(showEmpty)return `<div class="pghead"><h3>Skills</h3><span class="sub">0</span><div class="r"></div></div><div class="emptyfull" role="region" aria-label="Skills"><div class="in"><span class="mark">${I('skill')}</span><b>No skills yet</b>A skill is a file of instructions an agent reads. Put one in a project's .claude/skills folder and it shows here.</div></div>`;
+  const q=SKQ.trim().toLowerCase(),rows=SKILLS.filter(s=>(SKF==='all'||(SKF==='on')===s.on)&&(!q||(s.id+' '+s.d).toLowerCase().includes(q)));
+  const tabs=`<div class="filters" role="tablist">${[['all','All'],['on','On'],['off','Off']].map(([k,t])=>`<button class="ftab" role="tab" data-skf="${k}" data-fk="skf:${k}" aria-selected="${SKF===k}">${t}</button>`).join('')}</div>`;
+  const none=q?`<div class="empty"><b>No skill matches “${esc(SKQ.trim())}”</b><button class="btn sm bordered" data-skclear>Clear the search</button></div>`:`<div class="empty"><b>No skills are ${SKF}</b></div>`;
+  const sel=skillOf(SKSEL);
+  return shell('Skills','',String(SKILLS.length),`<input class="field" style="width:200px" type="search" placeholder="Search skills" aria-label="Search skills" data-sksearch data-fk="sksearch" value="${esc(SKQ)}">`,
+    tabs+(rows.length?rows.map(skRow).join(''):none),sel?skReader(sel):skStart())}
+const skEntry={id:'skills',t:'Skills',ic:'skill',html:skillsHtml,
+  line:'every skill, on or off; choose one to read it, turn it on or off, and give it to profiles as Access or Mandatory.'};
+PAGES_EXTRA.splice(PAGES_EXTRA.findIndex(p=>p.id==='profiles')+1,0,skEntry);
+
+/* ---------- A profile's skills: the profile page, with Skills in place of "Skills it must read" ---------- */
+function profilesHtml37(){const sel=PROFILES.find(p=>p[0]===PROFSEL),row2=(t,line,v)=>`<div class="srow"><div class="t">${t}<small>${line}</small></div><div style="text-align:right;max-width:280px">${v}</div></div>`,chips=a=>a.map(x=>`<span class="chip faint">${esc(x)}</span>`).join(' ');
+  if(!sel)return shell('Profiles','',String(PROFILES.length),'',PROFILES.map(p=>row('prof:'+p[0],`<span class="nm2"><span class="t">${p[1]}</span><small>${esc(p[12])}</small></span>`,false).replace('class="lrow"','class="lrow two"')).join(''),'<div class="empty"><b>Nothing selected</b></div>');
+  const pid=sel[0],mine=SKILLS.filter(s=>s.prof[pid]),offM=mine.filter(s=>!s.on&&s.prof[pid]==='m');
+  const skRows=mine.map(s=>`<div class="srow ${s.on?'':'dim37'}"><div class="t"><span class="nm37"><button class="lk mono37" data-goskill="${s.id}" data-fk="goskill:${s.id}">${s.id}</button>${s.on?'':'<span class="chip faint">Off</span>'}</span><small>${s.on?esc(s.d):'Turned off on the Skills page: no agent gets it until it is on again.'}</small></div>
+      ${accessSeg(s,pid,s.prof[pid],['a','m'])}${s.lock?`<span class="ib" title="Every profile reads it" aria-label="Every profile reads it">${I('lock37','s13')}</span>`:`<button class="ib" data-skset="${s.id}:${pid}:n" data-fk="skdel:${s.id}" title="Take ${s.id} away from ${sel[1]}" aria-label="Take ${s.id} away from ${sel[1]}">${I('close','s14')}</button>`}</div>`).join('');
+  return shell('Profiles','',String(PROFILES.length),'',PROFILES.map(p=>row('prof:'+p[0],`<span class="nm2"><span class="t">${p[1]}</span><small>${esc(p[12])}</small></span>`,PROFSEL===p[0]).replace('class="lrow"','class="lrow two"')).join(''),
+    `<div class="reader"><h2>${sel[1]}</h2><p class="ab">${esc(sel[12])}</p><div class="sgroup">
+      ${row2('Program','What it runs on.',esc(sel[2]))}${row2('Model','The model it starts with.',esc(sel[3]))}${row2('Models it may use','Others can be chosen when it starts.',chips(sel[4]))}
+      ${row2('Driver','How the journal runs it.',esc(sel[5]))}${row2('Answers to','Its supervisor, who gets its reports and questions.',esc(sel[6]))}${row2('How many run','Whether one is reused or a new one starts for each job.',esc(sel[7]))}</div>
+      <div class="sech37"><div class="sec">Skills</div><span class="sum">${counts37(mine.map(s=>s.prof[pid]))}</span><div class="r"><button class="btn sm bordered" data-addskill="${pid}" data-fk="addskill" aria-haspopup="menu">${I('plus','s14')}Add a skill</button></div></div>
+      ${offM.length?`<div class="warn37" role="note" style="margin:0 0 8px">${I('alert','s14')}<span>${andList(offM.map(s=>s.id))} ${offM.length>1?'are':'is'} mandatory here but turned off, so a ${sel[1]} starts without ${offM.length>1?'them':'it'}. <button class="lk" data-goskill="${offM[0].id}">Turn it on</button> on the Skills page, or make it Access.</span></div>`:''}
+      <div class="sgroup">${skRows||`<div class="srow"><div class="t">No skills yet<small>Add one so a ${sel[1]} can load it.</small></div></div>`}</div>
+      <div class="meta" style="margin:-10px 0 0">Mandatory: read before it starts. Access: loaded when its work calls for it. Any other skill it cannot load.</div>
+      <div class="sec">Rules it works under</div><div class="sgroup">${row2('Commands it may not run','Refused when it tries.',chips(sel[9]))}${row2('When it stops','Its job ends when this holds.',sel[10].map(esc).join('<br>'))}
+      ${row2('Scripts','Its own checks, run at set moments.',sel[11]?`<code>${esc(sel[11])}</code>`:'None')}</div></div>`)}
+PAGES_EXTRA.find(p=>p.id==='profiles').html=profilesHtml37;
+
+function setAccess(id,pid,v,undoable){const s=skillOf(id),was=s.prof[pid]||'n';if(was===v)return;
+  if(v==='n')delete s.prof[pid];else s.prof[pid]=v;render();
+  if(undoable)toast(`Took ${id} away from ${profName(pid)}`,()=>{s.prof[pid]=was;render()})}
+function addSkillMenu(b){const pid=b.dataset.addskill,left=SKILLS.filter(s=>!s.prof[pid]);
+  openMenu([{head:`Add a skill to ${profName(pid)}`},...(left.length?left.map(s=>({label:s.id,sub:(s.on?'':'Off · ')+s.d,ic:'skill',run:()=>{s.prof[pid]='a';render();focusFk('skset:'+s.id+':'+pid+':a')}})):[{label:'Every skill is added',disabled:true,run:()=>{}}])],b)}
+
+/* ---------- Documents beside the chat, and side panels ---------- */
+let SPLIT=null,SPLITW=.5,SPLITIN=false,PANELS=[],LASTPOS={},LASTPAGE=null,PSCROLL={};
+const mainW=()=>{const m=$('#main');return m?m.clientWidth:1200};
+const docOf=n=>DOCS.find(d=>d[0]===n);
+const pLabel=p=>p.kind==='doc'?'Doc '+p.n:convName(p.c);
+const activeFk=()=>{const a=document.activeElement;return a&&a.dataset&&a.dataset.fk};
+function openFromChat(n){menu=null;if(page!=='home'||mainW()<760){openDocPanel(n);return}
+  SPLITIN=!SPLIT;SPLIT={n,ret:activeFk()};render();focusFk('split:head')}
+function openDocPanel(n){menu=null;const top=PANELS[PANELS.length-1];
+  if(!(top&&top.kind==='doc'&&top.n===n))PANELS.push({id:nid('pn'),kind:'doc',n,ret:activeFk()});render();focusTop()}
+function openChatPanel(c){PANELS.push({id:nid('pn'),kind:'chat',c,ret:activeFk()});render();focusTop()}
+function focusTop(){const p=PANELS[PANELS.length-1];if(p)focusFk('pnl:'+p.id)}
+/* Close every panel from index i up: they slide out to the right, and the one under moves back into place. */
+async function closeFrom(i){const gone=PANELS.slice(i),ret=gone[0]&&gone[0].ret;
+  const els=gone.map(p=>$(`[data-pnl="${p.id}"]`)).filter(Boolean);
+  if(!CALM.matches&&els.length)await Promise.all(els.map(e=>e.animate([{transform:'none',opacity:1},{transform:'translateX(56px)',opacity:0}],{duration:200,easing:EASE,fill:'forwards'}).finished));
+  PANELS.splice(i);render();if(PANELS.length)focusTop();else if(ret)focusFk(ret)}
+async function closeSplit(){const pane=$('[data-dpane]'),ret=SPLIT&&SPLIT.ret;
+  if(pane&&!CALM.matches)await pane.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(32px)'}],{duration:200,easing:EASE,fill:'forwards'}).finished;
+  SPLIT=null;render();focusFk(ret||'compose:'+A.mainConv)}
+function splitToPanel(){const n=SPLIT.n,ret=SPLIT.ret;SPLIT=null;PANELS.push({id:nid('pn'),kind:'doc',n,ret});render();focusTop()}
+function panelToSplit(i){const n=PANELS[i].n;PANELS.splice(i);SPLITIN=!SPLIT;SPLIT={n,ret:null};render();focusFk('split:head')}
+function copyLink(n){const t=`/docs/${n}`;try{navigator.clipboard.writeText(t).then(()=>toast(`Copied the link to doc ${n}`),()=>toast(`The link to doc ${n} is ${t}`))}catch(e){toast(`The link to doc ${n} is ${t}`)}}
+
+function docHead(d,acts){return `<span class="pic37">${I('docs','s14')}</span><div class="tt37" data-fk="${acts.fk}" tabindex="-1"><b>${esc(d[1])}</b><small>Doc ${d[0]} · revision ${d[4]} · ${d[2]}</small></div>
+  <button class="ib" data-pcopy="${d[0]}" data-fk="${acts.fk}:copy" title="Copy a link to it" aria-label="Copy a link to doc ${d[0]}">${I('copy','s14')}</button>${acts.mid}
+  <button class="ib" data-pdocs="${d[0]}" data-fk="${acts.fk}:page" title="Open it on the Documents page" aria-label="Open doc ${d[0]} on the Documents page">${I('expand37','s14')}</button>
+  <button class="ib" ${acts.close} data-fk="${acts.fk}:close" title="Close (Esc)" aria-label="Close doc ${d[0]}">${I('close','s14')}</button>`}
+function splitHtml(d){return `<div class="grip37" data-grip data-fk="grip" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Width of the chat" aria-valuemin="30" aria-valuemax="70" aria-valuenow="${Math.round(SPLITW*100)}" title="Drag to change the widths"></div>
+  <section class="dpane37" data-dpane aria-label="Doc ${d[0]} beside the chat"><header class="dhead37">${docHead(d,{fk:'split:head',mid:`<button class="btn sm bordered" data-sopen data-fk="split:head:open" title="Move it into a side panel; the chat takes the whole width again">${I('panel37','s14')}Open</button>`,close:'data-sclose'})}</header>
+  <div class="dbody37" data-pscroll="split:${d[0]}">${docReader(d)}</div></section>`}
+function panelHtml(p,i,n,w){const depth=n-1-i,off=Math.min(depth,2),pos={right:8+off*22,top:48+off*7,bottom:8+off*7},under=depth>0;
+  const back=i>0?`<button class="ib" data-pto="${i-1}" data-fk="pnl:${p.id}:back" title="Back to ${esc(pLabel(PANELS[i-1]))}" aria-label="Back to ${esc(pLabel(PANELS[i-1]))}">${I('back37','s14')}</button>`:'';
+  let head,body;
+  if(p.kind==='doc'){const d=docOf(p.n);
+    head=back+docHead(d,{fk:'pnl:'+p.id,mid:page==='home'?`<button class="btn sm" data-ptosplit="${i}" data-fk="pnl:${p.id}:split" title="Show it beside the chat">${I('split37','s14')}Beside the chat</button>`
+      :`<button class="btn sm" data-pchat="main" data-fk="pnl:${p.id}:chat" title="Open Agent 1's chat over it">${I('chat','s14')}Chat</button>`,close:`data-pclose="${i}"`});
+    body=`<div class="pbd37" data-pscroll="${p.id}">${docReader(d)}</div>`}
+  else{head=back+`<span class="pic37">${avatar(agentOf(p.c))}</span><div class="tt37" data-fk="pnl:${p.id}" tabindex="-1"><b>${esc(convName(p.c))}</b><small>${esc(STATE[p.c]||'')}</small></div>
+      <button class="ib" data-pconv="${p.c}" data-fk="pnl:${p.id}:page" title="Open it on Home" aria-label="Open ${esc(convName(p.c))} on Home">${I('expand37','s14')}</button>
+      <button class="ib" data-pclose="${i}" data-fk="pnl:${p.id}:close" title="Close (Esc)" aria-label="Close ${esc(convName(p.c))}">${I('close','s14')}</button>`;
+    body=`<div class="pbd37 chat37">${chatView(p.c)}</div>`}
+  return {pos,html:`<section class="pnl37 ${under?'under':''} ${depth>2?'deep':''}" data-pnl="${p.id}" role="dialog" aria-modal="false" aria-label="${esc(pLabel(p))}, side panel ${i+1} of ${n}"
+    style="right:${pos.right}px;top:${pos.top}px;bottom:${pos.bottom}px;width:${w}px;z-index:${120+i}">
+    <header class="phd37" ${under?'inert':''}>${head}</header><div class="pwrap37" ${under?'inert':''}>${body}</div>
+    ${under?`<button class="peek37" data-pto="${i}" data-fk="peek:${p.id}" title="Back to ${esc(pLabel(p))}" aria-label="Back to ${esc(pLabel(p))}"></button>`:''}</section>`}}
+
+/* Drawn after each render, before the page's own wiring, so every button inside is wired like the rest. */
+function inject37(){
+  if(page!==LASTPAGE){if(LASTPAGE!==null){PANELS=[];if(page!=='home')SPLIT=null}LASTPAGE=page}
+  const app=$('#app'),main=$('#main');
+  if(SPLIT&&page==='home'&&docOf(SPLIT.n)){const ab=$('#main>.ctabs')||$('#main>.abar'),cp=$('#chatpage');
+    if(ab&&cp){const wrap=document.createElement('div');wrap.className='split37';ab.before(wrap);
+      const L=document.createElement('div');L.className='left37';L.style.flexBasis=(SPLITW*100)+'%';L.append(ab,cp);wrap.append(L);
+      wrap.insertAdjacentHTML('beforeend',splitHtml(docOf(SPLIT.n)));
+      if(SPLITIN&&!CALM.matches){L.animate([{flexBasis:'100%'},{flexBasis:(SPLITW*100)+'%'}],{duration:340,easing:EASE});
+        $('[data-dpane]',wrap).animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],{duration:340,easing:EASE})}
+      SPLITIN=false}}
+  const n=PANELS.length,w=Math.max(280,Math.min(560,mainW()-16-Math.min(n-1,2)*22)),pos={};
+  PANELS.forEach((p,i)=>{const r=panelHtml(p,i,n,w);main.insertAdjacentHTML('beforeend',r.html);pos[p.id]=r.pos;
+    const el=main.lastElementChild,was=LASTPOS[p.id];
+    if(!CALM.matches){if(!was)el.animate([{transform:'translateX(56px)',opacity:0},{transform:'none',opacity:1}],{duration:340,easing:EASE});
+      else if(was.right!==r.pos.right)el.animate([{right:was.right+'px',top:was.top+'px',bottom:was.bottom+'px'},{right:r.pos.right+'px',top:r.pos.top+'px',bottom:r.pos.bottom+'px'}],{duration:340,easing:EASE})}
+    const sc=$('.chat37 .scroll',el);if(sc)sc.scrollTop=sc.scrollHeight});
+  LASTPOS=pos;
+  $$('#main [data-pscroll]').forEach(b=>{const k=b.dataset.pscroll;if(PSCROLL[k])b.scrollTop=PSCROLL[k];b.addEventListener('scroll',()=>PSCROLL[k]=b.scrollTop,{passive:true})});
+}
+const wire36=wire;
+wire=function(){inject37();wire36()};
+
+/* Every document opened from outside the chat comes as a side panel. */
+const openItem36=openItem;
+openItem=function(ref){const [k,id]=ref.split(':');if(k!=='doc')return openItem36(ref);openDocPanel(+id)};
+/* A link to another document inside a document opens it as a side panel. */
+const docView36=docView;
+docView=function(anchor,title,metaLine,blocks,abstract){const h=docView36(anchor,title,metaLine,blocks,abstract),i=h.indexOf('<div class="docbody"');if(i<0)return h;
+  return h.slice(0,i)+h.slice(i).replace(/\b(doc|Doc) (\d{2,3})\b/g,(m,wd,num)=>docOf(+num)?`<button class="lk" data-doclink="${num}" data-fk="doclink:${num}">${wd} ${num}</button>`:m)};
+DOCTEXT[101]+='\n### Where it comes from\nThe colours are set in doc 100, and doc 89 says how domains add their pages.';
+DOCTEXT[100]+='\nThe accounts pages of doc 96 are the first to use it, and doc 89 lists where else it goes.';
+DOCTEXT[96]+='\nIts colours follow doc 100.';
+DOCTEXT[89]+='\nDoc 101 keeps the chat alone, so a page opens as a side panel instead of a window.';
+
+WIRE_EXTRA.push(on=>{
+  /* Skills */
+  on('#main .pglist [data-item^="sk:"]',r=>r.onclick=()=>{SKSEL=r.dataset.item.slice(3);render();focusFk('row:'+r.dataset.item)});
+  on('[data-skf]',b=>b.onclick=()=>{SKF=b.dataset.skf;render();focusFk('skf:'+SKF)});
+  on('[data-sksearch]',t=>t.oninput=()=>{SKQ=t.value;render();const x=$('[data-sksearch]');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}});
+  on('[data-skclear]',b=>b.onclick=()=>{SKQ='';render();focusFk('sksearch')});
+  on('[data-skon]',b=>b.onclick=()=>{const s=skillOf(b.dataset.skon);s.on=!s.on;render();focusFk('skon');
+    toast(s.on?`${s.id} is on`:`${s.id} is off. No agent can load it.`,()=>{s.on=!s.on;render()})});
+  on('[data-skset]',b=>b.onclick=()=>{const [id,pid,v]=b.dataset.skset.split(':'),fk=b.dataset.fk;setAccess(id,pid,v,v==='n'&&page==='profiles');
+    if(v==='n'&&page==='profiles')focusFk('addskill');else focusFk(fk)});
+  on('[data-goprof]',b=>b.onclick=()=>{PROFSEL=b.dataset.goprof;page='profiles';render();focusFk('row:prof:'+PROFSEL)});
+  on('[data-goskill]',b=>b.onclick=()=>{SKSEL=b.dataset.goskill;SKQ='';SKF='all';page='skills';render();focusFk('row:sk:'+SKSEL)});
+  on('[data-addskill]',b=>b.onclick=ev=>{ev.stopPropagation();addSkillMenu(b)});
+  /* A document opened from the chat on Home goes beside it; from a chat in a side panel, it stacks. */
+  on('.chatcol [data-opendoc]',b=>b.onclick=()=>{const n=+b.dataset.opendoc;b.closest('.pnl37')?openDocPanel(n):openFromChat(n)});
+  on('.chatcol [data-docbar]',d=>d.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();const n=+d.dataset.docbar;d.closest('.pnl37')?openDocPanel(n):openFromChat(n)}});
+  on('[data-doclink]',b=>b.onclick=()=>openDocPanel(+b.dataset.doclink));
+  /* The split */
+  on('[data-sopen]',b=>b.onclick=splitToPanel);
+  on('[data-sclose]',b=>b.onclick=closeSplit);
+  on('[data-dpane]',p=>p.onkeydown=ev=>{if(ev.key==='Escape'&&!ev.target.closest('input,textarea')&&!menu){ev.preventDefault();ev.stopPropagation();closeSplit()}});
+  on('[data-grip]',g=>{const set=f=>{SPLITW=Math.min(.7,Math.max(.3,f));const L=$('.left37');if(L)L.style.flexBasis=(SPLITW*100)+'%';g.setAttribute('aria-valuenow',Math.round(SPLITW*100))};
+    g.onpointerdown=e=>{e.preventDefault();g.setPointerCapture(e.pointerId);g.classList.add('on');const r=g.parentElement.getBoundingClientRect();
+      g.onpointermove=m=>set((m.clientX-r.left)/r.width);g.onpointerup=()=>{g.classList.remove('on');g.onpointermove=null}};
+    g.onkeydown=ev=>{if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();set(SPLITW+(ev.key==='ArrowLeft'?-.05:.05))}}});
+  /* Side panels */
+  on('[data-pclose]',b=>b.onclick=()=>closeFrom(+b.dataset.pclose));
+  on('[data-pto]',b=>b.onclick=()=>closeFrom(+b.dataset.pto+1));
+  on('[data-ptosplit]',b=>b.onclick=()=>panelToSplit(+b.dataset.ptosplit));
+  on('[data-pchat]',b=>b.onclick=()=>openChatPanel(b.dataset.pchat));
+  on('[data-pcopy]',b=>b.onclick=()=>copyLink(+b.dataset.pcopy));
+  on('[data-pdocs]',b=>b.onclick=()=>{SELP.docs=+b.dataset.pdocs;PANELS=[];SPLIT=null;page='docs';render();focusFk('row:pdoc:'+SELP.docs)});
+  on('[data-pconv]',b=>b.onclick=()=>{PANELS=[];openConv(b.dataset.pconv)});
+  on('.pnl37:not(.under)',p=>p.onkeydown=ev=>{if(ev.key==='Escape'&&!ev.target.closest('input,textarea')&&!menu){ev.preventDefault();ev.stopPropagation();closeFrom(PANELS.length-1)}});
+});
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+/* Skills */
+.mono37{font-family:var(--font-mono);font-size:var(--text-field)}
+.lrow .t.mono37{font-size:var(--text-field)}
+.lrow.off37 .t,.lrow.off37 small{color:var(--text-4)}
+.cnt37{width:84px;flex:none;text-align:right;font-size:var(--text-badge);color:var(--text-3);font-variant-numeric:tabular-nums}
+.sk37 h2{font-family:var(--font-mono);letter-spacing:-.01em}
+.sech37{display:flex;align-items:center;gap:10px;margin:18px 0 8px;min-height:24px}
+.sech37 .sec{margin:0}.sech37 .sum{font-size:var(--text-small);color:var(--text-3);font-variant-numeric:tabular-nums}.sech37 .r{margin-left:auto}
+.warn37{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:9px 12px;border:1px solid var(--border-3);border-radius:var(--radius-card);background:var(--bg-2);font-size:var(--text-small);color:var(--text-2);line-height:1.45}
+.warn37>svg.i{margin-top:1px;color:var(--text)}
+.srow.dim37 .t,.srow.dim37 .t .lk{color:var(--text-3)}
+.srow .segc{flex:none}
+.segc button[disabled]{cursor:default;opacity:.55}
+.nm37{display:inline-flex;align-items:center;gap:6px}
+.skmd37{border:1px solid var(--line);border-radius:var(--radius-card);padding:12px 16px 4px;background:var(--bg-2)}
+.skmd37 h3{margin:4px 0 6px;font-size:var(--text-card)}
+.fm37{font-family:var(--font-mono);font-size:var(--text-small);line-height:1.6;color:var(--text-3);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+/* The split: the chat bar and the chat on the left, a line you can drag, the document on the right. */
+.split37{flex:1;min-height:0;display:flex}
+.left37{display:flex;flex-direction:column;min-width:300px;flex-shrink:0;flex-grow:0}
+.left37>.chatpage{flex:1;min-height:0}
+.grip37{width:1px;flex:none;background:var(--line);position:relative;cursor:col-resize;z-index:2}
+.grip37::before{content:"";position:absolute;inset:0 -4px}
+.grip37:hover,.grip37.on,.grip37:focus-visible{background:var(--border-3);outline:0}
+.grip37:focus-visible::after{content:"";position:absolute;inset:0 -1px;background:var(--focus)}
+.dpane37{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg)}
+.dhead37,.phd37{height:54px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;border-bottom:1px solid var(--line)}
+.phd37{height:50px;padding-left:8px}
+.pic37{width:26px;height:26px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border-2);border-radius:var(--radius-field);color:var(--text-2)}
+.tt37{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;margin:0 6px 0 6px;outline:0}
+.tt37 b{font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt37 small{font-size:var(--text-badge);color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt37:focus-visible{box-shadow:0 0 0 2px var(--focus);border-radius:var(--radius-control)}
+.dbody37,.pbd37{flex:1;min-height:0;overflow:auto}
+.dbody37 .reader{margin:0 auto}
+/* A paragraph with a link to another document flows as text, so the words around the link keep their spaces. */
+.docbody .lnr:has([data-doclink]){display:block}
+/* Side panels: over the page from the right, never blocking it; each one under the top a little further left. */
+.pnl37{position:absolute;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--border-2);border-radius:var(--radius-card);box-shadow:var(--shadow-window);overflow:hidden}
+.pnl37:focus-within{border-color:var(--border-3)}
+.pwrap37{flex:1;min-height:0;display:flex;flex-direction:column}
+.pbd37.chat37{overflow:hidden}
+.pbd37 .reader{padding:16px 20px}
+.pnl37.under{box-shadow:var(--shadow-pop)}
+.pnl37.under>.phd37,.pnl37.under>.pwrap37{opacity:.55;filter:saturate(.8)}
+.pnl37.deep{visibility:hidden}
+.peek37{position:absolute;inset:0;border:0;padding:0;background:transparent;cursor:pointer;border-radius:inherit}
+.peek37:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
+.peek37:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){.pnl37,.dpane37{animation:none;transition:none}}
+</style>`);
+
+/* ---------- Steps ---------- */
+const S37={sk49:{page:'skills',run:()=>{SKSEL='artifact-design'}},sk50:{page:'skills',run:()=>{SKSEL='journal-graphify'}},sk51:{page:'profiles',run:()=>{PROFSEL='worker'}},
+  dp52:{page:'home',run:()=>{SPLIT={n:101,ret:'docbar:101'};SPLITIN=true}},
+  dp53:{page:'tasks',run:()=>{PANELS=[101,100,89].map(n=>({id:nid('pn'),kind:'doc',n}))}},
+  dp54:{page:'tasks',run:()=>{PANELS=[{id:nid('pn'),kind:'doc',n:101},{id:nid('pn'),kind:'chat',c:'main'}]}}};
+STEPS.sk49=['49 · Skills','A new list page, Skills, under Profiles in the sidebar. The list holds every skill, on or off: its name, one line on what it is for, and how many profiles get it; a skill that is off stays in the list, grey, marked Off. Choose one and it reads beside the list: where it comes from, its switch, the profiles that get it, and its own text. For each profile there are three choices: No access, Access (it loads the skill when its work calls for it) and Mandatory (it reads it before it starts). Turn artifact-design off: it stays, grey, and the toast offers Undo. All, On and Off filter the list; Search finds by name and line.'];
+STEPS.sk50=['50 · A skill that is off','journal-graphify is off. It is still listed and still readable, and its profiles keep their choice for when it is on again, but no agent can load it. It is mandatory for Worker, so the page says plainly that a Worker starts without it, and how to change that: turn it on, or make it Access. The journal skill cannot be turned off and its choices are locked: every agent reads it.'];
+STEPS.sk51=["51 · A profile's skills","Each profile page has a Skills section under what it runs on, in place of the old “Skills it must read” row: every skill the profile gets, Access or Mandatory, a cross to take it away (with Undo), and Add a skill for the rest. It is the same choice as on the skill's own page, seen from the profile: change it here and the Skills page shows it. Worker's journal-graphify is off, so its row is grey and a note says what that means."];
+STEPS.dp52=['52 · A document beside the chat','Open doc 101 from the chat (its Open, or Enter on its bar) and the chat moves aside: Home splits in two, the chat bar and the chat on the left, the document on the right, with a line between you can drag (or move with the arrow keys). The document\'s header holds its title and number, Copy link, Open, the Documents page and Close. Open moves the document into a side panel and the chat takes the whole width again; Close or Esc does the same without a panel. Another document opened from the chat takes this one\'s place. A link inside the document (doc 100, doc 89) opens a side panel over it. Below 760 px there is no room for two, so it opens as a side panel.'];
+STEPS.dp53=['53 · Side panels stack','On the Tasks page, doc 101 was opened from ⌘K, then doc 100 from a link in it, then doc 89 from a link in that. Each opens as a side panel over the page, from the right; the one under it moves a little further left and dims, so the stack shows as edges. Click an edge, or Back in the header, to return to that panel: the ones above it close. Close or Esc closes the top one, and the one under slides back into its place. The page beside stays usable, and going to another page closes the panels. Past three, older panels wait hidden under the third.'];
+STEPS.dp54=['54 · The chat in a side panel',"Away from Home the chat opens as a side panel too: doc 101 is open over the Tasks page, and Chat in its header opened Agent 1's chat on top, with its composer, so you can ask about the document without leaving the page. A document opened from that chat stacks above it. Open on Home (the arrows) takes the chat to Home. On Home the same button in a document's panel reads Beside the chat, and puts the document back beside the chat."];
+Object.defineProperty(STEPS.dp52,2,{get:()=>`<button class="tbtn" data-s37="again">Open it from the chat again</button> <button class="tbtn" data-s37="open">Open (into a side panel)</button> <button class="tbtn" data-s37="close">Close</button>`});
+Object.defineProperty(STEPS.dp53,2,{get:()=>`<button class="tbtn" data-s37="more">Open one more</button> <button class="tbtn" data-s37="top">Close the top panel</button> <button class="tbtn" data-s37="all">Close all</button>`});
+['sk49','sk50','sk51','dp54'].forEach(k=>STEPS[k][2]='');
+const S37_ACT={again:()=>{PANELS=[];if(SPLIT){SPLIT=null;render()}openFromChat(101)},open:()=>{if(SPLIT)splitToPanel()},close:()=>{if(SPLIT)closeSplit()},
+  more:()=>{const n=[96,101,100,89].find(x=>x!==(PANELS[PANELS.length-1]||{}).n);openDocPanel(n)},top:()=>{if(PANELS.length)closeFrom(PANELS.length-1)},all:()=>{if(PANELS.length)closeFrom(0)}};
+LOADERS.push(()=>{SKILLS=SKILL_ROWS();SKF='all';SKQ='';PANELS=[];SPLIT=null;LASTPOS={};PSCROLL={};
+  const s=S37[step];if(s){page=s.page;s.run()}LASTPAGE=page});
+AFTER_RENDER.push(()=>{const sl=$('#sLine'),s=S37[step];if(!sl||!s||page!==s.page)return;
+  sl.innerHTML=`<b>${STEPS[step][0]}</b> · ${STEPS[step][1]} ${STEPS[step][2]}`;
+  $$('[data-s37]',sl).forEach(b=>b.onclick=()=>S37_ACT[b.dataset.s37]())});
+Object.keys(S37).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=STEPS[k][0];b.onclick=()=>{step=k;page='home';load()};$('#steps').append(b)});
+/* A step that opens on another page is still the chosen step. */
+AFTER_RENDER.push(()=>{if(S37[step]&&page===S37[step].page)$$('#steps button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===step))});
+const R37_NOTES=[['Skills (round 37)','A list page under Profiles: every skill, on or off, with one line and how many profiles get it. A skill that is off stays listed, grey, and no agent can load it; its profiles keep their choice. Its page gives each profile No access, Access (loads it when needed) or Mandatory (reads it before it starts), and warns when a mandatory skill is off. The journal skill is always on.'],
+  ["A profile's skills (round 37)","Each profile page has a Skills section: the skills it gets, Access or Mandatory, a cross to take one away, Add a skill for the rest. Same data as the skill's page, from the other side."],
+  ['A document beside the chat (round 37)','Opened from the chat on Home, a document splits Home: the chat on the left, the document on the right, a line between to drag. Its header: title, Copy link, Open (into a side panel), the Documents page, Close. Under 760 px it opens as a side panel.'],
+  ['Side panels (round 37)','Opened from anywhere else, a document is a side panel over the page, from the right; the chat opened from it is one too. Panels stack: each one under the top moves a little further left and dims. An edge or Back returns to it; Close or Esc closes the top one. They never block the page, and close when you go to another page.']];
+NOTE_CARDS.push(...R37_NOTES);
+if(dn)dn.insertAdjacentHTML('beforeend',R37_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
+}
 load();
 })();
 </script>
