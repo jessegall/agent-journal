@@ -37,7 +37,7 @@ abstract class JournalWriteTool extends JournalTool
      */
     final public function handle(Request $request, CommandBus $bus, RequestKey $key, McpCall $call): ResponseFactory
     {
-        return $call->answerTool($this->name(), function () use ($request, $bus, $key): ToolResult {
+        return $call->answerTool($this->name(), $request->all(), function () use ($request, $bus, $key): ToolResult {
             $arguments = $this->arguments($request);
 
             return $key->within(

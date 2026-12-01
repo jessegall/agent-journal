@@ -12,5 +12,5 @@ use App\Sessions\Enums\TurnStatus;
  */
 final readonly class SessionTurnChanged implements AgentActivityUpdate, SessionEvent
 {
-    public function __construct(public string $sessionId, public TurnStatus $state) {}
+    public function __construct(public string $sessionId, public TurnStatus $status) {}
 }

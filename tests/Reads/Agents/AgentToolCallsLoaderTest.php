@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Reads\Agents;
+
+use App\Agents\Data\AgentToolCallRowData;
+use App\Agents\Data\AgentToolCallsInput;
+use App\Exceptions\ModelMissing;
+use App\Http\Loaders\Agents\AgentToolCallsLoader;
+use Tests\Support\Entries\Attributes\TestsRead;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * An agent's tool call log lists its calls newest first, each with its tool, outcome and duration and no JSON; an
+ * agent the viewer cannot find has no log to read.
+ */
+#[TestsRead(AgentToolCallsLoader::class)]
+final class AgentToolCallsLoaderTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_the_log_lists_the_agents_calls_newest_first(): void
+    {
+        $start = $this->journal->owner()->signedStart('Planner');
+        $this->journal->mcpTool($start, 'projects_list', []);
+        $this->journal->mcpTool($start, 'projects_list', ['unknown' => 'value']);
+        $this->journal->actAs('Owner');
+
+        $log = $this->app->make(AgentToolCallsLoader::class)(AgentToolCallsInput::validateAndCreate([
+            'agentId' => $this->journal->agentCalled('Planner')->id,
+        ]));
+
+        $this->assertSame(
+            [[true, 'projects_list'], [false, 'projects_list']],
+            array_map(fn (AgentToolCallRowData $call) => [$call->isRefused, $call->tool], $log->calls),
+        );
+    }
+
+    public function test_an_unknown_agent_has_no_log(): void
+    {
+        $this->journal->owner()->actAs('Owner');
+        $this->expectException(ModelMissing::class);
+
+        $this->app->make(AgentToolCallsLoader::class)(AgentToolCallsInput::validateAndCreate([
+            'agentId' => '01m8svbgmhvbpktz0d9sehacgb',
+        ]));
+    }
+}

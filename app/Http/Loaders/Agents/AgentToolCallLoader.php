@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Loaders\Agents;
+
+use App\Agents\Data\AgentToolCallDetailData;
+use App\Agents\Data\AgentToolCallInput;
+use App\Exceptions\ModelMissing;
+use App\Models\Agents\Agent;
+use App\Models\Agents\AgentToolCall;
+use App\Support\ActorReference;
+
+/**
+ * What one call in an agent's tool call log sent and got back, read when its line is opened.
+ */
+final readonly class AgentToolCallLoader
+{
+    public function __invoke(AgentToolCallInput $input): AgentToolCallDetailData
+    {
+        $agent = ActorReference::of(
+            Agent::findWithId($input->agentId)->getOrThrow(ModelMissing::for(Agent::class, $input->agentId)),
+        );
+
+        return AgentToolCallDetailData::fromAgentToolCall(
+            AgentToolCall::findOf($agent, $input->callId)
+                ->getOrThrow(ModelMissing::for(AgentToolCall::class, $input->callId)),
+        );
+    }
+}

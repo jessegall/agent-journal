@@ -19,5 +19,5 @@ use SensitiveParameter;
 final readonly class SubmitSignInCodeCommand extends Command
 {
     public function __construct(public string $attemptId, #[SensitiveParameter]
- public string $code) {}
+        public string $code) {}
 }

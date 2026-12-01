@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Agents\Data\AgentToolCallDetailData;
+use App\Agents\Data\AgentToolCallInput;
+use App\Agents\Data\AgentToolCallRowData;
+use App\Agents\Data\AgentToolCallsData;
+use App\Agents\Data\AgentToolCallsInput;
 use App\Data\Pages\DraftedRecordData;
+use App\Http\Loaders\Agents\AgentToolCallLoader;
+use App\Http\Loaders\Agents\AgentToolCallsLoader;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
 use App\Messages\Data\DraftQuestionsData;
@@ -46,6 +53,11 @@ final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
     public function types(): array
     {
         return [
+            AgentToolCallDetailData::class,
+            AgentToolCallInput::class,
+            AgentToolCallRowData::class,
+            AgentToolCallsData::class,
+            AgentToolCallsInput::class,
             ReadReceiptPartData::class,
             AppContextData::class,
             DraftAnswersInput::class,
@@ -73,6 +85,8 @@ final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
         return [
             Loader::make('draft-questions', DraftQuestionsLoader::class),
             Loader::make('draft-record', DraftRecordLoader::class),
+            Loader::make('agent-tool-calls', AgentToolCallsLoader::class),
+            Loader::make('agent-tool-call', AgentToolCallLoader::class),
         ];
     }
 

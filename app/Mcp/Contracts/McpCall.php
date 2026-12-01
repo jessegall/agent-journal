@@ -15,9 +15,10 @@ use Laravel\Mcp\ResponseFactory;
 interface McpCall
 {
     /**
+     * @param  array<string, mixed>  $arguments  what the agent sent, kept in its tool call log
      * @param  Closure(): ToolResult  $toolAnswer
      */
-    public function answerTool(string $tool, Closure $toolAnswer): ResponseFactory;
+    public function answerTool(string $tool, array $arguments, Closure $toolAnswer): ResponseFactory;
 
     /**
      * @param  Closure(): Response  $content

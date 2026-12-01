@@ -21,6 +21,12 @@ vi.mock("@inertiajs/vue3", async () => ({
         visit: (route: { url: string }, options: VisitOptions) => visits.push({ url: route.url, options }),
     },
 }));
+vi.mock("@library/loaders", () => ({
+    load: async () => ({ status: "ok", value: { calls: [] } }),
+    LoaderCancelled: class extends Error {},
+    webAgentToolCalls: { key: "web.agent-tool-calls", prop: "load_web_agent_tool_calls" },
+    webAgentToolCall: { key: "web.agent-tool-call", prop: "load_web_agent_tool_call" },
+}));
 vi.mock("@library/sessionStarts", () => ({
     stopAgent: (agent: string) => ({ url: `/agents/${agent}/stop` }),
 }));
@@ -60,12 +66,13 @@ describe("AgentMenu", () => {
         document.body.innerHTML = "";
     });
 
-    it("holds only the agent: its header, Switch driver and End session, with no chat list", async () => {
+    it("holds only the agent: its header, Switch driver, Open log and End session, with no chat list", async () => {
         const menu = await openMenu();
 
         expect(menu.get("[data-agent-menu]").text()).toContain("Agent 1");
         expect(menu.get("[data-agent-driver-line]").text()).toBe("Claude Code · opus");
         expect(menu.get("[data-switch-driver]").text()).toContain("Another driver or account");
+        expect(menu.get("[data-open-tool-log]").text()).toContain("Open log");
         expect(menu.get("[data-end-session]").text()).toBe("End session");
         expect(menu.find('input[role="combobox"]').exists()).toBe(false);
         expect(menu.find("[data-new-chat]").exists()).toBe(false);
@@ -75,6 +82,8 @@ describe("AgentMenu", () => {
         const menu = await openMenu();
 
         expect(document.activeElement).toBe(menu.get("[data-switch-driver]").element);
+        await menu.get("[data-agent-menu]").trigger("keydown", { key: "ArrowDown" });
+        expect(document.activeElement).toBe(menu.get("[data-open-tool-log]").element);
         await menu.get("[data-agent-menu]").trigger("keydown", { key: "ArrowDown" });
         expect(document.activeElement).toBe(menu.get("[data-end-session]").element);
 
@@ -93,6 +102,20 @@ describe("AgentMenu", () => {
         // The switch dialog takes the focus, so the closing menu leaves it there.
         await flushPromises();
         expect(document.activeElement).not.toBe(idle.get("[data-agent-menu-trigger]").element);
+    });
+
+    it("opens the agent's tool call log from Open log, and closing it gives the focus back to the name", async () => {
+        const menu = await openMenu();
+
+        await menu.get("[data-open-tool-log]").trigger("click");
+        await flushPromises();
+        const log = menu.findComponent({ name: "AgentToolLog" });
+        expect([log.props("agentId"), log.props("agentName")]).toEqual(["agent-1", "Agent 1"]);
+
+        await log.vm.$emit("close");
+        await flushPromises();
+        expect(menu.findComponent({ name: "AgentToolLog" }).exists()).toBe(false);
+        expect(document.activeElement).toBe(menu.get("[data-agent-menu-trigger]").element);
     });
 
     it("asks before ending: Cancel ends nothing, End session sends one end, and a refusal stays in the dialog", async () => {

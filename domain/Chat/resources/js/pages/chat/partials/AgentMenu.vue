@@ -6,13 +6,15 @@ import Popover from "@library/Popover";
 import type { AgentOptionData } from "@generated/types/chat";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import AgentRunSettings from "./AgentRunSettings.vue";
+import AgentToolLog from "./AgentToolLog.vue";
 import StopConfirmation from "./StopConfirmation.vue";
 import { useSessionEnd } from "../../../composables/useSessionEnd";
 import { driverOf } from "../../../sessionLooks";
 
 /**
  * The agent's own menu, opened upward from its name above the composer: a header naming the agent and its driver, its
- * Model and Effort, Switch driver, and End session in a section of its own, which asks first. It holds only this agent.
+ * Model and Effort, Switch driver, Open log, which shows its MCP tool calls, and End session in a section of its own,
+ * which asks first. It holds only this agent.
  */
 const props = defineProps<{ agent: AgentOptionData }>();
 
@@ -38,7 +40,7 @@ const isWorking = computed(() => props.agent.status.actions.some((action) => act
 
 // The controls the arrows move between, in the order they show; a disabled End session is skipped.
 const MENU_CONTROLS =
-    "button[data-agent-model], button[data-agent-effort], [data-switch-driver], [data-end-session]:not([disabled])";
+    "button[data-agent-model], button[data-agent-effort], [data-switch-driver], [data-open-tool-log], [data-end-session]:not([disabled])";
 
 function focusables(): HTMLElement[] {
     return [...(controls.value?.querySelectorAll<HTMLElement>(MENU_CONTROLS) ?? [])];
@@ -56,7 +58,7 @@ watch(isOpen, async (open) => {
         return;
     }
 
-    if (!isEndAsked.value && !isSwitchAsked) {
+    if (!isEndAsked.value && !isSwitchAsked && !isLogOpen.value) {
         anchor.value?.focus();
     }
 
@@ -84,6 +86,16 @@ function switchDriver(): void {
 
 const isEndAsked = ref(false);
 const sessionEnd = useSessionEnd();
+const isLogOpen = ref(false);
+
+function openLog(): void {
+    isLogOpen.value = true;
+    isOpen.value = false;
+}
+
+function closeLog(): void {
+    isLogOpen.value = false;
+}
 
 function askEnd(): void {
     isOpen.value = false;
@@ -154,6 +166,17 @@ function endSession(): void {
                         <span class="text-body text-text">Switch driver</span>
                         <small class="text-badge text-text-3">Another driver or account</small>
                     </Button>
+                    <Button
+                        variant="bare"
+                        type="button"
+                        class="flex w-full flex-col items-start rounded-field px-1.5 py-1 text-left leading-[1.25] hover:bg-hover focus-visible:bg-hover"
+                        aria-haspopup="dialog"
+                        data-open-tool-log
+                        @click="openLog"
+                    >
+                        <span class="text-body text-text">Open log</span>
+                        <small class="text-badge text-text-3">Its last 1,000 tool calls</small>
+                    </Button>
                 </div>
                 <div class="border-t border-line px-1.5 py-1">
                     <Button
@@ -170,6 +193,14 @@ function endSession(): void {
                 </div>
             </div>
         </Popover>
+        <template v-if="isLogOpen">
+            <AgentToolLog
+                :agent-id="agent.id"
+                :agent-name="agent.name"
+                :return-focus="anchor ?? undefined"
+                @close="closeLog"
+            />
+        </template>
         <template v-if="isEndAsked">
             <StopConfirmation
                 :agent-name="agent.name"
