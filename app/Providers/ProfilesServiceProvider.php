@@ -23,7 +23,6 @@ use App\Accounts\Contracts\StartAccounts as StartAccountsContract;
 use App\Accounts\SignInProtocols;
 use App\Accounts\StartAccounts;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Drivers\Processes\AgentImageProbe;
 use App\Agents\Enums\AccessType;
 use App\Agents\SignInEgress;
 use App\Bus\Contracts\CommandAdmission as CommandAdmissionContract;
@@ -37,7 +36,6 @@ use App\Models\Accounts\AccountUsageWindow;
 use App\Models\Accounts\ActiveAccount;
 use App\Models\Accounts\SignInAttempt;
 use App\Models\Agents\Agent;
-use App\Models\Profiles\Profile;
 use App\Models\Support\AccountOwnerScope;
 use App\Policies\AccountPolicy;
 use App\Policies\ProfileAdministrationPolicy;
@@ -94,9 +92,6 @@ final class ProfilesServiceProvider extends ServiceProvider
             $this->app->make('config')->string('journal.agents.agent_image'),
         ));
 
-        $this->app->bind(AgentImageProbe::class, fn () => new AgentImageProbe(
-            $this->app->make('config')->string('journal.agents.security_profiles'),
-        ));
 
         $this->app->singleton(SignInEgress::class, fn () => new SignInEgress(
             $this->app->make('config')->string('journal.accounts.egress_proxy'),

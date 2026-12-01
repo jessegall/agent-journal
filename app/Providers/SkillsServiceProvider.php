@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\FileAccessPolicy as FileAccessPolicyContract;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
@@ -17,7 +16,6 @@ use App\Resolvers\Support\SessionSkillStatusReader;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillResolver;
-use App\Skills\FileAccessPolicy;
 use App\Skills\MarkdownParts;
 use App\Skills\Resolvers\SkillCatalogue;
 use App\Skills\Resolvers\Support\SkillContextReader;
@@ -47,7 +45,6 @@ final class SkillsServiceProvider extends ServiceProvider
             fn (Application $app) => $app->make(SkillContextReader::class)->current(),
         );
 
-        $this->app->scoped(FileAccessPolicyContract::class, FileAccessPolicy::class);
 
         $this->app->bind(SkillTables::class, fn (Application $app) => new SkillTables(
             $app->make(DatabaseManager::class)->connection()->getSchemaBuilder(),

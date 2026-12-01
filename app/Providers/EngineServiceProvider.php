@@ -25,7 +25,6 @@ use App\Sessions\EnforceSessionStartLimitsOnTick;
 use App\Sessions\InterruptStuckTurnsOnTick;
 use App\Sessions\MarkSilentSessionsOnTick;
 use App\Support\PassedStopCertifier;
-use App\Terminals\EndTerminalViewsOnTick;
 use App\Time\Contracts\MonotonicClock as MonotonicClockContract;
 use App\Time\Contracts\Sleeper as SleeperContract;
 use App\Time\MonotonicClock;
@@ -67,7 +66,6 @@ final class EngineServiceProvider extends ServiceProvider
     ): void {
         $listeners->add(MarkSilentSessionsOnTick::class);
         $listeners->add(PassedStopCertifier::class);
-        $listeners->add(EndTerminalViewsOnTick::class);
         $listeners->add(ExpireNavigationRequestsOnTick::class);
         $listeners->add(InterruptStuckTurnsOnTick::class);
         $listeners->add(EnforceSessionStartLimitsOnTick::class);

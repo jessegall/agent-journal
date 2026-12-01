@@ -13,7 +13,6 @@ use App\Actors\Contracts\ActorGuidance as ActorGuidanceContract;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorVisibility;
 use App\Agents\Drivers\Contracts\DriverAdapters as DriverAdaptersContract;
-use App\Agents\Drivers\Contracts\DriverCompatibilities as DriverCompatibilitiesContract;
 use App\Agents\Drivers\Contracts\PinnedBuilds as PinnedBuildsContract;
 use App\Agents\Drivers\Hooks\DriverAdapters;
 use App\Bus\Contracts\Events\FactStaging;
@@ -35,7 +34,6 @@ use App\Processes\Contracts\StopEvidence as StopEvidenceContract;
 use App\Processes\Contracts\StopPreparer;
 use App\Processes\Readers\Contracts\Work\WorkProgress as WorkProgressContract;
 use App\Processes\Readers\WorkProgress;
-use App\Resolvers\DriverCompatibilities;
 use App\Resolvers\StopEvidence;
 use App\Scripts\NoStopPreparation;
 use App\Sessions\Contracts\StartTransaction;
@@ -128,7 +126,6 @@ final class HooksServiceProvider extends ServiceProvider
             $app->make(Repository::class)->string('journal.accounts.root'),
         ]));
 
-        $this->app->bind(DriverCompatibilitiesContract::class, DriverCompatibilities::class);
         $this->app->bind(DriverAdaptersContract::class, DriverAdapters::class);
         $this->app->scoped(StackAdmissionContract::class, StackAdmission::class);
         $this->app->scoped(StopEvidenceContract::class, StopEvidence::class);
