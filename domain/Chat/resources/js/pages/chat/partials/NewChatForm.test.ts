@@ -266,6 +266,8 @@ describe("the New chat form", () => {
         await flushPromises();
         expect(view.find('[data-new-chat-row="project"]').exists()).toBe(false);
 
+        expect(view.get("[data-agent-runs-as]").text()).toContain("this machine's own login");
+
         await view.get("[data-new-chat-start]").trigger("click");
         expect(posts[0].body).toMatchObject({ place: "machine" });
         expect(posts[0].body).not.toHaveProperty("sourceType");

@@ -170,6 +170,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
                             <AgentChoiceCard
                                 :choice="choice"
                                 :disabled="isStarting"
+                                :is-on-machine="onMachine"
                                 @change-defaults="changeDefaults"
                             />
                         </template>

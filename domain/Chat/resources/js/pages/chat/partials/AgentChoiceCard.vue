@@ -6,6 +6,7 @@ import ListBox from "@library/ListBox";
 import MenuItem from "@library/MenuItem";
 import Popover from "@library/Popover";
 import SegmentedControl from "@library/SegmentedControl";
+import { useAppContext } from "@library/appContext";
 import { accountsPage } from "@library/sessionStarts";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import type { StartAccount, StartDriverChoice } from "../../../composables/useStartDriverChoice";
@@ -14,7 +15,7 @@ import type { StartAccount, StartDriverChoice } from "../../../composables/useSt
  * New chat's Agent: one card naming the account, its model and effort, and Default while they are the defaults. Its
  * list opens on a layer above the dialog: the signed-in accounts, then Model and Effort, then the defaults' actions.
  */
-const props = defineProps<{ choice: StartDriverChoice; disabled: boolean }>();
+const props = defineProps<{ choice: StartDriverChoice; disabled: boolean; isOnMachine?: boolean }>();
 const emit = defineEmits<{ changeDefaults: [] }>();
 
 const LIST_ID = "agent-choice-accounts";
@@ -27,6 +28,7 @@ const trigger = useTemplateRef<InstanceType<typeof Button>>("trigger");
 const anchor = computed<HTMLElement | null>(() => trigger.value?.$el ?? null);
 const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
 
+const { driverLabel } = useAppContext();
 const entry = computed(() => props.choice.chosenAccount.value);
 const settings = computed(() => `${props.choice.model.value ?? ""} · ${props.choice.effort.value ?? ""}`);
 const models = computed(() => (entry.value?.driver.models ?? []).map((model) => ({ value: model, label: model })));
@@ -123,7 +125,9 @@ function changeDefaults(): void {
             <template v-if="entry !== undefined">
                 <Avatar :participant="{ kind: 'agent', driver: entry.driver.family }" />
                 <span class="min-w-0 flex-1 truncate">
-                    <span class="text-small text-text">{{ entry.account.label }}</span>
+                    <span class="text-small text-text" data-agent-runs-as>{{
+                        isOnMachine ? `${driverLabel(entry.driver.family)} · this machine's own login` : entry.account.label
+                    }}</span>
                     <span class="ml-1.5 text-meta text-text-3" data-agent-settings>{{ settings }}</span>
                 </span>
                 <template v-if="choice.isDefault.value">
