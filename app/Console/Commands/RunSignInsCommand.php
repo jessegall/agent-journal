@@ -15,8 +15,11 @@ use App\Hosts\HostSecret;
 use App\Support\HostAccountFolders;
 use App\Support\LocalAccountFolders;
 use App\Support\SignInRunner;
+use Closure;
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Sleep;
 
 /**
  * The sign-in runner, never inside the app's own containers: bin/journal-account starts it on the Mac, and the
@@ -54,7 +57,7 @@ final class RunSignInsCommand extends Command
             new AccountFolderStarts($host, $wait, $arrangement->arrangement),
         );
 
-        $runner->reconcileAtStart();
+        $this->untilTheJournalAnswers(fn () => $runner->reconcileAtStart());
         $refusal = null;
 
         do {
@@ -64,6 +67,9 @@ final class RunSignInsCommand extends Command
                 $ran = $runner->runNext() || $runner->checkNext() || $runner->cleanNext();
             } catch (SignInRunnerRefused $refused) {
                 $refusal = $this->reportOnce($refused, $refusal);
+            } catch (ConnectionException) {
+                // The journal is away, such as while it restarts: the runner waits for it, as it does at its start.
+                $ran = false;
             }
 
             if (! $ran && ! $this->option('once')) {
@@ -72,6 +78,23 @@ final class RunSignInsCommand extends Command
         } while (! $this->option('once'));
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Runs the call once the journal answers it: while the journal cannot be reached, such as while it starts or
+     * restarts, the runner waits and asks again instead of ending.
+     */
+    private function untilTheJournalAnswers(Closure $call): void
+    {
+        while (true) {
+            try {
+                $call();
+
+                return;
+            } catch (ConnectionException) {
+                Sleep::for(2)->seconds();
+            }
+        }
     }
 
     /**

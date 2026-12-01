@@ -229,8 +229,8 @@ final readonly class DriverRequestClaims
     }
 
     /**
-     * The prompt of a turn no waiting state asks for: a start with nothing to do only proves its session and ends, so
-     * the user's first message is the first thing the agent works on; otherwise it checks its pending work.
+     * The prompt of a turn no waiting state asks for: a start with no work only proves its session and ends, so the
+     * agent first works on the user's first message; otherwise it checks its pending work.
      */
     private function idlePromptOf(ClaimedRequest $claim, AgentRuntime $runtime): AgentText
     {
