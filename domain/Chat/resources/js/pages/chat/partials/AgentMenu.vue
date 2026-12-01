@@ -93,8 +93,11 @@ const isLogShown = computed(
     () => split.shown.value?.recordType === TOOL_LOG_TYPE && split.shown.value.recordKey === props.agent.id,
 );
 
-// The clock shows the agent's recent activity beside the chat, and hides it again while it is shown.
+// The clock shows the agent's recent activity beside the chat, and hides it again while it is shown; the menu closes
+// either way, as the narrowed chat moves its trigger.
 function toggleLog(): void {
+    isOpen.value = false;
+
     if (isLogShown.value) {
         split.close();
 

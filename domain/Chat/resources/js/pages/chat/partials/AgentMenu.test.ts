@@ -99,22 +99,25 @@ describe("AgentMenu", () => {
         expect(document.activeElement).not.toBe(idle.get("[data-agent-menu-trigger]").element);
     });
 
-    it("shows the recent activity beside the chat from the clock, pressed while shown, and hides it", async () => {
+    it("shows the recent activity beside the chat from the clock and closes the menu, pressed while shown", async () => {
         const menu = await openMenu();
         const clock = () => menu.get("[data-tool-log-button]");
 
         expect(clock().attributes("aria-pressed")).toBe("false");
         await clock().trigger("click");
+        await flushPromises();
         expect(useChatSplit().shown.value).toEqual({
             recordType: "chat.agent-tool-log",
             recordKey: "agent-1",
             label: "Recent activity",
         });
-        expect(clock().attributes("aria-pressed")).toBe("true");
+        expect(menu.find("[data-agent-menu]").exists()).toBe(false);
 
+        await menu.get("[data-agent-menu-trigger]").trigger("click");
+        await flushPromises();
+        expect(clock().attributes("aria-pressed")).toBe("true");
         await clock().trigger("click");
         expect(useChatSplit().shown.value).toBeNull();
-        expect(clock().attributes("aria-pressed")).toBe("false");
     });
 
     it("asks before ending: Cancel ends nothing, End session sends one end, and a refusal stays in the dialog", async () => {
