@@ -48,14 +48,15 @@ function toggleFullScreen(): void {
 
 <template>
     <header class="relative flex h-10 shrink-0 items-center gap-2 border-b border-border px-4 text-body text-text-2">
-        <nav class="flex min-w-0 items-center gap-2" aria-label="Breadcrumb">
+        <!-- On a phone the page names itself under the bar, so the bar keeps its room for the actions. -->
+        <nav class="flex min-w-0 items-center gap-2 max-sm:hidden" aria-label="Breadcrumb">
             <span class="size-2 rounded-[2px] bg-brand" aria-hidden="true"></span>
             <span>{{ appName }}</span>
             <span class="text-text-4" aria-hidden="true">/</span>
             <span class="truncate font-medium text-text" aria-current="page">{{ title }}</span>
         </nav>
         <span class="flex-1"></span>
-        <div class="flex items-center gap-2" role="group" aria-label="Shell actions">
+        <div class="flex min-w-0 items-center gap-2" role="group" aria-label="Shell actions">
             <ProjectMenu />
             <TopbarSearch />
             <Button variant="icon" aria-label="Open commands" @click="isPaletteOpen = true"

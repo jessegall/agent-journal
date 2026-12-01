@@ -3,10 +3,13 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, reactive } from "vue";
 
-const props = reactive<Record<string, unknown>>({});
+const props = reactive<Record<string, unknown>>({
+    installation: { name: "Journal", version: "6", canRunOnMachine: false },
+});
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props, component: "Home" }),
+    router: { on: () => () => undefined },
     Head: defineComponent({
         props: { title: { type: String, required: true } },
         setup: (head) => () => h("title", { "data-head": "" }, head.title),
@@ -82,11 +85,11 @@ describe("the shell layout", () => {
         Object.assign(props, { viewer: { type: "owner", id: "owner" }, title: "Accounts" });
         const view = mount(AppSidebarLayout);
 
-        expect(view.get("[data-head]").text()).toBe("Accounts");
+        expect(view.get("[data-head]").text()).toBe("Accounts - Journal");
 
         props.title = "Profiles";
         await view.vm.$nextTick();
-        expect(view.get("[data-head]").text()).toBe("Profiles");
+        expect(view.get("[data-head]").text()).toBe("Profiles - Journal");
     });
 
     it("gives the tab no component name when the page has no registered title", () => {
