@@ -3,11 +3,9 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\Agents\AuthenticateAgent;
-use App\Http\Middleware\Agents\AuthenticateHost;
 use App\Http\Middleware\Agents\ReadRequestKey;
 use App\Http\Middleware\AuthenticateUser;
 use App\Http\Middleware\MeasureReads;
-use App\Http\Middleware\RecordCalls;
 use App\Http\Middleware\ResolveConnectedProject;
 use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Http\Middleware\Web\ReadIdempotencyKey;
@@ -53,14 +51,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'journal.user' => AuthenticateUser::class,
             'journal.check' => RequireCheck::class,
             'journal.domain' => RequireDomain::class,
-            'journal.host' => AuthenticateHost::class,
-            'record.calls' => RecordCalls::class,
         ]);
         // A signed agent call is authenticated first; its body's request_key then keys the write it carries.
         // A connected project's agent serves its own project, named by its binding (ResolveConnectedProject).
         $middleware->group('journal.agent', [
             AuthenticateAgent::class,
-            'record.calls:agent',
             ResolveConnectedProject::class,
             ReadRequestKey::class,
         ]);

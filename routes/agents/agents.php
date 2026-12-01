@@ -15,7 +15,6 @@ use App\Http\Controllers\Agents\RefuseAgentDispatchController;
 use App\Http\Controllers\Agents\RetireAgentController;
 use App\Http\Controllers\Agents\RetryDriverSwitchController;
 use App\Http\Controllers\Agents\SetProjectAccessController;
-use App\Http\Controllers\Agents\StartAgentController;
 use App\Http\Controllers\Agents\StartNewAgentController;
 use App\Http\Controllers\Agents\StopAgentController;
 use App\Http\Controllers\Api\RecordHeartbeatController;
@@ -58,9 +57,6 @@ Route::post('/agents/{agent}/effort', ChangeAgentEffortController::class)
     ->whereUlid('agent')
     ->name('agents.effort');
 
-Route::post('/agents/{agent}/start', StartAgentController::class)
-    ->middleware(['web', 'auth', 'journal.user'])
-    ->name('agents.start');
 
 Route::post('/agents/{agent}/stop', StopAgentController::class)
     ->middleware(['web', 'auth', 'journal.user'])
