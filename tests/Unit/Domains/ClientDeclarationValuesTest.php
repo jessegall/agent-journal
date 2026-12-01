@@ -101,20 +101,20 @@ final class ClientDeclarationValuesTest extends TestCase
 
     public function test_navigation_nests_static_children_with_query_values_and_a_children_reader(): void
     {
-        $plans = NavigationItem::page('list', 'Plans', Icon::Plan, group: 'web.work', position: 200)
+        $plans = NavigationItem::link('list', 'Plans', 'plans.list', Icon::Plan, group: 'web.work', position: 200)
             ->count(AddBook::class)
             ->children([
-                NavigationItem::page('open', 'Open', page: 'list', query: ['state' => 'open']),
-                NavigationItem::page('closed', 'Closed', page: 'list', query: ['state' => 'closed']),
+                NavigationItem::link('open', 'Open', 'plans.list', query: ['state' => 'open']),
+                NavigationItem::link('closed', 'Closed', 'plans.list', query: ['state' => 'closed']),
             ]);
         $collections = NavigationItem::heading('collections', 'Collections', childrenResolver: AddBook::class);
 
-        $this->assertSame('list', $plans->page);
+        $this->assertSame('plans.list', $plans->route);
         $this->assertSame('web.work', $plans->group);
         $this->assertSame(['open', 'closed'], array_map(fn (NavigationItem $child) => $child->key, $plans->children));
         $this->assertSame(['state' => 'open'], $plans->children[0]->queryValues);
-        $this->assertSame('list', $plans->children[0]->page);
-        $this->assertNull($collections->page);
+        $this->assertSame('plans.list', $plans->children[0]->route);
+        $this->assertNull($collections->route);
         $this->assertSame(AddBook::class, $collections->childrenResolver);
     }
 
@@ -129,14 +129,15 @@ final class ClientDeclarationValuesTest extends TestCase
     {
         $this->expectExceptionObject(InvalidNavigationDeclaration::valuesNotStrings('year', 'route'));
 
-        NavigationItem::page('year', '2026', page: 'collection', route: ['year' => 2026]);
+        NavigationItem::link('year', '2026', 'notes.collection', values: ['year' => 2026]);
     }
 
     public function test_a_child_with_a_group_or_at_the_bottom_is_refused(): void
     {
         $this->expectExceptionObject(InvalidNavigationDeclaration::rootOnlyOnChild('list', 'settings'));
 
-        NavigationItem::page('list', 'Plans')->children([NavigationItem::page('settings', 'Settings')->atBottom()]);
+        NavigationItem::link('list', 'Plans', 'plans.list')
+            ->children([NavigationItem::link('settings', 'Settings', 'settings.settings')->atBottom()]);
     }
 
     public function test_an_icon_the_host_does_not_draw_is_refused(): void

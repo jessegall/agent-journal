@@ -11,19 +11,19 @@ use App\Navigation\Exceptions\InvalidNavigationDeclaration;
 use App\Records\Contracts\CountResolver;
 
 /**
- * An item in the sidebar, keyed within its domain: it opens a page of the same domain with route and query values,
+ * An item in the sidebar, keyed within its domain: it opens a page by its route name with route and query values,
  * holds child items, or both. Children are values, so a cycle cannot be written. Each change returns a new item.
  */
 final class NavigationItem
 {
     /**
-     * @param  string|null  $page  the key of a page of the same domain, or null for an item that only holds children
+     * @param  string|null  $route  the name of the route of the page it opens, or null for an item that only holds children
      * @param  array<string, string>  $routeValues
      * @param  array<string, string>  $queryValues
      * @param  list<NavigationItem>  $children
      * @param  class-string<NavigationChildren>|null  $childrenResolver  null when the item lists no records as children
      * @param  string|null  $group  the full key of a root item's sidebar group, such as web.agents, or null for none
-     * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone who sees its page sees the item
+     * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone sees the item
      * @param  class-string<CountResolver>|null  $count  null when the item shows no count
      * @param  bool  $isInSidebar  false for a page the command palette finds but the sidebar does not draw
      */
@@ -31,7 +31,7 @@ final class NavigationItem
         public readonly string $key,
         public readonly string $label,
         public readonly Icon|null $icon,
-        public readonly string|null $page,
+        public readonly string|null $route,
         public readonly array $routeValues = [],
         public readonly array $queryValues = [],
         public readonly array $children = [],
@@ -45,25 +45,25 @@ final class NavigationItem
     ) {}
 
     /**
-     * An item that opens a page of its domain: the page of its own key, unless another is named.
+     * An item that opens the page of the named route.
      *
-     * @param  array<string, string>  $route  the values of the page's route parameters
+     * @param  array<string, string>  $values  the values of the route's parameters
      * @param  array<string, string>  $query
      */
-    public static function page(
+    public static function link(
         string $key,
         string $label,
+        string $route,
         Icon|null $icon = null,
-        string|null $page = null,
-        array $route = [],
+        array $values = [],
         array $query = [],
         string|null $group = null,
         int $position = 0,
     ): self {
-        self::assertNoLooseValues($key, 'route', $route);
+        self::assertNoLooseValues($key, 'route', $values);
         self::assertNoLooseValues($key, 'query', $query);
 
-        return new self($key, $label, $icon, $page ?? $key, $route, $query, position: $position, group: $group);
+        return new self($key, $label, $icon, $route, $values, $query, position: $position, group: $group);
     }
 
     /**

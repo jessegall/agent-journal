@@ -21,11 +21,11 @@ final readonly class CollectionChildren implements NavigationChildren
         )));
 
         return array_map(
-            fn (string $month) => NavigationItem::page(
+            fn (string $month) => NavigationItem::link(
                 "month-{$month}",
                 $month,
-                page: 'collection',
-                route: ['collection' => $month],
+                'notes.collection',
+                values: ['collection' => $month],
             ),
             $months,
         );

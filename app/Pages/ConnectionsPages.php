@@ -89,10 +89,14 @@ final class ConnectionsPages implements NavigationProvider, PageProvider, TypePr
     public function navigation(): array
     {
         return [
-            NavigationItem::page('connect', 'Link a local project', Icon::Connections, position: 50)->offSidebar(),
-            NavigationItem::page('projects', 'Projects', Icon::Project, position: 55),
+            NavigationItem::link('connect', 'Link a local project', 'connections.connect', Icon::Connections, position: 50)
+                ->visibleWhen(ConnectionsOwnerCheck::class)
+                ->offSidebar(),
+            NavigationItem::link('projects', 'Projects', 'connections.projects', Icon::Project, position: 55)
+                ->visibleWhen(ConnectionsOwnerCheck::class),
             // Home v6 step 36: just above Accounts, and only while integrations are switched on, as its page is.
-            NavigationItem::page('integrations', 'Integrations', Icon::Connections, position: 56),
+            NavigationItem::link('integrations', 'Integrations', 'connections.integrations', Icon::Connections, position: 56)
+                ->visibleWhen(IntegrationsEnabledCheck::class),
         ];
     }
 

@@ -67,10 +67,10 @@ final class LibraryDomain extends Domain implements NavigationProvider, PageProv
     public function navigation(): array
     {
         return [
-            NavigationItem::page('books', 'Books', Icon::Docs, group: 'library.work', position: 100)
+            NavigationItem::link('books', 'Books', 'library.books', Icon::Docs, group: 'library.work', position: 100)
                 ->count(BookCount::class)
                 ->children([
-                    NavigationItem::page('first-book', 'First book', page: 'book', route: ['book' => '1']),
+                    NavigationItem::link('first-book', 'First book', 'library.book', values: ['book' => '1']),
                     NavigationItem::heading('shelves', 'Shelves', childrenResolver: ShelfItems::class),
                 ]),
         ];

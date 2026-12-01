@@ -364,11 +364,17 @@ final class DocumentsDomain extends Domain implements
     public function menuItems(): array
     {
         return [
-            MenuItem::opens('document-links', 'Links', self::DOCUMENT_ACTIONS, 'document', ['tab' => 'links'])
+            MenuItem::opens('document-links', 'Links', self::DOCUMENT_ACTIONS, 'documents.document', ['tab' => 'links'])
                 ->inGroup('open', 10),
-            MenuItem::opens('document-history', 'History', self::DOCUMENT_ACTIONS, 'document', ['tab' => 'history'])
+            MenuItem::opens(
+                'document-history',
+                'History',
+                self::DOCUMENT_ACTIONS,
+                'documents.document',
+                ['tab' => 'history'],
+            )
                 ->inGroup('open', 20),
-            MenuItem::sends('document-edit', 'Edit', self::DOCUMENT_ACTIONS, 'open-document')
+            MenuItem::sends('document-edit', 'Edit', self::DOCUMENT_ACTIONS, 'documents.open-document')
                 ->inGroup('edit', 30),
         ];
     }
@@ -376,7 +382,7 @@ final class DocumentsDomain extends Domain implements
     public function navigation(): array
     {
         return [
-            NavigationItem::page('library', 'Documents', Icon::Docs, position: 30),
+            NavigationItem::link('library', 'Documents', 'documents.library', Icon::Docs, position: 30),
         ];
     }
 }

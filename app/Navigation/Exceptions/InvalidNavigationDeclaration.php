@@ -23,25 +23,6 @@ final class InvalidNavigationDeclaration extends ClientDeclarationError
         );
     }
 
-    public static function pageMissing(string $label, string $page): self
-    {
-        return new self(
-            "Navigation item {$label} opens the page {$page}, which its domain does not declare.",
-        );
-    }
-
-    public static function routeValuesMismatch(string $label, string $page, string $path): self
-    {
-        return new self(
-            sprintf(
-                "Navigation item %s must give a route value for exactly each parameter of the path '%s' of page %s.",
-                $label,
-                $path,
-                $page,
-            ),
-        );
-    }
-
     public static function groupMissing(string $label, string $group): self
     {
         return new self(

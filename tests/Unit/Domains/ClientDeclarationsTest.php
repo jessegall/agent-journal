@@ -56,8 +56,8 @@ final class ClientDeclarationsTest extends TestCase
 
         [$root] = $declarations->navigation();
         $this->assertSame(['library.books', 'library.first-book', 'library.shelves'], $root->keys());
-        $this->assertSame('library.book', $root->children[0]->page?->key);
-        $this->assertNull($root->children[1]->page);
+        $this->assertSame('library.book', $root->children[0]->routeName);
+        $this->assertNull($root->children[1]->routeName);
     }
 
     public function test_a_domain_that_declares_nothing_contributes_nothing(): void
@@ -78,9 +78,6 @@ final class ClientDeclarationsTest extends TestCase
         $children = $declarations->childrenOf($shelves, new ShelfItems()->children());
 
         $this->assertSame(['library.shelf-1'], array_map(fn ($child) => $child->key, $children));
-        $this->expectExceptionObject(InvalidNavigationDeclaration::pageMissing('library.lost', 'library.lost'));
-
-        $declarations->childrenOf($shelves, [NavigationItem::page('lost', 'Lost')]);
     }
 
     public function test_a_key_that_names_its_domain_is_refused(): void
@@ -128,21 +125,9 @@ final class ClientDeclarationsTest extends TestCase
         $this->check(pages: [$this->page('books')->visibleWhen(BookCount::class)]);
     }
 
-    public function test_navigation_route_values_must_fill_the_page_path_exactly(): void
-    {
-        $this->expectExceptionObject(
-            InvalidNavigationDeclaration::routeValuesMismatch('library.first', 'library.book', '{book}'),
-        );
-
-        $this->check(
-            pages: [$this->page('book')->at('{book}')],
-            navigation: [NavigationItem::page('first', 'First', page: 'book')],
-        );
-    }
-
     public function test_a_root_joining_a_sidebar_group_nobody_declares_is_refused_until_its_owner_declares_it(): void
     {
-        $books = NavigationItem::page('books', 'Books', group: 'library.work');
+        $books = NavigationItem::link('books', 'Books', 'library.books', group: 'library.work');
 
         try {
             $this->check(pages: [$this->page('books')->at('')], navigation: [$books]);

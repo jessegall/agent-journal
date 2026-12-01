@@ -113,7 +113,7 @@ final class WebPages implements NavigationProvider, PageProvider, TypeProvider
 
     public function navigation(): array
     {
-        return [NavigationItem::page('home', 'Home', Icon::Home)];
+        return [NavigationItem::link('home', 'Home', 'home', Icon::Home)];
     }
 
     public function pages(): array

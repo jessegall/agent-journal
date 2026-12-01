@@ -147,7 +147,7 @@ final class TasksDomain extends Domain implements
 
     public function navigation(): array
     {
-        return [NavigationItem::page('list', 'Tasks', Icon::Tasks, position: 10)];
+        return [NavigationItem::link('list', 'Tasks', 'tasks.list', Icon::Tasks, position: 10)];
     }
 
     public function pages(): array

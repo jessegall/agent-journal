@@ -63,7 +63,7 @@ final readonly class NavigationCandidate
 
     public function isHome(): bool
     {
-        return $this->navigation->page?->key === 'web.home';
+        return $this->navigation->routeName === 'home';
     }
 
     /**
@@ -84,7 +84,7 @@ final readonly class NavigationCandidate
             ...array_map(fn (self $child) => $child->withoutDropped($dropped), $this->children),
         );
 
-        if ($this->navigation->page === null && $children === []) {
+        if ($this->navigation->routeName === null && $children === []) {
             return [];
         }
 

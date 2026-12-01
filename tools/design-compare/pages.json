@@ -1,5 +1,5 @@
 {
-    "web.home": {
+    "home": {
         "views": [
             "ended-chat",
             "helper-start-line",

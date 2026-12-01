@@ -16,7 +16,6 @@ use App\Exceptions\ClientDeclarationMissing;
 use App\Exceptions\ClientKeyRepeated;
 use App\Exceptions\ClientPathRepeated;
 use App\Exceptions\ClientRouteConflict;
-use App\Navigation\Contracts\DeclaredPages;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\Menu;
@@ -32,7 +31,7 @@ use PhpOption\Option;
  * and never changed after. It holds class names and paths only; readers and checks are built per request by whoever
  * uses them.
  */
-final readonly class ClientDeclarations implements DeclaredPages
+final readonly class ClientDeclarations
 {
     /**
      * @param  array<string, RegisteredPage>  $pages  by full key
@@ -95,7 +94,7 @@ final readonly class ClientDeclarations implements DeclaredPages
 
         foreach ($domains as $owner) {
             $roots = array_map(
-                fn (NavigationItem $navigationItem) => RegisteredNavigation::of($owner, $navigationItem, $pages),
+                fn (NavigationItem $navigationItem) => RegisteredNavigation::of($owner, $navigationItem),
                 $owner->navigation,
             );
 
@@ -128,7 +127,7 @@ final readonly class ClientDeclarations implements DeclaredPages
             $domains,
             $sidebarGroups,
             $menus,
-            self::menuItemsOf($domains, $menus, $pages, $actions),
+            self::menuItemsOf($domains, $menus),
             self::loadersOf($domains, $pages),
         );
 
@@ -191,6 +190,16 @@ final readonly class ClientDeclarations implements DeclaredPages
     }
 
     /**
+     * Every menu the installed domains declare, as checked at start-up.
+     *
+     * @return list<RegisteredMenu>
+     */
+    public function menus(): array
+    {
+        return array_values($this->menus);
+    }
+
+    /**
      * The items every installed domain puts in the menu with the given full key, in no particular order.
      *
      * @return list<RegisteredMenuItem>
@@ -219,26 +228,6 @@ final readonly class ClientDeclarations implements DeclaredPages
     public function owners(): array
     {
         return $this->owners;
-    }
-
-    /**
-     * The page with the given full key, when one is declared; for a key that comes from a request.
-     *
-     * @return Option<RegisteredPage>
-     */
-    public function pageOrNone(string $key): Option
-    {
-        return Option::fromArraysValue($this->pages, $key);
-    }
-
-    public function declares(string $page): bool
-    {
-        return isset($this->pages[$page]);
-    }
-
-    public function addressOf(string $page, array $arguments): string
-    {
-        return route($this->page($page)->routeName(), $arguments, false);
     }
 
     /**
@@ -275,11 +264,7 @@ final readonly class ClientDeclarations implements DeclaredPages
         }
 
         return array_map(
-            fn (NavigationItem $navigationItem) => RegisteredNavigation::of(
-                $parent->owner,
-                $navigationItem,
-                $this->pages,
-            ),
+            fn (NavigationItem $navigationItem) => RegisteredNavigation::of($parent->owner, $navigationItem),
             $navigationItems,
         );
     }
@@ -308,15 +293,13 @@ final readonly class ClientDeclarations implements DeclaredPages
     }
 
     /**
-     * Every domain's menu items, checked against the menus, pages and actions, grouped by the menu each joins.
+     * Every domain's menu items, checked against the menus, grouped by the menu each joins.
      *
      * @param  list<DomainClient>  $domains
      * @param  array<string, RegisteredMenu>  $menus
-     * @param  array<string, RegisteredPage>  $pages
-     * @param  array<string, RegisteredAction>  $actions
      * @return array<string, list<RegisteredMenuItem>>
      */
-    private static function menuItemsOf(array $domains, array $menus, array $pages, array $actions): array
+    private static function menuItemsOf(array $domains, array $menus): array
     {
         $items = [];
 
@@ -328,7 +311,7 @@ final readonly class ClientDeclarations implements DeclaredPages
             );
 
             foreach ($owner->menuItems as $item) {
-                $registered = RegisteredMenuItem::of($owner, $item, $menus, $pages, $actions);
+                $registered = RegisteredMenuItem::of($owner, $item, $menus);
                 $items[$registered->menu->key][] = $registered;
             }
         }

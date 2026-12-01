@@ -73,7 +73,7 @@ final class SequencesDomain extends Domain implements
 
     public function navigation(): array
     {
-        return [NavigationItem::page('index', 'Sequences', Icon::Sequence, position: 40)];
+        return [NavigationItem::link('index', 'Sequences', 'sequences.index', Icon::Sequence, position: 40)];
     }
 
     /**

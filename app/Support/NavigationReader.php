@@ -88,15 +88,15 @@ final readonly class NavigationReader implements NavigationRecordsContract
             'isCounted' => $navigation->navigationItem->count !== null,
             'isInSidebar' => $navigation->navigationItem->isInSidebar,
             'icon' => $navigation->navigationItem->icon,
-            'url' => $navigation->page === null ? $firstChildUrl : $this->urlOf($candidate),
+            'url' => $navigation->routeName === null ? $firstChildUrl : $this->urlOf($navigation->routeName, $candidate),
             'group' => $navigation->navigationItem->group,
         ], fn (mixed $optionalField) => $optionalField !== null));
     }
 
-    private function urlOf(NavigationCandidate $candidate): string
+    private function urlOf(string $routeName, NavigationCandidate $candidate): string
     {
         $navigation = $candidate->navigation;
-        $url = $this->urls->route($navigation->page->routeName(), $navigation->navigationItem->routeValues, false);
+        $url = $this->urls->route($routeName, $navigation->navigationItem->routeValues, false);
         $query = $navigation->navigationItem->queryValues;
 
         if ($query === []) {
@@ -170,7 +170,7 @@ final readonly class NavigationReader implements NavigationRecordsContract
 
         $route = $request->route();
 
-        if ($navigation->page === null || $route === null || $route->getName() !== $navigation->page->routeName()) {
+        if ($navigation->routeName === null || $route === null || $route->getName() !== $navigation->routeName) {
             return -1;
         }
 

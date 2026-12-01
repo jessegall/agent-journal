@@ -73,7 +73,10 @@ final class SettingsPages implements NavigationProvider, PageProvider, TypeProvi
 
     public function navigation(): array
     {
-        return [NavigationItem::page('settings', 'Settings', Icon::Settings, position: 90)];
+        return [
+            NavigationItem::link('settings', 'Settings', 'settings.settings', Icon::Settings, position: 90)
+                ->visibleWhen(SettingsOwnerCheck::class),
+        ];
     }
 
     /**

@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
@@ -41,8 +42,12 @@ final readonly class DeclaredPageRoutes
             $route->parameterNames(),
         );
 
-        return $this->declarations->pageOrNone((string) $route->getName())->map(
-            fn () => new DockDestination((string) $route->getName(), ...$arguments),
-        );
+        $name = $route->getName();
+
+        if ($name === null || ! $this->declarations->declares($name)) {
+            return None::create();
+        }
+
+        return new Some(new DockDestination($name, ...$arguments));
     }
 }

@@ -178,7 +178,7 @@ final class NotesDomain extends Domain implements
     public function navigation(): array
     {
         return [
-            NavigationItem::page('index', 'Notes', Icon::Docs, position: 50)->children([
+            NavigationItem::link('index', 'Notes', 'notes.index', Icon::Docs, position: 50)->children([
                 NavigationItem::heading('collections', 'Collections', childrenResolver: CollectionChildren::class),
             ]),
         ];

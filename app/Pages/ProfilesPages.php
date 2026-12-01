@@ -134,8 +134,10 @@ final class ProfilesPages implements NavigationProvider, PageProvider, TypeProvi
     public function navigation(): array
     {
         return [
-            NavigationItem::page('profiles', 'Profiles', Icon::Profiles, position: 50),
-            NavigationItem::page('accounts', 'Accounts', Icon::Accounts, position: 60),
+            NavigationItem::link('profiles', 'Profiles', 'accounts.profiles', Icon::Profiles, position: 50)
+                ->visibleWhen(AccountOwnerCheck::class),
+            NavigationItem::link('accounts', 'Accounts', 'accounts.accounts', Icon::Accounts, position: 60)
+                ->visibleWhen(AccountOwnerCheck::class),
         ];
     }
 

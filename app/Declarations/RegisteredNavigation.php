@@ -8,32 +8,27 @@ use App\Access\Contracts\VisibilityCheck;
 use App\Navigation\Contracts\NavigationChildren;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\NavigationItem;
-use App\Navigation\Exceptions\InvalidNavigationDeclaration;
 use App\Records\Contracts\CountResolver;
-use App\Web\Declarations\RegisteredPage;
 
 /**
- * A checked navigation item of an installed domain: its full key, the page of its own domain it opens with route
- * values that fill that page's path exactly, and its checked children.
+ * A checked navigation item of an installed domain: its full key, the route of the page it opens, and its checked
+ * children.
  */
 final readonly class RegisteredNavigation
 {
     /**
-     * @param  RegisteredPage|null  $page  null for an item that only holds children
+     * @param  string|null  $routeName  null for an item that only holds children
      * @param  list<RegisteredNavigation>  $children
      */
     private function __construct(
         public DomainClient $owner,
         public NavigationItem $navigationItem,
         public string $key,
-        public RegisteredPage|null $page,
+        public string|null $routeName,
         public array $children,
     ) {}
 
-    /**
-     * @param  array<string, RegisteredPage>  $pages  the pages of every installed domain by full key
-     */
-    public static function of(DomainClient $owner, NavigationItem $item, array $pages): self
+    public static function of(DomainClient $owner, NavigationItem $item): self
     {
         $key = $owner->fullKey('navigation', $item->key);
 
@@ -51,9 +46,9 @@ final readonly class RegisteredNavigation
             owner: $owner,
             navigationItem: $item,
             key: $key,
-            page: self::checkedPage($owner, $key, $item, $pages),
+            routeName: $item->route,
             children: array_map(
-                fn (NavigationItem $child) => self::of($owner, $child, $pages),
+                fn (NavigationItem $child) => self::of($owner, $child),
                 $item->children,
             ),
         );
@@ -70,33 +65,5 @@ final readonly class RegisteredNavigation
             $this->key,
             ...array_merge(...array_map(fn (self $child) => $child->keys(), $this->children)),
         ];
-    }
-
-    /**
-     * @param  array<string, RegisteredPage>  $pages
-     */
-    private static function checkedPage(
-        DomainClient $owner,
-        string $key,
-        NavigationItem $item,
-        array $pages,
-    ): RegisteredPage|null {
-        if ($item->page === null) {
-            return null;
-        }
-
-        $pageKey = $owner->fullKey('page', $item->page);
-
-        if (! array_key_exists($pageKey, $pages)) {
-            throw InvalidNavigationDeclaration::pageMissing($key, $pageKey);
-        }
-
-        $page = $pages[$pageKey];
-
-        if (! $page->path->isFilledBy(array_keys($item->routeValues))) {
-            throw InvalidNavigationDeclaration::routeValuesMismatch($key, $pageKey, $page->path->path);
-        }
-
-        return $page;
     }
 }

@@ -6,6 +6,7 @@ namespace App\Support;
 
 use App\Exceptions\ClientPrefixUnavailable;
 use App\Navigation\Declarations\DomainClient;
+use App\Navigation\RoutedPages;
 use App\Values\FolderEntry;
 use App\Web\DeclaredRouteKey;
 use Illuminate\Routing\Route;
@@ -25,7 +26,9 @@ final readonly class DeclaredRoutes
         $router->middleware(['web', 'auth', 'journal.user'])->group(function () use ($router): void {
             foreach ($this->declarations->pages() as $page) {
                 $this->requireVisibility(
-                    $router->get($page->address(), $page->page->controller)->name($page->routeName()),
+                    $router->get($page->address(), $page->page->controller)
+                        ->name($page->routeName())
+                        ->defaults(RoutedPages::PAGE_MARK, true),
                     $page->key,
                 );
             }

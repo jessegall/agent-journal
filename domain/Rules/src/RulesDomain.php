@@ -138,7 +138,7 @@ final class RulesDomain extends Domain implements
      */
     public function navigation(): array
     {
-        return [NavigationItem::page('list', 'Rules', Icon::Rules, position: 30)->offSidebar()];
+        return [NavigationItem::link('list', 'Rules', 'rules.list', Icon::Rules, position: 30)->offSidebar()];
     }
 
     public function linkRecords(): array

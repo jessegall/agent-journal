@@ -16,17 +16,15 @@ final readonly class MenuItem
 {
     /**
      * @param  string  $menu  the full key of the menu it joins, such as documents.document-actions
-     * @param  string|null  $page  the key of a page of its domain it opens, or null when it sends an action
-     * @param  string|null  $action  the name of an action of its domain it sends, or null when it opens a page
+     * @param  string  $route  the name of the route it opens or sends, which takes the menu's record parameter
      * @param  array<string, string>  $query
-     * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone who may use its target sees it
+     * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone who may use its route sees it
      */
     private function __construct(
         public string $key,
         public string $label,
         public string $menu,
-        public string|null $page,
-        public string|null $action,
+        public string $route,
         public array $query = [],
         public string $group = 'main',
         public int $position = 0,
@@ -35,21 +33,21 @@ final readonly class MenuItem
     ) {}
 
     /**
-     * An item that opens a page of its domain on the menu's record, with these query values.
+     * An item that opens the page of the named route on the menu's record, with these query values.
      *
      * @param  array<string, string>  $query
      */
-    public static function opens(string $key, string $label, string $menu, string $page, array $query = []): self
+    public static function opens(string $key, string $label, string $menu, string $route, array $query = []): self
     {
-        return new self($key, $label, $menu, $page, null, $query);
+        return new self($key, $label, $menu, $route, $query);
     }
 
     /**
-     * An item that sends an action of its domain for the menu's record.
+     * An item that sends the action of the named route for the menu's record.
      */
-    public static function sends(string $key, string $label, string $menu, string $action): self
+    public static function sends(string $key, string $label, string $menu, string $route): self
     {
-        return new self($key, $label, $menu, null, $action);
+        return new self($key, $label, $menu, $route);
     }
 
     /**

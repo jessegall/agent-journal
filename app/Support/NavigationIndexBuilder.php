@@ -160,9 +160,7 @@ final readonly class NavigationIndexBuilder
     private function isVisible(RegisteredNavigation $navigation): bool
     {
         return $this->owners->isAvailable($navigation->owner)
-            && ($navigation->page === null || $this->owners->isAvailable($navigation->page->owner))
-            && $this->visibility->allow(array_filter([$navigation->navigationItem->visibility]))
-            && ($navigation->page === null || $this->visibility->allow($navigation->page->visibilityChecks()));
+            && $this->visibility->allow(array_filter([$navigation->navigationItem->visibility]));
     }
 
     /**

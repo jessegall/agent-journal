@@ -286,7 +286,7 @@ final class PlansDomain extends Domain implements
     public function navigation(): array
     {
         return [
-            NavigationItem::page('list', 'Plans', Icon::Plan, position: 20),
+            NavigationItem::link('list', 'Plans', 'plans.list', Icon::Plan, position: 20),
         ];
     }
 
