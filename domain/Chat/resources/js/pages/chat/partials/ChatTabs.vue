@@ -7,7 +7,7 @@ import Icon from "@library/Icon";
 import IconButton from "@library/IconButton";
 import Toast from "@library/Toast";
 import { useAppContext } from "@library/appContext";
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { agentStateOf, driverOf } from "../../../sessionLooks";
 import { useOpenChats } from "../../../composables/useOpenChats";
@@ -32,7 +32,6 @@ const props = defineProps<{
 const { viewer } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
 const openChats = useOpenChats(viewerId);
-const closed = ref<{ agent: AgentOptionData; place: number } | null>(null);
 
 const tabs = computed(() =>
     openChats.chats.agentIds.flatMap((id) => props.agents.filter((agent) => agent.id === id && !agent.isRetired)),
@@ -66,8 +65,7 @@ onChatChoiceRequest(chooseById);
 
 function close(agent: AgentOptionData): void {
     const place = tabs.value.indexOf(agent);
-    openChats.close(agent.id);
-    closed.value = { agent, place };
+    openChats.close(agent.id, agent.name);
     const neighbour = tabs.value[Math.min(place, tabs.value.length - 1)];
 
     if (agent.id === props.selectedAgentId && neighbour !== undefined) {
@@ -75,14 +73,6 @@ function close(agent: AgentOptionData): void {
     }
 }
 
-function undoClose(): void {
-    const undone = closed.value;
-
-    if (undone !== null) {
-        openChats.restore(undone.agent.id, undone.place);
-        closed.value = null;
-    }
-}
 
 function chooseTab(id: string): void {
     const agent = tabs.value.find((each) => each.id === id);
@@ -175,13 +165,16 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
                 @new-chat="openNewChat"
             />
         </span>
-        <template v-if="closed">
-            <Toast
-                :text="`Closed the tab of ${closed.agent.name}; it keeps working.`"
-                undo
-                @undo="undoClose"
-                @close="closed = null"
-            />
-        </template>
+        <!-- The bar is a size container, which would hold the toast above the page; it shows over the page instead. -->
+        <Teleport to="body">
+            <template v-if="openChats.closed.value">
+                <Toast
+                    :text="`Closed the tab of ${openChats.closed.value.name}; it keeps working.`"
+                    undo
+                    @undo="openChats.restore()"
+                    @close="openChats.forgetClosed()"
+                />
+            </template>
+        </Teleport>
     </div>
 </template>

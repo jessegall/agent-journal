@@ -58,6 +58,7 @@ describe("ChatTabs", () => {
         const store = useOpenChats("user-tabs");
         store.chats.agentIds = [];
         store.chats.recent = [];
+        store.forgetClosed();
     });
 
     it("shows each open chat as a tab by its agent's name, the chosen one selected, with its unread count", async () => {
@@ -119,11 +120,25 @@ describe("ChatTabs", () => {
 
         await tabs.get('[data-close-tab="agent-3"]').trigger("click");
         expect(tabs.find('[data-chat-tab="agent-3"]').exists()).toBe(false);
-        expect(tabs.text()).toContain("it keeps working");
+        expect(document.body.textContent).toContain("it keeps working");
 
         tabs.findComponent({ name: "Toast" }).vm.$emit("undo");
         await flushPromises();
         expect(tabs.find('[data-chat-tab="agent-3"]').exists()).toBe(true);
+    });
+
+    it("keeps Undo for the tab of the chat on screen once the next chat's page shows", async () => {
+        useOpenChats("user-tabs").open("agent-3");
+        const closing = tabsFor("agent-2");
+
+        await closing.get('[data-close-tab="agent-2"]').trigger("click");
+        closing.unmount();
+        const next = tabsFor("agent-3");
+        expect(document.body.textContent).toContain("it keeps working");
+
+        next.findComponent({ name: "Toast" }).vm.$emit("undo");
+        await flushPromises();
+        expect(next.find('[data-chat-tab="agent-2"]').exists()).toBe(true);
     });
 
     it("links New chat to its own page, with the shortcut in its title and not after the label", () => {

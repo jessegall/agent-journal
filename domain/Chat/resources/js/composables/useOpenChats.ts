@@ -1,4 +1,5 @@
-import { reactive, watch } from "vue";
+import { reactive, ref, watch } from "vue";
+import type { Ref } from "vue";
 import { keepStoredJson, readStoredJson } from "@library/browserStorage";
 
 /**
@@ -6,7 +7,15 @@ import { keepStoredJson, readStoredJson } from "@library/browserStorage";
  */
 export type OpenChats = { agentIds: string[]; recent: string[] };
 
+/**
+ * The tab closed last, with the place it had, until it is brought back or its notice is dismissed.
+ */
+export type ClosedTab = { agentId: string; name: string; place: number };
+
 const stores = new Map<string, OpenChats>();
+
+// The closed tab outlives the page that closed it: closing the chat on screen moves to the next chat's page.
+const closedTabs = new Map<string, Ref<ClosedTab | null>>();
 
 function readKept(key: string): OpenChats {
     return (
@@ -32,6 +41,8 @@ function readKept(key: string): OpenChats {
 export function useOpenChats(viewerId: string) {
     const key = `journal.open-chats.${viewerId}`;
     const known = stores.get(key);
+    const closed = closedTabs.get(key) ?? ref<ClosedTab | null>(null);
+    closedTabs.set(key, closed);
     const chats = known ?? reactive(readKept(key));
 
     if (known === undefined) {
@@ -51,17 +62,29 @@ export function useOpenChats(viewerId: string) {
         chats.recent = [agentId, ...chats.recent.filter((id) => id !== agentId)];
     }
 
-    function close(agentId: string): void {
+    function close(agentId: string, name: string): void {
+        closed.value = { agentId, name, place: chats.agentIds.indexOf(agentId) };
         chats.agentIds = chats.agentIds.filter((id) => id !== agentId);
         chats.recent = chats.recent.filter((id) => id !== agentId);
     }
 
-    // A closed tab comes back at the place it had, as the least recently used.
-    function restore(agentId: string, place: number): void {
-        const others = chats.agentIds.filter((id) => id !== agentId);
-        chats.agentIds = [...others.slice(0, place), agentId, ...others.slice(place)];
-        chats.recent = [...chats.recent.filter((id) => id !== agentId), agentId];
+    // The tab closed last comes back at the place it had, as the least recently used.
+    function restore(): void {
+        const tab = closed.value;
+
+        if (tab === null) {
+            return;
+        }
+
+        const others = chats.agentIds.filter((id) => id !== tab.agentId);
+        chats.agentIds = [...others.slice(0, tab.place), tab.agentId, ...others.slice(tab.place)];
+        chats.recent = [...chats.recent.filter((id) => id !== tab.agentId), tab.agentId];
+        closed.value = null;
     }
 
-    return { chats, open, close, restore };
+    function forgetClosed(): void {
+        closed.value = null;
+    }
+
+    return { chats, closed, open, close, restore, forgetClosed };
 }
