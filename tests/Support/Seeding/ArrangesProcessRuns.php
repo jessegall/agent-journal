@@ -8,8 +8,12 @@ use App\Access\Contracts\ShellAdmission;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessOutput;
 use App\Models\Runs\ProcessRun;
+use App\Models\Sessions\SessionPolicy;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Values\PartKey;
+use App\Projects\Values\NoProject;
+use App\Sessions\Values\FrozenWorkspace;
+use App\Sessions\Values\StartPolicy;
 use App\Values\ExecutionContext;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
@@ -23,6 +27,23 @@ trait ArrangesProcessRuns
      * @var array<string, string> each run's id by its name
      */
     private array $processRunIds = [];
+
+    /**
+     * An agent with no project, started in a container, whose runs work in its scratch folder; the runner is on.
+     */
+    public function scratchStart(string $name): self
+    {
+        config(['journal.processes.runner' => true]);
+        $start = $this->signedStart($name, project: new NoProject());
+        SessionPolicy::create(
+            $start->session,
+            FrozenWorkspace::ofAgent($start->agent),
+            StartPolicy::mainInContainer('scratch-image'),
+        );
+        $start->startRequest($this->app);
+
+        return $this;
+    }
 
     /**
      * Admits the line for the acting agent under a request key of the run's name, and the runner takes the run.

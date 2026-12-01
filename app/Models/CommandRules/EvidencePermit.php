@@ -26,7 +26,7 @@ use Spatie\LaravelData\DataCollection;
 
 /**
  * @property string $id
- * @property string $project_id
+ * @property string|null $project_id
  * @property string $working_folder
  * @property string $source_line
  * @property string $source_digest

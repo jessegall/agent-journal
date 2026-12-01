@@ -10,11 +10,8 @@ use App\CommandRules\Enums\AdmissionRefusalCode;
 use App\Models\CommandRules\CommandRequest;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
-use App\Models\Sessions\SessionPolicy;
 use App\Processes\Enums\ShellDialect;
 use App\Projects\Values\NoProject;
-use App\Sessions\Values\FrozenWorkspace;
-use App\Sessions\Values\StartPolicy;
 use App\Support\HelperMounts;
 use App\Values\AdmissionRefusal;
 use App\Values\ExecutionContext;
@@ -102,14 +99,7 @@ final class RunnerCapabilityTest extends TestCase
 
     public function test_a_contained_agent_with_no_project_has_global_runs_in_scratch(): void
     {
-        config(['journal.processes.runner' => true]);
-        $start = $this->journal->signedStart('Scratch', project: new NoProject());
-        SessionPolicy::create(
-            $start->session,
-            FrozenWorkspace::ofAgent($start->agent),
-            StartPolicy::mainInContainer('scratch-image'),
-        );
-        $start->startRequest($this->app);
+        $this->journal->scratchStart('Scratch');
         $admissions = $this->journal->service(ShellAdmission::class);
         $context = ExecutionContext::inFolder('/workspace');
         $line = 'pwd && ls -la';
@@ -126,14 +116,7 @@ final class RunnerCapabilityTest extends TestCase
 
     public function test_a_contained_agent_with_no_project_runs_uname_and_is_told_why_an_unknown_command_waits(): void
     {
-        config(['journal.processes.runner' => true]);
-        $start = $this->journal->signedStart('Scratch', project: new NoProject());
-        SessionPolicy::create(
-            $start->session,
-            FrozenWorkspace::ofAgent($start->agent),
-            StartPolicy::mainInContainer('scratch-image'),
-        );
-        $start->startRequest($this->app);
+        $this->journal->scratchStart('Scratch');
         $admissions = $this->journal->service(ShellAdmission::class);
         $context = ExecutionContext::inFolder('/workspace');
 

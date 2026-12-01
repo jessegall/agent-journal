@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @property string $id
- * @property string $project_id
+ * @property string|null $project_id
  * @property string $process_run_id
  * @property string $part_run_id
  * @property int $attempt

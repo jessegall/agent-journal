@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @property string $id
- * @property string $project_id
+ * @property string|null $project_id
  * @property string $actor_type
  * @property string $actor_id
  * @property string $process_run_id
