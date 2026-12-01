@@ -95,6 +95,14 @@ final readonly class CommandCall
     }
 
     /**
+     * Whether the journal itself runs the command, such as a pass of the engine.
+     */
+    public function isRunByJournal(): bool
+    {
+        return $this->actor !== null && $this->actor->isJournal();
+    }
+
+    /**
      * The actor as a log line writes it, such as user:1, or null without an actor.
      */
     public function actorText(): string|null

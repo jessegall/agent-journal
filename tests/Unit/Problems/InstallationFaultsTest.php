@@ -16,7 +16,7 @@ use Tests\TestCase;
 
 /**
  * The journal reads the updater's snapshot through its files: a valid file is the installation as observed, and a
- * missing or untrustworthy one is unavailable with a warning logged.
+ * missing one is unavailable without a word, and an untrustworthy one is unavailable with a warning logged.
  */
 final class InstallationFaultsTest extends TestCase
 {
@@ -56,10 +56,10 @@ final class InstallationFaultsTest extends TestCase
         $this->assertTrue($snapshot->configures('web'));
     }
 
-    public function test_a_missing_file_is_unavailable_and_logged(): void
+    public function test_a_missing_file_is_unavailable_and_not_logged(): void
     {
         $log = Mockery::mock(LoggerInterface::class);
-        $log->shouldReceive('warning')->once();
+        $log->shouldNotReceive('warning');
 
         $snapshot = new InstallationFaults($this->files, $this->faults, $log)->read($this->now());
 

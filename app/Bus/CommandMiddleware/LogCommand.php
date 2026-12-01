@@ -20,8 +20,9 @@ use Throwable;
 
 /**
  * Logs one line per command: its name, owner, actor, the models it loaded and queries it ran, every retry included,
- * and how it ended. A refused authorization is also audited, after the rollback, with the authority it was refused
- * under and the request key. Never a field of the command, since a message body or a rule's text is private.
+ * and how it ended; one the journal itself finished is a debug line, as the engine runs several each second. A
+ * refused authorization is also audited, after the rollback, with its authority and the request key. Never a field
+ * of the command, since a message body or a rule's text is private.
  */
 final readonly class LogCommand implements CommandMiddleware
 {
@@ -56,21 +57,47 @@ final readonly class LogCommand implements CommandMiddleware
             throw $failure;
         }
 
-        $this->write($call, $this->meter->end(), 'done');
+        $counts = $this->meter->end();
+
+        if ($call->isRunByJournal()) {
+            $this->log->debug($this->lineOf($call, 'done'), $this->contextOf($call, $counts, 'done'));
+        } else {
+            $this->write($call, $counts, 'done');
+        }
 
         return $commandReply;
     }
 
     private function write(CommandCall $call, ReadCounts $counts, string $outcome): void
     {
-        $this->log->info('Command '.CommandName::of($call->name()).' '.$outcome, [
+        $this->log->info($this->lineOf($call, $outcome), $this->contextOf($call, $counts, $outcome));
+    }
+
+    private function lineOf(CommandCall $call, string $outcome): string
+    {
+        return 'Command '.CommandName::of($call->name()).' '.$outcome;
+    }
+
+    /**
+     * @return array{
+     *     command: string,
+     *     owner: string,
+     *     actor: string|null,
+     *     models_loaded: int,
+     *     queries_run: int,
+     *     outcome: string,
+     * }
+     */
+    private function contextOf(CommandCall $call, ReadCounts $counts, string $outcome): array
+    {
+        return [
             'command' => $call->name(),
             'owner' => $call->owner(),
             'actor' => $call->actorText(),
             'models_loaded' => $counts->modelsLoaded,
             'queries_run' => $counts->queriesRun,
             'outcome' => $outcome,
-        ]);
+        ];
     }
 
     /**

@@ -65,7 +65,7 @@ return [
             'driver' => 'single',
             'tap' => [InstallSecretRedactionTap::class],
             'path' => storage_path('logs/laravel.log'),
-            'level' => env('LOG_LEVEL', 'debug'),
+            'level' => env('LOG_LEVEL', 'info'),
             'replace_placeholders' => true,
         ],
 
@@ -73,7 +73,7 @@ return [
             'driver' => 'daily',
             'tap' => [InstallSecretRedactionTap::class],
             'path' => storage_path('logs/search.log'),
-            'level' => env('LOG_LEVEL', 'debug'),
+            'level' => env('LOG_LEVEL', 'info'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
         ],
 
@@ -81,7 +81,7 @@ return [
             'driver' => 'daily',
             'tap' => [InstallSecretRedactionTap::class],
             'path' => storage_path('logs/laravel.log'),
-            'level' => env('LOG_LEVEL', 'debug'),
+            'level' => env('LOG_LEVEL', 'info'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
             'replace_placeholders' => true,
         ],
@@ -90,7 +90,7 @@ return [
             'driver' => 'monthly',
             'tap' => [InstallSecretRedactionTap::class],
             'path' => storage_path('logs/laravel.log'),
-            'level' => env('LOG_LEVEL', 'debug'),
+            'level' => env('LOG_LEVEL', 'info'),
             'max_files' => 3,
             'replace_placeholders' => true,
         ],
@@ -108,7 +108,7 @@ return [
         'papertrail' => [
             'driver' => 'monolog',
             'tap' => [InstallSecretRedactionTap::class],
-            'level' => env('LOG_LEVEL', 'debug'),
+            'level' => env('LOG_LEVEL', 'info'),
             'handler' => env('LOG_PAPERTRAIL_HANDLER', SyslogUdpHandler::class),
             'handler_with' => [
                 'host' => env('PAPERTRAIL_URL'),
@@ -121,7 +121,7 @@ return [
         'stderr' => [
             'driver' => 'monolog',
             'tap' => [InstallSecretRedactionTap::class],
-            'level' => env('LOG_LEVEL', 'debug'),
+            'level' => env('LOG_LEVEL', 'info'),
             'handler' => StreamHandler::class,
             'handler_with' => [
                 'stream' => 'php://stderr',
@@ -133,7 +133,7 @@ return [
         'syslog' => [
             'driver' => 'syslog',
             'tap' => [InstallSecretRedactionTap::class],
-            'level' => env('LOG_LEVEL', 'debug'),
+            'level' => env('LOG_LEVEL', 'info'),
             'facility' => env('LOG_SYSLOG_FACILITY', LOG_USER),
             'replace_placeholders' => true,
         ],
@@ -141,7 +141,7 @@ return [
         'errorlog' => [
             'driver' => 'errorlog',
             'tap' => [InstallSecretRedactionTap::class],
-            'level' => env('LOG_LEVEL', 'debug'),
+            'level' => env('LOG_LEVEL', 'info'),
             'replace_placeholders' => true,
         ],
 

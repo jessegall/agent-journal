@@ -122,7 +122,7 @@ final class EngineLoop
             $this->log->error('Engine pass failed', ['exception' => $failure]);
         }
 
-        $this->log->info('Engine pass', [
+        $this->log->debug('Engine pass', [
             'pass_lateness_ms' => intdiv($start - $boundary, self::NANOSECONDS_PER_MILLISECOND),
             'pass_duration_ms' => intdiv($this->clock->nanoseconds() - $start, self::NANOSECONDS_PER_MILLISECOND),
         ]);
