@@ -33,6 +33,24 @@ describe("AddAccountPart", () => {
         expect(part().find("[data-wizard]").attributes("data-wizard")).toBe("new");
     });
 
+    it("opens on the renewal of the account its address names, and on a new account for one it does not hold", () => {
+        window.history.replaceState(null, "", "/accounts?add=1&again=account-1");
+        const rows = [{ id: "account-1", driver: "claude-code" }];
+        const renewing = mount(AddAccountPart, {
+            props: { rows, methods: [], attempts: [], pendingCleanups: [] } as never,
+        });
+        window.history.replaceState(null, "", "/accounts?add=1&again=elsewhere");
+        const unknown = mount(AddAccountPart, {
+            props: { rows, methods: [], attempts: [], pendingCleanups: [] } as never,
+        });
+        window.history.replaceState(null, "", "/accounts?add=1");
+
+        expect([
+            renewing.find("[data-wizard]").attributes("data-wizard"),
+            unknown.find("[data-wizard]").attributes("data-wizard"),
+        ]).toEqual(["again", "new"]);
+    });
+
     it("goes back to the plain account list when the wizard closes", async () => {
         const view = part();
 

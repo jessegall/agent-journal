@@ -512,6 +512,20 @@ final class ContainerManifestTest extends TestCase
         );
     }
 
+    public function test_a_protected_start_gives_its_init_the_files_the_program_reads_and_a_plain_one_is_refused_them(): void
+    {
+        $protected = $this->protected([...$this->containedMounts(), ...self::socketMounts('s1')]);
+        $token = '/home/journal/.account/provider-token';
+
+        $this->assertSame(
+            ['--select='.self::PROJECT_FOLDER, '--read-file='.$token, '--', 'claude'],
+            $protected->selecting(self::PROJECT_FOLDER)->readingFiles([$token])->commandOf(['claude']),
+        );
+        $this->assertRefused(
+            fn () => $this->contained($this->containedMounts(), SecurityOptions::none())->readingFiles([$token]),
+        );
+    }
+
     public function test_a_protected_start_with_no_account_is_refused(): void
     {
         $withoutAccount = array_values(array_filter(

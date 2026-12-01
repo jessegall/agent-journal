@@ -55,6 +55,7 @@ final readonly class ContainerManifest
      * @param  list<HostContainerVolumePayload>  $volumes
      * @param  list<HostContainerLabelPayload>  $labels
      * @param  list<HostContainerRunPayload>  $preparations
+     * @param  list<string>  $readFiles  files in the container its init opens for the program, from descriptor 3 on
      */
     private function __construct(
         public string|null $name,
@@ -72,6 +73,7 @@ final readonly class ContainerManifest
         public array $preparations,
         public bool $takesInput = false,
         public string|null $selected = null,
+        public array $readFiles = [],
     ) {}
 
     /**
@@ -295,7 +297,25 @@ final readonly class ContainerManifest
     }
 
     /**
-     * The command the container runs: its start profile's, with the selected project when its init selects one.
+     * The same container whose init opens these files for the program to read, such as an account's token; only a
+     * container started through the init can.
+     *
+     * @param  list<string>  $files
+     *
+     * @throws ManifestRefused
+     */
+    public function readingFiles(array $files): self
+    {
+        if ($files !== [] && $this->startProfile === StartProfileType::Standard) {
+            throw ManifestRefused::because('a container without the journal init cannot open files for its program');
+        }
+
+        return clone ($this, ['readFiles' => $files]);
+    }
+
+    /**
+     * The command the container runs: its start profile's, with the selected project and the files to read when its
+     * init takes them.
      *
      * @param  list<string>  $command
      * @return list<string>
@@ -304,14 +324,17 @@ final readonly class ContainerManifest
     {
         $profiled = $this->startProfile->commandOf($command);
 
-        if ($this->selected === null || $this->startProfile === StartProfileType::Standard) {
+        if ($this->startProfile === StartProfileType::Standard) {
             return $profiled;
         }
 
-        return [
-            "--select={$this->selected}",
-            ...$profiled,
-        ];
+        $flags = array_map(fn (string $file) => "--read-file={$file}", $this->readFiles);
+
+        if ($this->selected !== null) {
+            array_unshift($flags, "--select={$this->selected}");
+        }
+
+        return [...$flags, ...$profiled];
     }
 
     /**

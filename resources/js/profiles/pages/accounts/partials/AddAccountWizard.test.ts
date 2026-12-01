@@ -364,6 +364,33 @@ describe("AddAccountWizard", () => {
         expect(view.find('input[type="password"]').exists()).toBe(false);
     });
 
+    it("joins a renewal already running when it opens on it, and says it waits for running agents", async () => {
+        const view = mount(AddAccountWizard, {
+            attachTo: document.body,
+            global: { stubs: { teleport: true } },
+            props: {
+                request: {
+                    kind: "again",
+                    driver: "claude-code",
+                    accountId: "account-1",
+                },
+                methods,
+                attempts: [
+                    attempt("starting", {
+                        type: "sign_in_again",
+                        accountId: "account-1",
+                        method: "api_key",
+                        isWaitingForAgents: true,
+                    }),
+                ],
+                rows: [],
+            },
+        });
+        await flushPromises();
+
+        expect(view.text()).toContain("Waiting for running agents to finish…");
+    });
+
     it("renews a key with its own words and keeps the field shut while agents finish", async () => {
         const view = mount(AddAccountWizard, {
             attachTo: document.body,

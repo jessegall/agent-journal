@@ -59,9 +59,10 @@ final readonly class ContainedPlans
 
         $argv = array_map($this->filledText(...), $plan->argv);
         $restart = array_map($this->filledText(...), $plan->restartArgv);
+        $container = $container->named($process->container_name)->readingFiles($plan->readFiles);
 
         return $plan->asContained(
-            $container->named($process->container_name),
+            $container,
             $container->commandOf($this->command($argv, $restart, $plan)),
             array_map($this->filledText(...), $plan->environment),
         );

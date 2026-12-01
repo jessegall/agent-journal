@@ -137,7 +137,8 @@ final readonly class HostProcessPlan
 
     /**
      * The same plan as its host runs it in its container: the container made whole, its command and environment as
-     * the container takes them, with no restart command and no files of its own left for the host.
+     * the container takes them, with no restart command and no files of its own left for the host; the container's
+     * init opens its read files.
      *
      * @param  list<string>  $command
      * @param  list<string>  $environment
@@ -152,6 +153,7 @@ final readonly class HostProcessPlan
             'files' => [],
             'restartArgv' => [],
             'restartWhenFile' => null,
+            'readFiles' => [],
         ]);
     }
 

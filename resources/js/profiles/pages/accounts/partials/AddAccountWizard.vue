@@ -141,19 +141,23 @@ watch(
 );
 
 // A start that joins an attempt already running leaves the list as it was, so the wizard also looks as soon as it
-// starts waiting, not only when the list changes.
-watch([() => props.attempts, awaited], ([attempts]) => {
-    if (awaited.value === null) {
-        return;
-    }
+// starts waiting, not only when the list changes, and at once for a request that opened it already waiting.
+watch(
+    [() => props.attempts, awaited],
+    ([attempts]) => {
+        if (awaited.value === null) {
+            return;
+        }
 
-    const started = rejoinableAttempt(attempts, awaited.value.driver, awaited.value.accountId);
+        const started = rejoinableAttempt(attempts, awaited.value.driver, awaited.value.accountId);
 
-    if (started !== undefined) {
-        followedId.value = started.id;
-        awaited.value = null;
-    }
-});
+        if (started !== undefined) {
+            followedId.value = started.id;
+            awaited.value = null;
+        }
+    },
+    { immediate: true },
+);
 
 watch(
     () => actions.reconnected.value,

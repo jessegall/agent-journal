@@ -11,7 +11,8 @@ use App\Values\EnvironmentAddition;
 
 /**
  * The environment of an account start in its container: the image user's home and the account's own variables, its
- * empty folders under /tmp. The image's PATH stays, and nothing names a folder of the host.
+ * empty folders under /tmp and its files to read, such as its token, which the container's init opens. The image's
+ * PATH stays, and nothing names a folder of the host.
  */
 final readonly class ContainerAccountHome implements AccountEnvironmentPart
 {
@@ -31,6 +32,6 @@ final readonly class ContainerAccountHome implements AccountEnvironmentPart
             ),
         ]);
 
-        return new EnvironmentAddition($variables, [], [], []);
+        return new EnvironmentAddition($variables, [], [], $recipe->readFiles);
     }
 }

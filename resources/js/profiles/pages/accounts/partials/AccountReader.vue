@@ -13,7 +13,7 @@ import UsageMeter from "@library/UsageMeter";
 import { useAppContext } from "@library/appContext";
 import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
-import { rename, signInAgain, startDefaults } from "@generated/routes/accounts";
+import { accounts, rename, startDefaults } from "@generated/routes/accounts";
 import type { AccountReader } from "@library/CoreTypes";
 import { accountTypeOf, dayOf, hasExpired, resetTimeOf, stateToneOf, stateWordOf, windowLabelOf } from "./accountWords";
 
@@ -138,7 +138,7 @@ const effortOptions = computed(() => [
             </template>
             <SettingRow title="Sign-in" :hint="signInHelp">
                 <template v-if="account.status === 'unauthenticated'">
-                    <Button size="small" @click="send(signInAgain.url(account.id), {})">Sign in again</Button>
+                    <Button size="small" :href="accounts({ query: { add: 1, again: account.id } })">Sign in again</Button>
                 </template>
                 <template v-else>
                     <StateBadge :label="stateWordOf(account)" :tone="stateToneOf(account)" />

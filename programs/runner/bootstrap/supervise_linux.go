@@ -55,6 +55,10 @@ var ContainerLayout = Layout{
 // selectPrefix names the project folder /workspace points at first: journal-init --select=<folder> -- <program>.
 const selectPrefix = "--select="
 
+// readFilePrefix names a file the program's relay opens for the program to read, as the first descriptor after its
+// standard streams and so on in order, such as an account's token, which then passes through no argument or variable.
+const readFilePrefix = "--read-file="
+
 // selectFolder points /workspace at the start's project, or its scratch folder, before any process starts in it. The
 // selection folder is the selector's user's alone, so a child of that user makes the link: neither the program's nor
 // the tools user can repoint it, and the init needs no right over its files.
@@ -107,11 +111,19 @@ func Main(layout Layout, arguments []string) int {
 		arguments = arguments[1:]
 	}
 
-	if len(arguments) < 2 || arguments[0] != "--" {
-		return refuse("init", errors.New("the program to run is missing: journal-init [--select=<folder>] -- <program>"))
+	var readPaths []string
+	for len(arguments) >= 1 && strings.HasPrefix(arguments[0], readFilePrefix) {
+		readPaths = append(readPaths, strings.TrimPrefix(arguments[0], readFilePrefix))
+		arguments = arguments[1:]
 	}
 
-	code, err := supervise(layout, arguments[1:])
+	if len(arguments) < 2 || arguments[0] != "--" {
+		return refuse("init", errors.New(
+			"the program to run is missing: journal-init [--select=<folder>] [--read-file=<file>]... -- <program>",
+		))
+	}
+
+	code, err := supervise(layout, arguments[1:], readPaths)
 
 	return refuse("init", err, code)
 }
@@ -119,7 +131,7 @@ func Main(layout Layout, arguments []string) int {
 // supervise starts the executor, waits until it says it listens, starts the program, drops itself and reaps; it
 // ends with the program's code when the program exits, and with 1 when the executor does first. Each relayed signal
 // the container gets goes to the program through the control pipe.
-func supervise(layout Layout, program []string) (int, error) {
+func supervise(layout Layout, program []string, readPaths []string) (int, error) {
 	signals := make(chan os.Signal, len(relayedSignals))
 	signal.Notify(signals, relayedSignals...)
 
@@ -149,7 +161,11 @@ func supervise(layout Layout, program []string) (int, error) {
 		return 1, err
 	}
 
-	client, err := startChild(programRole, program, childFiles{control: controlReading})
+	relayed := program
+	for index := len(readPaths) - 1; index >= 0; index-- {
+		relayed = append([]string{readFilePrefix + readPaths[index]}, relayed...)
+	}
+	client, err := startChild(programRole, relayed, childFiles{control: controlReading})
 	if err != nil {
 		return 1, err
 	}
@@ -269,6 +285,8 @@ func exitCodeOf(status syscall.WaitStatus) int {
 // runChild drops to the role's user, closes every inherited descriptor and execs the role's program; the program's
 // child stays as its relay instead and answers the program's exit code. It answers an error when a step failed.
 func runChild(layout Layout, role string, program []string) (int, error) {
+	readPaths, program := readPathsOf(role, program)
+
 	identity, path, arguments, environment, folder, err := childPlan(layout, role, program)
 	if err != nil {
 		return 1, err
@@ -287,7 +305,13 @@ func runChild(layout Layout, role string, program []string) (int, error) {
 	}
 
 	if role == programRole {
-		return runRelayed(path, arguments, environment, os.NewFile(controlDescriptor, "control"))
+		// The relay opens the files as the program's own user, the owner of the account folder they sit in.
+		reads, err := openReadFiles(readPaths)
+		if err != nil {
+			return 1, err
+		}
+
+		return runRelayed(path, arguments, environment, os.NewFile(controlDescriptor, "control"), reads)
 	}
 
 	return 1, syscall.Exec(path, arguments, environment)
@@ -296,11 +320,17 @@ func runChild(layout Layout, role string, program []string) (int, error) {
 // runRelayed starts the program as the relay's own child, passes it each signal the init writes to the control pipe,
 // and answers its exit code. The relay runs as the program's user, so it may signal the program where the dropped
 // init may not; a relayed signal it gets itself was already the program's too, so it lets it pass.
-func runRelayed(path string, arguments []string, environment []string, control *os.File) (int, error) {
+func runRelayed(
+	path string,
+	arguments []string,
+	environment []string,
+	control *os.File,
+	reads []*os.File,
+) (int, error) {
 	signal.Notify(make(chan os.Signal, 1), relayedSignals...)
 
 	program := &exec.Cmd{Path: path, Args: arguments, Env: environment, Stdin: os.Stdin, Stdout: os.Stdout,
-		Stderr: os.Stderr}
+		Stderr: os.Stderr, ExtraFiles: reads}
 	if err := program.Start(); err != nil {
 		return 1, errors.New("starting the program failed")
 	}
@@ -375,4 +405,33 @@ func programFolder(layout Layout) string {
 	}
 
 	return layout.Workspace
+}
+
+// openReadFiles opens each file the program reads, in order; when one fails, those already open are closed.
+func openReadFiles(paths []string) ([]*os.File, error) {
+	files := make([]*os.File, 0, len(paths))
+	for _, path := range paths {
+		file, err := os.Open(path)
+		if err != nil {
+			for _, opened := range files {
+				opened.Close()
+			}
+
+			return nil, errors.New("a file the program reads could not be opened")
+		}
+		files = append(files, file)
+	}
+
+	return files, nil
+}
+
+// readPathsOf takes the files the program's relay opens off the front of its arguments; other roles have none.
+func readPathsOf(role string, program []string) ([]string, []string) {
+	var paths []string
+	for role == programRole && len(program) > 0 && strings.HasPrefix(program[0], readFilePrefix) {
+		paths = append(paths, strings.TrimPrefix(program[0], readFilePrefix))
+		program = program[1:]
+	}
+
+	return paths, program
 }
