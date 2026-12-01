@@ -38,4 +38,13 @@ describe("the chat's runs", () => {
 
         expect(turnLog(runs, false).label).toContain(refusal);
     });
+
+    it("says why a turn did not open with its first failure's reason, as a refused sign-in", () => {
+        const refusal = "Its account's sign-in was refused: sign in again on Accounts.";
+        const lines = [line("turn-requested"), line("turn-request-failed", refusal), line("process-failed", "exit 1")];
+
+        const runs = chatRuns(lines, "idle");
+
+        expect([runs[0]?.state, runs[0]?.label]).toEqual(["failed", `The turn did not open: ${refusal}`]);
+    });
 });

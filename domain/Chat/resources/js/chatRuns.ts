@@ -89,7 +89,9 @@ export function chatRuns(lines: AgentLogLineData[], session: SessionActivityStat
         const refused = type === "start" ? lines.find((line) => line.type === "start-refused") : undefined;
         const lastSession = index === groups.length - 1 ? session : "idle";
         const state = refused ? "failed" : stateOf(type, last, lastSession);
-        const label = refused?.reason ? `${labels.start.failed}: ${refused.reason}` : labels[type][state];
+        // A failed run says why with its first failure's reason, such as a refused sign-in.
+        const failure = refused ?? (state === "failed" ? lines.find((line) => line.isFailure && line.reason) : undefined);
+        const label = failure?.reason ? `${labels[type].failed}: ${failure.reason}` : labels[type][state];
 
         return [{ id: first.id, at: first.at, type, state, label, lines }];
     });
