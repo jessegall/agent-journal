@@ -54,7 +54,7 @@ const { default: ConnectProjectWindow } = await import("./ConnectedProjects.vue"
 
 const LINE = "curl -fsSL https://journal.example.com/install/Tk3_x-9QvZ0aB1cD2eF3gH4iJ5kL6mN7oP8qR9sT0u | sh";
 
-const HOLD = "Switch on Connect projects on other machines in Settings first.";
+const HOLD = "Switch on Connect projects on other machines above first.";
 
 function windowData(canIssue: boolean, attempts: InstallAttemptRowData[] = []): ConnectProjectWindowData {
     return {

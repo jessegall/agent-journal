@@ -8,8 +8,15 @@ const posts: { url: string; body: Record<string, unknown> }[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
-    Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
-    router: { get: () => undefined, on: () => () => undefined },
+    Link: {
+        props: ["href"],
+        template: "<a :href='typeof href === `string` ? href : href.url'><slot /></a>",
+    },
+    router: {
+        get: () => undefined,
+        on: () => () => undefined,
+        post: (url: string, body: Record<string, unknown>) => posts.push({ url, body }),
+    },
 }));
 vi.mock("@library/keyedPost", () => ({
     keyedPost: (url: string, body: Record<string, unknown>) => posts.push({ url, body }),
@@ -48,14 +55,14 @@ const reader: ProjectReader = {
     hasMorePlaces: false,
 };
 
-const LINK = "/settings?section=connected_projects";
+const LINK = "/connections/projects/link";
 
 describe("the Projects page", () => {
     beforeEach(() => (posts.length = 0));
 
     it("reads the project shown with the agents in it and the ones to assign", () => {
         const view = mount(Projects, {
-            props: { projects: [shop], shown: reader, linkProjectUrl: LINK },
+            props: { projects: [shop], shown: reader, connections: undefined, remoteProjects: undefined },
             attachTo: document.body,
         });
 
@@ -66,7 +73,7 @@ describe("the Projects page", () => {
 
     it("unassigns an agent after asking once, sending the revision it saw", async () => {
         const view = mount(Projects, {
-            props: { projects: [shop], shown: reader, linkProjectUrl: LINK },
+            props: { projects: [shop], shown: reader, connections: undefined, remoteProjects: undefined },
             attachTo: document.body,
         });
         const row = view.get("[data-project-agent='a-reader']");
@@ -86,15 +93,39 @@ describe("the Projects page", () => {
     });
 
     it("shows that there is no project yet, with the way to link one", () => {
-        const view = mount(Projects, { props: { projects: [], shown: null, linkProjectUrl: LINK } });
+        const view = mount(Projects, { props: { projects: [], shown: null, connections: undefined, remoteProjects: undefined } });
 
         expect(view.text()).toContain("No projects");
         expect(view.get("[data-link-project]").attributes("href")).toBe(LINK);
     });
 
     it("offers to link another project beside the list", () => {
-        const view = mount(Projects, { props: { projects: [shop], shown: reader, linkProjectUrl: LINK } });
+        const view = mount(Projects, {
+            props: { projects: [shop], shown: reader, connections: undefined, remoteProjects: undefined },
+        });
 
         expect(view.get("[data-link-project]").attributes("href")).toBe(LINK);
+    });
+
+    it("shows at its link address why the connected projects cannot be read, and saves the other-machines switch", async () => {
+        posts.length = 0;
+        const view = mount(Projects, {
+            props: {
+                projects: [shop],
+                shown: null,
+                connections: { refusal: "The journal's own address is set wrong." },
+                remoteProjects: { owner: "core", group: "connected_projects", revision: 4, key: "remote_projects", isOn: false },
+            },
+        });
+
+        expect(view.get("[data-project-links] [role='alert']").text()).toBe("The journal's own address is set wrong.");
+        await view.get("[data-remote-projects]").trigger("click");
+        await flushPromises();
+        expect(posts.at(-1)?.body).toEqual({
+            owner: "core",
+            group: "connected_projects",
+            revision: 4,
+            remote_projects: "1",
+        });
     });
 });

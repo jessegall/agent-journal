@@ -2,7 +2,6 @@
 import { Link, router, setLayoutProps } from "@inertiajs/vue3";
 import { computed } from "vue";
 import Button from "@library/Button";
-import ConnectedProjects from "@library/ConnectedProjects";
 import EmptyState from "@library/EmptyState";
 import Input from "@library/Input";
 import ListReaderLayout from "@library/ListReaderLayout";
@@ -34,7 +33,6 @@ const props = defineProps<{
     integrationsUrl: SettingsPage["integrationsUrl"];
     groups: NonNullable<SettingsPage["groups"]>;
     tunnel: SettingsPage["tunnel"];
-    connections: SettingsPage["connections"];
     isSetupRequired: SettingsPage["isSetupRequired"];
 }>();
 const { visit } = useListQuery();
@@ -66,12 +64,6 @@ function saveSetting(group: SettingsGroupView, row: SettingRowView, value: strin
 }
 
 function switchGroup(group: SettingsGroupView, isOn: boolean): void {
-    if (group.switchKey !== null) {
-        send(save.url(), group, { [group.switchKey]: isOn ? "1" : "0" });
-
-        return;
-    }
-
     send(switchMethod.url(), group, { enabled: isOn ? "1" : "0" });
 }
 </script>
@@ -215,14 +207,6 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                                     <GatewayConfigureForm :gateway-keys="tunnel.gatewayKeys" />
                                 </SettingRow>
                             </template>
-                        </template>
-                        <template v-if="chosen.isConnections && connections">
-                            <SettingRow title="Connected projects" block>
-                                <template v-if="connections.refusal">{{ connections.refusal }}</template>
-                                <template v-else-if="connections.projects"
-                                    ><ConnectedProjects v-bind="connections.projects"
-                                /></template>
-                            </SettingRow>
                         </template>
                     </SettingGroup>
                     <template v-if="chosen.rows.some((row) => row.isChanged)">

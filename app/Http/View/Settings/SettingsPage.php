@@ -4,14 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\View\Settings;
 
-use App\Actors\Contracts\CurrentActor;
-use App\Connections\ConnectedProjects;
-use App\Connections\ConnectionsOwnerCheck;
-use App\Connections\Exceptions\ServerOriginInvalid;
 use App\Connections\Integrations\CallbackIngress;
 use App\Connections\Integrations\CallbackTunnel;
-use App\Connections\Values\RepositoryQuery;
-use App\Http\Requests\Connections\ConnectProjectRequest;
 use App\Models\Records\SettingsRecord;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\CoreSettings;
@@ -22,6 +16,7 @@ use App\Settings\Data\ToggleGroupAvailabilityData;
 use App\Settings\Enums\GroupAvailability;
 use App\Settings\SettingRegistry;
 use App\Sharing\Support\ShareGatewayRegistry;
+use Illuminate\Http\Request;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -30,8 +25,8 @@ use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Settings page: every owner's settings as groups in the order the page lists them, the group asked for, where the
- * tunnel stands, and for the owner the connected projects.
+ * The Settings page: every owner's settings as groups in the order the page lists them, the group asked for, and where
+ * the tunnel stands; connected projects are set on the Projects page.
  */
 #[TypeScript]
 final class SettingsPage extends Data
@@ -39,7 +34,6 @@ final class SettingsPage extends Data
     private const array ORDER = [
         'general',
         'tunnel',
-        'connected_projects',
         'tasks',
         'plans',
         'documents',
@@ -65,9 +59,6 @@ final class SettingsPage extends Data
 
     public readonly Lazy|TunnelView|null $tunnel;
 
-    /** None for a caller who may not manage connections. */
-    public readonly Lazy|ConnectionsView|null $connections;
-
     public function __construct(
         // ----------[ Dependencies ]----------
 
@@ -81,14 +72,8 @@ final class SettingsPage extends Data
         public readonly CallbackIngress $ingress,
         #[Hidden, FromContainer(ShareGatewayRegistry::class)]
         public readonly ShareGatewayRegistry $gateways,
-        #[Hidden, FromContainer(ConnectedProjects::class)]
-        public readonly ConnectedProjects $projects,
-        #[Hidden, FromContainer(ConnectionsOwnerCheck::class)]
-        public readonly ConnectionsOwnerCheck $connectionsCheck,
-        #[Hidden, FromContainer(CurrentActor::class)]
-        public readonly CurrentActor $actors,
-        #[Hidden, FromContainer(ConnectProjectRequest::class)]
-        public readonly ConnectProjectRequest $request,
+        #[Hidden, FromContainer(Request::class)]
+        public readonly Request $request,
     ) {
         $this->section = $this->request->string('section')->toString();
         $this->integrationsUrl = $this->request->string('back')->toString() === 'integrations'
@@ -97,7 +82,6 @@ final class SettingsPage extends Data
         $this->isSetupRequired = ! SettingsRecord::isStorageReady();
         $this->groups = Lazy::closure(fn () => $this->resolveGroups());
         $this->tunnel = Lazy::closure(fn () => $this->resolveTunnel());
-        $this->connections = Lazy::closure(fn () => $this->resolveConnections());
     }
 
     // ----------[ Resolvers ]----------
@@ -115,7 +99,9 @@ final class SettingsPage extends Data
 
         foreach ($this->catalogue->everyOwner() as $owner) {
             foreach ($owner->groups as $group) {
-                $ranked[] = [$this->rank($owner, $group), $this->viewOf($owner, $group)];
+                if (! $this->isOnProjectsPage($owner, $group)) {
+                    $ranked[] = [$this->rank($owner, $group), $this->viewOf($owner, $group)];
+                }
             }
         }
 
@@ -140,29 +126,22 @@ final class SettingsPage extends Data
         );
     }
 
-    private function resolveConnections(): ConnectionsView|null
-    {
-        if ($this->isSetupRequired || ! $this->connectionsCheck->allows($this->actors->actor())) {
-            return null;
-        }
-
-        try {
-            return new ConnectionsView($this->projects->read($this->request->cursors(), RepositoryQuery::none()), null);
-        } catch (ServerOriginInvalid $invalid) {
-            return new ConnectionsView(null, $invalid->getMessage());
-        }
-    }
-
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the group is the one the Projects page sets: Core's connected projects.
+     */
+    private function isOnProjectsPage(SettingsCatalogueData $owner, SettingGroupData $group): bool
+    {
+        return $owner->owner === SettingRegistry::CORE && $group->identity->key === $this->core->connectedProjects->key;
+    }
 
     private function viewOf(SettingsCatalogueData $owner, SettingGroupData $group): SettingsGroupView
     {
         $key = $group->identity->key;
-        $isConnections = $owner->owner === SettingRegistry::CORE && $key === $this->core->connectedProjects->key;
-        $hidden = [$this->core->tunnelKeptOpen->key, ...($isConnections ? [$this->core->remoteProjects->key] : [])];
         $shown = array_values(array_filter(
             $group->settings,
-            fn (SettingData $setting) => ! in_array($setting->identity->key, $hidden, true),
+            fn (SettingData $setting) => $setting->identity->key !== $this->core->tunnelKeptOpen->key,
         ));
         $availability = $group->availability;
 
@@ -172,26 +151,12 @@ final class SettingsPage extends Data
             key: $key,
             label: $group->label,
             description: $group->description,
-            isSwitched: $isConnections || $availability instanceof ToggleGroupAvailabilityData,
-            isOn: $isConnections
-                ? $this->remoteProjectsText($group) === '1'
-                : $availability instanceof ToggleGroupAvailabilityData && $availability->state === GroupAvailability::Enabled,
-            isConnections: $isConnections,
+            isSwitched: $availability instanceof ToggleGroupAvailabilityData,
+            isOn: $availability instanceof ToggleGroupAvailabilityData
+                && $availability->state === GroupAvailability::Enabled,
             isTunnel: $key === $this->core->tunnel->key,
-            switchKey: $isConnections ? $this->core->remoteProjects->key : null,
             rows: array_map(SettingRowView::fromSetting(...), $shown),
         );
-    }
-
-    private function remoteProjectsText(SettingGroupData $group): string
-    {
-        foreach ($group->settings as $setting) {
-            if ($setting->identity->key === $this->core->remoteProjects->key) {
-                return SettingRowView::fromSetting($setting)->text ?? '0';
-            }
-        }
-
-        return '0';
     }
 
     /**

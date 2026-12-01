@@ -33,13 +33,14 @@ final class ProjectsGetTest extends GuardedRouteEntryTestCase
         );
     }
 
-    public function test_the_page_links_a_project_in_the_connected_projects_section_of_settings(): void
+    public function test_the_list_address_holds_no_connected_projects(): void
     {
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProjectsController::PAGE)
-                ->where('linkProjectUrl', route('settings.settings', ['section' => 'connected_projects'], false))
+                ->missing('connections')
+                ->missing('remoteProjects')
                 ->etc(),
         );
     }

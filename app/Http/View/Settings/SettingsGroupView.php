@@ -10,8 +10,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One group of settings: whose it is and the revision the page read, its words, its switch when it has one, and its
- * settings. Connected projects is switched by its remote projects setting and shows the connected projects; the tunnel
- * shows where it stands.
+ * settings; the tunnel also shows where it stands.
  */
 #[TypeScript]
 final class SettingsGroupView extends Data
@@ -27,9 +26,7 @@ final class SettingsGroupView extends Data
         public readonly string|null $description,
         public readonly bool $isSwitched,
         public readonly bool $isOn,
-        public readonly bool $isConnections,
         public readonly bool $isTunnel,
-        public readonly string|null $switchKey,
         #[DataCollectionOf(SettingRowView::class)]
         public readonly array $rows,
     ) {}

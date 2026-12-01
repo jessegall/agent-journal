@@ -33,28 +33,7 @@ final class ConnectProjectRequest extends FormRequest
                 'string',
                 'max:200',
             ],
-            'return' => [
-                'nullable',
-                'string',
-                'max:2048',
-            ],
         ];
-    }
-
-    /**
-     * The page of this journal that opened Connected projects, so Back leads there: a path that starts with one slash,
-     * never another site's address; '' when none was given or it was not such a path.
-     */
-    public function returnAddress(): string
-    {
-        $asked = $this->string('return')->toString();
-        $isOtherSite = str_starts_with($asked, '//') || str_starts_with($asked, '/\\');
-
-        if (str_starts_with($asked, '/') && ! $isOtherSite) {
-            return $asked;
-        }
-
-        return '';
     }
 
     public function repositoryQuery(): RepositoryQuery

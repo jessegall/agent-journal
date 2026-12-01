@@ -41,18 +41,31 @@ use App\Records\Contracts\TypeProvider;
 final class ConnectionsPages implements NavigationProvider, TypeProvider
 {
     /**
-     * Link a local project is found in the command palette and in Settings; the sidebar draws only the design's pages.
+     * Link a project is found in the command palette and on the Projects page; the sidebar draws only the design's
+     * pages.
      */
     public function navigation(): array
     {
         return [
-            NavigationItem::link('connect', 'Link a local project', 'connections.connect', Icon::Connections, position: 50)
+            NavigationItem::link(
+                'connect',
+                'Link a project',
+                'connections.projects.link',
+                Icon::Connections,
+                position: 50,
+            )
                 ->visibleWhen(ConnectionsOwnerCheck::class)
                 ->offSidebar(),
             NavigationItem::link('projects', 'Projects', 'connections.projects', Icon::Project, position: 55)
                 ->visibleWhen(ConnectionsOwnerCheck::class),
             // Home v6 step 36: just above Accounts, and only while integrations are switched on, as its page is.
-            NavigationItem::link('integrations', 'Integrations', 'connections.integrations', Icon::Connections, position: 56)
+            NavigationItem::link(
+                'integrations',
+                'Integrations',
+                'connections.integrations',
+                Icon::Connections,
+                position: 56,
+            )
                 ->visibleWhen(IntegrationsEnabledCheck::class),
         ];
     }

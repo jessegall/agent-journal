@@ -29,6 +29,7 @@ final class SettingsGetTest extends GuardedRouteEntryTestCase
                 ->where('groups', fn ($groups) => collect($groups)->contains(
                     fn ($group) => $group['isTunnel'] && collect($group['rows'])->contains('key', 'tunnel_address'),
                 ))
+                ->where('groups', fn ($groups) => ! collect($groups)->contains('key', 'connected_projects'))
                 ->where('tunnel.address', '')
                 ->where('tunnel.gatewayKeys', fn ($keys) => collect($keys)->contains('tunler'))
                 ->etc(),

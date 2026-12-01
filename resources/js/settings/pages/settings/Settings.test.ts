@@ -24,9 +24,7 @@ const general = {
     description: "The journal's name",
     isSwitched: false,
     isOn: false,
-    isConnections: false,
     isTunnel: false,
-    switchKey: null,
     rows: [
         {
             key: "display_name",
@@ -53,7 +51,6 @@ describe("the Settings page", () => {
                 integrationsUrl: null,
                 groups: [general, tasks],
                 tunnel,
-                connections: null,
                 isSetupRequired: false,
             },
         });
@@ -69,7 +66,6 @@ describe("the Settings page", () => {
                 integrationsUrl: null,
                 groups: [general, tasks],
                 tunnel,
-                connections: null,
                 isSetupRequired: false,
             },
         });
@@ -93,7 +89,6 @@ describe("the Settings page", () => {
                 integrationsUrl: null,
                 groups: [],
                 tunnel: null,
-                connections: null,
                 isSetupRequired: true,
             },
         });
