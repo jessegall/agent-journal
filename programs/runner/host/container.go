@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"journal-runner/viewservice"
 	"os"
 	"path"
 	"regexp"
@@ -320,6 +321,14 @@ type Containers struct {
 	Rules  ContainerRules
 	// Stage pins every bind mount's source before the daemon reads it; none leaves the sources as they are.
 	Stage MountStage
+	// Views is the daemon's view service, which serves worktree writers' scoped Git views; one with no socket, or
+	// one that does not answer, serves none.
+	Views viewservice.Client
+}
+
+// ViewsReady answers whether the daemon serves scoped Git views now; a writer's worktree is offered only then.
+func (containers Containers) ViewsReady() bool {
+	return containers.Views.Socket != "" && containers.Views.Ready() == nil
 }
 
 // ErrContainerNotCreated is returned when the Docker daemon refuses to create a container; the error carries the

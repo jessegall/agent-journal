@@ -5,8 +5,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"journal-runner/viewservice"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -46,7 +48,17 @@ func containersRecordedInto(socket string, rules ContainerRules, drafts recordin
 		return Containers{}, fmt.Errorf("%w: %v", ErrDaemonUnreachable, err)
 	}
 
-	return Containers{Daemon: daemon, Rules: rules}, nil
+	return Containers{Daemon: daemon, Rules: rules, Views: viewservice.Client{Socket: viewSocketBeside(socket)}}, nil
+}
+
+// viewSocketBeside is the view service's socket in the folder of the daemon's own, which only the daemon and this
+// host share; a daemon reached another way has none.
+func viewSocketBeside(socket string) string {
+	path, isUnix := strings.CutPrefix(socket, "unix://")
+	if !isUnix {
+		return ""
+	}
+	return filepath.Join(filepath.Dir(path), "views.sock")
 }
 
 // recordedDaemonExchange is the exchange of the recording run that holds the Docker daemon's calls.
