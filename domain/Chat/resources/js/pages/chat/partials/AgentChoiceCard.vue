@@ -118,7 +118,7 @@ function changeDefaults(): void {
 </script>
 
 <template>
-    <div class="space-y-1.5" data-agent-choice>
+    <div data-agent-choice>
         <Button
             ref="trigger"
             variant="bare"
