@@ -6,7 +6,7 @@ namespace Tests\States;
 
 use App\Events\Skills\SkillRead;
 use App\Events\Skills\SkillReadAsked;
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\Models\Agents\AgentSession;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Skills\Enums\ReadEvidence;

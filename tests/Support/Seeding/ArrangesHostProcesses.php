@@ -8,7 +8,7 @@ use App\Agents\DriverCatalogue;
 use App\Agents\Drivers\Contracts\DriverCatalogue as DriverCatalogueContract;
 use App\Agents\Drivers\Contracts\DriverCompatibilities;
 use App\Agents\Drivers\Contracts\ProcessDriver;
-use App\Agents\Drivers\Hooks\HookReplies;
+use App\Drivers\Hooks\HookReplies;
 use App\Agents\Drivers\Processes\ProcessDriverFactory;
 use App\Agents\Drivers\Setup\DriverProfile;
 use App\Agents\Drivers\Setup\DriverProfileRegistry;

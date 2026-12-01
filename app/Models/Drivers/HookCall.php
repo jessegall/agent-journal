@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models\Drivers;
 
-use App\Agents\Drivers\Storage\RecordedAnswerCast;
-use App\Agents\Drivers\Storage\RecordedSteps;
-use App\Agents\Drivers\Storage\RecordedStepsCast;
+use App\Support\Storage\RecordedAnswerCast;
+use App\Support\Storage\RecordedSteps;
+use App\Support\Storage\RecordedStepsCast;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Hooks\HookCallRecorded;

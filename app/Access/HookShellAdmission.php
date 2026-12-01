@@ -6,10 +6,10 @@ namespace App\Access;
 
 use App\Access\Contracts\ShellAdmission;
 use App\Access\Values\BridgeReservation;
-use App\Hooks\Protocol\Capabilities\DriverCapabilities;
+use App\Drivers\Hooks\DriverCapabilities;
 use App\CommandRules\Enums\AdmissionRefusalCode;
 use App\Exceptions\StackTargetRefused;
-use App\Hooks\Contracts\HookDecider;
+use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Models\Agents\Agent;
 use App\Sessions\Contracts\RuntimeResolver;
 use App\Sessions\Contracts\SessionPolicyReader;

@@ -6,7 +6,7 @@ namespace App\Support\Decisions;
 
 use App\Exceptions\NoRefusalReason;
 use App\Exceptions\NoReplacementLine;
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\Support\Decisions\Contracts\Answer;
 use App\Support\Decisions\Enums\SimpleAnswer;

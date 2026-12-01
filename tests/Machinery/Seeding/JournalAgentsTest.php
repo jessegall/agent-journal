@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Agents\Enums\AgentPlace;
-use App\Hooks\Enums\ContextStartType;
+use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Models\Agents\Agent;
 use App\Sessions\Enums\SessionStatus;
 use Tests\Support\Agents\TestAgent;

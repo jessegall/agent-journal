@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Assertions;
 
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Contracts\FrameFactory;

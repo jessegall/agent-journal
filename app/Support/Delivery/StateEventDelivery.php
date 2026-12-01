@@ -17,7 +17,7 @@ use App\Contracts\Events\Event;
 use App\Declarations\Exceptions\StateEventMethodUnregistered;
 use App\Engine\Enums\StateEventStage;
 use App\Exceptions\StateEventCommandRefused;
-use App\Hooks\StateEvents\StateEventActivity;
+use App\Drivers\Hooks\StateEvents\StateEventActivity;
 use App\States\AgentState;
 use App\States\Declarations\StateEvents;
 use App\States\Declarations\StateMethod;

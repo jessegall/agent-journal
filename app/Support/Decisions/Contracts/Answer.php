@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Decisions\Contracts;
 
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\AnswerType;
 
 /**
  * What a state answers to a hook: delegate, allow, deny, prevent the stop or rewrite.

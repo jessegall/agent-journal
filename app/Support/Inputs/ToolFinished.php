@@ -7,8 +7,7 @@ namespace App\Support\Inputs;
 use App\Agents\Contracts\RunningTools;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
-use App\Hooks\Enums\AnswerType;
-use App\Sessions\Contracts\ConversationVisits;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\AgentState;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\States\Inputs\Contracts\HookHandler;
@@ -17,7 +16,6 @@ use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\Values\HookIdentity;
 use App\Support\Inputs\Values\ToolResult;
 use App\Values\StackTarget;
-use Carbon\CarbonImmutable;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -60,8 +58,6 @@ final readonly class ToolFinished implements HookInput
     {
         return None::create();
     }
-
-    public function recordVisit(ConversationVisits $visits, string $sessionId, CarbonImmutable $at): void {}
 
     public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void
     {

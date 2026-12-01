@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Agents\Drivers\Capabilities\DriverCapabilities;
+use App\Drivers\Hooks\DriverCapabilities;
 use App\Contracts\Events\Event;
 use App\Contracts\Work\StackTransaction;
 use App\Engine\EnginePass;

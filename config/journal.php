@@ -533,7 +533,7 @@ return [
         |
         */
 
-        'agent_base' => base_path('.docker/agent/Dockerfile'),
+        'agent_base' => base_path('app/Drivers/resources/Dockerfile'),
         'agent_builds' => storage_path('app/agent-images'),
     ],
 

@@ -6,7 +6,7 @@ namespace Tests\States;
 
 use App\Events\Inboxes\InboxLeft;
 use App\Events\Messages\MessageSent;
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\Models\Messages\Message;
 use App\Processes\Contracts\ShellCommandParser;
 use App\States\AgentState;

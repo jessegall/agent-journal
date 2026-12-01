@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Docker\Fixtures;
 
-use App\Agents\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\AgentDriver;
 
 /**
  * A driver whose one step copies a file into the image, so a test can see the step reached it.

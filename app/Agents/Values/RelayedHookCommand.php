@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Values;
 
-use App\Hooks\Protocol\HookReplies;
+use App\Drivers\Hooks\HookReplies;
 
 /**
  * The hook command a driver's settings run: the hook, once the name it knows the driver by, then the start's sealed

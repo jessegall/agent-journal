@@ -7,7 +7,7 @@ namespace Tests\Unit\States;
 use App\Bus\Answers\AfterCommit;
 use App\Bus\Exceptions\HandlerAnswerRefused;
 use App\Events\Inboxes\InboxOpened;
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\AgentState;
 use App\States\Decisions\ContextLine;
 use App\States\Exceptions\HookAnswerRefused;

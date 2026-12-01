@@ -6,7 +6,7 @@ namespace Tests\Unit\Hooks;
 
 use App\Exceptions\NoRefusalReason;
 use App\Exceptions\NoReplacementLine;
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\Support\Decisions\Decision;
 use App\Support\Decisions\Refused;
 use Tests\Support\TestText;

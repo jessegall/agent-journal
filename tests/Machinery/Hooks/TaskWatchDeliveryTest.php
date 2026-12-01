@@ -6,7 +6,7 @@ namespace Tests\Machinery\Hooks;
 
 use App\Actors\Contracts\ActorAttention;
 use App\Contracts\Events\Event;
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\Models\Drivers\HookCall;
 use App\Providers\DomainEventServiceProvider;
 use App\Support\StackOperationDeadline;

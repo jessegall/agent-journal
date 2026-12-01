@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Hooks\HookHistoryRetention;
+use App\Drivers\Hooks\HookHistoryRetention;
 use Illuminate\Console\Command;
 
 final class PruneHookHistoryCommand extends Command

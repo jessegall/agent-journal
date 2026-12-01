@@ -8,7 +8,7 @@ use App\Agents\Inputs\Values\FileChange;
 use App\Agents\Inputs\Values\FileChanges;
 use App\Agents\Inputs\Values\StopDetails;
 use App\Files\Enums\FileOperation;
-use App\Hooks\Enums\ToolOutcome;
+use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Processes\Enums\ShellDialect;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\FileEditRequested;

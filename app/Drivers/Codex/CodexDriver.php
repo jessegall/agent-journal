@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Codex;
+
+use App\Drivers\Contracts\AgentDriver;
+
+/**
+ * Codex as an agent's program: its image is the base agent image with Codex installed.
+ */
+final readonly class CodexDriver implements AgentDriver
+{
+    public function name(): string
+    {
+        return 'journal-agent-codex';
+    }
+
+    public function dockerfile(): string
+    {
+        return __DIR__.'/resources/Dockerfile';
+    }
+}
