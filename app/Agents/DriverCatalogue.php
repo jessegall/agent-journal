@@ -8,6 +8,7 @@ use App\Agents\Drivers\Contracts\Driver as DriverContract;
 use App\Agents\Drivers\Contracts\DriverCapabilities;
 use App\Agents\Drivers\Contracts\DriverCatalogue as DriverCatalogueContract;
 use App\Agents\Drivers\Contracts\RuntimeRunner;
+use App\Agents\Drivers\Enums\DriverCapability;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Exceptions\DriverFamilyRegisteredTwice;
 use App\Agents\Exceptions\DriverRegisteredTwice;
@@ -145,6 +146,17 @@ final class DriverCatalogue implements DriverCatalogueContract
         $support->assertSupports([...$registration->profileRequirements, ...$neededCapabilities]);
 
         return new PinnedDriver($registration, $this->revision, $support);
+    }
+
+    /**
+     * Whether the driver of this family and type can continue an earlier conversation exactly.
+     *
+     * @throws DriverUnknown
+     * @throws DriverCapabilityUnsupported
+     */
+    public function canResume(string $family, DriverType $driverType): bool
+    {
+        return $this->pinned($family, $driverType)->support->allows(DriverCapability::ExactResume);
     }
 
     /**

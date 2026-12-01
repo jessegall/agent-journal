@@ -40,6 +40,8 @@ final readonly class StartProfileMainCommand extends Command
         public int|null $previewRevision = null,
         // The effort the start runs at; none leaves it to the profile's tier or the family's default.
         public string|null $effort = null,
+        // The agent's latest conversation, continued when the start's driver can resume it, else a new one begins.
+        public string|null $latestConversationId = null,
     ) {}
 
     /**
@@ -67,13 +69,13 @@ final readonly class StartProfileMainCommand extends Command
     /**
      * The start a message to a stopped agent opens, under the message's own request: on the driver, model, account and
      * effort kept for its next start, else on its latest conversation's driver or the profile's default; its latest
-     * conversation is resumed when it ran on that driver, else a new one begins.
+     * conversation is resumed when it ran on that driver and the driver can resume it, else a new one begins.
      */
     public static function onMessage(string $requestId, HomeAgent $agent, AgentStartChoice|null $choice): self
     {
         $latest = $agent->conversations[0] ?? null;
         $driver = $choice->driver ?? $latest?->driver;
-        $resumed = $latest !== null && $latest->driver === $driver ? $latest->conversationId : null;
+        $continued = $latest !== null && $latest->driver === $driver ? $latest->conversationId : null;
 
         return new self(
             strtolower($requestId),
@@ -82,8 +84,8 @@ final readonly class StartProfileMainCommand extends Command
             ModelSelection::fromInput($choice->model ?? 'default'),
             $driver,
             chosenAccount: $choice?->chosenAccount(),
-            conversationId: $resumed,
             effort: $choice?->effort,
+            latestConversationId: $continued,
         );
     }
 }

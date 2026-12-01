@@ -182,6 +182,29 @@ final class StartProfileMainTest extends TestCase
         }
     }
 
+    public function test_the_latest_conversation_is_continued_only_by_a_driver_that_can_resume_it(): void
+    {
+        $this->activate(self::main(ModelTier::Inventive, DefaultDrivers::CLAUDE_CODE));
+        $first = AgentSession::query()->findOrFail($this->start('default', null)->sessionId);
+        $latest = DriverConversation::create($first, 'settings', 'latest-thread-0001', null);
+        $this->endSession($first);
+
+        $resumed = $this->continueLatest($latest->id, null);
+        $this->endSession(AgentSession::query()->findOrFail($resumed->sessionId));
+        $begun = $this->continueLatest($latest->id, DefaultDrivers::CODEX);
+
+        $this->assertSame(
+            [
+                ['latest-thread-0001', ConversationModeType::Resume],
+                [null, ConversationModeType::New],
+            ],
+            array_map(fn (StartReceipt $receipt) => [
+                SessionRequest::query()->where('request_id', $receipt->requestId)->sole()->conversation_target,
+                SessionRequest::query()->where('request_id', $receipt->requestId)->sole()->conversation_mode,
+            ], [$resumed, $begun]),
+        );
+    }
+
     public function test_a_conversation_cannot_resume_after_the_agent_leaves_and_returns(): void
     {
         $this->activate(self::main(ModelTier::Inventive, DefaultDrivers::CLAUDE_CODE));
@@ -209,6 +232,18 @@ final class StartProfileMainTest extends TestCase
             ModelSelection::fromInput('default'),
             null,
             conversationId: $conversationId,
+        ));
+    }
+
+    private function continueLatest(string $conversationId, string|null $driver): StartReceipt
+    {
+        return $this->app->make(CommandBus::class)->run(new StartProfileMainCommand(
+            strtolower((string) Str::ulid()),
+            $this->main->id,
+            ProfileKey::from('journal-main'),
+            ModelSelection::fromInput('default'),
+            $driver,
+            latestConversationId: $conversationId,
         ));
     }
 

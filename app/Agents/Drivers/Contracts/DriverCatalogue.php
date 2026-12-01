@@ -43,6 +43,11 @@ interface DriverCatalogue
     public function pinned(string $family, DriverType $driverType, array $neededCapabilities = []): PinnedDriver;
 
     /**
+     * Whether the driver of this family and type can continue an earlier conversation exactly.
+     */
+    public function canResume(string $family, DriverType $driverType): bool;
+
+    /**
      * @return list<DriverRegistration>
      */
     public function catalogue(): array;

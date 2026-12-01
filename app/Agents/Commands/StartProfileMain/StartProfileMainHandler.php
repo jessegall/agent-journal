@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Commands\StartProfileMain;
 
 use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Agents\Drivers\Contracts\DriverCatalogue;
+use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Enums\ConversationModeType;
 use App\Agents\Exceptions\ProfileCannotCoordinate;
 use App\Bus\Contracts\CommandHandler;
@@ -30,6 +32,7 @@ final readonly class StartProfileMainHandler implements CommandHandler
         private ProfileSelections $profiles,
         private StartPreflight $preflight,
         private StartPreviews $previews,
+        private DriverCatalogue $drivers,
     ) {}
 
     /**
@@ -63,10 +66,13 @@ final readonly class StartProfileMainHandler implements CommandHandler
 
         $this->preflight->assertAdmitted($profile->proposal($driverType, $command->requested->model));
 
-        $target = $command->conversationId === null
+        $family = $profile->selection->driver;
+        $conversationId = $command->conversationId ?? $this->resumableLatest($command, $family, $driverType);
+
+        $target = $conversationId === null
             ? null
             : DriverConversation::findContinuable(
-                $command->conversationId,
+                $conversationId,
                 $agent->id,
                 $profile->selection->driver,
                 null,
@@ -80,7 +86,7 @@ final readonly class StartProfileMainHandler implements CommandHandler
             StartOriginType::MainStart,
             null,
             null,
-            $command->conversationId === null ? ConversationModeType::New : ConversationModeType::Resume,
+            $conversationId === null ? ConversationModeType::New : ConversationModeType::Resume,
             null,
             $profile->startPolicy(),
             conversationTarget: $target?->native_id,
@@ -90,5 +96,20 @@ final readonly class StartProfileMainHandler implements CommandHandler
             previewRevision: $command->previewRevision,
             conversationId: $target?->id,
         ));
+    }
+
+    /**
+     * The agent's latest conversation when the start's driver can resume it; a driver that cannot begins a new one.
+     */
+    private function resumableLatest(
+        StartProfileMainCommand $command,
+        string $family,
+        DriverType $driverType,
+    ): string|null {
+        if ($command->latestConversationId === null || ! $this->drivers->canResume($family, $driverType)) {
+            return null;
+        }
+
+        return $command->latestConversationId;
     }
 }
