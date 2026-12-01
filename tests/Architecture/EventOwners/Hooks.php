@@ -20,14 +20,14 @@ return [
         'role' => EventRole::Request,
         'migrated' => false,
         'producers' => [
-            'app/Hooks/ContextCollection.php',
+            'app/Drivers/Hooks/ContextCollection.php',
         ],
     ],
     StateCommandAnswered::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/Hooks/Pipes/Answer/PublishHookEffects.php',
+            'app/Drivers/Hooks/Pipes/Answer/PublishHookEffects.php',
         ],
     ],
     StateTypesRequested::class => [
@@ -41,7 +41,7 @@ return [
         'role' => EventRole::Request,
         'migrated' => false,
         'producers' => [
-            'app/Hooks/FinishedToolCalls.php',
+            'app/Drivers/Hooks/FinishedToolCalls.php',
         ],
     ],
     HookCallRecorded::class => [

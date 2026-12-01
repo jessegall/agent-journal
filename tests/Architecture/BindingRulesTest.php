@@ -42,6 +42,7 @@ final class BindingRulesTest extends TestCase
         'app/Actors/Contracts/CurrentActor.php',
         'app/Actors/Contracts/CurrentActorSetter.php',
         'app/Http/Middleware/Agents/AuthenticateAgent.php',
+        'app/Agents/AgentActorScope.php',
         'app/Http/Middleware/Agents/AuthenticateHost.php',
         'app/Http/Middleware/AuthenticateDeviceGrant.php',
         'app/Bus/ConsoleOwner.php',

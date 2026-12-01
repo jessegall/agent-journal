@@ -280,74 +280,6 @@
                 "outputSchema": null,
                 "title": "Read Attachment Tool"
             },
-            "capabilities_read": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {},
-                    "type": "object"
-                },
-                "name": "capabilities_read",
-                "outputSchema": {
-                    "properties": {
-                        "contract_version": {
-                            "type": "string"
-                        },
-                        "job_profile": {
-                            "type": "string"
-                        },
-                        "next_actions": {
-                            "type": "array"
-                        },
-                        "protocol_version": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
-                        },
-                        "server_build": {
-                            "type": "string"
-                        },
-                        "status": {
-                            "type": "string"
-                        },
-                        "tools": {
-                            "items": {
-                                "type": "string"
-                            },
-                            "type": "array"
-                        }
-                    },
-                    "required": [
-                        "status",
-                        "contract_version",
-                        "server_build",
-                        "protocol_version",
-                        "job_profile",
-                        "tools",
-                        "next_actions"
-                    ],
-                    "type": "object"
-                },
-                "title": "Capabilities Read Tool"
-            },
-            "closing_words_deliver": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "closing_words_deliver",
-                "outputSchema": null,
-                "title": "Closing Words Deliver Tool"
-            },
             "command_requests_propose_reader": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -490,57 +422,6 @@
                 "name": "command_types_propose",
                 "outputSchema": null,
                 "title": "Command Type Propose Tool"
-            },
-            "dispatch_agent": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "name": {
-                            "maxLength": 120,
-                            "type": "string"
-                        },
-                        "profile": {
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "source_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "source_type": {
-                            "enum": [
-                                "installation",
-                                "binding",
-                                "import"
-                            ],
-                            "type": "string"
-                        },
-                        "work": {
-                            "maxLength": 20000,
-                            "type": "string"
-                        },
-                        "workspace_mode": {
-                            "enum": [
-                                "direct",
-                                "worktree"
-                            ],
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "profile",
-                        "name",
-                        "work",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "dispatch_agent",
-                "outputSchema": null,
-                "title": "Dispatch Agent Tool"
             },
             "dock_add": {
                 "inputSchema": {
@@ -1088,53 +969,6 @@
                 "outputSchema": null,
                 "title": "Remove Memory Tool"
             },
-            "menu_list": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "continuation": {
-                            "type": "string"
-                        },
-                        "driver": {
-                            "maxLength": 80,
-                            "type": "string"
-                        },
-                        "page": {
-                            "minimum": 1,
-                            "type": "integer"
-                        },
-                        "state": {
-                            "enum": [
-                                "current",
-                                "superseded"
-                            ],
-                            "type": "string"
-                        }
-                    },
-                    "type": "object"
-                },
-                "name": "menu_list",
-                "outputSchema": null,
-                "title": "Menu List Tool"
-            },
-            "menu_show": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "entry": {
-                            "maxLength": 64,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "entry"
-                    ],
-                    "type": "object"
-                },
-                "name": "menu_show",
-                "outputSchema": null,
-                "title": "Menu Show Tool"
-            },
             "messages_react": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -1234,154 +1068,6 @@
                 "name": "messages_send",
                 "outputSchema": null,
                 "title": "Message Send Tool"
-            },
-            "navigation_answer": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "choose": {
-                            "maxLength": 200,
-                            "type": "string"
-                        },
-                        "confirm": {
-                            "maxLength": 200,
-                            "type": "string"
-                        },
-                        "generation": {
-                            "minimum": 0,
-                            "type": "integer"
-                        },
-                        "keys": {
-                            "items": {
-                                "maxLength": 16,
-                                "type": "string"
-                            },
-                            "type": "array"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "type_parameter": {
-                            "maxLength": 64,
-                            "type": "string"
-                        },
-                        "version": {
-                            "minimum": 1,
-                            "type": "integer"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "version",
-                        "generation",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "navigation_answer",
-                "outputSchema": null,
-                "title": "Navigation Answer Tool"
-            },
-            "navigation_done": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "completes": {
-                            "enum": [
-                                "goal",
-                                "step"
-                            ],
-                            "type": "string"
-                        },
-                        "proof": {
-                            "maxLength": 200,
-                            "type": "string"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "version": {
-                            "minimum": 1,
-                            "type": "integer"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "version",
-                        "completes",
-                        "proof",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "navigation_done",
-                "outputSchema": null,
-                "title": "Navigation Done Tool"
-            },
-            "navigation_give_up": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "reason": {
-                            "maxLength": 500,
-                            "type": "string"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "version": {
-                            "minimum": 1,
-                            "type": "integer"
-                        }
-                    },
-                    "required": [
-                        "request",
-                        "version",
-                        "reason",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "navigation_give_up",
-                "outputSchema": null,
-                "title": "Navigation Give Up Tool"
-            },
-            "navigation_show": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "first_round": {
-                            "minimum": 1,
-                            "type": "integer"
-                        },
-                        "request": {
-                            "maxLength": 26,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request"
-                    ],
-                    "type": "object"
-                },
-                "name": "navigation_show",
-                "outputSchema": null,
-                "title": "Navigation Show Tool"
             },
             "operations_read": {
                 "inputSchema": {
@@ -2106,34 +1792,6 @@
                 "name": "plans_unassign_work",
                 "outputSchema": null,
                 "title": "Unassign Plan Work Tool"
-            },
-            "project_switch": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "project_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "seen_revision": {
-                            "minimum": 0,
-                            "type": "integer"
-                        }
-                    },
-                    "required": [
-                        "project_id",
-                        "seen_revision",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "project_switch",
-                "outputSchema": null,
-                "title": "Project Switch Tool"
             },
             "projects_list": {
                 "inputSchema": {
@@ -3149,56 +2807,6 @@
                 "outputSchema": null,
                 "title": "Read Attachment Tool"
             },
-            "capabilities_read": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {},
-                    "type": "object"
-                },
-                "name": "capabilities_read",
-                "outputSchema": {
-                    "properties": {
-                        "contract_version": {
-                            "type": "string"
-                        },
-                        "job_profile": {
-                            "type": "string"
-                        },
-                        "next_actions": {
-                            "type": "array"
-                        },
-                        "protocol_version": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
-                        },
-                        "server_build": {
-                            "type": "string"
-                        },
-                        "status": {
-                            "type": "string"
-                        },
-                        "tools": {
-                            "items": {
-                                "type": "string"
-                            },
-                            "type": "array"
-                        }
-                    },
-                    "required": [
-                        "status",
-                        "contract_version",
-                        "server_build",
-                        "protocol_version",
-                        "job_profile",
-                        "tools",
-                        "next_actions"
-                    ],
-                    "type": "object"
-                },
-                "title": "Capabilities Read Tool"
-            },
             "command_requests_show": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -3452,34 +3060,6 @@
                 "name": "plans_read",
                 "outputSchema": null,
                 "title": "Plan Read Tool"
-            },
-            "project_switch": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "project_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "seen_revision": {
-                            "minimum": 0,
-                            "type": "integer"
-                        }
-                    },
-                    "required": [
-                        "project_id",
-                        "seen_revision",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "project_switch",
-                "outputSchema": null,
-                "title": "Project Switch Tool"
             },
             "projects_list": {
                 "inputSchema": {
@@ -3984,74 +3564,6 @@
                 "outputSchema": null,
                 "title": "Read Attachment Tool"
             },
-            "capabilities_read": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {},
-                    "type": "object"
-                },
-                "name": "capabilities_read",
-                "outputSchema": {
-                    "properties": {
-                        "contract_version": {
-                            "type": "string"
-                        },
-                        "job_profile": {
-                            "type": "string"
-                        },
-                        "next_actions": {
-                            "type": "array"
-                        },
-                        "protocol_version": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
-                        },
-                        "server_build": {
-                            "type": "string"
-                        },
-                        "status": {
-                            "type": "string"
-                        },
-                        "tools": {
-                            "items": {
-                                "type": "string"
-                            },
-                            "type": "array"
-                        }
-                    },
-                    "required": [
-                        "status",
-                        "contract_version",
-                        "server_build",
-                        "protocol_version",
-                        "job_profile",
-                        "tools",
-                        "next_actions"
-                    ],
-                    "type": "object"
-                },
-                "title": "Capabilities Read Tool"
-            },
-            "closing_words_deliver": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "closing_words_deliver",
-                "outputSchema": null,
-                "title": "Closing Words Deliver Tool"
-            },
             "command_requests_propose_reader": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -4194,57 +3706,6 @@
                 "name": "command_types_propose",
                 "outputSchema": null,
                 "title": "Command Type Propose Tool"
-            },
-            "dispatch_agent": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "name": {
-                            "maxLength": 120,
-                            "type": "string"
-                        },
-                        "profile": {
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "source_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "source_type": {
-                            "enum": [
-                                "installation",
-                                "binding",
-                                "import"
-                            ],
-                            "type": "string"
-                        },
-                        "work": {
-                            "maxLength": 20000,
-                            "type": "string"
-                        },
-                        "workspace_mode": {
-                            "enum": [
-                                "direct",
-                                "worktree"
-                            ],
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "profile",
-                        "name",
-                        "work",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "dispatch_agent",
-                "outputSchema": null,
-                "title": "Dispatch Agent Tool"
             },
             "dock_add": {
                 "inputSchema": {
@@ -5048,34 +4509,6 @@
                 "name": "plans_read",
                 "outputSchema": null,
                 "title": "Plan Read Tool"
-            },
-            "project_switch": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "project_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        },
-                        "seen_revision": {
-                            "minimum": 0,
-                            "type": "integer"
-                        }
-                    },
-                    "required": [
-                        "project_id",
-                        "seen_revision",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "project_switch",
-                "outputSchema": null,
-                "title": "Project Switch Tool"
             },
             "projects_list": {
                 "inputSchema": {

@@ -13,8 +13,8 @@ use App\Values\AgentText;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
- * Asks an agent to look at what is new for it: an agent whose session is idle gets a run that tells it to read and
- * answer its new messages; one whose run still goes hears it on that run's hooks; an agent with no session runs none.
+ * Asks an agent to look at what is new for it: an agent whose session is idle gets a queued run whose prompt is to
+ * read and answer its new messages; a run still going finds them through its hooks; an agent with no session runs none.
  */
 final readonly class ActorAttention implements ActorAttentionContract
 {

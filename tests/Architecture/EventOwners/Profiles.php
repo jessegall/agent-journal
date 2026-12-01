@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Events\Accounts\AccountAdded;
 use App\Events\Accounts\AccountRemoved;
 use App\Events\Accounts\AccountRenamed;
 use App\Events\Accounts\ProfileRetired;
@@ -14,10 +15,16 @@ use Tests\Architecture\Support\EventRole;
 
 /**
  * The events of Profiles with their role, owning transition or sending files; EventProducerTest fails on a producer not
- * listed. AccountsChanged projects the row facts the Accounts page shows and the challenge a host publishes, which
- * writes a cache entry and no row.
+ * listed.
  */
 return [
+    AccountAdded::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Account::create',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AccountAdded('account', 'claude'),
+    ],
     AccountRenamed::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Account::rename',
@@ -34,7 +41,7 @@ return [
     ],
     AccountRemoved::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'Account::finishRemoval',
+        'owner' => 'Account::remove',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AccountRemoved('claude-code', 'account'),

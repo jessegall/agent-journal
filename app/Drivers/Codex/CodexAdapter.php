@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\CheckProtectedResources;
 use App\Agents\Inputs\Values\FileChanges;
 use App\Agents\Inputs\Values\PromptDetails;
 use App\Agents\Inputs\Values\SessionEndDetails;
@@ -25,14 +24,12 @@ use App\Drivers\Hooks\HookPayload;
 use App\Drivers\Hooks\JournalToolCall;
 use App\Drivers\Hooks\JournalTools;
 use App\Drivers\Hooks\JudgedCall;
-use App\Drivers\Hooks\UnjudgedCall;
 use App\Exceptions\UnsupportedHook;
 use App\Files\Enums\FileAccess;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
 use App\States\HookAnswer;
 use App\Support\Inputs\FileEditRequested;
-use App\Support\Inputs\NamedReadPaths;
 use App\Support\Inputs\PromptSubmitted;
 use App\Support\Inputs\SessionEnded;
 use App\Support\Inputs\SessionStarted;
@@ -76,7 +73,6 @@ final readonly class CodexAdapter implements DriverAdapter
         private ShellCommandParser $parser,
         private JournalTools $journalTools,
         private GuardedFiles $files,
-        private CheckProtectedResources $protection,
         private AgentTexts $texts,
         private BackgroundCommandGuard $backgrounding,
     ) {}
@@ -226,14 +222,6 @@ final readonly class CodexAdapter implements DriverAdapter
         }
 
         $original = $hookInput->toolArguments();
-        $folder = $hookInput->workFolder();
-
-        $isRefusedCommand = $tool->isShell()
-            && $this->protection->refusesCommand($hook->sessionId, $hookInput->argument('command'), $folder);
-
-        if ($isRefusedCommand) {
-            return $this->protectedRefusal();
-        }
 
         if ($tool->isShell()) {
             $command = $this->parser->parse($hookInput->argument('command'), ShellDialect::Bash);
@@ -250,12 +238,6 @@ final readonly class CodexAdapter implements DriverAdapter
 
         $changes = FileChanges::fromPatch($hookInput->argument('command'));
 
-        foreach ($changes->paths() as $path) {
-            if ($this->protection->refusesChange(NamedReadPaths::resolve($folder, $path))) {
-                return $this->protectedRefusal();
-            }
-        }
-
         $edit = new FileEditRequested($hook, $changes);
 
         return $this->files->callUnlessRefused(
@@ -267,13 +249,5 @@ final readonly class CodexAdapter implements DriverAdapter
                 fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
             ),
         );
-    }
-
-    /**
-     * The refusal of a call that reaches a saved account's sign-in, settings or another session's history.
-     */
-    private function protectedRefusal(): DriverCall
-    {
-        return new UnjudgedCall(DriverReplies::denyProtected($this->texts));
     }
 }

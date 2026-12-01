@@ -11,6 +11,6 @@ final readonly class RenamedParameterCall
 {
     public function address(): string
     {
-        return route('profiles.account-host.folders.answer', ['order' => 'instruction-1']);
+        return route('accounts.account', ['accountId' => 'account-1']);
     }
 }

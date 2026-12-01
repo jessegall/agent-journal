@@ -56,7 +56,6 @@ final class DomainListTest extends TestCase
         }
 
         $this->assertContains(app_path('Listeners'), $paths);
-        $this->assertContains(app_path('Mcp/Listeners'), $paths);
         $this->assertNotContains(app_path('Http/Listeners'), $paths);
     }
 

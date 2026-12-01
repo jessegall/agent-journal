@@ -11,6 +11,7 @@ final readonly class RenameAccountHandler implements CommandHandler
 {
     public function handle(RenameAccountCommand $command): void
     {
-        Account::query()->findOrFail($command->accountId)->rename($command->label);
+        $account = Account::query()->findOrFail($command->accountId);
+        $account->rename($command->label);
     }
 }

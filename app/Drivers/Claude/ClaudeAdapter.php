@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\CheckProtectedResources;
 use App\Agents\Inputs\Values\CompactionDetails;
 use App\Agents\Inputs\Values\FileChange;
 use App\Agents\Inputs\Values\FileChanges;
@@ -37,7 +36,6 @@ use App\Processes\Enums\ShellDialect;
 use App\States\HookAnswer;
 use App\Support\Inputs\ContextCompacted;
 use App\Support\Inputs\FileEditRequested;
-use App\Support\Inputs\NamedReadPaths;
 use App\Support\Inputs\PromptSubmitted;
 use App\Support\Inputs\SessionEnded;
 use App\Support\Inputs\SessionStarted;
@@ -88,7 +86,6 @@ final readonly class ClaudeAdapter implements DriverAdapter
         private ShellCommandParser $parser,
         private JournalTools $journalTools,
         private GuardedFiles $files,
-        private CheckProtectedResources $protection,
         private AgentTexts $texts,
         private BackgroundCommandGuard $backgrounding,
     ) {}
@@ -255,20 +252,12 @@ final readonly class ClaudeAdapter implements DriverAdapter
         }
 
         if ($tool->isFileReader()) {
-            if ($this->protection->refusesRead($hook->sessionId, $hookInput->fileRead())) {
-                return $this->protectedRefusal();
-            }
-
             return $this->files->callUnlessRefused(
                 $hook,
                 FileAccess::Read,
                 $hookInput->toolArguments()->presentTexts('file_path', 'path'),
                 fn () => $this->judgedTool($hook, $tool->operation($hookInput->toolArguments()), $hookInput),
             );
-        }
-
-        if ($tool === ClaudeTool::Bash && $this->refusesCommand($hookInput, $hook)) {
-            return $this->protectedRefusal();
         }
 
         if ($tool === ClaudeTool::Bash) {
@@ -289,10 +278,6 @@ final readonly class ClaudeAdapter implements DriverAdapter
         if ($tool->changesFiles()) {
             $original = $hookInput->toolArguments();
             $path = $hookInput->argument('file_path', 'notebook_path');
-
-            if ($this->protection->refusesChange(NamedReadPaths::resolve($hookInput->workFolder(), $path))) {
-                return $this->protectedRefusal();
-            }
 
             $edit = new FileEditRequested($hook, new FileChanges([new FileChange($path, $tool->fileOperation())]));
 
@@ -327,18 +312,4 @@ final readonly class ClaudeAdapter implements DriverAdapter
         );
     }
 
-    private function refusesCommand(HookPayload $hookInput, HookIdentity $hook): bool
-    {
-        $command = $hookInput->argument('command');
-
-        return $this->protection->refusesCommand($hook->sessionId, $command, $hookInput->workFolder());
-    }
-
-    /**
-     * The refusal of a call that reaches a saved account's sign-in, settings or another session's history.
-     */
-    private function protectedRefusal(): DriverCall
-    {
-        return new UnjudgedCall(DriverReplies::denyProtected($this->texts));
-    }
 }

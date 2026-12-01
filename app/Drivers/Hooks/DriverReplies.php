@@ -45,13 +45,6 @@ final class DriverReplies
         return DriverReply::json(PreToolBody::from(['hookSpecificOutput' => []]));
     }
 
-    /**
-     * The refusal of a tool call that reaches a saved account's sign-in, settings or another session's history.
-     */
-    public static function denyProtected(AgentTexts $texts): DriverReply
-    {
-        return self::denyTool($texts->render(AgentText::of('core.drivers.protected')), []);
-    }
 
     /**
      * @param  list<string>  $context

@@ -83,14 +83,6 @@
     "connections.projects": {
         "noDesign": "The design draws no Projects page yet."
     },
-    "connections.integrations": {
-        "views": [
-            "integrations"
-        ]
-    },
-    "connections.projects.link": {
-        "noDesign": "Link a project is a panel of the Projects page, which the design draws no view of yet."
-    },
     "accounts.skills": {
         "noDesign": "The Skills page was built from the Design canvas; the comparison has no view of it yet."
     }

@@ -10,7 +10,6 @@ use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Sessions\Enums\SessionEndReason;
-use App\Support\Inputs\NamedReadPaths;
 use App\Support\Inputs\Values\DriverToolInput;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -117,24 +116,6 @@ final class HookPayload extends Data
         return '/';
     }
 
-    /**
-     * The files a native read, list or search tool names: its file or folder and, for a search, where its pattern
-     * starts.
-     */
-    public function fileRead(): NamedReadPaths
-    {
-        $arguments = $this->toolArguments();
-        $folder = $this->workFolder();
-        $named = $arguments->presentTexts('file_path', 'path');
-        $searched = NamedReadPaths::resolve($folder, $named[0] ?? '.');
-        $pattern = $arguments->textArgument('pattern');
-
-        $patternFolder = is_string($pattern) && strcspn($pattern, '*?[{') < strlen($pattern)
-            ? [NamedReadPaths::patternFolder($searched, $pattern)]
-            : [];
-
-        return NamedReadPaths::inFolder($folder, [$searched, ...$patternFolder]);
-    }
 
     public function isSessionStart(): bool
     {

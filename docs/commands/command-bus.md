@@ -71,9 +71,8 @@ final readonly class ProposeRuleHandler implements CommandHandler
 ```
 
 A handler that runs another handler directly, without the bus, binds that command to its own dispatcher with
-`withDispatcher($command->dispatchedBy())`, as `App\Agents\Commands\OpenBindingMainRuntime\OpenBindingMainRuntimeHandler`,
-`App\Agents\DriverHeartbeatSource` and `App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesHandler` do. Every other
-command goes through the bus.
+`withDispatcher($command->dispatchedBy())`, as `App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesHandler`
+does. Every other command goes through the bus.
 
 A command carries whole numbers, text, yes or no, decimals, backed enums, their nullable forms, final readonly values the
 owner may name, and lists of those, never a model, a service or a stack target (a session is an int id the handler
