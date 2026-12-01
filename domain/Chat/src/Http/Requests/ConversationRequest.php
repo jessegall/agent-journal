@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use App\Web\Values\WindowVisitState;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpOption\None;
 use PhpOption\Option;
@@ -16,9 +15,9 @@ use PhpOption\Some;
 final class ConversationRequest extends FormRequest
 {
     /**
-     * The key the chat's own fields travel under in the request headers, the same on both chat pages.
+     * The request header that names where the dock's next page starts, sent by the chat's own reload.
      */
-    private const string STATE_KEY = 'chat.conversation';
+    private const string DOCK_HEADER = 'X-Journal-Chat-Dock';
 
     /**
      * @return array<string, list<string>>
@@ -43,7 +42,7 @@ final class ConversationRequest extends FormRequest
      */
     public function dockToken(): string|null
     {
-        return $this->viewText('dock');
+        return $this->header(self::DOCK_HEADER);
     }
 
     /**
@@ -68,16 +67,5 @@ final class ConversationRequest extends FormRequest
         }
 
         return new Some(strtolower($routed));
-    }
-
-    private function viewText(string $key): string|null
-    {
-        $field = WindowVisitState::ofVisit($this)->stateFor(self::STATE_KEY)->fields[$key] ?? null;
-
-        if (is_string($field)) {
-            return $field;
-        }
-
-        return null;
     }
 }

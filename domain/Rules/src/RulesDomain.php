@@ -108,7 +108,6 @@ final class RulesDomain extends Domain implements
                 ->icon(Icon::Rules)
                 ->controller(RulesController::class)
                 ->finish()
-                ->withWindowFields('q', 'page', 'rule', 'state', 'status')
                 ->actions(fn (PageActions $actions) => $actions
                     ->patch('{rule}/approve', ApproveRuleController::class, 'approve')
                     ->patch('{rule}/deny', DenyRuleController::class, 'deny')),

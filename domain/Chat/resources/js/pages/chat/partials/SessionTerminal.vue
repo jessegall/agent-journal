@@ -4,7 +4,7 @@ import Button from "@library/Button";
 import TerminalControlBar from "@library/TerminalControlBar";
 import { useTerminalController } from "@library/terminalController";
 import { useTerminalResize } from "@library/terminalResize";
-import { useWindowReload } from "@library/useWindowQuery";
+import { reloadChat } from "../../../chatReload";
 import { ref, toRef, watch } from "vue";
 
 /**
@@ -12,7 +12,6 @@ import { ref, toRef, watch } from "vue";
  * and the shared terminal drawing, with the control bar, Retry for a host that stopped reporting and Back to chat
  * when the agent's terminal does not run. Unmounting it closes its read and drops its control.
  */
-const reload = useWindowReload();
 const props = defineProps<{
   agentId: string;
   isShown: boolean;
@@ -63,7 +62,7 @@ watch(
       identity.processGeneration !== expected.generation
     ) {
       sessionChanged.value = true;
-      reload({});
+      reloadChat();
     }
   },
 );

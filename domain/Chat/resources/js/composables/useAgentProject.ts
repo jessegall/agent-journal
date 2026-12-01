@@ -2,7 +2,7 @@ import { useHostProp } from "@library/hostProp";
 import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
 import { setProjectAccess } from "@library/sessionStarts";
-import { useWindowReload } from "@library/useWindowQuery";
+import { reloadChat } from "../chatReload";
 import { ref } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 
@@ -24,7 +24,6 @@ export type AccessChoice =
 
 /** Saves one project's access at a time; a lost answer is asked again under the same key. */
 export function useAgentProject() {
-  const reload = useWindowReload();
   const hostProp = useHostProp();
   const pending = ref(false);
   const refusal = ref<string | null>(null);
@@ -61,7 +60,7 @@ export function useAgentProject() {
       },
       onUncertain: () => {
         refusal.value = "We could not confirm the change. Try again to recover its answer.";
-        reload({});
+        reloadChat();
       },
       onFinish: () => (pending.value = false),
     }, [hostProp]);

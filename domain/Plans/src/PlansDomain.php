@@ -232,7 +232,6 @@ final class PlansDomain extends Domain implements
                 ->icon(Icon::Plan)
                 ->controller([PlansController::class, 'index'])
                 ->finish()
-                ->withWindowFields('q', 'page', 'state', 'plan')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('{plan}/start', StartPlanController::class, 'start')
                     ->post('create', CreatePlanPageController::class, 'create-plan')),
@@ -250,7 +249,6 @@ final class PlansDomain extends Domain implements
                 ->controller([PlansController::class, 'plan'])
                 ->finish()
                 ->at('{plan}')
-                ->withWindowFields('tab', 'node', 'phase', 'phases_after', 'tasks_after', 'revision')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('{plan}/cancel', CancelPlanPageController::class, 'cancel-plan')
                     ->post('{plan}/graph/suggest', SuggestPlanGraphPageController::class, 'suggest-waits')

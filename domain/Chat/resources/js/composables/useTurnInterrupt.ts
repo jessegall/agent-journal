@@ -1,4 +1,4 @@
-import { useWindowReload } from "@library/useWindowQuery";
+import { reloadChat } from "../chatReload";
 import { useHostProp } from "@library/hostProp";
 import { ref } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
@@ -11,7 +11,6 @@ import { interruptTurn } from "@library/sessionStarts";
  * Interrupting and then what the agent does. A refusal is kept to show beside the button.
  */
 export function useTurnInterrupt() {
-  const reload = useWindowReload();
   const hostProp = useHostProp();
   const isPending = ref(false);
   const refusal = ref<string | null>(null);
@@ -31,7 +30,7 @@ export function useTurnInterrupt() {
       {
         onAccepted: () => undefined,
         onRefused: (reason) => (refusal.value = reason),
-        onUncertain: () => reload({}),
+        onUncertain: () => reloadChat(),
         onFinish: () => (isPending.value = false),
       },
       [hostProp],

@@ -13,7 +13,6 @@ use App\Inboxes\Contracts\InboxLookup;
 use App\Inboxes\Values\InboxMembers;
 use App\Models\Agents\Agent;
 use App\Models\Inboxes\InboxMember;
-use App\Reads\PageFormRequests;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Support\ActorReference;
 use App\Support\HomeAgent;
@@ -31,7 +30,6 @@ final readonly class ChatReader
     private const string INBOX_MISSING = 'Ask the project administrator to restore your inbox.';
 
     public function __construct(
-        private PageFormRequests $requests,
         private AgentDirectory $agents,
         private ChatWindowReader $pages,
         private ChatDirectory $chats,
@@ -47,15 +45,14 @@ final readonly class ChatReader
      * @param  T  $fields
      * @return T
      */
-    public function fill(Request $visit, ChatFields $fields): ChatFields
+    public function fill(ConversationRequest $input, ChatFields $fields): ChatFields
     {
-        $input = $this->requests->forVisit(ConversationRequest::class, $visit);
 
         $main = $this->agents->mainAgentId();
         $chosenInbox = $input->chosenInbox();
 
         if ($chosenInbox->isDefined()) {
-            $fields = $this->fillShell($fields, $this->listing->firstPageWith([]), $main, $visit);
+            $fields = $this->fillShell($fields, $this->listing->firstPageWith([]), $main, $input);
             $inbox = $this->chats->attached($chosenInbox->get());
 
             $fields->selectedInboxId($inbox->id)
@@ -67,7 +64,7 @@ final readonly class ChatReader
         $chosen = $input->chosenAgent()->orElse($main)->map($this->visibleOrPrivate(...));
 
         $page = $this->listing->firstPageWith($this->idOf($chosen));
-        $fields = $this->fillShell($fields, $page, $main, $visit);
+        $fields = $this->fillShell($fields, $page, $main, $input);
         $fields->selectedAgentId($chosen->map(fn (HomeAgent $agent) => $agent->agentId)->getOrElse(Optional::create()));
 
         if ($chosen->isDefined()) {

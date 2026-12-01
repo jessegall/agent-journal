@@ -26,7 +26,6 @@ final class Page
      *                                                                that renders the page's page object
      * @param  list<ActionRoute>  $actions
      * @param  list<Loader>  $loaders
-     * @param  list<string>  $windowFields
      * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone signed in sees the page
      */
     public function __construct(
@@ -38,7 +37,6 @@ final class Page
         public readonly array $actions = [],
         public readonly array $loaders = [],
         public readonly string|null $visibility = null,
-        public readonly array $windowFields = [],
     ) {}
 
     /**
@@ -47,11 +45,6 @@ final class Page
     public function at(string $path): self
     {
         return clone ($this, ['path' => $path]);
-    }
-
-    public function withWindowFields(string ...$fields): self
-    {
-        return clone ($this, ['windowFields' => array_values($fields)]);
     }
 
     /**

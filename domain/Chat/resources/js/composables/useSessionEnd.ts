@@ -1,4 +1,4 @@
-import { useWindowReload } from "@library/useWindowQuery";
+import { reloadChat } from "../chatReload";
 import { useHostProp } from "@library/hostProp";
 import { ref } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
@@ -11,7 +11,6 @@ import { stopSession } from "@library/sessionStarts";
  * it; the bar then follows the stop from the page, and the next message starts the agent again.
  */
 export function useSessionEnd() {
-  const reload = useWindowReload();
   const hostProp = useHostProp();
   const isPending = ref(false);
   const refusal = ref<string | null>(null);
@@ -35,7 +34,7 @@ export function useSessionEnd() {
       {
         onAccepted: () => undefined,
         onRefused: (reason) => (refusal.value = reason),
-        onUncertain: () => reload({}),
+        onUncertain: () => reloadChat(),
         onFinish: () => {
           isPending.value = false;
           onFinish();

@@ -5,7 +5,7 @@ import { pressedButtons } from '@/framework/pressedButtons';
 import { serializeReloads } from '@/framework/serialReloads';
 import AppSidebarLayout from '@/components/layout/AppSidebarLayout.vue';
 import { followProjectChoice } from '@/composables/useProject';
-import { followWindowState } from '@/framework/windowState';
+import { protectVisitResponses } from '@/composables/protectedView';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Journal';
 
@@ -27,7 +27,7 @@ const pages = Object.fromEntries(
 pressedButtons.watch();
 serializeReloads();
 followProjectChoice();
-followWindowState();
+protectVisitResponses();
 
 void createInertiaApp({
     resolve: async (name) => (await pages[name]()).default,

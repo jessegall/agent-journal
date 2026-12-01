@@ -2,7 +2,7 @@
 import TextLink from "@library/TextLink";
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref } from "vue";
-import { useWindowReload } from "@library/useWindowQuery";
+import { reloadChat } from "../../../chatReload";
 import { newRequestId } from "@library/requestId";
 import type { AgentOptionData, StatusActionData } from "@generated/types/chat";
 import {
@@ -27,14 +27,12 @@ const props = defineProps<{ agent: AgentOptionData }>();
 
 // The actions another part of the chat draws: the composer's Stop, the agent menu's End session and Switch driver.
 type BarActionType = Exclude<StatusActionData["type"], "interrupt" | "stop" | "switch">;
-
-const reload = useWindowReload();
 const notice = ref<string | null>(null);
 const pendingType = ref<string | null>(null);
 const switching = useSwitchOperation(() => props.agent);
 const statusCheck = useStatusCheck(
   () => props.agent.status,
-  (done) => reload({}, { onFinish: done }),
+  (done) => reloadChat({ onFinish: done }),
 );
 
 // A switch already under way for this agent is followed again, never sent again.
@@ -45,7 +43,7 @@ function settleSwitch(
   label: "Retrying" | "Checking",
 ): void {
   if (props.agent.switchId === null) {
-    reload({});
+    reloadChat();
 
     return;
   }
@@ -54,7 +52,7 @@ function settleSwitch(
 }
 
 function readAgain(): void {
-  reload({}, { onFinish: () => (pendingType.value = null) });
+  reloadChat({ onFinish: () => (pendingType.value = null) });
 }
 
 function dismiss(): void {

@@ -54,14 +54,13 @@ function tabId(agent: AgentOptionData): string {
   return `chat-tab-${agent.id}`;
 }
 
-// Choosing a chat reads only the chat window and this bar again, and only the chosen chat's conversation.
-
-function chooseById(agentId: string, sessionId: string | null): void {
-  chooseChat(agentId, sessionId);
+// Choosing a chat opens that agent's chat page.
+function chooseById(agentId: string): void {
+  chooseChat(agentId);
 }
 
 function choose(agent: AgentOptionData): void {
-  chooseById(agent.id, agent.sessionId);
+  chooseById(agent.id);
 }
 
 onChatChoiceRequest(chooseById);
@@ -96,7 +95,7 @@ function chooseTab(id: string): void {
 
 function opened(agentId: string): void {
   openChats.open(agentId);
-  chooseById(agentId, null);
+  chooseById(agentId);
 }
 
 // New chat opens the dialog that chooses what the chat starts on; nothing is made until it starts.

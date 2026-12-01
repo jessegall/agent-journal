@@ -312,7 +312,6 @@ final class DocumentsDomain extends Domain implements
                 ->icon(Icon::Docs)
                 ->controller([DocumentsController::class, 'index'])
                 ->finish()
-                ->withWindowFields('page', 'query', 'state', 'after', 'type')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('docs', CreateDocumentPageController::class, 'create-document')
                     ->post('reports', CreateReportPageController::class, 'create-report')),
@@ -323,7 +322,6 @@ final class DocumentsDomain extends Domain implements
                 ->controller([DocumentsController::class, 'document'])
                 ->finish()
                 ->at('docs/{document}')
-                ->withWindowFields('tab', 'commentLocation', 'sectionsVersion', 'textVersion', 'firstLine', 'lastLine')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('docs/{document}/open', OpenDocumentPageController::class, 'open-document')
                     ->post('docs/{document}/save', SaveDraftPageController::class, 'save-draft')

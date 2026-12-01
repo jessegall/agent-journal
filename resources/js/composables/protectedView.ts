@@ -20,7 +20,6 @@ type VisitScope = {
     userId: string | undefined;
     url: string;
     generation: number;
-    selections: Map<string, string>;
     visitId?: string;
 };
 
@@ -34,10 +33,7 @@ const EVERY_PROP = '*';
 const started = new Map<string, VisitScope>();
 const discarded = new Set<string>();
 const latestVisit = new Map<string, string>();
-let selectionOf = (_prop: string): string => '';
-
-export function protectVisitResponses(selection: (prop: string) => string): void {
-    selectionOf = selection;
+export function protectVisitResponses(): void {
     interceptors.onVisitResponse((visit, response) => {
         const scope = started.get(visit.id);
         const beforeUpdate = visit.onBeforeUpdate;
@@ -81,22 +77,14 @@ function currentScope(props: string[]): VisitScope {
         userId: useAppContext().viewer.value?.id,
         url: pageAddressOf(page.url),
         generation: protectedViewGeneration.value,
-        selections: new Map(props.map((prop) => [prop, selectionOf(prop)])),
     };
 }
 
 /**
- * The page an address shows, without the parts Home's windows keep for themselves (window[<key>][...]): one window
- * changing its own part is still the same page for the others, and its own visit reads it again.
+ * The page an address shows: its path and query.
  */
-export function pageAddressOf(url: string): string {
+function pageAddressOf(url: string): string {
     const address = new URL(url, 'http://journal.local');
-
-    for (const name of [...address.searchParams.keys()]) {
-        if (name.startsWith('window[')) {
-            address.searchParams.delete(name);
-        }
-    }
 
     return `${address.pathname}${address.search}`;
 }
@@ -104,8 +92,7 @@ export function pageAddressOf(url: string): string {
 function hasSameScope(scope: VisitScope): boolean {
     const now = currentScope([]);
 
-    return scope.userId === now.userId && scope.url === now.url && scope.generation === now.generation
-        && [...scope.selections].every(([prop, value]) => selectionOf(prop) === value);
+    return scope.userId === now.userId && scope.url === now.url && scope.generation === now.generation;
 }
 
 function isLatest(scope: VisitScope): boolean {
@@ -140,9 +127,7 @@ router.on('finish', (event: CustomEvent<{ visit: ActiveVisit }>) => {
 
     const answered = currentScope(scope.props);
 
-    if (scope.userId !== answered.userId || [...scope.selections].some(
-        ([prop, fingerprint]) => answered.selections.get(prop) !== fingerprint,
-    )) {
+    if (scope.userId !== answered.userId) {
         return;
     }
 

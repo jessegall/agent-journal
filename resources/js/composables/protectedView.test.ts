@@ -17,7 +17,7 @@ vi.mock('@inertiajs/vue3', () => ({
     },
 }));
 
-const { clearProtectedViews, isRevealed, onPurge, pageAddressOf, protectVisitResponses, purge, trackProtectedRead } =
+const { clearProtectedViews, isRevealed, onPurge, protectVisitResponses, purge, trackProtectedRead } =
     await import('./protectedView');
 
 let visitCount = 0;
@@ -101,23 +101,8 @@ describe('protected views', () => {
         stop();
     });
 
-    it('rejects an old response before Inertia merges it after returning to the same selection', async () => {
-        let selection = 'a';
-        protectVisitResponses(() => selection);
-        const old = activeVisit({ id: 'a-first', only: ['review_requests'], onBeforeUpdate: () => {} });
-        const response = {} as HttpResponse;
-        fire('start', old);
-
-        selection = 'b';
-        visit(['review_requests']);
-        selection = 'a';
-        visit(['review_requests']);
-
-        await expect(interceptors.processResponse(old, response)).rejects.toBeInstanceOf(HttpCancelledError);
-    });
-
     it('keeps a loader call\'s answer when a later loader call asks for the same failure prop', async () => {
-        protectVisitResponses(() => 'a');
+        protectVisitResponses();
         const only = ['load_shell_search', 'loaderFailure'];
         const search = activeVisit({
             id: 'search-call',
@@ -131,12 +116,5 @@ describe('protected views', () => {
         visit(['load_shell_search_sources', 'loaderFailure']);
 
         await expect(interceptors.processResponse(search, response)).resolves.toBe(response);
-    });
-});
-
-describe('the page a protected view belongs to', () => {
-    it('leaves out the parts Home windows keep for themselves and keeps the rest', () => {
-        expect(pageAddressOf('/?window[connections.file][path]=a.go&q=x&window[chat.conversation][chat]=1')).toBe('/?q=x');
-        expect(pageAddressOf('/tasks/12')).toBe('/tasks/12');
     });
 });

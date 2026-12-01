@@ -116,7 +116,6 @@ final class ChatDomain extends Domain implements
                 ->controller([ChatController::class, 'conversation'])
                 ->finish()
                 ->at('{conversation}')
-                ->withWindowFields('session', 'dock')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('messages', SendMessageController::class, 'send')
                     ->post('messages/retry', RetryDeliveryController::class, 'retry-delivery')

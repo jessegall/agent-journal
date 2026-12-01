@@ -139,7 +139,7 @@ function choose(agent: AgentOptionData): void {
   isOpen.value = false;
 
   if (hostProp === "page") {
-    chooseChat(agent.id, agent.sessionId);
+    chooseChat(agent.id);
 
     return;
   }

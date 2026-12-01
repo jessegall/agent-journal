@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import type { PropType } from "vue";
 import { provideHostProp } from "@library/hostProp";
-import { provideWindowKey, windowFields } from "@library/useWindowQuery";
+import { CHAT_DOCK_HEADER } from "../../chatReload";
 import type { ChatData, ConversationData } from "@generated/types/chat";
 
-type Reload = { only: string[] };
+type Reload = { only: string[]; headers?: Record<string, string> };
 
 const reloads: Reload[] = [];
 
@@ -48,7 +48,6 @@ function mountOnChatPage(data: ChatData) {
     defineComponent({
       props: { data: { type: Object as PropType<ChatData>, required: true } },
       setup(props) {
-        provideWindowKey("chat.conversation");
         provideHostProp("chat");
 
         return () => h(ChatPart, { ...props.data });
@@ -74,14 +73,13 @@ describe("ChatPart", () => {
     expect(reloads).toEqual([]);
   });
 
-  it("reads the dock's next page by reloading the chat prop alone, the page named in the chat's fields", async () => {
+  it("reads the dock's next page by reloading the chat prop alone, the page named in the chat's header", async () => {
     const chat = mountOnChatPage(chatWith("agent-2"));
     await flushPromises();
 
     await chat.get("[data-pane]").trigger("click");
 
     expect(reloads).toHaveLength(1);
-    expect(reloads[0]).toMatchObject({ only: ["chat"] });
-    expect(windowFields("chat.conversation").dock).toBe("page-2");
+    expect(reloads[0]).toMatchObject({ only: ["chat"], headers: { [CHAT_DOCK_HEADER]: "page-2" } });
   });
 });

@@ -159,7 +159,6 @@ final class TasksDomain extends Domain implements
                 ->icon(Icon::Tasks)
                 ->controller([TasksController::class, 'index'])
                 ->finish()
-                ->withWindowFields('q', 'page', 'state', 'task', 'sort', 'after')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('create', CreateTaskPageController::class, 'create-task')),
             Page::build()
@@ -169,7 +168,6 @@ final class TasksDomain extends Domain implements
                 ->controller([TasksController::class, 'task'])
                 ->finish()
                 ->at('{task}')
-                ->withWindowFields('tab', 'section', 'prerequisite_q', 'logs_before', 'proofs_after', 'passage', 'entry')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('{task}/start', StartTaskPageController::class, 'start')
                     ->post('{task}/block', BlockTaskPageController::class, 'block')
