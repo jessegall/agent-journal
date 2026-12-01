@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Values;
 
+use App\Agents\Drivers\Enums\DriverFailure;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
@@ -30,6 +31,7 @@ final readonly class TurnEnd
         public bool|null $composerLeft = null,
         public string|null $problem = null,
         public bool $isInterrupted = false,
+        public DriverFailure $failure = DriverFailure::Unknown,
     ) {}
 
     /**
@@ -94,6 +96,10 @@ final readonly class TurnEnd
      */
     public function outcome(): RequestOutcome|null
     {
+        if ($this->failure === DriverFailure::AuthenticationFailed) {
+            return RequestOutcome::SignInRefused;
+        }
+
         if ($this->failed()) {
             return RequestOutcome::TurnFailed;
         }

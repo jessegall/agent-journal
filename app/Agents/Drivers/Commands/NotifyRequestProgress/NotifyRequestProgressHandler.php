@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Drivers\Commands\NotifyRequestProgress;
 
+use App\Agents\Drivers\Enums\DriverFailure;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestOutcome;
@@ -12,12 +13,15 @@ use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Work\RequestRetries;
 use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
+use App\Events\Sessions\DriverFailed;
 use App\Events\Sessions\SessionStateChanged;
 use App\Exceptions\HostReportRefused;
 use App\Hosts\HostRuntimes;
 use App\Models\Agents\AgentRuntime;
+use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RuntimeEvent;
+use App\Models\Sessions\SessionProcess;
 use App\Models\Sessions\SessionRequest;
 use App\Navigation\NavigationRoundReports;
 use App\Processes\Enums\RuntimeEventType;
@@ -73,6 +77,22 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
         $this->observeModel($command, $request, $runtime);
 
         $outcome = $command->outcomeOf($request);
+        $turnFailure = $command->turnEnd->failure ?? DriverFailure::Unknown;
+
+        // A turn whose driver reported why it failed, such as a refused sign-in, says so as the failure hook would.
+        if ($turnFailure !== DriverFailure::Unknown) {
+            $session = AgentSession::findById($runtime->agent_session_id);
+            $start = SessionProcess::findLatestOfSession($session->id);
+
+            yield new AfterCommit(new DriverFailed(
+                $session->agent_id,
+                $session->id,
+                $runtime->family,
+                $turnFailure,
+                $start?->accountIdentity,
+                $start?->account_generation,
+            ));
+        }
 
         match ($command->progressOf($request)) {
             RequestProgress::Applying => $request->beginApplying($command->attempt),

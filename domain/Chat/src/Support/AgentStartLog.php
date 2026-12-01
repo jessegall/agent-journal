@@ -279,6 +279,7 @@ final readonly class AgentStartLog
                     $request->updated_at,
                     $isTurnRequest ? AgentLogLineType::TurnRequestFailed : AgentLogLineType::TurnFailed,
                     $request->refusal_reason?->startReason()->explanation()
+                        ?? $request->outcome?->explanation()
                         ?? ($isTurnRequest ? 'The agent did not answer its turn request.' : 'The turn did not go through.'),
                     implode(' · ', array_filter([
                         $request->operation->value,

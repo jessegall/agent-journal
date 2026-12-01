@@ -12,6 +12,7 @@ use App\Agents\Commands\NotifyRuntimeExit\NotifyRuntimeExitCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
 use App\Agents\Drivers\DefaultDrivers;
+use App\Agents\Drivers\Enums\DriverFailure;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Enums\HostTurnRefusal;
 use App\Agents\Drivers\Enums\PauseReason;
@@ -30,6 +31,7 @@ use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RetryAttempt;
 use App\Models\Drivers\RuntimeEvent;
 use App\Models\Projects\Host;
+use App\Models\Sessions\SessionProcess;
 use App\Models\Sessions\SessionRequest;
 use App\Sessions\AgentTurnRequests;
 use App\Sessions\Contracts\AgentDirectory;
@@ -50,6 +52,7 @@ use App\Values\DriverReceipt;
 use App\Values\ScriptProgress;
 use App\Values\StackTarget;
 use App\Values\StartRequest;
+use App\Values\TurnEnd;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use PhpOption\None;
@@ -362,6 +365,31 @@ final class NotifyRequestProgressTest extends TestCase
         $this->assertSame(
             RequestProgress::Accepted,
             DriverRequest::query()->findOrFail($opened->firstRequestId)->progress,
+        );
+    }
+
+    public function test_a_turn_whose_sign_in_was_refused_says_so_and_asks_for_a_check_of_its_account(): void
+    {
+        [$host, $opened, $turnRequest] = $this->startWithMessage();
+        $this->claimedIds($host);
+        $turnRequest->refresh();
+        $refused = new TurnEnd(exitCode: 1, isResultRead: true, isResultError: true, failure: DriverFailure::AuthenticationFailed);
+
+        $this->journal->asSystem(new NotifyRequestProgressCommand(
+            $host->hostId,
+            $turnRequest->id,
+            $turnRequest->attempt_version,
+            RequestProgress::Failed,
+            null,
+            null,
+            turnEnd: $refused,
+        ));
+
+        $start = SessionProcess::findLatestOfSession($opened->sessionId);
+        $account = Account::query()->whereKey($start?->account_id)->sole();
+        $this->assertSame(
+            [RequestOutcome::SignInRefused, $start?->account_generation],
+            [$turnRequest->refresh()->outcome, $account->check_requested_generation],
         );
     }
 

@@ -6,6 +6,8 @@ namespace Tests\Unit\Drivers;
 
 use App\Accounts\Enums\UsageWindowSlot;
 use App\Agents\Drivers\ClaudeCode\TurnResult;
+use App\Agents\Drivers\Enums\DriverFailure;
+use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Support\Recordings\CutExchange;
 use App\Support\Recordings\Enums\Wire;
@@ -27,6 +29,11 @@ final class ClaudeResultTest extends TestCase
      * How much of its week the recording account had used when the turns were recorded.
      */
     private const float WEEK_USED_PERCENT = 81.0;
+
+    /**
+     * What a real turn printed once its account's sign-in had expired: the answer the driver made up and its result.
+     */
+    private const string SIGN_IN_REFUSED = 'tests/Fixtures/Drivers/claude-code-sign-in-refused.jsonl';
 
     public function test_each_recorded_turn_gives_its_model_window_cost_and_success(): void
     {
@@ -58,6 +65,16 @@ final class ClaudeResultTest extends TestCase
                 $result->end(3)->progress() === RequestProgress::Applied,
             ],
         );
+    }
+
+    public function test_a_turn_whose_sign_in_was_refused_names_it_and_ends_so(): void
+    {
+        $result = new TurnResult('process-3');
+        $result->read((string) file_get_contents(base_path(self::SIGN_IN_REFUSED)), CarbonImmutable::now());
+
+        $end = $result->end(1);
+
+        $this->assertSame([DriverFailure::AuthenticationFailed, RequestOutcome::SignInRefused], [$end->failure, $end->outcome()]);
     }
 
     /**

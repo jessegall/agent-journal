@@ -21,5 +21,17 @@ enum RequestOutcome: string
     case Unconfirmed = 'unconfirmed';
     case Refused = 'refused';
     case TurnFailed = 'turn_failed';
+    case SignInRefused = 'sign_in_refused';
     case Stopped = 'stopped';
+
+    /**
+     * Why the request ended, in words for its chat, where the outcome says more than that it failed.
+     */
+    public function explanation(): string|null
+    {
+        return match ($this) {
+            self::SignInRefused => 'Its account\'s sign-in was refused: sign in again on Accounts.',
+            default => null,
+        };
+    }
 }

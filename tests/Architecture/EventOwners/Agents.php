@@ -307,6 +307,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
+            'app/Agents/Drivers/Commands/NotifyRequestProgress/NotifyRequestProgressHandler.php',
             'app/Agents/RecordDriverFailure.php',
         ],
     ],

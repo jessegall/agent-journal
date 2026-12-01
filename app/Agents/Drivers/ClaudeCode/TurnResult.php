@@ -6,6 +6,7 @@ namespace App\Agents\Drivers\ClaudeCode;
 
 use App\Accounts\Enums\UsageWindowSlot;
 use App\Agents\Drivers\Contracts\TurnResult as TurnResultContract;
+use App\Agents\Drivers\Enums\DriverFailure;
 use App\Agents\Values\UsageSource;
 use App\Attributes\Rules\DecodesAnyJson;
 use App\Values\TurnEnd;
@@ -19,8 +20,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * What a headless Claude Code turn printed as stream-json, read chunk by chunk as it arrives: the model it ran, each
- * limit window and each result's cost as they are read, and the last result's subtype and error flag. Nothing else of
- * the output is kept.
+ * limit window and each result's cost as they are read, the last result's subtype and error flag, and the failure an
+ * answer the driver made up names. Nothing else of the output is kept.
  */
 final class TurnResult implements TurnResultContract
 {
@@ -39,6 +40,8 @@ final class TurnResult implements TurnResultContract
     private int $results = 0;
 
     private string|null $model = null;
+
+    private DriverFailure $failure = DriverFailure::Unknown;
 
     /**
      * @var array{subtype: string|null, is_error: bool}|null
@@ -90,6 +93,7 @@ final class TurnResult implements TurnResultContract
             isResultError: $this->lastResult['is_error'] ?? false,
             model: $this->model,
             problem: $problem,
+            failure: $this->failure,
         );
     }
 
@@ -110,9 +114,23 @@ final class TurnResult implements TurnResultContract
         match ($decoded['type'] ?? null) {
             'rate_limit_event' => $this->readWindows($decoded['rate_limit_info'] ?? null, $now),
             'system' => $this->readModel($decoded),
+            'assistant' => $this->readFailure($decoded),
             'result' => $this->readResult($decoded, $now),
             default => null,
         };
+    }
+
+    /**
+     * An answer the driver made up itself to say the request failed, such as a refused sign-in, names why in its error
+     * code; only the checked codes count.
+     *
+     * @param  array<string, mixed>  $line
+     */
+    private function readFailure(array $line): void
+    {
+        if (is_string($line['error'] ?? null)) {
+            $this->failure = DriverFailure::fromCheckedCode($line['error']);
+        }
     }
 
     /**
