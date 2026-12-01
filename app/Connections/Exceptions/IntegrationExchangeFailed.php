@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Connections\Exceptions;
 
+use App\Connections\Contracts\IntegrationFailure;
 use RuntimeException;
 
 /**
  * A provider answer the journal cannot accept during a Connect: the reason is a fixed safe text, never the answer.
  */
-final class IntegrationExchangeFailed extends RuntimeException
+final class IntegrationExchangeFailed extends RuntimeException implements IntegrationFailure
 {
     public static function tokenRefused(int $status): self
     {

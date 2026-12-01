@@ -74,7 +74,7 @@ function windowData(canIssue: boolean, attempts: InstallAttemptRowData[] = []): 
         ],
         imports: { rows: [], nextCursor: null },
         importAccounts: [],
-        repositories: [],
+        repositorySearch: { matches: [], failure: null },
         release: {
             release: "1.0.0",
             targets: [
@@ -267,7 +267,7 @@ describe("ConnectedProjects", () => {
 
         expect(destroy).toHaveBeenCalledWith(
             "/project-connections/bindings/binding-1",
-            expect.objectContaining({ only: ["page"], preserveState: true }),
+            expect.objectContaining({ only: ["connections"], preserveState: true }),
         );
     });
     it("revokes every folder chosen on one machine in one action and shows each outcome", async () => {
@@ -285,7 +285,7 @@ describe("ConnectedProjects", () => {
             { bindings: ["binding-1"] },
             expect.any(String),
             expect.any(Object),
-            ["page"],
+            ["connections"],
         );
         expect(wrapper.text()).toContain("Revoked");
     });

@@ -2,7 +2,7 @@
 import { Link } from "@inertiajs/vue3";
 import { newRequestId } from "@library/requestId";
 import type { ProjectImportRowData } from "@library/CoreTypes";
-import type { IntegrationAccountData, IntegrationRepositoryData } from "@library/CoreTypes";
+import type { IntegrationAccountData, RepositorySearchData } from "@library/CoreTypes";
 import { privateMethod as importPrivate, retry, store } from "@generated/routes/connections/imports";
 import { integrations } from "@generated/routes/connections";
 import Button from "@library/Button";
@@ -20,7 +20,7 @@ import RepositoryPicker from "./RepositoryPicker.vue";
 const props = defineProps<{
     imports: ProjectImportRowData[];
     accounts: IntegrationAccountData[];
-    repositories: IntegrationRepositoryData[];
+    search: RepositorySearchData;
 }>();
 
 const ANONYMOUS = "";
@@ -140,7 +140,7 @@ const accountOptions = computed(() => [
         <template v-if="accountId !== ANONYMOUS">
             <RepositoryPicker
                 :account-id="accountId"
-                :repositories="repositories"
+                :search="search"
                 @choose="(chosen) => (address = chosen)"
             />
         </template>

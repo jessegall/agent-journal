@@ -54,7 +54,7 @@ function refresh(): void {
 function reread(): void {
     let answered = false;
     router.reload({
-        only: ["page"],
+        only: ["connections"],
         onSuccess: () => (answered = true),
         onNetworkError: () => false,
         onFinish: () => settle(answered),
@@ -181,7 +181,7 @@ function revokeChosen(): void {
             onUncertain: () =>
                 (refusal.value = "The journal did not answer; look at each folder before revoking again."),
         },
-        ["page"],
+        ["connections"],
     );
 }
 
@@ -189,7 +189,7 @@ function revokeChosen(): void {
  * Reads the next page of connected folders, in the same order.
  */
 function nextBindings(): void {
-    router.reload({ only: ["page"], data: { bindings: props.data.bindings.nextCursor } });
+    router.reload({ only: ["connections"], data: { bindings: props.data.bindings.nextCursor } });
 }
 
 // The folders whose revoke was sent but whose answer was lost, so their row offers Retry while still connected.
@@ -207,7 +207,7 @@ function revokeBinding(bindingId: string, deviceName: string): void {
     unconfirmedRevokes.value = unconfirmed;
 
     router.delete(revoke({ binding: bindingId }).url, {
-        only: ["page"],
+        only: ["connections"],
         preserveState: true,
         onSuccess: () => {
             answered = true;
@@ -252,7 +252,7 @@ function revokeBinding(bindingId: string, deviceName: string): void {
                     <ImportRepositoryForm
                         :imports="data.imports.rows"
                         :accounts="data.importAccounts"
-                        :repositories="data.repositories"
+                        :search="data.repositorySearch"
                     />
                 </template>
                 <template #line="{ clearNotice }">

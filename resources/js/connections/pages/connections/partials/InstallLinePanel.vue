@@ -132,7 +132,7 @@ function cancel(): void {
     pending.value = true;
     router.delete(cancelLine({ invitation: line.invitationId }).url, {
         data: { seenVersion: line.attemptVersion },
-        only: ["page"],
+        only: ["connections"],
         preserveState: true,
         onSuccess: () => drop("Cancelled. The line no longer works, and no project was made."),
         onError: (errors) => (refusal.value = Object.values(errors)[0] ?? null),

@@ -21,7 +21,7 @@ vi.mock("@generated/routes/connections", () => ({
 const { default: ImportRepositoryForm } = await import("./ImportRepositoryForm.vue");
 
 function form(imports: Array<Record<string, unknown>> = []) {
-    return mount(ImportRepositoryForm, { props: { imports: imports as never, accounts: [], repositories: [] } });
+    return mount(ImportRepositoryForm, { props: { imports: imports as never, accounts: [], search: { matches: [], failure: null } } });
 }
 
 async function clone(view: ReturnType<typeof form>, address: string) {

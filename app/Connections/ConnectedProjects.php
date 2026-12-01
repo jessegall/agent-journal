@@ -7,6 +7,7 @@ namespace App\Connections;
 use App\Actors\Contracts\ActorLabels;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
+use App\Connections\Contracts\IntegrationFailure;
 use App\Connections\Data\BindingListData;
 use App\Connections\Data\ConnectProjectWindowData;
 use App\Connections\Data\InstallAttemptListData;
@@ -14,6 +15,7 @@ use App\Connections\Data\JoinTargetData;
 use App\Connections\Data\ProjectBindingRowData;
 use App\Connections\Data\ProjectImportListData;
 use App\Connections\Data\ReleaseOfferData;
+use App\Connections\Data\RepositorySearchData;
 use App\Connections\Data\SupportRecordRowData;
 use App\Connections\Data\TerminalSignInRowData;
 use App\Connections\Enums\BindingReadiness;
@@ -54,9 +56,7 @@ final readonly class ConnectedProjects
         $owner = $this->actors->actor();
         $accounts = $this->importAccounts->eligibleOf($owner);
 
-        $repositories = $query->isAsked()
-            ? $this->search->matches($owner, $query->accountId, $query->words, CarbonImmutable::now())
-            : [];
+        $search = $this->searchOf($owner, $query);
 
         $now = CarbonImmutable::now();
         $projects = Project::findListed();
@@ -79,7 +79,7 @@ final readonly class ConnectedProjects
             )
             ->bindings($this->bindingList($now, $cursors->bindings))
             ->imports(ProjectImportListData::fromPage(ProjectImport::findPageOf($owner, null)))
-            ->importAccounts($accounts, $repositories)
+            ->importAccounts($accounts, $search)
             ->finish();
     }
 
@@ -155,6 +155,25 @@ final readonly class ConnectedProjects
                 )), 0, ConnectionAudit::SUPPORT_RECORD_LIMIT),
             ),
         ), $bindings);
+    }
+
+    /**
+     * The owner's repository search when one is asked; a search the integration refuses or fails says why in the
+     * picker, and the rest of the page still shows.
+     */
+    private function searchOf(ActorReference $owner, RepositoryQuery $query): RepositorySearchData
+    {
+        if (! $query->isAsked()) {
+            return RepositorySearchData::found([]);
+        }
+
+        try {
+            return RepositorySearchData::found(
+                $this->search->matches($owner, $query->accountId, $query->words, CarbonImmutable::now()),
+            );
+        } catch (IntegrationFailure $failure) {
+            return RepositorySearchData::failed($failure->getMessage());
+        }
     }
 
     /**

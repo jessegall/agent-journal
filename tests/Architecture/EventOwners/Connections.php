@@ -67,6 +67,7 @@ use App\Events\Connections\InstallAttemptOpened;
 use App\Events\Connections\InstallAttemptReplaced;
 use App\Events\Connections\InstallAttemptSpent;
 use App\Events\Connections\IntegrationAccountChanged;
+use App\Events\Connections\IntegrationApplicationApproved;
 use App\Events\Connections\IntegrationApplicationRegistered;
 use App\Events\Connections\IntegrationAttemptChanged;
 use App\Events\Connections\IntegrationCandidateChanged;
@@ -709,6 +710,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new IntegrationAccountChanged('account', 'owner', IntegrationAccountStatus::Active),
+    ],
+    IntegrationApplicationApproved::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'IntegrationApplication::recordApproval',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new IntegrationApplicationApproved('application'),
     ],
     IntegrationApplicationRegistered::class => [
         'role' => EventRole::RowFact,

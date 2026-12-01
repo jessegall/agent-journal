@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Exceptions;
 
+use App\Connections\Contracts\IntegrationFailure;
 use RuntimeException;
 use Throwable;
 
@@ -11,7 +12,7 @@ use Throwable;
  * An integration module the journal refuses before it builds anything from it, naming the module and the JSON path
  * of what it refuses; the path is the whole manifest when the module cannot be read at all.
  */
-final class IntegrationRefused extends RuntimeException
+final class IntegrationRefused extends RuntimeException implements IntegrationFailure
 {
     public const string WHOLE_MANIFEST = '/';
 

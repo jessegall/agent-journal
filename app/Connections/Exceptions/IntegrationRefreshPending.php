@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Exceptions;
 
+use App\Connections\Contracts\IntegrationFailure;
 use RuntimeException;
 use Throwable;
 
@@ -11,7 +12,7 @@ use Throwable;
  * A borrow that has no usable grant right now: the account needs a new Connect, or a renewal failed or lost its claim
  * and the next borrow tries again.
  */
-final class IntegrationRefreshPending extends RuntimeException
+final class IntegrationRefreshPending extends RuntimeException implements IntegrationFailure
 {
     public static function reconnect(): self
     {

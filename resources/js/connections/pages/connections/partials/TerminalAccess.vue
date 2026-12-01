@@ -29,7 +29,7 @@ function revoke(signIn: TerminalSignInRowData): void {
     pending.value = signIn.id;
     refusal.value = null;
     router.delete(revokeSignIn({ grant: signIn.id }).url, {
-        only: ["page"],
+        only: ["connections"],
         preserveState: true,
         onSuccess: () =>
             (result.value = `Terminal sign-in ${signIn.reference} lost command access. The folder and its other terminals keep working.`),

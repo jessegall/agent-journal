@@ -24,7 +24,6 @@ final class ConnectProjectWindowData extends Data
 
     /**
      * @param  list<IntegrationAccountData>  $importAccounts  the owner's connected accounts that can read repositories
-     * @param  list<IntegrationRepositoryData>  $repositories  what the owner's search through one of them found
      * @param  list<string>  $pauseReasons  why the server issues no install line now, one sentence each
      * @param  list<JoinTargetData>  $projects
      */
@@ -41,7 +40,6 @@ final class ConnectProjectWindowData extends Data
         public readonly ProjectImportListData $imports,
         #[DataCollectionOf(IntegrationAccountData::class)]
         public readonly array $importAccounts,
-        #[DataCollectionOf(IntegrationRepositoryData::class)]
-        public readonly array $repositories,
+        public readonly RepositorySearchData $repositorySearch,
     ) {}
 }

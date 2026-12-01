@@ -33,10 +33,7 @@ final class ConnectProjectWindowDataFields
      */
     private array $importAccounts = [];
 
-    /**
-     * @var list<IntegrationRepositoryData>
-     */
-    private array $repositories = [];
+    private RepositorySearchData $repositorySearch;
 
     public function serverName(string $serverName): self
     {
@@ -105,12 +102,11 @@ final class ConnectProjectWindowDataFields
 
     /**
      * @param  list<IntegrationAccountData>  $accounts
-     * @param  list<IntegrationRepositoryData>  $repositories
      */
-    public function importAccounts(array $accounts, array $repositories): self
+    public function importAccounts(array $accounts, RepositorySearchData $search): self
     {
         $this->importAccounts = $accounts;
-        $this->repositories = $repositories;
+        $this->repositorySearch = $search;
 
         return $this;
     }
@@ -119,6 +115,10 @@ final class ConnectProjectWindowDataFields
     {
         if (! isset($this->serverName)) {
             throw MissingFields::forType(ConnectProjectWindowData::class, 'serverName');
+        }
+
+        if (! isset($this->repositorySearch)) {
+            throw MissingFields::forType(ConnectProjectWindowData::class, 'repositorySearch');
         }
 
         if (! isset($this->origin)) {
@@ -164,7 +164,7 @@ final class ConnectProjectWindowDataFields
             bindings: $this->bindings,
             imports: $this->imports,
             importAccounts: $this->importAccounts,
-            repositories: $this->repositories,
+            repositorySearch: $this->repositorySearch,
         );
     }
 }

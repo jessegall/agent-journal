@@ -53,6 +53,18 @@ final class IntegrationOperationsTest extends TestCase
         $this->assertSame('', $answer->textAt('/data/viewer/id'));
     }
 
+    public function test_the_github_search_keeps_to_the_account_s_own_repositories_and_reads_its_items(): void
+    {
+        $search = $this->app->make(IntegrationRegistry::class)->get('github')->action('repository.search');
+        $answer = new JsonAnswer(['total_count' => 1, 'items' => [['full_name' => 'octo/tools']]]);
+
+        $body = OperationInput::check($search, ['query' => 'tools'])->fill($search->body);
+        $items = $answer->items(25, 'repository.search', $search->itemsPointer);
+
+        $this->assertSame(['tools user:@me fork:true', 1], [$body['q'], count($items)]);
+        $this->assertSame('octo/tools', $items[0]->textAt('/full_name'));
+    }
+
     private function issueLookup(): ActionDeclaration
     {
         return $this->app->make(IntegrationRegistry::class)->get('linear')->bindings->actions()['issue.lookup'];

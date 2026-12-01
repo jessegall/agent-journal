@@ -45,13 +45,13 @@ function replace(row: InstallAttemptRowData): void {
             onRefused: (reason) => (refusal.value = reason),
             onUncertain: () => (refusal.value = "The journal did not answer. Replace the line again."),
         },
-        ["page"],
+        ["connections"],
     );
 }
 
 function olderPage(): void {
     router.reload({
-        only: ["page"],
+        only: ["connections"],
         data: { attempts: props.attempts.nextCursor },
     });
 }

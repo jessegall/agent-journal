@@ -18,6 +18,7 @@ final readonly class ActionDeclaration
      * @param  list<ActionInput>  $inputs
      * @param  array<array-key, mixed>  $body  the request body as declared; inputs are bound into it as data
      * @param  list<ActionOutput>  $outputs
+     * @param  string  $itemsPointer  where a list's items sit in the answer, as a JSON pointer; empty for the whole answer
      */
     private function __construct(
         public string $key,
@@ -28,6 +29,7 @@ final readonly class ActionDeclaration
         public array $body,
         public array $outputs,
         public bool $answersList,
+        public string $itemsPointer,
     ) {}
 
     /**
@@ -35,7 +37,7 @@ final readonly class ActionDeclaration
      */
     public static function read(ManifestFields $fields, AddressDeclaration $addresses, array $capabilities): self
     {
-        $fields->onlyMembers(['key', 'capability', 'inputs', 'endpoint', 'body', 'outputs', 'list']);
+        $fields->onlyMembers(['key', 'capability', 'inputs', 'endpoint', 'body', 'outputs', 'list', 'items']);
         $capability = $fields->string('capability');
 
         if (! in_array($capability, $capabilities, true)) {
@@ -55,6 +57,7 @@ final readonly class ActionDeclaration
             $fields->has('body') ? $fields->data('body') : [],
             array_map(fn (string $name) => ActionOutput::read($name, $outputs->object($name)), $outputs->names()),
             $fields->has('list') && $fields->boolean('list'),
+            $fields->has('items') ? $fields->matching('items', '~^(/[^/]+)+$~', 'a JSON pointer') : '',
         );
     }
 }

@@ -7,8 +7,11 @@ namespace Tests\Commands\Connections;
 use App\Connections\Exceptions\GithubCliRefused;
 use App\Connections\Integrations\Commands\AttachGithubCli\AttachGithubCliCommand;
 use App\Connections\Integrations\Commands\StartGithubCliConnect\StartGithubCliConnectCommand;
+use App\Connections\Integrations\ConnectPolicies;
 use App\Connections\Integrations\Enums\ApplicationStatus;
 use App\Connections\Integrations\Enums\CredentialSource;
+use App\Connections\Integrations\IntegrationApprovals;
+use App\Connections\Integrations\IntegrationRegistry;
 use App\Connections\Integrations\IntegrationSecrets;
 use App\Models\Connections\IntegrationAccount;
 use App\Models\Connections\IntegrationApplication;
@@ -66,6 +69,26 @@ final class AttachGithubCliTest extends TestCase
         );
     }
 
+    public function test_connecting_again_after_the_module_changed_records_the_approval_it_runs_under(): void
+    {
+        $this->answerRun(0, self::TOKEN."\n");
+        $accountId = $this->journal->asOwner(new AttachGithubCliCommand($this->instructionId));
+        $application = IntegrationApplication::query()->findOrFail(
+            IntegrationAccount::query()->whereKey($accountId)->sole()->application_id,
+        );
+        $current = $application->approved_policy_digest;
+        // Any other approved policy stands in for the one the module had before it changed.
+        $gitlab = $this->app->make(IntegrationRegistry::class)->get('gitlab')->definition->addresses->defaultBase;
+        $older = $this->app->make(ConnectPolicies::class)->policyFor('gitlab', $gitlab, '', '');
+        $application->recordApproval($this->app->make(IntegrationApprovals::class)->approve($older));
+
+        $this->instructionId = $this->journal->asOwner(new StartGithubCliConnectCommand());
+        $this->answerRun(0, self::TOKEN."\n");
+        $this->journal->asOwner(new AttachGithubCliCommand($this->instructionId));
+
+        $this->assertSame($current, $application->refresh()->approved_policy_digest);
+    }
+
     public function test_a_run_with_no_gh_refuses_as_not_installed(): void
     {
         $this->answerRun(self::NOT_INSTALLED, '');
@@ -93,7 +116,8 @@ final class AttachGithubCliTest extends TestCase
 
     private function answerRun(int $exitCode, string $output): void
     {
-        $instruction = $this->journal->hostInstructionsOn('Mac')[0];
+        $instructions = $this->journal->hostInstructionsOn('Mac');
+        $instruction = $instructions[array_key_last($instructions)];
         $this->journal->hostInstruction($instruction, fn (TestHostInstruction $instruction) => $instruction
             ->answerWith(['results' => [[
                 'status' => $exitCode === 0 ? 'passed' : 'failed',

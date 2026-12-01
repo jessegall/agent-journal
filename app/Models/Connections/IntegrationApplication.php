@@ -10,6 +10,7 @@ use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Connections\Integrations\Enums\ApplicationStatus;
 use App\Connections\Integrations\Enums\CredentialSource;
 use App\Connections\Integrations\IntegrationPolicy;
+use App\Events\Connections\IntegrationApplicationApproved;
 use App\Events\Connections\IntegrationApplicationRegistered;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -126,6 +127,21 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
         $this->status = ApplicationStatus::Registered;
         $this->saveAndAssert();
         $this->raise(new IntegrationApplicationRegistered($this->id));
+    }
+
+    /**
+     * Records the policy the owner approved on connecting again, when the module changed since; the same approval
+     * changes nothing.
+     */
+    public function recordApproval(string $approvedDigest): void
+    {
+        if ($this->approved_policy_digest === $approvedDigest) {
+            return;
+        }
+
+        $this->approved_policy_digest = $approvedDigest;
+        $this->saveAndAssert();
+        $this->raise(new IntegrationApplicationApproved($this->id));
     }
 
     /**

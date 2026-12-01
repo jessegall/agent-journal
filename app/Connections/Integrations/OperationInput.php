@@ -14,6 +14,16 @@ use App\Connections\Integrations\Declarations\ActionDeclaration;
 final readonly class OperationInput
 {
     /**
+     * The member of a body slot that names the input filling it.
+     */
+    private const string SLOT_INPUT = 'input';
+
+    /**
+     * The member of a body slot that holds fixed text written after its input, such as a search's own qualifier.
+     */
+    private const string SLOT_APPEND = 'append';
+
+    /**
      * @param  array<string, string|int|bool>  $values
      */
     private function __construct(public array $values) {}
@@ -74,7 +84,8 @@ final readonly class OperationInput
     }
 
     /**
-     * A slot that names an input becomes that input's value; any other part is filled through.
+     * A slot that names an input becomes that input's value, followed by the slot's fixed text when it appends one,
+     * such as a search's own qualifier; any other part is filled through.
      */
     private function filledPart(mixed $part): mixed
     {
@@ -86,6 +97,24 @@ final readonly class OperationInput
             return $this->values[$part['input']] ?? null;
         }
 
+        if ($this->isAppendingSlot($part)) {
+            return ((string) ($this->values[$part[self::SLOT_INPUT]] ?? '')).$part[self::SLOT_APPEND];
+        }
+
         return $this->fill($part);
+    }
+
+    /**
+     * Whether the part is a slot that names an input and the fixed text written after it.
+     *
+     * @param  array<array-key, mixed>  $part
+     *
+     * @phpstan-assert-if-true array{input: string, append: string} $part
+     */
+    private function isAppendingSlot(array $part): bool
+    {
+        return array_keys($part) === [self::SLOT_INPUT, self::SLOT_APPEND]
+            && is_string($part[self::SLOT_INPUT])
+            && is_string($part[self::SLOT_APPEND]);
     }
 }

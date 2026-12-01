@@ -53,6 +53,7 @@ final readonly class AttachGithubCliHandler implements CommandHandler
         $policy = $this->policies->policyFor(self::PROVIDER, $definition->addresses->defaultBase, '', '');
         $approved = $this->approvals->approve($policy);
         $application = IntegrationApplication::create($owner, $policy, '', $approved, CredentialSource::GithubCli);
+        $application->recordApproval($approved);
         $identity = $this->identity->read($policy, $definition, $token);
         $authorization = ExternalAuthorization::create(
             $owner,

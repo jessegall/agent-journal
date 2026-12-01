@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Connections\Exceptions;
 
+use App\Connections\Contracts\IntegrationFailure;
 use RuntimeException;
 
 /**
  * A connection's module no longer sends its credentials where, how or with what code they were approved, so nothing
  * of its credentials is read until the owner approves the policy again.
  */
-final class IntegrationPolicyChanged extends RuntimeException
+final class IntegrationPolicyChanged extends RuntimeException implements IntegrationFailure
 {
     public static function since(string $module): self
     {

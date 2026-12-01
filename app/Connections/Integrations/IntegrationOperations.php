@@ -81,7 +81,8 @@ final readonly class IntegrationOperations
 
         $read = fn (string $token, IntegrationPolicy $approved) => array_map(
             fn (JsonAnswer $item) => $this->outputsOf($action, $item),
-            $this->answerOf($approved, $action, $input, $token)->items(self::LIST_LIMIT, $operation),
+            $this->answerOf($approved, $action, $input, $token)
+                ->items(self::LIST_LIMIT, $operation, $action->itemsPointer),
         );
 
         return $this->tokens->forUse($owner, $accountId, $action->capability, $read, $now);

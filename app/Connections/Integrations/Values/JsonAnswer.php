@@ -46,13 +46,14 @@ final readonly class JsonAnswer
     }
 
     /**
-     * The answers of the list the whole answer is, at most the given number; an answer that is no list is refused.
+     * The answers of the list at the pointer (the whole answer for an empty one), at most the given number; an answer
+     * with no list there is refused.
      *
      * @return list<self>
      */
-    public function items(int $limit, string $name): array
+    public function items(int $limit, string $name, string $pointer): array
     {
-        $items = $this->answer;
+        $items = $this->valueAt($pointer);
 
         if (! is_array($items) || ! array_is_list($items)) {
             throw IntegrationExchangeFailed::unexpectedAnswer($name);
