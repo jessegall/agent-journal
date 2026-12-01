@@ -29,6 +29,7 @@ import VerifyingSessionCard from "./VerifyingSessionCard.vue";
 import RecordPanel from "./RecordPanel.vue";
 import DockStack from "./DockStack.vue";
 import MessageList from "./MessageList.vue";
+import SessionForm from "./SessionForm.vue";
 
 /**
  * The chat: the chosen agent's conversation, what other domains suggest in the dock slot, the sources docked in the
@@ -392,6 +393,9 @@ watch(isShown, readOnOpen);
         class="@container flex h-full min-h-0 flex-col gap-2 px-[clamp(16px,4%,24px)]"
         aria-label="Chat"
     >
+        <template v-if="isSwitchOpen && selected">
+            <SessionForm :key="selected.id" :agent="selected" @close="closeSwitch" />
+        </template>
         <template v-if="chat.addAccountAddress">
             <section class="relative flex-1" aria-label="No accounts yet">
                 <EmptyState

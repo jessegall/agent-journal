@@ -22,6 +22,7 @@ use App\Events\Sessions\AgentStartChoiceMade;
 use App\Events\Sessions\AgentWorkspaceSelected;
 use App\Events\Sessions\SessionClosed;
 use App\Events\Sessions\SessionOpened;
+use App\Events\Sessions\SessionSettingsChanged;
 use App\Events\Sessions\SessionSkillsHanded;
 use App\Events\Sessions\SessionStateChanged;
 use App\Events\Sessions\SessionTokenIssued;
@@ -175,6 +176,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SessionTokenRevoked('token'),
+    ],
+    SessionSettingsChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentSession::changeRunSettings',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionSettingsChanged('session'),
     ],
     SessionSkillsHanded::class => [
         'role' => EventRole::RowFact,

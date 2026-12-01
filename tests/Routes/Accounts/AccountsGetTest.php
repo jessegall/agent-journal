@@ -19,24 +19,34 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'accounts.accounts')]
 final class AccountsGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_page_lists_the_accounts_and_the_drivers_to_add_one_for(): void
+    public function test_the_page_lists_the_accounts_as_signed_out_until_their_login_is_there(): void
     {
         $journal = $this->journal->owner()->account('Work', 'codex');
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.accounts'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(AccountsController::PAGE)
-                ->where('accounts.0.label', 'Work')
-                ->where('accounts.0.driver', 'codex')
-                ->where('drivers', fn ($drivers) => collect($drivers)->pluck('key')->contains('codex'))
-                ->where('drivers', fn ($drivers) => collect($drivers)->every(fn ($driver) => $driver['loginLabel'] !== ''))
+                ->has('accounts.rows', 1)
+                ->where('accounts.rows.0.label', 'Work')
+                ->where('accounts.rows.0.driver', 'codex')
+                ->where('accounts.rows.0.status', 'unauthenticated')
+                ->missing('accounts.addForm')
+                ->etc());
+    }
+
+    public function test_adding_an_account_offers_each_drivers_sign_in_methods(): void
+    {
+        $this->actingAs($this->journal->owner()->ownerUser())->get(route('accounts.accounts', ['add' => 1]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('accounts.addForm.methods', fn ($drivers) => collect($drivers)->pluck('driver')->all() === ['claude', 'codex'])
+                ->where('accounts.addForm.methods.0.methods', fn ($methods) => count($methods) === 3)
                 ->etc());
     }
 
     public function test_with_no_account_the_page_lists_none(): void
     {
         $this->actingAs($this->journal->owner()->ownerUser())->get(route('accounts.accounts'))
-            ->assertInertia(fn (AssertableInertia $page) => $page->has('accounts', 0)->etc());
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('accounts.rows', 0)->etc());
     }
 
     protected function arrange(TestJournal $journal): RouteCall

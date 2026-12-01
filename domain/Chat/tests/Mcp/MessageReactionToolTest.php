@@ -30,7 +30,7 @@ final class MessageReactionToolTest extends McpToolEntryTestCase
     {
         $start = $journal->owner()->signedStart('Builder');
         $chats = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Builder');
-        $message = $journal->post('Owner', $chats->pairChatOf('Owner', 'Builder'), 'The build is green.');
+        $message = $journal->postMessage('Owner', $chats->pairChatOf('Owner', 'Builder'), 'The build is green.');
 
         return ToolCall::by($start)
             ->arguments(['message_id' => $message->id, 'emoji' => '👍', 'request_key' => 'react-1'])

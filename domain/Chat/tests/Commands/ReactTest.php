@@ -32,7 +32,7 @@ final class ReactTest extends TestCase
         $this->journal->owner()->agent('Planner');
         $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner');
 
-        $this->message = $this->journal->post(
+        $this->message = $this->journal->postMessage(
             'Planner',
             $this->journal->fixtures(ChatFixtures::class)->pairChatOf('Owner', 'Planner'),
             'The build is green.',

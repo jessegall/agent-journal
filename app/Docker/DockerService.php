@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Docker;
 
-use App\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Docker\Contracts\DockerImage;
+use App\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Docker\Data\BuildStepData;
+use App\Docker\Data\ContainerStateData;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
@@ -85,6 +86,24 @@ final readonly class DockerService implements DockerServiceContract
     public function stopContainer(string $containerId): void
     {
         $this->engine()->post("/containers/{$containerId}/stop")->throw();
+    }
+
+    public function outputOf(string $containerId): string
+    {
+        return $this->engine()->get("/containers/{$containerId}/logs?stdout=1&stderr=1")->throw()->body();
+    }
+
+    public function exitCodeOf(string $containerId): int|null
+    {
+        $inspection = $this->engine()->get("/containers/{$containerId}/json")->throw();
+        $state = ContainerStateData::from($inspection->json('State'));
+
+        return $state->isRunning ? null : $state->exitCode;
+    }
+
+    public function removeContainer(string $containerId): void
+    {
+        $this->engine()->delete("/containers/{$containerId}?force=true")->throw();
     }
 
     /**

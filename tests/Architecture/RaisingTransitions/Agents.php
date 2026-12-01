@@ -16,6 +16,7 @@ return [
     'SessionToken::revokeAt',
     'AgentSession::endAt',
     'AgentSession::handSkills',
+    'AgentSession::changeRunSettings',
     'AgentSession::recordHeartbeatAt',
     'StopCheck::settle',
     'StopCheck::certify',

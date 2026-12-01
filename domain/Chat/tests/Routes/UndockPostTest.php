@@ -33,7 +33,7 @@ final class UndockPostTest extends GuardedRouteEntryTestCase
         $this->journal->recordCommands()->recorderReplies($call->replies);
         $chat = '/chat?agent=01m8b0000000000000000agent&dock=page-2';
 
-        $this->journal->route('POST', 'chat.undock', payload: $call->payload, headers: ['referer' => $chat])
+        $this->journal->post('chat.undock', payload: $call->payload, headers: ['referer' => $chat])
             ->assertRedirect($chat);
     }
 

@@ -41,7 +41,7 @@ final class CreateChatMessageTest extends TestCase
 
     public function test_an_authored_record_shows_in_the_chat_as_a_message_of_its_type(): void
     {
-        $source = $this->journal->post('Planner', $this->chat, 'The build is green.');
+        $source = $this->journal->postMessage('Planner', $this->chat, 'The build is green.');
 
         $chatMessageId = $this->journal->run(
             new CreateChatMessageCommand(

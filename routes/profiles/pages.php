@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 use App\Accounts\AccountOwnerCheck;
 use App\Http\Controllers\AccountsController;
-use App\Http\Controllers\AddAccountController;
+use App\Http\Controllers\CancelSignInController;
 use App\Http\Controllers\ProfilesController;
 use App\Http\Controllers\RemoveAccountController;
 use App\Http\Controllers\RenameAccountController;
+use App\Http\Controllers\SetStartDefaultsController;
+use App\Http\Controllers\SignInAgainController;
+use App\Http\Controllers\SignInChallengeController;
 use App\Http\Controllers\Skills\SetSkillAccessController;
 use App\Http\Controllers\Skills\SkillsController;
 use App\Http\Controllers\Skills\TurnSkillOffController;
 use App\Http\Controllers\Skills\TurnSkillOnController;
+use App\Http\Controllers\StartSignInController;
+use App\Http\Controllers\SubmitSignInCodeController;
 use App\Navigation\DeclaredPages;
 use App\Text\StableKey;
 use Illuminate\Support\Facades\Route;
@@ -21,9 +26,6 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('accounts.accounts')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
-    Route::post('accounts', AddAccountController::class)
-        ->name('accounts.add')
-        ->middleware('journal.check:'.AccountOwnerCheck::class);
     Route::get('accounts/profiles', ProfilesController::class)
         ->name('accounts.profiles')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
@@ -58,10 +60,28 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->whereUlid('account')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::post('accounts/{account}/start-defaults', SetStartDefaultsController::class)
+        ->name('accounts.start-defaults')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
     Route::patch('accounts/{account}', RenameAccountController::class)
         ->name('accounts.rename')
         ->middleware('journal.check:'.AccountOwnerCheck::class);
+    Route::post('accounts/sign-ins', StartSignInController::class)
+        ->name('accounts.start-sign-in')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
+    Route::post('accounts/{account}/sign-in-again', SignInAgainController::class)
+        ->name('accounts.sign-in-again')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
     Route::delete('accounts/{account}', RemoveAccountController::class)
         ->name('accounts.remove')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
+    Route::post('accounts/sign-ins/{attempt}/challenge', SignInChallengeController::class)
+        ->name('accounts.challenge')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
+    Route::post('accounts/sign-ins/{attempt}/code', SubmitSignInCodeController::class)
+        ->name('accounts.submit-code')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
+    Route::post('accounts/sign-ins/{attempt}/cancel', CancelSignInController::class)
+        ->name('accounts.cancel-sign-in')
         ->middleware('journal.check:'.AccountOwnerCheck::class);
 });

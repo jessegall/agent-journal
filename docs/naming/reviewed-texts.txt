@@ -2,6 +2,7 @@ ${diagnostic.code}: ${diagnostic.message}
 ${gathered.length} new outcomes
 ${hit.title}, ${hit.locationLabel}
 ${node.line}: ${node.label}
+${option.description} ${option.billingNote}
 01JPAGEREQUESTMESSAGE00000
 1 day
 1 hour
@@ -13,12 +14,15 @@ A note for it (optional)
 A sample run: it shows what the command does and gives no result.
 A share of a {{ recordType }}.
 Access
+Account
 Accounts
 Activate this bundle
 Add a secret
 Add a skill
 Add account
 Add an account
+Add another
+Add it as a new account
 Agent pages
 Agents in this project
 Alias
@@ -40,11 +44,14 @@ Ask for help
 Attempt
 Audit
 Back
+Back to Accounts
 Before you share
 Breadcrumb
 Build
 Cancel
+Cancel sign-in
 Cancel start
+Cancelling the sign-in…
 Cannot load it.
 Change the last answer
 Chats
@@ -52,11 +59,14 @@ Check and switch
 Check output restored to the disk
 Check status
 Checked reader revision
+Checking the sign-in with {{ driverLabel(driver) }}…
 Checking your notifications again…
 Choices
 Choose a project
 Choose a source
 Choose a source:
+Choose a way to sign in to continue.
+Choose another way
 Choose one
 Chosen: {{ describeRange(chosen) }}.
 Classifying a command does not allow it to run.
@@ -65,6 +75,7 @@ Clear the search
 Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
 Close
+Code from the sign-in page
 Code theme
 Codex
 Coding where the way is clear.
@@ -82,12 +93,21 @@ Complex coding that needs invention.
 Complex work
 Configure a gateway
 Confirm
+Continue
+Continues on its own
 Contract
+Copy code
+Copy failed. Select the link below and copy it yourself.
+Copy link
+Copy the code the page shows when you are done.
 Copy the command
+Could not reach the journal for this sign-in. It keeps waiting.
 Couldn't load notifications
 Couldn't refresh notifications
 Dark
 Default
+Default for new chats
+Default for new starts
 Delete
 Detail
 Disable
@@ -99,15 +119,20 @@ Doc {{ number }} · {{ title }}
 Documents
 Domain off
 Domains
+Done
 Drafted by {{ agent }}. Nothing is saved until you submit.
 Drafting
+Driver
 Driver version
 Dropped compared with the rule in use: {{ revision.removedClasses.join(", ") || "none" }}
 Earlier fixes
 Edit
+Effort for new starts
 Email
 End session
+Enter this code there when it asks.
 Errors {{ summary.errors }}
+Estimated USD value observed by the journal. It covers only the sessions the journal ran.
 Every host reaches the journal and runs its release, and nothing else needs your attention.
 Every profile reads it
 Every skill is added
@@ -116,6 +141,7 @@ Examples
 Exceptional work
 Exit codes not seen in a sample yet: {{ data.unsampledStatuses.join(", ") }}
 Expires before
+Expires {{ dateOnly(account.expiresAt) }}
 Failed
 Find
 Find an agent
@@ -134,6 +160,7 @@ Hide it until it changes
 Hide pop-ups for now
 Home
 How many run
+How to sign in
 Idle
 Ignore
 Ignored
@@ -141,8 +168,14 @@ In the panel
 Interrupt
 Interrupting
 Invalid settings
+It has no email, so give it a name you'll recognise.
+It is
+It waits until it expires. Resume it from the Accounts header, or cancel it now.
 Journal operation
 Keep me signed in
+Keep the sign-in waiting?
+Keep waiting
+Kept in the account's own folder and never shown again.
 Keyboard help
 Keyboard shortcuts
 KiB
@@ -150,6 +183,7 @@ Last
 Leave blank to keep the stored one
 Left to spend
 Light
+Link copied.
 Linked
 Linked records
 Listener port
@@ -164,11 +198,14 @@ Mark all read
 Mark read
 Menus and lists
 Mermaid
+Model for new starts
 Module bundles waiting
 More
 More agents
 More pages
 Name
+Name this account
+Needs sign-in
 Network
 New compared with the rule in use: {{ revision.addedClasses.join(", ") || "none" }}
 New notifications
@@ -212,6 +249,8 @@ Offline: start the sharing service.
 Older entries
 On
 One at a time
+One piece of text, without spaces.
+Only one new {{ driverLabel(shownDriver) }} account signs in at a time. Resume this one, or cancel it and choose again.
 Only when you ask for it.
 Open
 Open ${item.label}
@@ -224,6 +263,8 @@ Open keyboard help
 Open terminal
 Open the chat
 Open the draft
+Open the {{ label }} sign-in page and sign in.
+Open ↗
 Operation
 Ordinary
 Other ways to write it: {{ revision.spellings.join(", ") || "none" }}
@@ -237,6 +278,7 @@ Package install
 Page {{ page }} of {{ lastPage }}
 Pages
 Password
+Paste it below and send it.
 Period
 Pool empty
 Pool too large
@@ -273,12 +315,15 @@ Reads it before it starts.
 Ready
 Reason
 Reason to retire it
+Reconnecting to the sign-in…
 Reconnecting…
 Record type
 Recorded
 Reject
-Remove
+Remove account
 Remove stored output ({{ storedBytes }} bytes)
+Removed
+Removing
 Reply
 Request: ${props.detail.request.operation}
 Requests
@@ -286,6 +331,7 @@ Reset
 Reset to defaults
 Resize panes
 Restore revision {{ revision }}
+Resume
 Retire revision {{ data.activeRevision }}
 Retired
 Retry
@@ -303,6 +349,7 @@ Run {{ run.id }}
 Run {{ sample.runId }}: {{ sample.parts.join("; ") }}
 Runs
 Samples
+Save
 Save gateway
 Save preview
 Save revision {{ revision + 1 }}
@@ -320,6 +367,7 @@ Searching
 Secrets
 Send
 Send again
+Send code
 Sent
 Session not verified
 Settings
@@ -341,10 +389,16 @@ Show or hide the sidebar
 Show pop-ups again
 Show problems
 Show skills
+Show the account
 Show them again
 Showing earlier results. {{ reason }}
+Shown in the account list and the agent bar.
 Sign in
+Sign in again
 Sign out
+Sign-in
+Signed in
+Signed in as {{ accountIdentity }}.
 Simplest work
 Since {{ clock.format(new Date(problem.since)) }}
 Skill · {{ skill.source }}
@@ -353,8 +407,10 @@ Sorting a command into kinds does not allow it to run, and a sample run only sho
 Source text
 Sources
 Spent
+Start again
 Start refused
 Starting
+Starting the sign-in…
 State
 Status unknown
 Status: {{ part.lifecycle }}, ended by {{ part.end }}
@@ -377,13 +433,17 @@ The comment was not sent. Your text is kept.
 The desk
 The draft is ready. Drafted by {{ draft.agent }}.
 The driver a start chooses first; you can still choose another.
+The driver's own
+The effort new starts run on this account; the driver's own when none is chosen.
 The gateway provider can see the public address and everything a share shows.
 The kind of agent it is.
+The model new starts run on this account; the driver's own when none is chosen.
 The project has no rule of its own yet.
 The project's files could not be read.
 The rule in use
 The search could not be completed.
 The source holds Markdown marks (such as ** or a link) that the page shows as formatting.
+This account must sign in again.
 This cannot be shown here.
 This driver cannot run in a container.
 This item is unavailable
@@ -392,7 +452,10 @@ This profile is retired.
 This project is empty
 This run was removed.
 This search expired.
+This sign-in is already running
+This usually takes a few seconds. You can close this window: the account appears in the list when it is ready.
 To
+To renew it, choose Sign in again on the account.
 Turning off traffic inspection does not hide the content from the provider.
 Type
 Type a command, a page, a task, a document or a file
@@ -401,7 +464,9 @@ Type at least {{ MINIMUM_CHARACTERS }} characters to search.
 Undo
 Unknown
 Update share {{ liveShare.number }}
+Usage
 Usage unavailable
+Use
 Use the dark color scheme
 Use the light color scheme
 Use these lines
@@ -412,6 +477,7 @@ Version {{ version }}, lines {{ firstLine }}–{{ lastLine }}
 Waiting
 Waiting for an answer
 Waiting for sign-in
+Waiting for you to finish on the {{ label }} sign-in page…
 Warnings {{ summary.warnings }}
 What
 What it says
@@ -419,6 +485,7 @@ What the journal is and how to read and write its records.
 What to do
 When
 Where the request stands
+Where to get it.
 Whether one is reused or a new one starts for each job.
 Who
 Who helps
@@ -428,20 +495,27 @@ Working
 Write
 Writes
 You can approve once the request is ready for review; a check first needs a checked reader.
+You can change it later from the list.
+You can close this window: the sign-in keeps waiting. Resume it from the Accounts header.
 Your comment
+Your last answer did not arrive. Paste it again.
+Your last code did not arrive. Paste it again.
 a file the user names on the command line, wherever it lies
 a sharing gateway's program in the host's tool folders
 as {{ sample.approvedClasses.join(", ") }}
 characters
 classes
 cleared
+default for new starts
 depth
 errors
 executable parts
 exit %s: %s when %s
 fixed
 ignored
+in the list.
 in {{ problem.stream }} bytes {{ problem.start }} to {{ problem.end }}:
+is saved as a {{ driverLabel(driver) }} account.
 label
 ms
 no exit code checked yet: every exit counts as a failure
@@ -482,5 +556,11 @@ warnings
 {{ summary.length }} more outcomes
 {{ window.value }}% used
 · Drag onto an agent
+· device sign-in
+· sign-in page
+← Back
+← Stay
 ↑ ↓ choose · Enter runs it · Esc closes
 ↑ ↓ move · Esc closes
+✓ Saved
+✓ {{ method.title }} works.

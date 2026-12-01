@@ -12,6 +12,11 @@ use Illuminate\Foundation\Http\FormRequest;
 final class RenameAccountRequest extends FormRequest
 {
     /**
+     * The longest name an account takes.
+     */
+    public const int LABEL_LIMIT = 80;
+
+    /**
      * @return array<string, list<string>>
      */
     public function rules(): array
@@ -20,7 +25,7 @@ final class RenameAccountRequest extends FormRequest
             'label' => [
                 'required',
                 'string',
-                'max:'.AddAccountRequest::LABEL_LIMIT,
+                'max:'.self::LABEL_LIMIT,
             ],
         ];
     }

@@ -24,7 +24,7 @@ final class RetryDeliveryTest extends TestCase
             ->agent('Planner')
             ->sharedInbox('Owner', 'Planner');
         $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
-        $message = $this->journal->post('Owner', $chat, 'Run the build.');
+        $message = $this->journal->postMessage('Owner', $chat, 'Run the build.');
         $message->failDelivery('The start was refused.', CarbonImmutable::now());
 
         $this->assertThrows(

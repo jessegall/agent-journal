@@ -38,7 +38,7 @@ final class ReadMessageTest extends TestCase
 
     public function test_a_member_reads_the_message_and_the_read_is_kept(): void
     {
-        $message = $this->journal->post('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Start the build.');
+        $message = $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Start the build.');
 
         $shown = $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
 
@@ -52,7 +52,7 @@ final class ReadMessageTest extends TestCase
 
     public function test_a_message_of_an_inbox_the_reader_is_not_in_is_refused(): void
     {
-        $message = $this->journal->post('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Start the build.');
+        $message = $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Start the build.');
 
         $this->assertThrows(
             fn () => $this->journal->actAs('Stranger')->run(new ReadMessageCommand($message->id)),
@@ -65,7 +65,7 @@ final class ReadMessageTest extends TestCase
     {
         $members = array_map($this->journal->actorCalled(...), ['Owner', 'Planner', 'Reviewer']);
         $inbox = Inbox::query()->findOrFail($this->journal->run(new OpenInboxCommand($members, 'Team')));
-        $message = $this->journal->post('Owner', $inbox, 'Start the build.');
+        $message = $this->journal->postMessage('Owner', $inbox, 'Start the build.');
         Event::fake([MessageRead::class]);
 
         $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
@@ -80,7 +80,7 @@ final class ReadMessageTest extends TestCase
 
     public function test_a_reread_keeps_the_first_fact_unique_and_moves_the_last_read_time(): void
     {
-        $message = $this->journal->post('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Start the build.');
+        $message = $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Start the build.');
         Event::fake([MessageRead::class]);
 
         $this->journal->useServerClockAt(CarbonImmutable::parse('2026-11-28 12:00:00'));
@@ -98,7 +98,7 @@ final class ReadMessageTest extends TestCase
     public function test_a_member_who_left_is_refused(): void
     {
         $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
-        $message = $this->journal->post('Owner', $chat, 'Start the build.');
+        $message = $this->journal->postMessage('Owner', $chat, 'Start the build.');
         $this->journal->run(new LeaveInboxCommand($chat->id, [$this->journal->actorCalled('Planner')]));
 
         $this->assertThrows(

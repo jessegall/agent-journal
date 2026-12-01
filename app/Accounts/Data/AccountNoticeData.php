@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Accounts\Data;
+
+use App\Accounts\Enums\AccountNoticeReason;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One open notice about a driver's accounts: the driver, the safe reason, how often and since when.
+ */
+#[TypeScript]
+final class AccountNoticeData extends Data
+{
+    public function __construct(
+        public readonly string $id,
+        public readonly string $driver,
+        public readonly AccountNoticeReason $reason,
+        public readonly int $times,
+        public readonly string $since,
+    ) {}
+}

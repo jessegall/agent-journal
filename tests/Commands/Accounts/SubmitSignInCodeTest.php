@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Accounts;
+
+use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
+use App\Accounts\Commands\StartSignIn\StartSignInCommand;
+use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
+use App\Accounts\Enums\SignInMethod;
+use App\Accounts\Enums\SignInStatus;
+use App\Accounts\Exceptions\SignInRefused;
+use App\Drivers\DriverService;
+use App\Files\Contracts\Files;
+use App\Files\Enums\Place;
+use App\Models\Accounts\Account;
+use App\Models\Accounts\SignInAttempt;
+use App\Values\FilePath;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * A pasted secret signs the account in at once and writes its login into the account's folder; an answer to a
+ * sign-in that no longer waits is refused.
+ */
+#[TestsCommand(SubmitSignInCodeCommand::class)]
+final class SubmitSignInCodeTest extends TestCase
+{
+    use RefreshHookDatabase;
+    use UsesTemporaryPlaces;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->placeInTemporaryFolder(Place::Accounts);
+        $this->journal->owner();
+    }
+
+    public function test_a_pasted_secret_adds_a_signed_in_account_with_its_login(): void
+    {
+        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+
+        $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
+
+        $attempt = SignInAttempt::findById($attemptId);
+        $this->assertSame(SignInStatus::Complete, $attempt->status);
+        $account = Account::query()->findOrFail($attempt->result_account_id);
+        $this->assertSame(SignInMethod::ProviderToken, $account->sign_in_method);
+        $this->assertTrue($this->hasLogin($account));
+    }
+
+    public function test_signing_in_again_keeps_the_account_and_renews_its_login(): void
+    {
+        $account = $this->journal->createAccount('Work');
+        $attemptId = $this->journal->asOwner(new SignInAgainCommand($account->id));
+
+        $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
+
+        $this->assertSame($account->id, SignInAttempt::findById($attemptId)->result_account_id);
+        $this->assertSame(1, Account::query()->count());
+        $this->assertTrue($this->hasLogin($account));
+    }
+
+    public function test_an_answer_to_a_sign_in_that_no_longer_waits_is_refused(): void
+    {
+        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+        $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
+
+        $this->expectException(SignInRefused::class);
+
+        $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
+    }
+
+    private function hasLogin(Account $account): bool
+    {
+        $file = basename($this->app->make(DriverService::class)->get($account->driver)->credentialsFile());
+
+        return $this->app->make(Files::class)->exists(FilePath::in(Place::Accounts, "{$account->id}/{$file}"));
+    }
+}

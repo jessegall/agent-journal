@@ -11,6 +11,7 @@ use App\Concerns\OrdersById;
 use App\Events\Sessions\AgentSessionEnded;
 use App\Events\Sessions\AgentSessionHeartbeatRecorded;
 use App\Events\Sessions\SessionOpened;
+use App\Events\Sessions\SessionSettingsChanged;
 use App\Events\Sessions\SessionSkillsHanded;
 use App\Models\Sessions\SessionToken;
 use App\Models\Skills\SkillGeneration;
@@ -139,6 +140,17 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
+     * The session's next runs use this model and effort.
+     */
+    public function changeRunSettings(string $model, string $effort): void
+    {
+        $this->model = $model;
+        $this->effort = $effort;
+        $this->saveAndAssert();
+        $this->raise(new SessionSettingsChanged($this->id));
+    }
+
+    /**
      * Ends the session at the given time; no run of it starts any more.
      */
     public function endAt(CarbonImmutable $time): void
@@ -220,6 +232,35 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * Each account's newest sessions, newest first, by account id; at most the limit per account.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, list<self>>
+     */
+    public static function findRecentOfAccounts(array $ids, int $limit): array
+    {
+        $recent = [];
+
+        foreach (self::query()->recentOfEachAccount($ids, $limit)->get() as $session) {
+            $recent[$session->account_id][] = $session;
+        }
+
+        return $recent;
+    }
+
+    /**
+     * How many running sessions each account has, by account id; an account with none is left out.
+     *
+     * @param  list<string>  $accountIds
+     * @return array<string, int>
+     */
+    public static function resolveRunningCountsOf(array $accountIds): array
+    {
+        return self::query()->running()->ofAccounts($accountIds)->countedByAccount()
+            ->pluck('running_count', 'account_id')->map(fn (mixed $count) => (int) $count)->all();
+    }
 
     /**
      * Whether the session of this id has ended.
@@ -343,6 +384,43 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function ofAccounts(Builder $query, array $ids): void
+    {
+        $query->whereIn('account_id', $ids);
+    }
+
+    /**
+     * Each account's newest sessions, at most the limit of each, newest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function recentOfEachAccount(Builder $query, array $ids, int $limit): void
+    {
+        $placed = self::query()->ofAccounts($ids)->select('*')
+            ->selectRaw('row_number() over (partition by account_id order by created_at desc, id desc) as account_place');
+
+        $query->fromSub($placed, $this->getTable())->where('account_place', '<=', $limit)
+            ->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * One row per account with its count of the sessions read, as running_count.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function countedByAccount(Builder $query): void
+    {
+        $query->selectRaw('account_id, count(*) as running_count')->groupBy('account_id');
+    }
 
     /**
      * @param  Builder<self>  $query

@@ -1,0 +1,258 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Accounts;
+
+use App\Accounts\Enums\SignInMethod;
+use App\Accounts\Enums\SignInStatus;
+use App\Accounts\Exceptions\SignInRefused;
+use App\Accounts\Jobs\WatchSignIn;
+use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\Values\ContainerStart;
+use App\Docker\Values\Mount;
+use App\Drivers\AgentImageService;
+use App\Drivers\Contracts\ContainerSignIn;
+use App\Drivers\Contracts\PastedSignIn;
+use App\Drivers\DriverService;
+use App\Files\Contracts\Files;
+use App\Files\Enums\Permissions;
+use App\Files\Enums\Place;
+use App\Files\Values\Depth;
+use App\Models\Accounts\Account;
+use App\Models\Accounts\SignInAttempt;
+use App\Values\FilePath;
+use Carbon\CarbonImmutable;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Str;
+use SensitiveParameter;
+
+/**
+ * Signs accounts in: a pasted secret is written as the driver's login at once; a login the driver runs itself goes in
+ * a container of its image, shows its challenge on the page, takes back the user's code when it asks for one, and its
+ * login file moves into the account's folder once it succeeded.
+ */
+final readonly class AccountSignInService
+{
+    /**
+     * The user agents' drivers run as in their containers.
+     */
+    private const int AGENT_USER = 10001;
+
+    /**
+     * Where a sign-in's own folders live, under the accounts volume.
+     */
+    private const string SIGN_INS = 'sign-ins';
+
+    public function __construct(
+        private DriverService $drivers,
+        private AccountLoginService $logins,
+        private AgentImageService $images,
+        private Docker $docker,
+        private Files $files,
+        private Dispatcher $jobs,
+        #[Config('journal.accounts.root')]
+        private string $accounts,
+    ) {}
+
+    /**
+     * Starts a sign-in of the driver by the method, for the saved account or a new one.
+     *
+     * @throws SignInRefused
+     */
+    public function start(string $driverKey, SignInMethod $method, Account|null $account): SignInAttempt
+    {
+        $protocol = $this->drivers->signInProtocolOf($driverKey, $method);
+        $attempt = SignInAttempt::create($driverKey, $method, $account?->id);
+
+        if ($protocol instanceof ContainerSignIn) {
+            $this->jobs->dispatch(new WatchSignIn($attempt->id));
+        }
+
+        return $attempt;
+    }
+
+    /**
+     * Takes what the user gave a waiting sign-in: a pasted secret signs the account in at once; a code goes to the
+     * driver's login, which goes on by itself.
+     *
+     * @throws SignInRefused
+     */
+    public function submit(SignInAttempt $attempt, #[SensitiveParameter] string $answer): void
+    {
+        $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
+        $attempt->takeAnswer();
+
+        if ($protocol instanceof PastedSignIn) {
+            $account = $this->accountFor($attempt);
+            $this->logins->write($account->id, $protocol, $answer);
+            $attempt->complete($account->id);
+
+            return;
+        }
+
+        $this->files->write($this->answerFolder($attempt)->child('code'), $answer, Permissions::Shared);
+    }
+
+    /**
+     * Ends a sign-in the user gave up, and its container with it.
+     */
+    public function cancel(SignInAttempt $attempt): void
+    {
+        $this->clearUp($attempt);
+        $attempt->end(SignInStatus::Cancelled, 'The sign-in was cancelled.');
+    }
+
+    /**
+     * Looks at a sign-in once: starts its login, shows its challenge, and ends it when its login exited or its time
+     * ran out; answers whether it still needs watching.
+     */
+    public function watch(SignInAttempt $attempt): bool
+    {
+        if (! $attempt->isLive()) {
+            return false;
+        }
+
+        $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
+
+        if (! $protocol instanceof ContainerSignIn) {
+            return false;
+        }
+
+        if ($attempt->hasExpired(CarbonImmutable::now())) {
+            $this->clearUp($attempt);
+            $attempt->end(SignInStatus::Expired, 'The sign-in took too long.');
+
+            return false;
+        }
+
+        if ($attempt->container_id === null) {
+            $attempt->runIn($this->startLogin($attempt, $protocol));
+
+            return true;
+        }
+
+        $output = $this->docker->outputOf($attempt->container_id);
+        $challenge = $protocol->challengeFrom($output);
+
+        if ($attempt->status === SignInStatus::Starting && $challenge !== null) {
+            $attempt->showChallenge($challenge->address, $challenge->code);
+        }
+
+        $exitCode = $this->docker->exitCodeOf($attempt->container_id);
+
+        if ($exitCode === null) {
+            return true;
+        }
+
+        $this->finish($attempt, $exitCode === 0, $output);
+
+        return false;
+    }
+
+    private function startLogin(SignInAttempt $attempt, ContainerSignIn $protocol): string
+    {
+        $driver = $this->drivers->get($attempt->driver);
+        $config = $this->configFolder($attempt);
+        $answers = $this->answerFolder($attempt);
+        $this->files->makeFolder($config, Permissions::OwnerOnly);
+        $this->files->changeOwner($config, self::AGENT_USER);
+        $this->files->makeFolder($answers, Permissions::Shared);
+
+        $image = $this->images->prepare($driver);
+        $this->docker->buildImage($image);
+
+        return $this->docker->startContainer(new ContainerStart(
+            $image->name(),
+            'journal-sign-in-'.Str::lower($attempt->id),
+            $protocol->command(),
+            [],
+            [],
+            [
+                new Mount($this->hostPathOf($config), $protocol->configFolder(), false),
+                new Mount($this->hostPathOf($answers), dirname(ContainerSignIn::ANSWER_FILE), true),
+            ],
+        ))->id;
+    }
+
+    /**
+     * A login that exited cleanly and left the driver's login file signs the account in; anything else ends the
+     * sign-in with the login's last words.
+     */
+    private function finish(SignInAttempt $attempt, bool $isClean, string $output): void
+    {
+        $driver = $this->drivers->get($attempt->driver);
+        $login = $this->configFolder($attempt)->child(basename($driver->credentialsFile()));
+
+        if (! $isClean || ! $this->files->exists($login)) {
+            $this->clearUp($attempt);
+            $attempt->end(SignInStatus::Failed, $this->lastLineOf($output));
+
+            return;
+        }
+
+        $account = $this->accountFor($attempt);
+        $folder = FilePath::in(Place::Accounts, $account->id);
+        $this->files->makeFolder($folder, Permissions::OwnerOnly);
+        $this->files->changeOwner($folder, self::AGENT_USER);
+        $this->files->move($login, $folder->child($login->name()));
+        $this->clearUp($attempt);
+        $attempt->complete($account->id);
+    }
+
+    /**
+     * The saved account a sign-in again is for, signed in by its method now; or a new account named after the method.
+     */
+    private function accountFor(SignInAttempt $attempt): Account
+    {
+        if ($attempt->account_id !== null) {
+            $account = Account::query()->findOrFail($attempt->account_id);
+            $account->signInAgain($attempt->method);
+
+            return $account;
+        }
+
+        $label = $attempt->method->accountNameFor($this->drivers->get($attempt->driver)->label());
+
+        return Account::create($attempt->driver, $label, $attempt->method);
+    }
+
+    /**
+     * Removes the sign-in's container and its folders; a sign-in that never ran has neither.
+     */
+    private function clearUp(SignInAttempt $attempt): void
+    {
+        if ($attempt->container_id !== null) {
+            $this->docker->removeContainer($attempt->container_id);
+        }
+
+        $this->files->deleteFolder(FilePath::in(Place::Accounts, self::SIGN_INS."/{$attempt->id}"), Depth::levels(8));
+    }
+
+    private function configFolder(SignInAttempt $attempt): FilePath
+    {
+        return FilePath::in(Place::Accounts, self::SIGN_INS."/{$attempt->id}/config");
+    }
+
+    private function answerFolder(SignInAttempt $attempt): FilePath
+    {
+        return FilePath::in(Place::Accounts, self::SIGN_INS."/{$attempt->id}/answer");
+    }
+
+    /**
+     * The folder's path as the agent daemon mounts it: the accounts volume sits at the same path there.
+     */
+    private function hostPathOf(FilePath $folder): string
+    {
+        return "{$this->accounts}/{$folder->relative}";
+    }
+
+    private function lastLineOf(string $output): string
+    {
+        $plain = (string) preg_replace('/\x1b\[[0-9;]*m/', '', $output);
+        $lines = array_filter(array_map('trim', preg_split('/\R/', $plain) ?: []));
+
+        return mb_substr((string) (end($lines) ?: 'The sign-in ended without signing in.'), 0, 500);
+    }
+}

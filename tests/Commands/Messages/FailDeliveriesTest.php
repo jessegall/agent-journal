@@ -25,8 +25,8 @@ final class FailDeliveriesTest extends TestCase
             ->agent('Planner')
             ->sharedInbox('Owner', 'Planner');
         $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
-        $waiting = $this->journal->post('Owner', $chat, 'Run the build.');
-        $delivered = $this->journal->post('Owner', $chat, 'Read the plan.');
+        $waiting = $this->journal->postMessage('Owner', $chat, 'Run the build.');
+        $delivered = $this->journal->postMessage('Owner', $chat, 'Read the plan.');
         $delivered->markDelivered(CarbonImmutable::now());
 
         $this->journal->runAsJournal(

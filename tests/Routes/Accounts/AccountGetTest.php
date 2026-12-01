@@ -19,19 +19,18 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'accounts.account')]
 final class AccountGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_page_lists_the_accounts_with_their_driver(): void
+    public function test_the_page_reads_the_chosen_account_beside_the_list(): void
     {
-        $journal = $this->journal->owner()->account('Work')->account('Home');
-        $work = $journal->accountCalled('Work');
+        $journal = $this->journal->owner()->account('Home');
+        $work = $journal->createAccount('Work');
 
         $this->actingAs($journal->ownerUser())
             ->get(route('accounts.account', ['account' => $work->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(AccountsController::PAGE)
-                ->has('accounts', 2)
-                ->where('accounts.0.label', 'Home')
-                ->where('accounts.1.id', $work->id)
-                ->where('accounts.1.driver', $work->driver)
+                ->has('accounts.rows', 2)
+                ->where('reader.account.id', $work->id)
+                ->where('reader.account.driver', $work->driver)
                 ->etc());
     }
 

@@ -6,6 +6,7 @@ namespace Tests\Support\Seeding;
 
 use App\Access\AccessSettings;
 use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
+use App\Accounts\Enums\SignInMethod;
 use App\Agents\AgentCreation;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Bus\Enums\CommandEntry;
@@ -319,6 +320,14 @@ final class TestJournal
     }
 
     /**
+     * The agent the naming verb makes, running its session, given back at once instead of read back by its name.
+     */
+    public function createAgent(string $name, string $profile = 'agent'): Agent
+    {
+        return $this->agent($name, $profile)->agentCalled($name);
+    }
+
+    /**
      * An agent on the profile with its personal inbox and no session yet, in the local project or the named one.
      */
     public function idleAgent(
@@ -394,7 +403,7 @@ final class TestJournal
             throw FixtureRefused::occupiedAlias($label, 'account');
         }
 
-        $this->accounts[$label] = Account::create($driver, $label);
+        $this->accounts[$label] = Account::create($driver, $label, SignInMethod::ApiKey);
 
         return $this;
     }
@@ -417,7 +426,7 @@ final class TestJournal
      */
     private function testAccountOf(string $driver): Account
     {
-        return $this->testAccounts[$driver] ??= Account::create($driver, "Test {$driver} account");
+        return $this->testAccounts[$driver] ??= Account::create($driver, "Test {$driver} account", SignInMethod::ApiKey);
     }
 
     /**
@@ -690,9 +699,9 @@ final class TestJournal
     /**
      * A message the user or agent of this name posts to the inbox, under the inbox's next number.
      */
-    public function post(string $sender, Inbox $inbox, string $body): Message
+    public function postMessage(string $sender, Inbox $inbox, string $body): Message
     {
-        return $this->inboxes->post($inbox, $this->agents[$sender] ?? $this->userCalled($sender), $body);
+        return $this->inboxes->postMessage($inbox, $this->agents[$sender] ?? $this->userCalled($sender), $body);
     }
 
     public function ownerUser(): User

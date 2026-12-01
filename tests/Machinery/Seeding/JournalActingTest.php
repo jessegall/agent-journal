@@ -152,8 +152,8 @@ final class JournalActingTest extends TestCase
     public function test_a_command_run_as_an_agent_id_or_a_start_is_that_agents_and_leaves_it_acting(): void
     {
         $this->journal->owner()->agent('Ada')->agent('Bea')->sharedInbox('Owner', 'Ada')->sharedInbox('Owner', 'Bea');
-        $this->journal->post('Owner', $this->journal->sharedInboxOf('Owner', 'Ada'), 'For Ada.');
-        $this->journal->post('Owner', $this->journal->sharedInboxOf('Owner', 'Bea'), 'For Bea.');
+        $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Ada'), 'For Ada.');
+        $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Bea'), 'For Bea.');
         $ada = $this->journal->agentCalled('Ada')->id;
 
         $byId = $this->journal->runAsAgentId($ada, new ReadUnreadMessagesCommand());

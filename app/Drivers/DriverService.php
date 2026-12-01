@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Accounts\Enums\SignInMethod;
+use App\Accounts\Exceptions\SignInRefused;
 use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\SignInProtocol;
 use App\Drivers\Exceptions\DriverUnknown;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Container\Container;
@@ -43,5 +46,24 @@ final readonly class DriverService
         }
 
         throw DriverUnknown::forKey($key);
+    }
+
+    /**
+     * The driver's way to sign in by the method.
+     *
+     * @throws DriverUnknown
+     * @throws SignInRefused
+     */
+    public function signInProtocolOf(string $key, SignInMethod $method): SignInProtocol
+    {
+        $driver = $this->get($key);
+
+        foreach ($driver->signInProtocols() as $protocol) {
+            if ($protocol->method() === $method) {
+                return $protocol;
+            }
+        }
+
+        throw SignInRefused::methodUnavailable($driver->label(), $method);
     }
 }

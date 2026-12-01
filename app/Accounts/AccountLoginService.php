@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts;
 
-use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\PastedSignIn;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
@@ -26,18 +26,20 @@ final readonly class AccountLoginService
     public function __construct(private Files $files) {}
 
     /**
-     * Writes the pasted login into the account's folder as the file the driver reads, owned by the agents'
-     * user and readable by it alone.
+     * Writes the files the pasted secret signs the account in with into its folder, owned by the agents' user and
+     * readable by it alone.
      */
-    public function write(string $accountId, AgentDriver $driver, #[SensitiveParameter] string $login): void
+    public function write(string $accountId, PastedSignIn $signIn, #[SensitiveParameter] string $secret): void
     {
         $folder = FilePath::in(Place::Accounts, $accountId);
-        $file = $folder->child(basename($driver->credentialsFile()));
-
         $this->files->makeFolder($folder, Permissions::OwnerOnly);
-        $this->files->write($file, $driver->loginFileOf($login), Permissions::OwnerOnly);
         $this->files->changeOwner($folder, self::AGENT_USER);
-        $this->files->changeOwner($file, self::AGENT_USER);
+
+        foreach ($signIn->loginFilesOf($secret) as $name => $bytes) {
+            $file = $folder->child($name);
+            $this->files->write($file, $bytes, Permissions::OwnerOnly);
+            $this->files->changeOwner($file, self::AGENT_USER);
+        }
     }
 
     /**

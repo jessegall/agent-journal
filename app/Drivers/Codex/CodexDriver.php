@@ -6,6 +6,7 @@ namespace App\Drivers\Codex;
 
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Enums\MarkTone;
+use App\Drivers\Enums\SignInCodeDirection;
 use App\Drivers\Values\AgentRun;
 
 /**
@@ -15,6 +16,11 @@ use App\Drivers\Values\AgentRun;
  */
 final readonly class CodexDriver implements AgentDriver
 {
+    /**
+     * The name of Codex's login file, in its folder and in an account's.
+     */
+    public const string CREDENTIALS_FILE = 'auth.json';
+
     public function key(): string
     {
         return 'codex';
@@ -35,14 +41,9 @@ final readonly class CodexDriver implements AgentDriver
         return MarkTone::CurrentColor;
     }
 
-    public function loginLabel(): string
+    public function signInProtocols(): array
     {
-        return 'OpenAI API key';
-    }
-
-    public function loginFileOf(string $login): string
-    {
-        return json_encode(['OPENAI_API_KEY' => $login], JSON_THROW_ON_ERROR);
+        return [new CodexSignIn(), new CodexKeySignIn()];
     }
 
     public function name(): string
@@ -74,11 +75,31 @@ final readonly class CodexDriver implements AgentDriver
 
     public function credentialsFile(): string
     {
-        return '/home/agent/.codex/auth.json';
+        return '/home/agent/.codex/'.self::CREDENTIALS_FILE;
     }
 
     public function skillsFolder(): string
     {
         return '/home/agent/.codex/skills';
+    }
+
+    public function signInCode(): SignInCodeDirection
+    {
+        return SignInCodeDirection::Outgoing;
+    }
+
+    public function models(): array
+    {
+        return ['gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'gpt-6.2-astra'];
+    }
+
+    public function efforts(): array
+    {
+        return ['low', 'medium', 'high'];
+    }
+
+    public function defaultEffort(): string
+    {
+        return 'medium';
     }
 }

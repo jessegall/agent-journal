@@ -263,7 +263,7 @@ final class DockSourceTest extends TestCase
             ->startSession('Dock builder', 'Dock builder')
             ->sessionCalled('Dock builder');
 
-        $message = $this->journal->inboxes()->post(
+        $message = $this->journal->inboxes()->postMessage(
             $this->journal->inboxes()->personal(ActorReference::of($owner)),
             $owner,
             "Build ready\nAll checks passed.",

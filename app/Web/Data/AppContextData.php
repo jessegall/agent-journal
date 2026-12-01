@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Web\Data;
 
 use App\Access\Contracts\SharePolicy;
-use App\Accounts\Data\AccountItemData;
-use App\Accounts\Data\DriverChoiceData;
+use App\Accounts\AccountList;
+use App\Accounts\Data\EligibleAccountsData;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Contracts\CurrentUserResolver;
 use App\Actors\CurrentUser;
 use App\Bus\Contracts\CommandRefusal;
+use App\Drivers\Data\DriverLookData;
 use App\Drivers\DriverService;
-use App\Models\Accounts\Account;
 use App\Navigation\Contracts\NavigationRecords;
 use App\Navigation\Data\NavigationCountsData;
 use App\Navigation\Data\NavigationData;
@@ -67,14 +67,14 @@ final class AppContextData extends Data
     public readonly Lazy|ViewerData $viewer;
 
     /**
-     * @var Lazy|list<DriverChoiceData>
+     * @var Lazy|list<DriverLookData>
      */
     public readonly Lazy|array $drivers;
 
     /**
-     * For the owner, the accounts a new agent may start on, each with its driver.
+     * For the owner, each driver's accounts a new agent may start on, with the model and effort each starts at.
      *
-     * @var Lazy|list<AccountItemData>|Optional
+     * @var Lazy|list<EligibleAccountsData>|Optional
      */
     public readonly Lazy|array|Optional $startAccounts;
 
@@ -147,6 +147,8 @@ final class AppContextData extends Data
         public readonly InstalledVersion $version,
         #[Hidden, FromContainer(DriverService::class)]
         public readonly DriverService $driverService,
+        #[Hidden, FromContainer(AccountList::class)]
+        public readonly AccountList $accountList,
         #[Hidden, FromContainer(ProjectDirectory::class)]
         public readonly ProjectDirectory $projectDirectory,
         #[Hidden, FromContainer(CurrentProject::class)]
@@ -251,7 +253,7 @@ final class AppContextData extends Data
     /**
      * The drivers the journal has, by key and name; a guest is shown none.
      *
-     * @return list<DriverChoiceData>
+     * @return list<DriverLookData>
      */
     private function resolveDrivers(): array
     {
@@ -259,7 +261,7 @@ final class AppContextData extends Data
             return [];
         }
 
-        return array_map(DriverChoiceData::fromDriver(...), $this->driverService->all());
+        return array_map(DriverLookData::fromDriver(...), $this->driverService->all());
     }
 
     private function resolveRefusalCode(): string|Optional
@@ -340,27 +342,21 @@ final class AppContextData extends Data
 
     // ----------[ Internals ]----------
 
-    /**
-     * The signed-in owner; an inbox member or a guest is none.
-     *
-     * @return Option<CurrentUser>
-     */
     private function resolveStartAccounts(): Lazy|Optional
     {
         return $this->ownerUser()
             ->map(fn (CurrentUser $signedIn) => ContextLazy::live(
-                fn () => array_map(
-                    fn (Account $account) => AccountItemData::fromAccount(
-                        $account,
-                        $this->driverService->get($account->driver),
-                    ),
-                    Account::findListed(),
-                ),
+                fn () => $this->accountList->forStarts(),
                 LiveListeners::pageChanges($signedIn->id),
             ))
             ->getOrElse(Optional::create());
     }
 
+    /**
+     * The signed-in owner; an inbox member or a guest is none.
+     *
+     * @return Option<CurrentUser>
+     */
     private function ownerUser(): Option
     {
         return $this->user->filter(fn () => $this->type === ViewerType::Owner);

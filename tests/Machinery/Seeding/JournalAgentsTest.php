@@ -37,6 +37,14 @@ final class JournalAgentsTest extends TestCase
         'links',
     ];
 
+    public function test_a_made_agent_is_given_back_running_its_session(): void
+    {
+        $agent = $this->journal->owner()->createAgent('Writer');
+
+        $this->assertSame('Writer', $agent->name);
+        $this->assertSame($agent->id, $this->journal->sessionOf('Writer')->agent_id);
+    }
+
     public function test_a_stopped_session_ends_and_a_context_start_keeps_its_reminders(): void
     {
         $this->journal->owner()
@@ -74,7 +82,6 @@ final class JournalAgentsTest extends TestCase
         }
     }
 
-
     public function test_an_agent_the_test_did_not_seed_is_refused_by_its_name(): void
     {
         $this->journal->owner()->assertRefused(
@@ -82,5 +89,4 @@ final class JournalAgentsTest extends TestCase
             fn (TestJournal $journal) => $journal->withAgent('Nobody', fn (TestAgent $nobody) => $nobody->retire()),
         );
     }
-
 }

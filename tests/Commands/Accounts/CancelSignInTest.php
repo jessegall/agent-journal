@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Accounts;
+
+use App\Accounts\Commands\CancelSignIn\CancelSignInCommand;
+use App\Accounts\Commands\StartSignIn\StartSignInCommand;
+use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
+use App\Accounts\Enums\SignInMethod;
+use App\Accounts\Enums\SignInStatus;
+use App\Files\Enums\Place;
+use App\Models\Accounts\SignInAttempt;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * The owner gives a running sign-in up; a sign-in that already ended stays as it ended.
+ */
+#[TestsCommand(CancelSignInCommand::class)]
+final class CancelSignInTest extends TestCase
+{
+    use RefreshHookDatabase;
+    use UsesTemporaryPlaces;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->placeInTemporaryFolder(Place::Accounts);
+        $this->journal->owner();
+    }
+
+    public function test_a_waiting_sign_in_is_cancelled(): void
+    {
+        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+
+        $this->journal->asOwner(new CancelSignInCommand($attemptId));
+
+        $this->assertSame(SignInStatus::Cancelled, SignInAttempt::findById($attemptId)->status);
+    }
+
+    public function test_a_finished_sign_in_stays_finished(): void
+    {
+        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+        $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
+
+        $this->journal->asOwner(new CancelSignInCommand($attemptId));
+
+        $this->assertSame(SignInStatus::Complete, SignInAttempt::findById($attemptId)->status);
+    }
+}

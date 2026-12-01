@@ -29,7 +29,11 @@ final class CommandTestRequestsTest extends TestCase
      * The test journal's verbs that send a request.
      */
     private const array JOURNAL_REQUESTS = [
-        'route',
+        'get',
+        'post',
+        'put',
+        'patch',
+        'delete',
         'jsonRoute',
         'mcpTool',
         'mcpFrame',

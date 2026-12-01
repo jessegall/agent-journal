@@ -25,7 +25,7 @@ trait SendsRequests
     private const string MCP_ROUTE = '/agent/mcp/v1';
 
     /**
-     * The named route as the user in place, or as a guest after asGuest(), with the payload as form data.
+     * A GET of the named route as the user in place, or as a guest after asGuest(), with the payload as form data.
      *
      * @param  array<string, mixed>  $parameters
      * @param  array<string, mixed>  $query
@@ -33,13 +33,106 @@ trait SendsRequests
      * @param  array<string, string>  $headers
      * @return TestResponse<Response>
      */
-    public function route(
-        string $method,
+    public function get(
         string $name,
         array $parameters = [],
         array $query = [],
         array $payload = [],
         array $headers = [],
+    ): TestResponse {
+        return $this->sendForm('GET', $name, $parameters, $query, $payload, $headers);
+    }
+
+    /**
+     * A POST to the named route as the user in place, or as a guest after asGuest(), with the payload as form data.
+     *
+     * @param  array<string, mixed>  $parameters
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, string>  $headers
+     * @return TestResponse<Response>
+     */
+    public function post(
+        string $name,
+        array $parameters = [],
+        array $query = [],
+        array $payload = [],
+        array $headers = [],
+    ): TestResponse {
+        return $this->sendForm('POST', $name, $parameters, $query, $payload, $headers);
+    }
+
+    /**
+     * A PUT to the named route as the user in place, or as a guest after asGuest(), with the payload as form data.
+     *
+     * @param  array<string, mixed>  $parameters
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, string>  $headers
+     * @return TestResponse<Response>
+     */
+    public function put(
+        string $name,
+        array $parameters = [],
+        array $query = [],
+        array $payload = [],
+        array $headers = [],
+    ): TestResponse {
+        return $this->sendForm('PUT', $name, $parameters, $query, $payload, $headers);
+    }
+
+    /**
+     * A PATCH to the named route as the user in place, or as a guest after asGuest(), with the payload as form data.
+     *
+     * @param  array<string, mixed>  $parameters
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, string>  $headers
+     * @return TestResponse<Response>
+     */
+    public function patch(
+        string $name,
+        array $parameters = [],
+        array $query = [],
+        array $payload = [],
+        array $headers = [],
+    ): TestResponse {
+        return $this->sendForm('PATCH', $name, $parameters, $query, $payload, $headers);
+    }
+
+    /**
+     * A DELETE of the named route as the user in place, or as a guest after asGuest(), with the payload as form data.
+     *
+     * @param  array<string, mixed>  $parameters
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, string>  $headers
+     * @return TestResponse<Response>
+     */
+    public function delete(
+        string $name,
+        array $parameters = [],
+        array $query = [],
+        array $payload = [],
+        array $headers = [],
+    ): TestResponse {
+        return $this->sendForm('DELETE', $name, $parameters, $query, $payload, $headers);
+    }
+
+    /**
+     * @param  array<string, mixed>  $parameters
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, string>  $headers
+     * @return TestResponse<Response>
+     */
+    private function sendForm(
+        string $method,
+        string $name,
+        array $parameters,
+        array $query,
+        array $payload,
+        array $headers,
     ): TestResponse {
         $uri = self::uriOf($name, $parameters, $query);
 
@@ -175,7 +268,6 @@ trait SendsRequests
 
         return $this;
     }
-
 
     private function signerOf(TestStart|string $start): TestStart
     {

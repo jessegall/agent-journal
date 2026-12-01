@@ -6,6 +6,7 @@ namespace App\Drivers\Claude;
 
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Enums\MarkTone;
+use App\Drivers\Enums\SignInCodeDirection;
 use App\Drivers\Values\AgentRun;
 
 /**
@@ -15,9 +16,14 @@ use App\Drivers\Values\AgentRun;
 final readonly class ClaudeDriver implements AgentDriver
 {
     /**
-     * A setup token lasts a year and is never refreshed in the file, so the file names no end.
+     * The name of Claude Code's credentials file, in its folder and in an account's.
      */
-    private const int NEVER_EXPIRES = 4102444800000;
+    public const string CREDENTIALS_FILE = '.credentials.json';
+
+    /**
+     * The name of the file an account signed in by API key keeps its key in.
+     */
+    public const string API_KEY_FILE = 'api-key';
 
     public function key(): string
     {
@@ -39,21 +45,9 @@ final readonly class ClaudeDriver implements AgentDriver
         return MarkTone::Own;
     }
 
-    public function loginLabel(): string
+    public function signInProtocols(): array
     {
-        return 'Setup token from claude setup-token';
-    }
-
-    public function loginFileOf(string $login): string
-    {
-        return json_encode([
-            'claudeAiOauth' => [
-                'accessToken' => $login,
-                'refreshToken' => null,
-                'expiresAt' => self::NEVER_EXPIRES,
-                'scopes' => ['user:inference'],
-            ],
-        ], JSON_THROW_ON_ERROR);
+        return [new ClaudeSignIn(), new ClaudeTokenSignIn(), new ClaudeKeySignIn()];
     }
 
     public function name(): string
@@ -68,18 +62,48 @@ final readonly class ClaudeDriver implements AgentDriver
 
     public function command(AgentRun $run): array
     {
+        $key = self::ACCOUNT_FOLDER.'/'.self::API_KEY_FILE;
         $command = ['claude', '--print', $run->prompt, '--model', $run->model, '--effort', $run->effort];
+        $command = $run->continues ? [...$command, '--continue'] : $command;
 
-        return $run->continues ? [...$command, '--continue'] : $command;
+        // An account signed in by API key keeps the key beside empty credentials; Claude Code reads it from its
+        // environment.
+        return [
+            'sh',
+            '-c',
+            "[ -s {$key} ] && export ANTHROPIC_API_KEY=\"\$(cat {$key})\"; exec \"\$@\"",
+            'claude',
+            ...$command,
+        ];
     }
 
     public function credentialsFile(): string
     {
-        return '/home/agent/.claude/.credentials.json';
+        return '/home/agent/.claude/'.self::CREDENTIALS_FILE;
     }
 
     public function skillsFolder(): string
     {
         return '/home/agent/.claude/skills';
+    }
+
+    public function signInCode(): SignInCodeDirection
+    {
+        return SignInCodeDirection::PasteBack;
+    }
+
+    public function models(): array
+    {
+        return ['haiku', 'sonnet', 'opus', 'fable'];
+    }
+
+    public function efforts(): array
+    {
+        return ['low', 'medium', 'high'];
+    }
+
+    public function defaultEffort(): string
+    {
+        return 'medium';
     }
 }

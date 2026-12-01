@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Drivers\Data\DriverLookData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,10 +16,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class StartDriversData extends Data
 {
     /**
-     * @param  list<DriverChoiceData>  $drivers
+     * @param  list<DriverLookData>  $drivers
      */
     public function __construct(
-        #[DataCollectionOf(DriverChoiceData::class)]
+        #[DataCollectionOf(DriverLookData::class)]
         public readonly array $drivers,
     ) {}
 }

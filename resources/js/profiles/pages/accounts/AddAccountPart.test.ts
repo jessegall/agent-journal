@@ -24,7 +24,7 @@ const { default: AddAccountPart } = await import("./AddAccountPart.vue");
 
 function part() {
     return mount(AddAccountPart, {
-        props: { rows: [], methods: [], attempts: [], pendingCleanups: [] } as never,
+        props: { rows: [], methods: [], attempts: [] } as never,
     });
 }
 
@@ -37,11 +37,11 @@ describe("AddAccountPart", () => {
         window.history.replaceState(null, "", "/accounts?add=1&again=account-1");
         const rows = [{ id: "account-1", driver: "claude-code" }];
         const renewing = mount(AddAccountPart, {
-            props: { rows, methods: [], attempts: [], pendingCleanups: [] } as never,
+            props: { rows, methods: [], attempts: [] } as never,
         });
         window.history.replaceState(null, "", "/accounts?add=1&again=elsewhere");
         const unknown = mount(AddAccountPart, {
-            props: { rows, methods: [], attempts: [], pendingCleanups: [] } as never,
+            props: { rows, methods: [], attempts: [] } as never,
         });
         window.history.replaceState(null, "", "/accounts?add=1");
 

@@ -22,7 +22,7 @@ final class MessageReadToolTest extends McpToolEntryTestCase
     {
         $start = $journal->owner()->signedStart('Planner');
         $journal->sharedInbox('Owner', 'Planner');
-        $message = $journal->post('Owner', $journal->sharedInboxOf('Owner', 'Planner'), 'How far are you?');
+        $message = $journal->postMessage('Owner', $journal->sharedInboxOf('Owner', 'Planner'), 'How far are you?');
 
         return ToolCall::by($start)
             ->arguments(['message_id' => $message->id, 'request_key' => 'read-1'])

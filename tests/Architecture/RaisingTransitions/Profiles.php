@@ -8,6 +8,13 @@ declare(strict_types=1);
  */
 return [
     'Account::rename',
+    'Account::signInAgain',
+    'Account::setStartDefaults',
+    'SignInAttempt::runIn',
+    'SignInAttempt::showChallenge',
+    'SignInAttempt::takeAnswer',
+    'SignInAttempt::complete',
+    'SignInAttempt::end',
     'Profile::retire',
     'ProfileRun::startOn',
     'ProfileRun::suspendOn',

@@ -65,8 +65,8 @@ final class JournalInboxesTest extends TestCase
         $this->journal->owner()->user('Sam')->sharedInbox('Owner', 'Sam');
         $chat = $this->journal->sharedInboxOf('Owner', 'Sam');
 
-        $first = $this->journal->post('Owner', $chat, 'Hello');
-        $second = $this->journal->post('Sam', $chat, 'Hi');
+        $first = $this->journal->postMessage('Owner', $chat, 'Hello');
+        $second = $this->journal->postMessage('Sam', $chat, 'Hi');
 
         $this->assertSame($first->number + 1, $second->number);
         $this->journal->assertMessageSent($chat, 'Owner', 'Hello')->assertMessageSent($chat, 'Sam', 'Hello', 0);

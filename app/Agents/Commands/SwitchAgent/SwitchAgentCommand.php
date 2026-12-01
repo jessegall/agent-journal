@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Commands\SwitchAgent;
+
+use App\Agents\Enums\AccessType;
+use App\Attributes\Commands\Authorize;
+use App\Policies\AgentPolicy;
+use App\Support\Command;
+
+/**
+ * The owner moves an agent to another driver, account or model: another model keeps its session, another account or
+ * driver ends it and starts one on the new choice, and an agent with no session starts one.
+ *
+ * @extends Command<null>
+ */
+#[Authorize(AgentPolicy::class, AccessType::Edit)]
+final readonly class SwitchAgentCommand extends Command
+{
+    public function __construct(
+        public string $agentId,
+        public string $driver,
+        public string $accountId,
+        public string $model,
+    ) {}
+}

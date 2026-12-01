@@ -2,14 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Accounts\Enums\SignInStatus;
 use App\Events\Accounts\AccountAdded;
 use App\Events\Accounts\AccountRemoved;
 use App\Events\Accounts\AccountRenamed;
+use App\Events\Accounts\AccountSignedIn;
+use App\Events\Accounts\AccountStartDefaultsChanged;
 use App\Events\Accounts\ProfileRetired;
 use App\Events\Accounts\ProfileRevisionRevoked;
 use App\Events\Accounts\ProfileRunFinished;
 use App\Events\Accounts\ProfileRunStarted;
 use App\Events\Accounts\ProfileRunSuspended;
+use App\Events\Accounts\SignInAttemptChanged;
 use App\Profiles\Enums\ProfileRunStatus;
 use Tests\Architecture\Support\EventRole;
 
@@ -31,6 +35,34 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AccountRenamed('claude-code', 'account'),
+    ],
+    AccountSignedIn::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Account::signInAgain',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AccountSignedIn('account', 'claude'),
+    ],
+    AccountStartDefaultsChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Account::setStartDefaults',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AccountStartDefaultsChanged('account', 'claude'),
+    ],
+    SignInAttemptChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => [
+            'SignInAttempt::create',
+            'SignInAttempt::runIn',
+            'SignInAttempt::showChallenge',
+            'SignInAttempt::takeAnswer',
+            'SignInAttempt::complete',
+            'SignInAttempt::end',
+        ],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SignInAttemptChanged('attempt', 'claude', SignInStatus::Waiting),
     ],
     ProfileRevisionRevoked::class => [
         'role' => EventRole::CommandFact,

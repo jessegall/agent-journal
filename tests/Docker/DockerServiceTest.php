@@ -45,4 +45,26 @@ final class DockerServiceTest extends DockerTestCase
 
         $this->assertFalse($this->inspect($container)['State']['Running']);
     }
+
+    #[Test]
+    public function a_stopped_container_gives_its_output_and_exit_code_and_a_running_one_gives_none(): void
+    {
+        $running = $this->start(self::IMAGE, self::COMMAND);
+        $ended = $this->start(self::IMAGE, ['sh', '-c', 'printf journal-output; exit 3']);
+        $this->exitCodeOf($ended);
+
+        $this->assertNull($this->docker()->exitCodeOf($running->id));
+        $this->assertSame(3, $this->docker()->exitCodeOf($ended->id));
+        $this->assertStringContainsString('journal-output', $this->docker()->outputOf($ended->id));
+    }
+
+    #[Test]
+    public function a_removed_container_is_gone_even_while_it_ran(): void
+    {
+        $container = $this->start(self::IMAGE, self::COMMAND);
+
+        $this->docker()->removeContainer($container->id);
+
+        $this->assertSame(404, $this->engine()->get("/containers/{$container->id}/json")->status());
+    }
 }

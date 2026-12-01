@@ -62,7 +62,12 @@ final readonly class AgentContainerService
             $driver->command($run),
             ['JOURNAL_URL' => self::JOURNAL_URL, 'JOURNAL_TOKEN' => $journalToken],
             [self::JOURNAL_HOST => $this->journalAddress],
-            [$this->homeOf($run), $this->credentialsOf($driver, $run), $this->skillsOf($driver, $run)],
+            [
+                $this->homeOf($run),
+                $this->credentialsOf($driver, $run),
+                $this->accountOf($run),
+                $this->skillsOf($driver, $run),
+            ],
         ));
     }
 
@@ -82,6 +87,14 @@ final readonly class AgentContainerService
         $file = basename($driver->credentialsFile());
 
         return new Mount("{$this->accounts}/{$run->account}/{$file}", $driver->credentialsFile(), true);
+    }
+
+    /**
+     * The account's whole folder, read-only, for a login the driver reads beside its credentials, such as an API key.
+     */
+    private function accountOf(AgentRun $run): Mount
+    {
+        return new Mount("{$this->accounts}/{$run->account}", AgentDriver::ACCOUNT_FOLDER, true);
     }
 
     /**

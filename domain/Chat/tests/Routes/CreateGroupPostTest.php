@@ -25,7 +25,7 @@ final class CreateGroupPostTest extends GuardedRouteEntryTestCase
         $inboxId = strtolower((string) Str::ulid());
         $this->journal->owner()->recordCommands()->recorderReply(StartChatCommand::class, $inboxId);
 
-        $this->journal->route('POST', 'chat.create-group', payload: ['title' => 'Design', 'userIds' => []])
+        $this->journal->post('chat.create-group', payload: ['title' => 'Design', 'userIds' => []])
             ->assertRedirect(route('chat.conversation', ['conversation' => $inboxId]));
     }
 

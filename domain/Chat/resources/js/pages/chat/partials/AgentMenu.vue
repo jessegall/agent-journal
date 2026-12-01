@@ -5,6 +5,7 @@ import Icon from "@library/Icon";
 import Popover from "@library/Popover";
 import type { AgentOptionData } from "@generated/types/chat";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import AgentRunSettings from "./AgentRunSettings.vue";
 import StopConfirmation from "./StopConfirmation.vue";
 import { useSessionEnd } from "../../../composables/useSessionEnd";
 import { driverOf } from "../../../sessionLooks";
@@ -140,6 +141,7 @@ function endSession(): void {
                         </template>
                     </span>
                 </div>
+                <AgentRunSettings :agent="agent" @chose="(setting, value) => emit('chose', setting, value)" />
                 <div class="px-1.5 py-1">
                     <Button
                         variant="bare"

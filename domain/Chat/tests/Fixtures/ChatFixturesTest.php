@@ -38,7 +38,7 @@ final class ChatFixturesTest extends TestCase
             ChatFixtures::class,
         )->pairChatBetween('Owner', 'Planner')->pairChatOf('Owner', 'Planner');
 
-        $message = $this->journal->post('Planner', $chat, 'Keep this.');
+        $message = $this->journal->postMessage('Planner', $chat, 'Keep this.');
 
         $pins = $this->journal->fixtures(ChatFixtures::class)
             ->pin($chat, $message, 'Owner')

@@ -6,6 +6,7 @@ namespace App\Drivers\Contracts;
 
 use App\Docker\Contracts\DockerImage;
 use App\Drivers\Enums\MarkTone;
+use App\Drivers\Enums\SignInCodeDirection;
 use App\Drivers\Values\AgentRun;
 
 /**
@@ -15,6 +16,11 @@ use App\Drivers\Values\AgentRun;
  */
 interface AgentDriver extends DockerImage
 {
+    /**
+     * Where a run finds its account's folder, mounted read-only, for a login the driver reads beside its credentials.
+     */
+    public const string ACCOUNT_FOLDER = '/journal-account';
+
     /**
      * The driver's key, such as claude, which accounts and agents record it by.
      */
@@ -36,14 +42,35 @@ interface AgentDriver extends DockerImage
     public function markTone(): MarkTone;
 
     /**
-     * What the owner pastes to log an account of this driver in, such as a setup token or an API key.
+     * The ways an account of this driver signs in, in the order the add-account dialog offers them.
+     *
+     * @return list<SignInProtocol>
      */
-    public function loginLabel(): string;
+    public function signInProtocols(): array;
 
     /**
-     * The contents of the driver's login file for the pasted login.
+     * Which way the driver's sign-in code travels.
      */
-    public function loginFileOf(string $login): string;
+    public function signInCode(): SignInCodeDirection;
+
+    /**
+     * The models an agent of this driver may run on, cheapest first.
+     *
+     * @return list<string>
+     */
+    public function models(): array;
+
+    /**
+     * The efforts an agent of this driver may run at, least first.
+     *
+     * @return list<string>
+     */
+    public function efforts(): array;
+
+    /**
+     * The effort an agent starts at when none is chosen.
+     */
+    public function defaultEffort(): string;
 
     /**
      * The command line that runs the driver on the run's message, with its model and effort.

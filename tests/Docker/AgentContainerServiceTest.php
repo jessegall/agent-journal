@@ -10,6 +10,7 @@ use App\Drivers\Values\AgentRun;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Docker\Fixtures\TestDriver;
+use Tests\Docker\Fixtures\TestSignIn;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -43,7 +44,7 @@ final class AgentContainerServiceTest extends DockerTestCase
     public function the_agent_runs_with_its_accounts_login_and_its_sessions_skills_and_its_hook_reaches_the_journal(): void
     {
         $this->account = 'test-'.Str::lower(Str::random(8));
-        $this->app->make(AccountLoginService::class)->write($this->account, new TestDriver(), self::LOGIN);
+        $this->app->make(AccountLoginService::class)->write($this->account, new TestSignIn(), self::LOGIN);
 
         $container = $this->app->make(AgentContainerService::class)->start(
             new TestDriver(),

@@ -6,6 +6,7 @@ namespace Tests\Docker\Fixtures;
 
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Enums\MarkTone;
+use App\Drivers\Enums\SignInCodeDirection;
 use App\Drivers\Values\AgentRun;
 
 /**
@@ -37,14 +38,9 @@ final readonly class TestDriver implements AgentDriver
         return MarkTone::CurrentColor;
     }
 
-    public function loginLabel(): string
+    public function signInProtocols(): array
     {
-        return 'Test login';
-    }
-
-    public function loginFileOf(string $login): string
-    {
-        return $login;
+        return [new TestSignIn(), new TestBrowserSignIn()];
     }
 
     public function name(): string
@@ -78,5 +74,25 @@ final readonly class TestDriver implements AgentDriver
     public function skillsFolder(): string
     {
         return '/home/agent/test-driver-skills';
+    }
+
+    public function signInCode(): SignInCodeDirection
+    {
+        return SignInCodeDirection::PasteBack;
+    }
+
+    public function models(): array
+    {
+        return ['test-model'];
+    }
+
+    public function efforts(): array
+    {
+        return ['low'];
+    }
+
+    public function defaultEffort(): string
+    {
+        return 'low';
     }
 }

@@ -45,8 +45,7 @@ final class JournalRecordsCommandsTest extends TestCase
 
         $accountId = strtolower((string) Str::ulid());
 
-        $this->journal->route(
-            'PATCH',
+        $this->journal->patch(
             'accounts.rename',
             ['account' => $accountId],
             payload: ['label' => 'Writing'],
@@ -63,8 +62,7 @@ final class JournalRecordsCommandsTest extends TestCase
 
         $accountId = strtolower((string) Str::ulid());
 
-        $this->journal->route(
-            'PATCH',
+        $this->journal->patch(
             'accounts.rename',
             ['account' => $accountId],
             payload: ['label' => ''],
@@ -121,8 +119,7 @@ final class JournalRecordsCommandsTest extends TestCase
 
         $accountId = strtolower((string) Str::ulid());
 
-        $this->journal->route(
-            'PATCH',
+        $this->journal->patch(
             'accounts.rename',
             ['account' => $accountId],
             payload: ['label' => 'Writing'],

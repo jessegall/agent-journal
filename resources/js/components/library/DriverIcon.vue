@@ -29,7 +29,7 @@ const shown = computed(() => driverLook(props.driver));
             alt=""
             aria-hidden="true"
             class="block flex-none"
-            :data-driver="shown.look.key"
+            :data-driver="shown.look.family"
         />
     </template>
     <template v-else-if="shown.type === 'declared'">
@@ -44,7 +44,7 @@ const shown = computed(() => driverLook(props.driver));
                 maskRepeat: 'no-repeat',
                 maskPosition: 'center',
             }"
-            :data-driver="shown.look.key"
+            :data-driver="shown.look.family"
         />
     </template>
     <template v-else>

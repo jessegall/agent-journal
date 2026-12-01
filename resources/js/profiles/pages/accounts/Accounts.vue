@@ -1,65 +1,155 @@
 <script setup lang="ts">
-import { router, setLayoutProps, useForm } from "@inertiajs/vue3";
-import { computed } from "vue";
+import { router, setLayoutProps } from "@inertiajs/vue3";
 import Button from "@library/Button";
+import DriverMark from "@library/DriverMark";
 import EmptyState from "@library/EmptyState";
-import Field from "@library/Field";
+import ReaderStart from "@library/ReaderStart";
+import ListPager from "@library/ListPager";
+import ListReaderLayout from "@library/ListReaderLayout";
+import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
-import Select from "@library/Select";
-import { add, remove } from "@generated/routes/accounts";
+import StateBadge from "@library/StateBadge";
+import UsageMeter from "@library/UsageMeter";
+import { useAppContext } from "@library/appContext";
+import { account as accountRoute, accounts as accountsRoute } from "@generated/routes/accounts";
+import type { AccountRowData } from "@generated/types/accounts";
 import type { AccountsPage } from "@library/CoreTypes";
+import AddAccountPart from "./AddAccountPart.vue";
+import AccountReader from "./partials/AccountReader.vue";
+import { accountTypeOf, measuredWindowsOf, stateToneOf, stateWordOf, windowLabelOf } from "./partials/accountWords";
 
 /**
- * The owner's accounts, each of one driver. An account is added by choosing its driver, naming it and pasting the
- * login that driver takes; its agents then run logged in as it.
+ * The owner's accounts a page at a time: each with its driver, kind, usage and sign-in state; Add account opens the
+ * sign-in beside the list, and choosing an account reads it there.
  */
-const props = defineProps<{
+defineProps<{
+    chosen: AccountsPage["chosen"];
+    back: AccountsPage["back"];
     accounts: NonNullable<AccountsPage["accounts"]>;
-    drivers: NonNullable<AccountsPage["drivers"]>;
+    reader: AccountsPage["reader"];
 }>();
+const { driverLabel } = useAppContext();
 
 setLayoutProps({ title: "Accounts" });
 
-const form = useForm({ driver: props.drivers[0]?.key ?? "", label: "", login: "" });
+function detailOf(row: AccountRowData): string {
+    const type = accountTypeOf(row.signIn.method, driverLabel(row.driver));
 
-const driverOptions = computed(() => props.drivers.map((driver) => ({ value: driver.key, label: driver.label })));
-
-const loginLabel = computed(
-    () => props.drivers.find((driver) => driver.key === form.driver)?.loginLabel ?? "Login",
-);
-
-function addAccount(): void {
-    form.submit(add(), { preserveScroll: true, onSuccess: () => form.reset("label", "login") });
+    return row.isStartDefault ? `${type} · default for new starts` : type;
 }
 
-function removeAccount(id: string): void {
-    router.visit(remove(id), { preserveScroll: true });
+function usageOf(row: AccountRowData): { value: number; tip: string } | null {
+    const windows = measuredWindowsOf(row);
+    if (windows.length === 0) return null;
+
+    return {
+        value: Math.max(...windows.map((window) => window.usedPercent ?? 0)),
+        tip: windows
+            .map((window) => `${windowLabelOf(window)} ${Math.round(window.usedPercent ?? 0)}% used`)
+            .join(" · "),
+    };
+}
+
+const adding = () => router.get(accountsRoute.url({ query: { add: "1" } }), {}, { preserveState: true });
+
+/**
+ * Opens the account at its own address beside the list, keeping the list's page and the way back.
+ */
+function open(row: AccountRowData): void {
+    const kept = new URLSearchParams(window.location.search);
+    kept.delete("add");
+    kept.delete("usage_page");
+
+    router.get(accountRoute.url(row.id, { query: Object.fromEntries(kept) }), {}, {
+        preserveState: true,
+        preserveScroll: true,
+    });
 }
 </script>
 
 <template>
-    <PageHeader title="Accounts" :count="accounts.length" />
-
-    <section class="flex flex-col gap-2 px-4">
-        <template v-if="accounts.length === 0">
-            <EmptyState title="No accounts yet" text="Add one below to run agents on it." />
-        </template>
-        <template v-for="account in accounts" :key="account.id">
-            <div class="flex items-center gap-3 rounded border border-border px-3 py-2">
-                <span class="font-medium text-text">{{ account.label }}</span>
-                <span class="text-text-3">{{ account.driverLabel }}</span>
-                <Button class="ml-auto" variant="danger" size="sm" @click="removeAccount(account.id)">Remove</Button>
-            </div>
-        </template>
-    </section>
-
-    <form class="flex max-w-xl flex-col gap-3 px-4 pt-6" @submit.prevent="addAccount">
-        <h2 class="font-semibold text-text">Add an account</h2>
-        <Select v-model="form.driver" :options="driverOptions" />
-        <Field v-model="form.label" label="Name" :error="form.errors.label" :maxlength="80" />
-        <Field v-model="form.login" :label="loginLabel" :error="form.errors.login" secret autocomplete="off" />
-        <div>
-            <Button type="submit" variant="primary" :pending="form.processing">Add account</Button>
+    <template v-if="accounts.rows.length === 0 && !accounts.addForm">
+        <div class="relative h-full">
+            <EmptyState
+                title="No accounts yet"
+                text="Agents run on an account. Add one so they can start work."
+                icon="account"
+                fill
+                data-accounts-empty
+            >
+                <Button size="small" @click="adding">Add account</Button>
+            </EmptyState>
         </div>
-    </form>
+    </template>
+    <template v-else>
+        <ListReaderLayout
+            :narrow-shows="accounts.addForm || reader ? 'reader' : 'list'"
+            :back="{ href: accountsRoute.url(), label: 'Accounts' }"
+        >
+            <template #top>
+                <PageHeader title="Accounts" :count="accounts.total">
+                    <template #actions>
+                        <template v-if="back">
+                            <Button :href="back" size="small">Back</Button>
+                        </template>
+                        <Button variant="primary" size="small" data-add-account @click="adding">Add account</Button>
+                    </template>
+                </PageHeader>
+            </template>
+            <template #list>
+                <template v-if="accounts.rows.length === 0">
+                    <EmptyState
+                        title="No accounts yet"
+                        text="Agents run on an account. Add one so they can start work."
+                        icon="account"
+                    >
+                        <Button size="small" @click="adding">Add account</Button>
+                    </EmptyState>
+                </template>
+                <template v-else>
+                    <ul role="list" data-accounts>
+                        <template v-for="row in accounts.rows" :key="row.id">
+                            <li>
+                                <ListRow
+                                    variant="two"
+                                    opens
+                                    :selected="row.id === chosen"
+                                    :data-account-row="row.id"
+                                    @click="open(row)"
+                                >
+                                    <template #lead><DriverMark :driver="row.driver" /></template>
+                                    <template #title>{{ row.label }}</template>
+                                    <template #subline>{{ detailOf(row) }}</template>
+                                    <template #trail>
+                                        <template v-if="usageOf(row)">
+                                            <UsageMeter
+                                                variant="row"
+                                                :value="usageOf(row)?.value"
+                                                :tip="usageOf(row)?.tip"
+                                            />
+                                        </template>
+                                        <StateBadge :label="stateWordOf(row)" :tone="stateToneOf(row)" />
+                                    </template>
+                                </ListRow>
+                            </li>
+                        </template>
+                    </ul>
+                    <ListPager :page="accounts.page" :last-page="accounts.lastPage" />
+                </template>
+            </template>
+            <template #reader>
+                <template v-if="accounts.addForm">
+                    <AddAccountPart v-bind="accounts.addForm" />
+                </template>
+                <template v-else-if="reader">
+                    <AccountReader :reader="reader" />
+                </template>
+                <template v-else>
+                    <ReaderStart icon="accounts" title="Accounts" text="Agents run on an account. Choose one to see its usage and sign-in, or add another.">
+                        <Button size="small" @click="adding">Add account</Button>
+                    </ReaderStart>
+                </template>
+            </template>
+        </ListReaderLayout>
+    </template>
 </template>

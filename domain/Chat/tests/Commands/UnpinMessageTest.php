@@ -38,7 +38,7 @@ final class UnpinMessageTest extends TestCase
         $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner');
         $this->chatId = $this->journal->fixtures(ChatFixtures::class)->pairChatOf('Owner', 'Planner')->id;
 
-        $this->message = $this->journal->post(
+        $this->message = $this->journal->postMessage(
             'Planner',
             $this->journal->fixtures(ChatFixtures::class)->pairChatOf('Owner', 'Planner'),
             'Keep this.',
@@ -61,7 +61,7 @@ final class UnpinMessageTest extends TestCase
     public function test_a_message_outside_the_inbox_is_refused(): void
     {
         $own = $this->journal->inboxCalled('Owner');
-        $elsewhere = $this->journal->post('Owner', $own, 'Mine.');
+        $elsewhere = $this->journal->postMessage('Owner', $own, 'Mine.');
 
         $this->assertThrows(
             fn () => $this->journal->run(new UnpinMessageCommand($this->chatId, $elsewhere->id)),

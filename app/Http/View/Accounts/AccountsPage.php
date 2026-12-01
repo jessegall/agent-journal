@@ -4,66 +4,82 @@ declare(strict_types=1);
 
 namespace App\Http\View\Accounts;
 
-use App\Accounts\Data\AccountItemData;
-use App\Accounts\Data\DriverChoiceData;
-use App\Drivers\DriverService;
-use App\Models\Accounts\Account;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
+use App\Accounts\AccountList;
+use App\Accounts\Data\AccountListPageData;
+use App\Http\Requests\Profiles\AccountsRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Routing\Redirector;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Accounts page: the owner's accounts, and the drivers an account can be added for with the login each takes.
+ * The Accounts page: a page of the owner's accounts, with the sign-in form while one is being added, and the account
+ * chosen read beside them.
  */
 #[TypeScript]
 final class AccountsPage extends Data
 {
-    /**
-     * @var Lazy|list<AccountItemData>
-     */
-    #[DataCollectionOf(AccountItemData::class)]
-    public readonly Lazy|array $accounts;
+    private const int PAGE_SIZE = 25;
 
-    /**
-     * @var Lazy|list<DriverChoiceData>
-     */
-    #[DataCollectionOf(DriverChoiceData::class)]
-    public readonly Lazy|array $drivers;
+    public readonly string|null $chosen;
+
+    public readonly string|null $back;
+
+    public readonly Lazy|AccountListPageData $accounts;
+
+    public readonly Lazy|AccountReader|Optional $reader;
 
     public function __construct(
         // ----------[ Dependencies ]----------
 
-        #[Hidden, FromContainer(DriverService::class)]
-        public readonly DriverService $driverService,
+        #[Hidden, FromContainer(AccountList::class)]
+        public readonly AccountList $list,
+        #[Hidden, FromContainer(AccountsRequest::class)]
+        public readonly AccountsRequest $request,
+        #[Hidden, FromContainer(Redirector::class)]
+        public readonly Redirector $redirects,
     ) {
+        $this->chosen = $this->request->account();
+        $this->back = $this->request->back();
         $this->accounts = Lazy::closure(fn () => $this->resolveAccounts());
-        $this->drivers = Lazy::closure(fn () => $this->resolveDrivers());
+        $this->reader = Lazy::closure(fn () => $this->resolveReader());
     }
 
     // ----------[ Resolvers ]----------
 
     /**
-     * @return list<AccountItemData>
+     * A page past the last sends the browser to the last one there is.
      */
-    private function resolveAccounts(): array
+    private function resolveAccounts(): AccountListPageData
     {
-        return array_map(
-            fn (Account $account) => AccountItemData::fromAccount(
-                $account,
-                $this->driverService->get($account->driver),
-            ),
-            Account::findListed(),
-        );
+        $asked = $this->request->page();
+        $page = $this->list->page($asked, self::PAGE_SIZE, $this->request->isAdding());
+
+        if ($page->page !== $asked) {
+            throw new HttpResponseException(
+                $this->redirects->to($this->request->fullUrlWithQuery(['page' => $page->page])),
+            );
+        }
+
+        return $page;
     }
 
-    /**
-     * @return list<DriverChoiceData>
-     */
-    private function resolveDrivers(): array
+    private function resolveReader(): AccountReader|Optional
     {
-        return array_map(DriverChoiceData::fromDriver(...), $this->driverService->all());
+        if ($this->chosen === null || $this->request->isAdding()) {
+            return Optional::create();
+        }
+
+        $row = $this->list->reader($this->chosen);
+
+        if ($row === null) {
+            return Optional::create();
+        }
+
+        return AccountReader::from(['account' => $row]);
     }
 }

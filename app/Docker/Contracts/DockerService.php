@@ -31,4 +31,19 @@ interface DockerService
      * Stops the container of the id; a container that is already stopped stays stopped.
      */
     public function stopContainer(string $containerId): void;
+
+    /**
+     * What the container printed so far, its output and its errors in the order they came.
+     */
+    public function outputOf(string $containerId): string;
+
+    /**
+     * The exit code of a container that stopped; none while it runs.
+     */
+    public function exitCodeOf(string $containerId): int|null;
+
+    /**
+     * Removes the container of the id, stopping it first when it still runs.
+     */
+    public function removeContainer(string $containerId): void;
 }

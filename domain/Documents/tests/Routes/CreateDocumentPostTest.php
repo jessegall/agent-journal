@@ -43,7 +43,7 @@ final class CreateDocumentPostTest extends GuardedRouteEntryTestCase
         $expected = trans('validation.required', ['attribute' => new CreateRecordRequest()->attributes()['abstract']]);
         $this->journal->recordCommands();
 
-        $this->journal->route('POST', 'documents.create-document', payload: [
+        $this->journal->post('documents.create-document', payload: [
             'title' => 'Design',
             'abstract' => '',
             'body' => '# Design',

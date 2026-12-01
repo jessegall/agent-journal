@@ -2,8 +2,8 @@ import { usePage } from "@inertiajs/vue3";
 import type { ComputedRef } from "vue";
 import { computed } from "vue";
 import type {
-    AccountItemData,
-    DriverChoiceData,
+    DriverLookData,
+    EligibleAccountsData,
     InstallationData,
     NavigationCountsData,
     NavigationData,
@@ -12,27 +12,27 @@ import type {
 
 /**
  * The app context every page receives, read from the page props as AppContextData types it: the installation, the
- * viewer, the drivers the journal has, the navigation and its counts (a signed-in viewer's alone, the counts arriving after the page) and the code
+ * viewer, how each driver family is shown, the navigation and its counts (a signed-in viewer's alone, the counts arriving after the page) and the code
  * of the refusal the last form was answered with.
  */
 export type AppContext = {
     installation: ComputedRef<InstallationData>;
     viewer: ComputedRef<ViewerData>;
-    drivers: ComputedRef<DriverChoiceData[]>;
+    drivers: ComputedRef<DriverLookData[]>;
     driverLook: (driver: string) => DriverLook;
     driverLabel: (driver: string) => string;
     navigation: ComputedRef<NavigationData | undefined>;
     navigationCounts: ComputedRef<NavigationCountsData | undefined>;
     refusalCode: ComputedRef<string | undefined>;
-    /** For the owner, the accounts a new agent may start on, each with its driver. */
-    startAccounts: ComputedRef<AccountItemData[]>;
+    /** The owner's accounts a new agent may start on, by driver family, with each family's default model. */
+    startAccounts: ComputedRef<EligibleAccountsData[]>;
 };
 
 /**
- * How a recorded driver is shown: the driver of that key, or, for a key no driver has now, such as one removed since,
- * its recorded name.
+ * How a recorded driver is shown: the look its family declares, or, for a driver no family declares now, such as one
+ * removed since, its recorded name with a neutral mark.
  */
-export type DriverLook = { type: "declared"; look: DriverChoiceData } | { type: "unknown"; label: string };
+export type DriverLook = { type: "declared"; look: DriverLookData } | { type: "unknown"; label: string };
 
 export function useAppContext(): AppContext {
     const page = usePage();
@@ -51,16 +51,20 @@ export function useAppContext(): AppContext {
 }
 
 /**
- * The driver a recorded key names.
+ * The look of the family a driver name belongs to: its family key, one of its aliases, or a vendor's name for it
+ * (vendor/<family>).
  */
-function lookOf(drivers: DriverChoiceData[], driver: string): DriverLook {
-    const look = drivers.find((candidate) => candidate.key === driver);
+function lookOf(drivers: DriverLookData[], driver: string): DriverLook {
+    const family = driver.slice(driver.indexOf("/") + 1);
+    const look = drivers.find(
+        (candidate) => [driver, family].includes(candidate.family) || candidate.aliases.includes(driver),
+    );
 
     return look === undefined ? { type: "unknown", label: driver } : { type: "declared", look };
 }
 
 /**
- * The name a driver goes by on the page: its label, or the recorded key of a driver the journal no longer has.
+ * The name a driver goes by on the page: its family's label, or the recorded name of a driver no family declares.
  */
 function labelOf(shown: DriverLook): string {
     return shown.type === "declared" ? shown.look.label : shown.label;

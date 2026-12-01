@@ -2,7 +2,7 @@
     "method": "POST",
     "url": "/accounts/sign-ins",
     "body": {
-        "driver": "claude-code",
+        "driver": "claude",
         "method": "oauth"
     },
     "headers": {

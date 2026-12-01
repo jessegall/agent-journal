@@ -8,8 +8,8 @@ use App\Http\Requests\Web\Concerns\ReadsRouteValue;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The Accounts page's query: the account read, whether an account is being added, the page of the list and of the
- * account's usage, and the local page Back leads to.
+ * The Accounts page's query: the account read, whether an account is being added, the page of the list, and the
+ * local page Back leads to.
  */
 final class AccountsRequest extends FormRequest
 {
@@ -26,11 +26,6 @@ final class AccountsRequest extends FormRequest
                 'in:0,1',
             ],
             'page' => [
-                'nullable',
-                'integer',
-                'min:1',
-            ],
-            'usage_page' => [
                 'nullable',
                 'integer',
                 'min:1',
@@ -64,11 +59,6 @@ final class AccountsRequest extends FormRequest
     public function page(): int
     {
         return $this->integer('page', 1);
-    }
-
-    public function usagePage(): int
-    {
-        return $this->integer('usage_page', 1);
     }
 
     public function back(): string|null

@@ -35,7 +35,7 @@ final class DefineSequencePostTest extends GuardedRouteEntryTestCase
         $expected = trans('validation.required', ['attribute' => new SaveSequenceRequest()->attributes()['steps.*.runs_when']]);
         $this->journal->recordCommands();
 
-        $this->journal->route('POST', 'sequences.define-sequence', payload: [
+        $this->journal->post('sequences.define-sequence', payload: [
             'name' => 'Release',
             'steps' => ['build' => ['id' => 'build', 'title' => 'Build', 'runs_when' => '', 'done_when' => 'green']],
         ], headers: [SelectProject::HEADER => TestProjects::local()->id])
