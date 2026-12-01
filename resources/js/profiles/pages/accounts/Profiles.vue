@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, setLayoutProps } from "@inertiajs/vue3";
 import EmptyState from "@library/EmptyState";
+import ReaderStart from "@library/ReaderStart";
 import ListReaderLayout from "@library/ListReaderLayout";
 import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
@@ -63,7 +64,7 @@ setLayoutProps({ title: "Profiles" });
                     <ProfileReader :profile="shown" :skills="skills" />
                 </template>
                 <template v-else>
-                    <EmptyState title="Choose a profile to read it." />
+                    <ReaderStart icon="agents" title="Profiles" text="A profile is a kind of agent: what it runs on, its skills and its rules. Choose one to read it." />
                 </template>
             </template>
         </ListReaderLayout>

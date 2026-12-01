@@ -4,6 +4,7 @@ import Button from "@library/Button";
 import ProgressMeter from "@library/ProgressMeter";
 import CreationDialog from "@library/CreationDialog";
 import EmptyState from "@library/EmptyState";
+import ReaderStart from "@library/ReaderStart";
 import ListPager from "@library/ListPager";
 import ListReaderLayout from "@library/ListReaderLayout";
 import ListRow from "@library/ListRow";
@@ -147,7 +148,7 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
                 ><PhaseDetail :key="`${phase.planNumber}-${phase.number}`" :phase="phase"
             /></template>
             <template v-else-if="planTask"><PlanTaskDetail :task="planTask" /></template>
-            <template v-else><EmptyState title="Nothing selected" /></template>
+            <template v-else><ReaderStart icon="plan" title="Plans" text="A plan breaks bigger work into phases and tasks. Choose one to read it." /></template>
         </template>
     </ListReaderLayout>
 </template>

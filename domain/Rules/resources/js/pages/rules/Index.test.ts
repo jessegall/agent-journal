@@ -26,7 +26,7 @@ describe("the Rules page", () => {
         const view = mount(Index, { props: { filters: { q: "", page: 1 }, rules: listOf([proposed]) } });
 
         expect(view.get("[data-rules]").text()).toContain("Keep the desk tidy");
-        expect(view.text()).toContain("Choose a rule to read it.");
+        expect(view.find("[data-reader-start]").exists()).toBe(true);
         await view.get("[data-rules] li > *").trigger("click");
 
         expect(new URL(visits[0], "http://journal.local").searchParams.get("rule")).toBe("r1");

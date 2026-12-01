@@ -2,6 +2,7 @@
 import { router, setLayoutProps } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
+import ReaderStart from "@library/ReaderStart";
 import ListReaderLayout from "@library/ListReaderLayout";
 import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
@@ -111,7 +112,9 @@ setLayoutProps({ title: "Projects" });
                     <ProjectReader :reader="shown" />
                 </template>
                 <template v-else>
-                    <EmptyState title="Choose a project to see its agents." />
+                    <ReaderStart icon="folder" title="Projects" text="Each project is a folder or repository agents work in. Choose one to see its agents.">
+                        <Button size="small" :href="linkRoute()">Link a project</Button>
+                    </ReaderStart>
                 </template>
             </template>
         </ListReaderLayout>

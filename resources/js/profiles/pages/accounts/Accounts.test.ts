@@ -60,7 +60,15 @@ describe("the Accounts page", () => {
             "Claude Code subscription · default for new starts",
         );
         expect(view.get("[data-account-row='acc-1']").text()).toContain("Signed in");
-        expect(view.text()).toContain("No account selected.");
+        expect(view.find("[data-reader-start]").exists()).toBe(true);
+    });
+
+    it("has no list column while there is no account, only the way to add one", () => {
+        const none = { ...list, rows: [], total: 0 };
+        const view = mount(Accounts, { props: { chosen: null, back: null, accounts: none, reader: null } });
+
+        expect(view.find("[data-accounts-empty]").exists()).toBe(true);
+        expect(view.find("[data-accounts]").exists()).toBe(false);
     });
 
     it("reads the chosen account with its defaults for new starts", () => {

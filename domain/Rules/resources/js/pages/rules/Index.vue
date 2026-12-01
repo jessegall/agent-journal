@@ -2,6 +2,7 @@
 import { setLayoutProps } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
+import ReaderStart from "@library/ReaderStart";
 import ListPager from "@library/ListPager";
 import ListReaderLayout from "@library/ListReaderLayout";
 import ListRow from "@library/ListRow";
@@ -72,7 +73,7 @@ const isAwaitingReview = computed(() => props.rules.rules.some((rule) => rule.st
                 <EmptyState title="This rule does not exist." />
             </template>
             <template v-else>
-                <EmptyState title="Choose a rule to read it." />
+                <ReaderStart icon="rules" title="Rules" text="A rule holds for every agent until it is removed. Choose one to read it." />
             </template>
         </template>
     </ListReaderLayout>

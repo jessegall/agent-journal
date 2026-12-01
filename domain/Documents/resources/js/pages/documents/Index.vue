@@ -4,6 +4,7 @@ import { ref, watch } from "vue";
 import Button from "@library/Button";
 import CreationDialog from "@library/CreationDialog";
 import EmptyState from "@library/EmptyState";
+import ReaderStart from "@library/ReaderStart";
 import ListReaderLayout from "@library/ListReaderLayout";
 import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
@@ -198,7 +199,13 @@ function isOpen(item: Shown): boolean {
             <template v-else-if="record && 'report' in record"
                 ><ReportRecord :key="record.report.number" :view="record"
             /></template>
-            <EmptyState v-else title="Nothing selected" />
+            <template v-else>
+                <ReaderStart
+                    icon="docs"
+                    title="Documents"
+                    text="Documents hold what lasts, reports what was checked. Choose one to read it."
+                />
+            </template>
         </template>
     </ListReaderLayout>
 </template>

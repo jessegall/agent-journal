@@ -30,7 +30,7 @@ describe("the Profiles page", () => {
         const view = mount(Profiles, { props: { profiles: rows, shown: null } });
 
         expect(view.get("[data-profiles] a").attributes("href")).toBe("/accounts/profiles/agent");
-        expect(view.text()).toContain("Choose a profile to read it.");
+        expect(view.find("[data-reader-start]").exists()).toBe(true);
     });
 
     it("reads the profile named with the rules it works under", () => {

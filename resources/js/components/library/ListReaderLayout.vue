@@ -41,7 +41,7 @@ withDefaults(
             </section>
             <section
                 scroll-region
-                class="min-w-0 flex-1 overflow-y-auto @2xl:block"
+                class="relative min-w-0 flex-1 overflow-y-auto @2xl:block"
                 :class="{ hidden: narrowShows === 'list' }"
             >
                 <template v-if="back && narrowShows === 'reader'">

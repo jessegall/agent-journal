@@ -3,6 +3,7 @@ import { router, setLayoutProps } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import DriverMark from "@library/DriverMark";
 import EmptyState from "@library/EmptyState";
+import ReaderStart from "@library/ReaderStart";
 import ListPager from "@library/ListPager";
 import ListReaderLayout from "@library/ListReaderLayout";
 import ListRow from "@library/ListRow";
@@ -67,7 +68,21 @@ function open(row: AccountRowData): void {
 </script>
 
 <template>
+    <template v-if="accounts.rows.length === 0 && !accounts.addForm">
+        <div class="relative h-full">
+            <EmptyState
+                title="No accounts yet"
+                text="Agents run on an account. Add a Claude Code or Codex account so they can start work."
+                icon="account"
+                fill
+                data-accounts-empty
+            >
+                <Button size="small" @click="adding">Add account</Button>
+            </EmptyState>
+        </div>
+    </template>
     <ListReaderLayout
+        v-else
         :narrow-shows="accounts.addForm || reader ? 'reader' : 'list'"
         :back="{ href: accountsRoute.url(), label: 'Accounts' }"
     >
@@ -130,7 +145,9 @@ function open(row: AccountRowData): void {
                 <AccountReader :reader="reader" />
             </template>
             <template v-else>
-                <EmptyState title="No account selected." />
+                <ReaderStart icon="accounts" title="Accounts" text="Agents run on an account. Choose one to see its usage and sign-in, or add another.">
+                    <Button size="small" @click="adding">Add account</Button>
+                </ReaderStart>
             </template>
         </template>
     </ListReaderLayout>

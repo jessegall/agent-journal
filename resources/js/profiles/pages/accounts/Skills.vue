@@ -3,6 +3,7 @@ import { Link, setLayoutProps } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
+import ReaderStart from "@library/ReaderStart";
 import ListReaderLayout from "@library/ListReaderLayout";
 import ListRow from "@library/ListRow";
 import ListSearch from "@library/ListSearch";
@@ -111,18 +112,15 @@ function countOf(row: SkillRow): string {
                 <SkillReader :reader="shown" />
             </template>
             <template v-else>
-                <div class="relative h-full">
-                <EmptyState
+                <ReaderStart
+                    icon="skill"
                     title="Skills"
                     text="A skill is a file of instructions an agent reads. Choose one to read it and to choose which profiles get it."
-                    icon="skill"
-                    fill
                 >
                     <template v-if="skills.some((row) => row.key === 'journal')">
                         <Button size="small" :href="skillRoute('journal')">Open journal</Button>
                     </template>
-                </EmptyState>
-                </div>
+                </ReaderStart>
             </template>
         </template>
     </ListReaderLayout>

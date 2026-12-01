@@ -4,6 +4,7 @@ import Button from "@library/Button";
 import ChipButton from "@library/ChipButton";
 import CreationDialog from "@library/CreationDialog";
 import EmptyState from "@library/EmptyState";
+import ReaderStart from "@library/ReaderStart";
 import ListPager from "@library/ListPager";
 import ListReaderLayout from "@library/ListReaderLayout";
 import ListRow from "@library/ListRow";
@@ -146,7 +147,7 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
         </template>
         <template #reader>
             <template v-if="reader"><TaskReader :key="reader.task.number" :view="reader" /></template>
-            <template v-else><EmptyState title="Nothing selected" /></template>
+            <template v-else><ReaderStart icon="todos" title="Tasks" text="A task is one piece of work, for you or an agent. Choose one to read it." /></template>
         </template>
     </ListReaderLayout>
 </template>

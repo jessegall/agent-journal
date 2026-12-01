@@ -2,6 +2,7 @@
 import { Link, setLayoutProps } from "@inertiajs/vue3";
 import ChipButton from "@library/ChipButton";
 import EmptyState from "@library/EmptyState";
+import ReaderStart from "@library/ReaderStart";
 import ListPager from "@library/ListPager";
 import ListReaderLayout from "@library/ListReaderLayout";
 import ListRow from "@library/ListRow";
@@ -113,7 +114,7 @@ function runHref(row: SequenceRunRow, follower: string | null, page: number): st
                 </article>
             </template>
             <template v-else>
-                <EmptyState title="Nothing selected" />
+                <ReaderStart icon="sequence" title="Runs" text="Each run is one agent following a sequence. Choose one to see where it stands." />
             </template>
         </template>
     </ListReaderLayout>

@@ -3,6 +3,7 @@ import { Link, setLayoutProps } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import CreationButton from "@library/CreationButton";
 import EmptyState from "@library/EmptyState";
+import ReaderStart from "@library/ReaderStart";
 import ListReaderLayout from "@library/ListReaderLayout";
 import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
@@ -108,7 +109,9 @@ function detailOf(row: { stepCount: number; summary: string }): string {
                 </article>
             </template>
             <template v-else>
-                <EmptyState title="Nothing selected" />
+                <ReaderStart icon="sequence" title="Sequences" text="A sequence is steps an agent follows one at a time. Choose one to read it.">
+                    <Button size="small" :href="newSequence()">New sequence</Button>
+                </ReaderStart>
             </template>
         </template>
     </ListReaderLayout>
