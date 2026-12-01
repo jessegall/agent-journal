@@ -6,12 +6,14 @@ namespace Tests\Commands\Accounts;
 
 use App\Access\Values\OwnerAuthority;
 use App\Accounts\Commands\RecordAccountFailure\RecordAccountFailureCommand;
+use App\Accounts\Enums\AccountNoticeReason;
 use App\Accounts\Values\AccountLabel;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\DriverFailure;
 use App\Events\Sessions\DriverFailed;
 use App\Models\Accounts\Account;
+use App\Models\Accounts\AccountNotice;
 use App\Models\Accounts\ActiveAccount;
 use App\Support\ActorReference;
 use Tests\Support\CommitsHookRows;
@@ -61,6 +63,15 @@ final class RecordAccountFailureTest extends TestCase
         $this->failWith(DriverFailure::AuthenticationFailed, 1);
 
         $this->assertSame(1, $this->account->refresh()->check_requested_generation);
+    }
+
+    public function test_a_refused_sign_in_leaves_the_notice_a_found_sign_out_leaves_so_the_owner_sees_one(): void
+    {
+        $this->failWith(DriverFailure::AuthenticationFailed, 1);
+        $this->failWith(DriverFailure::AuthenticationFailed, 1);
+
+        $notice = AccountNotice::query()->withoutGlobalScopes()->sole();
+        $this->assertSame([AccountNoticeReason::NeedsSignIn, 2], [$notice->reason, $notice->times]);
     }
 
     private function failWith(DriverFailure $failure, int $generation): void

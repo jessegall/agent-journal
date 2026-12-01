@@ -138,6 +138,10 @@ describe("AgentMenu", () => {
         expect(idle.get("[data-end-session]").attributes("disabled")).toBeDefined();
         await idle.get("[data-switch-driver]").trigger("click");
         expect(idle.emitted("switchDriver")).toHaveLength(1);
+
+        // The switch dialog takes the focus, so the closing menu leaves it there.
+        await flushPromises();
+        expect(document.activeElement).not.toBe(idle.get("[data-agent-menu-trigger]").element);
     });
 
     it("asks before ending: Cancel ends nothing, End session sends one end, and a refusal stays in the dialog", async () => {

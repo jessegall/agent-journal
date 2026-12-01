@@ -57,7 +57,9 @@ function focusables(): HTMLElement[] {
     return [...(controls.value?.querySelectorAll<HTMLElement>(MENU_CONTROLS) ?? [])];
 }
 
-// Opening puts the focus on Model, the first control; closing gives it back to the name.
+// Opening puts the focus on Model, the first control; closing gives it back to the name, unless a dialog took it.
+let isSwitchAsked = false;
+
 watch(isOpen, async (open) => {
     await nextTick();
 
@@ -67,9 +69,11 @@ watch(isOpen, async (open) => {
         return;
     }
 
-    if (!isEndAsked.value && !isProjectOpen.value) {
+    if (!isEndAsked.value && !isProjectOpen.value && !isSwitchAsked) {
         anchor.value?.focus();
     }
+
+    isSwitchAsked = false;
 });
 
 // Up and Down move between the menu's controls; a select that uses them for its own list keeps them.
@@ -86,6 +90,7 @@ function move(event: KeyboardEvent): void {
 }
 
 function switchDriver(): void {
+    isSwitchAsked = true;
     isOpen.value = false;
     emit("switchDriver");
 }

@@ -7,6 +7,7 @@ namespace Domain\Documents\Tests\Routes;
 use App\Http\Middleware\Web\SelectProject;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
+use Domain\Documents\Http\Requests\CreateRecordRequest;
 use Domain\Documents\Values\CreatedRecord;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
@@ -34,6 +35,21 @@ final class CreateDocumentPostTest extends GuardedRouteEntryTestCase
         $this->journal->recordCommands()->recorderReplies($call->replies);
 
         $this->send($call, $call->caller)->assertRedirect(route('documents.document', ['document' => 7], false));
+    }
+
+    public function test_a_missing_line_about_it_is_refused_by_the_name_the_form_shows(): void
+    {
+        $this->journal->owner();
+        $expected = trans('validation.required', ['attribute' => new CreateRecordRequest()->attributes()['abstract']]);
+        $this->journal->recordCommands();
+
+        $this->journal->route('POST', 'documents.create-document', payload: [
+            'title' => 'Design',
+            'abstract' => '',
+            'body' => '# Design',
+        ], headers: [SelectProject::HEADER => TestProjects::local()->id])->assertSessionHasErrors(['abstract' => $expected]);
+
+        $this->journal->assertNothingDispatched();
     }
 
     protected function arrange(TestJournal $journal): RouteCall

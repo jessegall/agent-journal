@@ -48,6 +48,16 @@ final class CreateRecordRequest extends FormRequest
         ];
     }
 
+    /**
+     * A refusal names each field as the form labels it.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return ['abstract' => 'one line about it', 'body' => 'text'];
+    }
+
     public function title(): string
     {
         return $this->string('title')->toString();

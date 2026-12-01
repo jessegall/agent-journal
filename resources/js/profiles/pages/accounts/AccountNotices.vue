@@ -18,7 +18,6 @@ const sentences: Record<AccountNoticeReason, string> = {
     no_account: "has no account chosen, so its starts wait",
     needs_sign_in: "needs its account signed in again",
     maintenance: "is waiting while its account changes",
-    sign_in_rejected: "had a request rejected as signed out",
     account_limited: "is limited by the provider for now",
 };
 
