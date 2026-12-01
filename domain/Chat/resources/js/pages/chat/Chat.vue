@@ -27,8 +27,6 @@ provideHostProp("chat");
                 <ChosenAgent
                     :agents="chat.agents"
                     :next-agents="chat.nextAgents"
-                    :is-setup-required="chat.isSetupRequired"
-                    :main-agent-id="chat.mainAgentId"
                     :selected-agent-id="chat.selectedAgentId"
                 />
             </div>

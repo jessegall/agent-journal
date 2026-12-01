@@ -62,7 +62,6 @@ const PROP = "window_chat_conversation";
 const chat = {
     agents: [],
     selectedAgentId: null,
-    isSetupRequired: false,
     nextAgents: null,
     chats: [],
     canCreateChats: false,

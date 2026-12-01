@@ -4,15 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Actors\Contracts\CurrentActor;
+use App\Models\Agents\Agent;
+use App\Support\ActorReference;
 use App\Web\Contracts\AgentChatAddress;
 
 /**
- * The viewer's chat with an agent opens on that agent's chat page.
+ * The viewer's chat with an agent opens on that chat's own page, addressed by its inbox; with no such chat yet there is
+ * none to open.
  */
 final readonly class ChatOfAgent implements AgentChatAddress
 {
-    public function address(string $agentId): string
+    public function __construct(private ChatDirectory $chats, private CurrentActor $actors) {}
+
+    public function address(string $agentId): string|null
     {
-        return route('chat.agent-chat', ['agent' => $agentId], false);
+        $chat = $this->chats->existingOf([$this->actors->actor(), ActorReference::ofClass(Agent::class, $agentId)]);
+
+        return $chat === null ? null : route('chat.conversation', ['conversation' => $chat->id], false);
     }
 }

@@ -1,22 +1,17 @@
 import type { AgentOptionData } from "@generated/types/chat";
 
 /**
- * Which agents the chat list shows: every one, the main agents, the helpers, or those whose question waits for the
- * viewer.
+ * Which agents the chat list shows: every one, or those whose question waits for the viewer.
  */
-export type ChatListFilter = "all" | "main" | "helper" | "waiting";
+export type ChatListFilter = "all" | "waiting";
 
 export const CHAT_LIST_FILTERS: readonly { value: ChatListFilter; label: string }[] = [
     { value: "all", label: "All" },
-    { value: "main", label: "Main agents" },
-    { value: "helper", label: "Helpers" },
     { value: "waiting", label: "Waits on you" },
 ];
 
 const filterTests: Record<ChatListFilter, (agent: AgentOptionData) => boolean> = {
     all: () => true,
-    main: (agent) => agent.isMain,
-    helper: (agent) => !agent.isMain,
     waiting: (agent) => agent.waitsOnYou,
 };
 

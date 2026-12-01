@@ -81,7 +81,6 @@ vi.mock("@library/keyedPost", () => ({
 vi.mock("@library/sessionStarts", () => ({
     createMainAgent: { url: () => "/agents/main" },
     accountsPage: { url: () => "/accounts" },
-    homePage: { url: () => "/" },
 }));
 // The start locations: the journal's own environment with a Git source, a linked folder without one, and an offline one.
 vi.mock("@library/useStartLocations", async () => {
@@ -126,30 +125,18 @@ vi.mock("@library/useStartLocations", async () => {
         }),
     };
 });
-// The kit dialog draws its slots in place, so the test reads the form directly.
-vi.mock("@library/Dialog", () => ({
-    default: defineComponent({
-        props: ["open", "title"],
-        emits: ["close"],
-        setup:
-            (props, { slots }) =>
-            () =>
-                props.open ? h("div", { role: "dialog" }, [slots.default?.(), slots.footer?.()]) : null,
-    }),
-}));
+const { default: NewChatForm } = await import("./NewChatForm.vue");
 
-const { default: NewChatDialog } = await import("./NewChatDialog.vue");
-
-function dialogText(view: ReturnType<typeof dialog>): string {
+function formText(view: ReturnType<typeof form>): string {
     return view.get("[data-agent-card]").text();
 }
 
-function dialog() {
-    return mount(NewChatDialog, { props: { open: true, agentName: "Agent 4" } });
+function form() {
+    return mount(NewChatForm, { props: { agentName: "Agent 4" } });
 }
 
 /** Opens the Project list and chooses the row at the index. */
-async function pickProject(view: ReturnType<typeof dialog>, index: number) {
+async function pickProject(view: ReturnType<typeof form>, index: number) {
     await view.get("[data-project-combobox]").trigger("click");
     await flushPromises();
     await view.findAll("[data-project-row]")[index].trigger("click");
@@ -157,7 +144,7 @@ async function pickProject(view: ReturnType<typeof dialog>, index: number) {
 }
 
 /** Chooses the project row at the index and how the agent works in its files, allowing writes in the project files. */
-async function chooseProject(view: ReturnType<typeof dialog>, index: number, mode: "direct" | "worktree") {
+async function chooseProject(view: ReturnType<typeof form>, index: number, mode: "direct" | "worktree") {
     await pickProject(view, index);
     await view.get(`[data-files-choice] [data-segment="${mode}"]`).trigger("click");
 
@@ -166,7 +153,7 @@ async function chooseProject(view: ReturnType<typeof dialog>, index: number, mod
     }
 }
 
-describe("the New chat dialog", () => {
+describe("the New chat form", () => {
     beforeEach(() => {
         posts.length = 0;
         signedIn = true;
@@ -178,7 +165,7 @@ describe("the New chat dialog", () => {
     afterEach(() => vi.clearAllMocks());
 
     it("opens on the defaults, the account new agents start on with its model and effort, and makes nothing", async () => {
-        const view = dialog();
+        const view = form();
         await flushPromises();
 
         expect(posts).toHaveLength(0);
@@ -190,8 +177,8 @@ describe("the New chat dialog", () => {
         );
     });
 
-    it("starts the chat in one request with its name and no first message, then reports the new agent", async () => {
-        const view = dialog();
+    it("starts the chat in one request with its name and no first message", async () => {
+        const view = form();
         await flushPromises();
         await chooseProject(view, 0, "worktree");
         await view.get("[data-new-chat-title] input, input[data-new-chat-title]").setValue("Fix the queue");
@@ -199,7 +186,6 @@ describe("the New chat dialog", () => {
         expect(view.get("[data-new-chat-start]").text()).toBe("Start");
 
         await view.get("[data-new-chat-start]").trigger("click");
-        posts[0].outcome.onAccepted({ createdAgentId: "agent-4" });
         posts[0].outcome.onFinish();
 
         expect(posts[0].body).toMatchObject({
@@ -214,11 +200,10 @@ describe("the New chat dialog", () => {
             workspaceMode: "worktree",
         });
         expect(posts[0].body).not.toHaveProperty("firstMessage");
-        expect(view.emitted("started")?.[0]).toEqual(["agent-4"]);
     });
 
     it("starts on another account with that account's own model and effort once it is chosen", async () => {
-        const view = dialog();
+        const view = form();
         await flushPromises();
         await view.get("[data-agent-card]").trigger("click");
         await flushPromises();
@@ -233,7 +218,7 @@ describe("the New chat dialog", () => {
 
     it("keeps the choice as a draft while the user changes the defaults on Accounts, and opens on it once", async () => {
         visits.length = 0;
-        const view = dialog();
+        const view = form();
         await flushPromises();
         await view.get("[data-agent-card]").trigger("click");
         await flushPromises();
@@ -242,8 +227,8 @@ describe("the New chat dialog", () => {
         await view.get("[data-change-defaults]").trigger("click");
 
         expect(visits).toEqual(["/accounts"]);
-        expect(dialogText(dialog())).toContain("Home (Pro)");
-        expect(dialogText(dialog())).toContain("Work (Max)");
+        expect(formText(form())).toContain("Home (Pro)");
+        expect(formText(form())).toContain("Work (Max)");
     });
 
     it("starts without a project and leaves all workspace fields out of the request", async () => {
@@ -251,7 +236,7 @@ describe("the New chat dialog", () => {
             "journal.new-chat-place.user-dialog",
             JSON.stringify({ sourceType: "installation", sourceId: "env-1" }),
         );
-        const view = dialog();
+        const view = form();
         await flushPromises();
 
         expect(view.get("[data-project-combobox]").text()).toBe("No project");
@@ -269,7 +254,7 @@ describe("the New chat dialog", () => {
     });
 
     it("offers No project first and removes Files when the project is cleared", async () => {
-        const view = dialog();
+        const view = form();
         await flushPromises();
         await pickProject(view, 1);
         expect(view.get("[data-project-combobox]").text()).toContain("Owner laptop");
@@ -285,7 +270,7 @@ describe("the New chat dialog", () => {
     });
 
     it("offers the Accounts link in the open Agent list for unsigned drivers", async () => {
-        const view = dialog();
+        const view = form();
         await flushPromises();
         expect(view.find("[data-add-account]").exists()).toBe(false);
 
@@ -298,7 +283,7 @@ describe("the New chat dialog", () => {
     });
 
     it("keeps every choice after a refusal, says nothing was made and offers Start again", async () => {
-        const view = dialog();
+        const view = form();
         await flushPromises();
         await chooseProject(view, 1, "direct");
         await view.get("[data-new-chat-start]").trigger("click");
@@ -309,11 +294,10 @@ describe("the New chat dialog", () => {
 
         expect(view.get("[data-new-chat-refusal]").text()).toContain("Nothing was made.");
         expect(view.get("[data-new-chat-start]").text()).toBe("Start again");
-        expect(view.emitted("started")).toBeUndefined();
     });
 
     it("starts read only on the project's own files unless writes are allowed", async () => {
-        const view = dialog();
+        const view = form();
         await flushPromises();
         await pickProject(view, 1);
 
@@ -330,7 +314,7 @@ describe("the New chat dialog", () => {
     });
 
     it("applies the project's own files default again when the project changes, with Allow writes off", async () => {
-        const view = dialog();
+        const view = form();
         await flushPromises();
         await chooseProject(view, 1, "direct");
 
@@ -343,7 +327,7 @@ describe("the New chat dialog", () => {
     });
 
     it("keeps the same request key and body after a lost answer, so starting again finds the start", async () => {
-        const view = dialog();
+        const view = form();
         await flushPromises();
         await chooseProject(view, 0, "worktree");
         await view.get("[data-new-chat-start]").trigger("click");
@@ -357,28 +341,18 @@ describe("the New chat dialog", () => {
         expect(posts[1].body).toEqual(posts[0].body);
     });
 
-    it("closes on Cancel and makes nothing", async () => {
-        const view = dialog();
-        await flushPromises();
-
-        await view.get("[data-new-chat-cancel]").trigger("click");
-
-        expect(view.emitted("close")).toHaveLength(1);
-        expect(posts).toHaveLength(0);
-    });
-
     it("says no account is signed in and cannot start", async () => {
         signedIn = false;
-        const view = dialog();
+        const view = form();
         await flushPromises();
 
         expect(view.find("[data-no-account]").exists()).toBe(true);
         expect(view.get("[data-new-chat-start]").attributes("disabled")).toBeDefined();
     });
 
-    it("explains why the chat cannot start before the main profile is installed", async () => {
+    it("explains why the chat cannot start before the agent profile is installed", async () => {
         profileReady = false;
-        const view = dialog();
+        const view = form();
         await flushPromises();
 
         expect(view.get("[data-profile-setup]").attributes("role")).toBe("status");

@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Responses;
 
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Inertia\ResponseFactory;
 
 /**
  * How a page action answers: a redirect back to the page it came from, with its flash, so the page reloads only the
- * props it asked for and keeps its open state. A refusal needs nothing here: Inertia maps it to the page's errors.
+ * props it asked for and keeps its open state, or on to the page the action made. A refusal needs nothing here: Inertia maps it to the page's errors.
  */
 final readonly class PageActionAnswers
 {
@@ -18,7 +19,7 @@ final readonly class PageActionAnswers
      */
     public const string NOTICE = 'notice';
 
-    public function __construct(private ResponseFactory $inertia) {}
+    public function __construct(private ResponseFactory $inertia, private Redirector $redirect) {}
 
     /**
      * Back to the page with nothing flashed: the reload the page asked for shows what changed.
@@ -42,5 +43,15 @@ final readonly class PageActionAnswers
     public function backWith(string $key, mixed $value): RedirectResponse
     {
         return $this->inertia->flash($key, $value)->back(303);
+    }
+
+    /**
+     * On to the page the action made, such as a new chat, with one value flashed for it.
+     */
+    public function onToWith(string $address, string $key, mixed $value): RedirectResponse
+    {
+        $this->inertia->flash($key, $value);
+
+        return $this->redirect->to($address, 303);
     }
 }

@@ -16,14 +16,8 @@ trait ChatProperties
     public function __construct(
         #[DataCollectionOf(AgentOptionData::class)]
         public readonly array $agents,
-        public readonly bool $isSetupRequired,
-        public readonly string|Optional $mainAgentId = new Optional(),
         public readonly string|Optional $selectedAgentId = new Optional(),
         public readonly ConversationData|Optional $conversation = new Optional(),
-        // A setup problem the reader cannot fix here, such as a missing own inbox; it replaces the conversation.
-        public readonly string|Optional $setupNotice = new Optional(),
-        // The chosen agent the viewer has no chat with yet: the page offers to start one in place of the conversation.
-        public readonly string|Optional $startChatAgentId = new Optional(),
         // The chats the viewer is in, for the inbox selector, and whether it may open a new one.
         #[DataCollectionOf(ChatSummaryData::class)]
         public readonly array $chats = [],

@@ -42,7 +42,7 @@ const STOP = { type: "stop", label: "End session" } as const;
 
 function agentWith(facts: Partial<AgentOptionData> = {}): AgentOptionData {
     return chatAgent("agent-1", "Agent 1", {
-        isMain: true,
+        inboxId: "inbox-1",
         sessionId: "session-1",
         sessionDriver: "claude-code",
         sessionDriverLabel: "Claude Code",
@@ -93,7 +93,7 @@ describe("AgentMenu", () => {
     it("holds only the agent: its header, Model, Effort, Switch driver and End session, with no chat list", async () => {
         const menu = await openMenu();
 
-        expect(menu.get("[data-agent-menu]").text()).toContain("Agent 1 · main");
+        expect(menu.get("[data-agent-menu]").text()).toContain("Agent 1");
         expect(menu.get("[data-agent-driver-line]").text()).toBe("Claude Code · opus");
         expect(menu.find("[data-agent-model]").exists()).toBe(true);
         expect(menu.find("[data-agent-effort]").exists()).toBe(true);

@@ -6,8 +6,9 @@ import { router } from "@inertiajs/vue3";
  * of the page can notify.
  */
 export type KeyedPostOutcome = {
-    // The values the server flashed with its answer, such as the id of what it made.
-    onAccepted: (flash: Record<string, unknown>) => void;
+    // The values the server flashed with its answer, such as the id of what it made; a post whose answer moves on to
+    // another page needs none.
+    onAccepted?: (flash: Record<string, unknown>) => void;
     // The refusal's words and the form field it belongs to, or 'command' when it is the whole change's.
     onRefused: (reason: string | null, field: string | null) => void;
     onUncertain: () => void;
@@ -32,7 +33,7 @@ export function keyedPost(
         preserveState: true,
         preserveScroll: true,
         headers: { "Idempotency-Key": key },
-        onSuccess: (page) => outcome.onAccepted(page.flash),
+        onSuccess: (page) => outcome.onAccepted?.(page.flash),
         onError: (errors) => {
             const [field, reason] = Object.entries(errors)[0] ?? [null, null];
             outcome.onRefused(reason, field);

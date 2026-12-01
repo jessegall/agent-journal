@@ -8,34 +8,54 @@ use App\Web\Attributes\Live;
 use App\Web\LiveProps;
 use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Http\Requests\ConversationRequest;
+use Domain\Chat\Support\ChatDirectory;
 use Domain\Chat\Support\ChatReader;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
 /**
- * A chat on its own page: the inbox its address names, or the chat with an agent the viewer has no inbox with yet. Its
- * chat prop is live on the agents' activity, so a new message or a lost connection reads it again.
+ * The chat pages, addressed by inbox: the chat home opens the newest chat, or with none the start of a new one; a chat
+ * shows the inbox its address names; New chat is a page of its own. Each chat prop is live on the agents' activity, so
+ * a new message or a lost connection reads it again.
  */
 final readonly class ChatController
 {
     public const string PAGE = 'chat/Chat';
 
+    public const string NEW_CHAT_PAGE = 'chat/NewChat';
+
     public function __construct(private ResponseFactory $inertia, private LiveProps $live, private ChatReader $reader) {}
+
+    public function home(
+        ConversationRequest $request,
+        ChatDirectory $chats,
+        Redirector $redirect,
+    ): Response|RedirectResponse {
+        $newest = $chats->joined()->reorder()->newestFirst()->first();
+
+        if ($newest !== null) {
+            return $redirect->route('chat.conversation', ['conversation' => $newest->id]);
+        }
+
+        return $this->render(self::PAGE, $request);
+    }
+
+    public function newChat(ConversationRequest $request): Response
+    {
+        return $this->render(self::NEW_CHAT_PAGE, $request);
+    }
 
     public function conversation(ConversationRequest $request): Response
     {
-        return $this->chatOf($request);
+        return $this->render(self::PAGE, $request);
     }
 
-    public function agent(ConversationRequest $request): Response
-    {
-        return $this->chatOf($request);
-    }
-
-    private function chatOf(ConversationRequest $request): Response
+    private function render(string $page, ConversationRequest $request): Response
     {
         $read = fn () => $this->reader->fill($request, ChatWindowData::build())->finish();
 
-        return $this->inertia->render(self::PAGE, ['chat' => $this->live->value($read, new Live(Live::AGENT_ACTIVITY))]);
+        return $this->inertia->render($page, ['chat' => $this->live->value($read, new Live(Live::AGENT_ACTIVITY))]);
     }
 }

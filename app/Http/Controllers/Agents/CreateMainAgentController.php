@@ -10,11 +10,12 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Agents\CreateMainAgentRequest;
 use App\Http\Responses\PageActionAnswers;
 use App\Projects\Contracts\ProjectDirectory;
+use App\Web\Contracts\AgentChatAddress;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Adds another main agent: the page's form returns to the page with the new agent's id flashed, so
- * the page opens its conversation as a tab and sends the first message there.
+ * Starts a new chat: its agent and its session are made, and the page moves on to the new chat with the agent's id
+ * flashed; with the chat switched off it returns to the page it came from.
  */
 final readonly class CreateMainAgentController
 {
@@ -29,9 +30,15 @@ final readonly class CreateMainAgentController
         CommandBus $commands,
         PageActionAnswers $answers,
         ProjectDirectory $projects,
+        AgentChatAddress $chats,
     ): RedirectResponse {
         $actor = $commands->run($request->command($projects));
+        $chat = $chats->address($actor->id);
 
-        return $answers->backWith(self::CREATED_AGENT, $actor->id);
+        if ($chat === null) {
+            return $answers->backWith(self::CREATED_AGENT, $actor->id);
+        }
+
+        return $answers->onToWith($chat, self::CREATED_AGENT, $actor->id);
     }
 }

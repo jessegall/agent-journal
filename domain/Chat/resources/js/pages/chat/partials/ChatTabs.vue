@@ -14,7 +14,8 @@ import { useOpenChats } from "../../../composables/useOpenChats";
 import ConversationMenu from "./ConversationMenu.vue";
 import { onChatChoiceRequest, onNewChatRequest } from "../../../composables/useChatBarAsks";
 import { chooseChat } from "../../../chatChoice";
-import NewChatDialog from "./NewChatDialog.vue";
+import { router } from "@inertiajs/vue3";
+import { newChat } from "@generated/routes/chat";
 
 /**
  * The open chats in Home's one chat bar, so the user moves between several agents: each tab shows the agent, its state
@@ -52,13 +53,13 @@ function tabId(agent: AgentOptionData): string {
     return `chat-tab-${agent.id}`;
 }
 
-// Choosing a chat opens that agent's chat page.
+// Choosing a chat opens that agent's chat page; an agent the page does not list yet is opened by its id alone.
 function chooseById(agentId: string): void {
-    chooseChat(agentId);
+    chooseChat(props.agents.find((agent) => agent.id === agentId) ?? { id: agentId, inboxId: null });
 }
 
 function choose(agent: AgentOptionData): void {
-    chooseById(agent.id);
+    chooseChat(agent);
 }
 
 onChatChoiceRequest(chooseById);
@@ -91,22 +92,9 @@ function chooseTab(id: string): void {
     }
 }
 
-function opened(agentId: string): void {
-    openChats.open(agentId);
-    chooseById(agentId);
-}
-
-// New chat opens the dialog that chooses what the chat starts on; nothing is made until it starts.
-const isNewChatOpen = ref(false);
-const nextAgentName = computed(() => `Agent ${props.agents.length + 1}`);
-
+// New chat is a page of its own, reached from the tab, the chat list and Option+N.
 function openNewChat(): void {
-    isNewChatOpen.value = true;
-}
-
-function startedNewChat(agentId: string): void {
-    isNewChatOpen.value = false;
-    opened(agentId);
+    router.visit(newChat());
 }
 
 onNewChatRequest(openNewChat);
@@ -118,23 +106,7 @@ function openOnShortcut(event: KeyboardEvent): void {
     }
 }
 
-onMounted(() => {
-    window.addEventListener("keydown", openOnShortcut);
-    openNewChatAsked();
-});
-
-// The Back link on Accounts comes to Home with newChat=1: it opens New chat once and leaves the address clean.
-function openNewChatAsked(): void {
-    const address = new URL(window.location.href);
-
-    if (address.searchParams.get("newChat") !== "1") {
-        return;
-    }
-
-    address.searchParams.delete("newChat");
-    window.history.replaceState(window.history.state, "", `${address.pathname}${address.search}${address.hash}`);
-    openNewChat();
-}
+onMounted(() => window.addEventListener("keydown", openOnShortcut));
 onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
 </script>
 
@@ -163,9 +135,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
                             @keydown.delete.prevent="close(agent)"
                         >
                             <DriverMark :driver="agent.sessionDriver ?? ''" :size="12" :state="agentStateOf(agent)" />
-                            <span class="min-w-0 truncate">{{
-                                agent.isMain ? `${agent.name} · main` : agent.name
-                            }}</span>
+                            <span class="min-w-0 truncate">{{ agent.name }}</span>
                             <template v-if="agent.unreadCount > 0">
                                 <span class="font-medium text-text" :aria-label="`${agent.unreadCount} unread`">{{
                                     agent.unreadCount
@@ -188,11 +158,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
         <Button
             variant="bare"
             class="flex flex-none items-center gap-1.5 px-2.5 text-small whitespace-nowrap text-text-2 hover:bg-hover"
-            aria-haspopup="dialog"
-            :aria-expanded="isNewChatOpen"
+            :href="newChat()"
             title="New chat · ⌥N"
             data-new-chat-tab
-            @click="openNewChat"
         >
             <Icon name="plus" :size="14" />
             <span class="@max-[820px]/bar:hidden">New chat</span>
@@ -207,13 +175,6 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
                 @new-chat="openNewChat"
             />
         </span>
-        <NewChatDialog
-            v-if="isNewChatOpen"
-            :open="isNewChatOpen"
-            :agent-name="nextAgentName"
-            @close="isNewChatOpen = false"
-            @started="startedNewChat"
-        />
         <template v-if="closed">
             <Toast
                 :text="`Closed the tab of ${closed.agent.name}; it keeps working.`"

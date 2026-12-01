@@ -56,9 +56,6 @@ const doing = computed(() => matchParts(props.agent.status.label, props.search))
                     >{{ name.before }}<u>{{ name.match }}</u
                     >{{ name.after }}</span
                 >
-                <template v-if="agent.isMain">
-                    <Chip>main</Chip>
-                </template>
                 <template v-if="agent.isRetired">
                     <Chip variant="faint">Retired</Chip>
                 </template>

@@ -11,7 +11,7 @@ const purgers: Array<() => void> = [];
 const reads: Array<Record<string, unknown>> = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-    Link: { props: ["href"], template: '<a :href="href"><slot /></a>' },
+    Link: { props: ["href"], template: '<a :href="href?.url ?? href"><slot /></a>' },
     usePage: () => ({ props: { viewer: { type: "owner", id: "user-1", canShare: true }, drivers: [] } }),
     router: {
         on: vi.fn(),
@@ -32,7 +32,7 @@ vi.mock("@library/protectedView", () => ({
 }));
 vi.mock("@generated/routes/chat", () => ({
     read: () => ({ url: "/chat/messages/read" }),
-    startPair: () => ({ url: "/chat/chats/pair" }),
+    newChat: () => ({ url: "/chat/new" }),
 }));
 vi.mock("../../../composables/useConversationIntents", () => ({
     useConversationIntents: () => ({
@@ -91,7 +91,6 @@ function chatWith(inboxId: string, runningCommand: RunningCommandData | null = n
     return {
         agents: [chatAgent("agent-1", "Main agent", { status: chatAgentStatus("working", "Working") })],
         selectedAgentId: "agent-1",
-        isSetupRequired: false,
         nextAgents: null,
         chats: [],
         canCreateChats: false,
@@ -249,24 +248,38 @@ describe("ChatPane", () => {
         expect(pane.find("[data-running-line]").exists()).toBe(false);
         expect(pane.get("[data-running-idle]").text()).toBe("Working");
     });
-    it("offers to start a chat with an agent the viewer has none with, in the conversation's place", async () => {
-        reads.length = 0;
+    it("centers the composer while the chat holds no message, and puts it at the bottom once it does", async () => {
+        revealedProps.value = new Set(["window_chat_conversation"]);
+        const mountWith = (hasEntries: boolean) =>
+            mount(ChatPane, {
+                props: {
+                    chat: chatWith("conversation-1", null, hasEntries),
+                    loadMore: () => undefined,
+                    protectedProp: "window_chat_conversation",
+                },
+            });
+
+        const empty = mountWith(false);
+        await flushPromises();
+        expect(empty.get('[aria-label="Composer"]').classes()).toContain("mb-auto");
+
+        const talking = mountWith(true);
+        await flushPromises();
+        expect(talking.get('[aria-label="Composer"]').classes()).not.toContain("mb-auto");
+    });
+
+    it("shows No chats yet with Start a new chat when there is no conversation", async () => {
         const pane = mount(ChatPane, {
             props: {
-                chat: { ...chatWith("conversation-1"), conversation: undefined, startChatAgentId: "agent-1" },
+                chat: { ...chatWith("conversation-1"), conversation: undefined },
                 loadMore: () => undefined,
                 protectedProp: "chat",
             },
         });
         await flushPromises();
 
-        const offer = pane.get("[data-start-chat]");
-        expect(offer.text()).toContain("Main agent");
-        expect(pane.text()).not.toContain("Choose an agent");
-
-        await offer.get("button").trigger("click");
-
-        expect(reads).toEqual([{ agentId: "agent-1" }]);
+        expect(pane.find("[data-no-chats]").exists()).toBe(true);
+        expect(pane.get("[data-start-new-chat]").attributes("href")).toBe("/chat/new");
     });
 
     it("shows No accounts yet with the account wizard in place of the conversation while no account is signed in", async () => {
@@ -328,7 +341,7 @@ describe("ChatPane", () => {
         expect(row.findComponent({ name: "ConversationMenu" }).exists()).toBe(false);
     });
 
-    it("unfolds a new chat’s steps in place and focuses the composer when ready", async () => {
+    it("unfolds a new chat’s steps alone, with no composer, and shows and focuses the composer when ready", async () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const chat = chatWith("conversation-1", null, false);
         chat.agents[0] = { ...chat.agents[0], status: chatAgentStatus("starting", "Starting the session") };
@@ -338,7 +351,7 @@ describe("ChatPane", () => {
         });
         await flushPromises();
 
-        const composer = pane.get('[aria-label="Composer"] textarea').element;
+        expect(pane.find('[aria-label="Composer"]').exists()).toBe(false);
         expect(pane.find("[data-agent-row]").exists()).toBe(false);
         const starting = pane.get("[data-chat-starting]");
         const steps = starting.findAll("ol > li > button");
@@ -361,7 +374,6 @@ describe("ChatPane", () => {
         await pane.setProps({ chat: chatWith("conversation-1") });
         await flushPromises();
         expect(pane.find("[data-chat-starting]").exists()).toBe(false);
-        expect(pane.get('[aria-label="Composer"] textarea').element).toBe(composer);
-        expect(document.activeElement).toBe(composer);
+        expect(document.activeElement).toBe(pane.get('[aria-label="Composer"] textarea').element);
     });
 });

@@ -11,19 +11,17 @@ vi.mock("./partials/ChatTabs.vue", () => ({ default: { name: "ChatTabs", templat
 
 const { default: ChosenAgent } = await import("./ChosenAgent.vue");
 
-function chatWith(agent: Partial<AgentOptionData>, isSetupRequired = false): ChatData {
+function chatWith(agent: Partial<AgentOptionData>): ChatData {
     return {
         agents: [
             {
                 id: "agent-1",
-                name: "Main agent",
+                name: "Agent 1",
                 status: { sessionState: "idle", label: "Idle", reason: null, actions: [] },
                 ...agent,
             },
         ],
         selectedAgentId: "agent-1",
-        mainAgentId: "agent-1",
-        isSetupRequired,
     } as unknown as ChatData;
 }
 
@@ -33,14 +31,8 @@ describe("ChosenAgent", () => {
 
         expect(bar.find("[data-chat-tabs]").exists()).toBe(true);
         expect(bar.find("[data-chat-list-trigger]").exists()).toBe(false);
-        expect(bar.text()).not.toContain("Main agent");
+        expect(bar.text()).not.toContain("Agent 1");
         expect(bar.get("[aria-live]").text()).toBe("Idle");
         expect(bar.text().replace(bar.get("[aria-live]").text(), "")).not.toContain("Idle");
-    });
-
-    it("says when the installation has no main agent yet", () => {
-        const bar = mount(ChosenAgent, { props: chatWith({}, true) });
-
-        expect(bar.text()).toContain("No main agent yet");
     });
 });

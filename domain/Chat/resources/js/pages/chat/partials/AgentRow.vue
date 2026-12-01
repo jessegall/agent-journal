@@ -21,7 +21,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ switchDriver: []; sessionEnded: [] }>();
 
-const name = computed(() => (props.agent.isMain ? `${props.agent.name} · main` : props.agent.name));
 // The model and effort in quiet text; an agent with no session names none.
 const settings = computed(() =>
     [props.agent.sessionModel, props.agent.sessionEffort].filter((part) => part !== null && part !== "").join(" · "),
@@ -38,7 +37,7 @@ const settings = computed(() =>
             <template #trigger>
                 <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
                     <Avatar :participant="{ kind: 'agent', driver: agent.avatarDriver ?? '' }" />
-                    <span class="min-w-0 truncate text-small font-medium text-text">{{ name }}</span>
+                    <span class="min-w-0 truncate text-small font-medium text-text">{{ agent.name }}</span>
                     <template v-if="settings !== ''">
                         <span class="text-meta whitespace-nowrap text-text-4 @max-[560px]:hidden" data-agent-settings>{{
                             settings

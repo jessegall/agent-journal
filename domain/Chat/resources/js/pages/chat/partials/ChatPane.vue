@@ -16,11 +16,7 @@ import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import { isRevealed } from "@library/protectedView";
 import { liveStage, retryLiveConnection } from "@library/liveConnection";
-import {
-    read as readRoute,
-    retryDelivery as retryDeliveryRoute,
-    startPair as startPairRoute,
-} from "@generated/routes/chat";
+import { read as readRoute, retryDelivery as retryDeliveryRoute, newChat as newChatPage } from "@generated/routes/chat";
 import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
 import Composer from "./Composer.vue";
@@ -48,16 +44,6 @@ const props = defineProps<{
 const { viewer } = useAppContext();
 const conversation = computed(() => props.chat.conversation);
 
-/**
- * Starts the chat with the chosen agent that the page shows none of yet; reading the page never opens one.
- */
-function startChat(): void {
-    if (!props.chat.startChatAgentId) {
-        return;
-    }
-
-    router.post(startPairRoute().url, { agentId: props.chat.startChatAgentId }, { preserveScroll: true });
-}
 /**
  * The agent whose session controls show: the one chosen from the roster, else the chat's own agent, else the first
  * agent in it. Each agent keeps its own controls, keyed by its id and session generation; a chat with no agent has
@@ -101,8 +87,11 @@ const selected = computed(() => {
 
     return props.chat.agents.find((agent) => agent.id === wanted);
 });
-// The agent the viewer has no chat with yet, whose chat the offer starts.
-const startChatAgent = computed(() => props.chat.agents.find((agent) => agent.id === props.chat.startChatAgentId));
+// A chat with no message yet, none sent nor refused: its composer stands in the middle until the first message, with
+// only the start's own log above it.
+const isEmptyChat = computed(
+    () => timeline.entries.value.length === 0 && pending.value.length === 0 && refused.value.length === 0,
+);
 // The chosen agent while its status offers to stop its turn: the composer then shows Stop beside Send.
 const workingAgent = computed(() =>
     selected.value?.status.actions.some((action) => action.type === "interrupt") === true ? selected.value : null,
@@ -388,9 +377,6 @@ watch(isShown, readOnOpen);
         <template v-if="isSwitchOpen && selected">
             <SessionForm :key="selected.id" :agent="selected" @close="closeSwitch" />
         </template>
-        <template v-if="chat.setupNotice">
-            <p class="text-small text-text-2">{{ chat.setupNotice }}</p>
-        </template>
         <template v-if="chat.addAccountAddress">
             <section class="relative flex-1" aria-label="No accounts yet">
                 <EmptyState
@@ -416,7 +402,8 @@ watch(isShown, readOnOpen);
                     <div
                         v-else
                         :key="`chat-${conversation.inboxId}`"
-                        class="flex min-h-0 flex-1 flex-col gap-2"
+                        class="flex min-h-0 flex-col gap-2"
+                        :class="isEmptyChat ? 'mt-auto' : 'flex-1'"
                         data-chat-shown
                     >
                         <MessageList
@@ -470,7 +457,10 @@ watch(isShown, readOnOpen);
                         </template>
                     </div>
                 </Transition>
+                <!-- While the start's steps play they stand alone; the composer comes once the start is done. -->
                 <Composer
+                    v-if="!startsChat"
+                    :class="{ 'mb-auto': isEmptyChat }"
                     :draft-key="key"
                     :agent="agentIdsInChat.length === 1 ? (selected?.id ?? null) : null"
                     :addressee-name="selected?.name ?? null"
@@ -502,17 +492,18 @@ watch(isShown, readOnOpen);
                 <p class="m-auto text-empty text-text-3" role="status">Loading the conversation…</p>
             </template>
         </template>
-        <template v-else-if="chat.startChatAgentId">
-            <!-- An agent the viewer has no chat with yet: the offer stands where its conversation will be. -->
-            <div class="m-auto flex flex-col items-center gap-2 text-center" data-start-chat>
-                <p class="text-empty text-text-3">
-                    You have no chat with {{ startChatAgent?.name ?? "this agent" }} yet.
-                </p>
-                <Button size="small" variant="bordered" @click="startChat()">Start chat</Button>
-            </div>
-        </template>
         <template v-else>
-            <p class="m-auto text-empty text-text-3">Choose an agent to talk to.</p>
+            <section class="relative flex-1" aria-label="No chats yet">
+                <EmptyState
+                    fill
+                    icon="speech"
+                    title="No chats yet"
+                    text="Start a chat to talk with an agent."
+                    data-no-chats
+                >
+                    <Button variant="primary" :href="newChatPage()" data-start-new-chat>Start a new chat</Button>
+                </EmptyState>
+            </section>
         </template>
     </section>
 </template>

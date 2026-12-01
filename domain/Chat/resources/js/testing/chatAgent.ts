@@ -43,7 +43,7 @@ export function chatAgent(id: string, name: string, fields: Partial<AgentOptionD
         sessionModel: null,
         sessionEffort: null,
         needsAttention: false,
-        isMain: false,
+        inboxId: null,
         unreadCount: 0,
         lastActiveAt: null,
         waitsOnYou: false,

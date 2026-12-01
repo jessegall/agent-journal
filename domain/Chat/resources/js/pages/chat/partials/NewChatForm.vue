@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import Button from "@library/Button";
-import Dialog from "@library/Dialog";
 import Icon from "@library/Icon";
 import Input from "@library/Input";
 import { useAppContext } from "@library/appContext";
 import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
-import { accountsPage, createMainAgent, homePage } from "@library/sessionStarts";
+import { accountsPage, createMainAgent } from "@library/sessionStarts";
+import { newChat } from "@generated/routes/chat";
 import { computed, ref } from "vue";
 import { useStartDriverChoice } from "../../../composables/useStartDriverChoice";
 import { keepNewChatDraft, takeNewChatDraft } from "../../../newChatChoice";
@@ -16,9 +16,11 @@ import FilesChoice from "./FilesChoice.vue";
 import ProjectPicker from "./ProjectPicker.vue";
 import type { ProjectLocationData } from "@library/CoreTypes";
 
-/** New chat starts an agent on the chosen account, with an optional project and name. */
-const props = defineProps<{ open: boolean; agentName: string }>();
-const emit = defineEmits<{ close: []; started: [agentId: string] }>();
+/**
+ * New chat, centered on its page: it starts an agent on the chosen account, with an optional project and name, and the
+ * start opens the new chat.
+ */
+defineProps<{ agentName: string }>();
 
 const TITLE_MAXIMUM = 120;
 
@@ -37,7 +39,7 @@ let requestId = newRequestId();
  * Why Start cannot run yet, the one guard Start, every shortcut and its tooltip read; none when it can.
  */
 const notReady = computed<string | null>(() => {
-    if (startAccounts.value.length === 0) return "The host is still setting up the main agent profile.";
+    if (startAccounts.value.length === 0) return "The host is still setting up the agent profile.";
     if (choice.choice() === null) return "Choose a signed-in account, a model and an effort.";
     if (location.value === null) return null;
     if (location.value.refusal !== null) return location.value.refusal;
@@ -51,12 +53,6 @@ const startLabel = computed(() => {
 
     return "Start";
 });
-
-function close(): void {
-    if (!isStarting.value) {
-        emit("close");
-    }
-}
 
 function refuse(reason: string): void {
     refusal.value = reason;
@@ -74,7 +70,7 @@ function changeDefaults(): void {
         keepNewChatDraft(viewerId, chosen);
     }
 
-    router.visit(accountsPage.url({ query: { back: homePage.url({ query: { newChat: "1" } }) } }));
+    router.visit(accountsPage.url({ query: { back: newChat.url() } }));
 }
 
 function start(): void {
@@ -110,11 +106,6 @@ function start(): void {
         },
         key,
         {
-            onAccepted: (flash) => {
-                if (typeof flash.createdAgentId === "string") {
-                    emit("started", flash.createdAgentId);
-                }
-            },
             onRefused: (reason) => refuse(`${reason ?? "The chat could not be started"}. Nothing was made.`),
             // The same key and body are kept, so starting again looks the start up by its key before anything new is made.
             onUncertain: () =>
@@ -133,8 +124,9 @@ function startFromAnywhere(event: KeyboardEvent): void {
 </script>
 
 <template>
-    <Dialog :open="props.open" title="New chat" size="lg" placement="top-72" flush mobile-sheet @close="close">
-        <div class="flex flex-col px-5 pb-1" data-new-chat-dialog @keydown="startFromAnywhere">
+    <section class="m-auto flex w-full max-w-125 flex-col gap-3" aria-labelledby="new-chat-title" data-new-chat-form>
+        <h1 id="new-chat-title" class="m-0 text-title font-medium text-text">New chat</h1>
+        <div class="flex flex-col" @keydown="startFromAnywhere">
             <div class="divide-y divide-border">
                 <div class="flex items-center gap-3 py-2.5" data-new-chat-row="name">
                     <label for="new-chat-name" class="w-16 flex-none text-small text-text-3">Name</label>
@@ -156,7 +148,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
                     <div class="min-w-0 flex-1">
                         <template v-if="startAccounts.length === 0">
                             <p role="status" class="text-small text-text-3" data-profile-setup>
-                                The host is still setting up the main agent profile.
+                                The host is still setting up the agent profile.
                             </p>
                         </template>
                         <template v-else-if="choice.startable.value.length === 0">
@@ -206,9 +198,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
                 <Icon name="alert" :size="14" />{{ refusal }}
             </p>
         </div>
-        <template #footer>
-            <span class="flex-1" />
-            <Button :disabled="isStarting" data-new-chat-cancel @click="close">Cancel</Button>
+        <div class="flex justify-end">
             <Button
                 variant="primary"
                 :pending="isStarting"
@@ -218,24 +208,6 @@ function startFromAnywhere(event: KeyboardEvent): void {
                 @click="start"
                 >{{ startLabel }}</Button
             >
-        </template>
-    </Dialog>
+        </div>
+    </section>
 </template>
-
-<style>
-[aria-modal="true"]:has([data-new-chat-dialog]) {
-    height: min(468px, calc(100dvh - 96px));
-    max-width: 500px;
-}
-
-[aria-modal="true"]:has([data-new-chat-dialog]) > :first-child {
-    height: 52px;
-    padding-left: 20px;
-    border-bottom: 0;
-}
-
-[aria-modal="true"]:has([data-new-chat-dialog]) > :last-child {
-    padding: 14px 16px 16px 20px;
-    border-top: 0;
-}
-</style>

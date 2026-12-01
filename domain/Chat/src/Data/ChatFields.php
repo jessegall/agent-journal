@@ -12,17 +12,9 @@ abstract class ChatFields
     /** @var list<AgentOptionData> */
     private array $agents;
 
-    private bool $isSetupRequired;
-
-    private string|Optional $mainAgentId;
-
     private string|Optional $selectedAgentId;
 
     private ConversationData|Optional $conversation;
-
-    private string|Optional $setupNotice;
-
-    private string|Optional $startChatAgentId;
 
     /** @var list<ChatSummaryData> */
     private array $chats = [];
@@ -38,12 +30,9 @@ abstract class ChatFields
     /** Starts with optional selection and conversation data absent. */
     public function __construct()
     {
-        $this->mainAgentId = new Optional();
         $this->addAccountAddress = new Optional();
         $this->selectedAgentId = new Optional();
         $this->conversation = new Optional();
-        $this->setupNotice = new Optional();
-        $this->startChatAgentId = new Optional();
         $this->selectedInboxId = new Optional();
     }
 
@@ -51,22 +40,6 @@ abstract class ChatFields
     public function agents(array $agents): static
     {
         $this->agents = $agents;
-
-        return $this;
-    }
-
-    /** Whether the page still needs its main agent. */
-    public function isSetupRequired(bool $isSetupRequired): static
-    {
-        $this->isSetupRequired = $isSetupRequired;
-
-        return $this;
-    }
-
-    /** The project's main agent, when one has been created. */
-    public function mainAgentId(string|Optional $agentId): static
-    {
-        $this->mainAgentId = $agentId;
 
         return $this;
     }
@@ -83,22 +56,6 @@ abstract class ChatFields
     public function conversation(ConversationData|Optional $conversation): static
     {
         $this->conversation = $conversation;
-
-        return $this;
-    }
-
-    /** The instruction shown when the selected conversation needs setup. */
-    public function setupNotice(string|Optional $notice): static
-    {
-        $this->setupNotice = $notice;
-
-        return $this;
-    }
-
-    /** The chosen agent the viewer has no chat with yet, offered as a chat to start. */
-    public function startChatWith(string $agentId): static
-    {
-        $this->startChatAgentId = $agentId;
 
         return $this;
     }
@@ -155,18 +112,10 @@ abstract class ChatFields
             throw MissingFields::forType($type, 'agents');
         }
 
-        if (! isset($this->isSetupRequired)) {
-            throw MissingFields::forType($type, 'isSetupRequired');
-        }
-
         return new $type(
             agents: $this->agents,
-            isSetupRequired: $this->isSetupRequired,
-            mainAgentId: $this->mainAgentId,
             selectedAgentId: $this->selectedAgentId,
             conversation: $this->conversation,
-            setupNotice: $this->setupNotice,
-            startChatAgentId: $this->startChatAgentId,
             chats: $this->chats,
             canCreateChats: $this->canCreateChats,
             selectedInboxId: $this->selectedInboxId,

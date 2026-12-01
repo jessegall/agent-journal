@@ -58,8 +58,8 @@ final class AgentOptionData extends Data
         // Whether the current runtime waits at a driver menu only its user can answer, such as folder trust or
         // first-run setup; the notice it raises names this session and generation.
         public readonly bool $needsAttention,
-        // A main agent coordinates the journal's work; any number of agents may be one.
-        public readonly bool $isMain,
+        // The viewer's chat with the agent by its inbox, which its tab opens; none before they have one.
+        public readonly string|null $inboxId,
         // The viewer's unread messages in its chat, and when that chat last moved; none while it holds nothing.
         public readonly int $unreadCount,
         public readonly string|null $lastActiveAt,
@@ -107,7 +107,7 @@ final class AgentOptionData extends Data
             'sessionModel' => $agent->sessionModel,
             'sessionEffort' => $agent->sessionEffort,
             'needsAttention' => $agent->hold->needsAttentionInDriver(),
-            'isMain' => $activity->isMain,
+            'inboxId' => $activity->inboxId,
             'unreadCount' => $activity->unreadCount,
             'lastActiveAt' => $activity->lastActiveAt?->toIso8601String(),
             'waitsOnYou' => $activity->waitsOnYou,

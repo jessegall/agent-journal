@@ -10,7 +10,7 @@ const visited: string[] = [];
 // The page every chat is drawn on carries the drivers' looks, which each row's mark reads.
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ url: "/", props: { drivers: declaredLooks, viewer: { id: "user-1" } } }),
-    // Choosing a chat visits its page; the agent is the last part of the address.
+    // Choosing a chat visits its page; its inbox is the last part of the address.
     router: { on: () => () => undefined, visit: (to: { url: string }) => visited.push(to.url.split("/").pop() ?? "") },
 }));
 
@@ -32,13 +32,14 @@ const { default: ConversationMenu } = await import("./ConversationMenu.vue");
 const { HANDED_RECORD_TYPE, useHandOver } = await import("../../../composables/useHandOver");
 
 const agents = [
-    chatAgent("main", "Main agent", { isMain: true, lastActiveAt: "2026-11-28T09:00:00Z" }),
+    chatAgent("main", "Agent 1", { inboxId: "inbox-main", lastActiveAt: "2026-11-28T09:00:00Z" }),
     chatAgent("reviewer", "Reviewer", {
+        inboxId: "inbox-reviewer",
         lastActiveAt: "2026-11-28T10:00:00Z",
         waitsOnYou: true,
         unreadCount: 3,
     }),
-    chatAgent("writer", "Writer", { lastActiveAt: "2026-11-28T08:00:00Z" }),
+    chatAgent("writer", "Writer", { inboxId: "inbox-writer", lastActiveAt: "2026-11-28T08:00:00Z" }),
     chatAgent("old", "Old writer", { isRetired: true }),
 ];
 
@@ -86,7 +87,7 @@ describe("ConversationMenu", () => {
             "Recent",
         ]);
         expect(rowIds(list)).toEqual(["main", "reviewer", "writer"]);
-        expect(list.get('[data-conversation="main"]').text()).toContain("main");
+        expect(list.get('[data-conversation="main"]').text()).toContain("Agent 1");
         expect(list.get('[data-conversation="main"]').attributes("aria-current")).toBe("true");
     });
 
@@ -128,14 +129,8 @@ describe("ConversationMenu", () => {
         expect(list.emitted("newChat")).toHaveLength(1);
     });
 
-    it("filters to the main agents, the helpers, or the chats that wait on the viewer with their count", async () => {
+    it("filters to the chats that wait on the viewer, with their count", async () => {
         const list = await openList();
-
-        await list.get('[data-filter="main"]').trigger("click");
-        expect(rowIds(list)).toEqual(["main"]);
-
-        await list.get('[data-filter="helper"]').trigger("click");
-        expect(rowIds(list)).toEqual(["reviewer", "writer"]);
 
         expect(list.get('[data-filter="waiting"]').text()).toContain("1");
         await list.get('[data-filter="waiting"]').trigger("click");
@@ -184,12 +179,12 @@ describe("ConversationMenu", () => {
         const list = await openList();
         await list.get('input[role="combobox"]').trigger("keydown", { key: "Enter" });
 
-        expect(visited).toEqual(["main"]);
+        expect(visited).toEqual(["inbox-main"]);
     });
 
     it("holds New chat at its bottom and no agent's actions", async () => {
         const list = await openList([
-            chatAgent("main", "Main agent", {
+            chatAgent("main", "Agent 1", {
                 sessionId: "session-1",
                 hasTerminal: true,
                 status: { ...agents[0].status, actions: [{ type: "stop", label: "End session" }] },
@@ -214,7 +209,7 @@ describe("ConversationMenu", () => {
 
         await (await openList()).get('[data-conversation="reviewer"]').trigger("drop", { dataTransfer });
 
-        expect(visited).toEqual(["reviewer"]);
+        expect(visited).toEqual(["inbox-reviewer"]);
         expect(useHandOver().takeFor("reviewer")).toEqual({
             agentId: "reviewer",
             text: "Read this, please: Doc 101 (/documents/101)",

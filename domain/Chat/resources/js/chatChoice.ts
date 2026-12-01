@@ -1,9 +1,16 @@
 import { router } from "@inertiajs/vue3";
-import { agentChat } from "@generated/routes/chat";
+import { conversation, startPair } from "@generated/routes/chat";
 
 /**
- * Opens an agent's chat on its own page.
+ * Opens the viewer's chat with an agent on its own page, addressed by its inbox; with no chat yet it is started first,
+ * and the start opens it.
  */
-export function chooseChat(agentId: string): void {
-    router.visit(agentChat(agentId));
+export function chooseChat(agent: { id: string; inboxId: string | null }): void {
+    if (agent.inboxId !== null) {
+        router.visit(conversation(agent.inboxId));
+
+        return;
+    }
+
+    router.post(startPair().url, { agentId: agent.id });
 }

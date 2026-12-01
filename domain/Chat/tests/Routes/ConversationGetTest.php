@@ -31,7 +31,9 @@ final class ConversationGetTest extends GuardedRouteEntryTestCase
             ->get(route('chat.conversation', ['conversation' => $inbox->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatController::PAGE)
                 ->where('chat.selectedInboxId', $inbox->id)
+                ->where('chat.selectedAgentId', $this->journal->agentCalled('Agent 2')->id)
                 ->where('chat.conversation.inboxId', $inbox->id)
+                ->where('chat.conversation.agentId', $this->journal->agentCalled('Agent 2')->id)
                 ->etc());
     }
 

@@ -40,7 +40,6 @@ function closeProject(): void {
     anchor.value?.focus();
 }
 
-const name = computed(() => (props.agent.isMain ? `${props.agent.name} · main` : props.agent.name));
 const driverLine = computed(() =>
     [props.agent.sessionDriverLabel, props.agent.sessionModel]
         .filter((part) => part !== null && part !== "")
@@ -141,7 +140,7 @@ function endSession(): void {
                 <div class="flex items-center gap-2 border-b border-line px-3 py-2.5">
                     <DriverMark :driver="agent.sessionDriver ?? ''" :size="16" />
                     <span class="flex min-w-0 flex-col leading-[1.25]">
-                        <b class="truncate text-body font-medium text-text">{{ name }}</b>
+                        <b class="truncate text-body font-medium text-text">{{ agent.name }}</b>
                         <template v-if="driverLine !== ''">
                             <small class="truncate text-badge text-text-3" data-agent-driver-line>{{
                                 driverLine

@@ -21,8 +21,11 @@ use Domain\Chat\Http\Controllers\UndockController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group(function (): void {
-    Route::get('chat/agents/{agent}', [ChatController::class, 'agent'])
-        ->name('chat.agent-chat')
+    Route::get('chat', [ChatController::class, 'home'])
+        ->name('chat.home')
+        ->defaults(RoutedPages::PAGE_MARK, true);
+    Route::get('chat/new', [ChatController::class, 'newChat'])
+        ->name('chat.new-chat')
         ->defaults(RoutedPages::PAGE_MARK, true);
     Route::get('chat/{conversation}', [ChatController::class, 'conversation'])
         ->name('chat.conversation')

@@ -10,7 +10,7 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * A chat page's request: the agent or chat its address names, and where the dock's next page starts.
+ * A chat page's request: the chat its address names by its inbox, and where the dock's next page starts.
  */
 final class ConversationRequest extends FormRequest
 {
@@ -28,7 +28,7 @@ final class ConversationRequest extends FormRequest
     }
 
     /**
-     * The chat the page's address names by its inbox; an agent's chat page names none.
+     * The chat the page's address names by its inbox; the chat home names none.
      *
      * @return Option<string>
      */
@@ -43,16 +43,6 @@ final class ConversationRequest extends FormRequest
     public function dockToken(): string|null
     {
         return $this->header(self::DOCK_HEADER);
-    }
-
-    /**
-     * The agent whose chat the page's address names; a conversation's page names none.
-     *
-     * @return Option<string>
-     */
-    public function chosenAgent(): Option
-    {
-        return $this->routed('agent');
     }
 
     /**

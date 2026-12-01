@@ -16,7 +16,7 @@ function agentWith(facts: Partial<AgentOptionData> = {}): AgentOptionData {
     return {
         id: "agent-1",
         name: "Agent 1",
-        isMain: true,
+        inboxId: "inbox-1",
         isRetired: false,
         sessionId: "session-1",
         sessionGeneration: 1,
@@ -46,16 +46,15 @@ describe("AgentRow", () => {
 
         expect(row.find("[data-running-strip]").exists()).toBe(true);
         expect(row.find("[data-agent-pulse]").exists()).toBe(false);
-        expect(chip.text()).toContain("Agent 1 · main");
+        expect(chip.text()).toContain("Agent 1");
         expect(chip.text()).not.toContain("Working");
         expect(row.get("[data-agent-settings]").text()).toBe("opus · high");
     });
 
-    it("names a helper by its name alone and shows no settings for an agent with no session", () => {
-        const row = rowOf(agentWith({ isMain: false, name: "Reviewer", sessionModel: null, sessionEffort: null }));
+    it("shows no settings for an agent with no session", () => {
+        const row = rowOf(agentWith({ name: "Reviewer", sessionModel: null, sessionEffort: null }));
 
         expect(row.get('[data-agent-chip="agent-1"]').text()).toContain("Reviewer");
-        expect(row.get('[data-agent-chip="agent-1"]').text()).not.toContain("· main");
         expect(row.find("[data-agent-settings]").exists()).toBe(false);
     });
 

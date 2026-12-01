@@ -5,38 +5,31 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Accounts\Contracts\StartAccounts;
-use App\Actors\Contracts\CurrentActor;
-use App\Exceptions\InboxUnavailable;
 use App\Exceptions\PrivateRecordMissing;
 use App\Exceptions\StackTargetRefused;
-use App\Inboxes\Contracts\InboxLookup;
-use App\Inboxes\Values\InboxMembers;
 use App\Models\Agents\Agent;
+use App\Models\Inboxes\Inbox;
 use App\Models\Inboxes\InboxMember;
 use App\Sessions\Contracts\AgentDirectory;
-use App\Support\ActorReference;
 use App\Support\HomeAgent;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ChatFields;
 use Domain\Chat\Http\Requests\ConversationRequest;
 use Domain\Chat\Resolvers\Support\ChatWindowReader;
-use Illuminate\Http\Request;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
 /** Reads the chat controls and the single conversation selected by this visit. */
 final readonly class ChatReader
 {
-    private const string INBOX_MISSING = 'Ask the project administrator to restore your inbox.';
-
     public function __construct(
         private AgentDirectory $agents,
         private ChatWindowReader $pages,
         private ChatDirectory $chats,
         private AgentList $listing,
         private StartAccounts $startAccounts,
-        private CurrentActor $actors,
-        private InboxLookup $inboxes,
     ) {}
 
     /**
@@ -47,53 +40,52 @@ final readonly class ChatReader
      */
     public function fill(ConversationRequest $input, ChatFields $fields): ChatFields
     {
-
-        $main = $this->agents->mainAgentId();
         $chosenInbox = $input->chosenInbox();
 
-        if ($chosenInbox->isDefined()) {
-            $fields = $this->fillShell($fields, $this->listing->firstPageWith([]), $main, $input);
-            $inbox = $this->chats->attached($chosenInbox->get());
-
-            $fields->selectedInboxId($inbox->id)
-                ->conversation($this->pages->pageFor(null, $inbox, $input->dockToken()));
-
-            return $fields;
+        if ($chosenInbox->isEmpty()) {
+            return $this->fillShell($fields, $this->listing->firstPageWith([]));
         }
 
-        $chosen = $input->chosenAgent()->orElse($main)->map($this->visibleOrPrivate(...));
+        $inbox = $this->chats->attached($chosenInbox->get());
+        $agent = $this->agentOf($inbox);
 
-        $page = $this->listing->firstPageWith($this->idOf($chosen));
-        $fields = $this->fillShell($fields, $page, $main, $input);
-        $fields->selectedAgentId($chosen->map(fn (HomeAgent $agent) => $agent->agentId)->getOrElse(Optional::create()));
-
-        if ($chosen->isDefined()) {
-            $this->fillConversation($fields, $input, $chosen->get());
-        }
-
-        return $fields;
+        return $this->fillShell($fields, $this->listing->firstPageWith($this->idOf($agent)))
+            ->selectedInboxId($inbox->id)
+            ->selectedAgentId($agent->map(fn (HomeAgent $shown) => $shown->agentId)->getOrElse(Optional::create()))
+            ->conversation($this->pages->pageFor($agent->getOrElse(null), $inbox, $input->dockToken()));
     }
 
     /**
      * @template T of ChatFields
      *
      * @param  T  $fields
-     * @param  Option<string>  $main
      * @return T
      */
-    private function fillShell(ChatFields $fields, AgentPageData $page, Option $main, Request $visit): ChatFields
+    private function fillShell(ChatFields $fields, AgentPageData $page): ChatFields
     {
         $chats = $this->chats->joined()->limit(InboxMember::ATTACHED_LIMIT)->get();
 
-        $fields->agents($page->agents)
+        return $fields->agents($page->agents)
             ->nextAgents($page->next)
-            ->isSetupRequired($main->isEmpty())
-            ->mainAgentId($main->getOrElse(Optional::create()))
             ->chats($this->pages->summariesOf($chats))
             ->canCreateChats($this->chats->canCreate())
             ->addAccountAddress($this->addAccountAddress());
+    }
 
-        return $fields;
+    /**
+     * The agent a chat is with when it holds exactly one; a chat of several agents, or of none, is with no one agent.
+     *
+     * @return Option<HomeAgent>
+     */
+    private function agentOf(Inbox $inbox): Option
+    {
+        $agents = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
+
+        if (count($agents) !== 1) {
+            return None::create();
+        }
+
+        return new Some($this->visibleOrPrivate($agents[0]->id));
     }
 
     /**
@@ -127,33 +119,6 @@ final readonly class ChatReader
             return $this->agents->visibleAgent($agentId);
         } catch (StackTargetRefused $refused) {
             throw PrivateRecordMissing::forReader($refused);
-        }
-    }
-
-    /**
-     * The conversation with the chosen agent; the chat to start when they have none yet, which a read never opens;
-     * or, when the reader's own inbox is missing, the setup notice that replaces it: ready data the project
-     * administrator must act on, never a failure to reload.
-     */
-    private function fillConversation(ChatFields $fields, ConversationRequest $input, HomeAgent $agent): void
-    {
-        try {
-            $members = [
-                $this->actors->actor(),
-                ActorReference::ofClass(Agent::class, $agent->agentId),
-            ];
-
-            $inbox = $this->inboxes->addressedTo(new InboxMembers($members));
-
-            if ($inbox === null) {
-                $fields->startChatWith($agent->agentId);
-
-                return;
-            }
-
-            $fields->conversation($this->pages->pageFor($agent, $inbox, $input->dockToken()));
-        } catch (InboxUnavailable) {
-            $fields->setupNotice(self::INBOX_MISSING);
         }
     }
 }
