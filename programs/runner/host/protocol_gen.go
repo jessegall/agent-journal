@@ -49,6 +49,7 @@ type ContainerManifest struct {
 	TakesInput          bool              `json:"takesInput"`
 	Restart             string            `json:"restart"`
 	Preparations        []ContainerRun    `json:"preparations"`
+	WorktreeViews       []WorktreeView    `json:"worktreeViews,omitempty"`
 }
 
 // ContainerMount is the container_mount of host protocol 1.
@@ -58,6 +59,17 @@ type ContainerMount struct {
 	Target     string    `json:"target"`
 	IsWritable bool      `json:"isWritable"`
 	Subpath    *string   `json:"subpath"`
+}
+
+// WorktreeView is the worktree_view of host protocol 1.
+type WorktreeView struct {
+	Volume      *string `json:"volume"`
+	BindRoot    *string `json:"bindRoot"`
+	Reservation string  `json:"reservation"`
+	Branch      string  `json:"branch"`
+	Checkout    string  `json:"checkout"`
+	Target      string  `json:"target"`
+	Backlink    string  `json:"backlink"`
 }
 
 // ContainerBudgets is the container_budgets of host protocol 1.

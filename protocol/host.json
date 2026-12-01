@@ -108,7 +108,7 @@
         ]
     },
     "go_packages": {
-        "host": ["mount_type", "restart_file", "container_manifest", "container_mount", "container_budgets", "security_options", "container_tmpfs", "container_volume", "container_label", "container_run", "container_run_result", "image_build", "build_argument", "image_built"],
+        "host": ["mount_type", "restart_file", "container_manifest", "container_mount", "worktree_view", "container_budgets", "security_options", "container_tmpfs", "container_volume", "container_label", "container_run", "container_run_result", "image_build", "build_argument", "image_built"],
         "client": ["project_read", "project_read_report", "project_entry", "project_read_failure"]
     },
     "local_link": {
@@ -238,8 +238,9 @@
         "plan_file": { "name": "string", "content": "string", "template": "bool" },
         "state_file": { "file": "string", "fields": "string" },
         "redact_rule": { "keywords": "list<string>", "min_keywords": "int" },
-        "container_manifest": { "name": "string", "image": "string", "user": "string", "workdir": "string", "entrypoint": "list<string>", "isReadOnlyRoot": "bool", "capabilities": "list<string>", "blocksNewPrivileges": "bool", "network": "string", "networkLabels": "list<container_label>", "mounts": "list<container_mount>", "tmpfs": "list<container_tmpfs>", "volumes": "list<container_volume>", "labels": "list<container_label>", "budgets": "container_budgets", "securityOptions": "security_options", "isAttachable": "bool", "takesInput": "bool", "restart": "string", "preparations": "list<container_run>" },
+        "container_manifest": { "name": "string", "image": "string", "user": "string", "workdir": "string", "entrypoint": "list<string>", "isReadOnlyRoot": "bool", "capabilities": "list<string>", "blocksNewPrivileges": "bool", "network": "string", "networkLabels": "list<container_label>", "mounts": "list<container_mount>", "tmpfs": "list<container_tmpfs>", "volumes": "list<container_volume>", "labels": "list<container_label>", "budgets": "container_budgets", "securityOptions": "security_options", "isAttachable": "bool", "takesInput": "bool", "restart": "string", "preparations": "list<container_run>", "worktreeViews": "list<worktree_view>?" },
         "container_mount": { "type": "mount_type", "source": "string?", "target": "string", "isWritable": "bool", "subpath": "string|null" },
+        "worktree_view": { "volume": "string|null", "bindRoot": "string|null", "reservation": "string", "branch": "string", "checkout": "string", "target": "string", "backlink": "string" },
         "container_budgets": { "cpuCores": "int", "memoryBytes": "int", "memorySwapBytes": "int", "processes": "int", "openFiles": "int" },
         "security_options": { "seccomp": "string", "apparmor": "string" },
         "key_write": { "bytes": "bytes", "if_rows": "row_guard|null", "if_input_generation": "uint64|null", "as_user": "bool" },

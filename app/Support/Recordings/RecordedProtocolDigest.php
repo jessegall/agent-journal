@@ -57,7 +57,9 @@ final readonly class RecordedProtocolDigest
     public static function digestAgainst(array $protocol, array $exchanges): string
     {
         $allCalls = self::merged($protocol, 'calls');
-        $types = self::merged($protocol, 'types');
+        $allTypes = self::merged($protocol, 'types');
+        $spoken = self::optionalNamesSpoken($allTypes, $exchanges);
+        $types = array_map(fn (mixed $fields) => self::fieldsSpoken($fields, $spoken), $allTypes);
         $calls = self::callsUsed($exchanges, $allCalls);
         $instructions = self::instructionsUsed($exchanges, (array) $protocol['instructions']);
 
@@ -81,6 +83,54 @@ final readonly class RecordedProtocolDigest
         ksort($parts);
 
         return hash('sha256', (string) json_encode($parts, JSON_UNESCAPED_SLASHES));
+    }
+
+    /**
+     * A type's fields as the exchanges spoke them: an optional field whose name no exchange holds was never sent, so
+     * adding one leaves a recording fresh.
+     *
+     * @param  array<string, true>  $spoken
+     */
+    private static function fieldsSpoken(mixed $fields, array $spoken): mixed
+    {
+        if (! is_array($fields)) {
+            return $fields;
+        }
+
+        return array_filter(
+            $fields,
+            fn (mixed $type, string|int $name) => ! self::isOptional($type) || isset($spoken[(string) $name]),
+            ARRAY_FILTER_USE_BOTH,
+        );
+    }
+
+    /**
+     * The names of the types' optional fields that some exchange holds, each exchange read on its own.
+     *
+     * @param  array<string, mixed>  $types
+     * @param  list<CutExchange>  $exchanges
+     * @return array<string, true>
+     */
+    private static function optionalNamesSpoken(array $types, array $exchanges): array
+    {
+        $optional = array_merge(...array_map(
+            fn (array $fields) => array_map('strval', array_keys(array_filter($fields, self::isOptional(...)))),
+            array_values(array_filter($types, is_array(...))),
+        ));
+        $spoken = [];
+
+        foreach ($exchanges as $exchange) {
+            $text = $exchange->text();
+            $heard = array_filter($optional, fn (string $name) => str_contains($text, '"'.$name.'"'));
+            $spoken = [...$spoken, ...array_fill_keys($heard, true)];
+        }
+
+        return $spoken;
+    }
+
+    private static function isOptional(mixed $type): bool
+    {
+        return is_string($type) && str_ends_with($type, '?');
     }
 
     /**

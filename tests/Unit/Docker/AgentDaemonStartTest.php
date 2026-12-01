@@ -17,7 +17,7 @@ final class AgentDaemonStartTest extends TestCase
 {
     public function test_the_view_service_runs_beside_the_daemon_and_comes_back_after_it_ends(): void
     {
-        $folder = $this->standIns(withRunner: true);
+        $folder = $this->standIns(hasRunner: true);
 
         $daemon = $this->start($folder);
         $this->waitFor(fn () => $this->linesOf("{$folder}/service.log") >= 2);
@@ -35,7 +35,7 @@ final class AgentDaemonStartTest extends TestCase
 
     public function test_a_daemon_with_no_runner_starts_and_serves_no_views(): void
     {
-        $folder = $this->standIns(withRunner: false);
+        $folder = $this->standIns(hasRunner: false);
 
         $daemon = $this->start($folder);
         $this->waitFor(fn () => is_file("{$folder}/daemon.log"));
@@ -48,14 +48,14 @@ final class AgentDaemonStartTest extends TestCase
      * A folder of stand-ins: a daemon entrypoint that notes its start and waits, and, when asked, a runner whose view
      * service notes its arguments and ends at once.
      */
-    private function standIns(bool $withRunner): string
+    private function standIns(bool $hasRunner): string
     {
         $folder = sys_get_temp_dir().'/agent-daemon-start-'.bin2hex(random_bytes(4));
         mkdir($folder);
         file_put_contents("{$folder}/dockerd-entrypoint.sh", "#!/bin/sh\necho \"\$@\" >> {$folder}/daemon.log\nexec sleep 30\n");
         chmod("{$folder}/dockerd-entrypoint.sh", 0o755);
 
-        if ($withRunner) {
+        if ($hasRunner) {
             file_put_contents("{$folder}/journal-runner", "#!/bin/sh\necho \"\$@\" >> {$folder}/service.log\nexit 1\n");
             chmod("{$folder}/journal-runner", 0o755);
         }

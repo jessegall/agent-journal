@@ -14,6 +14,7 @@ use App\Files\ManifestMount;
 use App\Hosts\ArrangementSetting;
 use App\Hosts\Exceptions\AccountFolderInvalid;
 use App\Hosts\FolderWorkspace;
+use App\Hosts\Protocol\Payloads\HostWorktreeViewPayload;
 use App\Models\Accounts\Account;
 use App\Sessions\Values\ExecutionPolicy;
 use App\Sessions\Values\GrantedProject;
@@ -210,6 +211,32 @@ final class ContainerManifestTest extends TestCase
                 true,
             ),
             HelperMounts::local()->workspaceMount('/workspaces/writer-1', TestWorkspaces::worktree()),
+        );
+    }
+
+    public function test_a_contained_worktree_writer_names_the_view_of_its_checkout_and_a_reader_names_none(): void
+    {
+        $setting = ArrangementSetting::fromConfig('contained', 'acme', self::GIT_SOURCE);
+        $rules = $setting->mountRules(null, TestWorkspaces::installation(), self::claudeMounts());
+        $reservation = TestWorkspaces::ENVIRONMENT.'/'.TestWorkspaces::AGENT;
+
+        $writer = $this->compiled('writer-1', $rules, TestWorkspaces::worktree(), '/ignored', 'acme-writer-1', $this->policy(), null, SecurityOptions::none());
+        $reader = $this->compiled('reader-1', $rules, TestWorkspaces::direct(false), '/ignored', 'acme-reader-1', $this->policy(), null, SecurityOptions::none());
+
+        $this->assertSame(
+            [[[
+                'volume' => 'acme-workspace-main',
+                'bindRoot' => null,
+                'reservation' => $reservation,
+                'branch' => 'refs/heads/journal/'.$reservation,
+                'checkout' => '.journal/worktrees/'.$reservation,
+                'target' => self::PROJECT_FOLDER,
+                'backlink' => '/workspace/.git/worktrees/'.TestWorkspaces::AGENT,
+            ]], []],
+            [
+                array_map(fn (HostWorktreeViewPayload $view) => $view->toArray(), $writer->worktreeViews),
+                $reader->worktreeViews,
+            ],
         );
     }
 

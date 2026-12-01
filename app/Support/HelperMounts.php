@@ -14,6 +14,7 @@ use App\Hosts\Protocol\HostMountType;
 use App\Hosts\Protocol\Payloads\HostContainerLabelPayload;
 use App\Hosts\Protocol\Payloads\HostContainerTmpfsPayload;
 use App\Hosts\Protocol\Payloads\HostContainerVolumePayload;
+use App\Hosts\Protocol\Payloads\HostWorktreeViewPayload;
 use PhpOption\Option;
 
 /**
@@ -169,6 +170,33 @@ final readonly class HelperMounts
         }
 
         return $this->workspaceSource->mount($workspace->isWritable);
+    }
+
+    /**
+     * The scoped Git view a writer in its own worktree of the source needs, named by the source's own identity: none
+     * for a read-only or direct workspace, or one with no source. The view is served where the checkout's .git file
+     * points, the Git folder its preparation registered it in.
+     *
+     * @return list<HostWorktreeViewPayload>
+     */
+    public function worktreeViews(SessionWorkspace $workspace, string $target): array
+    {
+        if ($this->workspaceSource === null || ! $workspace->isWorktree() || ! $workspace->isWritable) {
+            return [];
+        }
+
+        $whole = $this->workspaceSource->mount(true);
+        $isVolume = $whole->type === HostMountType::Volume;
+
+        return [HostWorktreeViewPayload::from([
+            'volume' => $isVolume ? $whole->source : null,
+            'bindRoot' => $isVolume ? null : $whole->source,
+            'reservation' => $workspace->worktreeReservation(),
+            'branch' => $workspace->worktreeBranch(),
+            'checkout' => trim(($whole->subpath ?? '').'/'.$workspace->worktree()->path, '/'),
+            'target' => $target,
+            'backlink' => ContainerManifest::WORKDIR.'/.git/worktrees/'.$workspace->agentId,
+        ])];
     }
 
     /**

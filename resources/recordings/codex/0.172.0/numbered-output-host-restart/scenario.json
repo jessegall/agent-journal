@@ -4,7 +4,7 @@
     "scenario_hash": "ff938e283ae668775e8f6fd49ce19c6bae6a99521870403da8078ccccb5edc06",
     "driver": "codex",
     "build": "0.172.0",
-    "protocol_digest": "c86fb016663e52ad08e0f520004ba7bc7208da4f91c5e5456e6781990c538e32",
+    "protocol_digest": "bb390eaa430d031009c8dfcdcab873264776f2574929ae357efac685c7722781",
     "recorded_at": "2026-11-30T18:13:52+00:00",
     "exchanges": [
         "01-host-caller-943136f4b29d3eb0",

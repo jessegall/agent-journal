@@ -51,4 +51,20 @@ final readonly class SessionWorkspace
     {
         return RelativeWorkspacePath::agentWorktree($this->environmentId, $this->agentId);
     }
+
+    /**
+     * The key of the worktree's reservation, as its preparation names its branch and folder: environment and agent.
+     */
+    public function worktreeReservation(): string
+    {
+        return "{$this->environmentId}/{$this->agentId}";
+    }
+
+    /**
+     * The worktree's branch, as its preparation (workspace-worktree.sh) makes it.
+     */
+    public function worktreeBranch(): string
+    {
+        return "refs/heads/journal/{$this->worktreeReservation()}";
+    }
 }

@@ -103,6 +103,20 @@ final class RecordingsTest extends TestCase
         $this->assertSame(['01-host'], $recording->exchangesOn(Wire::Host));
     }
 
+    public function test_an_optional_field_the_recording_never_sends_leaves_it_fresh_even_with_a_new_type(): void
+    {
+        $this->writeRecording($this->digestOf('{"steps":[]}'), self::PROTOCOL);
+        $this->writeProtocol(str_replace(
+            '"host_heartbeat":{"live_processes":"list<string>"}',
+            '"host_heartbeat":{"live_processes":"list<string>","views":"list<view>?"},"view":{"branch":"string"}',
+            self::PROTOCOL,
+        ));
+
+        $recording = $this->app->make(Recordings::class)->scenario('claude-code', 'terminal-turn');
+
+        $this->assertSame(['01-host'], $recording->exchangesOn(Wire::Host));
+    }
+
     public function test_a_recording_in_an_older_format_is_refused_before_its_fields_are_read(): void
     {
         $recordings = $this->app->make(Recordings::class);

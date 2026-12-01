@@ -13,6 +13,7 @@ use App\Hosts\Protocol\Payloads\HostContainerManifestPayload;
 use App\Hosts\Protocol\Payloads\HostContainerRunPayload;
 use App\Hosts\Protocol\Payloads\HostContainerTmpfsPayload;
 use App\Hosts\Protocol\Payloads\HostContainerVolumePayload;
+use App\Hosts\Protocol\Payloads\HostWorktreeViewPayload;
 use App\Sessions\Values\ExecutionPolicy;
 use App\Sessions\Values\GrantedProject;
 use App\Support\HelperMounts;
@@ -55,7 +56,8 @@ final readonly class ContainerManifest
      * @param  list<HostContainerVolumePayload>  $volumes
      * @param  list<HostContainerLabelPayload>  $labels
      * @param  list<HostContainerRunPayload>  $preparations
-     * @param  list<string>  $readFiles  files in the container its init opens for the program, from descriptor 3 on
+     * @param  list<string>  $readFiles  files in the container its init opens for the driver, from descriptor 3 on
+     * @param  list<HostWorktreeViewPayload>  $worktreeViews  the scoped Git views its worktree writers need
      */
     private function __construct(
         public string|null $name,
@@ -74,6 +76,7 @@ final readonly class ContainerManifest
         public bool $takesInput = false,
         public string|null $selected = null,
         public array $readFiles = [],
+        public array $worktreeViews = [],
     ) {}
 
     /**
@@ -235,6 +238,7 @@ final readonly class ContainerManifest
             'takesInput' => $this->takesInput,
             'restart' => 'no',
             'preparations' => $this->preparations,
+            'worktreeViews' => $this->worktreeViews,
         ]);
     }
 
@@ -272,6 +276,13 @@ final readonly class ContainerManifest
             Some::create($project->workspace),
             $project->mount->target,
         ), $projects));
+        $views = array_merge(...array_map(
+            fn (GrantedProject $project) => $project->rules->worktreeViews(
+                $project->workspace,
+                $project->mount->target,
+            ),
+            $projects,
+        ));
 
         return self::make(
             $image,
@@ -285,7 +296,17 @@ final readonly class ContainerManifest
             $labels,
             $rules->sessionVolumes($sessionId, $resumedSessionId),
             [...$masks, ...$startProfile->executorMemory($rules), ...$rules->selectionMemory()],
-        )->selecting($selected);
+        )->selecting($selected)->viewing($views);
+    }
+
+    /**
+     * The same container whose worktree writers each get the scoped Git view of their checkout.
+     *
+     * @param  list<HostWorktreeViewPayload>  $views
+     */
+    public function viewing(array $views): self
+    {
+        return clone ($this, ['worktreeViews' => $views]);
     }
 
     /**
@@ -297,7 +318,7 @@ final readonly class ContainerManifest
     }
 
     /**
-     * The same container whose init opens these files for the program to read, such as an account's token; only a
+     * The same container whose init opens these files for the driver to read, such as an account's token; only a
      * container started through the init can.
      *
      * @param  list<string>  $files
@@ -307,7 +328,7 @@ final readonly class ContainerManifest
     public function readingFiles(array $files): self
     {
         if ($files !== [] && $this->startProfile === StartProfileType::Standard) {
-            throw ManifestRefused::because('a container without the journal init cannot open files for its program');
+            throw ManifestRefused::because('a container without the journal init cannot open files for its driver');
         }
 
         return clone ($this, ['readFiles' => $files]);
