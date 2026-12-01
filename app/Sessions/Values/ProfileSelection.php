@@ -33,14 +33,20 @@ final readonly class ProfileSelection
      */
     public function proposal(DriverType $driverType, string|null $model): StartProposal
     {
-        $driver = $this->selection->driver;
+        return $this->proposalUnder($this->startPolicy(), $driverType, $model);
+    }
 
+    /**
+     * The proposal of a start under the policy given, such as the profile's placed on the machine.
+     */
+    public function proposalUnder(StartPolicy $policy, DriverType $driverType, string|null $model): StartProposal
+    {
         return new StartProposal(
             $this->defaults,
-            $driver,
+            $this->selection->driver,
             $this->build,
             $driverType,
-            $this->startPolicy()->execution->mode,
+            $policy->execution->mode,
             $model,
         );
     }

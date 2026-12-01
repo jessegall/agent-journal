@@ -6,12 +6,15 @@ namespace Tests\Commands\Agents;
 
 use App\Accounts\Contracts\AccountStarts;
 use App\Accounts\Values\AccountLabel;
+use App\Agents\Commands\StartNewAgent\StartNewAgentCommand;
 use App\Agents\Commands\StartProfileMain\StartProfileMainCommand;
 use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\DriverSourceType;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Exceptions\ResumeRefused;
+use App\Agents\Enums\AgentPlace;
 use App\Agents\Enums\ConversationModeType;
+use App\Agents\Enums\ExecutionModeType;
 use App\Agents\Exceptions\ProfileCannotCoordinate;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Accounts\Account;
@@ -25,8 +28,10 @@ use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\PolicyOverride;
 use App\Profiles\ProposedProfile;
+use App\Projects\Values\NoProject;
 use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\ProfileResolver;
+use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\ResumeRefusal;
 use App\Sessions\StartReceipt;
 use App\Values\ChosenAccount;
@@ -202,6 +207,33 @@ final class StartProfileMainTest extends TestCase
                 SessionRequest::query()->where('request_id', $receipt->requestId)->sole()->conversation_target,
                 SessionRequest::query()->where('request_id', $receipt->requestId)->sole()->conversation_mode,
             ], [$resumed, $fresh]),
+        );
+    }
+
+    public function test_an_agent_on_the_machine_starts_on_the_protected_host_in_a_contained_journal(): void
+    {
+        $this->activate(self::main(ModelTier::Inventive, DefaultDrivers::CLAUDE_CODE));
+        $this->journal->arrangeContainedJournal();
+        $machine = $this->journal->runAs('Owner', new StartNewAgentCommand(
+            new NoProject(),
+            DefaultDrivers::CLAUDE_CODE,
+            'default',
+            null,
+            place: AgentPlace::Machine,
+        ));
+
+        $receipt = $this->app->make(CommandBus::class)->run(new StartProfileMainCommand(
+            strtolower((string) Str::ulid()),
+            $machine->id,
+            ProfileKey::from('journal-main'),
+            ModelSelection::fromInput('default'),
+            null,
+        ));
+
+        $policy = $this->app->make(SessionPolicyReader::class)->policyFor($receipt->sessionId);
+        $this->assertSame(
+            [ExecutionModeType::ProtectedHost, null],
+            [$policy->execution->mode, $policy->execution->imageReference],
         );
     }
 

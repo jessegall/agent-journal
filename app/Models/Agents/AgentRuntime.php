@@ -8,6 +8,7 @@ use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Enums\ExecutablePlace;
 use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestProgress;
+use App\Agents\Enums\AgentPlace;
 use App\Agents\Values\RuntimeIntent;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
@@ -550,10 +551,15 @@ final class AgentRuntime extends JournalModel implements ReadableModel
     }
 
     /**
-     * Where this runtime's host runs a driver's executable from.
+     * Where this runtime's host runs a driver's executable from: as the machine finds it for an agent placed on the
+     * machine, else as its host arranges.
      */
     public function executablePlace(): ExecutablePlace
     {
+        if ($this->loadMissing('session.agent')->session->agent->place === AgentPlace::Machine) {
+            return ExecutablePlace::Machine;
+        }
+
         return $this->loadMissing('host')->host->executablePlace();
     }
 

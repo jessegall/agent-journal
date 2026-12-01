@@ -61,13 +61,35 @@ final readonly class StartPolicy
 
     private static function mainAt(ExecutionModeType $mode, string|null $imageReference): self
     {
-        return self::withoutProfile(ExecutionPolicy::from([
+        return self::withoutProfile(self::executionAt($mode, $imageReference, ExecutionBudgets::defaults()));
+    }
+
+    /**
+     * Where and with what budgets a start runs, attachable only in a container, with no network capability.
+     */
+    private static function executionAt(
+        ExecutionModeType $mode,
+        string|null $imageReference,
+        ExecutionBudgets $budgets,
+    ): ExecutionPolicy {
+        return ExecutionPolicy::from([
             'mode' => $mode,
             'image_reference' => $imageReference,
-            'budgets' => ExecutionBudgets::defaults(),
+            'budgets' => $budgets,
             'network_capabilities' => [],
             'is_attachable' => $mode === ExecutionModeType::RequiredContainer,
-        ]));
+        ]);
+    }
+
+    /**
+     * The same policy run on the machine itself rather than in a container: the protected host, with no image, the
+     * same budgets and nothing to attach to.
+     */
+    public function onMachine(): self
+    {
+        return clone ($this, [
+            'execution' => self::executionAt(ExecutionModeType::ProtectedHost, null, $this->execution->budgets),
+        ]);
     }
 
     /**

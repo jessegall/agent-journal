@@ -64,7 +64,9 @@ final readonly class StartProfileMainHandler implements CommandHandler
             null,
         )->driverType;
 
-        $this->preflight->assertAdmitted($profile->proposal($driverType, $command->requested->model));
+        $policy = $agent->placedPolicy($profile->startPolicy());
+
+        $this->preflight->assertAdmitted($profile->proposalUnder($policy, $driverType, $command->requested->model));
 
         $family = $profile->selection->driver;
         $conversationId = $command->conversationId ?? $this->resumableLatest($command, $family, $driverType);
@@ -88,7 +90,7 @@ final readonly class StartProfileMainHandler implements CommandHandler
             null,
             $conversationId === null ? ConversationModeType::New : ConversationModeType::Resume,
             null,
-            $profile->startPolicy(),
+            $policy,
             conversationTarget: $target?->native_id,
             driverType: $driverType,
             chosenAccount: $command->chosenAccount,

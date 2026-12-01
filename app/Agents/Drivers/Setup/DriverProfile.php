@@ -150,13 +150,13 @@ final readonly class DriverProfile
 
     /**
      * The short process that prints whether the start's account is signed in, in the start's own environment and with
-     * its files, so a container mounts for it what it mounts for the start.
+     * its files, so a container mounts for it what it mounts for the start; on the machine, the machine's own sign-in.
      *
      * @throws ProfileRefused
      */
     public function signInProbe(DriverStart $start): HostProcessPlan
     {
-        if ($start->account === null) {
+        if ($start->account === null && $start->executablePlace !== ExecutablePlace::Machine) {
             throw ProfileRefused::unresolvedSetting('no account to check the sign-in of');
         }
 
@@ -189,9 +189,9 @@ final readonly class DriverProfile
         return strtoupper(str_replace('-', '_', $this->setup->family)).'_EXECUTABLE';
     }
 
-    public function hasAcceptedSignIn(string $printed, string $accountFolder): bool
+    public function hasAcceptedSignIn(string $printed, SignInFolder $folder): bool
     {
-        return $this->signInReport($printed, null, SignInFolder::named($accountFolder))->isSignedIn;
+        return $this->signInReport($printed, null, $folder)->isSignedIn;
     }
 
     /**
@@ -324,7 +324,7 @@ final readonly class DriverProfile
 
     /**
      * The argv with its driver named as the host must open it: a sealed driver by its sealed name, a driver in the agent
-     * image by its plain name on the image's PATH, and one on the host as its setup names it.
+     * image or on the machine by its plain name on the PATH there, and one on the host as its setup names it.
      *
      * @param  list<string>  $argv
      * @return list<string>
@@ -337,7 +337,7 @@ final readonly class DriverProfile
                 '{host:'.$this->executableHostName().'}',
                 ...array_slice($argv, 1),
             ],
-            ExecutablePlace::Image => [
+            ExecutablePlace::Image, ExecutablePlace::Machine => [
                 $this->setup->driver,
                 ...array_slice($argv, 1),
             ],

@@ -6,6 +6,7 @@ namespace Tests\Routes\Agents;
 
 use App\Agents\Commands\StartNewAgent\StartNewAgentCommand;
 use App\Agents\Drivers\DefaultDrivers;
+use App\Agents\Enums\AgentPlace;
 use App\Http\Controllers\Agents\StartNewAgentController;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStartChoice;
@@ -95,6 +96,27 @@ final class StartNewPostTest extends GuardedRouteEntryTestCase
             'sourceId' => strtolower((string) Str::ulid()),
             'workspaceMode' => 'direct',
         ])->assertSessionHasErrors('sourceType');
+    }
+
+    public function test_a_start_on_the_machine_sends_its_place_and_one_in_a_project_does_not_validate(): void
+    {
+        $journal = $this->journal->owner();
+        $created = ActorReference::ofClass(Agent::class, strtolower((string) Str::ulid()));
+
+        $this->assertReachedAndDispatchesItsCommands(RouteCall::as(Caller::User)
+            ->payload(['driver' => DefaultDrivers::CLAUDE_CODE, 'model' => 'default', 'place' => 'machine'])
+            ->reply(StartNewAgentCommand::class, $created)
+            ->expects(StartNewAgentCommand::class, ['workspace' => new NoProject(), 'place' => AgentPlace::Machine]));
+
+        $journal->route('POST', 'agents.start-new', payload: [
+            'driver' => DefaultDrivers::CLAUDE_CODE,
+            'model' => 'default',
+            'place' => 'machine',
+            'sourceType' => 'installation',
+            'sourceId' => strtolower((string) Str::ulid()),
+            'workspaceMode' => 'direct',
+            'access' => 'writable',
+        ])->assertSessionHasErrors('place');
     }
 
     public function test_a_title_or_first_message_without_an_effort_does_not_validate(): void

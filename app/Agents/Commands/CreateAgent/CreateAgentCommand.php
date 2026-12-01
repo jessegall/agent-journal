@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\CreateAgent;
 
 use App\Agents\Enums\AccessType;
+use App\Agents\Enums\AgentPlace;
 use App\Agents\Enums\ProjectAccess;
 use App\Attributes\Commands\Authorize;
 use App\Policies\AgentPolicy;
@@ -30,6 +31,7 @@ final readonly class CreateAgentCommand extends Command implements ProjectComman
         public string $profileKey,
         public ProjectWorkspace|NoProject $workspace,
         public ProjectAccess $access = ProjectAccess::Writable,
+        public AgentPlace $place = AgentPlace::Container,
     ) {}
 
     public function owner(): ProjectOwner

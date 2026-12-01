@@ -7,6 +7,7 @@ namespace App\Agents\Drivers\Work;
 use App\Agents\ContainerManifest;
 use App\Agents\Drivers\Enums\ExecutablePlace;
 use App\Agents\Values\JournalServer;
+use App\Agents\Values\SignInFolder;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Protocol\HostProcessType;
 use App\Models\Agents\AgentRuntime;
@@ -90,6 +91,19 @@ final readonly class RuntimeStarts
         return $start->directory;
     }
 
+    /**
+     * The folder a start's sign-in is read from: the account folder as its driver sees it, or the machine's own for an
+     * agent placed on the machine.
+     */
+    public function signInFolderOf(AgentRuntime $runtime, SessionProcess $start): SignInFolder
+    {
+        if ($runtime->executablePlace() === ExecutablePlace::Machine) {
+            return SignInFolder::machineOwn();
+        }
+
+        return SignInFolder::named($this->accountFolderSeenBy($runtime, $start));
+    }
+
     public function startOf(
         AgentRuntime $runtime,
         SessionProcess $start,
@@ -101,6 +115,10 @@ final readonly class RuntimeStarts
 
         if ($place === ExecutablePlace::Image) {
             return $this->containedStartOf($runtime, $start, $prompt, $model, $effort);
+        }
+
+        if ($place === ExecutablePlace::Machine) {
+            return $this->machineStartOf($runtime, $start, $prompt, $model, $effort);
         }
 
         $server = new JournalServer(self::INSTALLED_PHP, self::INSTALLED_MCP_RELAY);
@@ -118,6 +136,33 @@ final readonly class RuntimeStarts
             account: $account,
             journalServer: $server,
             executablePlace: $runtime->executablePlace(),
+            offlineReply: $this->offlineReplies->of($start->session_id),
+            skillFiles: $this->skills->of($start->session_id),
+        );
+    }
+
+    /**
+     * The start of an agent placed on the machine: the machine's own driver with its own login, HOME and PATH, so no
+     * account folder, and the machine host's hook adapter, which also relays the journal's MCP server when run bare.
+     */
+    private function machineStartOf(
+        AgentRuntime $runtime,
+        SessionProcess $start,
+        string|null $prompt,
+        string|null $model,
+        string|null $effort,
+    ): DriverStart {
+        return new DriverStart(
+            sessionId: (string) $runtime->conversation_id,
+            type: HostProcessType::Pipe,
+            workFolder: $runtime->canonical_folder,
+            prompt: $prompt,
+            isResume: $runtime->continuesConversation(HostProcessPurpose::AgentTurn),
+            model: $model ?? $runtime->startModel(),
+            effort: $effort ?? $runtime->startEffort(),
+            hookCommand: self::HOOK_COMMAND,
+            journalServer: new JournalServer(self::HOOK_COMMAND),
+            executablePlace: ExecutablePlace::Machine,
             offlineReply: $this->offlineReplies->of($start->session_id),
             skillFiles: $this->skills->of($start->session_id),
         );

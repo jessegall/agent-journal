@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Agents;
 
 use App\Agents\Commands\StartNewAgent\StartNewAgentCommand;
+use App\Agents\Enums\AgentPlace;
 use App\Agents\Enums\ProjectAccess;
 use App\Agents\Values\NewConversationStart;
 use App\Projects\Contracts\ProjectDirectory;
@@ -82,6 +83,13 @@ final class StartNewAgentRequest extends FormRequest
                 Rule::enum(ProjectAccess::class),
                 'required_with:sourceType',
             ],
+            // An agent on the machine works in no project: the machine itself is its place.
+            'place' => [
+                'nullable',
+                Rule::enum(AgentPlace::class),
+                Rule::prohibitedIf(fn () => $this->string('place')->toString() === AgentPlace::Machine->value
+                    && $this->filled('sourceType')),
+            ],
             'actor' => ['prohibited'],
         ];
     }
@@ -100,6 +108,7 @@ final class StartNewAgentRequest extends FormRequest
                 : null,
             $this->filled('effort') ? $this->conversationStart() : null,
             $this->filled('access') ? $this->enum('access', ProjectAccess::class) : ProjectAccess::Writable,
+            $this->enum('place', AgentPlace::class, AgentPlace::Container),
         );
     }
 

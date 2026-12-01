@@ -3,6 +3,7 @@ import { router } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import Icon from "@library/Icon";
 import Input from "@library/Input";
+import Toggle from "@library/Toggle";
 import { useAppContext } from "@library/appContext";
 import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
@@ -24,13 +25,15 @@ defineProps<{ agentName: string }>();
 
 const TITLE_MAXIMUM = 120;
 
-const { viewer, startAccounts } = useAppContext();
+const { viewer, startAccounts, installation } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
 const choice = useStartDriverChoice(() => takeNewChatDraft(viewerId));
 const title = ref("");
 const location = ref<ProjectLocationData | null>(null);
 const workspaceMode = ref<"direct" | "worktree" | null>(null);
 const writesDirectly = ref(false);
+// Whether the agent runs on the machine itself, with its command line and logins, in no project.
+const onMachine = ref(false);
 const isStarting = ref(false);
 const refusal = ref<string | null>(null);
 let requestId = newRequestId();
@@ -41,7 +44,7 @@ let requestId = newRequestId();
 const notReady = computed<string | null>(() => {
     if (startAccounts.value.length === 0) return "The host is still setting up the agent profile.";
     if (choice.choice() === null) return "Choose a signed-in account, a model and an effort.";
-    if (location.value === null) return null;
+    if (onMachine.value || location.value === null) return null;
     if (location.value.refusal !== null) return location.value.refusal;
     if (workspaceMode.value === null) return "Choose how the agent works in the project's files.";
 
@@ -75,7 +78,7 @@ function changeDefaults(): void {
 
 function start(): void {
     const chosen = choice.choice();
-    const place = location.value;
+    const place = onMachine.value ? null : location.value;
     const files = workspaceMode.value;
 
     if (chosen === null || notReady.value !== null || isStarting.value) {
@@ -94,6 +97,7 @@ function start(): void {
             accountId: chosen.accountId,
             accountRevision: chosen.accountRevision,
             title: title.value.trim() || null,
+            place: onMachine.value ? "machine" : "container",
             ...(place === null
                 ? {}
                 : {
@@ -170,24 +174,48 @@ function startFromAnywhere(event: KeyboardEvent): void {
                         </template>
                     </div>
                 </div>
-                <div class="flex items-start gap-3 py-2.5" data-new-chat-row="project">
-                    <span class="w-16 flex-none pt-1.5 text-small text-text-3">Project</span>
-                    <div class="min-w-0 flex-1">
-                        <ProjectPicker v-model:location="location" :disabled="isStarting" />
+                <template v-if="installation.canRunOnMachine">
+                    <div class="flex items-start gap-3 py-2.5" data-new-chat-row="machine">
+                        <span class="w-16 flex-none pt-0.5 text-small text-text-3">Machine</span>
+                        <div class="flex min-w-0 flex-1 flex-col gap-1">
+                            <Toggle
+                                v-model="onMachine"
+                                label="Run on this machine"
+                                :disabled="isStarting"
+                                data-new-chat-machine
+                            />
+                            <p class="m-0 text-small text-text-3">
+                                {{
+                                    onMachine
+                                        ? "It runs on this machine itself, with its command line, logins and tools, in no project."
+                                        : "It runs in a container, apart from this machine."
+                                }}
+                            </p>
+                        </div>
                     </div>
-                </div>
-                <div v-if="location !== null" class="flex items-start gap-3 py-2.5" data-new-chat-row="files">
-                    <span class="w-16 flex-none pt-1 text-small text-text-3">Files</span>
-                    <div class="min-w-0 flex-1">
-                        <FilesChoice
-                            v-model:mode="workspaceMode"
-                            v-model:writes-directly="writesDirectly"
-                            :location="location"
-                            :agent-name="agentName"
-                            :disabled="isStarting"
-                        />
+                </template>
+                <template v-if="!onMachine">
+                    <div class="flex items-start gap-3 py-2.5" data-new-chat-row="project">
+                        <span class="w-16 flex-none pt-1.5 text-small text-text-3">Project</span>
+                        <div class="min-w-0 flex-1">
+                            <ProjectPicker v-model:location="location" :disabled="isStarting" />
+                        </div>
                     </div>
-                </div>
+                    <template v-if="location !== null">
+                        <div class="flex items-start gap-3 py-2.5" data-new-chat-row="files">
+                            <span class="w-16 flex-none pt-1 text-small text-text-3">Files</span>
+                            <div class="min-w-0 flex-1">
+                                <FilesChoice
+                                    v-model:mode="workspaceMode"
+                                    v-model:writes-directly="writesDirectly"
+                                    :location="location"
+                                    :agent-name="agentName"
+                                    :disabled="isStarting"
+                                />
+                            </div>
+                        </div>
+                    </template>
+                </template>
             </div>
             <p
                 v-if="refusal"

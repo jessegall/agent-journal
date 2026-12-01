@@ -7,6 +7,7 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\StartNewAgent\StartNewAgentCommand;
 use App\Agents\Contracts\AgentConversations;
 use App\Agents\Drivers\DefaultDrivers;
+use App\Agents\Enums\AgentPlace;
 use App\Agents\Enums\ProjectAccess;
 use App\Agents\UnavailableAgentConversations;
 use App\Agents\Values\NewConversationStart;
@@ -82,6 +83,23 @@ final class StartNewAgentTest extends TestCase
         $this->assertSame($first->id, $repeat->id);
         $this->assertTrue(Agent::query()->findOrFail($first->id)->projectOwner()->isGlobal());
         $this->assertSame(1, Agent::query()->count());
+    }
+
+    public function test_a_new_agent_placed_on_the_machine_keeps_that_place_and_no_project(): void
+    {
+        $this->journal->owner();
+        $command = new StartNewAgentCommand(
+            new NoProject(),
+            DefaultDrivers::CLAUDE_CODE,
+            'sonnet',
+            null,
+            place: AgentPlace::Machine,
+        );
+
+        $actor = $this->journal->runAs('Owner', $command);
+
+        $agent = Agent::query()->findOrFail($actor->id);
+        $this->assertSame([AgentPlace::Machine, true], [$agent->place, $agent->projectOwner()->isGlobal()]);
     }
 
     public function test_a_new_chat_that_cannot_open_leaves_no_agent(): void

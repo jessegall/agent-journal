@@ -142,7 +142,7 @@ func (instructions hostInstructions) executors() map[string]hostapi.Executor {
 }
 
 // startHostProtocol runs host protocol 1: process reports and output kept and sent, instructions claimed through the long
-// poll and carried out, the inventory sent once and a heartbeat every 30 s; idle keeps the idle window the claim
+// poll and carried out, the inventory sent until the journal takes it and a heartbeat every 30 s; idle keeps the idle window the claim
 // answers name, for a host that leaves when idle. It answers the table of the processes it runs.
 func startHostProtocol(ctx context.Context, journal *client.Client, enrollment device.Enrollment, stateFolder string,
 	names map[string]string, containers host.Containers, release string, options hostProtocolOptions,
@@ -151,11 +151,29 @@ func startHostProtocol(ctx context.Context, journal *client.Client, enrollment d
 	if err != nil {
 		return nil, err
 	}
-	if err := protocol.relay.SendInventory(ctx); err != nil {
-		log.Printf("the host's inventory was not sent whole: %v", err)
-	}
+	go sendInventoryUntilSent(ctx, protocol.relay.SendInventory, inventoryRetryWait)
 	protocol.serve(ctx)
 	return protocol.table, nil
+}
+
+// inventoryRetryWait is how long the host waits before it sends an inventory the journal did not take again.
+const inventoryRetryWait = 5 * time.Second
+
+// sendInventoryUntilSent sends the inventory until the journal takes it, so a journal that was restarting when the host
+// started still learns what the host runs.
+func sendInventoryUntilSent(ctx context.Context, send func(context.Context) error, wait time.Duration) {
+	for {
+		err := send(ctx)
+		if err == nil {
+			return
+		}
+		log.Printf("the host's inventory was not sent whole, sending it again: %v", err)
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(wait):
+		}
+	}
 }
 
 // hostProtocol is host protocol 1 opened: the table of the processes the host runs, the queue of their reports and the

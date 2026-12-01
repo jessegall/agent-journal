@@ -27,7 +27,7 @@ read_app_port() {
 # The host and the programs its agents call, built for this Mac from the checkout.
 build_programs() {
     mkdir -p "$1"
-    (cd programs/runner && env CGO_ENABLED=0 go build -o "$1/" ./cmd/journal-runner ./cmd/journal-hook ./cmd/journal-mcp)
+    (cd programs/runner && env CGO_ENABLED=0 go build -o "$1/" ./cmd/journal-runner ./cmd/journal-hook)
 }
 
 # The journal enrolls the host once; a host already enrolled keeps its state.

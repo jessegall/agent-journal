@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\StartNewAgent;
 
 use App\Agents\Enums\AccessType;
+use App\Agents\Enums\AgentPlace;
 use App\Agents\Enums\ProjectAccess;
 use App\Agents\Values\NewConversationStart;
 use App\Attributes\Commands\Authorize;
@@ -36,6 +37,7 @@ final readonly class StartNewAgentCommand extends Command implements ProjectComm
         public ChosenAccount|null $account,
         public NewConversationStart|null $conversation = null,
         public ProjectAccess $access = ProjectAccess::Writable,
+        public AgentPlace $place = AgentPlace::Container,
     ) {}
 
     public function owner(): ProjectOwner

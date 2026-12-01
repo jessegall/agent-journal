@@ -801,6 +801,16 @@ final class Host extends JournalModel implements ReadableModel
     }
 
     /**
+     * Whether a serving host runs agents on the machine itself rather than in containers, so a new chat's agent can be
+     * placed there.
+     */
+    public static function hasMachineHost(): bool
+    {
+        return array_any(self::findServingEnrolled(), fn (self $host) => ! $host->arrangement->isContained()
+            && ! $host->isConnectedFolderRelay());
+    }
+
+    /**
      * Whether a serving host that runs agents in containers proved its scoped Git view for a writer, so an agent of
      * the journal's own environment can work in a worktree of its own.
      */

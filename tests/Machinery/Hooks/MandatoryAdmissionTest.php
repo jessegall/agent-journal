@@ -10,8 +10,10 @@ use App\Agents\Drivers\Enums\RewriteSupport;
 use App\Agents\Drivers\Enums\ToolAllowance;
 use App\Agents\Drivers\Hooks\DriverReplies;
 use App\Agents\Drivers\Hooks\DriverReply;
+use App\Agents\Enums\AgentPlace;
 use App\Agents\Enums\ExecutionModeType;
 use App\Hooks\Enums\AnswerType;
+use App\Models\Agents\Agent;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\ProcessRun;
@@ -68,6 +70,18 @@ final class MandatoryAdmissionTest extends TestCase
         $this->assertSame(
             [AnswerType::Allow, $run->id, 'git status'],
             [$answer->decision->answerType(), $reservation->admissionId, $reservation->command],
+        );
+    }
+
+    public function test_a_line_of_an_agent_on_the_machine_is_allowed_as_written_with_no_admission_or_reservation(): void
+    {
+        Agent::query()->findOrFail($this->target->agentId)->forceFill(['place' => AgentPlace::Machine])->save();
+
+        $answer = $this->answerShell('acme publish --everything');
+
+        $this->assertSame(
+            [AnswerType::Allow, true, []],
+            [$answer->decision->answerType(), $answer->reservation->isEmpty(), $this->admissions->lines],
         );
     }
 

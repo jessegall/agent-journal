@@ -13,6 +13,7 @@ use App\Agents\Drivers\Enums\SignInCodeDirection;
 use App\Agents\Drivers\Work\DriverSupervisor;
 use App\Agents\Enums\SessionProcessStatus;
 use App\Agents\Values\ProviderKey;
+use App\Agents\Values\SignInFolder;
 use App\Connections\PublishedReleases;
 use App\Hosts\ArrangementSetting;
 use App\Hosts\Commands\PullHostPrivateValue\PullHostPrivateValueCommand;
@@ -438,7 +439,7 @@ final class JournalHostProcessesTest extends TestCase
         $profile = $this->journal->withDriverPart(CodexSignInReader::class, AcceptingSignInReader::class)
             ->driverProfile(DefaultDrivers::CODEX);
 
-        $this->journal->assertResult(true, $profile->hasAcceptedSignIn('not signed in', '/accounts/a'));
+        $this->journal->assertResult(true, $profile->hasAcceptedSignIn('not signed in', SignInFolder::named('/accounts/a')));
     }
 
     public function test_a_published_release_is_the_journals_current_one(): void

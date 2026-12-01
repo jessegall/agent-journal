@@ -45,6 +45,7 @@ final readonly class StartNewAgentHandler implements CommandHandler
             ProfileBase::agent()->key,
             $command->workspace,
             $command->access,
+            $command->place,
         );
 
         AgentStartChoice::create(

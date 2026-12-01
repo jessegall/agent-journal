@@ -13,6 +13,7 @@ type Outcome = {
 const posts: Array<{ url: string; body: Record<string, unknown>; key: string; outcome: Outcome }> = [];
 let signedIn = true;
 let profileReady = true;
+let machineHost = false;
 const visits: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -23,6 +24,7 @@ vi.mock("@inertiajs/vue3", () => ({
         get props() {
             return {
                 viewer: { id: "user-dialog" },
+                installation: { name: "Journal", version: "6", canRunOnMachine: machineHost },
                 drivers: [
                     {
                         family: "claude-code",
@@ -81,6 +83,7 @@ vi.mock("@library/keyedPost", () => ({
 vi.mock("@library/sessionStarts", () => ({
     startNewAgent: { url: () => "/agents/main" },
     accountsPage: { url: () => "/accounts" },
+    projectsPage: () => ({ url: "/connections/projects", method: "get" }),
 }));
 // The start locations: the journal's own environment with a Git source, a linked folder without one, and an offline one.
 vi.mock("@library/useStartLocations", async () => {
@@ -158,6 +161,7 @@ describe("the New chat form", () => {
         posts.length = 0;
         signedIn = true;
         profileReady = true;
+        machineHost = false;
         localStorage.clear();
         sessionStorage.clear();
     });
@@ -251,6 +255,27 @@ describe("the New chat form", () => {
         expect(posts[0].body).not.toHaveProperty("sourceType");
         expect(posts[0].body).not.toHaveProperty("sourceId");
         expect(posts[0].body).not.toHaveProperty("workspaceMode");
+    });
+
+    it("starts on the machine itself in no project once a machine host serves and the switch is on", async () => {
+        machineHost = true;
+        const view = form();
+        await flushPromises();
+
+        await view.get('[data-new-chat-machine]').trigger("click");
+        await flushPromises();
+        expect(view.find('[data-new-chat-row="project"]').exists()).toBe(false);
+
+        await view.get("[data-new-chat-start]").trigger("click");
+        expect(posts[0].body).toMatchObject({ place: "machine" });
+        expect(posts[0].body).not.toHaveProperty("sourceType");
+    });
+
+    it("offers no machine switch while no machine host serves", async () => {
+        const view = form();
+        await flushPromises();
+
+        expect(view.find("[data-new-chat-machine]").exists()).toBe(false);
     });
 
     it("offers No project first and removes Files when the project is cleared", async () => {

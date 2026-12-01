@@ -24,8 +24,8 @@ use App\Values\ExecutionContext;
 
 /**
  * Core's admission of a shell line the frames let through: a refused line is denied, an admitted one reaches the agent
- * as the supervised runner's line, and a driver that cannot take a rewrite or a session with no runtime is refused. The
- * hook id is the request key, so a repeated delivery is answered by its replay.
+ * as the supervised runner's line, and a driver that cannot take a rewrite or a session with no runtime is refused. An
+ * agent placed on the machine runs its lines itself, as its owner chose. The hook id is the request key.
  */
 final readonly class HookShellAdmission implements HookDecider
 {
@@ -44,6 +44,11 @@ final readonly class HookShellAdmission implements HookDecider
     ): HookAnswer {
         if ($answer->isRefused()) {
             return $answer;
+        }
+
+        // An agent on the machine has the machine's command line: its driver runs the line, kept in the hook's record.
+        if (Agent::isPlacedOnMachine($this->access->target()->agentId)) {
+            return $answer->replacedBy($this, Decision::allow(), $answer->stack);
         }
 
         $isContained = $this->runsInItsOwnContainer();

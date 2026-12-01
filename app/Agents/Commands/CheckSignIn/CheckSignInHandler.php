@@ -32,7 +32,7 @@ final readonly class CheckSignInHandler implements CommandHandler
         $start = $process->sessionProcess()->lockForUpdate()->sole();
         $runtime = $process->runtime;
 
-        $folder = $this->headless->accountFolderSeenBy($runtime, $start);
+        $folder = $this->headless->signInFolderOf($runtime, $start);
         $profile = $this->profiles->of($runtime);
 
         // A probe that never ran printed nothing to judge: the start is refused with why it did not run, as the

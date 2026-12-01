@@ -6,6 +6,7 @@ namespace App\Models\Agents;
 
 use App\Actors\Contracts\RecipientActor;
 use App\Agents\Drivers\Enums\DriverType;
+use App\Agents\Enums\AgentPlace;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Values\RunningRuntime;
 use App\Assignments\Contracts\Assignee;
@@ -35,6 +36,7 @@ use App\Projects\Contracts\AgentPlacement;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
+use App\Sessions\Values\StartPolicy;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use App\Values\ProjectOwner;
@@ -59,6 +61,7 @@ use PhpOption\Some;
  * @property string $profile_key
  * @property string|null $current_grant_id
  * @property int $workspace_revision
+ * @property AgentPlace $place
  * @property string|null $scratch_host_id
  * @property int $project_revision
  * @property CarbonImmutable|null $retired_at
@@ -103,24 +106,37 @@ final class Agent extends JournalModel implements
             'project_revision' => 'integer',
             'driver_type_preference' => DriverType::class,
             'workspace_revision' => 'integer',
+            'place' => AgentPlace::class,
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * A new agent with no project yet and the profile it uses by default; AgentCreation grants its workspace.
+     * A new agent with no project yet, the profile it uses by default and where it runs; AgentCreation grants its
+     * workspace.
      */
-    public static function create(string $name, string $profileKey): self
+    public static function create(string $name, string $profileKey, AgentPlace $place = AgentPlace::Container): self
     {
         $agent = new self();
         $agent->name = $name;
         $agent->profile_key = $profileKey;
+        $agent->place = $place;
         $agent->project_revision = 0;
         $agent->workspace_revision = 0;
         $agent->saveAndAssert();
 
         return $agent;
+    }
+
+    // ----------[ Answers ]----------
+
+    /**
+     * The policy a start of the agent runs under: the profile's, or the same on the machine for an agent placed there.
+     */
+    public function placedPolicy(StartPolicy $policy): StartPolicy
+    {
+        return $this->place === AgentPlace::Machine ? $policy->onMachine() : $policy;
     }
 
     // ----------[ Mutations ]----------
@@ -327,6 +343,14 @@ final class Agent extends JournalModel implements
     public static function resolveProjectOf(string $id): string|null
     {
         return self::query()->whereKey($id)->value('project_id');
+    }
+
+    /**
+     * Whether the agent of the id runs on the machine itself.
+     */
+    public static function isPlacedOnMachine(string $id): bool
+    {
+        return self::query()->whereKey($id)->where('place', AgentPlace::Machine)->exists();
     }
 
     #[Override]

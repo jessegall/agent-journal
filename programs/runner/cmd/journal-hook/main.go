@@ -12,9 +12,14 @@ import (
 
 	"journal-runner/client"
 	"journal-runner/hookadapter"
+	"journal-runner/mcprelay"
 )
 
 func main() {
+	// Run bare, it is the journal's MCP server, as on a machine host, whose agents reach the journal through it alone.
+	if len(os.Args) == 1 {
+		os.Exit(mcprelay.Main(nil, os.Stdin, os.Stdout, os.Stderr))
+	}
 	if len(os.Args) != 1+len(hookadapter.Arguments) {
 		fmt.Fprintln(os.Stderr, "usage: journal-hook <"+strings.Join(hookadapter.Arguments, "> <")+">")
 		os.Exit(2)
