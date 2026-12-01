@@ -547,6 +547,19 @@ return [
         */
 
         'journal_address' => env('JOURNAL_DOCKER_JOURNAL_ADDRESS', '172.30.209.10'),
+
+        /*
+        |--------------------------------------------------------------------------
+        | Accounts
+        |--------------------------------------------------------------------------
+        |
+        | The folder of the accounts volume, the same path in the app and in the
+        | agent daemon: one folder per account, holding the login files its
+        | program reads, mounted read-only into the account's agents.
+        |
+        */
+
+        'accounts_root' => env('JOURNAL_DOCKER_ACCOUNTS_ROOT', '/srv/journal/accounts'),
     ],
 
     'hooks' => [

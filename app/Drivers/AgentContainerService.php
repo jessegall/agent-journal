@@ -7,14 +7,16 @@ namespace App\Drivers;
 use App\Docker\Contracts\Docker;
 use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
+use App\Docker\Values\Mount;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Values\AgentRun;
 use Illuminate\Container\Attributes\Config;
 use SensitiveParameter;
 
 /**
- * Starts an agent in a container of its driver's image: the driver's command and environment, and the journal's
- * address and the agent's token, with which its hooks and MCP calls reach the journal.
+ * Starts an agent in a container of its driver's image: the driver's command, its account's login mounted read-only
+ * where the program reads it, and the journal's address and the agent's token, with which its hooks and MCP calls
+ * reach the journal.
  */
 final readonly class AgentContainerService
 {
@@ -30,6 +32,8 @@ final readonly class AgentContainerService
         private AgentImageService $images,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
+        #[Config('journal.docker.accounts_root')]
+        private string $accounts,
     ) {}
 
     /**
@@ -49,8 +53,19 @@ final readonly class AgentContainerService
             $image->name(),
             $name,
             $driver->command($run),
-            [...$driver->environment($run), 'JOURNAL_URL' => self::JOURNAL_URL, 'JOURNAL_TOKEN' => $journalToken],
+            ['JOURNAL_URL' => self::JOURNAL_URL, 'JOURNAL_TOKEN' => $journalToken],
             [self::JOURNAL_HOST => $this->journalAddress],
+            [$this->credentialsOf($driver, $run)],
         ));
+    }
+
+    /**
+     * The account's login file, named as the program names it, mounted read-only where the program reads it.
+     */
+    private function credentialsOf(AgentDriver $driver, AgentRun $run): Mount
+    {
+        $file = basename($driver->credentialsFile());
+
+        return new Mount("{$this->accounts}/{$run->account}/{$file}", $driver->credentialsFile(), true);
     }
 }

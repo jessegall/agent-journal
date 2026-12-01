@@ -39,8 +39,8 @@ final readonly class CodexDriver implements AgentDriver
         ];
     }
 
-    public function environment(AgentRun $run): array
+    public function credentialsFile(): string
     {
-        return ['CODEX_API_KEY' => $run->credential];
+        return '/home/agent/.codex/auth.json';
     }
 }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Docker\Values;
 
 /**
- * What a new container is started from: its image, the name it runs under, the command it runs, its environment and
- * the extra host names it resolves.
+ * What a new container is started from: its image, the name it runs under, the command it runs, its environment, the
+ * extra host names it resolves and what is mounted into it.
  */
 final readonly class ContainerStart
 {
@@ -14,6 +14,7 @@ final readonly class ContainerStart
      * @param  list<string>  $command
      * @param  array<string, string>  $environment
      * @param  array<string, string>  $hosts  each host name with the address it resolves to
+     * @param  list<Mount>  $mounts
      */
     public function __construct(
         public string $image,
@@ -21,5 +22,6 @@ final readonly class ContainerStart
         public array $command,
         public array $environment = [],
         public array $hosts = [],
+        public array $mounts = [],
     ) {}
 }

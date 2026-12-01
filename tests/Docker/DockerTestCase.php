@@ -18,6 +18,11 @@ use Illuminate\Support\Str;
 abstract class DockerTestCase extends TestCase
 {
     /**
+     * The user agents' programs run as in their containers.
+     */
+    protected const int AGENT_USER = 10001;
+
+    /**
      * @var list<string>
      */
     private array $containerIds = [];

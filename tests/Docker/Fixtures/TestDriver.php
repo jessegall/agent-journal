@@ -8,8 +8,9 @@ use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Values\AgentRun;
 
 /**
- * A driver whose one step copies a file into the image, and whose program prints its prompt and relays one hook to
- * the journal, so a test can see the step, the run and the relay reached where they should.
+ * A driver whose one step copies a file into the image, and whose program prints its prompt and its login file and
+ * relays one hook to the journal, so a test can see the step, the run, the mount and the relay reached where they
+ * should.
  */
 final readonly class TestDriver implements AgentDriver
 {
@@ -27,11 +28,18 @@ final readonly class TestDriver implements AgentDriver
 
     public function command(AgentRun $run): array
     {
-        return ['sh', '-c', 'printf "%s" "$TEST_PROMPT"; printf "{}" | journal-hook test-driver'];
+        return [
+            'sh',
+            '-c',
+            'printf "%s" "$1"; cat "$2"; printf "{}" | journal-hook test-driver',
+            'test-driver',
+            $run->prompt,
+            $this->credentialsFile(),
+        ];
     }
 
-    public function environment(AgentRun $run): array
+    public function credentialsFile(): string
     {
-        return ['TEST_PROMPT' => $run->prompt];
+        return '/home/agent/test-driver-login';
     }
 }

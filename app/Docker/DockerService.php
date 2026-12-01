@@ -9,6 +9,7 @@ use App\Docker\Contracts\DockerImage;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
+use App\Docker\Values\Mount;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
@@ -60,6 +61,7 @@ final readonly class DockerService implements Docker
                 'HostConfig' => [
                     'Init' => true,
                     'ExtraHosts' => self::joined($start->hosts, ':'),
+                    'Binds' => array_map(fn (Mount $mount) => $mount->bind(), $start->mounts),
                 ],
             ])
             ->throw();

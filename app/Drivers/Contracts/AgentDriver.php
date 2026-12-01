@@ -9,7 +9,8 @@ use App\Drivers\Values\AgentRun;
 
 /**
  * A program an agent runs as: its Dockerfile holds only the driver's own steps, which go into the base agent
- * Dockerfile at its driver marker, and it says how its program runs one message with a model and an effort.
+ * Dockerfile at its driver marker; it says how its program runs one message with a model and an effort, and where
+ * the program reads its login.
  */
 interface AgentDriver extends DockerImage
 {
@@ -21,9 +22,7 @@ interface AgentDriver extends DockerImage
     public function command(AgentRun $run): array;
 
     /**
-     * The environment the program needs for the run, such as its account's credential.
-     *
-     * @return array<string, string>
+     * Where in the container the program reads its account's login, which the account's own file is mounted over.
      */
-    public function environment(AgentRun $run): array;
+    public function credentialsFile(): string;
 }

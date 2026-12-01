@@ -15,8 +15,8 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Each real driver answers a message in its container with the model and effort it was given. A driver whose
- * account credential is not in the test's environment is skipped.
+ * Each real driver answers a message in its container with the model and effort it was given, logged in as its test
+ * account. A driver whose test account holds no login file is skipped.
  */
 #[TimeLimit(seconds: 900, reason: 'A first start builds the driver image, and each driver answers over the network.')]
 final class AgentDriversTest extends DockerTestCase
@@ -29,24 +29,24 @@ final class AgentDriversTest extends DockerTestCase
     public static function drivers(): array
     {
         return [
-            'claude' => [new ClaudeDriver(), 'haiku', 'JOURNAL_TEST_CLAUDE_CREDENTIAL'],
-            'codex' => [new CodexDriver(), 'gpt-6-luna', 'JOURNAL_TEST_CODEX_CREDENTIAL'],
+            'claude' => [new ClaudeDriver(), 'haiku', 'test-claude'],
+            'codex' => [new CodexDriver(), 'gpt-6-luna', 'test-codex'],
         ];
     }
 
     #[Test]
     #[DataProvider('drivers')]
-    public function the_driver_answers_a_message(AgentDriver $driver, string $model, string $credentialVariable): void
+    public function the_driver_answers_a_message(AgentDriver $driver, string $model, string $account): void
     {
-        $credential = (string) getenv($credentialVariable);
+        $login = config('journal.docker.accounts_root')."/{$account}/".basename($driver->credentialsFile());
 
-        if ($credential === '') {
-            $this->markTestSkipped("{$credentialVariable} is not set.");
+        if (! is_file($login)) {
+            $this->markTestSkipped("The test account {$account} holds no login file.");
         }
 
         $container = $this->app->make(AgentContainerService::class)->start(
             $driver,
-            new AgentRun($model, 'low', self::PROMPT, $credential),
+            new AgentRun($model, 'low', self::PROMPT, $account),
             'journal-docker-test-'.Str::lower(Str::random(8)),
             'no-session',
         );

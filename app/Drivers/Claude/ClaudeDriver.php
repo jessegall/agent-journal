@@ -28,8 +28,8 @@ final readonly class ClaudeDriver implements AgentDriver
         return ['claude', '--print', $run->prompt, '--model', $run->model, '--effort', $run->effort];
     }
 
-    public function environment(AgentRun $run): array
+    public function credentialsFile(): string
     {
-        return ['CLAUDE_CODE_OAUTH_TOKEN' => $run->credential];
+        return '/home/agent/.claude/.credentials.json';
     }
 }

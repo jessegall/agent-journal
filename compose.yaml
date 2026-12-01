@@ -56,6 +56,8 @@ services:
             - ./storage/installation:/app/storage/installation:ro
             # The agent daemon's socket: the journal starts and stops agents' containers on it (journal.docker.socket).
             - agent-docker-socket:/run/agent-docker
+            # One folder per account with the login files its agents' programs read (journal.docker.accounts_root).
+            - accounts-data:/srv/journal/accounts
         depends_on:
             postgres:
                 condition: service_healthy
@@ -110,6 +112,7 @@ services:
             - ./docs/accounts:/app/docs/accounts:ro
             - ./storage/installation:/app/storage/installation:ro
             - agent-docker-socket:/run/agent-docker
+            - accounts-data:/srv/journal/accounts
         # A worker listens on no port; the image's web server check does not apply.
         healthcheck:
             disable: true
@@ -276,6 +279,8 @@ services:
             # The daemon's own data: the rootless image keeps it under its user's home, a rootful one in /var/lib/docker.
             - agent-docker-data:${AGENT_DAEMON_DATA:-/home/rootless/.local/share/docker}
             - agent-docker-socket:/run/agent-docker
+            # The accounts' folders, at the path the journal names when it mounts an account's login into an agent.
+            - accounts-data:/srv/journal/accounts
         networks:
             - agent-egress
         healthcheck:
@@ -331,6 +336,7 @@ volumes:
     redis-data:
     sharing-data:
     agent-docker-data:
+    accounts-data:
     # The agent daemon's socket folder, in memory and owned by the daemon's rootless user (1000): a plain named volume
     # starts root-owned, where the rootless daemon cannot make its socket. Its clients join group 1000 to reach it.
     agent-docker-socket:
