@@ -8,14 +8,12 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Problems\ProblemChanged;
 use App\Models\Support\JournalModel;
-use App\Problems\Enums\ProblemRepairTrigger;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemStatus;
 use App\Problems\Enums\ProblemTransitionType;
 use App\Problems\Enums\ProblemType;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Values\ProblemObservation;
-use App\Problems\Values\ProblemRepairIntent;
 use App\Problems\Values\ProblemSubject;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
@@ -37,16 +35,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property ProblemStatus $status
  * @property CarbonImmutable|null $closed_at
  * @property string|null $closed_reason
- * @property string|null $queued_key
- * @property string|null $queued_fingerprint
- * @property ProblemRepairTrigger|null $queued_trigger
- * @property string|null $attempt_id
- * @property string|null $attempted_fingerprint
- * @property string|null $repair_instruction_id
- * @property string|null $repair_release
- * @property ProblemRepairTrigger|null $repair_trigger
- * @property CarbonImmutable|null $repair_started_at
- * @property string|null $repair_failure
  * @property string|null $recipient_type
  * @property string|null $recipient_id
  * @property string|null $inbox_id
@@ -73,10 +61,7 @@ final class Problem extends JournalModel implements ReadableModel
             'status' => ProblemStatus::class,
             'version' => 'integer',
             'handoff_version' => 'integer',
-            'queued_trigger' => ProblemRepairTrigger::class,
-            'repair_trigger' => ProblemRepairTrigger::class,
             'since' => 'immutable_datetime',
-            'repair_started_at' => 'immutable_datetime',
             'closed_at' => 'immutable_datetime',
         ];
     }
@@ -119,12 +104,6 @@ final class Problem extends JournalModel implements ReadableModel
 
         $this->record($observation);
 
-        // A repair confirmed on the old fingerprint is not this problem's any more.
-        if ($this->status === ProblemStatus::Queued) {
-            $this->forgetQueue();
-            $this->status = ProblemStatus::Open;
-        }
-
         $this->saveChange(ProblemTransitionType::Changed);
     }
 
@@ -166,29 +145,12 @@ final class Problem extends JournalModel implements ReadableModel
 
     // ----------[ Predicates ]----------
 
-    public function isFixing(): bool
-    {
-        return $this->status === ProblemStatus::Fixing;
-    }
-
     public function isOpen(): bool
     {
         return $this->status === ProblemStatus::Open;
     }
 
     // ----------[ Transformers ]----------
-
-    /**
-     * The repair waiting to be claimed; none when nothing is queued.
-     */
-    public function queuedIntent(): ProblemRepairIntent|null
-    {
-        if ($this->queued_key === null || $this->queued_fingerprint === null || $this->queued_trigger === null) {
-            return null;
-        }
-
-        return new ProblemRepairIntent($this->queued_key, $this->queued_fingerprint, $this->queued_trigger);
-    }
 
     /**
      * The agent the problem was handed to; none before a handoff.
@@ -247,29 +209,10 @@ final class Problem extends JournalModel implements ReadableModel
 
     // ----------[ Internals ]----------
 
-    /**
-     * Queues a repair for the scan to claim; it shows as Fixing from now on.
-     */
-    private function queueRepair(ProblemRepairIntent $intent): void
-    {
-        $this->queued_key = $intent->key;
-        $this->queued_fingerprint = $intent->digest;
-        $this->queued_trigger = $intent->trigger;
-        $this->status = ProblemStatus::Queued;
-        $this->saveChange(ProblemTransitionType::Fixing);
-    }
-
     private function record(ProblemObservation $observation): void
     {
         $this->observation = $observation;
         $this->fingerprint = $observation->digest();
-    }
-
-    private function forgetQueue(): void
-    {
-        $this->queued_key = null;
-        $this->queued_fingerprint = null;
-        $this->queued_trigger = null;
     }
 
     private function saveChange(ProblemTransitionType $transition): void
@@ -323,17 +266,6 @@ final class Problem extends JournalModel implements ReadableModel
     protected function activeFor(Builder $query, ProblemSubject $subject): void
     {
         $query->where('active_key', $subject->key());
-    }
-
-    /**
-     * The occurrence a signed host instruction repairs.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function forRepairInstruction(Builder $query, string $instructionId): void
-    {
-        $query->where('repair_instruction_id', $instructionId);
     }
 
     /**
@@ -414,17 +346,6 @@ final class Problem extends JournalModel implements ReadableModel
     }
 
     /**
-     * The occurrences waiting to be claimed or being fixed.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function inRepair(Builder $query): void
-    {
-        $query->whereIn('status', [ProblemStatus::Queued->value, ProblemStatus::Fixing->value]);
-    }
-
-    /**
      * The occurrences closed at or after the time, or before it.
      *
      * @param  Builder<self>  $query
@@ -455,17 +376,6 @@ final class Problem extends JournalModel implements ReadableModel
     protected function withMessage(Builder $query, string $messageId): void
     {
         $query->where('message_id', $messageId);
-    }
-
-    /**
-     * The occurrences whose repair waits to be claimed.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function awaitingRepair(Builder $query): void
-    {
-        $query->where('status', ProblemStatus::Queued->value);
     }
 
     /**

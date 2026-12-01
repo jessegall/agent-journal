@@ -46,18 +46,13 @@ function problem(id: string, severity: string) {
         reason: "It stopped.",
         advice: "Read its log.",
         command: null,
-        remedy: null,
         unavailableReason: null,
-        repairFailure: null,
         closedAt: null,
         closedReason: null,
         recipient: null,
         conversationUrl: null,
-        hostsUrl: null,
         hasHelp: true,
         isRecipientRead: false,
-        repairAction: null,
-        repairTrigger: null,
         repairResult: null,
     };
 }
@@ -66,14 +61,9 @@ function openConsole(rows: ReturnType<typeof problem>[], extra: Record<string, u
     state.summary.value = {
         errors: 3,
         warnings: 1,
-        fixable: 2,
-        fixing: 0,
         cleared: 1,
         fixed: 0,
         ignored: 0,
-        isAutoFixed: true,
-        ruleCount: 0,
-        fixingLabel: null,
         ownerId: "owner",
         ...extra,
     };
@@ -95,7 +85,7 @@ afterEach(() => {
 });
 
 describe("the Problems console", () => {
-    it("shows the filters above three open problems and Fix all for what can be fixed", async () => {
+    it("shows the filters above three open problems", async () => {
         const view = openConsole([
             problem("a", "error"),
             problem("b", "error"),
@@ -106,7 +96,6 @@ describe("the Problems console", () => {
 
         expect(document.body.textContent).toContain("All 4");
         expect(document.body.textContent).toContain("Errors 3");
-        expect(document.body.textContent).toContain("Fix all 2");
     });
 
     it("moves between rows with Up and Down", async () => {

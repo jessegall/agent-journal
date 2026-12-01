@@ -4,7 +4,6 @@ import { computed, nextTick, useTemplateRef } from "vue";
 import Button from "@/components/library/Button.vue";
 import Dialog from "@/components/library/Dialog.vue";
 import Spinner from "@/components/library/Spinner.vue";
-import Toggle from "@/components/library/Toggle.vue";
 import type { ProblemRowData, ProblemSeverity } from "@/types/generated";
 import ProblemHelpPicker from "./ProblemHelpPicker.vue";
 import ProblemPill from "./ProblemPill.vue";
@@ -124,14 +123,8 @@ function ask(choice: ProblemHelpChoice, note: string): void {
             <div class="space-y-3" @keydown="move">
                 <div class="flex items-center gap-2">
                     <span ref="heading" tabindex="-1" class="flex-1 text-small text-text-3">
-                        {{ total ? `${total} open · newest first` : "none open"
-                        }}<template v-if="summary.fixing"> · {{ summary.fixing }} fixing</template>
+                        {{ total ? `${total} open · newest first` : "none open" }}
                     </span>
-                    <template v-if="summary.fixable > 1">
-                        <Button size="sm" variant="bordered" :disabled="busy" @click="problems.act('fix-all')">
-                            Fix all {{ summary.fixable }}
-                        </Button>
-                    </template>
                 </div>
                 <template v-if="total > 3 && open">
                     <div class="flex gap-1" role="group" aria-label="Severity">
@@ -231,18 +224,6 @@ function ask(choice: ProblemHelpChoice, note: string): void {
             </div>
             <template #footer>
                 <div class="flex flex-1 items-center gap-2 text-meta text-text-3">
-                    <label class="flex cursor-pointer items-center gap-2 text-small text-text-2">
-                        <Toggle
-                            :model-value="summary.isAutoFixed"
-                            label="Fix known problems myself"
-                            :disabled="busy"
-                            @update:model-value="problems.setAuto"
-                        />
-                        Fix known problems myself
-                    </label>
-                    <template v-if="summary.ruleCount">
-                        <span>· {{ summary.ruleCount }} auto-fix {{ summary.ruleCount === 1 ? "rule" : "rules" }}</span>
-                    </template>
                     <span class="ml-auto hidden min-[760px]:inline">↑ ↓ move · Esc closes</span>
                 </div>
             </template>

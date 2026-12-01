@@ -12,7 +12,7 @@ use App\Bus\Exceptions\CommandInputInvalid;
 use App\Bus\RequestKey;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Models\Inboxes\Inbox;
-use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
+use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\SettingRegistry;
 use App\Settings\Values\SettingReference;
 use App\Support\CommandRegistry;
@@ -37,7 +37,7 @@ final class JournalCommandsTest extends TestCase
     public function test_the_same_key_twice_gives_the_first_answer_and_one_change(): void
     {
         $this->journal->owner();
-        $command = new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'fix_known_problems'), false, 0);
+        $command = new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0);
 
         $first = $this->journal->run($command, 'key-1');
         $again = $this->journal->run($command, 'key-1');
@@ -54,7 +54,7 @@ final class JournalCommandsTest extends TestCase
             CommandInputInvalid::class,
             fn () => $this->journal->run(new StartAgentCommand('   ', 'claude', 'account', 'haiku', 'low')),
         );
-        $this->journal->runUnkeyed(new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'fix_known_problems'), false, 0));
+        $this->journal->runUnkeyed(new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0));
 
         $this->assertNull($this->app->make(RequestKey::class)->key());
     }

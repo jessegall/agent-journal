@@ -11,6 +11,7 @@ use App\Bus\CommandOwner;
 use App\Bus\Contracts\CommandEnd;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
+use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\SettingRegistry;
 use App\Settings\Values\SettingReference;
@@ -164,19 +165,19 @@ final class JournalRecordsCommandsTest extends TestCase
     public function test_a_value_object_argument_matches_an_equal_one_and_fails_a_different_one(): void
     {
         $this->journal->owner()->recordCommands()->recorderReply(
-            SetBooleanSettingCommand::class,
+            SetStringSettingCommand::class,
             new SettingsChange(SettingRegistry::CORE, 1, SettingsOutcome::Changed),
         );
-        $this->journal->runUnkeyed(new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'fix_known_problems'), false, 0));
+        $this->journal->runUnkeyed(new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0));
 
         $this->journal->assertDispatched(
-            SetBooleanSettingCommand::class,
-            ['setting' => new SettingReference(SettingRegistry::CORE, 'fix_known_problems')],
+            SetStringSettingCommand::class,
+            ['setting' => new SettingReference(SettingRegistry::CORE, 'display_name')],
         );
         $this->assertThrows(
             fn () => $this->journal->assertDispatched(
-                SetBooleanSettingCommand::class,
-                ['setting' => new SettingReference(SettingRegistry::CORE, 'display_name')],
+                SetStringSettingCommand::class,
+                ['setting' => new SettingReference(SettingRegistry::CORE, 'title')],
             ),
             AssertionFailedError::class,
         );

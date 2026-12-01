@@ -8,11 +8,9 @@ use App\Access\Contracts\JournalAdmission;
 use App\Events\Messages\MessageRead;
 use App\Events\Problems\ProblemChanged;
 use App\Events\Problems\ProblemPreferencesChanged;
-use App\Events\Settings\SettingsChanged;
 use App\Events\Web\PageChanged;
 use App\Listeners\Problems\NotifyProblemHandoffRead;
 use App\Listeners\Problems\NotifyProblemOwner;
-use App\Listeners\Problems\NotifyProblemSetting;
 use App\Models\Problems\Problem;
 use App\Problems\Enums\ProblemReason;
 use App\Problems\Enums\ProblemSeverity;
@@ -20,7 +18,6 @@ use App\Problems\Enums\ProblemTransitionType;
 use App\Problems\Enums\ProblemType;
 use App\Problems\Values\ProblemObservation;
 use App\Problems\Values\ProblemSubject;
-use App\Settings\Enums\SettingTarget;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
@@ -59,16 +56,6 @@ final class ProblemInvalidationTest extends TestCase
         Event::assertDispatched(PageChanged::class, fn (PageChanged $signal) => $signal->userIds === [
             $this->owner->actorId(),
         ] && ! str_contains((string) json_encode($signal->broadcastWith()), 'secret'));
-    }
-
-    public function test_only_the_fix_setting_notifies_the_owner(): void
-    {
-        $setting = $this->app->make(NotifyProblemSetting::class);
-
-        $setting->handle(new SettingsChanged('Core', SettingTarget::Setting, 'display_name', 2));
-        $setting->handle(new SettingsChanged('Core', SettingTarget::Setting, 'fix_known_problems', 3));
-
-        Event::assertDispatchedTimes(PageChanged::class, 1);
     }
 
     public function test_only_the_recipients_read_of_the_handoff_notifies_the_owner(): void

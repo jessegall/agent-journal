@@ -18,5 +18,4 @@ return [
     'ProblemIgnore::create',
     'ProblemIgnore::accept',
     'ProblemIgnore::show',
-    'ProblemAutoFix::create',
 ];

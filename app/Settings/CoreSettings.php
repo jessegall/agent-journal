@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Settings;
 
 use App\Settings\Contracts\SettingsDefinition;
-use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\SettingGroup;
 use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
@@ -16,8 +15,6 @@ use App\Settings\Declarations\ToggleGroup;
 final class CoreSettings implements SettingsDefinition
 {
     public readonly StringSetting $displayName;
-
-    public readonly BooleanSetting $fixKnownProblems;
 
     public readonly SettingGroup $general;
 
@@ -35,18 +32,11 @@ final class CoreSettings implements SettingsDefinition
             description: 'Shown at the top of every page and in the browser tab.',
         );
 
-        $this->fixKnownProblems = BooleanSetting::make(
-            key: 'fix_known_problems',
-            label: 'Fix known problems myself',
-            isDefault: true,
-            description: 'The journal applies known fixes and lists what it did in Problems.',
-        );
-
         $this->general = SettingGroup::make(
             'general',
             'General',
-            [$this->displayName, $this->fixKnownProblems],
-            'What this journal is called and how it fixes known problems.',
+            [$this->displayName],
+            'What this journal is called.',
         );
     }
 

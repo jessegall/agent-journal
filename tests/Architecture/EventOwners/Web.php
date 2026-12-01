@@ -30,7 +30,6 @@ return [
             'app/Listeners/BroadcastPageChange.php',
             'app/Listeners/Problems/NotifyProblemHandoffRead.php',
             'app/Listeners/Problems/NotifyProblemOwner.php',
-            'app/Listeners/Problems/NotifyProblemSetting.php',
         ],
     ],
     InboxAccessEnded::class => [

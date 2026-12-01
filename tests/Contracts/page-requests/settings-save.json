@@ -5,7 +5,7 @@
         "owner": "Core",
         "group": "general",
         "revision": 0,
-        "fix_known_problems": "0"
+        "display_name": "Renamed"
     },
     "headers": {}
 }

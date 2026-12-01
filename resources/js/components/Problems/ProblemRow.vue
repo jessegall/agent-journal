@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, ref } from "vue";
 import Button from "@/components/library/Button.vue";
 import Icon from "@/components/library/Icon.vue";
-import Spinner from "@/components/library/Spinner.vue";
-import { focusAfterRender } from "@/library/focus";
 import type { ProblemAction, ProblemRowData, ProblemSection } from "@/types/generated";
 
 /**
  * One problem in the console, by interpolation only: its title, source and since; an open one with why, what to do, its
- * command, where it was handed for help, and its actions (Fix and Auto-fix only with a remedy, a confirmation that
- * takes Escape first); a Fixing one with its spinner; a closed one with what was done and when.
+ * command, where it was handed for help, and its actions (copy, ask for help, ignore); a closed one with how it ended
+ * and when.
  */
 const props = defineProps<{
     problem: ProblemRowData;
@@ -35,9 +33,7 @@ const iconTone = computed(() => {
 
     return props.problem.severity === "error" ? "text-danger" : "text-warning";
 });
-const confirming = ref(false);
 const copied = ref("");
-const autoFixButton = useTemplateRef<InstanceType<typeof Button>>("autoFixButton");
 const clock = new Intl.DateTimeFormat(undefined, {
     dateStyle: "short",
     timeStyle: "short",
@@ -54,16 +50,6 @@ async function copy(): Promise<void> {
     } catch {
         copied.value = "Select the command to copy it.";
     }
-}
-
-async function cancelAutoFix(): Promise<void> {
-    confirming.value = false;
-    await focusAfterRender(autoFixButton);
-}
-
-function isAutoFixed(): void {
-    confirming.value = false;
-    emit("act", "auto-fix");
 }
 </script>
 
@@ -86,17 +72,6 @@ function isAutoFixed(): void {
                 </template>
             </p>
             <template v-if="problem.closedAt">
-                <template v-if="problem.repairAction">
-                    <p class="m-0 text-small text-text-2">
-                        {{ problem.repairAction
-                        }}<template v-if="problem.repairTrigger">
-                            ·
-                            {{
-                                problem.repairTrigger === "owner" ? "you pressed Fix" : "Fix known problems myself"
-                            }}</template
-                        >
-                    </p>
-                </template>
                 <p class="m-0 text-small text-text-2">
                     {{ problem.repairResult || problem.closedReason }}
                 </p>
@@ -107,17 +82,10 @@ function isAutoFixed(): void {
             </template>
             <template v-else-if="section !== 'ignored'">
                 <p class="m-0 text-small text-text-2">
-                    {{ problem.repairFailure || problem.reason }}
+                    {{ problem.reason }}
                 </p>
-                <template v-if="problem.unavailableReason">
-                    <p class="m-0 text-small text-text-2">
-                        {{ problem.unavailableReason }}
-                    </p>
-                </template>
                 <div class="text-small text-text">
-                    <span class="block text-meta text-text-3">{{
-                        problem.remedy ? "What to do · Fix does it for you" : "What to do"
-                    }}</span>
+                    <span class="block text-meta text-text-3">What to do</span>
                     {{ problem.advice }}
                     <template v-if="problem.command">
                         <pre
@@ -136,83 +104,30 @@ function isAutoFixed(): void {
                         · <Link :href="problem.conversationUrl">open its chat</Link>
                     </p>
                 </template>
-                <template v-if="problem.status === 'fixing' || problem.status === 'queued'">
-                    <p role="status" class="m-0 flex items-center gap-2 text-small text-text-2"><Spinner /> Fixing…</p>
-                </template>
-                <template v-else-if="confirming">
-                    <div
-                        role="group"
-                        aria-label="Auto-fix"
-                        class="rounded-field border border-border-2 bg-bg p-3 text-small"
-                        @keydown.esc.stop="cancelAutoFix"
-                    >
-                        <p class="m-0">
-                            From now on the journal fixes this type of problem without asking and lists it under Fixed
-                            for you. It fixes this one now too.
-                        </p>
-                        <div class="mt-2 flex gap-2">
-                            <Button
-                                size="sm"
-                                variant="primary"
-                                :disabled="busy"
-                                data-auto-fix-confirm
-                                @click="isAutoFixed"
-                                >Auto-fix from now on</Button
-                            >
-                            <Button size="sm" @click="cancelAutoFix">Cancel</Button>
-                        </div>
-                    </div>
-                </template>
-                <template v-else>
-                    <div class="flex flex-wrap gap-1.5">
-                        <template v-if="problem.remedy">
-                            <Button
-                                size="sm"
-                                variant="primary"
-                                :disabled="busy"
-                                :title="problem.remedy"
-                                @click="emit('act', 'fix')"
-                                >Fix</Button
-                            >
-                        </template>
-                        <template v-if="problem.remedy">
-                            <Button
-                                ref="autoFixButton"
-                                size="sm"
-                                variant="bordered"
-                                :disabled="busy"
-                                data-auto-fix
-                                @click="confirming = true"
-                                >Auto-fix</Button
-                            >
-                        </template>
-                        <template v-if="problem.command">
-                            <Button size="sm" variant="bordered" @click="copy">Copy the command</Button>
-                        </template>
-                        <template v-if="problem.hostsUrl">
-                            <Link :href="problem.hostsUrl">Open Hosts</Link>
-                        </template>
-                        <template v-if="problem.hasHelp">
-                            <Button
-                                size="sm"
-                                variant="bordered"
-                                :disabled="busy || !!problem.conversationUrl"
-                                aria-haspopup="dialog"
-                                data-ask-help
-                                @click="emit('help')"
-                                >Ask for help</Button
-                            >
-                        </template>
+                <div class="flex flex-wrap gap-1.5">
+                    <template v-if="problem.command">
+                        <Button size="sm" variant="bordered" @click="copy">Copy the command</Button>
+                    </template>
+                    <template v-if="problem.hasHelp">
                         <Button
                             size="sm"
-                            :disabled="busy"
-                            title="Hide it until it changes"
-                            @click="emit('act', 'ignore')"
-                            >Ignore</Button
+                            variant="bordered"
+                            :disabled="busy || !!problem.conversationUrl"
+                            aria-haspopup="dialog"
+                            data-ask-help
+                            @click="emit('help')"
+                            >Ask for help</Button
                         >
-                        <span role="status" class="text-meta text-text-3">{{ copied }}</span>
-                    </div>
-                </template>
+                    </template>
+                    <Button
+                        size="sm"
+                        :disabled="busy"
+                        title="Hide it until it changes"
+                        @click="emit('act', 'ignore')"
+                        >Ignore</Button
+                    >
+                    <span role="status" class="text-meta text-text-3">{{ copied }}</span>
+                </div>
             </template>
         </div>
     </article>

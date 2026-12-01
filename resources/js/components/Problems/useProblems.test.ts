@@ -59,7 +59,6 @@ function summary(sequence: number, extra: Record<string, unknown> = {}) {
         errors: 1,
         warnings: 0,
         transitionSequence: sequence,
-        settingsRevision: 0,
         ...extra,
     };
 }

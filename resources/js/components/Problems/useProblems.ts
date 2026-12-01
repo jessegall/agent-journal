@@ -6,7 +6,7 @@ import { appliedReadGeneration } from "@/composables/usePageChanges";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { sendPageAction, type PageActionOptions } from "@/library/pageActions";
 import { newRequestId } from "@/library/requestId";
-import { change, help, settings } from "@/routes/problems";
+import { change, help } from "@/routes/problems";
 import type {
     ProblemAction,
     ProblemConsoleData,
@@ -295,14 +295,6 @@ export function useProblems() {
         sendPageAction(change(), { action, ...target }, request(JSON.stringify([action, target])));
     }
 
-    function setAuto(enabled: boolean): void {
-        if (!summary.value) {
-            return;
-        }
-
-        const revision = summary.value.settingsRevision;
-        sendPageAction(settings(), { enabled, revision }, request(JSON.stringify([enabled, revision])));
-    }
 
     function ask(choice: ProblemHelpChoice, note: string): void {
         if (!picking.value) {
@@ -374,7 +366,6 @@ export function useProblems() {
         closePicker,
         readPicker,
         act,
-        setAuto,
         ask,
     };
 }

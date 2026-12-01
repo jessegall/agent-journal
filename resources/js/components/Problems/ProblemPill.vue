@@ -2,13 +2,12 @@
 import { computed } from "vue";
 import Button from "@/components/library/Button.vue";
 import Icon from "@/components/library/Icon.vue";
-import Spinner from "@/components/library/Spinner.vue";
 import type { ProblemSummaryData } from "@/types/generated";
 
 /**
  * The Problems pill floating in the content's bottom-left corner, over the page and taking no room in it: the mark of
- * the most severe problem and the open count, its severities in words in its label; Fixing while a repair waits, Fixed
- * or All clear for four seconds. A new problem is announced politely.
+ * the most severe problem and the open count, its severities in words in its label; Fixed or All clear for four
+ * seconds. A new problem is announced politely.
  */
 const props = defineProps<{
     summary: ProblemSummaryData;
@@ -29,10 +28,6 @@ function counted(amount: number, word: string): string {
 }
 
 const label = computed(() => {
-    if (props.summary.fixingLabel) {
-        return props.summary.fixingLabel;
-    }
-
     if (props.pulse) {
         return props.pulse;
     }
@@ -43,17 +38,13 @@ const label = computed(() => {
 });
 
 const compact = computed(() => {
-    if (props.summary.fixingLabel) {
-        return "Fixing…";
-    }
-
     return props.pulse ? props.pulse.split(" · ")[0] : String(count.value);
 });
 </script>
 
 <template>
     <span class="sr-only" aria-live="polite">{{ notice }}</span>
-    <template v-if="count || summary.fixing || pulse">
+    <template v-if="count || pulse">
         <div class="absolute bottom-[var(--problems-bottom,1rem)] left-4 z-10">
             <Button
                 class="h-8 gap-1.5 rounded-full border border-border-2 bg-raised px-2.5 shadow-pop"
@@ -64,10 +55,7 @@ const compact = computed(() => {
                 data-problem-pill
                 @click="emit('open')"
             >
-                <template v-if="summary.fixing">
-                    <Spinner />
-                </template>
-                <template v-else-if="pulse">
+                <template v-if="pulse">
                     <Icon name="tick" />
                 </template>
                 <template v-else>

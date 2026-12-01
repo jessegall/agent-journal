@@ -84,15 +84,14 @@ final readonly class ProblemHelp
     }
 
     /**
-     * The first message: the problem, where it comes from and since when, why, what to do, what the journal tried,
-     * and the owner's note as plain text; never a secret, a raw diagnostic or an address.
+     * The first message: the problem, where it comes from and since when, why, what to do, and the owner's note as
+     * plain text; never a secret, a raw diagnostic or an address.
      */
     public function text(Problem $problem, string $note): string
     {
         $observation = $problem->observation;
         $since = $problem->since->utc()->format('Y-m-d H:i').' UTC';
         $command = $observation->command === null ? '' : "\nCommand: {$observation->command}";
-        $attempt = $this->attemptOf($problem);
         $noteLine = trim($note) === '' ? '' : "\n\nA note from the owner:\n".trim($note);
 
         return <<<TEXT
@@ -101,7 +100,7 @@ final readonly class ProblemHelp
             Source: {$observation->source}
             Since: {$since}
             Why: {$observation->reason}
-            What to do: {$observation->advice}{$command}{$attempt}{$noteLine}
+            What to do: {$observation->advice}{$command}{$noteLine}
             TEXT;
     }
 
@@ -113,16 +112,5 @@ final readonly class ProblemHelp
         return $query === ''
             || mb_stripos($agent->name, $query) !== false
             || str_starts_with($agent->agentId, strtolower($query));
-    }
-
-    private function attemptOf(Problem $problem): string
-    {
-        if ($problem->repair_release === null) {
-            return '';
-        }
-
-        $outcome = $problem->repair_failure === null ? 'it is under way' : "it failed: {$problem->repair_failure}";
-
-        return "\nWhat the journal tried: an upgrade to release {$problem->repair_release}; {$outcome}";
     }
 }

@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Problems;
 
 use App\Models\Problems\Problem;
-use App\Models\Problems\ProblemAutoFix;
 use App\Models\Problems\ProblemChange;
 use App\Models\Problems\ProblemIgnore;
 use App\Problems\Enums\ProblemReason;
-use App\Problems\Enums\ProblemRepairTrigger;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemStatus;
 use App\Problems\Enums\ProblemTransitionType;
@@ -99,7 +97,6 @@ final class ProblemModelsTest extends TestCase
         $problem->assertCurrent(1);
     }
 
-
     public function test_the_lock_helpers_read_the_row_under_a_lock(): void
     {
         $problem = Problem::create($this->observation());
@@ -127,19 +124,16 @@ final class ProblemModelsTest extends TestCase
         $this->assertNull($problem->handoffInboxFor('request-2', 2));
     }
 
-    public function test_an_ignore_and_an_auto_fix_rule_belong_to_their_owner(): void
+    public function test_an_ignore_belongs_to_its_owner(): void
     {
         $problem = Problem::create($this->observation());
         $owner = ActorReference::forUser('01JOWNER000000000000000001');
 
         $ignore = ProblemIgnore::create($problem, $owner);
-        $rule = ProblemAutoFix::create($owner, ProblemType::InstallationService);
 
         $ignores = ProblemIgnore::query()->byActor($owner)->forProblem($problem)->pluck('id')->all();
-        $rules = ProblemAutoFix::query()->byActor($owner)->forType(ProblemType::InstallationService)->pluck('id')->all();
         $this->assertSame([$ignore->id], $ignores);
         $this->assertSame($problem->fingerprint, $ignore->fingerprint);
-        $this->assertSame([$rule->id], $rules);
 
         $ignore->show();
         $this->assertSame(0, ProblemIgnore::query()->byActor($owner)->count());

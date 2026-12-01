@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Settings;
 
-use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
+use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Values\SettingReference;
 use App\Settings\Values\SettingsChange;
@@ -26,10 +26,10 @@ final class SavePostTest extends GuardedRouteEntryTestCase
         $journal->owner();
 
         return RouteCall::recorded('settings-save', [])
-            ->reply(SetBooleanSettingCommand::class, new SettingsChange('Core', 1, SettingsOutcome::Changed))
-            ->expects(SetBooleanSettingCommand::class, [
-                'setting' => new SettingReference('Core', 'fix_known_problems'),
-                'isEnabled' => false,
+            ->reply(SetStringSettingCommand::class, new SettingsChange('Core', 1, SettingsOutcome::Changed))
+            ->expects(SetStringSettingCommand::class, [
+                'setting' => new SettingReference('Core', 'display_name'),
+                'settingText' => 'Renamed',
                 'expectedRevision' => 0,
             ]);
     }
@@ -40,7 +40,7 @@ final class SavePostTest extends GuardedRouteEntryTestCase
             'owner' => 'Core',
             'group' => 'general',
             'revision' => 0,
-            'fix_known_problems' => '1',
+            'display_name' => 'Journal',
         ]);
         $this->journal->owner();
 

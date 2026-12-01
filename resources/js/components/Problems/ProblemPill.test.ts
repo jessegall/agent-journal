@@ -8,8 +8,6 @@ function summary(extra: Partial<ProblemSummaryData> = {}): ProblemSummaryData {
     return {
         errors: 0,
         warnings: 0,
-        fixing: 0,
-        fixingLabel: null,
         ...extra,
     } as ProblemSummaryData;
 }
@@ -36,16 +34,12 @@ describe("the Problems pill", () => {
         expect(view.get("[data-problem-pill]").element.parentElement?.classList.contains("absolute")).toBe(true);
     });
 
-    it("names the repair while it waits, and the fix for its pulse", () => {
-        const fixing = pill({
-            summary: summary({ fixing: 1, fixingLabel: "Fixing build-2…" }),
-        }).get("[data-problem-pill]");
+    it("names the fix for its pulse", () => {
         const fixed = pill({
             summary: summary(),
             pulse: "Fixed · build-2 runs 6.2.0 now",
         }).get("[data-problem-pill]");
 
-        expect(fixing.attributes("aria-label")).toBe("Fixing build-2…. Open Problems");
         expect(fixed.text()).toBe("Fixed");
         expect(fixed.attributes("aria-label")).toBe("Fixed · build-2 runs 6.2.0 now. Open Problems");
     });

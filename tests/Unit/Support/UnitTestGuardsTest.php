@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Support;
 
 use App\Bus\Contracts\CommandBus;
-use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
+use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\SettingRegistry;
 use App\Settings\Values\SettingReference;
 use Illuminate\Database\DatabaseManager;
@@ -37,7 +37,7 @@ final class UnitTestGuardsTest extends TestCase
 
     public function test_a_command_on_the_bus_is_refused(): void
     {
-        $command = new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'fix_known_problems'), false, 0);
+        $command = new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0);
 
         $this->assertThrows(fn () => $this->app->make(CommandBus::class)->run($command), BusUsedInUnitTest::class);
     }
