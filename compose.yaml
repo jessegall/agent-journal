@@ -6,8 +6,6 @@ x-journal-environment: &journal-environment
     # Where agents run (doc 61): local on this machine, or contained in the agent daemon's containers.
     AGENTS_ARRANGEMENT: ${AGENTS_ARRANGEMENT:-local}
     AGENTS_INSTALLATION_NAME: ${AGENTS_INSTALLATION_NAME:-journal}
-    # Where the agent host holds the profiles a contained manifest names (.docker/helper/seccomp-agent.json).
-    AGENTS_SECURITY_PROFILES: /etc/journal/security
 
 services:
     app:
@@ -242,41 +240,6 @@ services:
             timeout: 5s
             retries: 10
 
-    # The contained profile (doc 61): on a server, every agent runs in a container of a separate Docker daemon that
-    # holds nothing else. A plain docker compose up on the Mac starts none of these services.
-    #
-    # The daemon is rootless Docker-in-Docker by default (AGENT_DAEMON_IMAGE docker:28-dind-rootless): it needs the
-    # relaxed seccomp and AppArmor profiles below for its own user namespaces, and nothing more. Where the server has
-    # Sysbox, set AGENT_DAEMON_RUNTIME=sysbox-runc and the same daemon runs with no relaxed profile. It never gets the
-    # server's own Docker socket.
-    # Mounts the accounts volume first, from the runner image, so the volume starts with that image's folder: owned by
-    # 10001, the sign-in service's user, mode 0700. A volume first mounted by the agent daemon would start root-owned.
-    # The accounts root is root's and not writable by anyone else, so the program's user can neither replace one
-    # account's folder nor make another: the agent host makes and removes each account folder as root (doc 78
-    # revision 2, Startup and ownership). This also settles a volume an earlier version made as the program's user.
-    accounts-volume:
-        profiles: [contained]
-        restart: "no"
-        image: ${RUNNER_IMAGE:-journal-runner:unset}
-        user: "0:0"
-        command: ["sh", "/settle-root.sh"]
-        volumes:
-            - accounts-data:/srv/journal/accounts
-            - ./.docker/accounts-volume/settle-root.sh:/settle-root.sh:ro
-        network_mode: none
-
-    # The runner binary the agent daemon's view service runs, copied from the runner image on every start, so an
-    # upgrade of the runner reaches the daemon too.
-    daemon-runner:
-        profiles: [contained]
-        restart: "no"
-        image: ${RUNNER_IMAGE:-journal-runner:unset}
-        user: "0:0"
-        command: ["cp", "/usr/local/bin/journal-runner", "/opt/journal-runner/journal-runner"]
-        volumes:
-            - daemon-runner:/opt/journal-runner
-        network_mode: none
-
     agent-docker:
         profiles: [contained]
         restart: unless-stopped
@@ -290,17 +253,9 @@ services:
             # container's own /proc has paths masked over it.
             - systempaths=unconfined
         # Rootless Docker-in-Docker makes its own network through a TUN device: never privileged, never the
-        # server's socket. FUSE lets the daemon's own namespace serve a worktree writer's scoped Git view.
+        # server's socket.
         devices:
             - /dev/net/tun:/dev/net/tun
-            - /dev/fuse:/dev/fuse
-        depends_on:
-            accounts-volume:
-                condition: service_completed_successfully
-            daemon-runner:
-                condition: service_completed_successfully
-        # The entry script starts the view service beside the daemon, then the image's own entrypoint.
-        entrypoint: ["/bin/sh", "/opt/journal-daemon/start.sh"]
         environment:
             DOCKER_HOST: unix:///run/agent-docker/docker.sock
             AGENT_DAEMON_SOCKET_GROUP: ${AGENT_DAEMON_SOCKET_GROUP:-0}
@@ -318,14 +273,6 @@ services:
             # The daemon's own data: the rootless image keeps it under its user's home, a rootful one in /var/lib/docker.
             - agent-docker-data:${AGENT_DAEMON_DATA:-/home/rootless/.local/share/docker}
             - agent-docker-socket:/run/agent-docker
-            - ./.docker/agent-daemon:/opt/journal-daemon:ro
-            - daemon-runner:/opt/journal-runner:ro
-            - accounts-data:/srv/journal/accounts
-            # Each start's plan files, written by a helper run and bound read-only into the session's container.
-            - session-files:/srv/journal/sessions
-            # The operator's server folders, one per environment, bound as workspaces after daemon-side checks
-            # (AGENTS_WORKSPACES_FOLDER in .env; unset leaves an empty folder, so no operator folder exists).
-            - ${AGENTS_WORKSPACES_FOLDER:-./.docker/helper/no-workspaces}:/srv/journal/workspaces
         networks:
             - agent-egress
         healthcheck:
@@ -333,129 +280,6 @@ services:
             interval: 5s
             timeout: 5s
             retries: 30
-
-    # Loads the two pinned images into the agent daemon from the files .docker/helper/build.sh saved in images/ once it
-    # answers, and fails when a loaded image's id differs from the pin docs/accounts/docker-images.json records; a
-    # running agent never pulls an image.
-    agent-images:
-        profiles: [contained]
-        restart: "no"
-        image: ${AGENT_DAEMON_IMAGE:-docker:28-dind-rootless}
-        depends_on:
-            agent-docker:
-                condition: service_healthy
-        environment:
-            DOCKER_HOST: unix:///run/agent-docker/docker.sock
-            AGENT_IMAGE: ${AGENT_IMAGE:-}
-            RUNNER_IMAGE: ${RUNNER_IMAGE:-}
-        command: ["sh", "/load.sh"]
-        volumes:
-            - agent-docker-socket:/run/agent-docker
-            - ./images:/images:ro
-            - ./.docker/agent-images/load.sh:/load.sh:ro
-        networks:
-            - agent-egress
-
-    # Enrolls the contained agent host once: it reads the secret agents:host-enroll printed from the compose secret,
-    # never from the environment, and does nothing when host-state already holds the same enrollment.
-    agent-host-enroll:
-        profiles: [contained]
-        restart: "no"
-        image: ${RUNNER_IMAGE:-journal-runner:unset}
-        user: "10001:10001"
-        command:
-            - journal-runner
-            - enroll
-            - --journal=${AGENTS_JOURNAL_URL:-http://app:8000}
-            - --host=${AGENTS_HOST_ID:-}
-            - --state=/var/lib/journal-host
-            - --secret-file=/run/secrets/journal_host_secret
-        secrets:
-            - journal_host_secret
-        volumes:
-            - host-state:/var/lib/journal-host
-        networks:
-            - journal-api
-        depends_on:
-            app:
-                condition: service_started
-
-    # The contained agent host: it claims the journal's starts and runs every agent in a container of the agent
-    # daemon, from the two pinned images. It publishes no port, never sees the server's Docker socket and holds no
-    # secret in its environment; the journal reaches it only through the orders it claims.
-    agent-host:
-        profiles: [contained]
-        restart: unless-stopped
-        image: ${RUNNER_IMAGE:-journal-runner:unset}
-        user: "10001:10001"
-        group_add: ["1000"]
-        healthcheck:
-            disable: true
-        command:
-            - journal-runner
-            - serve
-            - --arrangement=contained
-            - --state=/var/lib/journal-host
-            - --docker=unix:///run/agent-docker/docker.sock
-            - --installation-name=${AGENTS_INSTALLATION_NAME:-journal}
-            - --pinned-images=${AGENT_IMAGE:-},${RUNNER_IMAGE:-}
-            - --data-folder=/srv/journal
-            - --secrets-folder=/run/secrets
-        # Each environment's deploy key, for its workspace clone (secrets below); only agent-host mounts them.
-        # secrets:
-        #     - deploy_key_main
-        volumes:
-            - host-state:/var/lib/journal-host
-            - agent-docker-socket:/run/agent-docker
-            # Each session's folder: the run supervisor here reaches the session's executor socket in it, and serves
-            # the shell bridge's claims there.
-            - session-files:/srv/journal/sessions
-            # The seccomp profile agent containers run under, which the journal's manifests name.
-            - ./.docker/helper/seccomp-agent.json:/etc/journal/security/seccomp-agent.json:ro
-        networks:
-            - journal-api
-        depends_on:
-            agent-host-enroll:
-                condition: service_completed_successfully
-            agent-images:
-                condition: service_completed_successfully
-
-    # The sign-in runner as an always-on service (doc 61): it runs every sign-in, check and cleanup of the
-    # journal's accounts in /accounts, reaches the app on journal-api and the providers only through egress, and
-    # resolves neither postgres nor redis. Its host secret comes from the compose secret, never the environment.
-    accounts:
-        profiles: [contained]
-        restart: unless-stopped
-        image: ${RUNNER_IMAGE:-journal-runner:unset}
-        user: "10001:10001"
-        command: ["php", "/app/artisan", "accounts:run-sign-ins"]
-        environment:
-            # One path for the accounts volume everywhere: the journal names an attempt's folder under this root, and
-            # the agent daemon mounts the same volume at the same path. The journal's .env sets ACCOUNTS_ROOT to it.
-            ACCOUNTS_ROOT: /srv/journal/accounts
-            JOURNAL_URL: http://app:8000
-            JOURNAL_HOST_SECRET_FILE: /run/secrets/journal_host_secret
-            AGENTS_ARRANGEMENT: contained
-            AGENTS_INSTALLATION_NAME: ${AGENTS_INSTALLATION_NAME:-journal}
-            JOURNAL_EGRESS_PROXY: http://egress:3128
-        secrets:
-            - journal_host_secret
-        volumes:
-            - accounts-data:/srv/journal/accounts
-        networks:
-            - journal-api
-            - egress-internal
-        depends_on:
-            agent-host:
-                condition: service_started
-            egress:
-                condition: service_healthy
-        healthcheck:
-            # The runner image has no pgrep: the process is looked for by its command line.
-            test: ["CMD-SHELL", "grep -qs accounts:run-sign-ins /proc/[0-9]*/cmdline"]
-            interval: 10s
-            timeout: 5s
-            retries: 6
 
     # The allow-list proxy: CONNECT on 443 to the domains in .docker/egress/allowed-domains.txt and nothing else.
     # It is the one contained service with a way out.
@@ -497,7 +321,6 @@ services:
 
 volumes:
     releases:
-    daemon-runner:
     integrations:
     integration-secrets:
     updater-mirror:
@@ -512,19 +335,6 @@ volumes:
             type: tmpfs
             device: tmpfs
             o: "uid=1000,gid=1000,mode=0750"
-    accounts-data:
-    session-files:
-    # The contained agent host's enrollment and start records, kept across restarts so it reconciles from them.
-    host-state:
-
-secrets:
-    # The host secret agents:host-enroll printed, in a file only the operator writes (secrets/README.md).
-    journal_host_secret:
-        file: ./secrets/journal_host_secret
-    # An environment's deploy key, read only by agent-host, which hands it to the one-shot clone container on standard
-    # input; it never reaches app or an agent container. Add one per environment and name it in agent-host's secrets.
-    # deploy_key_main:
-    #     file: ./secrets/deploy_key_main
 
 networks:
     # The agent daemon's own network, shared with no app, database or cache container.

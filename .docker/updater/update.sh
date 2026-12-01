@@ -24,7 +24,6 @@ main() {
     extract_files
     . scripts/lib/settings.sh
 
-    arrangement=$(read_setting AGENTS_ARRANGEMENT)
     profiles=$(compose_profiles)
     outcome=installed
     install || outcome=failed
@@ -124,14 +123,10 @@ has_updater_changed() {
 install() {
     prune_docker &&
         build_services &&
-        pin_images &&
         run_migrations &&
         artisan run access:owner-ensure &&
         artisan run projects:local-provision &&
-        enroll_host &&
-        publish_release &&
         roll_app &&
-        artisan run drivers:restart &&
         start_services &&
         restart_changed_mounts &&
         activate_profiles &&
@@ -145,34 +140,6 @@ prune_docker() {
 
 build_services() {
     docker compose --progress=quiet build app share web
-}
-
-# A contained installation runs its agents and sign-ins on two images pinned by id in .env.
-pin_images() {
-    [ "$arrangement" = contained ] || return 0
-    build_and_pin runner RUNNER_IMAGE && pin_agent_image
-}
-
-# The agent image is built only when its own sources changed since the pinned one was built.
-pin_agent_image() {
-    local sources
-    sources=$(read_agent_source_state) || return 1
-    [ "$(cat images/agent.source 2>/dev/null)" != "$sources" ] || return 0
-    build_and_pin agent AGENT_IMAGE &&
-        printf '%s\n' "$sources" > images/agent.source
-}
-
-read_agent_source_state() {
-    git -C "$mirror" rev-parse "$newest:.docker/helper" "$newest:programs/runner"
-}
-
-# Builds one image for this server and writes its id into .env under the setting named.
-build_and_pin() {
-    local platform built
-    platform=$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}') &&
-        sh .docker/helper/build.sh "$platform" "$1" &&
-        built=$(python3 .docker/updater/newest-image-reference.py "$images") &&
-        set_setting "$2" "$built"
 }
 
 # Migrations run on the new image before the switch, so the running image must still work with them.
@@ -192,52 +159,6 @@ artisan() {
         run) docker compose run --rm -T app php artisan "$@" ;;
         exec) docker compose exec -T app php artisan "$@" ;;
     esac
-}
-
-# A rebuilt database has forgotten the contained host, so it is enrolled again and its new id and secret are kept.
-enroll_host() {
-    local name enrolled host_id secret
-    [ "$arrangement" = contained ] && schema_changed || return 0
-    name=$(read_setting AGENTS_INSTALLATION_NAME)
-    enrolled=$(artisan run agents:host-enroll "${name:-journal}" --contained --root /workspace) || return 1
-    host_id=$(printf '%s\n' "$enrolled" | sed -n 's/^Host \([0-9a-z]*\) is enrolled.*/\1/p')
-    secret=$(printf '%s\n' "$enrolled" | tail -n 1 | tr -d '\r')
-    [ -n "$host_id" ] && [ -n "$secret" ] || { echo "the rebuilt host's enrolment printed no id or secret"; return 1; }
-    set_setting AGENTS_HOST_ID "$host_id"
-    (umask 077 && printf '%s\n' "$secret" > secrets/journal_host_secret) && chown 10001:10001 secrets/journal_host_secret
-}
-
-# Install lines hand out the journal-runner host of this commit, signed with the operator's key on the updater volume.
-publish_release() {
-    local version key source project
-    release_needed || return 0
-    version=$(printf '%.12s' "$newest")
-    key=$state/release.key
-    source=$state/release-source
-    [ -f "$key" ] || { echo "no release signing key at $key on the updater volume: put the ed25519 key there"; return 1; }
-    project=$(docker compose config --format json | python3 .docker/updater/compose-project-name.py)
-    rm -rf "$source" &&
-        git clone --quiet --shared "$mirror" "$source" &&
-        git -C "$source" checkout --quiet "$newest" &&
-        build_release "$project" "$source" "$version" "$key" &&
-        rm -rf "$source" &&
-        set_setting JOURNAL_RELEASE "$version"
-}
-
-# A release is built again only when the host program's sources changed, or none was published yet.
-release_needed() {
-    [ -z "$(read_setting JOURNAL_RELEASE)" ] || ! has_installed_commit || changed_files | grep -q '^programs/runner/'
-}
-
-# Builds the release in a Go container from a clone of the commit: build_release <project> <clone> <version> <key>
-build_release() {
-    docker run --rm \
-        -v "$1_updater-mirror:$state" \
-        -v "$1_releases:/releases" \
-        -v journal-release-go-cache:/root/.cache \
-        -v journal-release-go-modules:/go/pkg/mod \
-        -w "$2/programs/runner" golang:1.26.4-bookworm \
-        sh "$2/.docker/updater/build-release.sh" "$3" "$4"
 }
 
 # The new app container starts beside the old one, which stops only once the new one is healthy; an app image that
