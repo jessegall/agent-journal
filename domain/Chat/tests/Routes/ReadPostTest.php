@@ -10,6 +10,8 @@ use App\Messages\ShownMessage;
 use App\Models\Messages\Message;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Illuminate\Support\Str;
+use Tests\Support\Bus\RecordedCommand;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -37,6 +39,21 @@ final class ReadPostTest extends GuardedRouteEntryTestCase
         ]), $messageId));
     }
 
+    public function test_two_messages_read_at_once_each_run_under_a_key_of_their_own(): void
+    {
+        [$first, $second] = $this->questionsOfAda($this->journal, ['Which port?', 'Which host?']);
+        $call = RouteCall::recorded('chat-read', [
+            '01JPAGEREQUESTINBOX0000000' => Message::query()->findOrFail($first)->inbox_id,
+            '01JPAGEREQUESTMESSAGE00000' => $first,
+        ])->headers(['Idempotency-Key' => strtolower((string) Str::ulid())]);
+        $call->payload([...$call->payload, 'messageIds' => [$first, $second]]);
+
+        $this->assertReachedAndDispatchesItsCommands($this->readOf($this->readOf($call, $first), $second));
+
+        $keys = array_map(fn (RecordedCommand $read) => $read->requestKey, $this->journal->dispatched());
+        $this->assertCount(2, array_unique(array_filter($keys)));
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $messageId = $this->questionOfAda($journal);
@@ -52,15 +69,29 @@ final class ReadPostTest extends GuardedRouteEntryTestCase
      */
     private function questionOfAda(TestJournal $journal): string
     {
+        return $this->questionsOfAda($journal, ['Which port?'])[0];
+    }
+
+    /**
+     * Ada asks the owner each question in their pair chat, and the owner acts again; the messages' ids in order.
+     *
+     * @param  list<string>  $questions
+     * @return list<string>
+     */
+    private function questionsOfAda(TestJournal $journal, array $questions): array
+    {
         $start = $journal->owner()->signedStart('Ada');
         $inbox = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Ada')->pairChatOf('Owner', 'Ada');
+        $ada = $journal->actAsAgentIds($start->agent->id, $start->session->id);
 
-        $messageId = $journal->actAsAgentIds($start->agent->id, $start->session->id)
-            ->run(new SendMessageCommand($inbox->id, 'Which port?'));
+        $messageIds = array_map(
+            fn (string $question) => $ada->run(new SendMessageCommand($inbox->id, $question)),
+            $questions,
+        );
 
         $journal->actAs('Owner');
 
-        return $messageId;
+        return $messageIds;
     }
 
     /**
