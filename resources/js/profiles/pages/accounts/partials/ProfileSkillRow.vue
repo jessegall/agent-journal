@@ -32,7 +32,11 @@ const CHOICES: readonly { value: SkillAccess; label: string }[] = [
                 @update:model-value="(chosen: SkillAccess) => emit('choose', chosen)"
             />
             <template v-if="skill.isAlwaysOn">
-                <span title="Every profile reads it" aria-label="Every profile reads it"
+                <span
+                    class="inline-flex size-5 shrink-0 items-center justify-center"
+                    title="Every profile reads it"
+                    aria-label="Every profile reads it"
+                    data-skill-lock
                     ><Icon name="lock" size="sm"
                 /></span>
             </template>
