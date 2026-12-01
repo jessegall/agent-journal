@@ -1,0 +1,16 @@
+# Generated files: Wayfinder's route helpers, the typed Data and the client manifest output.
+resources/js/actions
+resources/js/routes
+resources/js/wayfinder
+resources/js/generated
+resources/css/generated
+vendor
+node_modules
+public
+storage
+bootstrap/cache
+.journal
+.claude
+tests/Fixtures
+resources/recordings
+docs
