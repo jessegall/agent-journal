@@ -29,6 +29,18 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->where('back', '/?newChat=1')->etc());
     }
 
+    public function test_the_accounts_and_the_one_shown_are_read_again_when_the_viewers_page_changes(): void
+    {
+        $journal = $this->journal->owner();
+
+        $page = $this->actingAs($journal->ownerUser())->get(route('accounts.accounts'))->viewData('page');
+
+        $this->assertSame(['accounts', 'reader'], array_keys(array_intersect_key(
+            $page['liveProps'] ?? [],
+            ['accounts' => true, 'reader' => true],
+        )));
+    }
+
     public function test_a_way_back_to_another_site_is_refused(): void
     {
         $journal = $this->journal->owner()->installProfiles();

@@ -183,7 +183,7 @@ final class SignInAttempt extends JournalModel implements ReadableModel
         $this->status = $status;
         $this->cleanup_pending = $status !== SignInStatus::Complete;
         $this->saveAndAssert();
-        $this->raise(new SignInAttemptEnded($this->account_protocol, $this->id, $status));
+        $this->raise(new SignInAttemptEnded($this->account_protocol, $this->id, $status, $this->account_id));
     }
 
     /**
@@ -197,7 +197,7 @@ final class SignInAttempt extends JournalModel implements ReadableModel
 
         $this->status = SignInStatus::Waiting;
         $this->save();
-        $this->raise(new SignInAttemptHandedToUser($this->account_protocol, $this->id));
+        $this->raise(new SignInAttemptHandedToUser($this->account_protocol, $this->id, $this->account_id));
     }
 
     /**

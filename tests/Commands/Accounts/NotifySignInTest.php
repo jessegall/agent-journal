@@ -17,12 +17,14 @@ use App\Accounts\Enums\SignInStatus;
 use App\Accounts\SignInChallenges;
 use App\Accounts\Values\ClaimedSignIn;
 use App\Accounts\Values\SignInPoll;
+use App\Events\Accounts\AccountsChanged;
 use App\Hosts\EnrolledHost;
 use App\Jobs\SignInDeadline;
 use App\Models\Accounts\Account;
 use App\Models\Accounts\SignInAttempt;
 use App\Projects\Commands\EnrollHost\EnrollHostCommand;
 use App\Values\SignInIdentity;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRows;
@@ -108,6 +110,29 @@ final class NotifySignInTest extends TestCase
         $this->assertNull($attempt->refusal);
         $this->assertSame(0, Account::query()->withoutGlobalScopes()->count());
         $this->assertNull($this->app->make(SignInChallenges::class)->challengeOf($attemptId));
+    }
+
+    public function test_a_sign_in_that_waits_for_its_user_and_then_ends_refreshes_the_accounts_page_each_time(): void
+    {
+        $host = $this->enrollHost();
+        $attemptId = $this->begin();
+        $this->claim($host);
+        $changes = [];
+        $this->app->make(Dispatcher::class)->listen(
+            AccountsChanged::class,
+            function (AccountsChanged $changed) use (&$changes): void {
+                $changes[] = $changed->accountId;
+            },
+        );
+
+        $this->notify($host, $attemptId, SignInOutcome::Waiting);
+        $waiting = [$this->signInAttempt($attemptId)->status, $changes];
+        $this->notify($host, $attemptId, SignInOutcome::Failed, refusal: 'Too late');
+
+        $this->assertSame(
+            [[SignInStatus::Waiting, [$attemptId]], SignInStatus::Failed, [$attemptId]],
+            [$waiting, $this->signInAttempt($attemptId)->status, array_values(array_unique(array_slice($changes, 1)))],
+        );
     }
 
     private function begin(): string

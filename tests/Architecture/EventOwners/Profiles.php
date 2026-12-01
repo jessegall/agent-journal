@@ -258,14 +258,14 @@ return [
         'owner' => 'SignInAttempt::end',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new SignInAttemptEnded('claude-code', 'attempt', SignInStatus::Complete),
+        'sample' => fn () => new SignInAttemptEnded('claude-code', 'attempt', SignInStatus::Complete, null),
     ],
     SignInAttemptHandedToUser::class => [
         'role' => EventRole::RowFact,
         'owner' => 'SignInAttempt::waitForUser',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new SignInAttemptHandedToUser('claude-code', 'attempt'),
+        'sample' => fn () => new SignInAttemptHandedToUser('claude-code', 'attempt', null),
     ],
     SignInAttemptAnswerAccepted::class => [
         'role' => EventRole::RowFact,
