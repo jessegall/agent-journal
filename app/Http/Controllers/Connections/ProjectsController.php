@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Connections;
 
 use App\Http\View\Projects\ProjectsPage;
+use App\Web\LiveProps;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -16,7 +17,12 @@ final readonly class ProjectsController
 {
     public const string PAGE = 'connections/Projects';
 
-    public function __construct(private ResponseFactory $inertia) {}
+    /**
+     * What a job changes while the link address is open: a clone that ends, a folder that connects.
+     */
+    private const array LIVE_WHILE_LINKING = ['connections'];
+
+    public function __construct(private ResponseFactory $inertia, private LiveProps $live) {}
 
     public function index(): Response
     {
@@ -25,6 +31,8 @@ final readonly class ProjectsController
 
     public function link(): Response
     {
-        return $this->inertia->render(self::PAGE, ProjectsPage::from(['isLinking' => true]));
+        $page = ProjectsPage::from(['isLinking' => true]);
+
+        return $this->inertia->render(self::PAGE, $this->live->page($page, self::LIVE_WHILE_LINKING));
     }
 }

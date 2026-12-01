@@ -38,6 +38,17 @@ final class ProjectsLinkGetTest extends GuardedRouteEntryTestCase
                 ->etc());
     }
 
+    public function test_the_connected_projects_are_read_again_when_the_viewers_page_changes(): void
+    {
+        $this->journal->owner()->installProfiles();
+
+        $page = $this->actingAs($this->journal->ownerUser())
+            ->get(route('connections.projects.link'))
+            ->viewData('page');
+
+        $this->assertArrayHasKey('connections', $page['liveProps'] ?? []);
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->user('Member');
