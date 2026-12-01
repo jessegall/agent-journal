@@ -26,4 +26,14 @@ final class HostContainerRunsPayload extends Data
         #[Present]
         public readonly array $runs,
     ) {}
+
+    /**
+     * How long the runs may take, one after another, by their own deadlines.
+     */
+    public function runSeconds(): int
+    {
+        $deadlines = array_map(fn (HostContainerRunPayload $run) => $run->deadlineMs, $this->runs);
+
+        return (int) ceil(array_sum($deadlines) / 1000);
+    }
 }

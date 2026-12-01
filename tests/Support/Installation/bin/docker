@@ -228,6 +228,7 @@ answer_compose() {
         *"--scale app=2"*) start_new_app ;;
         *"--scale app=1"*) keep_newest_app ;;
         *"up -d --wait"*) start_first_app ;;
+        *"getent hosts host.docker.internal"*) cat "$answers/daemon-hosts.txt" ;;
         *agents:host-enroll*) fill_template "$answers/host-enrolled.txt" host=01mockhost secret=mock-secret ;;
         *"artisan tinker"*) answer_host_known ;;
     esac

@@ -7,6 +7,7 @@ namespace App\Connections\Integrations;
 use App\Connections\Exceptions\IntegrationExchangeFailed;
 use App\Connections\Integrations\Enums\GitOperation;
 use App\Connections\Integrations\Enums\RecipientPurpose;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Http\Client\Response;
 use SensitiveParameter;
 
@@ -17,6 +18,12 @@ use SensitiveParameter;
 final readonly class GitTransfer
 {
     private const int TIMEOUT_SECONDS = 120;
+
+    /**
+     * Where the provider's answer is written as it arrives: memory up to a megabyte, a temporary file past it, so a pack
+     * is never held whole.
+     */
+    private const string ANSWER_SINK = 'php://temp/maxmemory:1048576';
 
     public function __construct(private IntegrationTransport $transport) {}
 
@@ -40,6 +47,7 @@ final readonly class GitTransfer
             ->withBasicAuth($username, $token)
             ->withHeaders($headers)
             ->withoutRedirecting()
+            ->sink(Utils::tryFopen(self::ANSWER_SINK, 'w+'))
             ->timeout(self::TIMEOUT_SECONDS);
 
         $response = $read->operation === GitOperation::Discovery

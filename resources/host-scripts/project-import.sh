@@ -47,11 +47,12 @@ git_safely() {
         -c submodule.recurse=false -c core.fsmonitor=false "$@"
 }
 
-# Clones the repository's default branch; a failure prints its category.
+# Clones the repository's default branch; a failure prints its category, and git's own output on standard error.
 clone() {
     local repository="$1" staging="$2" said
     said="$(git_safely clone --quiet --no-recurse-submodules -- "$repository" "$staging" 2>&1)" && return 0
     rm -rf "$staging"
+    printf '%s\n' "$said" >&2
     case "$said" in
         *"No space left"* | *"disk quota"*) echo storage-full ;;
         *"not found"* | *"Authentication"* | *"could not read Username"* | *"403"* | *"404"*) echo not-found-or-private ;;

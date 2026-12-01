@@ -8,7 +8,7 @@ use App\Connections\Integrations\GitReadRelay;
 use App\Connections\Integrations\GitReadRequest;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * The address a private import's clone reads its repository at, as an ordinary smart-HTTP remote: the clone proves
@@ -18,7 +18,7 @@ final readonly class GitReadController
 {
     public const string LEASE_HEADER = 'X-Journal-Transfer-Lease';
 
-    public function __invoke(string $lease, string $operation, Request $request, GitReadRelay $relay): Response
+    public function __invoke(string $lease, string $operation, Request $request, GitReadRelay $relay): StreamedResponse
     {
         $read = GitReadRequest::from($request, $operation);
         $token = (string) $request->header(self::LEASE_HEADER, '');

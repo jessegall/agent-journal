@@ -6,11 +6,13 @@ namespace App\Connections\Integrations;
 
 use App\Connections\Exceptions\GitReadRefused;
 use App\Connections\Integrations\Enums\GitOperation;
+use ErrorException;
 use Illuminate\Http\Request;
 
 /**
  * What a bridge asks of the journal, narrowed to a clone: a discovery GET for upload-pack or an upload-pack POST of a
- * bounded body. Only the Git-Protocol header travels on; cookies, redirects and any other header or query do not.
+ * bounded body, unpacked when git sent it gzipped. Only the Git-Protocol header travels on; cookies, redirects and any
+ * other header or query do not.
  */
 final readonly class GitReadRequest
 {
@@ -50,13 +52,42 @@ final readonly class GitReadRequest
             throw GitReadRefused::operation('this content type');
         }
 
-        $body = $request->getContent();
+        $body = self::bodyOf($request);
 
         if (strlen($body) > self::BODY_LIMIT) {
             throw GitReadRefused::bodyTooLarge(self::BODY_LIMIT);
         }
 
         return new self(GitOperation::UploadPack, $body, self::protocolOf($request));
+    }
+
+    /**
+     * The negotiation as git wrote it: git gzips a long one, and the provider is sent it unpacked, as no header of the
+     * bridge's travels on. An unpacking past the limit, or of what is no gzip, is refused.
+     *
+     * @throws GitReadRefused
+     */
+    private static function bodyOf(Request $request): string
+    {
+        $body = $request->getContent();
+
+        return match ($request->header('Content-Encoding')) {
+            null, '' => $body,
+            'gzip' => self::unpacked($body),
+            default => throw GitReadRefused::operation('this content encoding'),
+        };
+    }
+
+    /**
+     * @throws GitReadRefused
+     */
+    private static function unpacked(string $packed): string
+    {
+        try {
+            return gzdecode($packed, self::BODY_LIMIT) ?: throw GitReadRefused::operation('this packed negotiation');
+        } catch (ErrorException $unpacking) {
+            throw GitReadRefused::unreadablePacking($unpacking);
+        }
     }
 
     private static function protocolOf(Request $request): string

@@ -181,7 +181,7 @@ final class HostInstruction extends JournalModel implements ReadableModel
     }
 
     /**
-     * The answer's facts are let go once read, such as a credential a run printed: its status stays, nothing it said.
+     * The answer's facts are let go once read, such as a credential a run printed: its status stays, none of its output.
      */
     public function forgetAnswerFacts(): void
     {

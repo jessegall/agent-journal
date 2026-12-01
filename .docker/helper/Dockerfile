@@ -69,5 +69,8 @@ RUN ln -s /run/journal-selection/current /workspace
 # user alone, or the program could not keep the conversation a later turn resumes.
 RUN mkdir -p /home/journal/.account/projects && chown -R 10001:10001 /home/journal \
     && chmod 0700 /home/journal/.account /home/journal/.account/projects
+# A project import's new volume, mounted at /volume, takes this folder's owner too, as the clone runs as the program's
+# user.
+RUN mkdir -p /volume && chown 10001:10001 /volume
 USER 10001:10001
 WORKDIR /

@@ -63,6 +63,16 @@ final class GitReadTest extends TestCase
         $this->assertThrows(fn () => GitReadRequest::from(Request::create('/x', 'GET'), 'git-receive-pack'), GitReadRefused::class);
     }
 
+    public function test_a_gzipped_negotiation_is_unpacked_and_one_that_is_no_gzip_refused(): void
+    {
+        $packed = ['CONTENT_TYPE' => 'application/x-git-upload-pack-request', 'HTTP_CONTENT_ENCODING' => 'gzip'];
+
+        $negotiation = GitReadRequest::from(Request::create('/x', 'POST', server: $packed, content: (string) gzencode('0000')), 'git-upload-pack');
+
+        $this->assertSame('0000', $negotiation->body);
+        $this->assertThrows(fn () => GitReadRequest::from(Request::create('/x', 'POST', server: $packed, content: '0000'), 'git-upload-pack'), GitReadRefused::class);
+    }
+
     public function test_a_lease_reads_only_its_repository_and_a_redelivery_takes_its_token_over(): void
     {
         $now = CarbonImmutable::now();

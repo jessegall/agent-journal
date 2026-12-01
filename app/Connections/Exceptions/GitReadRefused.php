@@ -6,6 +6,7 @@ namespace App\Connections\Exceptions;
 
 use App\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
+use Throwable;
 
 /**
  * A private repository read the journal will not make, refused before any credential is read.
@@ -40,6 +41,11 @@ final class GitReadRefused extends RuntimeException
     public static function operation(string $what): self
     {
         return new self("Only a clone's discovery and upload-pack reads pass, not {$what}.");
+    }
+
+    public static function unreadablePacking(Throwable $cause): self
+    {
+        return new self('A packed negotiation must be gzip and unpack within the body limit.', previous: $cause);
     }
 
     public static function bodyTooLarge(int $limit): self

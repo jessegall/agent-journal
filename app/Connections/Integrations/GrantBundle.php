@@ -10,10 +10,8 @@ use Carbon\CarbonImmutable;
 use SensitiveParameter;
 
 /**
- * The credentials one authorization returned: the access token, the refresh token where the provider gives one (none
- * otherwise), when
- * the access token expires and the scopes it carries. It is sealed before anything else sees it, is never serialized
- * into a job, session or log, and shows no value when dumped.
+ * The credentials one authorization returned: the access token, the refresh token if the provider gives one, when the
+ * access token expires and its scopes. It is sealed before anything else sees it and shows no value when dumped.
  */
 final readonly class GrantBundle
 {

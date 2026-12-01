@@ -295,7 +295,10 @@ final readonly class HostInstructions
      */
     public function runLimited(string $hostId, HostInstructionSource $source, HostLimitedPlanPayload $payload): HostInstruction
     {
-        return $this->placement->forHost($hostId, $source, HostInstructionType::RunLimited, $payload->toArray());
+        $expirySeconds = HostInstructionPlacement::INSTRUCTION_SECONDS + $payload->runSeconds();
+        $body = $payload->toArray();
+
+        return $this->placement->forHost($hostId, $source, HostInstructionType::RunLimited, $body, $expirySeconds);
     }
 
     /**
@@ -309,13 +312,17 @@ final readonly class HostInstructions
     }
 
     /**
-     * Places the run_containers instruction on the host.
+     * Places the run_containers instruction on the host, to be claimed within the usual time and answered within its runs'
+     * own deadlines after that.
      *
      * @throws HostProtocolRefused
      */
     public function runContainers(string $hostId, HostInstructionSource $source, HostContainerRunsPayload $payload): HostInstruction
     {
-        return $this->placement->forHost($hostId, $source, HostInstructionType::RunContainers, $payload->toArray());
+        $expirySeconds = HostInstructionPlacement::INSTRUCTION_SECONDS + $payload->runSeconds();
+        $body = $payload->toArray();
+
+        return $this->placement->forHost($hostId, $source, HostInstructionType::RunContainers, $body, $expirySeconds);
     }
 
     /**

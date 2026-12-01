@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local architecture suffix images fresh=false
+    local architecture suffix images journal fresh=false
     cd "$(dirname "$0")/.."
     . scripts/lib/settings.sh
     . scripts/lib/templates.sh
@@ -22,7 +22,11 @@ main() {
     forget_unknown_host
     enroll_host
     start_services
-    [ "$images" = "$(read_image_settings)" ] || recreate_app_services
+    journal=$(read_container_journal_address)
+    if [ "$images" != "$(read_image_settings)" ] || [ "$journal" != "$(read_setting AGENTS_SESSION_JOURNAL_URL)" ]; then
+        set_setting AGENTS_SESSION_JOURNAL_URL "$journal"
+        recreate_app_services
+    fi
 }
 
 # The images the services run, as .env names them.
@@ -78,7 +82,6 @@ write_contained_settings() {
     prepare_main_workspace "$HOME/.agent-journal-6/workspaces/main"
     set_setting AGENTS_WORKSPACES_FOLDER "$HOME/.agent-journal-6/workspaces"
     set_setting AGENTS_WORKSPACES '{"main":{"folder":"main","git_repository":true}}'
-    set_setting AGENTS_SESSION_JOURNAL_URL "http://host.docker.internal:${APP_PORT:-54700}"
     keep_random_key JOURNAL_INTEGRATION_SECRETS_KEY
     set_setting AGENT_IMAGE "$(read_image_pin agent "$1")"
     set_setting RUNNER_IMAGE "$(read_image_pin runner "$1")"
@@ -150,6 +153,13 @@ enroll_host() {
     mkdir -p secrets
     (umask 077 && printf '%s\n' "$enrolment" | tail -n 1 > secrets/journal_host_secret)
     set_setting AGENTS_HOST_ID "$host"
+}
+
+# Containers in the agent daemon do not inherit its host names: they reach the journal at the address it resolves.
+read_container_journal_address() {
+    local address
+    address=$(docker compose exec -T agent-docker getent hosts host.docker.internal | sed -n '1s/ .*//p')
+    echo "http://${address:-host.docker.internal}:${APP_PORT:-54700}"
 }
 
 start_services() {

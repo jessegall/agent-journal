@@ -106,10 +106,11 @@ final readonly class HostInstructionPlacement
         HostInstructionSource $source,
         HostInstructionType $type,
         array $payload,
+        int $expirySeconds = self::INSTRUCTION_SECONDS,
     ): HostInstruction {
         $host = $this->orderingHost($hostId);
 
-        return $this->place($host, null, HostInstructionBody::from($type, $payload, $source));
+        return $this->place($host, null, HostInstructionBody::from($type, $payload, $source), $expirySeconds);
     }
 
     /**

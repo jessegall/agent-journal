@@ -45,6 +45,7 @@ final class LocalHostTest extends TestCase
         $this->assertMatchesRegularExpression('/^sha256:[0-9a-f]{64}$/', $this->checkout->setting('AGENT_IMAGE'));
         $this->assertMatchesRegularExpression('/^sha256:[0-9a-f]{64}$/', $this->checkout->setting('RUNNER_IMAGE'));
         $this->assertSame('01mockhost', $this->checkout->setting('AGENTS_HOST_ID'));
+        $this->assertSame('http://0.250.250.254:54700', $this->checkout->setting('AGENTS_SESSION_JOURNAL_URL'));
         $key = base64_decode($this->checkout->setting('JOURNAL_INTEGRATION_SECRETS_KEY'), true);
         $this->assertSame(32, strlen((string) $key));
         $this->assertSame('mock-secret', $this->checkout->hostSecret());
