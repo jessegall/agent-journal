@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Hooks\Protocol;
+
+use App\Actors\Contracts\AgentTexts;
+use App\Hooks\Protocol\Contracts\DriverCall;
+use App\Agents\Values\CommandPart;
+use App\Values\AgentText;
+use App\Values\ShellCommand;
+
+/**
+ * The one check every driver's hook puts a shell call through so that no process escapes the journal: a line that
+ * sends a command to the background with &, or detaches it with nohup, setsid or disown, is refused, as is a driver's
+ * own background run, and the refusal names the journal's own background run instead.
+ */
+final readonly class BackgroundCommandGuard
+{
+    /**
+     * The executables that detach a command from the shell that started it.
+     */
+    private const array DETACHING_EXECUTABLES = [
+        'nohup',
+        'setsid',
+        'disown',
+    ];
+
+    public function __construct(private AgentTexts $texts) {}
+
+    /**
+     * Whether the line backgrounds or detaches a command on its own.
+     */
+    public function isInLine(ShellCommand $command): bool
+    {
+        return $command->hasBackgroundJob || array_any(
+            $command->parts,
+            fn (CommandPart $part) => $part->hasExecutableIn(self::DETACHING_EXECUTABLES),
+        );
+    }
+
+    /**
+     * The refusal of a call that backgrounds a command natively, pointing to the journal's own background run.
+     */
+    public function refusal(): DriverCall
+    {
+        $reason = $this->texts->render(AgentText::of('core.shell.native_background'));
+
+        return new UnjudgedCall(DriverReplies::denyTool($reason, []));
+    }
+}

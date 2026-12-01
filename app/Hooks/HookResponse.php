@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Hooks;
 
 use App\Access\Values\BridgeReservation;
-use App\Agents\Drivers\Hooks\DriverReply;
+use App\Hooks\Protocol\DriverReply;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 

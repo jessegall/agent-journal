@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hooks\CallStages;
 
-use App\Agents\Drivers\Hooks\DriverReply;
+use App\Hooks\Protocol\DriverReply;
 use App\Models\Agents\AgentStackRow;
 use App\States\HookAnswer;
 

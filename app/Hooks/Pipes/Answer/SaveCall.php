@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hooks\Pipes\Answer;
 
-use App\Agents\Drivers\Hooks\DriverReply;
+use App\Hooks\Protocol\DriverReply;
 use App\Agents\Drivers\Storage\RecordedSteps;
 use App\Bus\Contracts\Pipe;
 use App\Hooks\CallStages\RenderedCall;

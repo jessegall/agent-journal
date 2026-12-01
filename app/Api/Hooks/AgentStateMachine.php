@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Api\Hooks;
 
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\Drivers\Capabilities\DriverCapabilities;
-use App\Agents\Drivers\Hooks\DriverReply;
+use App\Hooks\Protocol\Capabilities\DriverCapabilities;
+use App\Hooks\Protocol\DriverReply;
 use App\Bus\Contracts\PipelineRunner;
 use App\Hooks\CallStages\HookCallStage;
 use App\Hooks\Exceptions\HookDeadlineExpired;

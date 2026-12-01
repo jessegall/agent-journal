@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Hooks;
 
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\Drivers\Contracts\DriverAdapters;
-use App\Agents\Drivers\Hooks\DriverReplies;
+use App\Hooks\Protocol\Contracts\DriverAdapters;
+use App\Hooks\Protocol\DriverReplies;
 use App\Agents\Exceptions\HookProtocolUnknown;
 use App\Agents\Exceptions\UnreadablePayload;
 use App\Api\Hooks\AgentStateMachine;

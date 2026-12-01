@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hooks\Pipelines;
 
-use App\Agents\Drivers\Hooks\DriverReply;
+use App\Hooks\Protocol\DriverReply;
 use App\Bus\Contracts\PipelineDefinition;
 use App\Hooks\CallStages\HookCallStage;
 use App\Hooks\CallStages\WalkedCall;
