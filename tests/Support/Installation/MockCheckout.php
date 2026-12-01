@@ -17,11 +17,19 @@ final readonly class MockCheckout
 {
     private const array SCRIPTS = [
         'scripts/local-host.sh',
+        'scripts/machine-host.sh',
         'scripts/dev-watch-host.sh',
         'scripts/prepare-hook-test-database.sh',
     ];
 
-    private const array FOLDERS = ['scripts/lib', 'scripts/local-host', '.docker/helper', '.docker/app', '.docker/drivers'];
+    private const array FOLDERS = [
+        'scripts/lib',
+        'scripts/local-host',
+        'scripts/machine-host',
+        '.docker/helper',
+        '.docker/app',
+        '.docker/drivers',
+    ];
 
     private const array RECORDING_SCRIPTS = [
         'scripts/record-scenarios.sh',
@@ -132,6 +140,48 @@ final readonly class MockCheckout
     }
 
     /**
+     * Runs scripts/machine-host.sh, as a developer does from the checkout's root to host agents on the Mac itself.
+     */
+    public function runMachineHost(): Process
+    {
+        $run = new Process(['sh', 'scripts/machine-host.sh'], $this->path(''), [
+            ...$this->docker->environment(),
+            'HOME' => $this->home(),
+        ]);
+        $run->run();
+
+        return $run;
+    }
+
+    /**
+     * The home folder the scripts run with, beside the checkout.
+     */
+    public function home(): string
+    {
+        return "{$this->folder}/home";
+    }
+
+    /**
+     * Every call the mock launchctl was asked for, with its arguments.
+     *
+     * @return list<string>
+     */
+    public function launchctlCalls(): array
+    {
+        return $this->callsIn('launchctl-calls.log');
+    }
+
+    /**
+     * Every call of a program the mock go built, by its name and arguments.
+     *
+     * @return list<string>
+     */
+    public function programCalls(): array
+    {
+        return $this->callsIn('program-calls.log');
+    }
+
+    /**
      * Writes a file of the checkout, left uncommitted as a developer's change is.
      */
     public function write(string $path, string $content): void
@@ -186,7 +236,19 @@ final readonly class MockCheckout
      */
     public function goBuilds(): array
     {
-        return array_values(array_filter(explode("\n", File::get("{$this->docker->folder}/go-calls.log"))));
+        return $this->callsIn('go-calls.log');
+    }
+
+    /**
+     * The lines a mock recorded in its log in the mock's folder, none when it was never called.
+     *
+     * @return list<string>
+     */
+    private function callsIn(string $log): array
+    {
+        $file = "{$this->docker->folder}/{$log}";
+
+        return File::exists($file) ? array_values(array_filter(explode("\n", File::get($file)))) : [];
     }
 
     public function remove(): void

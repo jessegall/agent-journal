@@ -1,0 +1,9 @@
+#!/bin/sh
+# A mock for launchctl in tests: it records each call in $STAND_IN/launchctl-calls.log and starts nothing.
+set -eu
+
+main() {
+    printf '%s\n' "$*" >> "$STAND_IN/launchctl-calls.log"
+}
+
+main "$@"

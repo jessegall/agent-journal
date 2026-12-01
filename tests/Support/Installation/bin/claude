@@ -1,0 +1,9 @@
+#!/bin/sh
+# A mock for the claude program in tests: a script finds it on the PATH; it runs nothing.
+set -eu
+
+main() {
+    return 0
+}
+
+main "$@"

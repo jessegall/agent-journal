@@ -1,6 +1,6 @@
 #!/bin/sh
-# A mock for the go program in tests: it records each call in $STAND_IN/go-calls.log and writes an empty program
-# where a build names its output, a file or a folder.
+# A mock for the go program in tests: it records each call in $STAND_IN/go-calls.log and writes a program that records
+# its own calls in $STAND_IN/program-calls.log where a build names its output, or one per package into an output folder.
 set -eu
 here=$(dirname "$0")
 . "$here/../../../../scripts/lib/arguments.sh"
@@ -10,14 +10,22 @@ main() {
     printf '%s\n' "$*" >> "$STAND_IN/go-calls.log"
     output=$(read_option -o "$@")
     [ -n "$output" ] || return 0
-    write_program "$output"
+    case "$output" in
+        */) write_programs "$@" ;;
+        *) mkdir -p "$(dirname "$output")" && cp "$here/recorded-program" "$output" ;;
+    esac
 }
 
-write_program() {
-    case "$1" in
-        */) mkdir -p "$1" ;;
-        *) mkdir -p "$(dirname "$1")" && : > "$1" ;;
-    esac
+# Each package a build into a folder names becomes a program of its last name in that folder.
+write_programs() {
+    local output argument
+    output=$(read_option -o "$@")
+    mkdir -p "$output"
+    for argument; do
+        case "$argument" in
+            ./cmd/*) cp "$here/recorded-program" "$output${argument##*/}" ;;
+        esac
+    done
 }
 
 main "$@"
