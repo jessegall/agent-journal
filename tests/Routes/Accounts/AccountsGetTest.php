@@ -31,6 +31,7 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
                 ->where('accounts.rows.0.driver', 'codex')
                 ->where('accounts.rows.0.status', 'unauthenticated')
                 ->missing('accounts.addForm')
+                ->missing('reader')
                 ->etc());
     }
 

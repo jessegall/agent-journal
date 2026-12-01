@@ -77,6 +77,6 @@ describe("the usage clock", () => {
         vi.advanceTimersByTime(60 * 60 * 1000);
 
         expect(reload).toHaveBeenCalledTimes(1);
-        expect(reload).toHaveBeenCalledWith({ only: ["page"] });
+        expect(reload).toHaveBeenCalledWith({ only: ["accounts"] });
     });
 });

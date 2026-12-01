@@ -46,7 +46,10 @@ final class AccountsPage extends Data
         $this->chosen = $this->request->account();
         $this->back = $this->request->back();
         $this->accounts = Lazy::closure(fn () => $this->resolveAccounts());
-        $this->reader = Lazy::closure(fn () => $this->resolveReader());
+        $chosen = $this->chosen;
+        $this->reader = $chosen !== null && ! $this->request->isAdding()
+            ? Lazy::closure(fn () => $this->resolveReader($chosen))
+            : Optional::create();
     }
 
     // ----------[ Resolvers ]----------
@@ -68,16 +71,15 @@ final class AccountsPage extends Data
         return $page;
     }
 
-    private function resolveReader(): AccountReader|Optional
+    /**
+     * An account that is gone sends the browser back to the list.
+     */
+    private function resolveReader(string $accountId): AccountReader
     {
-        if ($this->chosen === null || $this->request->isAdding()) {
-            return Optional::create();
-        }
-
-        $row = $this->list->reader($this->chosen);
+        $row = $this->list->reader($accountId);
 
         if ($row === null) {
-            return Optional::create();
+            throw new HttpResponseException($this->redirects->route('accounts.accounts'));
         }
 
         return AccountReader::from(['account' => $row]);

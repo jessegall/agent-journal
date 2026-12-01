@@ -40,7 +40,7 @@ export function useUsageClock(rows: () => AccountRowData[]): Ref<Date> {
         now.value = new Date();
 
         if (monthOf(now.value) !== monthOf(before)) {
-            router.reload({ only: ["page"] });
+            router.reload({ only: ["accounts"] });
         }
 
         schedule();

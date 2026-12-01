@@ -12,7 +12,7 @@ import type { SignInChallenge } from "./signIn";
  * How each wizard request reloads after it: only the page's own data, keeping the page and the open wizard as they are.
  */
 const KEEP_THE_WIZARD = {
-    only: ["page"],
+    only: ["accounts"],
     preserveScroll: true,
     preserveState: true,
 };

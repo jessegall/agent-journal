@@ -6,6 +6,7 @@ use App\Accounts\Enums\SignInStatus;
 use App\Events\Accounts\AccountAdded;
 use App\Events\Accounts\AccountRemoved;
 use App\Events\Accounts\AccountRenamed;
+use App\Events\Accounts\AccountsChanged;
 use App\Events\Accounts\AccountSignedIn;
 use App\Events\Accounts\AccountStartDefaultsChanged;
 use App\Events\Accounts\ProfileRetired;
@@ -35,6 +36,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AccountRenamed('claude-code', 'account'),
+    ],
+    AccountsChanged::class => [
+        'role' => EventRole::Projection,
+        'migrated' => false,
+        'producers' => [
+            'app/Listeners/NotifyAccountsPage.php',
+        ],
     ],
     AccountSignedIn::class => [
         'role' => EventRole::RowFact,

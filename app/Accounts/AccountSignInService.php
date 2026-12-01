@@ -57,13 +57,20 @@ final readonly class AccountSignInService
     ) {}
 
     /**
-     * Starts a sign-in of the driver by the method, for the saved account or a new one.
+     * Starts a sign-in of the driver by the method, for the saved account or a new one; while the same sign-in still
+     * runs, it is the one given back, so only one runs at a time.
      *
      * @throws SignInRefused
      */
     public function start(string $driverKey, SignInMethod $method, Account|null $account): SignInAttempt
     {
         $protocol = $this->drivers->signInProtocolOf($driverKey, $method);
+        $running = SignInAttempt::findLiveFor($driverKey, $method, $account?->id);
+
+        if ($running !== null) {
+            return $running;
+        }
+
         $attempt = SignInAttempt::create($driverKey, $method, $account?->id);
 
         if ($protocol instanceof ContainerSignIn) {

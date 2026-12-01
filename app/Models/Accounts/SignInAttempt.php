@@ -190,7 +190,33 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
         return array_values(self::query()->shown(CarbonImmutable::now())->newestFirst()->limit(50)->get()->all());
     }
 
+    /**
+     * The sign-in of the driver by the method, for the account or a new one, that still runs; none when there is none.
+     */
+    public static function findLiveFor(string $driver, SignInMethod $method, string|null $accountId): self|null
+    {
+        return self::query()->live()->ofSignIn($driver, $method, $accountId)->newestFirst()->first();
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function live(Builder $query): void
+    {
+        $query->whereIn('status', SignInStatus::live());
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofSignIn(Builder $query, string $driver, SignInMethod $method, string|null $accountId): void
+    {
+        $query->where('driver', $driver)->where('method', $method)->where('account_id', $accountId);
+    }
 
     /**
      * @param  Builder<self>  $query
