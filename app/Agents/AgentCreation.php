@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use App\Agents\Enums\AgentPlace;
 use App\Agents\Enums\ProjectAccess;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectGrant;
@@ -22,9 +21,8 @@ final readonly class AgentCreation
         string $profileKey,
         ProjectWorkspace|NoProject $workspace,
         ProjectAccess $access = ProjectAccess::Writable,
-        AgentPlace $place = AgentPlace::Container,
     ): Agent {
-        $agent = Agent::create($name, $profileKey, $place);
+        $agent = Agent::create($name, $profileKey);
 
         if ($workspace instanceof ProjectWorkspace) {
             $agent->workIn(AgentProjectGrant::create($agent, $workspace, $access));

@@ -6,7 +6,7 @@ namespace App\Connections;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
-use App\Models\Projects\ProjectInvitation;
+use App\Models\Projects\Project;
 use App\Policies\ConnectionsPolicy;
 
 /**
@@ -18,6 +18,6 @@ final readonly class ConnectionsOwnerAccess
 
     public function isGranted(): bool
     {
-        return $this->authorizer->filterActions(ConnectionsPolicy::class, ProjectInvitation::class, [AccessType::Create]) !== [];
+        return $this->authorizer->filterActions(ConnectionsPolicy::class, Project::class, [AccessType::Create]) !== [];
     }
 }

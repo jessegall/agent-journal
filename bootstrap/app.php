@@ -6,7 +6,6 @@ use App\Http\Middleware\Agents\AuthenticateAgent;
 use App\Http\Middleware\Agents\ReadRequestKey;
 use App\Http\Middleware\AuthenticateUser;
 use App\Http\Middleware\MeasureReads;
-use App\Http\Middleware\ResolveConnectedProject;
 use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Http\Middleware\Web\ReadIdempotencyKey;
 use App\Http\Middleware\Web\RequireCheck;
@@ -23,11 +22,6 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 // The share-only listener runs this same entry with JOURNAL_LISTENER=sharing in its own process; no request picks it.
 if (($_SERVER['JOURNAL_LISTENER'] ?? getenv('JOURNAL_LISTENER')) === 'sharing') {
     return require __DIR__.'/sharing.php';
-}
-
-// The integration callback listener runs this same entry with JOURNAL_LISTENER=integration-callbacks in its own process.
-if (($_SERVER['JOURNAL_LISTENER'] ?? getenv('JOURNAL_LISTENER')) === 'integration-callbacks') {
-    return require __DIR__.'/integration-callbacks.php';
 }
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -53,10 +47,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'journal.domain' => RequireDomain::class,
         ]);
         // A signed agent call is authenticated first; its body's request_key then keys the write it carries.
-        // A connected project's agent serves its own project, named by its binding (ResolveConnectedProject).
         $middleware->group('journal.agent', [
             AuthenticateAgent::class,
-            ResolveConnectedProject::class,
             ReadRequestKey::class,
         ]);
         // A message body is kept exactly as typed, and a project file's text exactly as its host read it, its leading and

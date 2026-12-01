@@ -32,7 +32,6 @@ use App\Processes\OutputDiskCapacity;
 use App\Processes\RunnerCapability;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\SelectedProject;
-use App\Projects\ServedEnvironment;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\States\StackAccess;
 use App\Support\ActorReference;
@@ -72,7 +71,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private RunnerCapability $runner,
         private CurrentActor $actors,
         private CommandBus $commands,
-        private ServedEnvironment $projects,
         private OutputDiskCapacity $capacity,
         private SelectedProject $selected,
         private StackTransaction $transaction,
@@ -107,7 +105,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             $context = $context->inScratch($scratch);
         }
 
-        $this->projects->assertFolderAllowed($context->workingFolder);
         $actor = $this->actors->actor();
         // A request key answers once for its own actor in the selected project; another's same key is its own.
         $earlier = ProcessRun::query()->ownedBy($actor)->ofAdmission($requestKey)->first();

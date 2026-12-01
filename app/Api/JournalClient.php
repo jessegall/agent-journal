@@ -7,7 +7,6 @@ namespace App\Api;
 use App\Api\Agents\AgentApi;
 use App\Api\Assignments\AssignmentApi;
 use App\Api\Communication\CommunicationApi;
-use App\Api\Connections\ConnectionApi;
 use App\Api\Processes\ProcessApi;
 use App\Api\Records\RecordApi;
 use App\Api\Scripts\ScriptApi;
@@ -25,7 +24,6 @@ final readonly class JournalClient
         public AgentApi $agents,
         public AssignmentApi $assignments,
         public CommunicationApi $communication,
-        public ConnectionApi $connections,
         public ProcessApi $processes,
         public RecordApi $records,
         public ScriptApi $scripts,

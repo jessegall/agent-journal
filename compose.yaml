@@ -44,11 +44,6 @@ services:
         # The signed host releases install lines hand out (files.places.releases); the updater publishes one per install.
         volumes:
             - releases:/app/storage/app/releases
-            # The installed integration modules (files.places.integrations), kept across deploys; the app installs them.
-            - integrations:/app/storage/app/integrations
-            # The sealed credentials of connected services (files.places.integration-secrets): only the app, which
-            # exchanges and borrows them, mounts this volume; no worker, host or agent container sees it.
-            - integration-secrets:/app/storage/integration-secrets
             # The record of the images built for this installation, which no image holds (.dockerignore): the builds
             # write it, and a start is admitted only on an image it records.
             - ./docs/accounts:/app/docs/accounts:ro
@@ -74,8 +69,6 @@ services:
             dockerfile: .docker/web/Dockerfile
         ports:
             - "127.0.0.1:${APP_PORT:-54700}:8000"
-            # Only the integration callback addresses; a public deployment points its callback host here.
-            - "127.0.0.1:${INTEGRATION_CALLBACK_PORT:-54706}:8001"
         depends_on:
             - app
 
@@ -306,8 +299,6 @@ services:
 
 volumes:
     releases:
-    integrations:
-    integration-secrets:
     updater-mirror:
     postgres-data:
     redis-data:

@@ -24,7 +24,6 @@ const general = {
     description: "The journal's name",
     isSwitched: false,
     isOn: false,
-    isTunnel: false,
     rows: [
         {
             key: "display_name",
@@ -39,7 +38,6 @@ const general = {
     ],
 };
 const tasks = { ...general, key: "domain_tasks", label: "Tasks", isSwitched: true, isOn: true, rows: [] };
-const tunnel = { address: "", hasGateway: false, isGatewayRunning: false, gatewayKeys: [] };
 
 describe("the Settings page", () => {
     beforeEach(() => (posts.length = 0));
@@ -48,9 +46,7 @@ describe("the Settings page", () => {
         const view = mount(Settings, {
             props: {
                 section: "",
-                integrationsUrl: null,
                 groups: [general, tasks],
-                tunnel,
                 isSetupRequired: false,
             },
         });
@@ -61,7 +57,7 @@ describe("the Settings page", () => {
 
     it("groups this journal's settings apart from the domains and names the journal under General", () => {
         const view = mount(Settings, {
-            props: { section: "", integrationsUrl: null, groups: [general, tasks], tunnel, isSetupRequired: false },
+            props: { section: "", groups: [general, tasks], isSetupRequired: false },
         });
 
         const lists = view.findAll("[data-setting-groups]");
@@ -77,9 +73,7 @@ describe("the Settings page", () => {
         const view = mount(Settings, {
             props: {
                 section: "general",
-                integrationsUrl: null,
                 groups: [general, tasks],
-                tunnel,
                 isSetupRequired: false,
             },
         });
@@ -100,9 +94,7 @@ describe("the Settings page", () => {
         const view = mount(Settings, {
             props: {
                 section: "",
-                integrationsUrl: null,
                 groups: [],
-                tunnel: null,
                 isSetupRequired: true,
             },
         });

@@ -217,99 +217,10 @@ return [
         'installation_name' => (string) env('AGENTS_INSTALLATION_NAME', (string) env('COMPOSE_PROJECT_NAME', '')),
         'security_profiles' => (string) env('AGENTS_SECURITY_PROFILES', ''),
 
-        /*
-        |--------------------------------------------------------------------------
-        | Release
-        |--------------------------------------------------------------------------
-        |
-        | The version of the journal-runner release connected machines install, a
-        | folder of the releases place (files.places.releases) that journal-
-        | release wrote; empty while no release is published.
-        |
-        */
 
-        'release' => (string) env('JOURNAL_RELEASE', ''),
 
-        /*
-        |--------------------------------------------------------------------------
-        | Server Origin
-        |--------------------------------------------------------------------------
-        |
-        | The canonical origin connected machines reach this journal at, such as
-        | https://journal.example.com; never taken from a request's Host header.
-        | Install lines are issued only for an https origin.
-        |
-        */
 
-        'server_origin' => (string) env('JOURNAL_SERVER_ORIGIN', ''),
 
-        /*
-        |--------------------------------------------------------------------------
-        | Workspaces
-        |--------------------------------------------------------------------------
-        |
-        | Contained only: where each environment's workspace comes from, as JSON
-        | keyed by environment name, either {"git": <repository>, "revision":
-        | <ref>, "deploy_key_secret": <secret>} or {"folder": <name under
-        | /srv/journal/workspaces>}. Read once, by WorkspaceSources.
-        |
-        */
-
-        'workspaces' => (string) env('AGENTS_WORKSPACES', '{}'),
-
-        /*
-        |--------------------------------------------------------------------------
-        | Key Scripts
-        |--------------------------------------------------------------------------
-        |
-        | The maintenance key scripts an operator may run on an agent's terminal,
-        | by name, each with its version, its parameters and their rules. The host
-        | registers exactly these names and versions
-        | (programs/runner/keyscripts/scripts, recorded()); nothing else runs (doc
-        | 40, section 26).
-        |
-        */
-
-        'key_scripts' => [
-            'ChangeModel' => ['version' => 2, 'parameters' => ['model' => 'required|string|max:200']],
-            'ChangeEffort' => ['version' => 1, 'parameters' => ['effort' => 'required|string|max:200']],
-        ],
-
-        /*
-        |--------------------------------------------------------------------------
-        | Driver Budgets
-        |--------------------------------------------------------------------------
-        |
-        | The budgets of the driver ledger: how much one host poll takes and
-        | waits, and how large a delivery may be.
-        |
-        */
-
-        'driver_budgets' => [
-            /*
-            |--------------------------------------------------------------------------
-            | Claim Batch Max
-            |--------------------------------------------------------------------------
-            |
-            | The most requests one host poll takes, and the longest a poll waits
-            | for one (doc 40, sections 10 and 60).
-            |
-            */
-
-            'claim_batch_max' => (int) env('AGENTS_CLAIM_BATCH_MAX', 20),
-            'long_poll_max_seconds' => (int) env('AGENTS_LONG_POLL_MAX_SECONDS', 10),
-            /*
-            |--------------------------------------------------------------------------
-            | Deliver Max Bytes
-            |--------------------------------------------------------------------------
-            |
-            | The largest message a delivery carries; a longer one is refused
-            | before it is accepted (section 19).
-            |
-            */
-
-            'deliver_max_bytes' => (int) env('AGENTS_DELIVER_MAX_BYTES', 64 * 1024),
-        ],
 
         /*
         |--------------------------------------------------------------------------
@@ -471,30 +382,6 @@ return [
             */
 
             'releases' => env('JOURNAL_RELEASES_FOLDER', storage_path('app/releases')),
-            /*
-            |--------------------------------------------------------------------------
-            | Integrations
-            |--------------------------------------------------------------------------
-            |
-            | The integration modules an owner installed, one immutable snapshot
-            | each, kept across deploys in their own volume; the modules the
-            | journal ships stay read-only in integration/ of the code.
-            |
-            */
-
-            'integrations' => env('JOURNAL_INTEGRATIONS_FOLDER', storage_path('app/integrations')),
-            /*
-            |--------------------------------------------------------------------------
-            | Integration Secrets
-            |--------------------------------------------------------------------------
-            |
-            | The sealed credential bundles of connected services: a private
-            | volume only the app, which exchanges and borrows credentials,
-            | mounts. Their key lives outside it and its backups.
-            |
-            */
-
-            'integration-secrets' => env('JOURNAL_INTEGRATION_SECRETS_FOLDER', storage_path('integration-secrets')),
         ],
 
         /*
@@ -648,79 +535,6 @@ return [
         */
 
         'context_budget_characters' => (int) env('HOOK_CONTEXT_BUDGET_CHARACTERS', 8000),
-    ],
-
-    'integrations' => [
-        /*
-        |--------------------------------------------------------------------------
-        | Trusted Instances
-        |--------------------------------------------------------------------------
-        |
-        | The self-hosted service installations on a private network that the
-        | operator lets integration credentials reach. Each names its exact host,
-        | port, path prefix and network range; any other private, loopback,
-        | link-local or metadata address is always refused.
-        |
-        */
-
-        'trusted_instances' => [],
-
-        /*
-        |--------------------------------------------------------------------------
-        | Enabled
-        |--------------------------------------------------------------------------
-        |
-        | Whether the Integrations page and its Connect actions are offered. It
-        | stays off until each provider's real connection has been tried, and
-        | while it is off the anonymous Git import works as before.
-        |
-        */
-
-        'enabled' => (bool) env('JOURNAL_INTEGRATIONS_ENABLED', false),
-
-        // The image a module's approved script runs in, apart from everything else; empty means no script runs.
-        'script_runner_image' => (string) env('JOURNAL_INTEGRATIONS_SCRIPT_IMAGE', ''),
-
-        /*
-        |--------------------------------------------------------------------------
-        | Callback Origin
-        |--------------------------------------------------------------------------
-        |
-        | The fixed https origin providers send the browser back to: the public
-        | address of this journal's callback listener, or the address of the
-        | gateway it opens for an attempt. It is never taken from a request.
-        |
-        */
-
-        'callback_origin' => (string) env('JOURNAL_INTEGRATION_CALLBACK_ORIGIN', ''),
-
-        /*
-        |--------------------------------------------------------------------------
-        | Callback Gateway
-        |--------------------------------------------------------------------------
-        |
-        | The share gateway configuration a journal without a public callback
-        | host opens for an attempt, with its own port and folder, apart from
-        | the shares' gateways. Empty on a public deployment, which opens none.
-        |
-        */
-
-        'callback_gateway' => (string) env('JOURNAL_INTEGRATION_CALLBACK_GATEWAY', ''),
-
-        /*
-        |--------------------------------------------------------------------------
-        | Secrets Key
-        |--------------------------------------------------------------------------
-        |
-        | The base64 key that seals integration credentials, and its version. It
-        | lives outside the secrets volume and its backups, so a copied volume
-        | alone opens nothing; a new version seals every new bundle.
-        |
-        */
-
-        'secrets_key' => (string) env('JOURNAL_INTEGRATION_SECRETS_KEY', ''),
-
-        'secrets_key_version' => (string) env('JOURNAL_INTEGRATION_SECRETS_KEY_VERSION', '1'),
     ],
 
     'operations' => [

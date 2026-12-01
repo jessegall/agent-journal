@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, router, setLayoutProps } from "@inertiajs/vue3";
+import { router, setLayoutProps } from "@inertiajs/vue3";
 import { computed } from "vue";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
@@ -14,16 +14,8 @@ import SettingRow from "@library/SettingRow";
 import StateBadge from "@library/StateBadge";
 import Toggle from "@library/Toggle";
 import { useListQuery } from "@library/useListQuery";
-import GatewayConfigureForm from "@domain/sharing/exports/GatewayConfigureForm";
-import {
-    reset,
-    save,
-    settings as settingsRoute,
-    switchMethod,
-    tunnelStart,
-    tunnelStop,
-} from "@generated/routes/settings";
-import type { SettingRowView, SettingsGroupView, SettingsPage, TunnelView } from "@library/CoreTypes";
+import { reset, save, settings as settingsRoute, switchMethod } from "@generated/routes/settings";
+import type { SettingRowView, SettingsGroupView, SettingsPage } from "@library/CoreTypes";
 
 /**
  * Settings as a list and a reader: each group a row, On or Off for a switched one, and the chosen group's settings
@@ -31,9 +23,7 @@ import type { SettingRowView, SettingsGroupView, SettingsPage, TunnelView } from
  */
 const props = defineProps<{
     section: SettingsPage["section"];
-    integrationsUrl: SettingsPage["integrationsUrl"];
     groups: NonNullable<SettingsPage["groups"]>;
-    tunnel: SettingsPage["tunnel"];
     isSetupRequired: SettingsPage["isSetupRequired"];
 }>();
 const { visit } = useListQuery();
@@ -45,19 +35,11 @@ const chosen = computed(() => props.groups.find((group) => group.key === props.s
 // The journal's name is the row the design shows under General.
 const NAME_SETTING = "display_name";
 
-function tunnelState(tunnel: TunnelView): string {
-    if (tunnel.address === "") return "Services cannot connect yet";
-
-    return tunnel.address.replace(/^https:\/\//, "");
-}
-
 /**
- * The line under a group of this journal: the tunnel's address or that there is none, the journal's name under the
- * group that names it, else the group's own line. A domain shows only whether it is on.
+ * The line under a group of this journal: the journal's name under the group that names it, else the group's own line.
+ * A domain shows only whether it is on.
  */
 function detailOf(group: SettingsGroupView): string {
-    if (group.isTunnel && props.tunnel) return tunnelState(props.tunnel);
-
     return group.rows.find((row) => row.key === NAME_SETTING)?.text ?? group.description ?? "";
 }
 
@@ -117,12 +99,6 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                                 <template #title>{{ group.label }}</template>
                                 <template v-if="!group.isSwitched" #subline>{{ detailOf(group) }}</template>
                                 <template #trail>
-                                    <template v-if="group.isTunnel && tunnel">
-                                        <StateBadge
-                                            :label="tunnel.address === '' ? 'Not set up' : 'Up'"
-                                            :tone="tunnel.address === '' ? 'quiet' : 'good'"
-                                        />
-                                    </template>
                                     <template v-if="group.isSwitched">
                                         <StateBadge
                                             :label="group.isOn ? 'On' : 'Off'"
@@ -138,11 +114,6 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
             </template>
         </template>
         <template #reader>
-            <template v-if="integrationsUrl">
-                <div class="px-4 pt-3">
-                    <Link :href="integrationsUrl" class="text-small text-text-2">Back to Integrations</Link>
-                </div>
-            </template>
             <template v-if="chosen">
                 <section class="space-y-3 p-4" :data-setting-reader="chosen.key">
                     <header class="flex items-start gap-3">
@@ -195,44 +166,6 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                                     />
                                 </template>
                             </SettingRow>
-                        </template>
-                        <template v-if="chosen.isTunnel">
-                            <template v-if="tunnel"
-                                ><SettingRow title="State">{{ tunnelState(tunnel) }}</SettingRow></template
-                            >
-                            <template v-if="tunnel?.hasGateway">
-                                <SettingRow
-                                    :title="tunnel.isGatewayRunning ? 'Up' : 'Down'"
-                                    :hint="
-                                        tunnel.isGatewayRunning
-                                            ? 'The gateway is open; services can return here.'
-                                            : 'The gateway opens on Start, or when a Connect needs it.'
-                                    "
-                                >
-                                    <Button
-                                        size="small"
-                                        @click="
-                                            send(
-                                                tunnel.isGatewayRunning ? tunnelStop.url() : tunnelStart.url(),
-                                                chosen!,
-                                                {},
-                                            )
-                                        "
-                                    >
-                                        {{ tunnel.isGatewayRunning ? "Stop the tunnel" : "Start the tunnel" }}
-                                    </Button>
-                                </SettingRow>
-                            </template>
-                            <template v-if="tunnel">
-                                <SettingRow
-                                    title="Gateway"
-                                    hint="The gateway that opens the tunnel and its secrets, such as Tunler's master password. A secret is kept and never shown again."
-                                    block
-                                    data-tunnel-gateway
-                                >
-                                    <GatewayConfigureForm :gateway-keys="tunnel.gatewayKeys" />
-                                </SettingRow>
-                            </template>
                         </template>
                     </SettingGroup>
                     <template v-if="chosen.rows.some((row) => row.isChanged)">

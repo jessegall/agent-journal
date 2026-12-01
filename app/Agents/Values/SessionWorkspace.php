@@ -31,13 +31,6 @@ final readonly class SessionWorkspace
         return new self($workspace->mode, $workspace->environmentId, $agentId, $isWritable, $workspace->sourceType);
     }
 
-    /**
-     * Whether the source is a linked folder, which keeps the journal's own .journal folder.
-     */
-    public function isLinkedFolder(): bool
-    {
-        return $this->sourceType === ProjectSourceType::Binding;
-    }
 
     public function isWorktree(): bool
     {

@@ -51,16 +51,3 @@
 	}
 }
 
-# The integration callback listener: the same code booted per request as its own application, which answers only the
-# fixed callback addresses on the configured callback host. Nothing of its requests is logged.
-:8001 {
-	route {
-		root * "{$APP_PUBLIC_PATH}"
-
-		php_server {
-			index index.php
-			try_files index.php
-			env JOURNAL_LISTENER integration-callbacks
-		}
-	}
-}

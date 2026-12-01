@@ -29,10 +29,8 @@ use App\Inboxes\ActorInboxResolver;
 use App\Inboxes\Contracts\InboxLookup as InboxLookupContract;
 use App\Inboxes\Contracts\InboxMemberPolicies;
 use App\Inboxes\Contracts\InboxMemberRoutes;
-use App\Inboxes\Contracts\MainInbox as MainInboxContract;
 use App\Inboxes\InboxAssignees;
 use App\Inboxes\InboxLookup;
-use App\Inboxes\MainInbox;
 use App\Inboxes\SharedHolders;
 use App\Links\MessageLinkRecords;
 use App\Messages\Contracts\MessageParticipants as MessageParticipantsContract;
@@ -77,7 +75,6 @@ final class CommunicationServiceProvider extends ServiceProvider
         $this->app->scoped(PersonalInboxProvisionerContract::class, PersonalInboxProvisioner::class);
         $this->app->scoped(ActorInboxResolverContract::class, ActorInboxResolver::class);
         $this->app->scoped(RunClaimsContract::class, RunClaims::class);
-        $this->app->scoped(MainInboxContract::class, MainInbox::class);
         $this->app->scoped(InboxLookupContract::class, InboxLookup::class);
         $this->app->bind(MessageReaderPolicyContract::class, MessageReaderPolicy::class);
         $this->app->scoped(ReaderWorkProfiles::class);

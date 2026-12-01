@@ -5,11 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Agents;
 
 use App\Actors\Contracts\RecipientActor;
-use App\Agents\Drivers\Enums\DriverType;
-use App\Agents\Drivers\Enums\ExecutablePlace;
-use App\Agents\Enums\AgentPlace;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
-use App\Agents\Values\RunningRuntime;
 use App\Assignments\Contracts\Assignee;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
@@ -17,19 +13,15 @@ use App\Concerns\OrdersByCreation;
 use App\Concerns\OrdersById;
 use App\Concerns\TakesPartInMessages;
 use App\Contracts\Events\EventSource;
-use App\Events\Sessions\AgentDriverTypePreferred;
 use App\Events\Sessions\AgentProjectAccessRevised;
 use App\Events\Sessions\AgentProjectAssigned;
 use App\Events\Sessions\AgentProjectUnassigned;
 use App\Events\Sessions\AgentRetired;
 use App\Events\Sessions\AgentRuntimeAdopted;
-use App\Events\Sessions\AgentScratchHostKept;
 use App\Events\Sessions\AgentWorkspaceSelected;
 use App\Exceptions\ModelMissing;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Projects\Host;
 use App\Models\Projects\Project;
 use App\Models\Support\HasProjectColumn;
 use App\Models\Support\JournalModel;
@@ -38,19 +30,15 @@ use App\Projects\Contracts\AgentPlacement;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
-use App\Sessions\Values\StartPolicy;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
-use App\Values\MachineLogin;
 use App\Values\ProjectOwner;
 use App\Values\ProjectSelection;
-use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
 use PhpOption\None;
@@ -64,14 +52,11 @@ use PhpOption\Some;
  * @property string $profile_key
  * @property string|null $current_grant_id
  * @property int $workspace_revision
- * @property AgentPlace $place
- * @property string|null $scratch_host_id
  * @property int $project_revision
  * @property CarbonImmutable|null $retired_at
  * @property string|null $current_session_id
  * @property-read AgentSession|null $latestSession
  * @property int $runtime_generation
- * @property DriverType|null $driver_type_preference
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Project|null $project
@@ -107,9 +92,7 @@ final class Agent extends JournalModel implements
         return [
             'retired_at' => 'datetime',
             'project_revision' => 'integer',
-            'driver_type_preference' => DriverType::class,
             'workspace_revision' => 'integer',
-            'place' => AgentPlace::class,
         ];
     }
 
@@ -119,12 +102,11 @@ final class Agent extends JournalModel implements
      * A new agent with no project yet, the profile it uses by default and where it runs; AgentCreation grants its
      * workspace.
      */
-    public static function create(string $name, string $profileKey, AgentPlace $place = AgentPlace::Container): self
+    public static function create(string $name, string $profileKey): self
     {
         $agent = new self();
         $agent->name = $name;
         $agent->profile_key = $profileKey;
-        $agent->place = $place;
         $agent->project_revision = 0;
         $agent->workspace_revision = 0;
         $agent->saveAndAssert();
@@ -190,31 +172,6 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * Keeps the serving host for the agent’s next scratch start.
-     */
-    public function keepScratchHost(string $hostId): void
-    {
-        if ($this->scratch_host_id === $hostId) {
-            return;
-        }
-
-        $this->scratch_host_id = $hostId;
-        $this->saveAndAssert();
-        $this->raise(new AgentScratchHostKept($this->id, $hostId));
-    }
-
-    /**
-     * The driver type this agent's starts use from now on when they name none, kept once a start that asked to save it
-     * runs.
-     */
-    public function preferDriverType(DriverType $driverType): void
-    {
-        $this->driver_type_preference = $driverType;
-        $this->saveAndAssert();
-        $this->raise(new AgentDriverTypePreferred($this->id, $driverType));
-    }
-
-    /**
      * Makes the session the agent's current runtime under a new generation; every earlier runtime is replaced.
      */
     public function adoptRuntime(AgentSession $session): void
@@ -249,63 +206,9 @@ final class Agent extends JournalModel implements
 
     // ----------[ Transformers ]----------
 
-    /**
-     * The policy a start of the agent runs under: the profile's, or the same on the machine for an agent placed there.
-     */
-    public function placedPolicy(StartPolicy $policy): StartPolicy
-    {
-        if ($this->place === AgentPlace::Machine) {
-            return $policy->onMachine();
-        }
-
-        return $policy;
-    }
-
-    /**
-     * Where a driver of the agent runs from on the host: from the machine itself for an agent placed there, else as
-     * the host arranges.
-     */
-    public function executablePlaceOn(Host $host): ExecutablePlace
-    {
-        if ($this->place === AgentPlace::Machine) {
-            return ExecutablePlace::Machine;
-        }
-
-        return $host->executablePlace();
-    }
-
-    /**
-     * The machine's own login a start of the agent on the host signs in with, when its driver runs from the machine
-     * itself; none when it runs on a saved account.
-     */
-    public function machineLoginOn(Host $host): MachineLogin|null
-    {
-        if ($this->executablePlaceOn($host)->usesMachineLogin()) {
-            return new MachineLogin($host->id);
-        }
-
-        return null;
-    }
-
     public function assigneeIdentity(): AssigneeIdentity
     {
         return AssigneeIdentity::of($this);
-    }
-
-    /**
-     * The runtime of the current session, when that session runs under a driver that can be asked for a turn.
-     *
-     * @return Option<RunningRuntime>
-     */
-    public function currentRuntime(): Option
-    {
-        if ($this->current_session_id === null || ! AgentRuntime::canActForSession($this->current_session_id)) {
-            return None::create();
-        }
-
-        $target = new StackTarget($this->id, $this->current_session_id);
-
-        return Some::create(new RunningRuntime($target, $this->runtime_generation));
     }
 
     /**
@@ -377,13 +280,6 @@ final class Agent extends JournalModel implements
         return self::query()->whereKey($id)->value('project_id');
     }
 
-    /**
-     * Whether the agent of the id runs on the machine itself.
-     */
-    public static function isPlacedOnMachine(string $id): bool
-    {
-        return self::query()->whereKey($id)->placedOnMachine()->exists();
-    }
 
     #[Override]
     public static function storedType(): string
@@ -490,17 +386,6 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Agents placed on the machine itself.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function placedOnMachine(Builder $query): void
-    {
-        $query->where('place', AgentPlace::Machine);
-    }
 
     /**
      * The agents with their newest session loaded.

@@ -14,8 +14,6 @@ use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorAttention;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\ActorProviderRegistration;
-use App\Actors\Contracts\CurrentAgentRuntimes as CurrentAgentRuntimesContract;
-use App\Actors\Resolvers\CurrentAgentRuntimes;
 use App\Agents\Activity\Contracts\ActivityLog as ActivityLogContract;
 use App\Agents\ActivityLog;
 use App\Agents\ActivityRetention;
@@ -28,7 +26,6 @@ use App\Agents\AgentVisibility;
 use App\Agents\Contracts\AgentConversations;
 use App\Agents\Contracts\AgentDrivers as AgentDriversContract;
 use App\Agents\Contracts\RunningTools as RunningToolsContract;
-use App\Agents\DriverBudgets;
 use App\Agents\Enums\AccessType;
 use App\Agents\RequestSession;
 use App\Agents\RunningTools;
@@ -39,12 +36,7 @@ use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Concerns\LoadsCoreRoutes;
-use App\Connections\InstallLineAvailability;
-use App\Connections\PublishedReleases;
-use App\Connections\ServerOrigin;
 use App\Contracts\Domains\ApiRegistrar as ApiRegistrarContract;
-use App\Files\Contracts\Files;
-use App\Files\Contracts\WorkspaceReader as WorkspaceReaderContract;
 use App\Inboxes\Contracts\InboxParticipationEnding;
 use App\Inboxes\KeptInboxParticipation;
 use App\Models\Agents\Agent;
@@ -52,7 +44,6 @@ use App\Policies\ActivityPolicy;
 use App\Policies\AgentCleanupPolicy;
 use App\Policies\AgentPolicy;
 use App\Policies\AgentTerminalControlPolicy;
-use App\Projects\WorkspaceReader;
 use App\Reads\ReadGrant;
 use App\Resolvers\AgentAuthority;
 use App\Resolvers\AgentDirectory;
@@ -72,8 +63,6 @@ use App\Sessions\SessionPolicyReader;
 use App\Sessions\SessionProvenance;
 use App\Sessions\SessionTokenSource;
 use App\Sessions\StartEnvironment;
-use App\Settings\Contracts\SettingsResolver;
-use App\Settings\CoreSettings;
 use App\States\PendingWorkSources;
 use App\Support\AgentContext;
 use App\Support\ApiRegistrar;
@@ -122,11 +111,9 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $this->app->alias(RequestSession::class, CurrentSession::class);
         $this->app->alias(RequestSession::class, AgentCallContext::class);
-        $this->app->bind(WorkspaceReaderContract::class, WorkspaceReader::class);
         $this->app->bindIf(AgentConversations::class, UnavailableAgentConversations::class);
         $this->app->bindIf(InboxParticipationEnding::class, KeptInboxParticipation::class);
 
-        $this->app->scoped(CurrentAgentRuntimesContract::class, CurrentAgentRuntimes::class);
         $this->app->scoped(ActorAttentionContract::class, ActorAttention::class);
         $this->app->scoped(AgentContext::class, AgentContextMissing::throwing()->forRequest());
         $this->app->scoped(AgentAssignees::class);
@@ -136,29 +123,6 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $this->app->bind(SessionPolicyReaderContract::class, SessionPolicyReader::class);
         $this->app->bind(SessionProvenanceContract::class, SessionProvenance::class);
-
-        $this->app->singleton(DriverBudgets::class, fn () => new DriverBudgets(
-            $this->app->make('config')->integer('journal.agents.driver_budgets.claim_batch_max'),
-            $this->app->make('config')->integer('journal.agents.driver_budgets.long_poll_max_seconds'),
-            $this->app->make('config')->integer('journal.agents.driver_budgets.deliver_max_bytes'),
-        ));
-
-        $this->app->singleton(PublishedReleases::class, fn () => new PublishedReleases(
-            $this->app->make(Files::class),
-            $this->app->make('config')->string('journal.agents.release'),
-        ));
-
-        $this->app->bind(InstallLineAvailability::class, fn () => new InstallLineAvailability(
-            $this->app->make(SettingsResolver::class),
-            $this->app->make(CoreSettings::class),
-            $this->app->make(PublishedReleases::class),
-            $this->app->make(ServerOrigin::class),
-        ));
-
-        $this->app->singleton(ServerOrigin::class, fn () => new ServerOrigin(
-            $this->app->make('config')->string('journal.agents.server_origin'),
-            $this->app->isLocal(),
-        ));
 
         $this->app->bindIf(StartTransaction::class, DatabaseStartTransaction::class);
         $this->app->bind(StartEnvironment::class, StartEnvironment::ofThisProcess(...));

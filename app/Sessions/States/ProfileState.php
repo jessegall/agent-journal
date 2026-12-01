@@ -6,8 +6,6 @@ namespace App\Sessions\States;
 
 use App\Agents\Enums\StopPreparationStatus;
 use App\Contracts\Events\Event;
-use App\Events\Hooks\StopCheckHeld;
-use App\Models\Sessions\SessionRequest;
 use App\Models\Sessions\StopCheck;
 use App\Processes\Contracts\StopEvidence;
 use App\Processes\Contracts\StopPreparer;
@@ -127,9 +125,7 @@ final class ProfileState extends AgentState implements BaseState
             return StopPreparation::finalChecks();
         }
 
-        $work = SessionRequest::findOwnerStartOf($this->sessionId)
-            ->map(fn (SessionRequest $start) => WorkReference::forRecord($start->owner_work))
-            ->getOrElse(WorkReference::free(self::OWN_WORK));
+        $work = WorkReference::free(self::OWN_WORK);
 
         return $this->preparer->prepare(new StopPreparationRequest(
             new StackTarget($this->agentId, $this->sessionId)->actorReference(),
@@ -191,8 +187,7 @@ final class ProfileState extends AgentState implements BaseState
     }
 
     /**
-     * Refuses a failed stop, or holds the work once this failure is the last of a run of unchanged failures and notifies
-     * its owner the first time.
+     * Refuses a failed stop, or holds the work once this failure is the last of a run of unchanged failures.
      *
      * @return list<Decision|MessageLine|Event>
      */
@@ -206,17 +201,6 @@ final class ProfileState extends AgentState implements BaseState
             return [Decision::deny(AgentText::of('core.stop.refused', ['conditions' => $failureSummary]))];
         }
 
-        $held = new MessageLine(AgentText::of('core.stop.held', ['conditions' => $failureSummary]));
-
-        if ($this->unchangedFailures->count > self::UNCHANGED_FAILURE_LIMIT) {
-            return [$held];
-        }
-
-        return [
-            $held,
-            ...SessionRequest::findOwnerStartOf($this->sessionId)
-                ->map(fn (SessionRequest $start) => [new StopCheckHeld($start->owner_work, $attempt->reference)])
-                ->getOrElse([]),
-        ];
+        return [new MessageLine(AgentText::of('core.stop.held', ['conditions' => $failureSummary]))];
     }
 }

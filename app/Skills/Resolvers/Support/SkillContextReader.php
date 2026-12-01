@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Skills\Resolvers\Support;
 
-use App\Agents\Drivers\Contracts\DriverCatalogue;
-use App\Agents\SessionDriver;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Sessions\Contracts\AgentResolver;
@@ -17,6 +15,7 @@ use App\Skills\SkillAvailabilities;
 use App\Skills\Values\SkillContext;
 use App\Skills\Values\StartProfile;
 use App\Support\ActorReference;
+use App\Values\DriverKey;
 use App\Values\ProfileKey;
 
 /**
@@ -34,7 +33,6 @@ final readonly class SkillContextReader
         private CurrentSession $session,
         private AgentResolver $agents,
         private ProfileResolver $profiles,
-        private DriverCatalogue $drivers,
         private SkillAvailabilities $availabilities,
     ) {}
 
@@ -104,15 +102,13 @@ final readonly class SkillContextReader
 
     private function contextOf(Agent $agent, AgentSession $session, StartProfile $profile): SkillContext
     {
-        $driver = SessionDriver::of($session->driver_key, $this->drivers);
-
         return new SkillContext(
             actor: ActorReference::ofClass(Agent::class, $agent->id),
             sessionId: $session->id,
             environment: self::ENVIRONMENT,
             profile: $profile,
-            driver: $driver->driver,
-            provider: $driver->provider,
+            driver: DriverKey::from($session->driver_key),
+            provider: null,
         );
     }
 

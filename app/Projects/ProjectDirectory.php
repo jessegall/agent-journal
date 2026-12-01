@@ -8,12 +8,9 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\OwnerAuthorizerProvider;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
-use App\Connections\Enums\BindingReadiness;
 use App\Models\Agents\Agent;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
-use App\Models\Projects\ProjectBinding;
-use App\Models\Projects\ProjectImport;
 use App\Policies\AgentPolicy;
 use App\Projects\Contracts\AgentProjects;
 use App\Projects\Contracts\ProjectDirectory as ProjectDirectoryContract;
@@ -27,9 +24,7 @@ use App\Projects\Exceptions\ProjectLocationRefused;
 use App\Projects\Values\ProjectWorkspace;
 use App\Values\ProjectOwner;
 use App\Values\ProjectSelection;
-use Carbon\CarbonImmutable;
 use Closure;
-use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -53,8 +48,6 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      * The machine the installation's own environment is told apart by.
      */
     public const string INSTALLATION_MACHINE = 'This journal';
-
-    private const string IMPORT_CURSOR_PREFIX = 'imports:';
 
     private const int PROJECT_LOCATION_MAXIMUM = 100;
 
@@ -120,45 +113,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             ->map(fn (ProjectLocationData $location) => [$location])
             ->getOrElse([]) : [];
 
-        $projectId = $owner->isGlobal() ? null : $owner->projectId();
-        $locations = $installation;
-        $importCursor = null;
-
-        if (str_starts_with((string) $cursor, self::IMPORT_CURSOR_PREFIX)) {
-            $importCursor = substr((string) $cursor, strlen(self::IMPORT_CURSOR_PREFIX));
-        } else {
-            $bindings = ProjectBinding::findStartLocationsAfter(
-                $search,
-                $projectId,
-                $limit - count($installation),
-                $cursor,
-            );
-
-            $locations = [
-                ...$locations,
-                ...array_map($this->bindingLocation(...), array_values($bindings->items())),
-            ];
-
-            $next = $bindings->nextCursor();
-
-            if ($next !== null) {
-                return $this->locationPage($locations, $next->encode());
-            }
-        }
-
-        $space = $limit - count($locations);
-        $imports = ProjectImport::findStartLocationsAfter($search, $projectId, max(1, $space), $importCursor);
-
-        if ($space === 0) {
-            return $this->locationPage($locations, $imports->isEmpty() ? null : self::IMPORT_CURSOR_PREFIX);
-        }
-
-        $next = $imports->nextCursor();
-
-        return $this->locationPage(
-            [...$locations, ...array_map($this->importLocation(...), array_values($imports->items()))],
-            $next === null ? null : self::IMPORT_CURSOR_PREFIX.$next->encode(),
-        );
+        return $this->locationPage($installation, null);
     }
 
     public function ownerLocations(string $search, string|null $cursor): ProjectLocationPageData
@@ -248,8 +203,6 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
     ): ProjectWorkspace {
         return match ($sourceType) {
             ProjectSourceType::Installation => $this->installationWorkspace($sourceId, $mode, $admits),
-            ProjectSourceType::Binding => $this->bindingWorkspace($sourceId, $mode, $admits),
-            ProjectSourceType::Import => $this->importWorkspace($sourceId, $mode, $admits),
         };
     }
 
@@ -271,63 +224,6 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
         }
 
         return $environment->installation_workspace->withMode($mode);
-    }
-
-    /**
-     * The ready import the starter named, on the journal host whose volume holds it; one not yet published reads as
-     * unavailable.
-     *
-     * @throws ProjectLocationRefused
-     */
-    private function importWorkspace(string $sourceId, WorkspaceMode $mode, callable $admits): ProjectWorkspace
-    {
-        $import = ProjectImport::findWithHost($sourceId);
-
-        if ($import === null || $import->project_id === null || ! $admits($import->project_id)) {
-            throw ProjectLocationRefused::inaccessible();
-        }
-
-        if (! $import->isReady() || $import->environment_id === null) {
-            throw ProjectLocationRefused::because(LocationRefusal::ImportsUnavailable);
-        }
-
-        $refusal = self::importRefusal($import);
-
-        if ($refusal !== null) {
-            throw ProjectLocationRefused::because($refusal);
-        }
-
-        return new ProjectWorkspace(
-            $import->project_id,
-            $import->environment_id,
-            ProjectSourceType::Import,
-            $import->id,
-            $mode,
-        );
-    }
-
-    /**
-     * The exact binding the starter named, never another folder of its project.
-     *
-     * @throws ProjectLocationRefused
-     */
-    private function bindingWorkspace(string $sourceId, WorkspaceMode $mode, callable $admits): ProjectWorkspace
-    {
-        $binding = ProjectBinding::findStartLocation($sourceId)->getOrThrow(ProjectLocationRefused::inaccessible());
-
-        if (! $admits($binding->project_id)) {
-            throw ProjectLocationRefused::inaccessible();
-        }
-
-        self::bindingRefusal($binding)->forAll(
-            fn (LocationRefusal $refusal) => throw ProjectLocationRefused::because($refusal),
-        );
-
-        if ($mode === WorkspaceMode::Worktree) {
-            throw ProjectLocationRefused::because(LocationRefusal::GitUnproved);
-        }
-
-        return $binding->workspace($mode);
     }
 
     /**
@@ -378,74 +274,6 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
         return Project::findLocalWhenMade()
             ->filter(fn (Project $project) => $admits($project->id))
             ->map(fn (Project $project) => Environment::findDefaultOf($project->id));
-    }
-
-    private function importLocation(ProjectImport $import): ProjectLocationData
-    {
-        $refusal = self::importRefusal($import);
-        $hasWorktree = $import->offersWorktreeOnVolumeHost();
-        assert($import->environment !== null);
-
-        return new ProjectLocationData(
-            ProjectSourceType::Import,
-            $import->id,
-            $import->label,
-            $import->environment->label,
-            self::INSTALLATION_MACHINE,
-            $refusal === null,
-            $hasWorktree,
-            $hasWorktree ? WorkspaceMode::cases() : [WorkspaceMode::Direct],
-            $refusal?->text(),
-            $hasWorktree ? null : LocationRefusal::WorktreeUnproved->text(),
-            null,
-        );
-    }
-
-    private static function importRefusal(ProjectImport $import): LocationRefusal|null
-    {
-        if ($import->canRunOnVolumeHost()) {
-            return null;
-        }
-
-        return LocationRefusal::MachineOffline;
-    }
-
-    private function bindingLocation(ProjectBinding $binding): ProjectLocationData
-    {
-        $refusal = self::bindingRefusal($binding);
-
-        return new ProjectLocationData(
-            ProjectSourceType::Binding,
-            $binding->id,
-            $binding->project_label,
-            (string) $binding->environment?->label,
-            $binding->machine_label,
-            $refusal->isEmpty(),
-            false,
-            [WorkspaceMode::Direct],
-            $refusal->map(fn (LocationRefusal $reason) => $reason->text())->getOrElse(null),
-            LocationRefusal::GitUnproved->text(),
-            $binding->runsContainersAt(CarbonImmutable::now()) ? null : LocationRefusal::TerminalOnly->text(),
-        );
-    }
-
-    /**
-     * Why an agent cannot be started in the binding's folder now: its machine is offline, or the folder is not set up
-     * or works in no environment yet.
-     *
-     * @return Option<LocationRefusal>
-     */
-    private static function bindingRefusal(ProjectBinding $binding): Option
-    {
-        if ($binding->isEnvironmentUnassigned()) {
-            return new Some(LocationRefusal::FolderPending);
-        }
-
-        return match ($binding->readinessAt(CarbonImmutable::now())) {
-            BindingReadiness::Ready => None::create(),
-            BindingReadiness::Pending => new Some(LocationRefusal::FolderPending),
-            BindingReadiness::Offline, BindingReadiness::Revoked => new Some(LocationRefusal::MachineOffline),
-        };
     }
 
     /**
