@@ -50,7 +50,11 @@ final class TurnEndTest extends TestCase
 
         yield 'a completed Codex turn' => [new TurnEnd(codexStatus: 'completed'), ...$applied];
 
-        yield 'a turn the journal interrupted' => [new TurnEnd(exitCode: 130)->interrupted(), ...$applied];
+        yield 'a turn the journal interrupted' => [
+            new TurnEnd(exitCode: 130)->interrupted(),
+            RequestProgress::Applied,
+            RequestOutcome::Stopped,
+        ];
 
         yield 'a failed Codex turn' => [new TurnEnd(codexStatus: 'failed'), ...$failed];
 

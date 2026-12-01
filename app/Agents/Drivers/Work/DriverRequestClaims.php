@@ -216,6 +216,7 @@ final readonly class DriverRequestClaims
     /**
      * A turn request carries what the agent's waiting state asks of it, such as reading an output that ended, as its
      * prompt; with no such state it carries the pending-work prompt, or for a start with no work the ready prompt.
+     * After a turn the user stopped, whose request the conversation still holds unfinished, the prompt says so first.
      */
     private function withTurnPrompt(DriverRequest $request, ClaimedRequest $claim, AgentRuntime $runtime): ClaimedRequest
     {
@@ -223,9 +224,15 @@ final readonly class DriverRequestClaims
             return $claim;
         }
 
-        $prompt = $this->stackInstruction($runtime)->getOrCall(fn () => $this->idlePromptOf($claim, $runtime));
+        $prompt = $this->texts->render(
+            $this->stackInstruction($runtime)->getOrCall(fn () => $this->idlePromptOf($claim, $runtime)),
+        );
 
-        return $claim->withMessage($this->texts->render($prompt));
+        if (DriverRequest::isTurnBeforeStopped($runtime, $claim->sequence)) {
+            $prompt = $this->texts->render(AgentText::of('core.drivers.after_stop', ['prompt' => $prompt]));
+        }
+
+        return $claim->withMessage($prompt);
     }
 
     /**

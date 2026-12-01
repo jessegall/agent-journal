@@ -90,12 +90,16 @@ final readonly class TurnEnd
     }
 
     /**
-     * Why the turn failed; none for a turn that did not.
+     * Why the turn ended early: it failed, or the user stopped it; none for a turn that ran to its end.
      */
     public function outcome(): RequestOutcome|null
     {
         if ($this->failed()) {
             return RequestOutcome::TurnFailed;
+        }
+
+        if ($this->isInterrupted) {
+            return RequestOutcome::Stopped;
         }
 
         return null;

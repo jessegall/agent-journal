@@ -164,6 +164,35 @@ final class NotifyRuntimeActivityTest extends TestCase
         $this->assertSame($prompt, $claimed->requests[0]->message);
     }
 
+    public function test_the_turn_after_one_the_user_stopped_is_told_to_leave_it_unfinished(): void
+    {
+        $this->app->make(PendingWorkSources::class)->register(CountedPendingWork::class);
+        CountedPendingWork::$count = 1;
+        [$host, $opened] = $this->openRuntime();
+        $agentId = $this->agentIdOf($opened);
+        $this->asOwner(new RequestTurnCommand($agentId, $opened->sessionId, 'turn-request-1'));
+        $stopped = $this->journal->claimRequestsOnHost($host->hostId, 10)->requests[0];
+        $this->journal->asSystem(new NotifyRequestProgressCommand(
+            $host->hostId,
+            $stopped->requestId,
+            $stopped->attempt,
+            RequestProgress::Applied,
+            null,
+            RequestOutcome::Stopped,
+        ));
+        $this->asOwner(new RequestTurnCommand($agentId, $opened->sessionId, 'turn-request-2'));
+
+        $next = $this->journal->claimRequestsOnHost($host->hostId, 10)->requests[0];
+
+        $texts = $this->app->make(AgentTexts::class);
+        $this->assertSame(
+            $texts->render(AgentText::of('core.drivers.after_stop', [
+                'prompt' => $texts->render(AgentText::of('core.drivers.pending_work')),
+            ])),
+            $next->message,
+        );
+    }
+
     public function test_a_turn_request_of_an_idle_session_whose_stack_holds_an_unread_message_goes_to_the_host(): void
     {
         [$host, $opened] = $this->openRuntime();

@@ -191,6 +191,8 @@ return [
         'call_refused' => 'The journal refused this call ({failure})',
         'unknown_event' => 'The journal answers no such hook event',
         'pending_work' => 'Check your pending journal work.',
+        'after_stop' => 'The user stopped your last turn: leave what it was doing unfinished unless they ask for it '
+            .'again. {prompt}',
         'start_ready' => 'Your session is ready and nothing waits for you: end this turn now, with no message and no tool '
             .'call, and wait for the first message of the user.',
     ],

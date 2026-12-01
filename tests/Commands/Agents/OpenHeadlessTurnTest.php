@@ -7,6 +7,7 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
 use App\Agents\Commands\CheckSignIn\CheckSignInCommand;
 use App\Agents\Commands\DeliverAgent\DeliverAgentCommand;
+use App\Agents\Commands\InterruptAgent\InterruptAgentCommand;
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityCommand;
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityHandler;
@@ -28,6 +29,7 @@ use App\Hosts\Commands\CleanupHostInstructions\CleanupHostInstructionsCommand;
 use App\Hosts\Commands\NotifyHostInventory\NotifyHostInventoryCommand;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Enums\HostProcessStatus;
+use App\Hosts\Protocol\HostInstructionType;
 use App\Hosts\Protocol\HostProcessReportType;
 use App\Hosts\Protocol\HostRefusal;
 use App\Hosts\Protocol\Payloads\HostInventoryPayload;
@@ -257,6 +259,39 @@ final class OpenHeadlessTurnTest extends TestCase
         ));
 
         $this->journal->assertResult([1, 2], [$heldTurns, $this->turnCount($opened->runtimeId)]);
+    }
+
+    public function test_a_stop_that_came_after_its_turn_ended_stops_nothing_of_the_next_turn(): void
+    {
+        $opened = $this->runtimeOnItsFirstTurn();
+        $agentId = $this->journal->agentCalled('Driven')->id;
+        $stop = $this->journal->asOwner(new InterruptAgentCommand($agentId, $opened->sessionId, 'interrupt-1'));
+        $this->travel(2)->seconds();
+        $this->endFirstTurn($opened);
+        $this->journal->asOwner(new ResumeAgentCommand($agentId, $opened->sessionId, PauseReason::Interrupted, 'go on'));
+
+        $this->journal->asOwner(
+            new DeliverAgentCommand($agentId, $opened->sessionId, 'second', [new MessageTextData('And then: pwd.')]),
+        );
+        $this->journal->withAgent('Driven', fn (TestAgent $driven) => $driven
+            ->nameProcess('second', HostProcessPurpose::AgentTurn));
+
+        $this->journal->hostProcess('second', fn (TestHostProcess $second) => $second
+            ->report(HostProcessReportType::Running)->beginWorker()->drive());
+
+        $settled = DriverRequest::query()->whereKey($stop->requestId)->sole();
+        $this->journal->assertResult(
+            [RequestProgress::Applied, RequestOutcome::AlreadyIdle, 'And then: pwd.', []],
+            [
+                $settled->progress,
+                $settled->outcome,
+                $this->promptOf('second'),
+                array_filter(
+                    $this->journal->hostInstructionsOf('second'),
+                    fn (HostInstruction $instruction) => $instruction->type === HostInstructionType::Signal,
+                ),
+            ],
+        );
     }
 
     /**

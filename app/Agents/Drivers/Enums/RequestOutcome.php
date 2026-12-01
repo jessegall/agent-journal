@@ -21,4 +21,5 @@ enum RequestOutcome: string
     case Unconfirmed = 'unconfirmed';
     case Refused = 'refused';
     case TurnFailed = 'turn_failed';
+    case Stopped = 'stopped';
 }

@@ -14,6 +14,7 @@ use App\Agents\Drivers\Commands\OpenHeadlessTurn\OpenHeadlessTurnCommand;
 use App\Agents\Drivers\Contracts\ProcessDriver;
 use App\Agents\Drivers\Contracts\TurnResult;
 use App\Agents\Drivers\Enums\DriverOperation;
+use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Hosts\Commands\CloseHostInput\CloseHostInputCommand;
@@ -188,8 +189,23 @@ final class HeadlessDriver implements ProcessDriver
         );
     }
 
+    /**
+     * Signals the turn to stop; an interrupt asked before this turn's process opened was meant for a turn that already
+     * ended, so it stops nothing and settles as already idle.
+     */
     private function interrupt(ClaimedRequest $request, HostInstructionSource $source): DriverActions
     {
+        if (DriverRequest::query()->whereKey($request->requestId)->sole()->wasAskedBefore($this->process)) {
+            return DriverActions::of(new NotifyRequestProgressCommand(
+                $this->process->host_id,
+                $request->requestId,
+                $request->attempt,
+                RequestProgress::Applied,
+                null,
+                RequestOutcome::AlreadyIdle,
+            ));
+        }
+
         $this->interrupts[$request->requestId] = $request->attempt;
 
         return DriverActions::of(new SignalHostProcessCommand($this->process->id, 'SIGINT', $source));

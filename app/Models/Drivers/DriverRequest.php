@@ -39,6 +39,7 @@ use App\Events\Sessions\DriverRequestTurnClaimed;
 use App\Exceptions\NavigationRaiseRefused;
 use App\Messages\Data\MessagePartData;
 use App\Models\Agents\AgentRuntime;
+use App\Models\Hosts\HostProcess;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -501,6 +502,29 @@ final class DriverRequest extends JournalModel implements ReadableModel
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the request was asked before the process opened, so it was meant for an earlier one.
+     */
+    public function wasAskedBefore(HostProcess $process): bool
+    {
+        return $this->created_at < $process->created_at;
+    }
+
+    /**
+     * Whether the last turn the runtime ran before the given request was stopped by the user.
+     */
+    public static function isTurnBeforeStopped(AgentRuntime $runtime, int $sequence): bool
+    {
+        $previous = self::query()->ofRuntime($runtime)
+            ->withOperation(DriverOperation::RequestTurn)
+            ->withProgress(RequestProgress::Applied)
+            ->before($sequence)
+            ->highestSequenceFirst()
+            ->first();
+
+        return $previous !== null && $previous->outcome === RequestOutcome::Stopped;
+    }
 
     /**
      * Whether the request is still at the row version the caller read.
