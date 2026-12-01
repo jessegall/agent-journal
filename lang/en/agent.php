@@ -189,5 +189,7 @@ return [
         'call_refused' => 'The journal refused this call ({failure})',
         'unknown_event' => 'The journal answers no such hook event',
         'pending_work' => 'Check your pending journal work.',
+        'start_ready' => 'Your session is ready and nothing waits for you: end this turn now, with no message and no tool '
+            .'call, and wait for the first message of the user.',
     ],
 ];

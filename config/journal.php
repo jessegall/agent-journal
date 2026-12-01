@@ -771,28 +771,7 @@ return [
 
         'base_overrides' => [],
 
-        'profiles' => [
-            'journal-main' => [
-                'label' => 'Plan coordinator',
-                'description' => 'The main agent that works the project\'s plans and talks with you.',
-                'base' => 'main-agent',
-                'tier' => 3,
-            ],
-            'journal-worker' => [
-                'label' => 'Assigned worker',
-                'description' => 'Writes one assigned task or plan in a worktree of its own.',
-                'base' => 'writing-helper',
-                'tier' => 2,
-                'instances' => 'per_job',
-            ],
-            'journal-code-reviewer' => [
-                'label' => 'Code reviewer',
-                'description' => 'Reviews a worker\'s changes before they are merged.',
-                'base' => 'read-only-helper',
-                'tier' => 2,
-                'instances' => 'single',
-            ],
-        ],
+        'profiles' => [],
     ],
 
     'reads' => [

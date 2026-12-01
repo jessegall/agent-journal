@@ -11,8 +11,7 @@ import RunningCommand from "./RunningCommand.vue";
 /**
  * The row above a chat's composer that names its agent: on the left what it does now, on the right its mark, name,
  * and the model and effort it runs, which open the agent's own menu. The one action a state needs, such as a failed
- * start's, sits beside it. Side by side each column has its own row. Above the composer of an empty chat only the
- * agent's menu shows: nothing has run yet, so there is no status to tell.
+ * start's, sits beside it. Above an empty chat's composer only the agent's menu shows.
  */
 const props = defineProps<{
     agent: AgentOptionData;

@@ -46,7 +46,7 @@ final class CreateAgentTest extends TestCase
 
     public function test_an_agent_can_be_created_without_a_project(): void
     {
-        $command = new CreateAgentCommand('Independent', 'main-agent', new NoProject());
+        $command = new CreateAgentCommand('Independent', 'agent', new NoProject());
         $actor = $this->journal->run($command);
         $agent = Agent::query()->findOrFail($actor->id);
 

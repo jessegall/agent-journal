@@ -1,7 +1,7 @@
 {
     "contract_version": "1.0.0",
     "profiles": {
-        "main-agent": {
+        "agent": {
             "assignees_list": {
                 "inputSchema": {
                     "additionalProperties": false,

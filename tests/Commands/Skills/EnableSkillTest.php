@@ -32,14 +32,14 @@ final class EnableSkillTest extends TestCase
         $this->journal->asOwner(new DisableSkillCommand('journal-shell'));
         $this->journal->asOwner(new EnableSkillCommand('journal-shell'));
 
-        $this->assertSame([], DisabledSkill::findKeys());
+        $this->assertSame([], DisabledSkill::resolveKeys());
     }
 
     public function test_a_skill_that_is_on_stays_on(): void
     {
         $this->journal->asOwner(new EnableSkillCommand('journal-shell'));
 
-        $this->assertSame([], DisabledSkill::findKeys());
+        $this->assertSame([], DisabledSkill::resolveKeys());
     }
 
     public function test_an_unknown_skill_is_refused(): void

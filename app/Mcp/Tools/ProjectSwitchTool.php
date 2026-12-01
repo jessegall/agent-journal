@@ -24,7 +24,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[Name('project_switch')]
 #[Dispatches(SwitchAgentProjectCommand::class)]
 #[VisibleToProfiles(
-    DiscoveryProfile::MainAgent,
+    DiscoveryProfile::Agent,
     DiscoveryProfile::ReadOnlySubagent,
     DiscoveryProfile::WritingSubagent,
 )]

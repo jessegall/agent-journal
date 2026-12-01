@@ -31,6 +31,7 @@ use App\Support\Recordings\Scenarios\ScenarioPause;
 use App\Support\Recordings\Scenarios\ScenarioPlayer;
 use App\Support\Recordings\Scenarios\ScenarioRun;
 use App\Values\FilePath;
+use App\Values\ProfileBase;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
@@ -47,11 +48,6 @@ final class PlayScenarioCommand extends Command
      * Where the last failed play says why, for whoever runs the record script.
      */
     public const string LAST_FAILURE = 'storage/recordings/last-failure.txt';
-
-    /**
-     * The profile an agent the scenario makes works under: a worker, as the scenarios' agents write code.
-     */
-    private const string AGENT_PROFILE = 'journal-worker';
 
     protected $signature = 'recordings:play
         {scenario : The scenario as driver/name, its file under resources/recordings/scenarios}
@@ -149,7 +145,7 @@ final class PlayScenarioCommand extends Command
 
         foreach ($names as $name) {
             $made = $commands->run(
-                new CreateAgentCommand("{$name} {$play}", self::AGENT_PROFILE, $workspace),
+                new CreateAgentCommand("{$name} {$play}", ProfileBase::agent()->key, $workspace),
             );
 
             $agents[$name] = $made->id;

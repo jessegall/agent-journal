@@ -78,7 +78,7 @@ final class CancelAccountStartsTest extends TestCase
         parent::setUp();
 
         Relation::morphMap([self::ACCOUNT_TYPE => Note::class]);
-        $this->agent = $this->journal->idleAgent('Test agent', 'main-agent')->agentCalled('Test agent');
+        $this->agent = $this->journal->idleAgent('Test agent', 'agent')->agentCalled('Test agent');
         $this->actAsOwner();
     }
 

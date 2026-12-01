@@ -11,7 +11,7 @@ use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 
-#[VisibleToProfiles(DiscoveryProfile::MainAgent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent)]
 abstract class TaskWriteTool extends JournalWriteTool
 {
     /**

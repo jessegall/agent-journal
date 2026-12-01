@@ -218,9 +218,8 @@ final class Host extends JournalModel implements ReadableModel
     }
 
     /**
-     * Keeps that the journal answered a call: an answer on the failing route, ids left out, ends the failure, and a
-     * call the host reported failed on another route with an answer, such as an error, fails. A reported call nothing
-     * answered is kept as the host's report only: this answer proves the journal reachable again.
+     * Keeps that the journal answered a call, which ends the failure of its route and any failure nothing answered; a
+     * call the host reports failed with an answer, such as an error, on another route fails.
      *
      * @param  list<FailedHostCallData>  $reported
      */

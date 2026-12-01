@@ -25,7 +25,7 @@ final class ChatHomeGetTest extends GuardedRouteEntryTestCase
 {
     public function test_the_home_opens_the_newest_chat_by_its_inbox(): void
     {
-        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'main-agent')->idleAgent('Agent 3', 'main-agent');
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent')->idleAgent('Agent 3', 'agent');
         $chats = $this->journal->fixtures(ChatFixtures::class)
             ->pairChatBetween('Owner', 'Agent 2')
             ->pairChatBetween('Owner', 'Agent 3');
@@ -37,7 +37,7 @@ final class ChatHomeGetTest extends GuardedRouteEntryTestCase
 
     public function test_with_no_chat_the_home_shows_none_and_opens_none(): void
     {
-        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'main-agent');
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
 
         $this->actingAs($this->journal->ownerUser())->get(route('chat.home'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ChatController::PAGE)
@@ -45,7 +45,8 @@ final class ChatHomeGetTest extends GuardedRouteEntryTestCase
                 ->missing('chat.selectedInboxId')
                 ->etc(),
         );
-        $this->assertSame(0, Inbox::query()->unnamed()->count());
+        $chats = Inbox::query()->unnamed()->count();
+        $this->assertSame(0, $chats);
     }
 
     public function test_the_home_offers_the_account_wizard_while_no_account_is_signed_in(): void

@@ -25,7 +25,7 @@ use PhpOption\None;
 #[Name('uploads_begin')]
 #[Dispatches(BeginUploadCommand::class)]
 #[Description('Start a private text upload with its size and SHA-256 digest.')]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
 final class BeginUploadTool extends JournalWriteTool
 {
     public function __construct(private readonly ProjectDestination $destination) {}

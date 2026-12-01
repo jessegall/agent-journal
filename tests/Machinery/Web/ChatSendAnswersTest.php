@@ -56,7 +56,7 @@ final class ChatSendAnswersTest extends TestCase
         parent::setUp();
 
         $this->journal->owner();
-        $agent = $this->journal->idleAgent('Chat builder', 'main-agent')->agentCalled('Chat builder');
+        $agent = $this->journal->idleAgent('Chat builder', 'agent')->agentCalled('Chat builder');
         $this->session = $this->app->make(StartSessions::class)->start(
             $agent,
             TestSelections::of('claude-code'),

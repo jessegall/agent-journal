@@ -19,8 +19,8 @@ final readonly class SkillAvailabilities
     public function forProfile(ProfileKey $key): SkillAvailability
     {
         return SkillAvailability::of(
-            DisabledSkill::findKeys(),
-            ProfileSkill::findAccessesOf(Profile::findByKey($key)->id),
+            DisabledSkill::resolveKeys(),
+            ProfileSkill::resolveAccessesOf(Profile::findByKey($key)->id),
         );
     }
 }

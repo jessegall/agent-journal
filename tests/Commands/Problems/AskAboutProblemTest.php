@@ -55,7 +55,7 @@ final class AskAboutProblemTest extends TestCase
         parent::setUp();
 
         // The agent asked runs a session, so the handoff writes to it and starts nothing.
-        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'main-agent')->startSession('Agent 2', 'running');
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent')->startSession('Agent 2', 'running');
     }
 
     public function test_asking_an_agent_sends_one_plain_message_and_links_the_problem_to_its_chat(): void

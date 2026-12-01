@@ -12,7 +12,7 @@ import { computed, ref, toRef } from "vue";
  * terminal's JSON actions, hands its state to the shared terminal drawing, and always offers the way back to the
  * agent's chat, even when the page was opened directly.
  */
-const props = defineProps<TerminalWindowData & { chatUrl: string | null }>();
+const props = defineProps<TerminalWindowData & { conversationUrl: string | null }>();
 // A new object per answer, as the page's data prop was.
 const data = computed(() => ({ ...props }));
 
@@ -24,7 +24,7 @@ const ownerLabel = ref("Watching");
 
 // Back to the viewer's chat with the agent, when a chat can be opened at all.
 const backAction = computed(() =>
-    props.chatUrl === null ? null : { label: "Back to agent chat", href: props.chatUrl },
+    props.conversationUrl === null ? null : { label: "Back to agent chat", href: props.conversationUrl },
 );
 </script>
 

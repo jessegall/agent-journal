@@ -128,7 +128,7 @@ final class RetireAgentTest extends TestCase
         parent::setUp();
 
         $this->journal->owner();
-        $this->main = $this->journal->idleAgent('Main', 'main-agent')->agentCalled('Main');
+        $this->main = $this->journal->idleAgent('Main', 'agent')->agentCalled('Main');
         $this->helper = $this->journal->idleAgent('Helper', 'read-only-helper')->agentCalled('Helper');
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
     }
@@ -294,7 +294,7 @@ final class RetireAgentTest extends TestCase
         $this->createNotesTables();
         $this->owner = User::factory()->create();
         $this->app->instance(AccessSettings::class, new AccessSettings($this->owner->id));
-        $this->main = AgentCreation::create('Main', 'main-agent', $this->localWorkspace());
+        $this->main = AgentCreation::create('Main', 'agent', $this->localWorkspace());
         $this->writer = AgentCreation::create('Writer', 'read-only-helper', $this->localWorkspace());
 
         $noteId = strtolower((string) Str::ulid());
@@ -447,7 +447,7 @@ final class RetireAgentTest extends TestCase
     private function open(EnrolledHost $host, DriverType $driverType = DriverType::Terminal): OpenedRuntime
     {
         $this->actAsOwner();
-        $agent = AgentCreation::create('Held agent '.Str::random(6), 'main-agent', $this->localWorkspace());
+        $agent = AgentCreation::create('Held agent '.Str::random(6), 'agent', $this->localWorkspace());
         $command = new OpenAgentRuntimeCommand(
             $agent->id,
             $host->hostId,

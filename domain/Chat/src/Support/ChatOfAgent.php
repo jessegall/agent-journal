@@ -7,13 +7,13 @@ namespace Domain\Chat\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Models\Agents\Agent;
 use App\Support\ActorReference;
-use App\Web\Contracts\AgentChatAddress;
+use App\Web\Contracts\AgentConversationAddress;
 
 /**
  * The viewer's chat with an agent opens on that chat's own page, addressed by its inbox; with no such chat yet there is
  * none to open.
  */
-final readonly class ChatOfAgent implements AgentChatAddress
+final readonly class ChatOfAgent implements AgentConversationAddress
 {
     public function __construct(private ChatDirectory $chats, private CurrentActor $actors) {}
 

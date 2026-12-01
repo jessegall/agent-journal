@@ -1,6 +1,6 @@
 {
     "payload": "{\"session_id\":\"session-1\",\"hook_event_name\":\"Stop\",\"stop_hook_active\":false}",
-    "profile": "main-agent",
+    "profile": "agent",
     "profileRevision": 1,
     "calls": [
         {
@@ -16,7 +16,7 @@
                 "x-journal-call-id": "varies",
                 "x-journal-call-issued-at": "varies",
                 "x-journal-call-signature": "varies",
-                "x-journal-profile": "main-agent",
+                "x-journal-profile": "agent",
                 "x-journal-profile-revision": "1"
             }
         }

@@ -34,7 +34,7 @@ final class PreparedCallTest extends TestCase
 
     private const string BODY = '{"jsonrpc":"2.0","id":1,"method":"ping"}';
 
-    private const array PIN = ['JOURNAL_PROFILE' => 'main-agent', 'JOURNAL_PROFILE_REVISION' => '1'];
+    private const array PIN = ['JOURNAL_PROFILE' => 'agent', 'JOURNAL_PROFILE_REVISION' => '1'];
 
     public function test_a_transport_retry_sends_a_prepared_call_unchanged(): void
     {
@@ -197,6 +197,6 @@ final class PreparedCallTest extends TestCase
 
     private function settings(): AgentClientSettings
     {
-        return new AgentClientSettings('http://journal.test', 'start-token', new StartProfilePin('main-agent', 1));
+        return new AgentClientSettings('http://journal.test', 'start-token', new StartProfilePin('agent', 1));
     }
 }

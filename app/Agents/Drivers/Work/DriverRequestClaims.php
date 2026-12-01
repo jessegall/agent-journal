@@ -215,7 +215,7 @@ final readonly class DriverRequestClaims
 
     /**
      * A turn request carries what the agent's waiting state asks of it, such as reading an output that ended, as its
-     * prompt; with no such state it carries the pending-work prompt.
+     * prompt; with no such state it carries the pending-work prompt, or for a start with no work the ready prompt.
      */
     private function withTurnPrompt(DriverRequest $request, ClaimedRequest $claim, AgentRuntime $runtime): ClaimedRequest
     {
@@ -223,9 +223,22 @@ final readonly class DriverRequestClaims
             return $claim;
         }
 
-        $prompt = $this->stackInstruction($runtime)->getOrElse(AgentText::of('core.drivers.pending_work'));
+        $prompt = $this->stackInstruction($runtime)->getOrCall(fn () => $this->idlePromptOf($claim, $runtime));
 
         return $claim->withMessage($this->texts->render($prompt));
+    }
+
+    /**
+     * The prompt of a turn no waiting state asks for: a start with nothing to do only proves its session and ends, so
+     * the user's first message is the first thing the agent works on; otherwise it checks its pending work.
+     */
+    private function idlePromptOf(ClaimedRequest $claim, AgentRuntime $runtime): AgentText
+    {
+        if ($claim->shouldBootstrap && ! $this->pendingWork->hasWorkFor(ActorReference::of($runtime->session->agent))) {
+            return AgentText::of('core.drivers.start_ready');
+        }
+
+        return AgentText::of('core.drivers.pending_work');
     }
 
     private function settledWithoutWork(DriverRequest $request, AgentRuntime $runtime): bool

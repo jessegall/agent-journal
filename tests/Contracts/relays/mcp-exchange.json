@@ -26,7 +26,7 @@
                 "x-journal-call-id": "varies",
                 "x-journal-call-issued-at": "varies",
                 "x-journal-call-signature": "varies",
-                "x-journal-profile": "main-agent",
+                "x-journal-profile": "agent",
                 "x-journal-profile-revision": "1"
             }
         },
@@ -43,7 +43,7 @@
                 "x-journal-call-id": "varies",
                 "x-journal-call-issued-at": "varies",
                 "x-journal-call-signature": "varies",
-                "x-journal-profile": "main-agent",
+                "x-journal-profile": "agent",
                 "x-journal-profile-revision": "1"
             }
         },
@@ -61,7 +61,7 @@
                 "x-journal-call-id": "varies",
                 "x-journal-call-issued-at": "varies",
                 "x-journal-call-signature": "varies",
-                "x-journal-profile": "main-agent",
+                "x-journal-profile": "agent",
                 "x-journal-profile-revision": "1"
             }
         }

@@ -134,7 +134,6 @@ install() {
         artisan run drivers:restart &&
         start_services &&
         restart_changed_mounts &&
-        artisan exec agents:install &&
         activate_profiles &&
         artisan exec cache:forget installed-version &&
         check_front_door

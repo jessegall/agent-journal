@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
  */
 #[IsReadOnly]
 #[Name('navigation_show')]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description(
     'One navigation request of a stalled key script: the goal, the stalled step, why, whose terminal, the state, the '
     .'version and screen generation to answer with, the rounds so far and the current screen with its highlighted '

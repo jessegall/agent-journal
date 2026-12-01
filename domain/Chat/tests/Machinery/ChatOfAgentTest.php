@@ -23,26 +23,26 @@ final class ChatOfAgentTest extends TestCase
 
     public function test_the_terminal_page_leads_back_to_the_agents_chat_by_its_inbox(): void
     {
-        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'main-agent');
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
         $agent = $this->journal->agentCalled('Agent 2')->id;
         $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
 
         $this->actingAs($this->journal->ownerUser())->get(route('web.terminal', ['agent' => $agent]))->assertInertia(
             fn (AssertableInertia $page) => $page->component(TerminalPageController::PAGE)
-                ->where('chatUrl', route('chat.conversation', ['conversation' => $inbox->id], false))
+                ->where('conversationUrl', route('chat.conversation', ['conversation' => $inbox->id], false))
                 ->etc(),
         );
     }
 
     public function test_with_no_chat_yet_the_terminal_page_leads_to_none(): void
     {
-        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'main-agent');
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
         $agent = $this->journal->agentCalled('Agent 2')->id;
 
         $this->actingAs($this->journal->ownerUser())->get(route('web.terminal', ['agent' => $agent]))->assertInertia(
             fn (AssertableInertia $page) => $page->component(TerminalPageController::PAGE)
-                ->where('chatUrl', null)
+                ->where('conversationUrl', null)
                 ->etc(),
         );
     }

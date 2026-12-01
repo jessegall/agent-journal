@@ -135,12 +135,12 @@ final class MandatoryAdmissionTest extends TestCase
             $session,
             FrozenWorkspace::ofAgent($session->agent),
             new StartPolicy(
-                ProfileBase::mainAgent()->defaultAccess(),
+                ProfileBase::agent()->defaultAccess(),
                 new StopConditions([]),
                 new ExecutionPolicy(
                     ExecutionModeType::RequiredContainer,
                     self::IMAGE,
-                    ExecutionBudgets::mainAgent(),
+                    ExecutionBudgets::agent(),
                     [],
                 ),
                 null,

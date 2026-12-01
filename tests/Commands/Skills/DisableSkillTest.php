@@ -33,7 +33,7 @@ final class DisableSkillTest extends TestCase
         $this->journal->asOwner(new DisableSkillCommand('journal-shell'));
         $this->journal->asOwner(new DisableSkillCommand('journal-shell'));
 
-        $this->assertSame(['journal-shell'], DisabledSkill::findKeys());
+        $this->assertSame(['journal-shell'], DisabledSkill::resolveKeys());
     }
 
     public function test_the_journal_skill_cannot_be_switched_off(): void

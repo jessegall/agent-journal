@@ -63,7 +63,7 @@ final class HostBindingsRuntimesPostTest extends GuardedRouteEntryTestCase
                 'folder' => '/Users/owner/shop',
                 'agentId' => $agentId,
                 'driver' => 'claude',
-                'profile' => 'main-agent',
+                'profile' => 'agent',
                 'model' => 'claude-opus-5-5',
             ])
             ->reply(OpenBindingMainRuntimeCommand::class, $opened)

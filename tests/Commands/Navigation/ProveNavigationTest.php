@@ -82,7 +82,7 @@ final class ProveNavigationTest extends TestCase
 
         $this->journal->installInboxes();
         $this->app->instance(AccessSettings::class, new AccessSettings('owner'));
-        $this->main = $this->journal->idleAgent('Main', 'main-agent')->agentCalled('Main');
+        $this->main = $this->journal->idleAgent('Main', 'agent')->agentCalled('Main');
         $this->app->make(CurrentActorSetter::class)->set(ActorReference::forUser('owner'), new OwnerAuthority('test'));
         $this->app->make(AssignmentTransaction::class)->run(
             fn () => $this->journal->seatMainAgent($this->main),

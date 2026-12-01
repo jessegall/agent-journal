@@ -57,7 +57,7 @@ return [
     ],
     SkillDisabled::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'DisabledSkill::disable',
+        'owner' => 'DisabledSkill::create',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SkillDisabled('journal-shell'),
@@ -71,7 +71,7 @@ return [
     ],
     ProfileSkillAccessChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['ProfileSkill::record', 'ProfileSkill::changeAccess'],
+        'owner' => ['ProfileSkill::create', 'ProfileSkill::changeAccess'],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProfileSkillAccessChanged('profile', 'journal-shell', SkillAccess::Mandatory),

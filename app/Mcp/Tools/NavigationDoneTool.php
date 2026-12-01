@@ -24,7 +24,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsDestructive(false)]
 #[Name('navigation_done')]
 #[Dispatches(ProveNavigationCommand::class)]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description(
     'Say a navigation request is done: completes goal (the whole goal shows) or step (only the stalled step is '
     .'repaired), and a proof, text that now shows on the screen and did not when the request was raised. The host '

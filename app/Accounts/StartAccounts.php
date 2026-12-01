@@ -60,7 +60,7 @@ final readonly class StartAccounts implements StartAccountsContract
 
     private function mainAgentKey(): ProfileKey
     {
-        return ProfileKey::from(ProfileBase::mainAgent()->key);
+        return ProfileKey::from(ProfileBase::agent()->key);
     }
 
     private function forFamilyAndProfile(DriverFamily $family, ProfileSnapshot $profile): EligibleAccountsData

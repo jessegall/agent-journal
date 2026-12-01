@@ -254,7 +254,7 @@ final class RecordReceiptTest extends TestCase
         $this->app->make(RequestKey::class)->set(self::KEY_OWNERRECEIPT);
         $this->app->make(CommandBus::class)->run(new WriteNoteCommand('user'));
 
-        $start = $this->journal->signedStart('Main agent', 'main-agent');
+        $start = $this->journal->signedStart('Main agent', 'agent');
         $this->journal->actAsAgentIds($start->agent->id, $start->session->id);
         $this->app->make(CommandBus::class)->run(new WriteNoteCommand('agent'));
 
@@ -353,7 +353,7 @@ final class RecordReceiptTest extends TestCase
     private function prepareCommandReceipt(): void
     {
         $this->installCommandModules();
-        $this->start = $this->journal->signedStart('Main agent', 'main-agent');
+        $this->start = $this->journal->signedStart('Main agent', 'agent');
         $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
         $this->app->make(RequestKey::class)->set(self::KEY);
         $this->beforeApplicationDestroyed(function (): void {

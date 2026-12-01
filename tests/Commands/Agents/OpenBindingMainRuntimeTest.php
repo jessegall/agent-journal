@@ -93,7 +93,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
         $started = $this->start($binding, ['model' => 'default'])->assertCreated();
 
-        $profile = $this->app->make(ProfileResolver::class)->snapshotFor(ProfileKey::from('main-agent'));
+        $profile = $this->app->make(ProfileResolver::class)->snapshotFor(ProfileKey::from('agent'));
         $family = $this->app->make(DriverCatalogue::class)->family(DefaultDrivers::CLAUDE_CODE);
         $session = AgentSession::query()->findOrFail($started->json('session_id'));
         $this->assertSame($family->modelAt($profile->preferredTier), $session->model);
@@ -316,7 +316,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
     public function test_a_binding_runtime_leaves_the_servers_main_agent_attached_to_main(): void
     {
-        $serverMain = $this->journal->idleAgent('Server main', 'main-agent')->agentCalled('Server main');
+        $serverMain = $this->journal->idleAgent('Server main', 'agent')->agentCalled('Server main');
         $this->app->make(AssignmentTransaction::class)->run(
             fn () => $this->journal->seatMainAgent($serverMain),
         );
@@ -375,7 +375,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
                 'folder' => $binding->canonical_root,
                 'agentId' => $binding->main_agent_id,
                 'driver' => 'claude-code',
-                'profile' => 'main-agent',
+                'profile' => 'agent',
                 'model' => 'opus',
                 ...$changes,
             ],

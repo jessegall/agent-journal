@@ -75,7 +75,7 @@ final class AgentWorkspaceTest extends TestCase
 
     public function test_an_applied_workspace_advances_the_revision_and_withdrawal_leaves_it_unchanged(): void
     {
-        $agent = AgentCreation::create('Independent', 'main-agent', new NoProject());
+        $agent = AgentCreation::create('Independent', 'agent', new NoProject());
         $workspace = $this->localWorkspace();
         $edit = ProjectAccessEdit::grant($workspace, ProjectAccessSetting::Writable);
         $change = AgentProjectChange::create($agent, TestSelections::requestId(), $edit, null);

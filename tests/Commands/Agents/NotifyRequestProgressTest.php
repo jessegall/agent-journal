@@ -314,12 +314,12 @@ final class NotifyRequestProgressTest extends TestCase
         $this->notifyApplied($host, $turnRequest, self::CONVERSATION);
         $after = $this->claimed($host);
 
-        $pendingWork = $this->app->make(AgentTexts::class)->render(AgentText::of('core.drivers.pending_work'));
+        $startReady = $this->app->make(AgentTexts::class)->render(AgentText::of('core.drivers.start_ready'));
         $this->assertSame(
             [[
                 $turnRequest->id,
                 true,
-                $pendingWork,
+                $startReady,
             ]],
             array_map(
                 fn (ClaimedRequest $request) => [

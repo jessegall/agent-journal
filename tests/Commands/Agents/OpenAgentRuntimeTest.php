@@ -163,7 +163,7 @@ final class OpenAgentRuntimeTest extends TestCase
 
         $policy = SessionPolicy::query()->where('session_id', $opened->sessionId)->sole();
 
-        $this->assertSame(ProfileBase::mainAgent()->key, $policy->profile_key);
+        $this->assertSame(ProfileBase::agent()->key, $policy->profile_key);
         $this->assertNotNull($policy->profile_revision);
     }
 
@@ -315,7 +315,7 @@ final class OpenAgentRuntimeTest extends TestCase
             new EnrollHostCommand('test host '.Str::random(6), [self::FOLDER], $arrangement),
         );
         $this->app->make(CurrentActorSetter::class)->set(ActorReference::forUser('owner'), new OwnerAuthority('test'));
-        $agent = AgentCreation::create('Started agent '.Str::random(6), 'main-agent', $this->localWorkspace());
+        $agent = AgentCreation::create('Started agent '.Str::random(6), 'agent', $this->localWorkspace());
         [$build, $profile, $model] = $driver === 'codex'
             ? [
                 '0.172.0',
@@ -353,7 +353,7 @@ final class OpenAgentRuntimeTest extends TestCase
         $session = new AgentSession()->forceFill([
             ...TestSelections::sessionColumns(),
             'driver_key' => $driver,
-            'profile_key' => $profileRevision === null ? 'main-agent' : 'journal-reviewer',
+            'profile_key' => $profileRevision === null ? 'agent' : 'journal-reviewer',
             'profile_revision' => $profileRevision ?? 1,
         ]);
         $session->agent_id = $agent->id;

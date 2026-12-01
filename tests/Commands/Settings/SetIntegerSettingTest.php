@@ -196,7 +196,7 @@ final class SetIntegerSettingTest extends TestCase
 
         $this->app->make(CurrentActorSetter::class)->set(
             ActorReference::forAgent($agent),
-            TestStartAuthority::granting(ProfileBase::mainAgent(), []),
+            TestStartAuthority::granting(ProfileBase::agent(), []),
         );
 
         $this->assertRefused(ActorNotAllowed::class, $command);

@@ -83,7 +83,7 @@ final class OperationPolicyTest extends TestCase
     public function test_a_web_fetch_needs_a_granted_internet_destination(): void
     {
         $fetch = ClaudeCodeTool::WebFetch->operation(new DriverToolInput(['url' => 'https://example.com']));
-        $main = ProfileBase::mainAgent()->defaultAccess();
+        $main = ProfileBase::agent()->defaultAccess();
         $researcher = new AccessPolicy(
             $main->paths,
             [HostAccess::destination('*', [AccessType::Read, AccessType::Network])],

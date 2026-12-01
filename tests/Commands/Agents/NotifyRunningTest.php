@@ -137,7 +137,7 @@ final class NotifyRunningTest extends TestCase
     ): array {
         $host = $this->enrollHost();
         $this->app->make(CurrentActorSetter::class)->set(ActorReference::forUser('owner'), new OwnerAuthority('test'));
-        $agent = AgentCreation::create('Started agent '.Str::random(6), 'main-agent', $this->localWorkspace());
+        $agent = AgentCreation::create('Started agent '.Str::random(6), 'agent', $this->localWorkspace());
         $command = new OpenAgentRuntimeCommand(
             $agent->id,
             $host->hostId,

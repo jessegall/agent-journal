@@ -28,7 +28,7 @@ final class OpenCommandRequestTest extends TestCase
         $this->journal->owner()->project('Shop')
             ->idleAgent('Ada')
             ->idleAgent('Bo')
-            ->idleAgent('Cy', 'main-agent', 'Shop');
+            ->idleAgent('Cy', 'agent', 'Shop');
     }
 
     private const string PROPOSE_STEP = 'command_types_propose for request %s';

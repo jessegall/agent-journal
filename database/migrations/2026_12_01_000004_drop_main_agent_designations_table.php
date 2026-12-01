@@ -10,15 +10,15 @@ return new class extends Migration
 {
     public function up(): void
     {
+        Schema::dropIfExists('main_agent_designations');
+    }
+
+    public function down(): void
+    {
         Schema::create('main_agent_designations', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('agent_id')->unique()->constrained('agents');
             $table->timestampsTz();
         });
-    }
-
-    public function down(): void
-    {
-        Schema::dropIfExists('main_agent_designations');
     }
 };

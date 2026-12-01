@@ -315,7 +315,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $policies->register('Core', new PolicyDefinition(AgentTerminalControlPolicy::class, [AccessType::Edit]));
 
         $systemEntries->allow('account reconciliation', AgentCleanupPolicy::class);
-        $systemEntries->allow('main agent install', AgentPolicy::class);
         $systemEntries->allow('driver switch', AgentPolicy::class);
         $systemEntries->allow(AgentNotices::TRUSTED_ENTRY, AgentPolicy::class);
         $actors->register(Agent::class, AgentActors::class);

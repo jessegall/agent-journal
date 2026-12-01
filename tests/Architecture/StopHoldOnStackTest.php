@@ -22,11 +22,10 @@ final class StopHoldOnStackTest extends TestCase
         $this->assertNoResults($this->writesIn(['app', 'domain']));
     }
 
-    public function test_a_handler_that_holds_a_runtime_for_a_stop_and_releases_it_by_hand_is_named(): void
+    public function test_a_handler_that_holds_a_runtime_for_a_stop_is_named(): void
     {
         $this->assertSame([
             self::FIXTURES.'/HoldsRuntimeOnStop.php:17 calls pauseFor',
-            self::FIXTURES.'/HoldsRuntimeOnStop.php:18 calls releaseHold',
         ], $this->writesIn([self::FIXTURES]));
     }
 

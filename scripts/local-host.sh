@@ -154,7 +154,6 @@ enroll_host() {
 start_services() {
     docker compose up -d --wait
     docker compose exec -T app php artisan profile:activate
-    docker compose exec -T app php artisan agents:install
     echo "The local host is enrolled and running."
     echo "To reload the host on every Go change, run: sh scripts/dev-watch-host.sh"
 }

@@ -163,7 +163,7 @@ final class SendMessageTest extends TestCase
 
     public function test_a_sent_message_keeps_its_indentation(): void
     {
-        $agent = AgentCreation::create('Chat builder', 'main-agent', $this->localWorkspace());
+        $agent = AgentCreation::create('Chat builder', 'agent', $this->localWorkspace());
         $this->session = $this->app->make(StartSessions::class)->start(
             $agent,
             TestSelections::of('claude-code'),
@@ -251,7 +251,7 @@ final class SendMessageTest extends TestCase
 
     public function test_an_agent_writing_to_the_inbox_of_an_agent_of_another_project_is_refused(): void
     {
-        $this->journal->project('Shop')->agent('Cy', 'main-agent', 'Shop');
+        $this->journal->project('Shop')->agent('Cy', 'agent', 'Shop');
         $cyInbox = $this->journal->inboxCalled('Cy');
         InboxMember::create($cyInbox->id, $this->journal->actorCalled('Builder'), CarbonImmutable::now());
 
@@ -264,7 +264,7 @@ final class SendMessageTest extends TestCase
 
     public function test_an_owners_chat_with_an_agent_of_another_project_still_delivers(): void
     {
-        $this->journal->project('Shop')->agent('Cy', 'main-agent', 'Shop')->sharedInbox('Owner', 'Cy');
+        $this->journal->project('Shop')->agent('Cy', 'agent', 'Shop')->sharedInbox('Owner', 'Cy');
         $chat = $this->journal->sharedInboxOf('Owner', 'Cy');
 
         $messageId = $this->journal->actAs('Owner')->run(new SendMessageCommand($chat->id, 'To both.'));

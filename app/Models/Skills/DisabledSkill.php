@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace App\Models\Skills;
 
 use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
 use App\Events\Skills\SkillDisabled;
 use App\Events\Skills\SkillEnabled;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
+use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use App\Values\SkillKey;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * A skill switched off for the whole journal, by whom: while its row exists no agent is given the skill.
@@ -25,10 +29,11 @@ use Carbon\CarbonImmutable;
  *
  * @mixin \Eloquent
  */
-final class DisabledSkill extends JournalModel
+final class DisabledSkill extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use HasActorColumns;
+    use Linkable;
 
     /**
      * @return array<string, string>
@@ -41,7 +46,10 @@ final class DisabledSkill extends JournalModel
 
     // ----------[ Constructors ]----------
 
-    public static function disable(SkillKey $key, ActorReference $actor): self
+    /**
+     * The skill is switched off for the whole journal by the actor.
+     */
+    public static function create(SkillKey $key, ActorReference $actor): self
     {
         $disabledSkill = new self();
         $disabledSkill->skill_key = $key->key;
@@ -53,8 +61,11 @@ final class DisabledSkill extends JournalModel
         return $disabledSkill;
     }
 
-    // ----------[ Transitions ]----------
+    // ----------[ Mutations ]----------
 
+    /**
+     * The skill is switched on again: its row goes.
+     */
     public function enable(): void
     {
         $this->delete();
@@ -65,7 +76,7 @@ final class DisabledSkill extends JournalModel
 
     public static function findOf(SkillKey $key): self|null
     {
-        return self::query()->where('skill_key', $key->key)->first();
+        return self::query()->ofSkill($key->key)->first();
     }
 
     /**
@@ -73,8 +84,19 @@ final class DisabledSkill extends JournalModel
      *
      * @return list<string>
      */
-    public static function findKeys(): array
+    public static function resolveKeys(): array
     {
         return array_values(self::query()->limit(1000)->pluck('skill_key')->all());
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofSkill(Builder $query, string $skillKey): void
+    {
+        $query->where('skill_key', $skillKey);
     }
 }

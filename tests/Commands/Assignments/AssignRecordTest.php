@@ -85,7 +85,7 @@ final class AssignRecordTest extends TestCase
     public function test_a_task_given_to_the_actor_at_main_is_held_by_main_and_names_both(): void
     {
         $main = Inbox::findMain();
-        $agent = $this->journal->idleAgent('Main', 'main-agent')->agentCalled('Main');
+        $agent = $this->journal->idleAgent('Main', 'agent')->agentCalled('Main');
         InboxMember::create($main->id, ActorReference::of($agent), CarbonImmutable::now());
         $task = Task::factory()->create()->assignmentIdentity();
 
@@ -147,7 +147,7 @@ final class AssignRecordTest extends TestCase
     public function test_a_failed_cli_write_prints_its_request_key_to_retry_with(): void
     {
         $owner = $this->journal->ownerUser();
-        $this->main = TestStart::start('main-agent');
+        $this->main = TestStart::start('agent');
         $this->helper = TestStart::start('read-only-helper');
         $this->task = $this->tasks()->createTask('Keyed work');
 
@@ -185,7 +185,7 @@ final class AssignRecordTest extends TestCase
     public function test_the_commands_send_the_same_calls_and_fail_on_a_refusal(): void
     {
         $this->owner = $this->journal->ownerUser();
-        $this->main = TestStart::start('main-agent');
+        $this->main = TestStart::start('agent');
         $this->helper = TestStart::start('read-only-helper');
         $this->task = $this->tasks()->createTask('Write the commands');
 

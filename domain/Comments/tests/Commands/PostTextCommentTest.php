@@ -166,7 +166,7 @@ final class PostTextCommentTest extends TestCase
             $host,
             $project,
             $environment,
-            AgentCreation::create('Shop main agent', 'main-agent', $environment->installation_workspace),
+            AgentCreation::create('Shop main agent', 'agent', $environment->installation_workspace),
             new BindingFolder('root-'.Str::random(6), '/Users/owner/shop', 'Owner laptop', Str::random(16)),
         );
 
@@ -201,7 +201,7 @@ final class PostTextCommentTest extends TestCase
             $host,
             $project,
             $environment,
-            AgentCreation::create('Shop main agent', 'main-agent', $environment->installation_workspace),
+            AgentCreation::create('Shop main agent', 'agent', $environment->installation_workspace),
             new BindingFolder('root-'.Str::random(6), '/Users/owner/shop', 'Owner laptop', Str::random(16)),
         );
 

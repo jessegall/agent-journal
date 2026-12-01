@@ -28,7 +28,7 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
         if ($known !== null) {
             $known->changeAccess($command->access, $actor);
         } elseif ($command->access !== SkillAccess::Access) {
-            ProfileSkill::record($profile, $key, $command->access, $actor);
+            ProfileSkill::create($profile, $key, $command->access, $actor);
         }
     }
 }

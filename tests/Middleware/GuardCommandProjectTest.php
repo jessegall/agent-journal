@@ -39,7 +39,7 @@ final class GuardCommandProjectTest extends TestCase
     {
         $this->journal->owner()->project('Shop')->environment('Shop floor', 'Shop')->agent('Ada')->actAs('Ada');
         $workspace = $this->journal->environmentCalled('Shop floor')->installation_workspace;
-        $command = new CreateAgentCommand('Stranger', 'main-agent', $workspace);
+        $command = new CreateAgentCommand('Stranger', 'agent', $workspace);
 
         $this->journal->assertRefused(CrossProjectWrite::class, fn () => $this->journal->run($command, 'key-1'));
 
@@ -87,7 +87,7 @@ final class GuardCommandProjectTest extends TestCase
             $local->sourceId,
             $local->mode,
         );
-        $command = new CreateAgentCommand('Stranger', 'main-agent', $workspace);
+        $command = new CreateAgentCommand('Stranger', 'agent', $workspace);
 
         $this->journal->assertRefused(RecordUnavailable::class, fn () => $this->journal->run($command));
     }

@@ -33,7 +33,7 @@ final class TerminalGetTest extends GuardedRouteEntryTestCase
                 ->component(TerminalPageController::PAGE)
                 ->where('terminal.agentId', $agent)
                 // With no domain offering chats there is no way back to one.
-                ->where('chatUrl', null));
+                ->where('conversationUrl', null));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

@@ -23,7 +23,6 @@ use App\Models\Agents\AgentProjectChange;
 use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
-use App\Models\Agents\MainAgentDesignation;
 use App\Models\Drivers\DriverConversation;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\DriverSwitch;
@@ -231,11 +230,6 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
                 $projectAccess[$agent->id] ?? [],
             );
         })->all());
-    }
-
-    public function mainAgentId(): Option
-    {
-        return MainAgentDesignation::resolveDesignatedAgentId();
     }
 
     public function projectOf(string $agentId): ProjectOwner

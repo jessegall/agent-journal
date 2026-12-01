@@ -59,7 +59,7 @@ final class CommitHeldStartRefusalsTest extends TestCase
     public function test_a_start_refused_inside_another_command_keeps_its_refusal_after_the_rollback(): void
     {
         ActiveAccount::query()->withoutGlobalScopes()->where('account_protocol', 'claude-code')->sole()->clear();
-        $main = $this->journal->installProfiles()->idleAgent('Main', 'main-agent')->agentCalled('Main');
+        $main = $this->journal->installProfiles()->idleAgent('Main', 'agent')->agentCalled('Main');
         $command = new StartProfileMainCommand(
             TestSelections::requestId(),
             $main->id,

@@ -27,6 +27,7 @@ use App\Projects\Exceptions\InvitationUnusable;
 use App\Projects\Values\ProjectWorkspace;
 use App\Projects\Values\Redemption;
 use App\Support\ActorReference;
+use App\Values\ProfileBase;
 use Illuminate\Support\Str;
 
 /**
@@ -36,8 +37,6 @@ use Illuminate\Support\Str;
  */
 final readonly class RedeemProjectInvitationHandler implements CommandHandler
 {
-    private const string MAIN_AGENT_PROFILE = 'main-agent';
-
     public function __construct(
         private InstallLineAvailability $availability,
         private JournalAdmission $admission,
@@ -73,8 +72,8 @@ final readonly class RedeemProjectInvitationHandler implements CommandHandler
         $bindingId = ProjectBinding::resolveNewId();
 
         $mainAgent = AgentCreation::create(
-            "{$project->label} main agent",
-            self::MAIN_AGENT_PROFILE,
+            "{$project->label} agent",
+            ProfileBase::agent()->key,
             new ProjectWorkspace(
                 $project->id,
                 $environment->id,

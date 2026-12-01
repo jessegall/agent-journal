@@ -25,7 +25,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsDestructive(false)]
 #[Name('navigation_answer')]
 #[Dispatches(AnswerNavigationCommand::class)]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description(
     'Send one round to a stalled screen, at the version and generation navigation_show gave: exactly one of keys '
     .'(up, down, left, right, enter, esc, tab, space, a digit, y, n), choose (a label), confirm (the label of the '

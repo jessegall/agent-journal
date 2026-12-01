@@ -189,7 +189,7 @@ final class DockSourceTest extends TestCase
     public function test_an_agent_docks_lists_and_removes_a_record_and_a_retried_add_answers_its_first_receipt(): void
     {
         $owner = $this->journal->ownerUser();
-        $this->start = $this->journal->signedStart('Main agent', 'main-agent');
+        $this->start = $this->journal->signedStart('Main agent', 'agent');
 
         $this->journal->fixtures(ChatFixtures::class)->pairChat(
             ActorReference::of($owner),
@@ -231,7 +231,7 @@ final class DockSourceTest extends TestCase
     public function test_an_agent_in_several_conversations_names_one_before_anything_is_docked(): void
     {
         $owner = $this->journal->ownerUser();
-        $this->start = $this->journal->signedStart('Main agent', 'main-agent');
+        $this->start = $this->journal->signedStart('Main agent', 'agent');
 
         $this->journal->fixtures(ChatFixtures::class)->pairChat(
             ActorReference::of($owner),
@@ -288,7 +288,7 @@ final class DockSourceTest extends TestCase
         $this->createNotesTables();
         $this->installNotesModule();
         $this->owner = $this->journal->ownerUser();
-        $this->agent = $this->journal->signedStart('Main agent', 'main-agent');
+        $this->agent = $this->journal->signedStart('Main agent', 'agent');
 
         $this->chatInboxId = $this->journal->fixtures(ChatFixtures::class)->pairChat(
             ActorReference::of($this->owner),

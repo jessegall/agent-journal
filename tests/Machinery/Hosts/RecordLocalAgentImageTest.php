@@ -92,7 +92,7 @@ final class RecordLocalAgentImageTest extends TestCase
                 'claude-opus-5-5',
                 'medium',
                 ModelSelection::named('claude-opus-5-5'),
-                new SelectionSource(DriverSourceType::Profile, 'main-agent', 1),
+                new SelectionSource(DriverSourceType::Profile, 'agent', 1),
             ),
             StartOriginType::MainStart,
             null,

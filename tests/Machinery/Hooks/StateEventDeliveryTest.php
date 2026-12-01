@@ -263,7 +263,7 @@ final class StateEventDeliveryTest extends TestCase
         $this->journal->pushState($this->target, new WatchNoteState());
         $this->app->make(CurrentActorSetter::class)->set(
             ActorReference::forAgent($this->target->agentId),
-            TestStartAuthority::granting(ProfileBase::mainAgent(), []),
+            TestStartAuthority::granting(ProfileBase::agent(), []),
         );
 
         try {

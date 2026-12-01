@@ -24,7 +24,7 @@ use PhpOption\None;
 #[IsDestructive(false)]
 #[Name('rules_propose')]
 #[Dispatches(ProposeRuleCommand::class)]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description('Propose a new or replacement rule for the journal owner to review.')]
 final class ProposeRuleTool extends JournalWriteTool
 {

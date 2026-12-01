@@ -26,7 +26,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly]
 #[Name('projects_list')]
 #[VisibleToProfiles(
-    DiscoveryProfile::MainAgent,
+    DiscoveryProfile::Agent,
     DiscoveryProfile::ReadOnlySubagent,
     DiscoveryProfile::WritingSubagent,
 )]

@@ -76,7 +76,7 @@ final class HookStartTest extends TestCase
 
     public function test_the_isolated_settings_hold_only_the_journal_hooks_and_turn_off_the_child_tool(): void
     {
-        $settings = json_decode($this->start('main-agent')->settings, true, flags: JSON_THROW_ON_ERROR);
+        $settings = json_decode($this->start('agent')->settings, true, flags: JSON_THROW_ON_ERROR);
 
         $this->assertSame(['hooks', 'permissions'], array_keys($settings));
         $this->assertSame(
@@ -98,8 +98,8 @@ final class HookStartTest extends TestCase
 
     public function test_each_start_gets_its_own_session_credential_and_stack(): void
     {
-        $first = $this->start('main-agent');
-        $second = $this->start('main-agent');
+        $first = $this->start('agent');
+        $second = $this->start('agent');
 
         $this->assertNotSame($first->session->id, $second->session->id);
         $this->assertNotSame($first->token, $second->token);
@@ -125,7 +125,7 @@ final class HookStartTest extends TestCase
 
     public function test_a_child_has_its_own_stack_so_its_stop_does_not_answer_for_the_parent(): void
     {
-        $parent = $this->start('main-agent');
+        $parent = $this->start('agent');
         $task = Task::factory()->create(['title' => 'Write the walk']);
         $this->as($parent, fn () => $this->app->make(CommandBus::class)->run(new StartTaskCommand($task->id)));
         $childAgent = $this->journal->idleAgent('Helper', 'read-only-helper')->agentCalled('Helper');

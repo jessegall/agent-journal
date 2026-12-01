@@ -68,7 +68,7 @@ final class TaskStartProgressTest extends TestCase
     {
         parent::setUp();
 
-        $agent = $this->journal->owner()->idleAgent('Worker', 'main-agent')->agentCalled('Worker');
+        $agent = $this->journal->owner()->idleAgent('Worker', 'agent')->agentCalled('Worker');
 
         $this->session = $this->app->make(StartSessions::class)
             ->start($agent, TestSelections::of('claude-code'), TestSelections::requestId())

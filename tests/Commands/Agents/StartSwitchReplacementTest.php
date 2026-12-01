@@ -67,7 +67,7 @@ final class StartSwitchReplacementTest extends TestCase
 
         $this->journal->owner();
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
-        $this->main = $this->journal->idleAgent('Main', 'main-agent')->agentCalled('Main');
+        $this->main = $this->journal->idleAgent('Main', 'agent')->agentCalled('Main');
     }
 
     public function test_after_a_proven_stop_the_replacement_starts_and_a_refused_one_fails_the_switch(): void
@@ -146,7 +146,7 @@ final class StartSwitchReplacementTest extends TestCase
         return new ProposedProfile(
             ProfileKey::from('journal-main'),
             'Main',
-            ProfileBase::mainAgent(),
+            ProfileBase::agent(),
             'Lead the work.',
             $tier,
             $preferredDriver,

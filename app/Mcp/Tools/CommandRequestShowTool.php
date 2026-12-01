@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Attributes\Name;
  * Shows a held command request: its line, state, the steps it waits on and the next one, its proposals and readers.
  */
 #[Name(self::NAME)]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
 #[Description(
     'A held command request: its line, its state, the steps it still waits on and the next one, and its proposals '
     .'and readers.',

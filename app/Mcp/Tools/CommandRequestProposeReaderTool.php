@@ -23,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Name(self::NAME)]
 #[IsDestructive(false)]
 #[Dispatches(ProposeReaderCommand::class)]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 #[Description(
     'Propose a reader of a held command request\'s output: the request, the revision of the declaration it reads, and '
     .'the reader definition, {"rules": [{"role": "...", "pattern": "..."}], "failure_field": "..."}. '

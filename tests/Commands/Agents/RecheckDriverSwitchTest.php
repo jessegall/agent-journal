@@ -54,7 +54,7 @@ final class RecheckDriverSwitchTest extends TestCase
             ActorReference::forUser(TestIds::of(1)),
             new OwnerAuthority('test'),
         );
-        $agent = $this->journal->idleAgent('Main agent', 'main-agent')->agentCalled('Main agent');
+        $agent = $this->journal->idleAgent('Main agent', 'agent')->agentCalled('Main agent');
         $this->session = $this->app->make(StartSessions::class)
             ->start($agent, TestSelections::of('claude-code'), TestSelections::requestId())
             ->session;

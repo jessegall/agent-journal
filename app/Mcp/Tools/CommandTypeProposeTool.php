@@ -23,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Name(self::NAME)]
 #[IsDestructive(false)]
 #[Dispatches(ProposeRuleDeclarationCommand::class)]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 #[Description(
     'Propose the command type a held command request waits on, for the owner to approve: a declaration file as '
     .'JSON text, {"declarations": [one declaration with its request_id, evidence, examples and rule]}.',

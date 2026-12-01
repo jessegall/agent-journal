@@ -114,7 +114,7 @@ function agentOn(facts: Partial<AgentOptionData> = {}): AgentOptionData {
     return {
         id: "agent-1",
         name: "Agent 1",
-        profileKey: "main-agent",
+        profileKey: "agent",
         isRetired: false,
         sessionId: "session-1",
         sessionGeneration: 2,

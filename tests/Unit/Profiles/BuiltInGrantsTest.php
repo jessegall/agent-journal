@@ -28,7 +28,7 @@ final class BuiltInGrantsTest extends TestCase
      * The reviewed grants of each base, as policy and access.
      */
     private const array GRANTS = [
-        'main-agent' => [
+        'agent' => [
             ['Domain\\Tasks\\Policies\\TaskPolicy', 'read'],
             ['Domain\\Tasks\\Policies\\TaskPolicy', 'create'],
             ['Domain\\Tasks\\Policies\\TaskPolicy', 'edit'],

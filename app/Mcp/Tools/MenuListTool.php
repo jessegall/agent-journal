@@ -23,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
  */
 #[IsReadOnly]
 #[Name('menu_list')]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description(
     'The menu library: each entry\'s driver, goal, builds proven on with a stale mark each, uses, last use and '
     .'state, newest first. Filter by driver and state.',

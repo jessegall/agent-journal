@@ -30,7 +30,7 @@ final class InstallBuiltInProfilesTest extends TestCase
         $installed = Profile::query()->count();
         $this->journal->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallBuiltInProfilesCommand());
 
-        $this->assertTrue(Profile::query()->where('key', 'main-agent')->exists());
+        $this->assertTrue(Profile::query()->where('key', 'agent')->exists());
         $this->assertSame($installed, Profile::query()->count());
     }
 }

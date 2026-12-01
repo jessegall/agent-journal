@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
  */
 #[IsReadOnly]
 #[Name('menu_show')]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description(
     'One menu library entry: steps with screen fingerprints and the label chosen or key pressed, step proofs and the '
     .'final proof, what it completes, its state and replacement, and per build whether it is stale, why and the '

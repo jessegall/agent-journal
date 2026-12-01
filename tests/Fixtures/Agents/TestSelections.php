@@ -56,7 +56,7 @@ final class TestSelections
             'requested_model_type' => 'named',
             'requested_model' => self::MODEL,
             'driver_source' => 'explicit',
-            'profile_key' => 'main-agent',
+            'profile_key' => 'agent',
             'profile_revision' => 1,
             'start_request_id' => self::requestId(),
         ];

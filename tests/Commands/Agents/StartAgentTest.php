@@ -18,12 +18,12 @@ use App\Agents\Enums\SessionProcessStatus;
 use App\Agents\Exceptions\StartPreviewStale;
 use App\Agents\Resolvers\Support\PendingStartSecrets;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Contracts\CommandRefusal;
+use App\Engine\Enums\RefusalCode;
 use App\Events\Sessions\StartAccepted;
 use App\Exceptions\AgentBusy;
 use App\Exceptions\HostUnavailable;
 use App\Exceptions\StartRefused;
-use App\Engine\Enums\RefusalCode;
-use App\Bus\Contracts\CommandRefusal;
 use App\Hosts\Contracts\DockerImageVerifier;
 use App\Hosts\Contracts\HostCapabilities;
 use App\Hosts\Enums\HostProcessPurpose;
@@ -128,7 +128,7 @@ final class StartAgentTest extends TestCase
                 'agent_id' => $this->researcher->id,
                 'driver' => 'claude-code',
                 'status' => 'active',
-                'profile_key' => 'main-agent',
+                'profile_key' => 'agent',
                 'profile_revision' => 1,
             ],
         );
@@ -497,7 +497,7 @@ final class StartAgentTest extends TestCase
             $relay,
             $project,
             $environment,
-            AgentCreation::create("{$name} main", 'main-agent', $workspace),
+            AgentCreation::create("{$name} main", 'agent', $workspace),
             new BindingFolder(
                 'root-'.bin2hex(random_bytes(4)),
                 "/Users/owner/{$name}",

@@ -85,7 +85,7 @@ final class DriverSwitchLinesTest extends TestCase
      */
     private function switchOf(bool $carriesConversation): array
     {
-        $this->journal->owner()->idleAgent(self::AGENT, 'main-agent');
+        $this->journal->owner()->idleAgent(self::AGENT, 'agent');
         $agent = $this->journal->agentCalled(self::AGENT);
 
         $chat = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', self::AGENT)

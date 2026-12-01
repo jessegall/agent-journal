@@ -119,7 +119,7 @@ func start(
 	request.Folder = folder.Root
 	request.AgentID = binding.MainAgentID
 	request.Driver = arguments[0]
-	request.Profile = "main-agent"
+	request.Profile = "agent"
 	opened, err := openMainRuntime(journal, state, request, binding.BindingID)
 	if err != nil {
 		return 1, err

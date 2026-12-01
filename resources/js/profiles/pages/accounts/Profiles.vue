@@ -15,7 +15,6 @@ import ProfileReader from "./partials/ProfileReader.vue";
 defineProps<{
     profiles: NonNullable<ProfilesPage["profiles"]>;
     shown: ProfilesPage["shown"];
-    mainAgentProfileKey: ProfilesPage["mainAgentProfileKey"];
 }>();
 
 setLayoutProps({ title: "Profiles" });
@@ -52,11 +51,6 @@ setLayoutProps({ title: "Profiles" });
                                 >
                                     <template #title>{{ row.label }}</template>
                                     <template #subline>{{ row.description }}</template>
-                                    <template #trail>
-                                        <template v-if="row.key === mainAgentProfileKey">
-                                            <StateBadge label="Used by main agent" tone="quiet" />
-                                        </template>
-                                    </template>
                                 </ListRow>
                             </Link>
                         </li>

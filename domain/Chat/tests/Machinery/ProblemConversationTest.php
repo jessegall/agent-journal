@@ -33,7 +33,7 @@ final class ProblemConversationTest extends TestCase
 
     public function test_the_owners_pair_chat_with_the_agent_and_its_chat_route(): void
     {
-        $this->journal->owner()->idleAgent('Agent 2', 'main-agent');
+        $this->journal->owner()->idleAgent('Agent 2', 'agent');
         $agent = ActorReference::forAgent($this->journal->agentCalled('Agent 2')->id);
 
         $first = $this->pair($agent);

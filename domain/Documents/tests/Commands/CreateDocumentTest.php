@@ -328,7 +328,7 @@ final class CreateDocumentTest extends TestCase
 
     public function test_a_document_of_a_project_shows_there_only_and_a_global_one_shows_everywhere(): void
     {
-        $this->journal->project('Shop')->agent('Ada')->agent('Cy', 'main-agent', 'Shop')->actAs('Owner');
+        $this->journal->project('Shop')->agent('Ada')->agent('Cy', 'agent', 'Shop')->actAs('Owner');
         $shop = $this->journal->projectCalled('Shop')->id;
         $this->bus()->run(new CreateDocumentCommand('Stock', 'Shop only', "Text\n", $shop));
         $this->bus()->run(new CreateDocumentCommand('Guide', 'For everyone', "Text\n", ProjectOwner::GLOBAL_KEY));
@@ -356,7 +356,7 @@ final class CreateDocumentTest extends TestCase
 
     public function test_a_report_belongs_to_the_project_of_the_agent_that_files_it(): void
     {
-        $this->journal->project('Shop')->agent('Cy', 'main-agent', 'Shop')->actAs('Cy');
+        $this->journal->project('Shop')->agent('Cy', 'agent', 'Shop')->actAs('Cy');
         $shop = $this->journal->projectCalled('Shop')->id;
 
         $this->bus()->run(new CreateReportCommand('Check', 'What we found', "Text\n", $shop));
@@ -417,7 +417,7 @@ final class CreateDocumentTest extends TestCase
 
         return $this->journal->inboxes()->post(
             $inbox,
-            $this->journal->idleAgent('Sender', 'main-agent')->agentCalled('Sender'),
+            $this->journal->idleAgent('Sender', 'agent')->agentCalled('Sender'),
             "Private plan\nDetails.",
         );
     }

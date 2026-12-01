@@ -183,7 +183,7 @@ final class MarkSilentSessionsTest extends TestCase
     private function secondRuntimeOn(EnrolledHost $host): OpenedRuntime
     {
         return $this->asOwner(new OpenAgentRuntimeCommand(
-            AgentCreation::create('Second agent', 'main-agent', $this->localWorkspace())->id,
+            AgentCreation::create('Second agent', 'agent', $this->localWorkspace())->id,
             $host->hostId,
             self::FOLDER,
             'claude-code',

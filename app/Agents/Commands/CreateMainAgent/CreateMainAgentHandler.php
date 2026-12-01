@@ -42,7 +42,7 @@ final readonly class CreateMainAgentHandler implements CommandHandler
 
         $actor = yield new CreateAgentCommand(
             $name,
-            ProfileBase::mainAgent()->key,
+            ProfileBase::agent()->key,
             $command->workspace,
             $command->access,
         );
@@ -75,7 +75,7 @@ final readonly class CreateMainAgentHandler implements CommandHandler
         $this->keys->forPart('start', fn () => $this->commands->run(new StartProfileMainCommand(
             strtolower((string) Str::ulid()),
             $actor->id,
-            ProfileKey::from(ProfileBase::mainAgent()->key),
+            ProfileKey::from(ProfileBase::agent()->key),
             ModelSelection::fromInput($command->model),
             $command->driver,
             chosenAccount: $command->account,

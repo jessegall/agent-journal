@@ -93,7 +93,7 @@ trait CommittedHookStack
         $workspace = TestProjects::localWorkspace();
         $agent = Agent::query()->find(TestIds::of(1)) ?? new Agent()->forceFill([
             'name' => 'Hook agent',
-            'profile_key' => 'main-agent',
+            'profile_key' => 'agent',
             'project_id' => $workspace->projectId,
         ]);
         $agent->id = TestIds::of(1);

@@ -52,7 +52,7 @@ final readonly class JobPermissionReader implements JobPermissionReaderContract
     {
         return $this->actors->startProfileAuthority()->map(
             fn (StartProfileAuthority $authority) => $authority->profileKey(),
-        )->getOrElse(DiscoveryProfile::MainAgent->value);
+        )->getOrElse(DiscoveryProfile::Agent->value);
     }
 
     private function allowsCommand(StartProfileAuthority $authority, Dispatches $write): bool

@@ -276,12 +276,12 @@ final class ConditionTreeTest extends TestCase
     private function mainAgentOn(string $driver): SkillContext
     {
         $snapshot = ProfileSnapshot::from([
-            'key' => ProfileKey::from('main-agent'),
+            'key' => ProfileKey::from('agent'),
             'revision' => 1,
-            'base' => ProfileBase::mainAgent(),
+            'base' => ProfileBase::agent(),
             'instructions' => 'Lead.',
             'preferredTier' => ModelTier::Inventive,
-            'start' => TestStartPolicies::for(ProfileBase::mainAgent()),
+            'start' => TestStartPolicies::for(ProfileBase::agent()),
             'authorization' => new ProfileAuthorization(AuthorizationType::Policies, [
                 new PolicyGrant(AssignmentRecipientPolicy::class, AccessType::Delegate),
             ]),

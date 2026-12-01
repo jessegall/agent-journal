@@ -41,7 +41,7 @@ final class PolicyValuesTest extends TestCase
 
     public function test_each_role_gets_its_section_51_grants(): void
     {
-        $main = ProfileBase::mainAgent()->defaultAccess()->paths[0];
+        $main = ProfileBase::agent()->defaultAccess()->paths[0];
         $resolver = ProfileBase::readOnlySubagent()->defaultAccess()->paths[0];
         $writer = ProfileBase::writingSubagent()->defaultAccess()->paths[0];
 
@@ -128,7 +128,7 @@ final class PolicyValuesTest extends TestCase
 
         $this->assertSame(
             AccessRuleType::Unclassified,
-            ProfileBase::mainAgent()->defaultAccess()->decide($escaping)->rule,
+            ProfileBase::agent()->defaultAccess()->decide($escaping)->rule,
         );
         $this->assertRefused(UnknownAccessType::class, fn () => AccessType::fromKey('unknown'));
     }
@@ -190,7 +190,7 @@ final class PolicyValuesTest extends TestCase
                 $budgets->wallSeconds,
             ],
         );
-        $this->assertSame(ExecutionModeType::ProtectedHost, ProfileBase::mainAgent()->defaultExecutionMode());
+        $this->assertSame(ExecutionModeType::ProtectedHost, ProfileBase::agent()->defaultExecutionMode());
         $this->assertSame(ExecutionModeType::RequiredContainer, ProfileBase::readOnlySubagent()->defaultExecutionMode());
         $this->assertSame(
             ExecutionModeType::RequiredContainer,

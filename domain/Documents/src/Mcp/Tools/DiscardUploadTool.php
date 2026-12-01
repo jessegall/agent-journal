@@ -22,7 +22,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[Name('uploads_discard')]
 #[Dispatches(DiscardUploadCommand::class)]
 #[Description('Discard a private upload and its chunks.')]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
 final class DiscardUploadTool extends JournalWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array

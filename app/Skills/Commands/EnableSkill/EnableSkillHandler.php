@@ -17,6 +17,12 @@ final readonly class EnableSkillHandler implements CommandHandler
     {
         $key = SkillKey::from($command->skill);
         $this->skills->find($key);
-        DisabledSkill::findOf($key)?->enable();
+        $disabled = DisabledSkill::findOf($key);
+
+        if ($disabled === null) {
+            return;
+        }
+
+        $disabled->enable();
     }
 }

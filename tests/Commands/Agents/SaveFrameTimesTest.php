@@ -52,7 +52,7 @@ final class SaveFrameTimesTest extends TestCase
         parent::setUp();
 
         $session = $this->app->make(StartSessions::class)->start(
-            $this->journal->idleAgent('Test agent', 'main-agent')->agentCalled('Test agent'),
+            $this->journal->idleAgent('Test agent', 'agent')->agentCalled('Test agent'),
             TestSelections::of('claude-code'),
             TestSelections::requestId(),
         )->session;

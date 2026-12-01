@@ -24,6 +24,7 @@ use App\Support\Recordings\Scenarios\ScenarioPlayer;
 use App\Support\Recordings\Scenarios\ScenarioRun;
 use App\Support\Recordings\Scenarios\ScenarioStep;
 use App\Values\FilePath;
+use App\Values\ProfileBase;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Config\Repository;
@@ -43,11 +44,6 @@ final class TestScenario
      * The host the scenario is played on.
      */
     private const string HOST = 'Recorded';
-
-    /**
-     * The profile every agent of a scenario starts with, as the recorder makes them.
-     */
-    private const string AGENT_PROFILE = 'journal-worker';
 
     /**
      * How long the restarted test host gets to allow its images again.
@@ -269,7 +265,7 @@ final class TestScenario
         $agents = [];
 
         foreach ($scenario->agentsMadeBeforePlay() as $agent) {
-            $this->journal->idleAgent($agent, self::AGENT_PROFILE);
+            $this->journal->idleAgent($agent, ProfileBase::agent()->key);
             $agents[$agent] = $this->journal->agentCalled($agent)->id;
         }
 

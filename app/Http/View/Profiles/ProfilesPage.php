@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\View\Profiles;
 
 use App\Http\Requests\Profiles\ProfilesRequest;
-use App\Models\Agents\MainAgentDesignation;
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
 use App\Sessions\Contracts\ProfileResolver;
@@ -32,8 +31,6 @@ final class ProfilesPage extends Data
 
     public readonly Lazy|ProfileDetail|null $shown;
 
-    public readonly Lazy|string|null $mainAgentProfileKey;
-
     public function __construct(
         // ----------[ Dependencies ]----------
 
@@ -46,7 +43,6 @@ final class ProfilesPage extends Data
     ) {
         $this->profiles = Lazy::closure(fn () => $this->resolveProfiles());
         $this->shown = Lazy::closure(fn () => $this->resolveShown());
-        $this->mainAgentProfileKey = Lazy::closure(fn () => $this->resolveMainAgentProfileKey());
     }
 
     // ----------[ Resolvers ]----------
@@ -64,11 +60,6 @@ final class ProfilesPage extends Data
         $key = $this->request->shownKey();
 
         return $key === null ? null : $this->detailOf($key);
-    }
-
-    private function resolveMainAgentProfileKey(): string|null
-    {
-        return MainAgentDesignation::resolveDesignatedProfileKey();
     }
 
     private function detailOf(ProfileKey $key): ProfileDetail

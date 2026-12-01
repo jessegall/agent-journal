@@ -77,7 +77,7 @@ final class JournalActingTest extends TestCase
 
     public function test_an_agent_with_a_row_keeps_its_own_project_when_bare_agents_are_placed_locally(): void
     {
-        $this->journal->placeBareAgentsInLocalProject()->owner()->project('Shop')->agent('Cy', 'main-agent', 'Shop')
+        $this->journal->placeBareAgentsInLocalProject()->owner()->project('Shop')->agent('Cy', 'agent', 'Shop')
             ->actAs('Cy');
 
         $this->assertEquals(

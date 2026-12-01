@@ -309,7 +309,7 @@ final class ActivateProfilesTest extends TestCase
         $image = 'journal-runner@sha256:'.str_repeat('a', 64);
         $this->app->instance(ArrangementSetting::class, ArrangementSetting::fromConfig('contained', 'acme', '{}'));
         $this->app->instance(AgentImage::class, AgentImage::fromConfig($image));
-        $this->activateProfile('journal-main', ProfileBase::mainAgent());
+        $this->activateProfile('journal-main', ProfileBase::agent());
         $this->activateProfile('journal-reviewer', ProfileBase::readOnlySubagent());
 
         $main = $this->resolver()->snapshotFor(ProfileKey::from('journal-main'))->start->execution;
@@ -323,7 +323,7 @@ final class ActivateProfilesTest extends TestCase
 
     public function test_each_built_in_profile_defaults_to_headless(): void
     {
-        $this->activateProfile('journal-main', ProfileBase::mainAgent());
+        $this->activateProfile('journal-main', ProfileBase::agent());
         $this->activateProfile('journal-reviewer', ProfileBase::readOnlySubagent());
         $this->activateProfile('journal-worker', ProfileBase::writingSubagent());
 
@@ -337,7 +337,7 @@ final class ActivateProfilesTest extends TestCase
 
     public function test_locally_the_main_agent_stays_on_the_protected_host_with_the_default_budget(): void
     {
-        $this->activateProfile('journal-main', ProfileBase::mainAgent());
+        $this->activateProfile('journal-main', ProfileBase::agent());
 
         $main = $this->resolver()->snapshotFor(ProfileKey::from('journal-main'))->start->execution;
 

@@ -22,7 +22,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[Name('uploads_commit')]
 #[Dispatches(CommitUploadCommand::class)]
 #[Description('Verify all bytes and seal the upload.')]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
 final class CommitUploadTool extends JournalWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array

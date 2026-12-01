@@ -81,7 +81,7 @@ final class CheckJobGrantTest extends TestCase
         $this->journal->mcpRequest($start, 'tools/call', ['name' => 'skills_edit', 'arguments' => (object) []])
             ->assertBadRequest()
             ->assertJsonPath('error.code', -32602);
-        $this->assign($start, $this->journal->signedStart('Main agent', 'main-agent'), Task::factory()->create())
+        $this->assign($start, $this->journal->signedStart('Main agent', 'agent'), Task::factory()->create())
             ->assertForbidden()
             ->assertJsonPath('code', 'forbidden');
         $this->assertSame(0, AssignmentRecord::query()->count());
@@ -106,7 +106,7 @@ final class CheckJobGrantTest extends TestCase
 
         $this->assertFalse($reads->allows(new ReadRequest('plans_list')));
         $this->journal->agentCall(
-            $this->journal->signedStart('Main agent', 'main-agent'),
+            $this->journal->signedStart('Main agent', 'agent'),
             'POST',
             '/agent/tasks/assigned',
             [],

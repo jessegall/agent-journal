@@ -183,7 +183,7 @@ final class RequestShareTest extends SharingTestCase
         $this->owner = $this->journal->ownerUser();
         $this->document = Document::query()->where('number', 1)->sole();
 
-        $start = $this->journal->signedStart('Main agent', 'main-agent');
+        $start = $this->journal->signedStart('Main agent', 'agent');
         $this->journal->relayAgentCommands($start);
 
         $this->artisan('share:request', ['alias' => 'doc', 'number' => '1', '--json' => true])

@@ -53,7 +53,7 @@ final class SaveCommandAliasTest extends TestCase
 
     public function test_the_same_name_stands_in_two_projects_and_each_agent_gets_its_own(): void
     {
-        $this->journal->owner()->project('Shop')->agent('Ada')->agent('Cy', 'main-agent', 'Shop');
+        $this->journal->owner()->project('Shop')->agent('Ada')->agent('Cy', 'agent', 'Shop');
         $shop = $this->journal->projectCalled('Shop');
         $this->artisan('processes:alias-save', ['name' => self::ALIAS, 'line' => 'php artisan test'])
             ->assertSuccessful();

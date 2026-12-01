@@ -52,7 +52,7 @@ trait SendsSignedHooks
     private function signReadyAgent(): void
     {
         config(['journal.processes.runner' => true]);
-        $this->start = $this->journal->signedStart('Main agent', 'main-agent');
+        $this->start = $this->journal->signedStart('Main agent', 'agent');
         $this->start->openRuntime($this->app, $this->journal->enrolledHost()->hostId);
         $this->asStartedAgent(fn () => $this->app->make(StackTransaction::class)->run(
             fn () => $this->app->make(SessionStateLifecycle::class)->open($this->target()),

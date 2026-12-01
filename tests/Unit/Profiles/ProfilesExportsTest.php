@@ -28,7 +28,7 @@ final class ProfilesExportsTest extends TestCase
         );
         $this->assertArrayNotHasKey('Domain\\Profiles\\', $composer['autoload']['psr-4']);
         $this->assertSame(
-            ['main-agent', 'writing-helper', 'read-only-helper'],
+            ['agent', 'writing-helper', 'read-only-helper'],
             array_column(ProfileBase::all(), 'key'),
         );
     }

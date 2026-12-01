@@ -34,7 +34,7 @@ final class SwitchPostTest extends GuardedRouteEntryTestCase
         $accountId = strtolower((string) Str::ulid());
 
         return RouteCall::as(Caller::User)
-            ->parameters(['profile' => 'main-agent'])
+            ->parameters(['profile' => 'agent'])
             ->payload([
                 'requestId' => $requestId,
                 'agentId' => $start->agent->id,
@@ -56,7 +56,7 @@ final class SwitchPostTest extends GuardedRouteEntryTestCase
             ->expects(SwitchAgentDriverCommand::class, [
                 'requestId' => $requestId,
                 'agentId' => $start->agent->id,
-                'profile' => ProfileKey::from('main-agent'),
+                'profile' => ProfileKey::from('agent'),
                 'expectedSessionId' => $start->session->id,
                 'expectedGeneration' => 0,
                 'target' => new DriverSwitchTarget(
@@ -75,11 +75,11 @@ final class SwitchPostTest extends GuardedRouteEntryTestCase
 
     public function test_a_switch_of_an_agent_with_no_session_keeps_the_choice_for_its_next_message(): void
     {
-        $agent = $this->journal->owner()->idleAgent('Main', 'main-agent')->agentCalled('Main');
+        $agent = $this->journal->owner()->idleAgent('Main', 'agent')->agentCalled('Main');
         $accountId = strtolower((string) Str::ulid());
         $this->journal->recordCommands();
 
-        $this->journal->route('POST', 'profiles.switch', ['profile' => 'main-agent'], payload: [
+        $this->journal->route('POST', 'profiles.switch', ['profile' => 'agent'], payload: [
             'requestId' => strtolower((string) Str::ulid()),
             'agentId' => $agent->id,
             'driver' => DefaultDrivers::CODEX,

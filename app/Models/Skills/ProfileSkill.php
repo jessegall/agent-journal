@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Models\Skills;
 
 use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
 use App\Events\Skills\ProfileSkillAccessChanged;
 use App\Models\Profiles\Profile;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
+use App\Records\Contracts\ReadableModel;
 use App\Skills\Enums\SkillAccess;
 use App\Support\ActorReference;
 use App\Values\SkillKey;
@@ -31,10 +33,11 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ProfileSkill extends JournalModel
+final class ProfileSkill extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use HasActorColumns;
+    use Linkable;
 
     /**
      * @return array<string, string>
@@ -51,7 +54,7 @@ final class ProfileSkill extends JournalModel
     /**
      * The profile's agents get the skill other than the default: none, or mandatory.
      */
-    public static function record(Profile $profile, SkillKey $key, SkillAccess $access, ActorReference $actor): self
+    public static function create(Profile $profile, SkillKey $key, SkillAccess $access, ActorReference $actor): self
     {
         $profileSkill = new self();
         $profileSkill->profile_id = $profile->id;
@@ -65,7 +68,7 @@ final class ProfileSkill extends JournalModel
         return $profileSkill;
     }
 
-    // ----------[ Transitions ]----------
+    // ----------[ Mutations ]----------
 
     /**
      * Changes what the profile's agents get; back to the default access, the row goes.
@@ -98,10 +101,22 @@ final class ProfileSkill extends JournalModel
      *
      * @return array<string, SkillAccess>
      */
-    public static function findAccessesOf(string $profileId): array
+    public static function resolveAccessesOf(string $profileId): array
     {
-        return self::query()->ofProfile($profileId)->orderBy('skill_key')->limit(1000)->get()
+        return self::query()->ofProfile($profileId)->bySkillKey()->limit(1000)->get()
             ->mapWithKeys(fn (self $row) => [$row->skill_key => $row->access])
+            ->all();
+    }
+
+    /**
+     * Each profile whose access to the skill differs from the default, by profile id.
+     *
+     * @return array<string, SkillAccess>
+     */
+    public static function resolveAccessesTo(SkillKey $key): array
+    {
+        return self::query()->ofSkill($key->key)->limit(1000)->get()
+            ->mapWithKeys(fn (self $row) => [$row->profile_id => $row->access])
             ->all();
     }
 
@@ -123,5 +138,14 @@ final class ProfileSkill extends JournalModel
     protected function ofSkill(Builder $query, string $skillKey): void
     {
         $query->where('skill_key', $skillKey);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function bySkillKey(Builder $query): void
+    {
+        $query->orderBy('skill_key');
     }
 }

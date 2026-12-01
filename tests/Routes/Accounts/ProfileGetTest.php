@@ -22,9 +22,9 @@ final class ProfileGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner()->installProfiles();
 
-        $this->actingAs($journal->ownerUser())->get(route('accounts.profile', ['profile' => 'main-agent']))->assertInertia(
+        $this->actingAs($journal->ownerUser())->get(route('accounts.profile', ['profile' => 'agent']))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
-                ->where('shown.key', 'main-agent')
+                ->where('shown.key', 'agent')
                 ->where('shown.isRetired', false)
                 ->has('shown.tier')
                 ->has('shown.rules.groups')
@@ -38,7 +38,7 @@ final class ProfileGetTest extends GuardedRouteEntryTestCase
 
         return RouteCall::as(Caller::User)
             ->parameters([
-                'profile' => 'main-agent',
+                'profile' => 'agent',
             ])
             ->hiddenFrom('Member');
     }

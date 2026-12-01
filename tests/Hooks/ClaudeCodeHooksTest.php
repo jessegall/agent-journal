@@ -446,7 +446,7 @@ final class ClaudeCodeHooksTest extends TestCase
     private function startIdleAgent(): StartedAgent
     {
         return $this->app->make(StartSessions::class)->start(
-            $this->journal->idleAgent('Test agent', 'main-agent')->agentCalled('Test agent'),
+            $this->journal->idleAgent('Test agent', 'agent')->agentCalled('Test agent'),
             TestSelections::of('claude-code'),
             TestSelections::requestId(),
         );

@@ -42,7 +42,7 @@ final class ProblemHelpTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->installProfiles()->owner()->idleAgent('Agent 2', 'main-agent')->idleAgent('Agent 3', 'main-agent');
+        $this->journal->installProfiles()->owner()->idleAgent('Agent 2', 'agent')->idleAgent('Agent 3', 'agent');
         $this->owner = $this->app->make(JournalAdmission::class)->owner();
     }
 

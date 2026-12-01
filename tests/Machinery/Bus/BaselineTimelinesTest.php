@@ -472,7 +472,7 @@ final class BaselineTimelinesTest extends TestCase
 
     private function startedSession(): AgentSession
     {
-        $agent = $this->journal->idleAgent('Worker', 'main-agent')->agentCalled('Worker');
+        $agent = $this->journal->idleAgent('Worker', 'agent')->agentCalled('Worker');
 
         return $this->app->make(StartSessions::class)
             ->start($agent, TestSelections::of('claude-code'), TestSelections::requestId())

@@ -97,7 +97,7 @@ final class RecordBindingRuntimeTest extends TestCase
                 'folder' => $binding->canonical_root,
                 'agentId' => $binding->main_agent_id,
                 'driver' => 'claude-code',
-                'profile' => 'main-agent',
+                'profile' => 'agent',
                 'model' => 'opus',
                 ...$changes,
             ],

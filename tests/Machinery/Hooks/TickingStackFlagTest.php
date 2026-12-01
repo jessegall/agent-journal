@@ -102,7 +102,7 @@ final class TickingStackFlagTest extends TestCase
     private function start(): StartedAgent
     {
         return $this->app->make(StartSessions::class)->start(
-            $this->journal->idleAgent('Test agent '.++$this->startCount, 'main-agent')->agentCalled('Test agent '.$this->startCount),
+            $this->journal->idleAgent('Test agent '.++$this->startCount, 'agent')->agentCalled('Test agent '.$this->startCount),
             TestSelections::of('claude-code'),
             TestSelections::requestId(),
         );

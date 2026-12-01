@@ -24,7 +24,7 @@ final class ProfilesGetTest extends GuardedRouteEntryTestCase
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.profiles'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
-                ->where('profiles', fn ($profiles) => collect($profiles)->contains('key', 'main-agent'))
+                ->where('profiles', fn ($profiles) => collect($profiles)->contains('key', 'agent'))
                 ->where('shown', null),
         );
     }

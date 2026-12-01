@@ -35,7 +35,7 @@ trait BuildsTickingStacks
         string $plainType = 'test.plain',
         string $subjectValue = 'subject',
     ): AgentStackRow {
-        $agent = AgentCreation::create('Ticking agent', 'main-agent', $this->localWorkspace());
+        $agent = AgentCreation::create('Ticking agent', 'agent', $this->localWorkspace());
         $session = $this->app->make(AgentSessions::class)->start(
             $agent,
             TestSelections::of(),

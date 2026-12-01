@@ -23,7 +23,7 @@ final class NewChatGetTest extends GuardedRouteEntryTestCase
 {
     public function test_the_page_shows_the_chat_bar_and_no_conversation(): void
     {
-        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'main-agent');
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
 
         $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ChatController::NEW_CHAT_PAGE)
@@ -31,7 +31,8 @@ final class NewChatGetTest extends GuardedRouteEntryTestCase
                 ->missing('chat.conversation')
                 ->etc(),
         );
-        $this->assertSame(0, Inbox::query()->unnamed()->count());
+        $chats = Inbox::query()->unnamed()->count();
+        $this->assertSame(0, $chats);
     }
 
     protected static function bootedDomains(): array

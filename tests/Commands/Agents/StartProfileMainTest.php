@@ -71,7 +71,7 @@ final class StartProfileMainTest extends TestCase
 
         $this->journal->owner();
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
-        $this->main = $this->journal->idleAgent('Main', 'main-agent')->agentCalled('Main');
+        $this->main = $this->journal->idleAgent('Main', 'agent')->agentCalled('Main');
     }
 
     public function test_default_resolves_to_the_profiles_model_and_revision(): void
@@ -131,7 +131,7 @@ final class StartProfileMainTest extends TestCase
 
         $explicit = $this->start('default', 'codex', $requestId, DriverType::Headless, $chosen);
         $repeated = $this->start('default', 'codex', $requestId, DriverType::Headless, $chosen);
-        $this->main = $this->journal->idleAgent('Second main', 'main-agent')->agentCalled('Second main');
+        $this->main = $this->journal->idleAgent('Second main', 'agent')->agentCalled('Second main');
         $automatic = $this->start('default', 'claude-code');
 
         $this->assertSame([$explicit->sessionId, false], [$repeated->sessionId, $repeated->isNewSession]);
@@ -240,7 +240,7 @@ final class StartProfileMainTest extends TestCase
         return new ProposedProfile(
             ProfileKey::from('journal-main'),
             'Main',
-            ProfileBase::mainAgent(),
+            ProfileBase::agent(),
             'Lead the work.',
             $tier,
             $preferredDriver,

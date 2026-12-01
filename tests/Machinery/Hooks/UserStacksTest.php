@@ -120,7 +120,7 @@ final class UserStacksTest extends TestCase
      */
     private function start(): StartedAgent
     {
-        $agent = $this->journal->idleAgent('Test agent '.++$this->startCount, 'main-agent')->agentCalled('Test agent '.$this->startCount);
+        $agent = $this->journal->idleAgent('Test agent '.++$this->startCount, 'agent')->agentCalled('Test agent '.$this->startCount);
 
         return $this->app->make(StartSessions::class)->start(
             $agent,

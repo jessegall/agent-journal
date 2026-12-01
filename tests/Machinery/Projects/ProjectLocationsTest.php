@@ -275,7 +275,7 @@ final class ProjectLocationsTest extends TestCase
             $relay,
             $home,
             $folderEnvironment,
-            $this->journal->idleAgent($main, 'main-agent', $project)->agentCalled($main),
+            $this->journal->idleAgent($main, 'agent', $project)->agentCalled($main),
             new BindingFolder(
                 'root-'.bin2hex(random_bytes(4)),
                 '/Users/owner/'.strtolower($project),

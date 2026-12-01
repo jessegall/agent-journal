@@ -21,7 +21,7 @@ final class MarkRunsStaleTest extends TestCase
 
     public function test_only_the_unfinished_runs_of_the_project_go_stale_and_are_counted(): void
     {
-        $this->journal->owner()->project('Shop')->agent('Runner')->agent('Shopper', 'main-agent', 'Shop')
+        $this->journal->owner()->project('Shop')->agent('Runner')->agent('Shopper', 'agent', 'Shop')
             ->actAs('Shopper')
             ->processRun('Elsewhere', 'cat composer.json')
             ->runningPart('Elsewhere', new PartKey(1, 1, 'cat'));

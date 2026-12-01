@@ -17,18 +17,13 @@ use Tests\Support\ScanCache\FileScan;
  */
 final readonly class StopHoldWriteScan implements FileScan
 {
-    /**
-     * The runtime hold writers a Stop's hold went through before it moved onto the stack.
-     */
-    private const array HOLD_WRITERS = ['holdRuntime', 'releaseHold'];
-
     private const string PAUSE = 'pauseFor';
 
     private const string STOP_HOLD = 'Interrupted';
 
     public function key(): string
     {
-        return 'stop-hold-writes-1';
+        return 'stop-hold-writes-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -51,7 +46,7 @@ final readonly class StopHoldWriteScan implements FileScan
 
         $name = self::nameOf($node);
 
-        return in_array($name, self::HOLD_WRITERS, true) || ($name === self::PAUSE && self::pausesForStop($node));
+        return $name === self::PAUSE && self::pausesForStop($node);
     }
 
     private static function pausesForStop(Expr\MethodCall|Expr\NullsafeMethodCall $call): bool

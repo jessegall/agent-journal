@@ -25,7 +25,7 @@ final class StartEffortTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
         $selections = $this->app->make(ProfileSelectionsContract::class);
-        $profile = ProfileKey::from('main-agent');
+        $profile = ProfileKey::from('agent');
         $model = ModelSelection::fromInput('default');
 
         $chosen = $selections->select($profile, $model, DefaultDrivers::CLAUDE_CODE, 'low')->selection;

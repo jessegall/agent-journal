@@ -9,13 +9,13 @@ vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
 
-const rows = [{ key: "main-agent", label: "Main agent", description: "Talks with you" }];
+const rows = [{ key: "agent", label: "Agent", description: "Talks with you" }];
 const detail: ProfileDetail = {
-    key: "main-agent",
-    label: "Main agent",
+    key: "agent",
+    label: "Agent",
     description: "Talks with you",
     isRetired: false,
-    type: "Main agent",
+    type: "Agent",
     tier: "Strongest",
     tierDescription: "Hard work.",
     preferredDriver: null,
@@ -26,15 +26,14 @@ const detail: ProfileDetail = {
 
 describe("the Profiles page", () => {
     it("links each profile to its own address and asks to choose one", () => {
-        const view = mount(Profiles, { props: { profiles: rows, shown: null, mainAgentProfileKey: "main-agent" } });
+        const view = mount(Profiles, { props: { profiles: rows, shown: null } });
 
-        expect(view.get("[data-profiles] a").attributes("href")).toBe("/accounts/profiles/main-agent");
-        expect(view.get("[data-profiles] a").text()).toMatch(/Used by main agent/);
+        expect(view.get("[data-profiles] a").attributes("href")).toBe("/accounts/profiles/agent");
         expect(view.text()).toContain("Choose a profile to read it.");
     });
 
     it("reads the profile named with the rules it works under", () => {
-        const view = mount(Profiles, { props: { profiles: rows, shown: detail, mainAgentProfileKey: null } });
+        const view = mount(Profiles, { props: { profiles: rows, shown: detail } });
 
         expect(view.get("[data-profile-reader]").text()).toContain("Strongest");
         expect(view.get("[data-profile-rules]").text()).toContain("Plain words");
@@ -42,7 +41,7 @@ describe("the Profiles page", () => {
 
     it("says only that a retired profile is retired", () => {
         const view = mount(Profiles, {
-            props: { profiles: rows, shown: { ...detail, isRetired: true }, mainAgentProfileKey: null },
+            props: { profiles: rows, shown: { ...detail, isRetired: true } },
         });
 
         expect(view.find("[data-profile-retired]").exists()).toBe(true);

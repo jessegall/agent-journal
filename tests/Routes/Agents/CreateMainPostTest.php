@@ -27,7 +27,7 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
 {
     public function test_two_new_chats_make_two_main_agents_each_keeping_its_choice_for_its_first_start(): void
     {
-        $this->journal->owner()->idleAgent('Main', 'main-agent');
+        $this->journal->owner()->idleAgent('Main', 'agent');
 
         foreach (['claude-opus-5-5', 'claude-sonnet-5-5'] as $model) {
             $this->journal->route('POST', 'agents.create-main', payload: [
@@ -36,7 +36,7 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
             ])->assertRedirect()->assertInertiaFlash(CreateMainAgentController::CREATED_AGENT);
         }
 
-        $made = Agent::query()->where('profile_key', ProfileBase::mainAgent()->key)->where('name', 'like', 'Agent %')
+        $made = Agent::query()->where('profile_key', ProfileBase::agent()->key)->where('name', 'like', 'Agent %')
             ->orderBy('name')->get();
 
         $this->assertSame(['Agent 2', 'Agent 3'], $made->pluck('name')->all());
@@ -48,7 +48,7 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
 
     public function test_a_lost_reply_asked_again_answers_the_same_agent_and_a_changed_body_makes_none(): void
     {
-        $this->journal->owner()->idleAgent('Main', 'main-agent');
+        $this->journal->owner()->idleAgent('Main', 'agent');
         $body = [
             'driver' => DefaultDrivers::CLAUDE_CODE,
             'model' => 'claude-opus-5-5',
@@ -70,7 +70,7 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
 
     public function test_a_place_the_owner_can_not_start_in_makes_no_agent_and_names_nothing_of_it(): void
     {
-        $this->journal->owner()->idleAgent('Main', 'main-agent');
+        $this->journal->owner()->idleAgent('Main', 'agent');
         $agents = Agent::query()->count();
 
         $this->journal->route('POST', 'agents.create-main', payload: [

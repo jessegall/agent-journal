@@ -35,7 +35,7 @@ final class ProfileShowCommand extends Command
         $this->line("Revision: {$revision->revision}");
         $this->line("Starts from: {$revision->base->label}");
         $this->line("Model: {$revision->preferred_tier->label()}");
-        $accesses = ProfileSkill::findAccessesOf($profile->id);
+        $accesses = ProfileSkill::resolveAccessesOf($profile->id);
         $this->line('Mandatory skills: '.$this->keysWith($accesses, SkillAccess::Mandatory));
         $this->line('Skills it does not get: '.$this->keysWith($accesses, SkillAccess::None));
 

@@ -28,7 +28,7 @@ final class StartMainPostTest extends GuardedRouteEntryTestCase
 {
     public function test_the_start_picker_starts_the_session_in_its_chat_at_the_effort_chosen(): void
     {
-        $agent = $this->journal->owner()->idleAgent('Agent 4', 'main-agent')->agentCalled('Agent 4');
+        $agent = $this->journal->owner()->idleAgent('Agent 4', 'agent')->agentCalled('Agent 4');
         $requestId = strtolower((string) Str::ulid());
         $accountId = strtolower((string) Str::ulid());
         $this->journal->recordCommands()->recorderReply(
@@ -36,7 +36,7 @@ final class StartMainPostTest extends GuardedRouteEntryTestCase
             self::receiptFor($requestId, $agent->id),
         );
 
-        $this->journal->route('POST', 'profiles.start-main', ['profile' => 'main-agent'], payload: [
+        $this->journal->route('POST', 'profiles.start-main', ['profile' => 'agent'], payload: [
             'requestId' => $requestId,
             'agentId' => $agent->id,
             'driver' => DefaultDrivers::CLAUDE_CODE,
@@ -59,7 +59,7 @@ final class StartMainPostTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $agent = $journal->owner()->idleAgent('Main', 'main-agent')->agentCalled('Main');
+        $agent = $journal->owner()->idleAgent('Main', 'agent')->agentCalled('Main');
         $requestId = strtolower((string) Str::ulid());
         $accountId = strtolower((string) Str::ulid());
 

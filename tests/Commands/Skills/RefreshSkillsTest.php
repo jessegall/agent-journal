@@ -148,7 +148,7 @@ final class RefreshSkillsTest extends TestCase
 
     private function start(): AgentSession
     {
-        $agent = $this->journal->idleAgent('Main', 'main-agent')->agentCalled('Main');
+        $agent = $this->journal->idleAgent('Main', 'agent')->agentCalled('Main');
         $session = new AgentSession()->forceFill(TestSelections::sessionColumns());
         $session->agent_id = $agent->id;
         $session->status = SessionStatus::Active;

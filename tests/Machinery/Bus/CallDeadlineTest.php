@@ -73,7 +73,7 @@ final class CallDeadlineTest extends TestCase
 
     public function test_a_call_signed_25_seconds_ago_is_refused_before_any_handler_runs(): void
     {
-        $start = $this->journal->signedStart('Main agent', 'main-agent');
+        $start = $this->journal->signedStart('Main agent', 'agent');
 
         $this->journal->mcpRequest(
             $start,

@@ -6,7 +6,6 @@ namespace Tests\Machinery\Seeding;
 
 use App\Hooks\Enums\ContextStartType;
 use App\Models\Agents\Agent;
-use App\Models\Agents\MainAgentDesignation;
 use App\Sessions\Enums\SessionStatus;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
@@ -33,22 +32,11 @@ final class JournalAgentsTest extends TestCase
         'session_tokens',
         'agent_stacks',
         'hook_calls',
-        'main_agent_designations',
         'inboxes',
         'inbox_members',
         'command_receipts',
         'links',
     ];
-
-    public function test_the_installation_gets_one_designated_main_agent(): void
-    {
-        $this->journal->installMainAgent();
-
-        $this->assertSame(
-            MainAgentDesignation::resolveDesignatedAgent()->id,
-            Agent::query()->sole()->id,
-        );
-    }
 
     public function test_a_session_falls_silent_and_a_heartbeat_makes_it_active_again(): void
     {

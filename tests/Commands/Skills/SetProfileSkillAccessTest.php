@@ -35,11 +35,11 @@ final class SetProfileSkillAccessTest extends TestCase
     {
         $this->journal->installProfiles();
 
-        $this->journal->asOwner(new SetProfileSkillAccessCommand('main-agent', 'journal-shell', SkillAccess::Mandatory));
+        $this->journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal-shell', SkillAccess::Mandatory));
         $mandatory = $this->accessesOfMainAgent();
-        $this->journal->asOwner(new SetProfileSkillAccessCommand('main-agent', 'journal-shell', SkillAccess::None));
+        $this->journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal-shell', SkillAccess::None));
         $none = $this->accessesOfMainAgent();
-        $this->journal->asOwner(new SetProfileSkillAccessCommand('main-agent', 'journal-shell', SkillAccess::Access));
+        $this->journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal-shell', SkillAccess::Access));
 
         $this->assertSame(
             [['journal-shell' => SkillAccess::Mandatory], ['journal-shell' => SkillAccess::None], []],
@@ -51,7 +51,7 @@ final class SetProfileSkillAccessTest extends TestCase
     {
         $this->journal->installProfiles();
 
-        $this->journal->asOwner(new SetProfileSkillAccessCommand('main-agent', 'journal-shell', SkillAccess::Access));
+        $this->journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal-shell', SkillAccess::Access));
 
         $this->assertSame([], $this->accessesOfMainAgent());
     }
@@ -61,7 +61,7 @@ final class SetProfileSkillAccessTest extends TestCase
         $this->journal->installProfiles();
         $this->expectException(SkillAlwaysOn::class);
 
-        $this->journal->asOwner(new SetProfileSkillAccessCommand('main-agent', 'journal', SkillAccess::None));
+        $this->journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal', SkillAccess::None));
     }
 
     public function test_an_unknown_profile_is_refused(): void
@@ -76,6 +76,6 @@ final class SetProfileSkillAccessTest extends TestCase
      */
     private function accessesOfMainAgent(): array
     {
-        return ProfileSkill::findAccessesOf(Profile::findByKey(ProfileKey::from('main-agent'))->id);
+        return ProfileSkill::resolveAccessesOf(Profile::findByKey(ProfileKey::from('agent'))->id);
     }
 }

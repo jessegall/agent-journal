@@ -9,5 +9,8 @@ namespace App\Web\Contracts;
  */
 interface HomeDestination
 {
+    /**
+     * The page Home opens; none while no domain makes one the journal's front.
+     */
     public function address(): string|null;
 }

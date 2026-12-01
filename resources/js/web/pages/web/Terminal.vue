@@ -6,11 +6,11 @@ import AgentTerminalPart from "./AgentTerminalPart.vue";
 /**
  * An agent's terminal, the whole page.
  */
-defineProps<{ terminal: TerminalPage["terminal"]; chatUrl: TerminalPage["chatUrl"] }>();
+defineProps<{ terminal: TerminalPage["terminal"]; conversationUrl: TerminalPage["conversationUrl"] }>();
 
 setLayoutProps({ title: "Terminal" });
 </script>
 
 <template>
-    <div class="h-full"><AgentTerminalPart v-bind="terminal" :chat-url="chatUrl" /></div>
+    <div class="h-full"><AgentTerminalPart v-bind="terminal" :chat-url="conversationUrl" /></div>
 </template>

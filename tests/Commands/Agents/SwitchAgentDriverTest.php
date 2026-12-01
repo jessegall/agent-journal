@@ -71,7 +71,7 @@ final class SwitchAgentDriverTest extends TestCase
 
         $this->journal->owner()->showDriverArrangements();
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
-        $this->main = $this->journal->idleAgent('Main', 'main-agent')->agentCalled('Main');
+        $this->main = $this->journal->idleAgent('Main', 'agent')->agentCalled('Main');
     }
 
     public function test_a_repeated_switch_makes_one_switch_refused_for_lack_of_a_host(): void
@@ -177,7 +177,7 @@ final class SwitchAgentDriverTest extends TestCase
         return new ProposedProfile(
             ProfileKey::from('journal-main'),
             'Main',
-            ProfileBase::mainAgent(),
+            ProfileBase::agent(),
             'Lead the work.',
             $tier,
             $preferredDriver,

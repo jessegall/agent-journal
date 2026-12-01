@@ -128,7 +128,7 @@ final class CreateTaskTest extends TestCase
 
     public function test_a_task_of_an_agent_belongs_to_its_project_and_is_missing_under_another(): void
     {
-        $this->journal->project('Shop')->agent('Cy', 'main-agent', 'Shop')->agent('Ada')->actAs('Cy');
+        $this->journal->project('Shop')->agent('Cy', 'agent', 'Shop')->agent('Ada')->actAs('Cy');
         $shop = $this->journal->projectCalled('Shop')->id;
 
         $taskId = $this->journal->run(new CreateTaskCommand('Stock it', 'The shelves are full.', $shop));

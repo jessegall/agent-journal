@@ -23,7 +23,7 @@ final class ConversationGetTest extends GuardedRouteEntryTestCase
 {
     public function test_the_page_reads_the_chat_its_address_names(): void
     {
-        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'main-agent');
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
         $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
 
@@ -44,7 +44,7 @@ final class ConversationGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->installProfiles()->idleAgent('Agent 2', 'main-agent');
+        $journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
         $inbox = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')->pairChatOf('Owner', 'Agent 2');
 
         return RouteCall::as(Caller::User)->parameters(['conversation' => $inbox->id]);

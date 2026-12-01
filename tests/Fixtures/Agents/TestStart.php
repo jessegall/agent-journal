@@ -45,7 +45,7 @@ final readonly class TestStart
         return new self($agent, $session, $token);
     }
 
-    public static function start(string $profileKey = 'main-agent'): self
+    public static function start(string $profileKey = 'agent'): self
     {
         $agent = AgentCreation::create('Test agent', $profileKey, TestProjects::localWorkspace());
         $sessions = Container::getInstance()->make(AgentSessions::class);

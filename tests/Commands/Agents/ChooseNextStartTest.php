@@ -26,7 +26,7 @@ final class ChooseNextStartTest extends TestCase
 
     public function test_the_first_choice_is_kept_and_a_later_one_takes_its_place(): void
     {
-        $agentId = $this->journal->owner()->idleAgent('Main', 'main-agent')->agentCalled('Main')->id;
+        $agentId = $this->journal->owner()->idleAgent('Main', 'agent')->agentCalled('Main')->id;
 
         $this->journal->asOwner(new ChooseNextStartCommand($agentId, 'claude-code-headless', 'opus', new ChosenAccount(self::FIRST_ACCOUNT, 1)));
         $first = AgentStartChoice::findFor($agentId);
@@ -45,7 +45,7 @@ final class ChooseNextStartTest extends TestCase
 
     public function test_a_later_choice_keeps_the_effort_the_agent_was_given(): void
     {
-        $agentId = $this->journal->owner()->idleAgent('Main', 'main-agent')
+        $agentId = $this->journal->owner()->idleAgent('Main', 'agent')
             ->withAgent('Main', fn (TestAgent $main) => $main
                 ->keepStartChoice('codex-headless', 'gpt-6-luna', 'medium'))
             ->agentCalled('Main')->id;

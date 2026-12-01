@@ -14,7 +14,7 @@ use App\Notifications\Contracts\NotificationTargets;
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
 use App\Providers\TypeScriptServiceProvider;
 use App\Support\ProjectCode;
-use App\Web\Contracts\AgentChatAddress;
+use App\Web\Contracts\AgentConversationAddress;
 use App\Web\Contracts\HomeDestination;
 use Domain\Chat\Contracts\Docking\CardEncoder as CardEncoderContract;
 use Domain\Chat\Contracts\Docking\DestinationGate as DestinationGateContract;
@@ -60,7 +60,7 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->tag([DockNodeTypes::class], TypeScriptServiceProvider::PROVIDER_TAG);
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
         $this->app->bind(HomeDestination::class, ChatHome::class);
-        $this->app->bind(AgentChatAddress::class, ChatOfAgent::class);
+        $this->app->bind(AgentConversationAddress::class, ChatOfAgent::class);
         $this->app->bind(MainAgentChatsContract::class, MainAgentChats::class);
         $this->app->bind(InboxParticipationEnding::class, ChatDepartures::class);
     }

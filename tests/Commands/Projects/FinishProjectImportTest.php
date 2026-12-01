@@ -10,14 +10,13 @@ use App\Models\Projects\ProjectImport;
 use App\Projects\Commands\FinishProjectImport\FinishProjectImportCommand;
 use App\Projects\Enums\ProjectCloneResult;
 use App\Projects\Enums\ProjectImportStatus;
-use App\Projects\Enums\ProjectSourceType;
 use App\Support\ActorReference;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A published clone becomes exactly one project with its environment and main agent, even delivered twice; a result
+ * A published clone becomes exactly one project with its environment and no agent, even delivered twice; a result
  * of an attempt no longer current changes nothing, and a failure keeps its reason for a retry (stories 'Open the new
  * project', 'Recover publication', 'Double submit').
  */
@@ -26,7 +25,7 @@ final class FinishProjectImportTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_published_clone_makes_one_project_with_its_environment_and_main_agent_once(): void
+    public function test_a_published_clone_makes_one_project_with_its_environment_and_no_agent_once(): void
     {
         $import = $this->reserved();
         $projects = Project::query()->count();
@@ -35,10 +34,15 @@ final class FinishProjectImportTest extends TestCase
         $again = $this->finish($import, 1, ProjectCloneResult::Published);
 
         $read = ProjectImport::query()->findOrFail($import->id);
-        $main = Agent::query()->where('project_id', $first)->sole()->currentWorkspace()->get();
         $this->assertSame(
-            [$first, $projects + 1, ProjectImportStatus::Ready, $read->environment_id, ProjectSourceType::Import],
-            [$again, Project::query()->count(), $read->status, $main->environmentId, $main->sourceType],
+            [$first, $projects + 1, ProjectImportStatus::Ready, true, 0],
+            [
+                $again,
+                Project::query()->count(),
+                $read->status,
+                $read->environment_id !== null,
+                Agent::query()->where('project_id', $first)->count(),
+            ],
         );
     }
 

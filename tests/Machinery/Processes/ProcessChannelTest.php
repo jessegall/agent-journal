@@ -41,7 +41,7 @@ final class ProcessChannelTest extends TestCase
 
         ProcessOutputDisk::fake();
         config(['journal.processes.runner' => true]);
-        $this->start = $this->journal->signedStart('Main agent', 'main-agent');
+        $this->start = $this->journal->signedStart('Main agent', 'agent');
         $this->journal->relayAgentCommands($this->start);
         $this->folder = sys_get_temp_dir().'/channel-'.bin2hex(random_bytes(4));
         mkdir($this->folder);

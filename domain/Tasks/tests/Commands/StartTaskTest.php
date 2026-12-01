@@ -227,7 +227,7 @@ final class StartTaskTest extends TestCase
 
     public function test_the_start_and_its_repeat_each_name_the_actor_that_started_the_task(): void
     {
-        $agent = $this->journal->idleAgent('Worker', 'main-agent')->agentCalled('Worker');
+        $agent = $this->journal->idleAgent('Worker', 'agent')->agentCalled('Worker');
 
         $this->session = $this->app->make(StartSessions::class)
             ->start($agent, TestSelections::of('claude-code'), TestSelections::requestId())
@@ -264,7 +264,7 @@ final class StartTaskTest extends TestCase
 
     public function test_a_failure_after_the_push_leaves_no_task_run_or_stack_change(): void
     {
-        $agent = $this->journal->idleAgent('Worker', 'main-agent')->agentCalled('Worker');
+        $agent = $this->journal->idleAgent('Worker', 'agent')->agentCalled('Worker');
 
         $this->session = $this->app->make(StartSessions::class)
             ->start($agent, TestSelections::of('claude-code'), TestSelections::requestId())

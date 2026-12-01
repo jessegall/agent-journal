@@ -8,7 +8,6 @@ use App\Access\AccessSettings;
 use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
 use App\Accounts\Enums\CommandEntry;
 use App\Agents\AgentCreation;
-use App\Agents\Commands\InstallMainAgent\InstallMainAgentCommand;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Drivers\Contracts\DriverCompatibilities;
 use App\Bus\EventUnitLifecycle;
@@ -261,18 +260,6 @@ final class TestJournal
     }
 
     /**
-     * The installation's main agent, made in the local project and designated, as agents:install does.
-     */
-    public function installMainAgent(): self
-    {
-        $this->installInboxes();
-        $project = TestProjects::local();
-        $this->runAsJournal(CommandEntry::HostControl, 'main agent install', new InstallMainAgentCommand($project->id));
-
-        return $this;
-    }
-
-    /**
      * The session's agent stopped under the stop id, opening its attempt under the session's frozen stop conditions,
      * as the profile state's open command does.
      */
@@ -324,7 +311,7 @@ final class TestJournal
      */
     public function agent(
         string $name,
-        string $profile = 'main-agent',
+        string $profile = 'agent',
         string|NoProject|null $project = null,
     ): self {
         $this->idleAgent($name, $profile, $project);
@@ -339,7 +326,7 @@ final class TestJournal
      */
     public function idleAgent(
         string $name,
-        string $profile = 'main-agent',
+        string $profile = 'agent',
         string|NoProject|null $project = null,
     ): self {
         $name = trim($name);
@@ -725,7 +712,7 @@ final class TestJournal
      */
     public function signedStart(
         string $name,
-        string $profile = 'main-agent',
+        string $profile = 'agent',
         string|NoProject|null $project = null,
     ): TestStart {
         return $this->idleAgent($name, $profile, $project)->startSession($name, $name)->testStartCalled($name);

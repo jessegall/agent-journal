@@ -138,7 +138,7 @@ final class WriteToolTest extends CommandBusTestCase
         $this->installCommandModules(...$middleware);
         $this->journal->actAsUserId(TestIds::of(7));
         $this->app->make(CommandBus::class)->run(new ActivateProfilesCommand(TestProposals::of(
-            TestProposals::profile(self::PROFILE, ProfileBase::mainAgent()),
+            TestProposals::profile(self::PROFILE, ProfileBase::agent()),
         )));
         $catalogue = new McpCatalogue(
             $this->app->make(CommandRegistry::class),
