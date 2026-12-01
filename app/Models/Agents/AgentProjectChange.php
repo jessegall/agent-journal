@@ -164,7 +164,7 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
      */
     public function hasConfirmedAwaitedExit(): bool
     {
-        return $this->session()->exitConfirmed()->exists();
+        return $this->session()->ended()->exists();
     }
 
     // ----------[ Answers ]----------
@@ -431,6 +431,6 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
     #[Scope]
     protected function afterSessionEnd(Builder $query): void
     {
-        $query->whereHas('session', fn (Builder $sessions) => $sessions->exitConfirmed())->orderBy('id');
+        $query->whereHas('session', fn (Builder $sessions) => $sessions->ended())->orderBy('id');
     }
 }

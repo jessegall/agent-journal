@@ -158,22 +158,6 @@ final class WorkspaceRead extends JournalModel implements ReadableModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The reads waiting for the host the actors' runtimes run on, oldest first.
-     *
-     * @return list<self>
-     */
-    public static function findPendingOn(string $hostId, int $limit): array
-    {
-        $pending = self::query()
-            ->unsampled()
-            ->byAgentsOnHost($hostId)
-            ->oldestFirst()
-            ->limit($limit)
-            ->get();
-
-        return array_values($pending->all());
-    }
 
     /**
      * The newest sample of the agent's workspace that names a verified commit, none or one: what a child of that agent
@@ -244,18 +228,6 @@ final class WorkspaceRead extends JournalModel implements ReadableModel
         $query->where('actor_type', 'agent')->where('actor_id', $agentId);
     }
 
-    /**
-     * The reads of the agents whose sessions run on the host.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function byAgentsOnHost(Builder $query, string $hostId): void
-    {
-        $agents = AgentSession::query()->runningOnHost($hostId)->agentIds();
-
-        $query->where('actor_type', 'agent')->whereIn('actor_id', $agents);
-    }
 
     /**
      * The sampled reads of a binding at a known commit.

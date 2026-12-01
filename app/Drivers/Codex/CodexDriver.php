@@ -9,7 +9,8 @@ use App\Drivers\Values\AgentRun;
 
 /**
  * Codex as an agent's program: its image is the base agent image with Codex and its settings, and it answers one
- * message with exec, with the chosen model and reasoning effort; the container is its sandbox.
+ * message with exec, with the chosen model and reasoning effort, resuming the agent's latest conversation; the
+ * container is its sandbox.
  */
 final readonly class CodexDriver implements AgentDriver
 {
@@ -45,9 +46,10 @@ final readonly class CodexDriver implements AgentDriver
 
     public function command(AgentRun $run): array
     {
+        $exec = $run->continues ? ['codex', 'exec', 'resume', '--last'] : ['codex', 'exec'];
+
         return [
-            'codex',
-            'exec',
+            ...$exec,
             '--model',
             $run->model,
             '--config',

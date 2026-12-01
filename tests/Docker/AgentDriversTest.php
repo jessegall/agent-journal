@@ -16,7 +16,8 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Each real driver answers a message in its container with the model and effort it was given, logged in as its test
- * account. A driver whose test account holds no login file is skipped.
+ * account, and answers a second one that continues the conversation in the agent's home volume. A driver whose test
+ * account holds no login file is skipped.
  */
 #[TimeLimit(seconds: 900, reason: 'A first start builds the driver image, and each driver answers over the network.')]
 final class AgentDriversTest extends DockerTestCase
@@ -44,15 +45,19 @@ final class AgentDriversTest extends DockerTestCase
             $this->markTestSkipped("The test account {$account} holds no login file.");
         }
 
-        $container = $this->app->make(AgentContainerService::class)->start(
-            $driver,
-            new AgentRun($model, 'low', self::PROMPT, $account),
-            'journal-docker-test-'.Str::lower(Str::random(8)),
-            'no-session',
-        );
-        $this->started($container);
+        $agent = $this->testAgent();
 
-        $this->assertSame(0, $this->exitCodeOf($container));
-        $this->assertNotSame('', trim($this->logsOf($container)));
+        foreach ([false, true] as $continues) {
+            $container = $this->app->make(AgentContainerService::class)->start(
+                $driver,
+                new AgentRun($model, 'low', self::PROMPT, $account, $agent, $continues),
+                'journal-docker-test-'.Str::lower(Str::random(8)),
+                'no-session',
+            );
+            $this->started($container);
+
+            $this->assertSame(0, $this->exitCodeOf($container));
+            $this->assertNotSame('', trim($this->logsOf($container)));
+        }
     }
 }

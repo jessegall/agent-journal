@@ -7,8 +7,6 @@ namespace App\Sessions\States\Support;
 use App\Events\Sessions\SessionOpened;
 use App\Models\Agents\AgentStackRow;
 use App\States\AgentState;
-use App\States\Exceptions\StateSchemaUnknown;
-use App\States\Exceptions\StateTransferUnknown;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateLoading\StateValues;
 use App\States\States;
@@ -44,15 +42,14 @@ final readonly class SessionStateLifecycle
      */
     public function openFor(SessionOpened $event): void
     {
-        $this->open($event->stackTarget(), $event->conversationId);
+        $this->open($event->stackTarget());
     }
 
     /**
      * Opens the stack on its base states, the ready state at the bottom, or leaves the one a racing start opened
-     * first. A resumed conversation carries the durable frames of its last closed stack above that base, in
-     * order; only the open whose insert won enters them.
+     * first.
      */
-    public function open(StackTarget $target, string|null $conversationId = null): void
+    public function open(StackTarget $target): void
     {
         $this->transaction->assertOpen($target);
 
@@ -67,55 +64,13 @@ final readonly class SessionStateLifecycle
             array_keys($this->baseStates),
         );
 
-        $frames = new FrameRecords([...$base, ...$this->carriedFrames($target, $conversationId)]);
+        $frames = new FrameRecords($base);
 
         AgentStackRow::create($target, $frames, $this->types->ticking());
 
         AgentStackRow::findLockedAuthorizedFor($target)->frames->checkBottom();
     }
 
-    /**
-     * The durable frames a resumed start carries from the chosen conversation's last closed stack; a frame whose type is no longer
-     * registered or whose stored schema is unknown refuses the start, so no stack opens without its owed work.
-     *
-     * @return list<FrameRecord>
-     *
-     * @throws StateTransferUnknown
-     * @throws StateSchemaUnknown
-     */
-    private function carriedFrames(StackTarget $target, string|null $conversationId): array
-    {
-        if ($conversationId === null) {
-            return [];
-        }
-
-        $previous = AgentStackRow::findLastClosedBefore($target, $conversationId)
-            ->map(fn (AgentStackRow $row) => $row->frames->all());
-
-        $carriedFrames = [];
-
-        foreach ($previous->getOrElse([]) as $record) {
-            if ($record->isBottom) {
-                continue;
-            }
-
-            if (! $this->types->registry()->has($record->typeKey)) {
-                throw StateTransferUnknown::for($record->description());
-            }
-
-            $type = $this->types->registry()->get($record->typeKey);
-
-            if ($record->schemaVersion !== $type->schemaVersion) {
-                throw StateSchemaUnknown::for($record->description(), $type->schemaVersion);
-            }
-
-            if ($type->isDurable()) {
-                $carriedFrames[] = $record;
-            }
-        }
-
-        return $carriedFrames;
-    }
 
     public function close(StackTarget $target): void
     {

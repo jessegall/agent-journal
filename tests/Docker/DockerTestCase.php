@@ -27,10 +27,19 @@ abstract class DockerTestCase extends TestCase
      */
     private array $containerIds = [];
 
+    /**
+     * @var list<string>
+     */
+    private array $agentIds = [];
+
     protected function tearDown(): void
     {
         foreach ($this->containerIds as $containerId) {
             $this->engine()->delete("/containers/{$containerId}?force=true");
+        }
+
+        foreach ($this->agentIds as $agentId) {
+            $this->engine()->delete("/volumes/journal-agent-home-{$agentId}");
         }
 
         parent::tearDown();
@@ -46,6 +55,17 @@ abstract class DockerTestCase extends TestCase
         $this->started($container);
 
         return $container;
+    }
+
+    /**
+     * A new agent id for a test, whose home volume is removed after the test.
+     */
+    protected function testAgent(): string
+    {
+        $agentId = 'test-'.Str::lower(Str::random(8));
+        $this->agentIds[] = $agentId;
+
+        return $agentId;
     }
 
     /**

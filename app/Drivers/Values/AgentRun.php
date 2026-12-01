@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Drivers\Values;
 
 /**
- * One run of an agent's program: the model and effort chosen for it, the message it starts on and the account it runs
- * on, by the name of that account's folder of credentials.
+ * One run of an agent's program: the message it answers with the model and effort chosen, the account it runs on (by
+ * the name of that account's folder of credentials), the agent whose home folder it keeps, and whether it continues
+ * that agent's conversation or starts it.
  */
 final readonly class AgentRun
 {
@@ -15,5 +16,7 @@ final readonly class AgentRun
         public string $effort,
         public string $prompt,
         public string $account,
+        public string $agent,
+        public bool $continues,
     ) {}
 }

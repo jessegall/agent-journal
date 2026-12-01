@@ -8,12 +8,13 @@ use App\Bus\AdvisoryLock;
 use App\Exceptions\AgentBusy;
 use App\Exceptions\StartRefused;
 use App\Models\Agents\Agent;
-use App\Models\Agents\AgentProjectChange;
 use App\Models\Agents\AgentSession;
-use App\Sessions\Contracts\BuiltInStartProfiles;
+use App\Models\Profiles\Profile;
+use App\Models\Profiles\ProfileRevision;
+use App\Profiles\StartProfilePin;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Support\Lifecycle\AgentLocks;
-use App\Values\SelectedDriver;
+use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
 use Closure;
 
@@ -23,11 +24,7 @@ use Closure;
  */
 final readonly class AgentSessions
 {
-    public function __construct(
-        private AgentLocks $lifecycle,
-        private BuiltInStartProfiles $builtInProfiles,
-        private AdvisoryLock $lock,
-    ) {}
+    public function __construct(private AgentLocks $lifecycle, private AdvisoryLock $lock) {}
 
     /**
      * Holds the start reservation, then the shared lifecycle lock, until the transaction ends.
@@ -45,10 +42,6 @@ final readonly class AgentSessions
                 $this->lifecycle->lockShared($agent->id);
             } catch (AgentNotAvailable $retired) {
                 throw StartRefused::forRetiredAgent($agent->id, $retired);
-            }
-
-            if (AgentProjectChange::findOpenOf($agent->id) !== null) {
-                throw StartRefused::projectChanging($agent->name);
             }
 
             return $work();
@@ -76,33 +69,29 @@ final readonly class AgentSessions
     }
 
     /**
+     * Opens a session of the agent on the driver and account, with its profile's current revision pinned.
+     *
      * @throws StartRefused
      */
-    public function start(
-        Agent $agent,
-        SelectedDriver $selection,
-        string $requestId,
-        AgentSession|null $parent = null,
-    ): AgentSession {
-        return $this->lockForStart($agent, function () use ($agent, $parent, $selection, $requestId): AgentSession {
-            $session = new AgentSession();
-            $session->startFor($agent, $parent, $this->pinned($agent, $selection), $requestId);
-            $agent->adoptRuntime($session);
-
-            return $session;
-        });
-    }
-
-    /**
-     * The selection with its profile pin; a selection that names no profile is pinned to the agent's own profile.
-     */
-    private function pinned(Agent $agent, SelectedDriver $selection): SelectedDriver
+    public function start(Agent $agent, string $driver, string $accountId, string $model, string $effort): AgentSession
     {
-        return $this->builtInProfiles->pin($selection, $agent->profile_key);
+        $pin = $this->pinOf($agent);
+
+        return $this->lockForStart(
+            $agent,
+            fn () => AgentSession::open($agent, $driver, $accountId, $model, $effort, $pin),
+        );
     }
 
     public function end(AgentSession $session): void
     {
         $session->endAt(CarbonImmutable::now());
+    }
+
+    private function pinOf(Agent $agent): StartProfilePin
+    {
+        $profile = Profile::findByKey(ProfileKey::from($agent->profile_key));
+
+        return new StartProfilePin($profile->key, ProfileRevision::findCurrentOf($profile)->revision);
     }
 }

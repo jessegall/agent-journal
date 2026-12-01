@@ -45,7 +45,7 @@ final class AgentContainerServiceTest extends DockerTestCase
 
         $container = $this->app->make(AgentContainerService::class)->start(
             new TestDriver(),
-            new AgentRun('test-model', 'low', self::PROMPT, $this->account),
+            new AgentRun('test-model', 'low', self::PROMPT, $this->account, $this->testAgent(), false),
             'journal-docker-test-'.Str::lower(Str::random(8)),
             'no-session',
         );
