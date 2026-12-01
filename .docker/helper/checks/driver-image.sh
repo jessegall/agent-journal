@@ -11,6 +11,7 @@ main() {
     check_no_other "$other"
     check_version "$program" "$field" "$version"
     check_no_node
+    check_git_trust
     check_policies "$@"
 }
 
@@ -46,6 +47,11 @@ check_no_node() {
     if command -v node >/dev/null 2>&1 || command -v npm >/dev/null 2>&1; then
         fail "the image holds Node"
     fi
+}
+
+# The projects an agent works in belong to the journal's users, so git trusts every folder it is given.
+check_git_trust() {
+    [ "$(git config --system --get safe.directory 2>/dev/null)" = "*" ] || fail "git does not trust the agent's projects"
 }
 
 # Every file of each policy folder is root's and read-only, so no session changes what the driver obeys.

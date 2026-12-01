@@ -29,6 +29,7 @@ final class DriverImageCheckTest extends TestCase
         $this->program('codex-code-mode-host', 'true');
         File::put("{$this->folder}/programs.txt", "{$this->folder}/bin/codex\n{$this->folder}/bin/codex-code-mode-host\n");
         File::put("{$this->folder}/policies/config.toml", "[mcp_servers.journal]\n");
+        File::put("{$this->folder}/gitconfig", "[safe]\n\tdirectory = *\n");
         File::chmod("{$this->folder}/policies/config.toml", 0o444);
     }
 
@@ -61,6 +62,10 @@ final class DriverImageCheckTest extends TestCase
         $results['node'] = $this->check();
         File::delete("{$this->folder}/bin/node");
 
+        File::put("{$this->folder}/gitconfig", '');
+        $results['git distrusts projects'] = $this->check();
+        File::put("{$this->folder}/gitconfig", "[safe]\n\tdirectory = *\n");
+
         File::chmod("{$this->folder}/policies/config.toml", 0o644);
         $results['writable policy'] = $this->check();
 
@@ -72,6 +77,7 @@ final class DriverImageCheckTest extends TestCase
                 'another version' => 'driver-image: codex prints 0.166.0, not 0.172.0',
                 'other driver' => 'driver-image: the image holds claude as well',
                 'node' => 'driver-image: the image holds Node',
+                'git distrusts projects' => "driver-image: git does not trust the agent's projects",
                 'writable policy' => "driver-image: {$this->folder}/policies/config.toml is not root's and read-only",
             ],
             $results,
@@ -95,7 +101,7 @@ final class DriverImageCheckTest extends TestCase
                 '--',
                 'claude',
             ],
-            env: ['PATH' => "{$this->folder}/bin:/usr/bin:/bin"],
+            env: ['PATH' => "{$this->folder}/bin:/usr/bin:/bin", 'GIT_CONFIG_SYSTEM' => "{$this->folder}/gitconfig"],
         );
         $check->run();
 

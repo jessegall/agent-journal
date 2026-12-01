@@ -72,5 +72,8 @@ RUN mkdir -p /home/journal/.account/projects && chown -R 10001:10001 /home/journ
 # A project import's new volume, mounted at /volume, takes this folder's owner too, as the clone runs as the program's
 # user.
 RUN mkdir -p /volume && chown 10001:10001 /volume
+# The projects mounted for an agent belong to the journal's own users, not the one that runs the agent's commands; git
+# trusts them all, as nothing else is mounted.
+RUN git config --system safe.directory '*'
 USER 10001:10001
 WORKDIR /
