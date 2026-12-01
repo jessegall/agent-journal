@@ -25,6 +25,7 @@ use App\Processes\Enums\RuntimeActivity;
 use App\Sessions\OpenedRuntime;
 use App\States\PendingWorkSources;
 use App\Values\AgentText;
+use App\Values\ClaimedRequest;
 use App\Values\DriverReceipt;
 use Tests\Fixtures\Agents\CountedPendingWork;
 use Tests\Support\Agents\OpensLedgerRuntimes;
@@ -114,6 +115,25 @@ final class NotifyRuntimeActivityTest extends TestCase
                 $turnRequest->turn_claimed,
             ],
         );
+    }
+
+    public function test_a_turn_requested_again_while_its_turn_ran_comes_back_as_a_new_attempt(): void
+    {
+        $this->app->make(PendingWorkSources::class)->register(CountedPendingWork::class);
+        CountedPendingWork::$count = 1;
+        [$host, $opened] = $this->openRuntime();
+        $agentId = $this->agentIdOf($opened);
+        $this->asOwner(new RequestTurnCommand($agentId, $opened->sessionId, 'turn-request-1'));
+        $first = $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $this->asOwner(new RequestTurnCommand($agentId, $opened->sessionId, 'turn-request-2'));
+        DriverRequest::query()->where('operation', DriverOperation::RequestTurn)->sole()->markApplied('turn-1');
+
+        $next = $this->journal->claimRequestsOnHost($host->hostId, 10);
+
+        $this->assertSame([[0], [1]], [
+            array_map(fn (ClaimedRequest $request) => $request->attempt, $first->requests),
+            array_map(fn (ClaimedRequest $request) => $request->attempt, $next->requests),
+        ]);
     }
 
     public function test_a_turn_request_of_an_idle_session_with_pending_work_goes_to_the_host(): void

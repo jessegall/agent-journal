@@ -240,6 +240,9 @@ final class DriverRequest extends JournalModel implements ReadableModel
     {
         if ($this->turn_claimed !== null && $this->turn_requested > $this->turn_claimed) {
             $this->acknowledgeTurnRequest($this->turn_claimed);
+            // The next turn is a new attempt, so its opening on the host is an instruction of its own, never the
+            // ended turn's again.
+            $this->attempt_version++;
             $this->accept();
 
             return;
