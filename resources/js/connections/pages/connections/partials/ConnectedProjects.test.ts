@@ -222,9 +222,11 @@ describe("ConnectedProjects", () => {
     it("offers no install action while connecting projects is switched off, and still clones a repository", () => {
         const wrapper = windowWith(false);
 
-        expect(wrapper.text()).toContain(HOLD);
+        expect(wrapper.get("[data-line-hold]").text()).toContain(HOLD);
         expect(wrapper.findAll("button").map((each) => each.text())).not.toContain("Generate install line");
         expect(wrapper.find("[data-import-repository]").exists()).toBe(true);
+        // The terminal's install sizes show only with the terminal's line, not under Clone.
+        expect(wrapper.text()).not.toContain("to download and install");
     });
 
     it("has no header of its own and shows the install line action in place", () => {

@@ -4,9 +4,10 @@ import Button from "@library/Button";
 
 /**
  * The ways to link a project: clone a Git repository (a public address needs no account or tunnel), choose its folder
- * here, or run the line in a terminal; the folder and terminal wait for an install line. A chosen folder gives its name.
+ * here, or run the line in a terminal; the folder and terminal wait for an install line, and say what they wait on. A
+ * chosen folder gives its name.
  */
-const props = defineProps<{ canIssueLine: boolean }>();
+const props = defineProps<{ canIssueLine: boolean; lineHolds: string[] }>();
 
 type Way = "repository" | "folder" | "terminal";
 
@@ -67,6 +68,9 @@ async function chooseFolder(): Promise<void> {
                 >Use the terminal</Button
             >
         </div>
+        <template v-for="hold in lineHolds" :key="hold">
+            <p class="text-small text-muted-foreground" data-line-hold>The folder and the terminal wait: {{ hold }}</p>
+        </template>
         <template v-if="notice !== null">
             <p class="text-small text-muted-foreground" role="status" data-folder-notice>{{ notice }}</p>
         </template>

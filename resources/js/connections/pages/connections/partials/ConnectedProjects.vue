@@ -247,10 +247,7 @@ function revokeBinding(bindingId: string, deviceName: string): void {
                     A GitHub repository the journal keeps, or a project folder on a computer, linked to this journal.
                 </p>
             </div>
-            <template v-for="reason in data.pauseReasons" :key="reason">
-                <p class="text-small text-muted-foreground">{{ reason }}</p>
-            </template>
-            <LinkProjectWays :can-issue-line="data.canIssue">
+            <LinkProjectWays :can-issue-line="data.canIssue" :line-holds="data.pauseReasons">
                 <template #repository>
                     <ImportRepositoryForm
                         :imports="data.imports.rows"
@@ -265,9 +262,9 @@ function revokeBinding(bindingId: string, deviceName: string): void {
                         :fresh="fresh"
                         @issued="clearNotice"
                     />
+                    <ReleasePlatforms :release="data.release" />
                 </template>
             </LinkProjectWays>
-            <ReleasePlatforms :release="data.release" />
             <template v-if="refusal !== null">
                 <p class="text-small text-danger">{{ refusal }}</p>
             </template>
