@@ -132,9 +132,10 @@ func (server Server) run(peer *peerConn, conn *net.UnixConn, request Frame, fold
 	command.Env = server.environment(request.Tty, request.Env)
 	command.WaitDelay = time.Second
 
+	// The refusal names why, such as a redirect into a read-only project, so the agent can tell the user.
 	input, streams, err := server.start(command, request, peer)
 	if err != nil {
-		peer.refuse("the command could not start")
+		peer.refuse("the command could not start: " + err.Error())
 		return
 	}
 

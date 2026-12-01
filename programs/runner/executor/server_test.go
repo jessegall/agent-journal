@@ -7,6 +7,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -92,6 +93,13 @@ func TestAFixedArgvRunsWithoutAShellAndARequestWithoutOneIsRefused(t *testing.T)
 		Redirects: []Redirect{{Descriptor: 0, Mode: "read", Path: written}}})
 	if err != nil || exit.Code != 0 || output != "package main" {
 		t.Fatalf("the read redirect answered %q %+v %v", output, exit, err)
+	}
+
+	// A redirect that cannot be opened refuses the command with the reason the system gave.
+	_, _, err = run(Request{Argv: []string{"printf", "x"}, Cwd: server.Workspace,
+		Redirects: []Redirect{{Descriptor: 1, Mode: "write", Path: "missing/main.go"}}})
+	if !errors.Is(err, ErrRefused) || !strings.Contains(err.Error(), "no such file or directory") {
+		t.Fatalf("a redirect into a missing folder got %v, want a refusal naming why", err)
 	}
 }
 
