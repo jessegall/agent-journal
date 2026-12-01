@@ -7,7 +7,6 @@ import AppSidebarLayout from "@/components/layout/AppSidebarLayout.vue";
 import { followProjectChoice } from "@/composables/useProject";
 import { protectVisitResponses } from "@/composables/protectedView";
 
-const appName = import.meta.env.VITE_APP_NAME || "Journal";
 
 /**
  * The pages that sit outside the app shell: signing in.
@@ -31,7 +30,8 @@ protectVisitResponses();
 
 void createInertiaApp({
     resolve: async (name) => (await pages[name]()).default,
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    // Each page's head title is whole already: its own title and the journal's name (framework/documentTitle).
+    title: (title) => title,
     layout: (name) => (pagesWithoutShell.has(name) ? null : AppSidebarLayout),
     // The thin progress bar shows at once on every navigation, so a pressed link answers within a frame.
     progress: {

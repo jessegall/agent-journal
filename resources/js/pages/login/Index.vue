@@ -6,6 +6,7 @@ import Toggle from "@/components/library/Toggle.vue";
 import { ref } from "vue";
 import { store } from "@/routes/login";
 import type { LoginInput } from "@/generated/types/web";
+import { useDocumentTitle } from "@/framework/documentTitle";
 
 /**
  * The sign-in page: the form, started once with the values the page gives it, blank or the local journal's own
@@ -16,10 +17,11 @@ const props = defineProps<{ title: string; form: LoginInput }>();
 const email = ref(props.form.email);
 const password = ref(props.form.password);
 const remember = ref(props.form.shouldRemember);
+const documentTitle = useDocumentTitle(() => props.title);
 </script>
 
 <template>
-    <Head :title="title" />
+    <Head :title="documentTitle" />
     <main class="flex min-h-dvh items-center justify-center bg-neutral-50 p-6">
         <Form
             v-slot="{ errors, processing }"

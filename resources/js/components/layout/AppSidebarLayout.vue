@@ -11,6 +11,7 @@ import ProblemConsole from "@/components/Problems/ProblemConsole.vue";
 import ToastRegion from "@/components/shell/ToastRegion.vue";
 import AccountNotices from "@/profiles/pages/accounts/AccountNotices.vue";
 import { liveStage, retryLiveConnection, useLiveConnection } from "@/composables/useLiveConnection";
+import { useDocumentTitle } from "@/framework/documentTitle";
 import { usePresenceHeartbeat } from "@/composables/usePresenceHeartbeat";
 import { isRevealed } from "@/composables/protectedView";
 import { useShellOverlays, useShellShortcuts } from "@/composables/useShellOverlays";
@@ -41,11 +42,12 @@ useShellShortcuts(() => canOpenProblems.value);
 // The page's own title, such as Documents; a page that names none shows its component.
 const tabTitle = computed(() => props.title ?? (typeof page.props.title === "string" ? page.props.title : null));
 const title = computed(() => tabTitle.value ?? page.component);
+const documentTitle = useDocumentTitle(() => tabTitle.value);
 </script>
 
 <template>
     <template v-if="tabTitle !== null">
-        <Head :title="tabTitle" />
+        <Head :title="documentTitle" />
     </template>
     <div class="flex h-dvh w-full overflow-hidden bg-bg text-text">
         <AppSidebar />
