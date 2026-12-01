@@ -173,16 +173,16 @@ final readonly class TaskReaderRead
         $canEditRun = in_array(AccessType::Edit, $allowed, true);
         $isWaiting = $this->waits->readyAmong([$task->id]) === [];
 
+        $offersStart = ! $task->status->hasEnded() && $task->status !== TaskStatus::Started;
         $startReason = match (true) {
-            $task->status->hasEnded() => "Task {$task->number} is {$task->status->value}.",
-            $task->status === TaskStatus::Started => "Task {$task->number} is already being worked on.",
             $isWaiting => "Task {$task->number} waits for other tasks to finish.",
             ! $canCreate => 'You may not start this task.',
             default => null,
         };
 
         return TaskActionsData::from(array_filter([
-            'canStart' => $startReason === null,
+            'offersStart' => $offersStart,
+            'canStart' => $offersStart && $startReason === null,
             'canBlock' => $canEditRun && $task->status === TaskStatus::Started,
             'canCancel' => $canEditRun && ! $task->status->hasEnded(),
             'runNumber' => $task->run_number,

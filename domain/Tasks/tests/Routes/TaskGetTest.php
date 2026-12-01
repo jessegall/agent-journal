@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Routes;
 
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Controllers\TasksController;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
@@ -51,6 +52,20 @@ final class TaskGetTest extends GuardedRouteEntryTestCase
             ->inertiaProps('reader.task.briefHtml');
 
         $this->assertSame([true, false], [str_contains($html, '<strong>ready</strong>'), str_contains($html, '<b>')]);
+    }
+
+    public function test_a_task_being_worked_on_offers_no_start_and_no_reason_for_one(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $tasks = $journal->fixtures(TaskFixtures::class)->taskIn('Ship the dock', TaskStatus::Started);
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('tasks.task', ['task' => $tasks->taskCalled('Ship the dock')->number]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('reader.task.actions.offersStart', false)
+                ->where('reader.task.actions.canStart', false)
+                ->missing('reader.task.actions.startReason')
+                ->etc());
     }
 
     public function test_the_tab_asked_for_is_the_one_read(): void

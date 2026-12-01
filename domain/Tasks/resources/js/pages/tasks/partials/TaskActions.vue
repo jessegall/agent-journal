@@ -54,7 +54,7 @@ function send(change: Change): void {
                     >Start</Button
                 >
             </template>
-            <template v-else>
+            <template v-else-if="task.actions.offersStart">
                 <Button size="small" disabled :title="task.actions.startReason" data-task-start>Start</Button>
             </template>
             <template v-if="task.actions.canBlock">
@@ -64,7 +64,7 @@ function send(change: Change): void {
                 <Button size="small" data-task-cancel @click="asking = 'cancel'">Cancel</Button>
             </template>
         </div>
-        <template v-if="!task.actions.canStart && task.actions.startReason">
+        <template v-if="task.actions.offersStart && !task.actions.canStart && task.actions.startReason">
             <p class="text-small text-text-3">{{ task.actions.startReason }}</p>
         </template>
         <template v-if="asking">
