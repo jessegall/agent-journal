@@ -3,7 +3,6 @@ import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import type { ChatData } from "@generated/types/chat";
-import type { LayoutBox } from "@library/CoreTypes";
 import { notifyRunningCommand, type RunningCommandData } from "@library/runningCommands";
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
@@ -159,35 +158,6 @@ function runningLine(line: string, changedAt: string): RunningCommandData {
   return { agentId: "agent-1", line, isRunning: true, changedAt };
 }
 
-// The state the chat window sends while no account is signed in, as NoAccountsYet builds it.
-function noAccountsYet(): LayoutBox {
-  return {
-    renderer: "core:components/Box/LayoutBox",
-    key: "empty-page",
-    style: "page-empty",
-    children: [
-      { renderer: "core:components/Text/LayoutText", key: "icon", style: "icon", text: "account", detail: null },
-      {
-        renderer: "core:components/Notice/LayoutNotice",
-        key: "empty",
-        style: "first",
-        text: "No accounts yet",
-        detail: "Agents run on an account. Add a Claude Code or Codex account so they can start work.",
-        children: [],
-      },
-      {
-        renderer: "core:components/Action/LayoutAction",
-        key: "add",
-        style: "primary",
-        size: "normal",
-        text: "Add account",
-        detail: null,
-        action: { query: {}, submits: false, href: "/accounts?add=1" },
-      },
-    ],
-  };
-}
-
 // A pane left mounted would answer the next test's reveal too.
 enableAutoUnmount(afterEach);
 
@@ -306,15 +276,13 @@ describe("ChatPane", () => {
     revealedProps.value = new Set(["window_chat_conversation"]);
     const pane = mount(ChatPane, {
       props: {
-        chat: { ...chatWith("conversation-1"), noAccounts: noAccountsYet() },
+        chat: { ...chatWith("conversation-1"), addAccountAddress: "/accounts?add=1" },
         agentUrl: () => "/chat",
         questionUrl: () => "/chat?question=1",
         loadMore: () => undefined,
         protectedProp: "window_chat_conversation",
       },
     });
-    // The empty page's action is an async component: it draws once its module is loaded.
-    await vi.dynamicImportSettled();
     await flushPromises();
 
     const region = pane.get('[aria-label="No accounts yet"]');

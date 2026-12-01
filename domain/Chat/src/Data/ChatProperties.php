@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Http\Components\Box\LayoutBox;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 
@@ -30,8 +29,9 @@ trait ChatProperties
         public readonly array $chats = [],
         public readonly bool $canCreateChats = false,
         public readonly string|Optional $selectedInboxId = new Optional(),
-        // The No accounts yet state, shown in place of the conversation while no account is signed in.
-        public readonly LayoutBox|Optional $noAccounts = new Optional(),
+        // Where the account wizard opens, given only while no account is signed in: the page then shows No accounts
+        // yet in place of the conversation.
+        public readonly string|Optional $addAccountAddress = new Optional(),
         // Where the chat list's next page starts; none when the agents shown are all there are.
         public readonly AgentPageCursorData|null $nextAgents = null,
     ) {}

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Connections\ConnectionsOwnerCheck;
 use App\Connections\Data\BindingListData;
 use App\Connections\Data\BindingProviderData;
@@ -12,14 +11,12 @@ use App\Connections\Data\ConnectProjectWindowData;
 use App\Connections\Data\EnvironmentOptionData;
 use App\Connections\Data\FileCommentData;
 use App\Connections\Data\FileThreadData;
-use App\Connections\Data\FileWindowData;
 use App\Connections\Data\InstallAttemptListData;
 use App\Connections\Data\InstallAttemptRowData;
 use App\Connections\Data\IntegrationServiceData;
 use App\Connections\Data\JoinTargetData;
 use App\Connections\Data\ProjectBindingRowData;
 use App\Connections\Data\ProjectTreeEntryData;
-use App\Connections\Data\ProjectWindowData;
 use App\Connections\Data\ReleaseOfferData;
 use App\Connections\Data\ReleaseTargetData;
 use App\Connections\Data\SupportRecordRowData;
@@ -28,14 +25,11 @@ use App\Connections\Enums\BindingReadiness;
 use App\Connections\Enums\CommandRunStatus;
 use App\Connections\Enums\ConnectionAuditActor;
 use App\Connections\Enums\ConnectionAuditType;
-use App\Connections\Enums\FileWindowStatus;
 use App\Connections\IntegrationsEnabledCheck;
 use App\Declarations\Page;
-use App\Http\Components\Component\Component;
 use App\Http\Controllers\Connections\ConnectPagesController;
 use App\Http\Controllers\Connections\IntegrationsController;
 use App\Http\Controllers\Connections\ProjectsController;
-use App\Http\Pages\Connections\Partials\ConnectedProjectsPart;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
@@ -44,26 +38,13 @@ use App\Navigation\Enums\Icon;
 use App\Projects\Enums\DeviceGrantStatus;
 use App\Projects\Enums\InstallAttemptStatus;
 use App\Projects\Enums\InvitationMode;
-use App\Projects\Enums\ProjectWindowStatus;
 use App\Records\Contracts\TypeProvider;
 
 /**
  * The pages Core's Connections declares, for the owner alone, under /connections: the Connected projects window.
  */
-final class ConnectionsPages implements NativePartProvider, NavigationProvider, PageProvider, TypeProvider
+final class ConnectionsPages implements NavigationProvider, PageProvider, TypeProvider
 {
-    /**
-     * The Connected projects part its page and Settings draw, the project's file tree and a file's lines.
-     *
-     * @return list<class-string<Component>>
-     */
-    public function nativeParts(): array
-    {
-        return [
-            ConnectedProjectsPart::class,
-        ];
-    }
-
     public function pages(): array
     {
         return [
@@ -128,13 +109,11 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
             EnvironmentOptionData::class,
             FileCommentData::class,
             FileThreadData::class,
-            FileWindowData::class,
             InstallAttemptListData::class,
             InstallAttemptRowData::class,
             JoinTargetData::class,
             ProjectBindingRowData::class,
             ProjectTreeEntryData::class,
-            ProjectWindowData::class,
             ReleaseOfferData::class,
             ReleaseTargetData::class,
             SupportRecordRowData::class,
@@ -144,10 +123,8 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
             ConnectionAuditActor::class,
             ConnectionAuditType::class,
             DeviceGrantStatus::class,
-            FileWindowStatus::class,
             InstallAttemptStatus::class,
             InvitationMode::class,
-            ProjectWindowStatus::class,
         ];
     }
 

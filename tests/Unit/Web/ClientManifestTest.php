@@ -153,7 +153,6 @@ final class ClientManifestTest extends TestCase
             $this->app->make('view'),
             new LoaderTypes($declarations, $owners),
             $this->app->make(Files::class),
-            $owners,
         );
     }
 

@@ -6,10 +6,8 @@ namespace App\Support\Types;
 
 use App\Actors\Contracts\Actor;
 use App\Exceptions\TypeOwnerRepeated;
-use App\Http\Components\Component\Component;
 use App\Support\ClientDeclarations;
 use App\Support\DomainRegistry;
-use App\Support\Reflector;
 use Illuminate\Support\Str;
 
 /**
@@ -59,13 +57,6 @@ final readonly class TypeOwners
 
     public static function symbolOf(string $className): string
     {
-        $parts = explode('\\', $className);
-        $pages = array_search('Pages', $parts, true);
-
-        if ($pages !== false && Reflector::extendsType($className, Component::class)) {
-            return implode('', array_slice($parts, $pages + 1));
-        }
-
         return class_basename($className);
     }
 
@@ -95,7 +86,7 @@ final readonly class TypeOwners
         foreach ($declarations->owners() as $owner) {
             $symbols = [];
 
-            foreach (array_unique([...$owner->types, ...$owner->nativeParts]) as $className) {
+            foreach (array_unique($owner->types) as $className) {
                 if (array_key_exists($className, $claims)) {
                     throw TypeOwnerRepeated::forClass($className, $claims[$className], $owner->key);
                 }

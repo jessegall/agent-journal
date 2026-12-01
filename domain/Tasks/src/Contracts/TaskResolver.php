@@ -6,7 +6,6 @@ namespace Domain\Tasks\Contracts;
 
 use App\CommandRules\Enums\ReadView;
 use App\Exceptions\AgentActorRequired;
-use App\Http\Components\Collection\LayoutRowData;
 use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Values\TaskFilters;
@@ -24,13 +23,6 @@ interface TaskResolver
      * The tasks that match the filters.
      */
     public function list(TaskFilters $filters): TaskList;
-
-    /**
-     * The rows shown in the window for these filters.
-     *
-     * @return list<LayoutRowData>
-     */
-    public function preview(TaskFilters $filters, int $limit): array;
 
     /**
      * One task in the view asked for; a task the actor may not see reads like a missing one.

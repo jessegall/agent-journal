@@ -17,10 +17,6 @@ use App\Contracts\Refusals\StartRefusal;
 use App\CorePages;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
-use App\Http\Components\Field\ProjectField;
-use App\Http\Components\Layout\Contracts\ProjectField as ProjectFieldContract;
-use App\Http\Components\Layout\Contracts\ProjectRowLabel as ProjectRowLabelContract;
-use App\Http\Components\Text\ProjectRowLabel;
 use App\Http\Middleware\Web\CheckPageVisibility;
 use App\Http\Middleware\Web\CheckProblemOwner;
 use App\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
@@ -84,8 +80,6 @@ final class WebServiceProvider extends ServiceProvider
     {
         $this->app->bind(HomeDestination::class, NoHomeDestination::class);
         $this->app->bind(AgentChatAddress::class, NoAgentChatAddress::class);
-        $this->app->bind(ProjectRowLabelContract::class, ProjectRowLabel::class);
-        $this->app->bind(ProjectFieldContract::class, ProjectField::class);
         $this->app->bind(NavigationRecordsContract::class, NavigationReader::class);
         $this->app->bind(RecordMenusContract::class, MenuBuilder::class);
         $this->app->singleton(DraftProducers::class);

@@ -16,7 +16,6 @@ use App\Exceptions\ClientDeclarationMissing;
 use App\Exceptions\ClientKeyRepeated;
 use App\Exceptions\ClientPathRepeated;
 use App\Exceptions\ClientRouteConflict;
-use App\Http\Components\Component\ComponentRenderers;
 use App\Navigation\Contracts\DeclaredPages;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\Loader;
@@ -54,7 +53,6 @@ final readonly class ClientDeclarations implements DeclaredPages
         private array $menus,
         private array $menuItems,
         private array $loaders,
-        private ComponentRenderers $renderers,
     ) {}
 
     /**
@@ -123,8 +121,6 @@ final readonly class ClientDeclarations implements DeclaredPages
 
         $actions = self::actionsOf($pages);
 
-        $renderers = ComponentRenderers::of($domains);
-
         $declarations = new self(
             $pages,
             $actions,
@@ -134,18 +130,12 @@ final readonly class ClientDeclarations implements DeclaredPages
             $menus,
             self::menuItemsOf($domains, $menus, $pages, $actions),
             self::loadersOf($domains, $pages),
-            $renderers,
         );
 
         $declarations->refuseRepeatedRoutes();
         $declarations->refuseRepeatedPropNames();
 
         return $declarations;
-    }
-
-    public function renderers(): ComponentRenderers
-    {
-        return $this->renderers;
     }
 
     /**

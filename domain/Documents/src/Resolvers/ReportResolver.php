@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Http\Components\Collection\LayoutRowData;
 use App\Records\Contracts\RecordResolver;
 use App\Support\TextSelection;
 use Domain\Documents\Contracts\Reports\ReportResolver as ReportResolverContract;
@@ -58,22 +57,6 @@ final readonly class ReportResolver implements ReportResolverContract
             'next' => $reports->count() > $size ? $page->last()?->id : null,
             'total' => $matches->count(),
         ]);
-    }
-
-    /** @return list<LayoutRowData> */
-    public function preview(DocumentFilters $filters, int $limit): array
-    {
-        $records = $this->matching($filters)
-            ->newestFirst()
-            ->limit($limit)
-            ->get(['id', 'number', 'title']);
-
-        return array_values($records->map(fn (Report $record) => LayoutRowData::build()
-            ->key($record->id)
-            ->label($record->title)
-            ->value('Report')
-            ->href(route('documents.report', ['report' => $record->number], false))
-            ->finish())->all());
     }
 
     /** @return Builder<Report> */

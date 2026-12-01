@@ -36,17 +36,6 @@ final readonly class ReminderReader
         return new ReminderList(array_values($cards->all()), $page, self::PER_PAGE, $total);
     }
 
-    /** @return list<ReminderCard> */
-    public function preview(int $limit): array
-    {
-        $cards = $this->ordered()
-            ->limit($limit)
-            ->get(['id', 'title', 'due_at', 'status'])
-            ->map(self::card(...));
-
-        return array_values($cards->all());
-    }
-
     /** @return Builder<Reminder> */
     private function ordered(): Builder
     {

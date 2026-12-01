@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Concerns;
 
-use App\Http\Components\Field\ProjectField;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -14,12 +13,14 @@ use PhpOption\Some;
  */
 trait ReadsChosenProject
 {
+    private const string PROJECT_FIELD = 'project';
+
     /**
      * @return array<string, list<string>>
      */
     protected function projectRules(): array
     {
-        return [ProjectField::NAME => [
+        return [self::PROJECT_FIELD => [
             'sometimes',
             'string',
             'max:64',
@@ -33,10 +34,10 @@ trait ReadsChosenProject
      */
     public function chosenProject(): Option
     {
-        if (! $this->filled(ProjectField::NAME)) {
+        if (! $this->filled(self::PROJECT_FIELD)) {
             return None::create();
         }
 
-        return new Some($this->string(ProjectField::NAME)->toString());
+        return new Some($this->string(self::PROJECT_FIELD)->toString());
     }
 }

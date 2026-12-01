@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { useTemplateRef } from "vue";
-import { inertiaMethods } from "@/components/layout/layoutForm";
+import type { Method } from "@inertiajs/core";
 import { formSendingHooks } from "@/composables/usePageChanges";
 import { useRecordProps } from "@/composables/useRecordQuery";
 import type {
+  ActionMethod,
   LayoutMenuData,
   LayoutMenuItemData,
 } from "@/generated/types/core";
@@ -13,6 +14,14 @@ import Menu from "./Menu.vue";
 import MenuItem from "./MenuItem.vue";
 import MenuItemLabel from "./MenuItemLabel.vue";
 import MenuSeparator from "./MenuSeparator.vue";
+
+// The method Inertia sends for each method a registered action answers.
+const inertiaMethods: Record<ActionMethod, Method> = {
+  GET: "get",
+  POST: "post",
+  PATCH: "patch",
+  DELETE: "delete",
+};
 
 /**
  * A record's actions menu as the server built it for this actor and record: its groups in order with separators, a page

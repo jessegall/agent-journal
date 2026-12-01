@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Contracts;
 
-use App\Http\Components\Collection\LayoutRowData;
 use Domain\Rules\Data\RuleList;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Values\RuleDetails;
@@ -21,13 +20,6 @@ interface RuleResolver
      * The rules that match the filters.
      */
     public function list(RuleFilters $filters): RuleList;
-
-    /**
-     * The rows shown in the window for these filters.
-     *
-     * @return list<LayoutRowData>
-     */
-    public function preview(RuleFilters $filters, int $limit): array;
 
     /**
      * @throws RuleMissing

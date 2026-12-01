@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\View;
 
-use App\Http\Components\Layout\Contracts\ProjectRowLabel;
 use App\Navigation\Contracts\DraftProducers;
+use App\Projects\ProjectRowLabel;
 use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Data\TaskFiltersData;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;

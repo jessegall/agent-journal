@@ -7,7 +7,6 @@ namespace App\Support;
 use App\Exceptions\ClientManifestInvalid;
 use App\Files\Contracts\Files;
 use App\Support\Types\LoaderTypes;
-use App\Support\Types\TypeOwners;
 use App\Values\FilePath;
 use Illuminate\Contracts\View\Factory;
 use Throwable;
@@ -34,7 +33,6 @@ final readonly class ClientManifest
         private Factory $views,
         private LoaderTypes $loaderTypes,
         private Files $files,
-        private TypeOwners $typeOwners,
     ) {}
 
     /**
@@ -45,9 +43,7 @@ final readonly class ClientManifest
         $base = $this->files->filePathOf($projectRoot);
         $root = $this->files->realPath($base);
         $folders = $this->domainFolders($root);
-        $renderers = $this->renderers($root);
-
-        $digest = substr(sha1((string) json_encode([$folders, $renderers])), 0, 12);
+        $digest = substr(sha1((string) json_encode($folders)), 0, 12);
 
         $artifacts = [
             'tsconfig.domains.json' => $this->typeScriptConfig($digest, $folders),
@@ -64,11 +60,6 @@ final readonly class ClientManifest
                     fn (string $path) => '../../../'.$path,
                     array_values($folders),
                 ),
-            ]),
-            'resources/js/generated/types/page-props.ts' => $this->render('page-props.ts', ['hash' => $digest]),
-            'resources/js/generated/types/component-nodes.ts' => $this->render('component-nodes.ts', [
-                'hash' => $digest,
-                'renderers' => $renderers,
             ]),
             'resources/js/generated/loaders.ts' => $this->render('loaders.ts', [
                 'hash' => $digest,
@@ -90,26 +81,6 @@ final readonly class ClientManifest
         $this->replaceTogether($base, $artifacts, $digest);
 
         return $digest;
-    }
-
-    /** @return array<string, array{path: string, types: list<string>, native: bool}> */
-    private function renderers(string $root): array
-    {
-        $renderers = [];
-
-        foreach ($this->declarations->renderers()->bindings as $class => $binding) {
-            $key = $binding->wireKey();
-            $owner = $this->typeOwners->ownerOf($class);
-            $symbol = TypeOwners::symbolOf($class);
-
-            $renderers[$key]['path'] = '../../../../'.$this->fromRoot($root, $binding->file);
-            $renderers[$key]['types'][] = "import('./{$owner}').{$symbol}";
-            $renderers[$key]['native'] = $binding->isNative;
-        }
-
-        ksort($renderers);
-
-        return $renderers;
     }
 
     /**

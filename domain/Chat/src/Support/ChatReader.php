@@ -9,8 +9,6 @@ use App\Actors\Contracts\CurrentActor;
 use App\Exceptions\InboxUnavailable;
 use App\Exceptions\PrivateRecordMissing;
 use App\Exceptions\StackTargetRefused;
-use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Box\LayoutBox;
 use App\Inboxes\Contracts\InboxLookup;
 use App\Inboxes\Values\InboxMembers;
 use App\Models\Agents\Agent;
@@ -96,23 +94,21 @@ final readonly class ChatReader
             ->mainAgentId($main->getOrElse(Optional::create()))
             ->chats($this->pages->summariesOf($chats))
             ->canCreateChats($this->chats->canCreate())
-            ->noAccounts($this->noAccounts());
+            ->addAccountAddress($this->addAccountAddress());
 
         return $fields;
     }
 
     /**
-     * The No accounts yet state while no account is signed in, its action opening the account wizard.
+     * The account wizard's address while no account is signed in, so the page offers it in place of the conversation.
      */
-    private function noAccounts(): LayoutBox|Optional
+    private function addAccountAddress(): string|Optional
     {
         if ($this->startAccounts->hasSignedInAccount()) {
             return Optional::create();
         }
 
-        $wizard = LayoutActionData::build()->href(route('accounts.accounts', ['add' => '1'], false))->finish();
-
-        return NoAccountsYet::addingWith($wizard)->page();
+        return route('accounts.accounts', ['add' => '1'], false);
     }
 
     /** @param Option<HomeAgent> $agent

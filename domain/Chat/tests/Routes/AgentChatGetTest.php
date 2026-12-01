@@ -51,6 +51,30 @@ final class AgentChatGetTest extends GuardedRouteEntryTestCase
         $this->assertSame(0, Inbox::query()->unnamed()->count());
     }
 
+    public function test_the_page_offers_the_account_wizard_while_no_account_is_signed_in(): void
+    {
+        $this->journal->owner()->idleAgent('Planner', 'main-agent');
+        $chosen = $this->journal->agentCalled('Planner')->id;
+
+        $this->actingAs($this->journal->ownerUser())->get(route('chat.agent-chat', ['agent' => $chosen]))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ChatController::PAGE)
+                ->where('chat.addAccountAddress', route('accounts.accounts', ['add' => '1'], false))
+                ->etc(),
+        );
+    }
+
+    public function test_the_page_offers_no_account_wizard_once_an_account_is_signed_in(): void
+    {
+        $this->journal->owner()->chooseActiveAccounts()->idleAgent('Planner', 'main-agent');
+        $chosen = $this->journal->agentCalled('Planner')->id;
+
+        $this->actingAs($this->journal->ownerUser())->get(route('chat.agent-chat', ['agent' => $chosen]))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ChatController::PAGE)
+                ->missing('chat.addAccountAddress')
+                ->etc(),
+        );
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(ChatDomain::class);

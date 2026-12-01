@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Navigation\Declarations;
 
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Declarations\Page;
 use App\Declarations\RoutePath;
-use App\Http\Components\Component\Component;
 use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\MenuProvider;
 use App\Navigation\Contracts\NavigationProvider;
@@ -38,7 +36,6 @@ final readonly class DomainClient
     /**
      * @param  list<Page>  $pages
      * @param  list<NavigationItem>  $navigation
-     * @param  list<class-string<Component>>  $nativeParts
      * @param  list<SidebarGroup>  $sidebarGroups
      * @param  list<Menu>  $menus
      * @param  list<MenuItem>  $menuItems
@@ -52,7 +49,6 @@ final readonly class DomainClient
         public string $scriptFolder,
         public array $pages,
         public array $navigation,
-        public array $nativeParts,
         public array $sidebarGroups,
         public array $menus,
         public array $menuItems,
@@ -80,7 +76,7 @@ final readonly class DomainClient
 
     /**
      * Reads what a domain or module declares through PageProvider, NavigationProvider,
-     * NativePartProvider, SidebarGroupProvider, MenuProvider, TypeProvider and LoaderProvider, given its name,
+     * SidebarGroupProvider, MenuProvider, TypeProvider and LoaderProvider, given its name,
      * namespace and folder.
      */
     public static function of(object $domain, string $name, string $namespace, string $scriptFolder): self
@@ -91,7 +87,6 @@ final readonly class DomainClient
             $scriptFolder,
             pages: $domain instanceof PageProvider ? $domain->pages() : [],
             navigation: $domain instanceof NavigationProvider ? $domain->navigation() : [],
-            nativeParts: $domain instanceof NativePartProvider ? $domain->nativeParts() : [],
             sidebarGroups: $domain instanceof SidebarGroupProvider ? $domain->sidebarGroups() : [],
             menus: $domain instanceof MenuProvider ? $domain->menus() : [],
             menuItems: $domain instanceof MenuProvider ? $domain->menuItems() : [],
@@ -103,7 +98,6 @@ final readonly class DomainClient
     /**
      * @param  list<Page>  $pages
      * @param  list<NavigationItem>  $navigation
-     * @param  list<class-string<Component>>  $nativeParts
      * @param  list<SidebarGroup>  $sidebarGroups
      * @param  list<Menu>  $menus
      * @param  list<MenuItem>  $menuItems
@@ -116,7 +110,6 @@ final readonly class DomainClient
         string $scriptFolder,
         array $pages = [],
         array $navigation = [],
-        array $nativeParts = [],
         array $sidebarGroups = [],
         array $menus = [],
         array $menuItems = [],
@@ -130,7 +123,6 @@ final readonly class DomainClient
             scriptFolder: $scriptFolder,
             pages: $pages,
             navigation: $navigation,
-            nativeParts: $nativeParts,
             sidebarGroups: $sidebarGroups,
             menus: $menus,
             menuItems: $menuItems,

@@ -6,7 +6,6 @@ namespace Domain\Plans\Contracts;
 
 use App\CommandRules\Enums\ReadView;
 use App\Exceptions\AgentActorRequired;
-use App\Http\Components\Collection\LayoutRowData;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Values\AssignedPlanFilters;
@@ -28,13 +27,6 @@ interface PlanResolver
      * The plans that match the filters.
      */
     public function list(PlanFilters $filters): PlanList;
-
-    /**
-     * The rows shown in the window for these filters.
-     *
-     * @return list<LayoutRowData>
-     */
-    public function preview(PlanFilters $filters, int $limit): array;
 
     /**
      * The plans the calling agent holds directly, read in one snapshot; holding a phase or a task of a plan does not

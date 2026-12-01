@@ -20,6 +20,7 @@ vi.mock("../../../composables/useConversationIntents", async () => {
         return { key: "intent-1" };
       },
       submit: () => undefined,
+      lastRefusal: { value: null },
     }),
   };
 });

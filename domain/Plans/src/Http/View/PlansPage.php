@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\View;
 
-use App\Http\Components\Layout\Contracts\ProjectRowLabel;
 use App\Navigation\Contracts\DraftProducers;
+use App\Projects\ProjectRowLabel;
 use Domain\Plans\Contracts\PlanResolver;
 use Domain\Plans\Data\PhaseReaderData;
 use Domain\Plans\Data\PlanCardData;

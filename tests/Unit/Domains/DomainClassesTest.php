@@ -176,7 +176,6 @@ final class DomainClassesTest extends TestCase
             'CommentList',
             'RecordCommentLocation',
             'RecordCommentView',
-            'RecordComments',
             'TextCommentLocation',
             'TextCommentView',
             'WholeRecord',

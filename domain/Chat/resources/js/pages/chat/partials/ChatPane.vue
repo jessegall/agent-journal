@@ -13,7 +13,7 @@ import type { AgentOptionData, ChatData } from "@generated/types/chat";
 import type { DockCardEnvelope } from "@library/dockCards";
 import type { ReplyTarget } from "../../../composables/useConversationIntents";
 import Button from "@library/Button";
-import LayoutEmptyPage from "@library/LayoutEmptyPage";
+import EmptyState from "@library/EmptyState";
 import { isRevealed } from "@library/protectedView";
 import { liveStage, retryLiveConnection } from "@library/liveConnection";
 import {
@@ -413,8 +413,17 @@ watch(isShown, readOnOpen);
     <template v-if="chat.setupNotice">
       <p class="text-small text-text-2">{{ chat.setupNotice }}</p>
     </template>
-    <template v-if="chat.noAccounts">
-      <LayoutEmptyPage :part="chat.noAccounts" />
+    <template v-if="chat.addAccountAddress">
+      <section class="relative flex-1" aria-label="No accounts yet">
+        <EmptyState
+          fill
+          icon="account"
+          title="No accounts yet"
+          text="Agents run on an account. Add a Claude Code or Codex account so they can start work."
+        >
+          <Button variant="primary" :href="chat.addAccountAddress">Add account</Button>
+        </EmptyState>
+      </section>
     </template>
     <template v-else-if="conversation && key">
       <template v-if="isShown">

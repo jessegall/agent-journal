@@ -7,18 +7,13 @@ namespace App\Pages;
 use App\Accounts\Data\LoginInput;
 use App\Agents\Data\StartPreviewData;
 use App\Agents\Data\StartPreviewInput;
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Drivers\Data\DriverLookData;
 use App\Agents\Drivers\Enums\MarkTone;
 use App\Agents\Drivers\Enums\SignInCodeDirection;
 use App\Data\Pages\DraftedRecordData;
-use App\Data\Pages\FailedWindow;
-use App\Data\Pages\ReadyWindow;
-use App\Data\Pages\RefusedWindow;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
-use App\Http\Components\Component\Component;
 use App\Http\Controllers\Home\HomeController;
 use App\Http\Controllers\Runtimes\CancelRuntimeRequestController;
 use App\Http\Controllers\Runtimes\CancelScriptRuntimeRequestController;
@@ -48,7 +43,6 @@ use App\Http\Loaders\Agents\StartPreviewLoader;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
 use App\Http\Loaders\Profiles\StartReceiptLoader;
-use App\Http\Pages\Records\Partials\ReadReceipt;
 use App\Messages\Data\DraftQuestionsData;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
@@ -69,20 +63,18 @@ use App\Terminals\Data\TerminalWindowData;
 use App\Web\Data\AppContextData;
 use App\Web\Data\InstallationData;
 use App\Web\Data\LoaderReplyData;
-use App\Web\Data\Pages\UnavailableWindow;
 use App\Web\Data\ViewerData;
 use App\Web\Drafts\Data\DraftAnswersInput;
 use App\Web\Drafts\Data\DraftQuestionsInput;
 use App\Web\Enums\LoaderStatus;
 use App\Web\Enums\ViewerType;
-use App\Web\Enums\WindowStatus;
 
 /**
  * The pages Core's Web declares itself, served beside the domains' pages: Home, at /, and the runtime status, at
  * /web/runtimes, with the owner's recovery actions; Home, first in the sidebar; and the sidebar groups Work and Agents
  * that any domain may join.
  */
-final class WebPages implements NativePartProvider, NavigationProvider, PageProvider, TypeProvider
+final class WebPages implements NavigationProvider, PageProvider, TypeProvider
 {
     /**
      * The data classes and enums these pages own, generated in the web module.
@@ -92,13 +84,11 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
         return [
             ReadReceiptPartData::class,
             AppContextData::class,
-            RefusedWindow::class,
             DraftAnswersInput::class,
             DraftedRecordData::class,
             DraftQuestionsData::class,
             DraftQuestionsInput::class,
             DriverLookData::class,
-            FailedWindow::class,
             InstallationData::class,
             LoaderReplyData::class,
             LoaderStatus::class,
@@ -108,7 +98,6 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
             NavigationData::class,
             NavigationGroupData::class,
             NavigationItemData::class,
-            ReadyWindow::class,
             RecoveryRefusalPartData::class,
             RuntimeEntryData::class,
             SignInCodeDirection::class,
@@ -117,22 +106,8 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
             StartReceiptData::class,
             StartReceiptInput::class,
             TerminalWindowData::class,
-            UnavailableWindow::class,
             ViewerData::class,
             ViewerType::class,
-            WindowStatus::class,
-        ];
-    }
-
-    /**
-     * The native parts core pages mount: the activity feed and the receipt that marks a shown target's notification read.
-     *
-     * @return list<class-string<Component>>
-     */
-    public function nativeParts(): array
-    {
-        return [
-            ReadReceipt::class,
         ];
     }
 

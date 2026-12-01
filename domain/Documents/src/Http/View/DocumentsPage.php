@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\View;
 
-use App\Http\Components\Layout\Contracts\ProjectRowLabel;
 use App\Navigation\Contracts\DraftProducers;
+use App\Projects\ProjectRowLabel;
 use App\Values\ProjectOwner;
 use Domain\Documents\Contracts\Documents\DocumentResolver;
 use Domain\Documents\Contracts\Reports\ReportResolver;

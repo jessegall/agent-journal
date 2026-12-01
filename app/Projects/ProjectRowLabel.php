@@ -2,24 +2,20 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Components\Text;
+namespace App\Projects;
 
-use App\Http\Components\Component\Component;
-use App\Http\Components\Field\ProjectField;
-use App\Http\Components\Layout\Contracts\ProjectRowLabel as ProjectRowLabelContract;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory;
+use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectSelectionType;
 use App\Values\ProjectOwner;
 
 /**
- * The badge a list row names its project by: under All projects the project's label, with its key beside a label
- * two projects share; a Global row says Global under every choice; a row of the one project chosen says nothing.
+ * The words a list row names its project by: under All projects the project's label, with its key beside a label two
+ * projects share; a Global row says Global under every choice; a row of the one project chosen says nothing.
  */
-final class ProjectRowLabel implements ProjectRowLabelContract
+final class ProjectRowLabel
 {
-    private const string KEY = 'project';
-
     private const string GLOBAL_LABEL = 'Global';
 
     /**
@@ -33,16 +29,6 @@ final class ProjectRowLabel implements ProjectRowLabelContract
         private readonly CurrentProject $projects,
         private readonly ProjectDirectory $directory,
     ) {}
-
-    /**
-     * @return list<Component>
-     */
-    public function partsFor(ProjectOwner $owner): array
-    {
-        $label = $this->labelFor($owner);
-
-        return $label === null ? [] : [LayoutText::build()->asBadge()->key(self::KEY)->text($label)->finish()];
-    }
 
     public function labelFor(ProjectOwner $owner): string|null
     {
@@ -70,9 +56,25 @@ final class ProjectRowLabel implements ProjectRowLabelContract
         $this->labels = [];
 
         foreach ($listed as $project) {
-            $this->labels[$project->id] = ProjectField::labelOf($project, $listed);
+            $this->labels[$project->id] = self::labelOf($project, $listed);
         }
 
         return $this->labels;
+    }
+
+    /**
+     * A project's label, with its key beside it when another listed project shares the label.
+     *
+     * @param  list<ProjectData>  $listed
+     */
+    private static function labelOf(ProjectData $project, array $listed): string
+    {
+        foreach ($listed as $other) {
+            if ($other->id !== $project->id && $other->label === $project->label) {
+                return "{$project->label} · {$project->key}";
+            }
+        }
+
+        return $project->label;
     }
 }

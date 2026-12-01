@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Http\Components\Box\LayoutBox;
 use App\Web\Creation\Exceptions\MissingFields;
 use Spatie\LaravelData\Optional;
 
@@ -32,7 +31,7 @@ abstract class ChatFields
 
     private string|Optional $selectedInboxId;
 
-    private LayoutBox|Optional $noAccounts;
+    private string|Optional $addAccountAddress;
 
     private AgentPageCursorData|null $nextAgents = null;
 
@@ -40,12 +39,12 @@ abstract class ChatFields
     public function __construct()
     {
         $this->mainAgentId = new Optional();
+        $this->addAccountAddress = new Optional();
         $this->selectedAgentId = new Optional();
         $this->conversation = new Optional();
         $this->setupNotice = new Optional();
         $this->startChatAgentId = new Optional();
         $this->selectedInboxId = new Optional();
-        $this->noAccounts = new Optional();
     }
 
     /** @param list<AgentOptionData> $agents */
@@ -128,10 +127,10 @@ abstract class ChatFields
         return $this;
     }
 
-    /** The setup action shown while no account can start a session. */
-    public function noAccounts(LayoutBox|Optional $notice): static
+    /** Where the account wizard opens, given only while no account is signed in. */
+    public function addAccountAddress(string|Optional $address): static
     {
-        $this->noAccounts = $notice;
+        $this->addAccountAddress = $address;
 
         return $this;
     }
@@ -171,7 +170,7 @@ abstract class ChatFields
             chats: $this->chats,
             canCreateChats: $this->canCreateChats,
             selectedInboxId: $this->selectedInboxId,
-            noAccounts: $this->noAccounts,
+            addAccountAddress: $this->addAccountAddress,
             nextAgents: $this->nextAgents,
         );
     }

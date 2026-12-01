@@ -104,7 +104,7 @@ final readonly class FrontendLayout
             );
 
             if ($isPageFile && $codeImporters === [] && ! in_array($file, $registered, true)) {
-                $unowned[] = "{$file} is no registered page, section or native part, and no code imports it";
+                $unowned[] = "{$file} is no page a controller renders, and no code imports it";
             }
         }
 
