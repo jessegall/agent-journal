@@ -59,6 +59,20 @@ final class SaveSequenceRequest extends FormRequest
     }
 
     /**
+     * A refusal names each field as the form labels it, beside the step it belongs to.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'steps.*.title' => 'step title',
+            'steps.*.runs_when' => 'runs when',
+            'steps.*.done_when' => 'done when',
+        ];
+    }
+
+    /**
      * @return list<SequenceStep>
      */
     public function steps(): array

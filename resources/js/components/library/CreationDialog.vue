@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import { useGuidedCreation } from "@/components/creation/guidedCreation";
 import { keyedPost } from "@/framework/keyedPost";
 import { newRequestId } from "@/library/requestId";
-import { useProject } from "@/composables/useProject";
+import { useProjectChoice } from "@/composables/useProjectChoice";
 import { useToasts } from "@/composables/useToasts";
 import Button from "./Button.vue";
 import Dialog from "./Dialog.vue";
@@ -40,21 +40,11 @@ const props = withDefaults(
 );
 
 const { ask } = useGuidedCreation();
-const { projects, selected } = useProject();
-// The projects to choose from, with Global after them for a record that may belong to no project.
-const projectOptions = computed(() => {
-    const options = projects.value.map((each) => ({ value: each.id, label: each.label }));
-
-    if (props.allowsGlobal) {
-        options.push({ value: "global", label: "Global" });
-    }
-
-    return options;
-});
+const choice = useProjectChoice(() => props.allowsGlobal);
+const { project, isAsked: isProjectAsked, options: projectOptions } = choice;
 const toasts = useToasts();
 const isOpen = ref(false);
 const values = ref<Record<string, string>>({});
-const project = ref<string | null>(null);
 const errors = ref<Record<string, string>>({});
 const draftedBy = ref<string | null>(null);
 const isSending = ref(false);
@@ -88,8 +78,7 @@ function startGuided(): void {
 function send(): void {
     isSending.value = true;
     errors.value = {};
-    const body =
-        selected.value === null && project.value !== null ? { ...values.value, project: project.value } : values.value;
+    const body = choice.withProject(values.value);
     keyedPost(props.url, body, requestId, {
         onAccepted: () => {
             toasts.show({ key: requestId, type: "success", title: props.confirmation, href: "" });
@@ -143,7 +132,7 @@ function send(): void {
                     />
                 </template>
             </template>
-            <template v-if="selected === null && projects.length > 0">
+            <template v-if="isProjectAsked">
                 <Select v-model="project" :options="projectOptions" placeholder="Choose a project" />
             </template>
             <template v-if="errors.command || errors.project">

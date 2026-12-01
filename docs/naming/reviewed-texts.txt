@@ -311,6 +311,7 @@ No profiles yet
 No project is connected yet, so there is nothing to join.
 No projects
 No projects linked yet
+No repository of this account matches.
 No rules
 No run yet.
 No samples
@@ -600,6 +601,7 @@ The draft is ready. Drafted by {{ draft.agent }}.
 The driver a start chooses first; you can still choose another.
 The driver's own
 The effort new starts run on this account; the driver's own when none is chosen.
+The folder and the terminal wait: {{ hold }}
 The gateway provider can see the public address and everything a share shows.
 The gateway that opens the tunnel and its secrets, such as Tunler's master password. A secret is kept and never shown again.
 The journal cannot be reached to check this line is still valid, so it cannot be copied now.

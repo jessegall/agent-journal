@@ -5,6 +5,13 @@ import { describe, expect, it, vi } from "vitest";
 import type { SequenceEditorPartData } from "@generated/types/sequences";
 import SequenceEditor from "./SequenceEditor.vue";
 
+// The editor reads the page's projects to ask which one a new sequence belongs to.
+const page = vi.hoisted(() => ({ props: { projects: [] as { id: string; label: string }[] } }));
+vi.mock("@inertiajs/vue3", async (original) => ({
+    ...(await original<typeof import("@inertiajs/vue3")>()),
+    usePage: () => page,
+}));
+
 function definition(overrides: Partial<SequenceEditorPartData> = {}): SequenceEditorPartData {
     return {
         name: "Release",
@@ -89,5 +96,19 @@ describe("the sequence editor", () => {
         expect(view.get('[role="status"]').text()).toContain("Agent 2");
         expect(view.get("[data-step] .grid").classes()).toContain("grid-cols-1");
         view.unmount();
+    });
+
+    it("asks a new sequence's project and sends its steps keyed by id, so a refusal names its step", async () => {
+        page.props.projects = [{ id: "project-1", label: "Journal" }];
+        const visit = vi.spyOn(router, "visit").mockImplementation(() => undefined);
+        const view = mountEditor(definition({ method: "POST", saveAddress: "/sequences/create", version: undefined }));
+
+        expect(view.find("[data-sequence-project]").exists()).toBe(true);
+        await view.get("form").trigger("submit");
+
+        const sent = visit.mock.calls[0][1]?.data as { steps: Record<string, unknown> };
+        expect(Object.keys(sent.steps)).toEqual(["a", "b", "c"]);
+        visit.mockRestore();
+        page.props.projects = [];
     });
 });
