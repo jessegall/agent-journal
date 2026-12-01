@@ -5,7 +5,7 @@ import Status from "@library/Status";
 import type { SessionActivityStatus } from "@library/CoreTypes";
 import { chatAgent, chatAgentStatus } from "./testing/chatAgent";
 import type { AgentState } from "@library/DriverMark";
-import { agentStateOf, agentStates, sessionLooks } from "./sessionLooks";
+import { agentStateOf, agentStates, driverOf, sessionLooks } from "./sessionLooks";
 
 function shown(state: SessionActivityStatus) {
     return mount(Status, { props: { state: sessionLooks[state] } });
@@ -63,5 +63,16 @@ describe("agentStates", () => {
         expect(agentStateOf(chatAgent("2", "Agent 2", { needsAttention: true }))).toBe("waiting");
         expect(agentStateOf(chatAgent("3", "Agent 3", { status: failed, waitsOnYou: true }))).toBe("failed");
         expect(agentStateOf(chatAgent("4", "Agent 4", { status: working }))).toBe("working");
+    });
+
+    it("marks an agent whose session ended with the driver of its latest conversation", () => {
+        const running = chatAgent("agent-1", "Running", { sessionDriver: "codex" });
+        const ended = chatAgent("agent-2", "Ended", {
+            sessionDriver: null,
+            conversations: [{ id: "conversation-2", driver: "codex", startedAt: "2026-12-01T03:00:00Z" }],
+        });
+        const neverRan = chatAgent("agent-3", "New", { sessionDriver: null, conversations: [] });
+
+        expect([driverOf(running), driverOf(ended), driverOf(neverRan)]).toEqual(["codex", "codex", null]);
     });
 });

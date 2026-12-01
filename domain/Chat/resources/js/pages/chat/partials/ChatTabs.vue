@@ -9,7 +9,7 @@ import Toast from "@library/Toast";
 import { useAppContext } from "@library/appContext";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
-import { agentStateOf } from "../../../sessionLooks";
+import { agentStateOf, driverOf } from "../../../sessionLooks";
 import { useOpenChats } from "../../../composables/useOpenChats";
 import ConversationMenu from "./ConversationMenu.vue";
 import { onChatChoiceRequest, onNewChatRequest } from "../../../composables/useChatBarAsks";
@@ -134,7 +134,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
                             class="flex min-w-0 items-center gap-1.5 whitespace-nowrap"
                             @keydown.delete.prevent="close(agent)"
                         >
-                            <DriverMark :driver="agent.sessionDriver ?? ''" :size="12" :state="agentStateOf(agent)" />
+                            <DriverMark :driver="driverOf(agent) ?? ''" :size="12" :state="agentStateOf(agent)" />
                             <span class="min-w-0 truncate">{{ agent.name }}</span>
                             <template v-if="agent.unreadCount > 0">
                                 <span class="font-medium text-text" :aria-label="`${agent.unreadCount} unread`">{{

@@ -11,6 +11,7 @@ import type { AgentOptionData } from "@generated/types/chat";
 import { useDriverChoice, type DriverChoice } from "../../../composables/useDriverChoice";
 import { useSwitchOperation } from "../../../composables/useSwitchOperation";
 import DriverChoiceFields from "./DriverChoiceFields.vue";
+import { driverOf } from "../../../sessionLooks";
 
 /**
  * The Switch driver dialog, so the user moves an agent to another driver, account or model: the same driver keeps the
@@ -21,7 +22,7 @@ const props = defineProps<{ agent: AgentOptionData }>();
 
 const emit = defineEmits<{ close: [] }>();
 
-const currentFamily = props.agent.sessionDriver ?? props.agent.conversations[0]?.driver ?? null;
+const currentFamily = driverOf(props.agent);
 const picker = useDriverChoice(
     () => props.agent.id,
     () => ({ family: currentFamily ?? undefined, model: props.agent.sessionModel ?? undefined }),

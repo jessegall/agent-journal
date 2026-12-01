@@ -10,6 +10,7 @@ import AgentProjectDialog from "./AgentProjectDialog.vue";
 import AgentRunSettings from "./AgentRunSettings.vue";
 import StopConfirmation from "./StopConfirmation.vue";
 import { useSessionEnd } from "../../../composables/useSessionEnd";
+import { driverOf } from "../../../sessionLooks";
 
 /**
  * The agent's own menu, opened upward from its name above the composer: a header naming the agent and its driver, its
@@ -138,7 +139,7 @@ function endSession(): void {
         >
             <div ref="controls" class="flex flex-col" data-agent-menu @keydown="move">
                 <div class="flex items-center gap-2 border-b border-line px-3 py-2.5">
-                    <DriverMark :driver="agent.sessionDriver ?? ''" :size="16" />
+                    <DriverMark :driver="driverOf(agent) ?? ''" :size="16" />
                     <span class="flex min-w-0 flex-col leading-[1.25]">
                         <b class="truncate text-body font-medium text-text">{{ agent.name }}</b>
                         <template v-if="driverLine !== ''">

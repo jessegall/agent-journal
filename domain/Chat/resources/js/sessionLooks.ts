@@ -56,3 +56,11 @@ export function agentStateOf(agent: Pick<AgentOptionData, "status" | "waitsOnYou
 
     return state;
 }
+
+/**
+ * The driver the agent's mark shows: its session's, or once the session ended the driver of its latest conversation, so
+ * the mark stays the same between sessions; none for an agent that never ran.
+ */
+export function driverOf(agent: AgentOptionData): string | null {
+    return agent.sessionDriver ?? agent.conversations[0]?.driver ?? null;
+}
