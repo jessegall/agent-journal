@@ -59,6 +59,20 @@ describe("the Settings page", () => {
         expect(view.find("[data-setting-reader='general']").exists()).toBe(true);
     });
 
+    it("groups this journal's settings apart from the domains and names the journal under General", () => {
+        const view = mount(Settings, {
+            props: { section: "", integrationsUrl: null, groups: [general, tasks], tunnel, isSetupRequired: false },
+        });
+
+        const lists = view.findAll("[data-setting-groups]");
+        expect(view.text()).toContain("This journal");
+        expect(view.text()).toContain("Domains");
+        expect(lists[0]?.text()).toContain("General");
+        expect(lists[1]?.text()).toContain("Tasks");
+        expect(view.get("[data-setting-group='general']").text()).toContain("Journal");
+        expect(view.get("[data-setting-group='domain_tasks']").text()).not.toContain("The journal's name");
+    });
+
     it("saves a changed setting with its group's owner and revision, and resets a changed group", async () => {
         const view = mount(Settings, {
             props: {

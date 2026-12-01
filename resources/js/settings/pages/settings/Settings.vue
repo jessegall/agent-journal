@@ -5,6 +5,7 @@ import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import Input from "@library/Input";
 import ListReaderLayout from "@library/ListReaderLayout";
+import GroupLabel from "@library/GroupLabel";
 import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
 import Select from "@library/Select";
@@ -41,15 +42,29 @@ setLayoutProps({ title: "Settings" });
 
 const chosen = computed(() => props.groups.find((group) => group.key === props.section) ?? props.groups[0] ?? null);
 
+// The journal's name is the row the design shows under General.
+const NAME_SETTING = "display_name";
+
 function tunnelState(tunnel: TunnelView): string {
-    if (tunnel.address === "") return "Not set up: services cannot connect";
+    if (tunnel.address === "") return "Services cannot connect yet";
 
-    return tunnel.hasGateway ? `Through a gateway at ${tunnel.address}` : `Fixed address ${tunnel.address}`;
+    return tunnel.address.replace(/^https:\/\//, "");
 }
 
+/**
+ * The line under a group of this journal: the tunnel's address or that there is none, the journal's name under the
+ * group that names it, else the group's own line. A domain shows only whether it is on.
+ */
 function detailOf(group: SettingsGroupView): string {
-    return group.isTunnel && props.tunnel ? tunnelState(props.tunnel) : (group.description ?? "");
+    if (group.isTunnel && props.tunnel) return tunnelState(props.tunnel);
+
+    return group.rows.find((row) => row.key === NAME_SETTING)?.text ?? group.description ?? "";
 }
+
+const sections = computed(() => [
+    { label: "This journal", groups: props.groups.filter((group) => !group.isSwitched) },
+    { label: "Domains", groups: props.groups.filter((group) => group.isSwitched) },
+]);
 
 function send(url: string, group: SettingsGroupView, values: Record<string, string>): void {
     router.post(
@@ -85,19 +100,29 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                 <EmptyState title="No settings" text="Nothing this journal runs declares a setting." icon="settings" />
             </template>
             <template v-else>
+                <template v-for="part in sections" :key="part.label">
+                    <template v-if="part.groups.length > 0">
+                        <GroupLabel class="px-3 pt-3 pb-1">{{ part.label }}</GroupLabel>
+                    </template>
                 <ul role="list" data-setting-groups>
-                    <template v-for="group in groups" :key="group.key">
+                    <template v-for="group in part.groups" :key="group.key">
                         <li>
                             <ListRow
-                                variant="two"
+                                :variant="group.isSwitched ? 'single' : 'two'"
                                 opens
                                 :selected="group.key === chosen?.key"
                                 :data-setting-group="group.key"
                                 @click="visit({ section: group.key })"
                             >
                                 <template #title>{{ group.label }}</template>
-                                <template #subline>{{ detailOf(group) }}</template>
+                                <template v-if="!group.isSwitched" #subline>{{ detailOf(group) }}</template>
                                 <template #trail>
+                                    <template v-if="group.isTunnel && tunnel">
+                                        <StateBadge
+                                            :label="tunnel.address === '' ? 'Not set up' : 'Up'"
+                                            :tone="tunnel.address === '' ? 'quiet' : 'good'"
+                                        />
+                                    </template>
                                     <template v-if="group.isSwitched">
                                         <StateBadge
                                             :label="group.isOn ? 'On' : 'Off'"
@@ -109,6 +134,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                         </li>
                     </template>
                 </ul>
+                </template>
             </template>
         </template>
         <template #reader>
