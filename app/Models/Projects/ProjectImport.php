@@ -174,6 +174,14 @@ final class ProjectImport extends JournalModel implements ReadableModel
         return $this->hostCanRun($this->host, ExecutionModeType::RequiredContainer);
     }
 
+    /**
+     * Whether a writer may work in a worktree of its own here: the host that keeps the volume proved its scoped Git view.
+     */
+    public function offersWorktreeOnVolumeHost(): bool
+    {
+        return $this->host->provesWritableWorktrees();
+    }
+
     // ----------[ Asserts ]----------
 
     /**

@@ -147,7 +147,21 @@ final class ProjectLocationsTest extends TestCase
         $location = $this->directory()->ownerLocations('catalog', null)->locations[0];
         $this->assertSame($import->id, $location->sourceId);
         $this->assertSame(ProjectSourceType::Import, $location->sourceType);
-        $this->assertSame(WorkspaceMode::cases(), $location->modes);
+        $this->assertSame([WorkspaceMode::Direct], $location->modes);
+        $this->assertSame(LocationRefusal::WorktreeUnproved->text(), $location->worktreeRefusal);
+
+        $this->journal->asSystem(new NotifyHostInventoryCommand(
+            $host->hostId,
+            HostInventoryPayload::from([
+                'protocol' => 1,
+                'release' => '6.0.0',
+                'capabilities' => [Host::WRITABLE_WORKTREE_CAPABILITY],
+                'processes' => [],
+            ]),
+        ));
+
+        $proved = $this->directory()->ownerLocations('catalog', null)->locations[0];
+        $this->assertSame([WorkspaceMode::cases(), null], [$proved->modes, $proved->worktreeRefusal]);
     }
 
     public function test_a_start_names_its_folder_exactly_and_the_installation_by_its_environment(): void

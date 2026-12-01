@@ -394,6 +394,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
     private function importLocation(ProjectImport $import): ProjectLocationData
     {
         $refusal = self::importRefusal($import);
+        $hasWorktree = $import->offersWorktreeOnVolumeHost();
         assert($import->environment !== null);
 
         return new ProjectLocationData(
@@ -403,10 +404,10 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             $import->environment->label,
             self::INSTALLATION_MACHINE,
             $refusal === null,
-            true,
-            WorkspaceMode::cases(),
+            $hasWorktree,
+            $hasWorktree ? WorkspaceMode::cases() : [WorkspaceMode::Direct],
             $refusal?->text(),
-            null,
+            $hasWorktree ? null : LocationRefusal::WorktreeUnproved->text(),
             null,
         );
     }
