@@ -51,7 +51,7 @@ final class SkillsServiceProvider extends ServiceProvider
 
         $this->app->bind(SkillTables::class, fn (Application $app) => new SkillTables(
             $app->make(DatabaseManager::class)->connection()->getSchemaBuilder(),
-            ['skills', 'skill_revisions', 'skill_requests', 'skill_generations'],
+            ['skills', 'skill_revisions', 'skill_requests', 'skill_generations', 'disabled_skills', 'profile_skills'],
         ));
 
         $this->app->scoped(SkillResolver::class, fn (Application $app) => new CatalogueOnFirstRead(

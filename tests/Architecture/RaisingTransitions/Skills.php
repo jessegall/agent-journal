@@ -7,6 +7,10 @@ declare(strict_types=1);
  * a model (ModelRaiseCallerTest).
  */
 return [
+    'DisabledSkill::disable',
+    'DisabledSkill::enable',
+    'ProfileSkill::changeAccess',
+    'ProfileSkill::record',
     'Skill::makeCurrent',
     'Skill::retireBy',
     'SkillGeneration::retire',

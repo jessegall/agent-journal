@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Events\Skills\ProfileSkillAccessChanged;
+use App\Events\Skills\SkillDisabled;
+use App\Events\Skills\SkillEnabled;
 use App\Events\Skills\SkillGenerationRetired;
 use App\Events\Skills\SkillRead;
 use App\Events\Skills\SkillReadAsked;
 use App\Events\Skills\SkillReadForgotten;
 use App\Events\Skills\SkillsChanged;
 use App\Skills\Enums\ReadEvidence;
+use App\Skills\Enums\SkillAccess;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -50,5 +54,26 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SkillGenerationRetired('generation'),
+    ],
+    SkillDisabled::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'DisabledSkill::disable',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SkillDisabled('journal-shell'),
+    ],
+    SkillEnabled::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'DisabledSkill::enable',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SkillEnabled('journal-shell'),
+    ],
+    ProfileSkillAccessChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['ProfileSkill::record', 'ProfileSkill::changeAccess'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProfileSkillAccessChanged('profile', 'journal-shell', SkillAccess::Mandatory),
     ],
 ];
