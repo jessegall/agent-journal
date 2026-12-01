@@ -17,8 +17,7 @@ use Tests\TestCase;
  */
 final class JournalModelTest extends TestCase
 {
-    private const string HOW_TO_FIX = 'Extend App\Models\Support\JournalModel, or use HasUlidKey on a model that must '
-        .'extend another Laravel base:';
+    private const string HOW_TO_FIX = 'Extend App\Models\Support\JournalModel, or use HasUlidKey on a model that must extend another Laravel base:';
 
     public function test_every_model_of_app_and_the_domains_is_a_journal_model(): void
     {

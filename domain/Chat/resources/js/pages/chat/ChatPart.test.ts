@@ -26,9 +26,6 @@ vi.mock("./partials/ChatPane.vue", () => ({
             '<section data-pane :data-agent="chat.selectedAgentId" @click="loadMore(\'page-2\')">{{ chat.conversation?.agentId }}</section>',
     },
 }));
-vi.mock("./partials/TerminalModal.vue", () => ({
-    default: { template: "<div />" },
-}));
 
 const { default: ChatPart } = await import("./ChatPart.vue");
 

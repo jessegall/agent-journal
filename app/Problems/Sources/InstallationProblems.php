@@ -23,6 +23,9 @@ use App\Problems\Values\ProblemSubject;
  */
 final readonly class InstallationProblems
 {
+    /**
+     * @return iterable<ProblemSubject>
+     */
     public function candidates(ProblemScanContext $scan): iterable
     {
         $subjects = array_map(

@@ -7,13 +7,13 @@ namespace Tests\Support;
 use App\Actors\Contracts\AgentTexts;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\PersonalInboxProvisioner;
-use App\Drivers\Hooks\DriverCapabilities;
-use App\Drivers\Hooks\Enums\RewriteSupport;
-use App\Drivers\Hooks\DriverReplies;
 use App\Agents\Enums\ProjectAccess;
 use App\Agents\Inputs\Values\StopDetails;
 use App\Api\Hooks\AgentStateMachine;
 use App\Api\SignedCall;
+use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverReplies;
+use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentSession;
@@ -231,9 +231,6 @@ trait CommittedHookStack
             'session_policies',
             'session_tokens',
             'command_aliases',
-            'driver_conversations',
-            'conversation_visits',
-            'agent_runtimes',
             'process_runs',
             'part_runs',
             'command_requests',

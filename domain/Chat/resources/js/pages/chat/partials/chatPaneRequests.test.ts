@@ -52,7 +52,6 @@ vi.mock("./Composer.vue", () => ({ default: { template: '<form aria-label="Compo
 vi.mock("./ConversationMenu.vue", () => ({ default: { template: "<div />" } }));
 vi.mock("./ChatRoster.vue", () => ({ default: { template: "<div />" } }));
 vi.mock("./AgentSessionActions.vue", () => ({ default: { template: "<div />" } }));
-vi.mock("./VerifyingSessionCard.vue", () => ({ default: { template: "<div />" } }));
 
 const { default: ChatPane } = await import("./ChatPane.vue");
 

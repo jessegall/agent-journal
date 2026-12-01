@@ -23,11 +23,9 @@ final class ModelSectionsTest extends TestCase
 
     private const string VALUE_IN_PREDICATES = 'method label answers no yes or no, so it does not belong in Predicates';
 
-    private const string QUESTION_IN_TRANSFORMERS = 'method isOpen gives no object, so it does not belong in '
-        .'Transformers';
+    private const string QUESTION_IN_TRANSFORMERS = 'method isOpen gives no object, so it does not belong in Transformers';
 
-    private const string OBJECT_IN_CALCULATIONS = 'method words gives no string, int or float, so it does not belong'
-        .' in Answers';
+    private const string OBJECT_IN_CALCULATIONS = 'method words gives no string, int or float, so it does not belong in Answers';
 
     private const string PLAIN_METHOD_IN_ACCESSORS = 'method isDone is no accessor, so it does not belong in Accessors';
 
@@ -59,8 +57,7 @@ final class ModelSectionsTest extends TestCase
 
     private const string WELL_NAMED_QUERY = 'query findFirst';
 
-    private const string CONSTRUCTOR_READING_ITSELF = 'method create ends a query with max(): read it through a find'
-        .' or resolve method of Queries';
+    private const string CONSTRUCTOR_READING_ITSELF = 'method create ends a query with max(): read it through a find or resolve method of Queries';
 
     public function test_every_model_method_sits_in_a_known_section_in_order(): void
     {

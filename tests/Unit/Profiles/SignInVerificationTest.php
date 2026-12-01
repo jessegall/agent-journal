@@ -9,14 +9,12 @@ use PHPUnit\Framework\TestCase;
 
 final class SignInVerificationTest extends TestCase
 {
-    private const string KEPT_REASON = 'unexpected status 401 Unauthorized: Incorrect API key provided: the key. '
-        .'Find yours online.';
+    private const string KEPT_REASON = 'unexpected status 401 Unauthorized: Incorrect API key provided: the key. Find yours online.';
 
     public function test_a_refusal_keeps_the_reason_but_never_the_key_or_the_request_trace(): void
     {
         $refused = SignInVerification::refused(
-            'unexpected status 401 Unauthorized: Incorrect API key provided: sk-proj-****abcd. Find yours online., '
-                .'url: https://api.openai.com/v1/responses, request id: req_1',
+            'unexpected status 401 Unauthorized: Incorrect API key provided: sk-proj-****abcd. Find yours online., url: https://api.openai.com/v1/responses, request id: req_1',
         );
 
         $this->assertFalse($refused->isSignedIn);

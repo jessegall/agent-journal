@@ -73,7 +73,6 @@ final readonly class CodexAdapter implements DriverAdapter
         private ShellCommandParser $parser,
         private JournalTools $journalTools,
         private GuardedFiles $files,
-        private AgentTexts $texts,
         private BackgroundCommandGuard $backgrounding,
     ) {}
 

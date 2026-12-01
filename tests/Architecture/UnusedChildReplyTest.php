@@ -15,8 +15,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class UnusedChildReplyTest extends TestCase
 {
-    private const string HOW_TO_FIX = 'Each of these handlers yields a child and never uses its reply: run it after the'
-        .' commit, or mark the handler AtomicChildren when it must commit with the handler:';
+    private const string HOW_TO_FIX = 'Each of these handlers yields a child and never uses its reply: run it after the commit, or mark the handler AtomicChildren when it must commit with the handler:';
 
     private const string FIXTURES = 'tests/Fixtures/HandlerAnswerType';
 

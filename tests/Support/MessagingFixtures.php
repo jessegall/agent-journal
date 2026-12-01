@@ -26,7 +26,6 @@ trait MessagingFixtures
         'agent_sessions',
         'session_tokens',
         'agent_stacks',
-        'agent_runtimes',
         'driver_requests',
         'inboxes',
         'inbox_members',

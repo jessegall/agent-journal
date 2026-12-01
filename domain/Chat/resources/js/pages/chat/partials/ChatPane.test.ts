@@ -79,9 +79,6 @@ vi.mock("./AgentMenu.vue", () => ({
 vi.mock("./AgentSessionActions.vue", () => ({
     default: { template: "<div />" },
 }));
-vi.mock("./VerifyingSessionCard.vue", () => ({
-    default: { template: "<div />" },
-}));
 
 const { default: ChatPane } = await import("./ChatPane.vue");
 
@@ -363,16 +360,6 @@ describe("ChatPane", () => {
         expect(steps[2].attributes("disabled")).toBeDefined();
         await steps[0].trigger("click");
         expect(starting.text()).toContain("Working on it");
-
-        await pane.setProps({
-            chat: {
-                ...chat,
-                agents: [{ ...chat.agents[0], status: chatAgentStatus("verifying", "Verifying") }],
-            },
-        });
-        expect(starting.get('[aria-current="step"]').text()).toBe("Ready");
-        await steps[2].trigger("click");
-        expect(steps.map((step) => step.attributes("aria-expanded"))).toEqual(["false", "false", "true"]);
 
         await pane.setProps({ chat: chatWith("conversation-1") });
         await flushPromises();

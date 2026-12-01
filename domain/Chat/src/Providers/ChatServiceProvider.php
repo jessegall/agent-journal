@@ -6,7 +6,6 @@ namespace Domain\Chat\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Values\ReadEntitlement;
-use App\Agents\Contracts\AgentConversations as AgentConversationsContract;
 use App\Inboxes\Contracts\InboxMemberPolicies;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Inboxes\Contracts\InboxParticipationEnding;
@@ -23,7 +22,6 @@ use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDocks as FallbackDocksContract;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Resolvers\QuestionNotificationTarget;
-use Domain\Chat\Support\AgentChats;
 use Domain\Chat\Support\ChatDepartures;
 use Domain\Chat\Support\ChatHome;
 use Domain\Chat\Support\ChatOfAgent;
@@ -61,7 +59,6 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
         $this->app->bind(HomeDestination::class, ChatHome::class);
         $this->app->bind(AgentConversationAddress::class, ChatOfAgent::class);
-        $this->app->bind(AgentConversationsContract::class, AgentChats::class);
         $this->app->bind(InboxParticipationEnding::class, ChatDepartures::class);
     }
 

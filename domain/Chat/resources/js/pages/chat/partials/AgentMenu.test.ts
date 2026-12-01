@@ -7,12 +7,12 @@ import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 type VisitOptions = { onError: (errors: Record<string, string>) => void; onFinish: () => void };
 const visits: Array<{ url: string; options: VisitOptions }> = [];
 
-vi.mock("@inertiajs/vue3", () => ({
+vi.mock("@inertiajs/vue3", async () => ({
     usePage: () => ({
         url: "/",
         props: {
             viewer: { id: "owner", type: "owner" },
-            drivers: [{ key: "claude-code", label: "Claude Code", loginLabel: "Setup token", markUrl: "", markTone: "own" }],
+            drivers: [],
         },
     }),
     router: {

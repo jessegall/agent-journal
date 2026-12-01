@@ -22,14 +22,11 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of the project.')]
 final class FolderLayoutTest extends TestCase
 {
-    private const string MISPLACED_ROOTS = 'app and a package src hold only role folders and their root files; '
-        .'a class moves into the folder of its type.';
+    private const string MISPLACED_ROOTS = 'app and a package src hold only role folders and their root files; a class moves into the folder of its type.';
 
-    private const string ACTIONS_FOLDER = 'A domain write is a command with a handler (doc 19); '
-        .'only Access keeps the Actions Fortify calls.';
+    private const string ACTIONS_FOLDER = 'A domain write is a command with a handler (doc 19); only Access keeps the Actions Fortify calls.';
 
-    private const string LOOSE_ENUMS = 'These enums sit outside an Enums folder; '
-        .'move each into the Enums folder of its domain or Core area.';
+    private const string LOOSE_ENUMS = 'These enums sit outside an Enums folder; move each into the Enums folder of its domain or Core area.';
 
     public function test_app_and_each_package_src_hold_only_role_folders_and_their_root_files(): void
     {

@@ -35,8 +35,7 @@ final readonly class UnitTestDatabaseTraits
 
             foreach ($classes as $class) {
                 foreach (array_intersect(self::TRAITS, $this->traitsOf($class)) as $trait) {
-                    $found[] = "{$file} uses ".class_basename($trait).': a unit test runs without the database, so '
-                        .'move it to its entry test or to tests/Machinery.';
+                    $found[] = "{$file} uses ".class_basename($trait).': a unit test runs without the database, so move it to its entry test or to tests/Machinery.';
                 }
             }
         }

@@ -23,8 +23,6 @@ enum SessionActivityStatus: string
     case WaitingForSignIn = 'waiting-for-sign-in';
     case Unknown = 'unknown';
     case Retired = 'retired';
-    case Verifying = 'verifying';
-    case Unverified = 'unverified';
 
     /**
      * Whether a start ended without a session: refused, or its account must sign in first.
@@ -51,30 +49,6 @@ enum SessionActivityStatus: string
             self::WaitingForSignIn => 'Waiting for sign-in',
             self::Unknown => 'Status unknown',
             self::Retired => 'Retired',
-            self::Verifying => 'Verifying session',
-            self::Unverified => 'Session not verified',
-        };
-    }
-
-    /**
-     * The sentence under a state that needs one to be understood, or none; a state its label and spinner say needs none.
-     */
-    public function reason(): string|null
-    {
-        return match ($this) {
-            self::Unverified => 'The journal could not confirm which conversation the agent runs, so your messages stay held.',
-            self::Verifying,
-            self::Stopped,
-            self::Starting,
-            self::Working,
-            self::Idle,
-            self::Stopping,
-            self::Interrupting,
-            self::Failed,
-            self::Refused,
-            self::WaitingForSignIn,
-            self::Unknown,
-            self::Retired => null,
         };
     }
 }

@@ -23,13 +23,11 @@ use App\Agents\AgentAssignees;
 use App\Agents\AgentDrivers;
 use App\Agents\AgentSessionCounter;
 use App\Agents\AgentVisibility;
-use App\Agents\Contracts\AgentConversations;
 use App\Agents\Contracts\AgentDrivers as AgentDriversContract;
 use App\Agents\Contracts\RunningTools as RunningToolsContract;
 use App\Agents\Enums\AccessType;
 use App\Agents\RequestSession;
 use App\Agents\RunningTools;
-use App\Agents\UnavailableAgentConversations;
 use App\Api\ApiSender;
 use App\Api\Contracts\Domains\ApiSender as ApiSenderContract;
 use App\Assignments\ActivityDefinition;
@@ -110,7 +108,6 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $this->app->alias(RequestSession::class, CurrentSession::class);
         $this->app->alias(RequestSession::class, AgentCallContext::class);
-        $this->app->bindIf(AgentConversations::class, UnavailableAgentConversations::class);
         $this->app->bindIf(InboxParticipationEnding::class, KeptInboxParticipation::class);
 
         $this->app->scoped(ActorAttentionContract::class, ActorAttention::class);

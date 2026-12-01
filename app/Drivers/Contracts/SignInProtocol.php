@@ -12,6 +12,9 @@ use App\Values\SignInCard;
  */
 interface SignInProtocol
 {
+    /**
+     * The way of signing in this protocol carries out.
+     */
     public function method(): SignInMethod;
 
     /**

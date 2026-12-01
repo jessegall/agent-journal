@@ -86,7 +86,6 @@ final readonly class ClaudeAdapter implements DriverAdapter
         private ShellCommandParser $parser,
         private JournalTools $journalTools,
         private GuardedFiles $files,
-        private AgentTexts $texts,
         private BackgroundCommandGuard $backgrounding,
     ) {}
 
@@ -311,5 +310,4 @@ final readonly class ClaudeAdapter implements DriverAdapter
             fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
         );
     }
-
 }

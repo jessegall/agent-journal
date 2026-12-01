@@ -63,8 +63,7 @@ final readonly class RecordSearch implements RecordSearchContract
 
     private const string SOURCE_STALLED = 'A source did not answer in time; search one of the other sources instead.';
 
-    private const string LIMIT_REACHED = 'The search reached its work limit before it found more; search again with '
-        .'other words.';
+    private const string LIMIT_REACHED = 'The search reached its work limit before it found more; search again with other words.';
 
     public const int STALL_LIMIT = 2;
 

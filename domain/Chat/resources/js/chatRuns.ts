@@ -41,7 +41,7 @@ function typeOf(line: AgentLogLineData, previous: RunType): RunType {
 }
 
 function stateOf(type: RunType, line: AgentLogLineData, session: SessionActivityStatus): RunState {
-    if (type === "start" && (session === "starting" || session === "verifying")) {
+    if (type === "start" && session === "starting") {
         return "active";
     }
 

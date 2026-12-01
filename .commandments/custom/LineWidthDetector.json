@@ -4,7 +4,7 @@
     "sin": {
         "description": "A line of PHP code wider than 120 characters.",
         "name": "line-too-wide",
-        "rule": "No PHP line goes past 120 characters: break a long call one argument per line, or name its argument first (rule 38). A line that carries one message, a string of 60 characters or more, stays one line (user question 28), and a console $signature stays one line because Laravel reads its options only within one line.",
+        "rule": "No line of PHP code goes past 120 characters: break a long call one argument per line, or name its argument first (rule 38). A string is never wrapped, however long: a line that holds a string is never flagged for its length (user message 41799), and a console $signature stays one line because Laravel reads its options only within one line.",
         "skill": "line-width"
     },
     "find": {
@@ -95,25 +95,6 @@
                             "=",
                             "$l.line",
                             "$n.line"
-                        ],
-                        [
-                            ">=",
-                            [
-                                "length",
-                                [
-                                    "text",
-                                    [
-                                        "coalesce",
-                                        [
-                                            "constant",
-                                            "$l"
-                                        ],
-                                        "$l.text",
-                                        ""
-                                    ]
-                                ]
-                            ],
-                            60
                         ]
                     ]
                 ]

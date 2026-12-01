@@ -12,12 +12,12 @@ function shown(state: SessionActivityStatus) {
 }
 
 describe("sessionLooks", () => {
-    it("spins only while the agent starts, works or is verified", () => {
+    it("spins only while the agent starts or works", () => {
         const spinning = (Object.keys(sessionLooks) as SessionActivityStatus[]).filter((state) =>
             shown(state).find(".spinner").exists(),
         );
 
-        expect(spinning.sort()).toEqual(["starting", "verifying", "working"]);
+        expect(spinning.sort()).toEqual(["starting", "working"]);
     });
 
     it("shows an idle agent with the hollow mark and an unknown one with its own word, never a spinner", () => {
@@ -35,12 +35,10 @@ describe("agentStates", () => {
         idle: "idle",
         stopped: "idle",
         stopping: "idle",
-        unverified: "idle",
         unknown: "idle",
         retired: "idle",
         starting: "working",
         working: "working",
-        verifying: "working",
         interrupting: "working",
         "waiting-for-sign-in": "waiting",
         failed: "failed",

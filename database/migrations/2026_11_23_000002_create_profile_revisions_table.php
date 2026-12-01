@@ -21,7 +21,6 @@ return new class extends Migration
             $table->json('required_skills');
             $table->json('start_policy');
             $table->json('authorization');
-            $table->json('supervisor');
             $table->string('instances', 16);
             $table->json('script_source');
             $table->json('compiled_script')->nullable();

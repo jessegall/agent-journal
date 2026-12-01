@@ -26,7 +26,6 @@ final readonly class ClaudeSignIn implements ContainerSignIn
             'Sign in with Claude',
             "Sign in on Claude's site, then paste the code it gives you.",
             'Your Claude subscription pays for what agents use.',
-            null,
         );
     }
 
@@ -43,8 +42,7 @@ final readonly class ClaudeSignIn implements ContainerSignIn
         return [
             'sh',
             '-c',
-            "mkfifo {$input}; { {$feed}; } > {$input} &"
-                ." exec script -qfec 'claude auth login --claudeai' /dev/null < {$input}",
+            "mkfifo {$input}; { {$feed}; } > {$input} & exec script -qfec 'claude auth login --claudeai' /dev/null < {$input}",
         ];
     }
 

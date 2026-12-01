@@ -25,7 +25,6 @@ import Composer from "./Composer.vue";
 import AgentRow from "./AgentRow.vue";
 import ChatStarting from "./ChatStarting.vue";
 import { chatRuns } from "../../../chatRuns";
-import VerifyingSessionCard from "./VerifyingSessionCard.vue";
 import RecordPanel from "./RecordPanel.vue";
 import DockStack from "./DockStack.vue";
 import MessageList from "./MessageList.vue";
@@ -135,7 +134,7 @@ const startsChat = computed(() => {
     return (
         !timeline.hasOlder.value &&
         !hasAgentMessage &&
-        (state === "starting" || state === "verifying" || state === "failed" || state === "refused")
+        (state === "starting" || state === "failed" || state === "refused")
     );
 });
 const runs = computed(() =>
@@ -467,9 +466,6 @@ watch(isShown, readOnOpen);
                             :inbox-id="conversation.inboxId"
                             :load-more="loadMore"
                         />
-                        <template v-if="selected">
-                            <VerifyingSessionCard :agent="selected" />
-                        </template>
                     </div>
                 </Transition>
                 <!-- While the start's steps play they stand alone; the composer comes once the start is done. -->

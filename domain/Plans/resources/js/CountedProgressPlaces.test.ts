@@ -17,7 +17,6 @@ vi.mock("@generated/routes/plans", () => ({
     plan: { url: ({ plan }: { plan: string }) => `/plans/${plan}` },
 }));
 
-const { default: PlanCard } = await import("./components/plans/PlanCard.vue");
 const { default: PlanReader } = await import("./pages/plans/partials/PlanReader.vue");
 
 const counts = { finishedTasks: 1, cancelledTasks: 1, totalTasks: 2 };
@@ -43,9 +42,8 @@ describe("counted progress", () => {
         expect(progressText({ finishedTasks: 0, cancelledTasks: 0, totalTasks: 0 })).toBe("No tasks");
     });
 
-    it("shows the same words and a half bar on the card and the plan", () => {
+    it("shows the words and a half bar on the plan", () => {
         const places = [
-            mount(PlanCard, { props: { card, href: "/plans?plan=12" } }),
             mount(PlanReader, {
                 props: {
                     reader: {

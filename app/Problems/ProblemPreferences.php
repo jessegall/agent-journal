@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Problems;
 
-use App\Access\Contracts\JournalAdmission;
 use App\Models\Problems\Problem;
 use App\Models\Problems\ProblemIgnore;
 use App\Problems\Exceptions\ProblemRefused;
@@ -20,10 +19,6 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class ProblemPreferences
 {
     private const int CHUNK_LIMIT = 100;
-
-    public function __construct(
-        private JournalAdmission $admission,
-    ) {}
 
     /**
      * Hides the problem the owner saw, at its current fingerprint.

@@ -43,9 +43,7 @@ final class ClientManifestTest extends TestCase
     private const string LOADER_IMPORT = "import type { ShelfRowsInput, ShelfRowsData } from './types/library';";
 
     private const string LOADER_DESCRIPTOR = 'export const libraryShelfRows: Loader<ShelfRowsInput, ShelfRowsData> = '
-        ."{\n"
-        ."    key: 'library.shelf-rows',\n"
-        ."    prop: 'load_library_shelf_rows',\n"
+        ."{\n    key: 'library.shelf-rows',\n    prop: 'load_library_shelf_rows',\n"
         .'};';
 
     protected function setUp(): void

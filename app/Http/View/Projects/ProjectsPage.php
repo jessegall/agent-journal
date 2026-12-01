@@ -57,10 +57,10 @@ final class ProjectsPage extends Data
         }
 
         $assigned = Agent::findListedInProject($project->id, $this->request->assignedPage());
-        $changes = AgentProjectChange::findLatestOfAgents(array_map(
+        $changes = AgentProjectChange::findLatestOfAgents(array_values(array_map(
             fn (Agent $agent) => $agent->id,
             $assigned->items(),
-        ));
+        )));
 
         return ProjectReader::from([
             'project' => $project,
@@ -75,5 +75,4 @@ final class ProjectsPage extends Data
     {
         return $this->listed ??= $this->directory->listed();
     }
-
 }

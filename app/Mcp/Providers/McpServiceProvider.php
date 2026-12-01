@@ -6,7 +6,6 @@ namespace App\Mcp\Providers;
 
 use App\Agents\Contracts\Domains\JournalToolNames;
 use App\Mcp\Console\ContractSnapshotCommand;
-use App\Mcp\Console\RelayCommand;
 use App\Mcp\Contracts\Continuations as ContinuationsContract;
 use App\Mcp\Contracts\JobPermissionReader as JobPermissionReaderContract;
 use App\Mcp\Contracts\McpCall as McpCallContract;
@@ -50,7 +49,7 @@ final class McpServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(dirname(__DIR__).'/Routes/mcp.php');
 
-        $this->commands([ContractSnapshotCommand::class, RelayCommand::class]);
+        $this->commands([ContractSnapshotCommand::class]);
 
         $this->callAfterResolving(
             Schedule::class,

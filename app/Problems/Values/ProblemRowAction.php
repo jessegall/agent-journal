@@ -8,7 +8,6 @@ use App\Problems\Contracts\ProblemChange;
 use App\Problems\Enums\ProblemRowActionType;
 use App\Problems\ProblemPreferences;
 use App\Support\ActorReference;
-use Generator;
 
 /**
  * One owner action on the version of a problem they saw.
@@ -20,11 +19,8 @@ final readonly class ProblemRowAction implements ProblemChange
         public ProblemVersion $version,
     ) {}
 
-    public function apply(
-        ProblemPreferences $preferences,
-        ActorReference $owner,
-        string $key,
-    ): Generator {
+    public function apply(ProblemPreferences $preferences, ActorReference $owner): void
+    {
         match ($this->action) {
             ProblemRowActionType::Ignore => $preferences->ignore($owner, $this->version),
             ProblemRowActionType::Show => $preferences->show($owner, $this->version),

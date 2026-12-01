@@ -4,18 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Bus;
 
-use App\Access\Values\OwnerAuthority;
-use App\Bus\Enums\CommandEntry;
-use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\JournalCommands;
 use App\Events\Assignments\AssignmentsChanged;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentStackRow;
-use App\Support\ActorReference;
 use App\Support\StackTransaction;
-use Carbon\CarbonImmutable;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Events\PlanProgressChanged;
 use Domain\Plans\Events\PlanStarted;
@@ -34,12 +29,10 @@ use Domain\Tasks\TasksDomain;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Events\TransactionCommitting;
 use Illuminate\Events\Dispatcher;
-use Illuminate\Support\Facades\Bus;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Settings\SwitchesDomainsOff;
-use Tests\Support\TestIds;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
@@ -72,7 +65,6 @@ final class BaselineTimelinesTest extends TestCase
         'command_receipts',
         'settings_records',
         'accounts',
-        'session_processes',
     ];
 
     /**
@@ -425,5 +417,4 @@ final class BaselineTimelinesTest extends TestCase
     {
         return $this->app->make(PlanStructureEditor::class);
     }
-
 }

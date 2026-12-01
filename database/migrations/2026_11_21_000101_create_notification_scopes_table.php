@@ -27,8 +27,7 @@ return new class extends Migration
         });
 
         DB::statement(
-            'ALTER TABLE notification_scopes ADD CONSTRAINT notification_scopes_sequence_positive '
-                .'CHECK (next_sequence > 0)',
+            'ALTER TABLE notification_scopes ADD CONSTRAINT notification_scopes_sequence_positive CHECK (next_sequence > 0)',
         );
     }
 

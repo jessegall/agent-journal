@@ -37,8 +37,7 @@ final readonly class DockNodeTypes implements TransformedProvider
             $this->alias(
                 'DockCardEnvelope',
                 "{version: {$version}; placementId: string; source: {type: string; id: string}; "
-                .'accessibleName: string; '
-                .'safeSummary: string; open: DockLink | null; root: DockNode | null}',
+                .'accessibleName: string; safeSummary: string; open: DockLink | null; root: DockNode | null}',
             ),
         ];
     }

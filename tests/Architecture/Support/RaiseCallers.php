@@ -74,8 +74,7 @@ final readonly class RaiseCallers
                 $caller = $transition === null ? null : $this->outsideUnit($relative, $call['type']);
 
                 if ($transition !== null && $caller !== null) {
-                    $violations[] = "{$relative}:{$call['line']} {$call['site']} calls {$transition}, which raises a "
-                        ."fact, from {$caller}; call it from a command handler or a transaction listener";
+                    $violations[] = "{$relative}:{$call['line']} {$call['site']} calls {$transition}, which raises a fact, from {$caller}; call it from a command handler or a transaction listener";
                 }
             }
         }

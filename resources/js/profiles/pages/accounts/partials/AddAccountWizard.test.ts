@@ -668,7 +668,7 @@ describe("AddAccountWizard", () => {
         await flushPromises();
 
         expect(view.text()).toContain("Where to get it.");
-        expect(view.text()).toContain("Kept on the host only and never shown again.");
+        expect(view.text()).toContain("Kept in the account's own folder and never shown again.");
 
         await view.find('input[type="password"]').setValue("fake-api-key");
         await view.find("form").trigger("submit");

@@ -8,6 +8,5 @@ declare(strict_types=1);
  * outside any unit stays here.
  */
 return [
-    'User' => 'Laravel\'s guard and Fortify save the user outside any unit: the remember token at sign-in, the '
-        .'verified email, the two-factor secret and the passkeys.',
+    'User' => 'Laravel\'s guard and Fortify save the user outside any unit: the remember token at sign-in, the verified email, the two-factor secret and the passkeys.',
 ];

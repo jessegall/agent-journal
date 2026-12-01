@@ -19,15 +19,13 @@ final class ImageInstructionsTest extends TestCase
      */
     private const string DRIVER_FOLDERS = '.docker/drivers/';
 
-    private const string INSTRUCTION_COPY = '~^\s*(?:COPY|ADD)\b.*'
-        .'(?:SKILL\.md|CLAUDE\.md|AGENTS\.md|/skills\b|instructions)~mi';
+    private const string INSTRUCTION_COPY = '~^\s*(?:COPY|ADD)\b.*(?:SKILL\.md|CLAUDE\.md|AGENTS\.md|/skills\b|instructions)~mi';
 
     /**
      * A COPY or ADD of a configuration file: settings, JSON, TOML, YAML, INI or environment files. The package lists an
      * install reads (composer.json, package.json and their locks) are what the image's packages come from, not settings.
      */
-    private const string CONFIGURATION_COPY = '~^\s*(?:COPY|ADD)\b(?!.*\b(?:composer|package(?:-lock)?)\.(?:json|lock)\b).*'
-        .'(?:\.json|\.toml|\.ya?ml|\.ini|\.conf|\.env|settings)\b~mi';
+    private const string CONFIGURATION_COPY = '~^\s*(?:COPY|ADD)\b(?!.*\b(?:composer|package(?:-lock)?)\.(?:json|lock)\b).*(?:\.json|\.toml|\.ya?ml|\.ini|\.conf|\.env|settings)\b~mi';
 
     public function test_no_image_build_copies_an_agents_instructions_or_skills(): void
     {

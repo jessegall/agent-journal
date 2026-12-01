@@ -18,7 +18,6 @@ vi.mock("@library/loaders", async (importOriginal) => ({
     }),
 }));
 
-const { default: ChatRoster } = await import("./pages/chat/partials/ChatRoster.vue");
 const { sendReaction } = await import("./reactions");
 const { useConversationIntents } = await import("./composables/useConversationIntents");
 
@@ -57,51 +56,5 @@ describe("the Inertia posts of the chat, as the page sends them", () => {
         sendReaction(RECORDED.inbox, RECORDED.message, "👍", "conversation");
 
         holdsContract("chat-react", last());
-    });
-
-    it("removes a member, makes a member owner and closes the chat", async () => {
-        const roster = mount(ChatRoster, { props: { conversation, conversationProp: "conversation" } });
-        const press = (label: string) =>
-            roster
-                .findAll("button")
-                .find((button) => button.text() === label)
-                ?.trigger("click");
-
-        await press("Remove");
-        holdsContract("chat-remove-member", last());
-        await press("Make owner");
-        holdsContract("chat-transfer", last());
-        await press("Close chat");
-        holdsContract("chat-close", last());
-    });
-
-    it("adds a user the search found", async () => {
-        const roster = mount(ChatRoster, { props: { conversation, conversationProp: "conversation" } });
-        await roster
-            .findAll("button")
-            .find((button) => button.text() === "Add users")
-            ?.trigger("click");
-        await flushPromises();
-        await roster
-            .findAll("a, button")
-            .find((link) => link.text() === "Add")
-            ?.trigger("click");
-
-        holdsContract("chat-add-member", last());
-    });
-
-    it("leaves the chat as a member", async () => {
-        const asMember = {
-            ...conversation,
-            viewer: member,
-            capabilities: { canAdd: false, canRemove: false, canTransfer: false, canLeave: true, canClose: false },
-        } as unknown as ConversationData;
-        const roster = mount(ChatRoster, { props: { conversation: asMember, conversationProp: "conversation" } });
-        await roster
-            .findAll("button")
-            .find((button) => button.text() === "Leave")
-            ?.trigger("click");
-
-        holdsContract("chat-leave", { ...last()!, as: "member" });
     });
 });

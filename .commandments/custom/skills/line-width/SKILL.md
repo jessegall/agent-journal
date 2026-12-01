@@ -29,5 +29,5 @@ $forms = [$this->subject, $this->purposeId, $this->purposeText];
 return count(array_filter($forms, fn ($form) => $form !== null));
 ```
 
-A long condition is a question with a name: move it into a method that answers it. A long string is split at a word
-and joined with a dot. Lines already too wide are fixed when their file is next changed.
+A long condition is a question with a name: move it into a method that answers it. A string is never
+wrapped, however long: a line that holds a string keeps it whole (user message 41799). The limit is for code. Lines already too wide are fixed when their file is next changed.

@@ -22,13 +22,7 @@ const steps = computed(() => [
     },
     { label: "Ready", lines: props.lines.filter((line) => line.type.startsWith("turn-")) },
 ]);
-const current = computed(() => {
-    if (state.value === "verifying") {
-        return 2;
-    }
-
-    return steps.value[0].lines.length > 0 || failed.value ? 1 : 0;
-});
+const current = computed(() => (steps.value[0].lines.length > 0 || failed.value ? 1 : 0));
 
 function toggle(index: number): void {
     openStep.value = openStep.value === index ? undefined : index;

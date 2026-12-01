@@ -24,8 +24,7 @@ use Tests\Architecture\Support\ParsedFile;
  */
 final class PipesDoTheirOwnWorkTest extends TestCase
 {
-    private const string HOW_TO_FIX = 'Move the work into the pipe, one thing per pipe, and remove the service it '
-        .'forwarded to; work two pipelines share is a pipe both list (rule 98).';
+    private const string HOW_TO_FIX = 'Move the work into the pipe, one thing per pipe, and remove the service it forwarded to; work two pipelines share is a pipe both list (rule 98).';
 
     public function test_no_pipe_only_forwards_its_value_to_a_service(): void
     {

@@ -38,14 +38,12 @@ final readonly class DomainRegistry
     /**
      * What the switch of a domain with pages turns off.
      */
-    public const string PAGES_SWITCH_HINT = 'When off, its pages are hidden and its commands refused. '
-        .'Nothing is deleted.';
+    public const string PAGES_SWITCH_HINT = 'When off, its pages are hidden and its commands refused. Nothing is deleted.';
 
     /**
      * What the switch of a domain with no page of its own turns off: agents reach it through their tools alone.
      */
-    public const string TOOLS_SWITCH_HINT = 'It has no page of its own: agents use it through their tools, '
-        .'which are refused while it is off. Nothing is deleted.';
+    public const string TOOLS_SWITCH_HINT = 'It has no page of its own: agents use it through their tools, which are refused while it is off. Nothing is deleted.';
 
     /**
      * @param  array<string, DomainEntry>  $domainsByName

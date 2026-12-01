@@ -52,10 +52,6 @@ export const shortcutGroups: { title: string; shortcuts: Shortcut[] }[] = [
                 keys: ["Menu"],
                 does: "On a window tab: dock, join or move the window",
             },
-            {
-                keys: ["Tab"],
-                does: "In a terminal window: Leave terminal moves the focus to the window picker",
-            },
         ],
     },
 ];

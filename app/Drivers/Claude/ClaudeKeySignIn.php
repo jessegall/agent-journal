@@ -25,8 +25,7 @@ final readonly class ClaudeKeySignIn implements PastedSignIn
             'API key',
             'Paste a key from the Anthropic Console.',
             'Billed to the API key, apart from any subscription.',
-            'In the Anthropic Console, open API keys and create a key. Copy it right away: the Console shows it only '
-                .'once.',
+            'In the Anthropic Console, open API keys and create a key. Copy it right away: the Console shows it only once.',
         );
     }
 

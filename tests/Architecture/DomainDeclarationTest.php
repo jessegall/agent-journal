@@ -23,8 +23,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class DomainDeclarationTest extends TestCase
 {
-    private const string STARTER_KIT_REASON = 'is starter-kit code that uses '
-        .'Tests\\Fixtures\\Declarations\\Good\\GoodItem of Good; starter-kit code may use no domain';
+    private const string STARTER_KIT_REASON = 'is starter-kit code that uses Tests\\Fixtures\\Declarations\\Good\\GoodItem of Good; starter-kit code may use no domain';
 
     /**
      * The starter-kit files that exist today, relative to app; new behaviour lives in a domain.

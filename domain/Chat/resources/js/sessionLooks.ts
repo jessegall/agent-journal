@@ -20,8 +20,6 @@ export const sessionLooks: Record<SessionActivityStatus, StatusState> = {
     "waiting-for-sign-in": "not-signed-in",
     unknown: "unknown",
     retired: "ended",
-    verifying: "connecting",
-    unverified: "open",
 };
 
 /**
@@ -31,12 +29,10 @@ export const agentStates: Record<SessionActivityStatus, AgentState> = {
     idle: "idle",
     stopped: "idle",
     stopping: "idle",
-    unverified: "idle",
     unknown: "idle",
     retired: "idle",
     starting: "working",
     working: "working",
-    verifying: "working",
     interrupting: "working",
     "waiting-for-sign-in": "waiting",
     failed: "failed",

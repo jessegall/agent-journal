@@ -28,8 +28,7 @@ final class PipelineMergeTest extends TestCase
     {
         $this->assertSame(
             [
-                'Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline has 2 pipes and only '
-                .'Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline runs it: merge its pipes into that one',
+                'Tests\Fixtures\Pipelines\Merged\DropTwoWordsPipeline has 2 pipes and only Tests\Fixtures\Pipelines\Merged\CountAfterTwoWordsPipeline runs it: merge its pipes into that one',
             ],
             $this->mergeableIn([base_path('tests/Fixtures/Pipelines/Merged')]),
         );

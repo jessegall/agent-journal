@@ -19,8 +19,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 #[Name(self::NAME)]
 #[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
 #[Description(
-    'A held command request: its line, its state, the steps it still waits on and the next one, and its proposals '
-    .'and readers.',
+    'A held command request: its line, its state, the steps it still waits on and the next one, and its proposals and readers.',
 )]
 final class CommandRequestShowTool extends JournalReadTool
 {

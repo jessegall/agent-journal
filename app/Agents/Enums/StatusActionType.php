@@ -21,7 +21,6 @@ enum StatusActionType: string
     case Dismiss = 'dismiss';
     case CancelStart = 'cancel-start';
     case RecheckSwitch = 'recheck-switch';
-    case OpenTerminal = 'open-terminal';
     case Stop = 'stop';
     case Interrupt = 'interrupt';
 
@@ -38,7 +37,6 @@ enum StatusActionType: string
             self::Dismiss => 'Dismiss',
             self::CancelStart => 'Cancel start',
             self::RecheckSwitch => 'Check and switch',
-            self::OpenTerminal => 'Open terminal',
             self::Stop => 'End session',
             self::Interrupt => 'Interrupt',
         };

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Pages;
 
 use App\Connections\ConnectionsOwnerCheck;
-use App\Connections\Data\FileCommentData;
-use App\Connections\Data\FileThreadData;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\NavigationItem;
@@ -35,8 +33,6 @@ final class ConnectionsPages implements NavigationProvider, TypeProvider
     public function types(): array
     {
         return [
-            FileCommentData::class,
-            FileThreadData::class,
         ];
     }
 

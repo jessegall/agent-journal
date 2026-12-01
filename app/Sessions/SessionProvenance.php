@@ -9,7 +9,6 @@ use App\Links\LinkRemoval;
 use App\Models\Agents\AgentSession;
 use App\Models\Records\Link;
 use App\Sessions\Contracts\CurrentSession;
-use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;
 use App\Support\RecordIdentity;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,7 +19,6 @@ final readonly class SessionProvenance implements SessionProvenanceContract
     public function __construct(
         private CurrentSession $session,
         private IdentityLinks $links,
-        private SessionPolicyReader $policies,
         private LinkRemoval $removal,
     ) {}
 

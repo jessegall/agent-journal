@@ -2,26 +2,27 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { defineComponent } from "vue";
-import CodeLine from "./CodeLine.vue";
+import Block from "./Block.vue";
 import CommentBar from "./CommentBar.vue";
 import CommentThread from "./CommentThread.vue";
 import LineCommentable from "./LineCommentable.vue";
 
 const Harness = defineComponent({
-    components: { CodeLine, CommentBar, CommentThread, LineCommentable },
+    components: { Block, CommentBar, CommentThread, LineCommentable },
     props: { commented: { type: Array, default: () => [] } },
     template: `
         <LineCommentable :line-count="4" :commented-lines="commented" whole-label="Comment on this document">
             <template #line="{ line, selected, cursor, commented: isCommented, pick, step, comment }">
-                <CodeLine
+                <Block
+                    kind="paragraph"
                     :line="line"
                     :selected="selected"
                     :cursor="cursor"
-                    :marker="isCommented ? 'comment' : undefined"
+                    :commented="isCommented"
                     @pick="pick"
                     @step="step"
                     @comment="comment"
-                >code {{ line }}</CodeLine>
+                >code {{ line }}</Block>
             </template>
             <template #thread="{ line }">
                 <CommentThread
@@ -40,27 +41,21 @@ function mountLines(commented: number[] = []) {
 }
 
 describe("LineCommentable", () => {
-    it("gives every gutter a name and keeps only the cursor line in the tab order", () => {
+    it("keeps only the cursor line in the tab order", () => {
         const view = mountLines();
-        const gutters = view.findAll("[data-line] button");
+        const lines = view.findAll("[data-line]");
 
-        expect(gutters.map((gutter) => gutter.attributes("aria-label"))).toEqual([
-            "Line 1",
-            "Line 2",
-            "Line 3",
-            "Line 4",
-        ]);
-        expect(gutters.map((gutter) => gutter.attributes("tabindex"))).toEqual(["0", "-1", "-1", "-1"]);
+        expect(lines.map((line) => line.attributes("tabindex"))).toEqual(["0", "-1", "-1", "-1"]);
         view.unmount();
     });
 
-    it("selects a line by its gutter, extends with Shift, and offers the CommentButton", async () => {
+    it("selects a line by clicking it, extends with Shift, and offers the CommentButton", async () => {
         const view = mountLines();
 
-        await view.get('[data-line="2"] button').trigger("click");
-        await view.get('[data-line="4"] button').trigger("click", { shiftKey: true });
+        await view.get('[data-line=\"2\"]').trigger("click");
+        await view.get('[data-line=\"4\"]').trigger("click", { shiftKey: true });
 
-        const pressed = view.findAll("[data-line] button").map((gutter) => gutter.attributes("aria-pressed"));
+        const pressed = view.findAll("[data-line]").map((line) => String(line.classes().includes("bg-brand/9")));
 
         expect(pressed).toEqual(["false", "true", "true", "true"]);
         expect(view.find('button[aria-label="Comment on the selected lines"]').exists()).toBe(true);
@@ -70,24 +65,24 @@ describe("LineCommentable", () => {
     it("moves the line cursor with Up and Down, and extends the selection with Shift", async () => {
         const view = mountLines();
 
-        await view.get('[data-line="1"] button').trigger("keydown", { key: "ArrowDown", shiftKey: true });
-        await view.get('[data-line="2"] button').trigger("keydown", { key: "ArrowDown", shiftKey: true });
+        await view.get('[data-line=\"1\"]').trigger("keydown", { key: "ArrowDown", shiftKey: true });
+        await view.get('[data-line=\"2\"]').trigger("keydown", { key: "ArrowDown", shiftKey: true });
 
-        const pressed = view.findAll("[data-line] button").map((gutter) => gutter.attributes("aria-pressed"));
+        const pressed = view.findAll("[data-line]").map((line) => String(line.classes().includes("bg-brand/9")));
 
         expect(pressed).toEqual(["true", "true", "true", "false"]);
-        expect(document.activeElement).toBe(view.get('[data-line="3"] button').element);
+        expect(document.activeElement).toBe(view.get('[data-line=\"3\"]').element);
 
-        await view.get('[data-line="3"] button').trigger("keydown", { key: "ArrowUp" });
-        expect(document.activeElement).toBe(view.get('[data-line="2"] button').element);
+        await view.get('[data-line=\"3\"]').trigger("keydown", { key: "ArrowUp" });
+        expect(document.activeElement).toBe(view.get('[data-line=\"2\"]').element);
         view.unmount();
     });
 
     it("opens the CommentBar under the last selected line with C, and closes it with Escape", async () => {
         const view = mountLines();
 
-        await view.get('[data-line="1"] button').trigger("keydown", { key: "ArrowDown", shiftKey: true });
-        await view.get('[data-line="2"] button').trigger("keydown", { key: "c" });
+        await view.get('[data-line=\"1\"]').trigger("keydown", { key: "ArrowDown", shiftKey: true });
+        await view.get('[data-line=\"2\"]').trigger("keydown", { key: "c" });
 
         const bar = view.get('[role="group"][aria-label="Comment on lines 1–2"]');
 
@@ -101,7 +96,7 @@ describe("LineCommentable", () => {
     it("sends from the bar with Control and Enter only when there is text", async () => {
         const view = mountLines();
 
-        await view.get('[data-line="1"] button').trigger("keydown", { key: "c" });
+        await view.get('[data-line=\"1\"]').trigger("keydown", { key: "c" });
 
         const bar = view.get('[role="group"][aria-label="Comment on line 1"]');
         const textarea = bar.get("textarea");

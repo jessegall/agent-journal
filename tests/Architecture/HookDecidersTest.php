@@ -29,8 +29,7 @@ final class HookDecidersTest extends TestCase
     {
         $this->assertSame(
             [
-                'tests/Fixtures/HookDeciders/UndeclaredDecider.php:17 '
-                .'Tests\Fixtures\HookDeciders\UndeclaredDecider builds Decision::deny',
+                'tests/Fixtures/HookDeciders/UndeclaredDecider.php:17 Tests\Fixtures\HookDeciders\UndeclaredDecider builds Decision::deny',
             ],
             $this->undeclaredIn([base_path('tests/Fixtures/HookDeciders')]),
         );

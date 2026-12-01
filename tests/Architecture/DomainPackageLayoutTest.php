@@ -13,8 +13,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class DomainPackageLayoutTest extends TestCase
 {
-    private const string HOW_TO_FIX = 'Move it to domain/<Name>/database, '
-        .'as a Laravel project keeps database/ beside app/.';
+    private const string HOW_TO_FIX = 'Move it to domain/<Name>/database, as a Laravel project keeps database/ beside app/.';
 
     public function test_no_domain_keeps_its_database_folder_inside_src(): void
     {

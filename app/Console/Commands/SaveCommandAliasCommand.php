@@ -18,9 +18,7 @@ final class SaveCommandAliasCommand extends Command
 {
     use ReadsProjectOption;
 
-    protected $signature = 'processes:alias-save {name : The alias} {line : The command line it runs}'
-        .' {--project= : The key of the project, the local project when none is given}'
-        .' {--argument=* : The name of each positional argument the line takes}';
+    protected $signature = 'processes:alias-save {name : The alias} {line : The command line it runs} {--project= : The key of the project, the local project when none is given} {--argument=* : The name of each positional argument the line takes}';
 
     protected $description = 'Save a command line under an alias of a project';
 

@@ -25,8 +25,7 @@ final class ProjectOwnedModelsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    private const string TRAIT_ADVICE = 'Use ProjectMembership for each model, or ProjectOrGlobalMembership when '
-        .'its records can be Global, so reads follow the project selection.';
+    private const string TRAIT_ADVICE = 'Use ProjectMembership for each model, or ProjectOrGlobalMembership when its records can be Global, so reads follow the project selection.';
 
     private const string LIFT_ADVICE = 'Lift the project scope only through acrossProjects() or inProject().';
 

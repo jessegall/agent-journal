@@ -26,8 +26,7 @@ final class TrustedChildInvalid extends LogicException
     public static function entryDiffers(string $child, CommandEntry $declared, CommandEntry $registered): self
     {
         return new self(
-            "The trusted edge to {$child} declares the {$declared->value} entry; the command is registered under "
-                ."{$registered->value}.",
+            "The trusted edge to {$child} declares the {$declared->value} entry; the command is registered under {$registered->value}.",
         );
     }
 }

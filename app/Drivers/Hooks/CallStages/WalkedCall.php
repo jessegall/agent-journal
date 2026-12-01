@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks\CallStages;
 
 use App\Actors\AttentionOrigin;
-use App\Agents\RunningTools;
+use App\Agents\Contracts\RunningTools;
 use App\Models\Agents\AgentStackRow;
 use App\States\AgentStack;
 use App\States\HookAnswer;

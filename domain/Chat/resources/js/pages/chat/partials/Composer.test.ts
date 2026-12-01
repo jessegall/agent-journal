@@ -38,20 +38,6 @@ vi.mock("../../../composables/useComposerHeight", () => ({
     useComposerHeight: () => undefined,
 }));
 
-const interrupted: string[] = [];
-
-vi.mock("../../../composables/useTurnInterrupt", async () => {
-    const { ref } = await import("vue");
-
-    return {
-        useTurnInterrupt: () => ({
-            isPending: ref(false),
-            refusal: ref(null),
-            interrupt: (agent: { id: string }) => interrupted.push(agent.id),
-        }),
-    };
-});
-
 const { useMessageDrafts } = await import("../../../composables/useMessageDrafts");
 const { default: Composer } = await import("./Composer.vue");
 
@@ -112,14 +98,4 @@ describe("Composer", () => {
         expect(composer.find("[data-stop-turn]").exists()).toBe(false);
     });
 
-    it("shows Stop beside Send while the agent works, and Stop and Esc stop only its turn", async () => {
-        interrupted.length = 0;
-        const composer = mountComposer(null, { id: "agent-1", sessionId: "session-1" });
-
-        await composer.get("[data-stop-turn]").trigger("click");
-        await composer.find("textarea").trigger("keydown.esc");
-
-        expect(interrupted).toEqual(["agent-1", "agent-1"]);
-        expect(begun).not.toContain("");
-    });
 });

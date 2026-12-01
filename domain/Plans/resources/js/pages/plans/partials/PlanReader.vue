@@ -8,7 +8,7 @@ import type { PlanReaderData } from "@generated/types/plans";
 import { currentPhaseRule, planHeading, planName, progressText, stateLook, typeIcon } from "../../../planLooks";
 import PhaseOutline from "./PhaseOutline.vue";
 import PlanReviewPanel from "./PlanReviewPanel.vue";
-import StartPlanForm from "../../../components/plans/StartPlanForm.vue";
+import StartPlanForm from "./StartPlanForm.vue";
 
 /**
  * The plan open in the reader on its Tasks tab: its number, type and title come first, its state and holder below, then its whole brief as plain paragraphs and

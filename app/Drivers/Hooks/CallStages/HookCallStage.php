@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks\CallStages;
 
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\RunningTools;
+use App\Agents\Contracts\RunningTools;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
 use App\Models\Agents\AgentStackRow;

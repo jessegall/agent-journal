@@ -18,8 +18,7 @@ use Tests\Architecture\Support\DomainFiles;
  */
 final class AgentTextToolNamesTest extends TestCase
 {
-    private const string COMMAND_LINE = '/\bjournal (?:helper|skill|memory|question|plan|phase|task|message|reader|'
-        .'command-type|command-request|output|doc|report|sequence|reminder|rule|check|worker|proof|agent|alias) [a-z]/';
+    private const string COMMAND_LINE = '/\bjournal (?:helper|skill|memory|question|plan|phase|task|message|reader|command-type|command-request|output|doc|report|sequence|reminder|rule|check|worker|proof|agent|alias) [a-z]/';
 
     /**
      * The files that write for the user at a terminal, where a command line is the right text to show.

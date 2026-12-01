@@ -64,19 +64,6 @@ final class FixtureRefused extends LogicException
         return new self(FixtureRefusalType::MissingAlias, "{$owner} has no {$type} called {$alias}: arrange it first.");
     }
 
-    /**
-     * @param  list<string>  $named
-     */
-    public static function unknownHostProcess(string $name, array $named): self
-    {
-        $known = $named === [] ? 'none' : implode(', ', $named);
-
-        return new self(
-            FixtureRefusalType::MissingAlias,
-            "No host process is called {$name}; the test named {$known}: open or name it first.",
-        );
-    }
-
     public static function notOneStart(string $agent, int $count): self
     {
         return new self(

@@ -354,8 +354,7 @@ final class Document extends JournalModel implements
         $query->join('document_revisions as published', function (JoinClause $join): void {
             $join->on('published.document_id', '=', 'documents.id')
                 ->whereNotNull('published.closed_at')
-                ->whereRaw('published.closed_at = (select max(closed.closed_at) from document_revisions as closed '
-                    .'where closed.document_id = documents.id and closed.closed_at is not null)');
+                ->whereRaw('published.closed_at = (select max(closed.closed_at) from document_revisions as closed where closed.document_id = documents.id and closed.closed_at is not null)');
         });
     }
 

@@ -22,9 +22,7 @@ use Domain\Chat\Tests\TestCase;
  */
 final class DockCardEncoderTest extends TestCase
 {
-    private const string EXAMPLE_ENVELOPE = '{"version":1,"placementId":"P7","source":{"type":"message","id":"M4"},'
-        .'"accessibleName":"Message 4","safeSummary":"Message 4","open":null,"root":{"type":"stack","key":"root",'
-        .'"children":[{"type":"subtitle","key":"status","text":"Ready"}]}}';
+    private const string EXAMPLE_ENVELOPE = '{"version":1,"placementId":"P7","source":{"type":"message","id":"M4"},"accessibleName":"Message 4","safeSummary":"Message 4","open":null,"root":{"type":"stack","key":"root","children":[{"type":"subtitle","key":"status","text":"Ready"}]}}';
 
     public function test_the_design_example_card_is_written_as_its_envelope(): void
     {

@@ -15,14 +15,11 @@ use Tests\Architecture\Support\AgentReferences;
  */
 final class DomainActorColumnsTest extends TestCase
 {
-    private const string DOMAIN_TABLE_ADVICE = 'A domain table names an agent or an agent session; '
-        .'name an actor (actor_type, actor_id) or use a frame on the stack.';
+    private const string DOMAIN_TABLE_ADVICE = 'A domain table names an agent or an agent session; name an actor (actor_type, actor_id) or use a frame on the stack.';
 
-    private const string CORE_TABLE_ADVICE = 'A Core table above Agents and Hooks names an agent or a session; '
-        .'name an actor.';
+    private const string CORE_TABLE_ADVICE = 'A Core table above Agents and Hooks names an agent or a session; name an actor.';
 
-    private const string MODEL_ADVICE = 'A domain model names an agent stack or request; '
-        .'it should name an actor or a state instead.';
+    private const string MODEL_ADVICE = 'A domain model names an agent stack or request; it should name an actor or a state instead.';
 
     /**
      * The columns still being removed, each with the work that removes it. The list only shrinks: a new entry fails

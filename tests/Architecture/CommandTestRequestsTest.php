@@ -86,8 +86,7 @@ final class CommandTestRequestsTest extends TestCase
         $this->assertSame(
             [],
             array_diff_key($sending, array_flip(self::WAITING)),
-            'These command tests send a request, by line; run the command with the test journal, and prove the '
-                .'request in its route or tool test:',
+            'These command tests send a request, by line; run the command with the test journal, and prove the request in its route or tool test:',
         );
         $this->assertSame(
             [],

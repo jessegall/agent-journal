@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Problems;
 
-use App\Bus\Contracts\CommandBus;
 use App\Models\Problems\Problem;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Data\ProblemHelpData;
@@ -26,7 +25,6 @@ final readonly class ProblemHelp
 {
     public function __construct(
         private AgentDirectory $agents,
-        private CommandBus $commands,
         private ProblemAccess $access,
         private ProblemConversation $conversation,
     ) {}

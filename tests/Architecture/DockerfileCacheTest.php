@@ -13,8 +13,7 @@ use Illuminate\Support\Facades\File;
  */
 final class DockerfileCacheTest extends TestCase
 {
-    private const string PACKAGE_INSTALL = '~\b(?:apt-get install|npm ci|npm install|composer install'
-        .'|go mod download|pip install)\b~';
+    private const string PACKAGE_INSTALL = '~\b(?:apt-get install|npm ci|npm install|composer install|go mod download|pip install)\b~';
 
     private const string WHOLE_CHECKOUT_COPY = '~^COPY\s+(?:--\S+\s+)*\.\/?\s+\S+~';
 

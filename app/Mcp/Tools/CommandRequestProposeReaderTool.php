@@ -25,9 +25,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Dispatches(ProposeReaderCommand::class)]
 #[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 #[Description(
-    'Propose a reader of a held command request\'s output: the request, the revision of the declaration it reads, and '
-    .'the reader definition, {"rules": [{"role": "...", "pattern": "..."}], "failure_field": "..."}. '
-    .'Prove it next with command_requests_prove on your own runs of the command.',
+    'Propose a reader of a held command request\'s output: the request, the revision of the declaration it reads, and the reader definition, {"rules": [{"role": "...", "pattern": "..."}], "failure_field": "..."}. Prove it next with command_requests_prove on your own runs of the command.',
 )]
 final class CommandRequestProposeReaderTool extends JournalWriteTool
 {

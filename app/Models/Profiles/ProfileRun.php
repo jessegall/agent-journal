@@ -13,7 +13,6 @@ use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
 use App\Profiles\Enums\ProfileRunStatus;
-use App\Profiles\Exceptions\ProfileRunRefused;
 use App\Reads\Values\RelationRead;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
@@ -141,7 +140,6 @@ final class ProfileRun extends JournalModel implements ReadableModel
         $this->raise(new ProfileRunSuspended($this->id, $line));
     }
 
-
     /**
      * Ends the run in a finished state with what it told the actor and how many unchanged returns led to it.
      */
@@ -221,18 +219,6 @@ final class ProfileRun extends JournalModel implements ReadableModel
     }
 
     // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a resume of a run that is not suspended on that step.
-     *
-     * @throws ProfileRunRefused
-     */
-    private function assertAwaiting(string $reference): void
-    {
-        if ($this->status !== ProfileRunStatus::Suspended || $this->awaited_step !== $reference) {
-            throw ProfileRunRefused::stepNotAwaited($this->id, $reference);
-        }
-    }
 
     // ----------[ Internals ]----------
 

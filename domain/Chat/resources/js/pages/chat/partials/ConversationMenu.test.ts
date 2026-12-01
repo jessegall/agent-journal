@@ -192,7 +192,7 @@ describe("ConversationMenu", () => {
         await list.get("[data-new-chat]").trigger("click");
 
         expect(list.emitted("newChat")).toHaveLength(1);
-        for (const action of ["end-session", "switch-driver", "technical-details", "stop-turn", "open-terminal"]) {
+        for (const action of ["end-session", "switch-driver", "technical-details", "stop-turn"]) {
             expect(list.find(`[data-${action}]`).exists()).toBe(false);
         }
         expect(list.find("[data-agent-run-settings]").exists()).toBe(false);
