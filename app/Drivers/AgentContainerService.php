@@ -15,8 +15,8 @@ use SensitiveParameter;
 
 /**
  * Starts a run of an agent in a container of its driver's image: the driver's command, the agent's home volume, its
- * account's login mounted read-only where the driver reads it, and the journal's address and the agent's token, with
- * which its hooks and MCP calls reach the journal.
+ * account's login and its session's skills mounted read-only where the driver reads them, and the journal's address and
+ * the agent's token, with which its hooks and MCP calls reach the journal.
  */
 final readonly class AgentContainerService
 {
@@ -39,6 +39,8 @@ final readonly class AgentContainerService
         private string $journalAddress,
         #[Config('journal.accounts.root')]
         private string $accounts,
+        #[Config('journal.accounts.session_skills_root')]
+        private string $sessionSkills,
     ) {}
 
     /**
@@ -60,7 +62,7 @@ final readonly class AgentContainerService
             $driver->command($run),
             ['JOURNAL_URL' => self::JOURNAL_URL, 'JOURNAL_TOKEN' => $journalToken],
             [self::JOURNAL_HOST => $this->journalAddress],
-            [$this->homeOf($run), $this->credentialsOf($driver, $run)],
+            [$this->homeOf($run), $this->credentialsOf($driver, $run), $this->skillsOf($driver, $run)],
         ));
     }
 
@@ -80,5 +82,13 @@ final readonly class AgentContainerService
         $file = basename($driver->credentialsFile());
 
         return new Mount("{$this->accounts}/{$run->account}/{$file}", $driver->credentialsFile(), true);
+    }
+
+    /**
+     * The skills the session was handed, mounted read-only where the driver reads skills.
+     */
+    private function skillsOf(AgentDriver $driver, AgentRun $run): Mount
+    {
+        return new Mount("{$this->sessionSkills}/{$run->session}", $driver->skillsFolder(), true);
     }
 }

@@ -76,4 +76,9 @@ final readonly class CodexDriver implements AgentDriver
     {
         return '/home/agent/.codex/auth.json';
     }
+
+    public function skillsFolder(): string
+    {
+        return '/home/agent/.codex/skills';
+    }
 }

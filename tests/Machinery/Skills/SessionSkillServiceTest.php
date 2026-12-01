@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Machinery\Skills;
+
+use App\Files\Contracts\Files;
+use App\Files\Enums\Place;
+use App\Models\Agents\AgentSession;
+use App\Models\Skills\SkillGeneration;
+use App\Skills\SessionSkillService;
+use App\Skills\Values\SectionDraft;
+use App\Skills\Values\SkillDraft;
+use App\Values\FilePath;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\TestCase;
+
+/**
+ * A session is handed its skills once, at its first run: the newest ready generation's skills its profile selects,
+ * recorded on the session and written into its folder, one SKILL.md per skill; with no generation the folder is empty.
+ */
+#[TestsMachinery(SessionSkillService::class)]
+final class SessionSkillServiceTest extends TestCase
+{
+    use CommitsHookRows;
+    use UsesTemporaryPlaces;
+
+    /**
+     * The skill and refresh commands commit for real, so these tables are emptied around each test.
+     */
+    protected const array TABLES = ['skill_generations', 'skill_requests', 'skill_revisions', 'skills', 'command_receipts'];
+
+    private const string KEY = 'user-review-notes';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->placeInTemporaryFolder(Place::SessionSkills);
+        $this->journal->owner()->agent('Writer');
+    }
+
+    public function test_a_session_is_handed_the_selected_skills_of_the_newest_generation_once(): void
+    {
+        $this->journal->skill(self::KEY, new SkillDraft(
+            'Review notes',
+            'Read before reviewing.',
+            [new SectionDraft('notes', 'Notes', 'Read the diff first.')],
+            '',
+        ))->refreshSkills();
+        $session = $this->journal->sessionCalled('Writer');
+        $generation = SkillGeneration::findLatestReady();
+
+        $folder = $this->service()->hand($session);
+        $this->service()->hand($session->refresh());
+
+        $handed = AgentSession::findById($session->id);
+        $this->assertSame($generation?->id, $handed->skill_generation_id);
+        $this->assertContains(self::KEY, $handed->skill_keys);
+        $this->assertSame(
+            $generation?->entry(self::KEY)?->markdown,
+            $this->app->make(Files::class)->read($folder->child(self::KEY.'/SKILL.md')),
+        );
+    }
+
+    public function test_without_a_ready_generation_the_folder_is_made_and_nothing_is_handed(): void
+    {
+        $session = $this->journal->sessionCalled('Writer');
+
+        $folder = $this->service()->hand($session);
+
+        $this->assertNull(AgentSession::findById($session->id)->skill_generation_id);
+        $this->assertEquals(FilePath::in(Place::SessionSkills, $session->id), $folder);
+        $this->assertTrue($this->app->make(Files::class)->isFolder($folder));
+    }
+
+    private function service(): SessionSkillService
+    {
+        return $this->app->make(SessionSkillService::class);
+    }
+}

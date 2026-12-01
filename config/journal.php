@@ -70,6 +70,19 @@ return [
         */
 
         'root' => env('ACCOUNTS_ROOT', '/srv/journal/accounts'),
+
+        /*
+        |--------------------------------------------------------------------------
+        | Session Skills Root
+        |--------------------------------------------------------------------------
+        |
+        | The folder of the session skills volume, the same path in the app and in
+        | the agent daemon: one folder per session, holding the skills it was
+        | handed, mounted read-only where its driver reads skills.
+        |
+        */
+
+        'session_skills_root' => env('SESSION_SKILLS_ROOT', '/srv/journal/session-skills'),
     ],
 
     'actors' => [

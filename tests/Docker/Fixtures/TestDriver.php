@@ -62,15 +62,21 @@ final readonly class TestDriver implements AgentDriver
         return [
             'sh',
             '-c',
-            'printf "%s" "$1"; cat "$2"; printf "{}" | journal-hook test-driver',
+            'printf "%s" "$1"; cat "$2"; cat "$3"/*/SKILL.md 2>/dev/null; printf "{}" | journal-hook test-driver',
             'test-driver',
             $run->prompt,
             $this->credentialsFile(),
+            $this->skillsFolder(),
         ];
     }
 
     public function credentialsFile(): string
     {
         return '/home/agent/test-driver-login';
+    }
+
+    public function skillsFolder(): string
+    {
+        return '/home/agent/test-driver-skills';
     }
 }

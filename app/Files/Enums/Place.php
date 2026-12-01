@@ -11,6 +11,7 @@ enum Place: string
 {
     case Project = 'project';
     case Accounts = 'accounts';
+    case SessionSkills = 'session-skills';
     case SharingSecrets = 'sharing-secrets';
     case SharingTunnels = 'sharing-tunnels';
     case Temporary = 'temporary';
@@ -30,7 +31,7 @@ enum Place: string
     {
         return match ($this) {
             self::Accounts, self::SharingSecrets, self::SharingTunnels => true,
-            self::Project, self::Temporary, self::ProcessOutput => false,
+            self::Project, self::Temporary, self::ProcessOutput, self::SessionSkills => false,
         };
     }
 
@@ -55,7 +56,8 @@ enum Place: string
                 'node_modules',
                 'storage/app/private',
             ],
-            self::Accounts, self::SharingSecrets, self::SharingTunnels, self::Temporary, self::ProcessOutput => [],
+            self::Accounts, self::SharingSecrets, self::SharingTunnels, self::Temporary, self::ProcessOutput,
+            self::SessionSkills => [],
         };
     }
 
@@ -66,6 +68,7 @@ enum Place: string
     {
         return match ($this) {
             self::Accounts => 'journal.accounts.root',
+            self::SessionSkills => 'journal.accounts.session_skills_root',
             self::SharingSecrets => 'journal.sharing.secrets_dir',
             self::SharingTunnels => 'journal.sharing.tunnels_dir',
             self::ProcessOutput => 'filesystems.disks.process-output.root',

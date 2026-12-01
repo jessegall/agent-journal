@@ -77,4 +77,9 @@ final readonly class ClaudeDriver implements AgentDriver
     {
         return '/home/agent/.claude/.credentials.json';
     }
+
+    public function skillsFolder(): string
+    {
+        return '/home/agent/.claude/skills';
+    }
 }

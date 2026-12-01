@@ -11,7 +11,9 @@ use App\Concerns\OrdersById;
 use App\Events\Sessions\AgentSessionEnded;
 use App\Events\Sessions\AgentSessionHeartbeatRecorded;
 use App\Events\Sessions\SessionOpened;
+use App\Events\Sessions\SessionSkillsHanded;
 use App\Models\Sessions\SessionToken;
+use App\Models\Skills\SkillGeneration;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Profiles\StartProfilePin;
@@ -122,6 +124,19 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Records the skills the session was handed at its first run, from the generation they were written from.
+     *
+     * @param  list<string>  $keys
+     */
+    public function handSkills(SkillGeneration $generation, array $keys): void
+    {
+        $this->skill_generation_id = $generation->id;
+        $this->skill_keys = $keys;
+        $this->saveAndAssert();
+        $this->raise(new SessionSkillsHanded($this->id, $generation->id, $keys));
+    }
 
     /**
      * Ends the session at the given time; no run of it starts any more.

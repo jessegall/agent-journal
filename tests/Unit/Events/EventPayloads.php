@@ -25,6 +25,7 @@ use App\Events\Processes\RunChanged;
 use App\Events\Sessions\AgentRuntimeReassigned;
 use App\Events\Sessions\SessionClosed;
 use App\Events\Sessions\SessionOpened;
+use App\Events\Sessions\SessionSkillsHanded;
 use App\Events\Sessions\StartSettingsRequested;
 use App\Events\Settings\SettingsChanged;
 use App\Events\Sharing\ShareActivated;
@@ -102,6 +103,13 @@ final class EventPayloads
                 'fields' => [
                     'agentId' => 'string',
                     'sessionId' => 'string',
+                ],
+            ],
+            SessionSkillsHanded::class => [
+                'fields' => [
+                    'sessionId' => 'string',
+                    'generationId' => 'string',
+                    'keys' => 'array',
                 ],
             ],
             AssignmentsChanged::class => [

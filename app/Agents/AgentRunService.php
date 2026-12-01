@@ -10,6 +10,7 @@ use App\Drivers\DriverService;
 use App\Drivers\Values\AgentRun;
 use App\Models\Agents\AgentSession;
 use App\Sessions\SessionTokens;
+use App\Skills\SessionSkillService;
 use Illuminate\Support\Str;
 
 /**
@@ -23,11 +24,13 @@ final readonly class AgentRunService
         private DriverService $drivers,
         private AgentContainerService $containers,
         private SessionTokens $tokens,
+        private SessionSkillService $skills,
     ) {}
 
     public function run(AgentSession $session, string $prompt): Container
     {
         $continues = $session->container_id !== null;
+        $this->skills->hand($session);
         $token = $this->tokens->newTokenFor($session);
         $run = new AgentRun(
             $session->model,
@@ -36,6 +39,7 @@ final readonly class AgentRunService
             $session->account_id,
             $session->agent_id,
             $continues,
+            $session->id,
         );
         $name = "journal-agent-{$session->id}-".Str::lower((string) Str::ulid());
         $container = $this->containers->start($this->drivers->get($session->driver_key), $run, $name, $token);

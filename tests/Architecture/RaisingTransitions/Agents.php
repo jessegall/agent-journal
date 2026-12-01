@@ -15,6 +15,7 @@ return [
     'SessionToken::rotateTo',
     'SessionToken::revokeAt',
     'AgentSession::endAt',
+    'AgentSession::handSkills',
     'AgentSession::recordHeartbeatAt',
     'StopCheck::settle',
     'StopCheck::certify',

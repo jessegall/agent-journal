@@ -56,4 +56,9 @@ interface AgentDriver extends DockerImage
      * Where in the container the driver reads its account's login, which the account's own file is mounted over.
      */
     public function credentialsFile(): string;
+
+    /**
+     * Where in the container the driver finds its skills, one folder per skill holding its SKILL.md.
+     */
+    public function skillsFolder(): string;
 }

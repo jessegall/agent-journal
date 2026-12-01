@@ -52,10 +52,14 @@ final class AgentDriversTest extends DockerTestCase
             $this->markTestSkipped("The test account {$account} holds no login file.");
         }
 
-        $agent = $this->testAgent();
+        $agent = $this->newAgentId();
+        $session = $this->newSessionId();
 
-        $this->runOnce($driver, new AgentRun($model, 'low', self::FIRST_PROMPT, $account, $agent, false));
-        $answer = $this->runOnce($driver, new AgentRun($model, 'low', self::SECOND_PROMPT, $account, $agent, true));
+        $this->runOnce($driver, new AgentRun($model, 'low', self::FIRST_PROMPT, $account, $agent, false, $session));
+        $answer = $this->runOnce(
+            $driver,
+            new AgentRun($model, 'low', self::SECOND_PROMPT, $account, $agent, true, $session),
+        );
 
         $this->assertStringContainsStringIgnoringCase(self::KEPT_WORD, $answer);
     }

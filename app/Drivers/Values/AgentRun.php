@@ -18,5 +18,6 @@ final readonly class AgentRun
         public string $account,
         public string $agent,
         public bool $continues,
+        public string $session,
     ) {}
 }

@@ -7,6 +7,11 @@ namespace Tests\Docker;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
+use App\Files\Contracts\Files;
+use App\Files\Enums\Permissions;
+use App\Files\Enums\Place;
+use App\Files\Values\Depth;
+use App\Values\FilePath;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
@@ -32,6 +37,11 @@ abstract class DockerTestCase extends TestCase
      */
     private array $agentIds = [];
 
+    /**
+     * @var list<string>
+     */
+    private array $sessionIds = [];
+
     protected function tearDown(): void
     {
         foreach ($this->containerIds as $containerId) {
@@ -40,6 +50,10 @@ abstract class DockerTestCase extends TestCase
 
         foreach ($this->agentIds as $agentId) {
             $this->engine()->delete("/volumes/journal-agent-home-{$agentId}");
+        }
+
+        foreach ($this->sessionIds as $sessionId) {
+            $this->app->make(Files::class)->deleteFolder(FilePath::in(Place::SessionSkills, $sessionId), Depth::levels(2));
         }
 
         parent::tearDown();
@@ -58,9 +72,30 @@ abstract class DockerTestCase extends TestCase
     }
 
     /**
+     * A new session id for a test, its skills folder holding the skills given by key, removed after the test.
+     *
+     * @param  array<string, string>  $skills  SKILL.md text by skill key
+     */
+    protected function newSessionId(array $skills = []): string
+    {
+        $sessionId = 'test-'.Str::lower(Str::random(8));
+        $this->sessionIds[] = $sessionId;
+        $files = $this->app->make(Files::class);
+        $folder = FilePath::in(Place::SessionSkills, $sessionId);
+        $files->makeFolder($folder, Permissions::Shared);
+
+        foreach ($skills as $key => $markdown) {
+            $files->makeFolder($folder->child($key), Permissions::Shared);
+            $files->write($folder->child("{$key}/SKILL.md"), $markdown);
+        }
+
+        return $sessionId;
+    }
+
+    /**
      * A new agent id for a test, whose home volume is removed after the test.
      */
-    protected function testAgent(): string
+    protected function newAgentId(): string
     {
         $agentId = 'test-'.Str::lower(Str::random(8));
         $this->agentIds[] = $agentId;
@@ -110,7 +145,7 @@ abstract class DockerTestCase extends TestCase
         return $this->app->make(Factory::class)
             ->baseUrl('http://docker')
             ->withOptions(['curl' => [
-                CURLOPT_UNIX_SOCKET_PATH => config('journal.docker.socket')
+                CURLOPT_UNIX_SOCKET_PATH => config('journal.docker.socket'),
             ]]);
     }
 }

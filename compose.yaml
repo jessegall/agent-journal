@@ -48,6 +48,8 @@ services:
             - agent-docker-socket:/run/agent-docker
             # One folder per account with the login files its agents' programs read (journal.docker.accounts_root).
             - accounts-data:/srv/journal/accounts
+            # One folder per session with the skills it was handed (journal.accounts.session_skills_root).
+            - session-skills-data:/srv/journal/session-skills
         depends_on:
             postgres:
                 condition: service_healthy
@@ -101,6 +103,7 @@ services:
             - ./storage/installation:/app/storage/installation:ro
             - agent-docker-socket:/run/agent-docker
             - accounts-data:/srv/journal/accounts
+            - session-skills-data:/srv/journal/session-skills
         # A worker listens on no port; the image's web server check does not apply.
         healthcheck:
             disable: true
@@ -246,6 +249,8 @@ services:
             - agent-docker-socket:/run/agent-docker
             # The accounts' folders, at the path the journal names when it mounts an account's login into an agent.
             - accounts-data:/srv/journal/accounts
+            # The sessions' skill folders, at the path the journal names when it mounts a session's skills.
+            - session-skills-data:/srv/journal/session-skills
         networks:
             - agent-egress
         healthcheck:
@@ -277,6 +282,7 @@ volumes:
     sharing-data:
     agent-docker-data:
     accounts-data:
+    session-skills-data:
     # The agent daemon's socket folder, in memory and owned by the daemon's rootless user (1000): a plain named volume
     # starts root-owned, where the rootless daemon cannot make its socket. Its clients join group 1000 to reach it.
     agent-docker-socket:
