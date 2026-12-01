@@ -110,12 +110,6 @@ abstract class RouteEntryTestCase extends TestCase
                 $call->payload,
                 headers: $call->headers,
             ),
-            Caller::DeviceGrant => $this->json(
-                $method,
-                $target,
-                $call->payload,
-                [...$call->headers, 'Authorization' => "Bearer {$call->signer}"],
-            ),
             Caller::Public => $this->sendPublic($call, $parameters, $query),
             Caller::Guest, Caller::User => $this->journal->jsonRoute(
                 $method,

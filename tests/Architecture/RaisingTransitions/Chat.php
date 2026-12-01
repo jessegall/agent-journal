@@ -9,5 +9,4 @@ declare(strict_types=1);
 return [
     'DockPlacement::create',
     'DockPlacement::remove',
-    'DirectChat::remove',
 ];

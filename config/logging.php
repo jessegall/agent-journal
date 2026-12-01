@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Support\Logging\InstallSecretRedactionTap;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -63,7 +62,6 @@ return [
 
         'single' => [
             'driver' => 'single',
-            'tap' => [InstallSecretRedactionTap::class],
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'info'),
             'replace_placeholders' => true,
@@ -71,7 +69,6 @@ return [
 
         'search' => [
             'driver' => 'daily',
-            'tap' => [InstallSecretRedactionTap::class],
             'path' => storage_path('logs/search.log'),
             'level' => env('LOG_LEVEL', 'info'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
@@ -79,7 +76,6 @@ return [
 
         'daily' => [
             'driver' => 'daily',
-            'tap' => [InstallSecretRedactionTap::class],
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'info'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
@@ -88,7 +84,6 @@ return [
 
         'monthly' => [
             'driver' => 'monthly',
-            'tap' => [InstallSecretRedactionTap::class],
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'info'),
             'max_files' => 3,
@@ -97,7 +92,6 @@ return [
 
         'slack' => [
             'driver' => 'slack',
-            'tap' => [InstallSecretRedactionTap::class],
             'url' => env('LOG_SLACK_WEBHOOK_URL'),
             'username' => env('LOG_SLACK_USERNAME', env('APP_NAME', 'Laravel')),
             'emoji' => env('LOG_SLACK_EMOJI', ':boom:'),
@@ -107,7 +101,6 @@ return [
 
         'papertrail' => [
             'driver' => 'monolog',
-            'tap' => [InstallSecretRedactionTap::class],
             'level' => env('LOG_LEVEL', 'info'),
             'handler' => env('LOG_PAPERTRAIL_HANDLER', SyslogUdpHandler::class),
             'handler_with' => [
@@ -120,7 +113,6 @@ return [
 
         'stderr' => [
             'driver' => 'monolog',
-            'tap' => [InstallSecretRedactionTap::class],
             'level' => env('LOG_LEVEL', 'info'),
             'handler' => StreamHandler::class,
             'handler_with' => [
@@ -132,7 +124,6 @@ return [
 
         'syslog' => [
             'driver' => 'syslog',
-            'tap' => [InstallSecretRedactionTap::class],
             'level' => env('LOG_LEVEL', 'info'),
             'facility' => env('LOG_SYSLOG_FACILITY', LOG_USER),
             'replace_placeholders' => true,
@@ -140,14 +131,12 @@ return [
 
         'errorlog' => [
             'driver' => 'errorlog',
-            'tap' => [InstallSecretRedactionTap::class],
             'level' => env('LOG_LEVEL', 'info'),
             'replace_placeholders' => true,
         ],
 
         'null' => [
             'driver' => 'monolog',
-            'tap' => [InstallSecretRedactionTap::class],
             'handler' => NullHandler::class,
         ],
 

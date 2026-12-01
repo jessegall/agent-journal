@@ -8,14 +8,11 @@ use App\Models\Agents\Agent;
 use App\Models\Messages\Message;
 use App\Models\Problems\Problem;
 use App\Problems\Commands\AskAboutProblem\AskAboutProblemCommand;
-use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Enums\ProblemReason;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemType;
 use App\Problems\Exceptions\ProblemRefused;
-use App\Problems\UnavailableConversation;
 use App\Problems\Values\ProblemHelpRecipient;
-use App\Problems\Values\ProblemHelpStart;
 use App\Problems\Values\ProblemObservation;
 use App\Problems\Values\ProblemSubject;
 use App\Problems\Values\ProblemVersion;
@@ -102,19 +99,6 @@ final class AskAboutProblemTest extends TestCase
         $this->assertNull(Problem::query()->findOrFail($problem->id)->inbox_id);
     }
 
-    public function test_without_chat_a_new_agent_is_never_made(): void
-    {
-        $this->app->instance(ProblemConversation::class, new UnavailableConversation());
-        $problem = $this->problem();
-        $agents = Agent::query()->count();
-        $start = new ProblemHelpStart('claude-code', 'opus', null);
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new AskAboutProblemCommand($this->version($problem), $start, '')),
-            ProblemRefused::class,
-        );
-        $this->assertSame($agents, Agent::query()->count());
-    }
 
     private function ask(Problem $problem, string $note): AskAboutProblemCommand
     {

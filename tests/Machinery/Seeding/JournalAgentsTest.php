@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Agents\Enums\AgentPlace;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Models\Agents\Agent;
 use App\Sessions\Enums\SessionStatus;
@@ -45,7 +44,7 @@ final class JournalAgentsTest extends TestCase
             ->agent('Writer')
             ->withAgent('Writer', fn (TestAgent $writer) => $writer
                 ->session(fn (TestSession $session) => $this->assertIsList(
-                    $session->handSkills()->startContext(ContextStartType::Start)->reminders(),
+                    $session->startContext(ContextStartType::Start)->reminders(),
                 )))
             ->withAgent('Writer', fn (TestAgent $writer) => $writer->session(
                 fn (TestSession $session) => $session->stop(),
@@ -76,12 +75,6 @@ final class JournalAgentsTest extends TestCase
         }
     }
 
-    public function test_an_agent_seeded_on_the_machine_is_placed_there(): void
-    {
-        $agent = $this->journal->owner()->idleAgentOnMachine('Local')->agentCalled('Local');
-
-        $this->assertSame(AgentPlace::Machine, $agent->place);
-    }
 
     public function test_an_agent_the_test_did_not_seed_is_refused_by_its_name(): void
     {

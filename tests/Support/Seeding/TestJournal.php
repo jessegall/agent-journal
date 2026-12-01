@@ -14,7 +14,6 @@ use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
 use App\Bus\Enums\CommandEntry;
 use App\Agents\AgentCreation;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
-use App\Agents\Enums\AgentPlace;
 use App\Bus\EventUnitLifecycle;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Values\InboxMembers;
@@ -74,11 +73,11 @@ final class TestJournal
     use AssertsReceipts;
     use AssertsResults;
     use ObservesEvents;
-    use PlaysProviderRecordings;
     use PushesStates;
     use RecordsCommands;
     use RunsCommands;
     use SendsRequests;
+    use StartsScenarios;
 
     private const string OWNER = 'The journal';
 
@@ -113,6 +112,11 @@ final class TestJournal
     private array $testAccounts = [];
 
     private bool $hasBuiltInProfiles = false;
+
+    /**
+     * @var array<string, Account> each account the test added, by its label
+     */
+    private array $accounts = [];
 
     /**
      * @var array<string, TestAgent> each agent's scope, kept so what it did carries on
@@ -355,20 +359,6 @@ final class TestJournal
         return $this;
     }
 
-    /**
-     * An idle agent placed on the machine, whose driver runs from the machine itself with the machine's own login.
-     */
-    public function idleAgentOnMachine(string $name, string $profile = 'agent'): self
-    {
-        $name = trim($name);
-        $this->assertNameFree($name);
-        $agent = AgentCreation::create($name, $profile, new NoProject(), place: AgentPlace::Machine);
-        $this->inboxes->personal(ActorReference::of($agent));
-        $this->agents[$name] = $agent;
-        $this->startNames[$name] = [];
-
-        return $this;
-    }
 
     /**
      * One more session of the agent, opened as a start opens one, on a test account of the driver, with the token its
@@ -407,6 +397,25 @@ final class TestJournal
             $this->runAsJournal(CommandEntry::HostControl, 'built-in profiles', new InstallBuiltInProfilesCommand());
             $this->hasBuiltInProfiles = true;
         }
+    }
+
+    /**
+     * An account of the driver under the label, as the owner adds one on the Accounts page.
+     */
+    public function account(string $label, string $driver = self::TEST_DRIVER): self
+    {
+        if (array_key_exists($label, $this->accounts)) {
+            throw FixtureRefused::occupiedAlias($label, 'account');
+        }
+
+        $this->accounts[$label] = Account::add($driver, $label);
+
+        return $this;
+    }
+
+    public function accountCalled(string $label): Account
+    {
+        return $this->accounts[$label] ?? throw FixtureRefused::missingAlias('account', $label, self::OWNER);
     }
 
     /**

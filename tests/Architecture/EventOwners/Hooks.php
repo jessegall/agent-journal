@@ -7,7 +7,6 @@ use App\Events\Hooks\HookCallRecorded;
 use App\Events\Hooks\RunningToolChanged;
 use App\Events\Hooks\StateCommandAnswered;
 use App\Events\Hooks\StateTypesRequested;
-use App\Events\Hooks\StopCheckHeld;
 use App\Events\Hooks\ToolCallFinished;
 use Tests\Architecture\Support\EventRole;
 
@@ -22,13 +21,6 @@ return [
         'migrated' => false,
         'producers' => [
             'app/Hooks/ContextCollection.php',
-        ],
-    ],
-    StopCheckHeld::class => [
-        'role' => EventRole::CommandFact,
-        'migrated' => false,
-        'producers' => [
-            'app/Sessions/Commands/HoldStopCheck/HoldStopCheckHandler.php',
         ],
     ],
     StateCommandAnswered::class => [

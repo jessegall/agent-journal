@@ -15,7 +15,7 @@ use App\Events\Hooks\StateTypesRequested;
 use App\Models\Agents\Agent;
 use App\Models\Agents\EngineFrameTime;
 use App\Projects\Contracts\CurrentProject;
-use App\Sessions\Commands\MarkSilentSessions\MarkSilentSessionsCommand;
+use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
 use App\States\StateLoading\RegisteredStateType;
 use App\Support\Ticks\TickCommands;
 use App\Time\Contracts\MonotonicClock;
@@ -85,7 +85,7 @@ final class GuardTickOriginTest extends TestCase
         $target = new StackTarget($stack->agent_id, $stack->session_id);
         $this->script->scripts['a'] = fn (TickContext $tick) => TickCommands::of(
             new SaveFrameTimesCommand([FrameSettlement::at($target, $stack->id, 'effect-of-a', $tick->now)]),
-            new MarkSilentSessionsCommand(),
+            new CertifyPassedStopsCommand(),
         );
 
         $this->passAt(0.0);
@@ -118,7 +118,7 @@ final class GuardTickOriginTest extends TestCase
         $this->script->scripts['a'] = function () use (&$seen): TickCommands {
             $seen[] = $this->app->make(CurrentProject::class)->selection();
 
-            return TickCommands::of(new MarkSilentSessionsCommand());
+            return TickCommands::of(new CertifyPassedStopsCommand());
         };
 
         $this->passAt(0.0);

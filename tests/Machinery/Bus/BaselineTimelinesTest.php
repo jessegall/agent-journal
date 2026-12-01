@@ -9,7 +9,6 @@ use App\Bus\Enums\CommandEntry;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\JournalCommands;
-use App\Events\Accounts\AccountsChanged;
 use App\Events\Assignments\AssignmentsChanged;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
@@ -103,7 +102,6 @@ final class BaselineTimelinesTest extends TestCase
         AssignmentsChanged::class,
         PlanStarted::class,
         PlanProgressChanged::class,
-        AccountsChanged::class,
     ];
 
     /**
@@ -362,11 +360,6 @@ final class BaselineTimelinesTest extends TestCase
         );
         $this->assertSame(['commit'], $this->timeline);
     }
-
-    /**
-     * Profiles reconciliation: each lost attempt ends and releases its account's writer before
-     * the next attempt, and their AccountsChanged follow the commit in the same order.
-     */
 
     private function taskInPhase(): Task
     {

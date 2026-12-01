@@ -30,8 +30,8 @@ abstract class GuardedRouteEntryTestCase extends RouteEntryTestCase
     }
 
     /**
-     * The call as the route's refused caller: a guest for a user's route, an unsigned call for an agent's, no grant for
-     * a device's, and a signed-in user for a guest's.
+     * The call as the route's refused caller: a guest for a user's route, an unsigned call for an agent's, and a
+     * signed-in user for a guest's.
      *
      * @return TestResponse<Response>
      */
@@ -42,7 +42,7 @@ abstract class GuardedRouteEntryTestCase extends RouteEntryTestCase
 
         return match ($call->caller) {
             Caller::User => $this->sendAsGuest($call),
-            Caller::Agent, Caller::DeviceGrant => $this->json(
+            Caller::Agent => $this->json(
                 $method,
                 $target,
                 $call->payload,

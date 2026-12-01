@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Api\SignedCall;
-use App\Hosts\EnrolledHost;
 use App\Sessions\AgentClientSettings;
 use App\Support\AgentContext;
 use Closure;
@@ -14,7 +12,6 @@ use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Fixtures\Agents\TestStart;
 
@@ -179,39 +176,6 @@ trait SendsRequests
         return $this;
     }
 
-    /**
-     * A call the host signs with its secret, over exactly this method, target and body.
-     *
-     * @param  array<string, mixed>|string|null  $body  an array is sent as JSON, a string as it is
-     * @param  array<string, string>  $headers  more request headers, by their server key, such as the failed calls a
-     *                                          host reports
-     * @return TestResponse<Response>
-     */
-    public function hostCall(
-        EnrolledHost $host,
-        string $method,
-        string $target,
-        array|string|null $body = null,
-        string|null $callId = null,
-        CarbonImmutable|null $issuedAt = null,
-        array $headers = [],
-    ): TestResponse {
-        $content = self::contentOf($body);
-        $callId ??= (string) Str::uuid();
-        $time = ($issuedAt ?? CarbonImmutable::now())->getTimestamp();
-        $signature = SignedCall::signatureFor($host->secret, $method, $target, $callId, $time, $content);
-        $server = [
-            'CONTENT_TYPE' => 'application/json',
-            'HTTP_ACCEPT' => 'application/json',
-            'HTTP_AUTHORIZATION' => "Bearer {$host->secret}",
-            self::serverKey(SignedCall::ID_HEADER) => $callId,
-            self::serverKey(SignedCall::ISSUED_AT_HEADER) => (string) $time,
-            self::serverKey(SignedCall::SIGNATURE_HEADER) => $signature,
-            ...$headers,
-        ];
-
-        return $this->sendSigned(fn () => $this->test->call($method, $target, server: $server, content: $content));
-    }
 
     private function signerOf(TestStart|string $start): TestStart
     {

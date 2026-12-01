@@ -9,12 +9,10 @@ declare(strict_types=1);
 return [
     'Document::create',
     'Document::publish',
-    'Document::settle',
     'DocumentClose::create',
     'DocumentDraft::create',
     'DocumentDraft::saveText',
     'Report::create',
-    'Report::settle',
     'RetainedDraft::create',
     'TextUpload::countChunk',
     'TextUpload::seal',

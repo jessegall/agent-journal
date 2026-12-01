@@ -65,10 +65,6 @@ final readonly class EntryTestFiles
             ...array_map(fn (string $parameter) => "{{$parameter}}", array_values($method->route->parameterNames())),
             ...($method->method === 'GET' ? [] : ['the payload']),
             ...(DeclaredCommands::ofRoute($method->route) === [] ? [] : ['the expected commands']),
-            ...match ($caller) {
-                Caller::DeviceGrant => ['the device grant token'],
-                default => [],
-            },
             ...(array_key_exists($method->entryName(), $recordings)
                 ? ["the ids of the recorded page request {$recordings[$method->entryName()]}"]
                 : []),

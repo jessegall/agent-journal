@@ -63,8 +63,7 @@ final class RouteCall
     public private(set) string|null $recordedAddress = null;
 
     /**
-     * @param  TestStart|string|null  $signer  the start that signs an agent call, or the bearer token of a device
-     *                                         grant's call
+     * @param  TestStart|string|null  $signer  the start that signs an agent call
      */
     private function __construct(
         public readonly Caller $caller,

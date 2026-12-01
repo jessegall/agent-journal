@@ -13,8 +13,6 @@ use App\Drivers\Hooks\ContextCollection;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\FinishedToolCalls;
-use App\Events\Sessions\SessionOpened;
-use App\Listeners\AdmitStartSkills;
 use App\Models\Agents\AgentSession;
 use App\Sessions\SessionTokens;
 use App\Support\Inputs\ContextCompacted;
@@ -136,17 +134,6 @@ final class TestSession
         return $this;
     }
 
-    /**
-     * The session is handed its skills as its start admits them.
-     */
-    public function handSkills(): self
-    {
-        $this->journal->service(AdmitStartSkills::class)->handle(
-            new SessionOpened($this->session->agent_id, $this->session->id),
-        );
-
-        return $this;
-    }
 
     /**
      * The reminders the last context start added, in order.

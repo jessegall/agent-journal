@@ -7,14 +7,4 @@ declare(strict_types=1);
  * or a model (ModelRaiseCallerTest).
  */
 return [
-    'HelperIdentity::designate',
-    'HelperIdentity::releaseDesignation',
-    'HelperJob::reopenForAttempt',
-    'HelperJob::attachTo',
-    'HelperJob::addSteering',
-    'HelperJob::finish',
-    'HelperJob::cancel',
-    'HelperJob::hold',
-    'HelperJob::markUnfinished',
-    'HelperNotice::markDelivered',
 ];

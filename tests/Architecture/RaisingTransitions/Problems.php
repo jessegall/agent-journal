@@ -8,7 +8,6 @@ declare(strict_types=1);
  */
 return [
     'Problem::create',
-    'Problem::observe',
     'Problem::beginRepair',
     'Problem::failRepair',
     'Problem::close',

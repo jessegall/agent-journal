@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Bus\Enums\CommandEntry;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Commands\CreateAgent\CreateAgentCommand;
+use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Bus\RequestKey;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
@@ -37,7 +37,7 @@ final class JournalCommandsTest extends TestCase
     public function test_the_same_key_twice_gives_the_first_answer_and_one_change(): void
     {
         $this->journal->owner();
-        $command = new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'remote_projects'), true, 0);
+        $command = new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'fix_known_problems'), false, 0);
 
         $first = $this->journal->run($command, 'key-1');
         $again = $this->journal->run($command, 'key-1');
@@ -52,9 +52,9 @@ final class JournalCommandsTest extends TestCase
 
         $this->journal->assertRefused(
             CommandInputInvalid::class,
-            fn () => $this->journal->run(new CreateAgentCommand('   ', 'writing-helper', $this->localWorkspace())),
+            fn () => $this->journal->run(new StartAgentCommand('   ', 'claude', 'account', 'haiku', 'low')),
         );
-        $this->journal->runUnkeyed(new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'remote_projects'), true, 0));
+        $this->journal->runUnkeyed(new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'fix_known_problems'), false, 0));
 
         $this->assertNull($this->app->make(RequestKey::class)->key());
     }
