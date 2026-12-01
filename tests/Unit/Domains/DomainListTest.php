@@ -65,8 +65,13 @@ final class DomainListTest extends TestCase
         $hintOf = fn (string $domain) => $switches->of($domain)->get()->description();
 
         $this->assertSame(
-            [DomainRegistry::PAGES_SWITCH_HINT, DomainRegistry::TOOLS_SWITCH_HINT, DomainRegistry::TOOLS_SWITCH_HINT],
-            [$hintOf('Plans'), $hintOf('Memory'), $hintOf('Reminders')],
+            [
+                DomainRegistry::PAGES_SWITCH_HINT,
+                DomainRegistry::PAGES_SWITCH_HINT,
+                DomainRegistry::PAGES_SWITCH_HINT,
+                DomainRegistry::TOOLS_SWITCH_HINT,
+            ],
+            [$hintOf('Plans'), $hintOf('Chat'), $hintOf('Reminders'), $hintOf('Memory')],
         );
     }
 }

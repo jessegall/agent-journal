@@ -220,6 +220,15 @@ final readonly class DomainEntry
     }
 
     /**
+     * Whether the domain draws pages of its own: its script folder holds the pages Inertia renders, whether or not the
+     * sidebar names one of them.
+     */
+    public function hasPages(): bool
+    {
+        return is_dir($this->scriptFolder().'/pages');
+    }
+
+    /**
      * Whether the domain is a package whose code sits in src, as every domain in domain/<Name> is.
      */
     private function isPackage(): bool

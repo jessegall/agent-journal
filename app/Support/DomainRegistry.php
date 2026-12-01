@@ -229,7 +229,7 @@ final readonly class DomainRegistry
                 $entry->name,
                 true,
                 [],
-                $entry->client()->navigation === [] ? self::TOOLS_SWITCH_HINT : self::PAGES_SWITCH_HINT,
+                $entry->hasPages() ? self::PAGES_SWITCH_HINT : self::TOOLS_SWITCH_HINT,
             );
         }
 
