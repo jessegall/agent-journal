@@ -234,7 +234,6 @@ trait CommittedHookStack
             'process_runs',
             'part_runs',
             'command_requests',
-            'driver_requests',
             'pending_agent_messages',
         ];
     }

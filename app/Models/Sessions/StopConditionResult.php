@@ -11,7 +11,6 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Enums\StopConditionResultType;
 use App\Values\StopConditionResultLine;
-use App\Values\StopConditionResultReport;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,35 +56,6 @@ final class StopConditionResult extends JournalModel implements ReadableModel
     }
 
     // ----------[ Constructors ]----------
-
-    /**
-     * Writes the attempt's result of each report in one insert.
-     *
-     * @param  list<StopConditionResultReport>  $reports
-     * @return list<string> the ids of the rows written
-     */
-    public static function createMany(StopCheck $attempt, array $reports): array
-    {
-        $results = [];
-
-        foreach ($reports as $report) {
-            $result = new self();
-            $result->stop_check_id = $attempt->id;
-            $result->condition_key = $report->conditionKey;
-            $result->definition_hash = $report->definitionDigest;
-            $result->status = $report->status;
-            $result->started_at = CarbonImmutable::parse($report->startedAt);
-            $result->ended_at = $report->endedAt === null ? null : CarbonImmutable::parse($report->endedAt);
-            $result->exit_code = $report->exitCode;
-            $result->signal = $report->signal;
-            $result->summary = $report->summary;
-            $result->output = $report->output;
-            $result->truncated = $report->isTruncated;
-            $results[] = $result;
-        }
-
-        return self::insertRows($results);
-    }
 
     // ----------[ Relations ]----------
 

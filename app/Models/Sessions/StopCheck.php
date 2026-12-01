@@ -130,37 +130,9 @@ final class StopCheck extends JournalModel implements ReadableModel
 
     // ----------[ Predicates ]----------
 
-    /**
-     * Whether results run under this policy digest and workspace generation belong to this attempt.
-     */
-    public function isFor(string $policyDigest, int $workspaceGeneration): bool
-    {
-        return hash_equals($this->policy_digest, $policyDigest)
-            && $this->workspace_generation === $workspaceGeneration;
-    }
-
-    /**
-     * Whether the reported definitions are exactly the conditions this attempt asked for.
-     *
-     * @param  array<string, string>  $definitionHashes  condition key => hash of the definition the host ran
-     */
-    public function asksFor(array $definitionHashes): bool
-    {
-        $asked = $this->condition_hashes;
-        ksort($asked);
-        ksort($definitionHashes);
-
-        return $asked === $definitionHashes;
-    }
-
     public function isSettled(): bool
     {
         return $this->status !== StopCheckStatus::Pending;
-    }
-
-    public function wasSubmittedAs(string $submissionDigest): bool
-    {
-        return $this->submission_digest !== null && hash_equals($this->submission_digest, $submissionDigest);
     }
 
     public function isCertified(): bool
@@ -218,24 +190,6 @@ final class StopCheck extends JournalModel implements ReadableModel
     }
 
     /**
-     * The attempts of these sessions still waiting for the host's results, oldest first.
-     *
-     * @param  list<string>  $sessionIds
-     * @return list<self>
-     */
-    public static function findPendingOf(array $sessionIds): array
-    {
-        return array_values(self::query()
-            ->withoutGlobalScope(AgentSessionScope::class)
-            ->ofSessions($sessionIds)
-            ->inState(StopCheckStatus::Pending)
-            ->oldestFirst()
-            ->limit(50)
-            ->get()
-            ->all());
-    }
-
-    /**
      * Attempts whose final checks passed and whose work is not yet certified, oldest first: their stop was answered
      * before the host reported, or never came back.
      *
@@ -249,23 +203,6 @@ final class StopCheck extends JournalModel implements ReadableModel
             ->uncertified()
             ->oldestFirst()
             ->limit($limit)
-            ->get()
-            ->all());
-    }
-
-    /**
-     * The settled attempts of this session, newest first, at most this many.
-     *
-     * @return list<self>
-     */
-    public static function findLatestSettledOf(string $sessionId, int $count): array
-    {
-        return array_values(self::query()
-            ->withoutGlobalScope(AgentSessionScope::class)
-            ->ofSessions([$sessionId])
-            ->settled()
-            ->newestFirst()
-            ->limit($count)
             ->get()
             ->all());
     }
@@ -288,18 +225,6 @@ final class StopCheck extends JournalModel implements ReadableModel
     public static function findOfStop(StopIdentity $stop): self
     {
         return self::query()->withoutGlobalScope(AgentSessionScope::class)->ofStop($stop)->sole();
-    }
-
-    /**
-     * The attempt whose conditions run under the run_limited order, none or one.
-     *
-     * @return list<self>
-     */
-    public static function findRunUnder(string $instructionId): array
-    {
-        $checks = self::query()->acrossSessions()->underRunInstruction($instructionId)->limit(1)->get();
-
-        return array_values($checks->all());
     }
 
     // ----------[ Scopes ]----------

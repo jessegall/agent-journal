@@ -8,6 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentInspection;
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
+use App\Agents\Enums\StatusActionType;
 use App\Drivers\DriverService;
 use App\Exceptions\StackTargetRefused;
 use App\Models\Agents\Agent;
@@ -16,6 +17,7 @@ use App\Sessions\Contracts\AgentDirectory as AgentDirectoryContract;
 use App\Sessions\Enums\SessionActivityStatus;
 use App\Support\AgentStatus;
 use App\Support\HomeAgent;
+use App\Support\StatusAction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
@@ -82,6 +84,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract
     {
         $isLive = $session !== null;
         $presence = AgentPresence::of($agent->isRetired(), $isLive);
+        $offered = AgentAction::offeredFor($agent->isRetired(), $isLive);
         $status = new AgentStatus(
             $isLive ? SessionActivityStatus::Idle : SessionActivityStatus::Stopped,
             $presence->label(),
@@ -90,7 +93,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract
             null,
             null,
             null,
-            [],
+            array_map(fn (AgentAction $action) => StatusAction::of(StatusActionType::from($action->value)), $offered),
         );
 
         return new HomeAgent(
@@ -101,13 +104,12 @@ final readonly class AgentDirectory implements AgentDirectoryContract
             $agent->isRetired(),
             $presence,
             $session?->id,
-            AgentAction::offeredFor($agent->isRetired(), $isLive),
+            $offered,
             $status,
             sessionDriver: $session?->driver_key,
             sessionDriverLabel: $session === null ? null : $this->drivers->get($session->driver_key)->label(),
             sessionModel: $session?->model,
             sessionEffort: $session?->effort,
-            projectRevision: $agent->project_revision,
         );
     }
 }

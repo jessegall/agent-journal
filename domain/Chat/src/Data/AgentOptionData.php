@@ -51,7 +51,6 @@ final class AgentOptionData extends Data
         public readonly AgentWorkspaceData|null $workspace = null,
         public readonly string|null $scratchFolderDescription = null,
         // The agent's project revision the owner's access edits are checked against.
-        public readonly int $projectRevision = 0,
         #[DataCollectionOf(AgentProjectAccessData::class)]
         public readonly array $projectAccess = [],
     ) {}
@@ -80,7 +79,6 @@ final class AgentOptionData extends Data
             'lastActiveAt' => $activity->lastActiveAt?->toIso8601String(),
             'waitsOnYou' => $activity->waitsOnYou,
             'workspace' => $agent->workspace,
-            'projectRevision' => $agent->projectRevision,
             'projectAccess' => $agent->projectAccess,
             'scratchFolderDescription' => $agent->workspace === null ? $scratchFolderDescription : null,
         ]);

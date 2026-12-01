@@ -15,7 +15,6 @@ use App\Events\Sessions\AgentProjectChangeRequested;
 use App\Events\Sessions\AgentProjectGrantRevoked;
 use App\Events\Sessions\AgentRetired;
 use App\Events\Sessions\AgentRuntimeAdopted;
-use App\Events\Sessions\AgentRuntimeReassigned;
 use App\Events\Sessions\AgentSessionEnded;
 use App\Events\Sessions\AgentSessionHeartbeatRecorded;
 use App\Events\Sessions\AgentStartChoiceMade;
@@ -24,7 +23,6 @@ use App\Events\Sessions\SessionClosed;
 use App\Events\Sessions\SessionOpened;
 use App\Events\Sessions\SessionSettingsChanged;
 use App\Events\Sessions\SessionSkillsHanded;
-use App\Events\Sessions\SessionStateChanged;
 use App\Events\Sessions\SessionTokenIssued;
 use App\Events\Sessions\SessionTokenRevoked;
 use App\Events\Sessions\SessionTokenRotated;
@@ -95,18 +93,6 @@ return [
         'migrated' => false,
         'producers' => [
             'app/Agents/ActivityLog.php',
-        ],
-    ],
-    SessionStateChanged::class => [
-        'role' => EventRole::Projection,
-        'migrated' => false,
-        'producers' => [
-        ],
-    ],
-    AgentRuntimeReassigned::class => [
-        'role' => EventRole::CommandFact,
-        'migrated' => false,
-        'producers' => [
         ],
     ],
     SessionClosed::class => [

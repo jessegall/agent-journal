@@ -34,7 +34,6 @@ final readonly class HomeAgent
         public string|null $sessionModel = null,
         public string|null $sessionEffort = null,
         public AgentWorkspaceData|null $workspace = null,
-        public int $projectRevision = 0,
         public array $projectAccess = [],
     ) {}
 }

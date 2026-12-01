@@ -22,7 +22,6 @@ use App\Events\Processes\ProposedRuleRefused;
 use App\Events\Processes\RuleActivated;
 use App\Events\Processes\RuleRetired;
 use App\Events\Processes\RunChanged;
-use App\Events\Sessions\AgentRuntimeReassigned;
 use App\Events\Sessions\SessionClosed;
 use App\Events\Sessions\SessionOpened;
 use App\Events\Sessions\SessionSkillsHanded;
@@ -82,17 +81,6 @@ final class EventPayloads
     public static function facts(): array
     {
         return [
-            AgentRuntimeReassigned::class => [
-                'fields' => [
-                    'runtimeId' => 'string',
-                    'fromHostId' => 'string',
-                    'toHostId' => 'string',
-                    'processGeneration' => 'int',
-                    'actor' => 'App\Support\ActorReference',
-                    'proof' => 'string',
-                    'reason' => 'string',
-                ],
-            ],
             SessionClosed::class => [
                 'fields' => [
                     'agentId' => 'string',

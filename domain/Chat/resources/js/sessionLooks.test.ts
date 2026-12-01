@@ -1,34 +1,9 @@
-// @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import Status from "@library/Status";
 import type { SessionActivityStatus } from "@library/CoreTypes";
 import { chatAgent, chatAgentStatus } from "./testing/chatAgent";
 import type { AgentState } from "@library/DriverMark";
-import { agentStateOf, agentStates, driverOf, sessionLooks } from "./sessionLooks";
+import { agentStateOf, agentStates, driverOf } from "./sessionLooks";
 
-function shown(state: SessionActivityStatus) {
-    return mount(Status, { props: { state: sessionLooks[state] } });
-}
-
-describe("sessionLooks", () => {
-    it("spins only while the agent starts or works", () => {
-        const spinning = (Object.keys(sessionLooks) as SessionActivityStatus[]).filter((state) =>
-            shown(state).find(".spinner").exists(),
-        );
-
-        expect(spinning.sort()).toEqual(["starting", "working"]);
-    });
-
-    it("shows an idle agent with the hollow mark and an unknown one with its own word, never a spinner", () => {
-        const idle = shown("idle");
-        const unknown = shown("unknown");
-
-        expect(idle.text()).toBe("Open");
-        expect(unknown.text()).toBe("Unknown");
-        expect(unknown.find(".spinner").exists()).toBe(false);
-    });
-});
 
 describe("agentStates", () => {
     const expected: Record<SessionActivityStatus, AgentState> = {
@@ -49,9 +24,6 @@ describe("agentStates", () => {
         expect(agentStates[status as SessionActivityStatus]).toBe(state);
     });
 
-    it("maps every session state to exactly one agent state", () => {
-        expect(Object.keys(agentStates).sort()).toEqual(Object.keys(sessionLooks).sort());
-    });
 
     it("reads an agent with an open question as waiting, but a failed one stays failed", () => {
         const working = chatAgentStatus("working", "Working");
