@@ -30,15 +30,21 @@ final readonly class ClaudeSignIn implements ContainerSignIn
         );
     }
 
+    /**
+     * Claude's login reads the pasted code from its terminal: the code, then Enter, goes in once the answer file holds
+     * it, and the login is the container's own process, so the container ends when the login does.
+     */
     public function command(): array
     {
         $answer = self::ANSWER_FILE;
+        $input = '/tmp/journal-sign-in-input';
+        $feed = "until [ -s {$answer} ]; do sleep 1; done; cat {$answer}; printf '\\r'; sleep 60";
 
         return [
             'sh',
             '-c',
-            "{ until [ -s {$answer} ]; do sleep 1; done; cat {$answer}; sleep 600; }"
-                .' | script -qfec "claude auth login --claudeai" /dev/null',
+            "mkfifo {$input}; { {$feed}; } > {$input} &"
+                ." exec script -qfec 'claude auth login --claudeai' /dev/null < {$input}",
         ];
     }
 
