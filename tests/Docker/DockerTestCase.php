@@ -49,7 +49,9 @@ abstract class DockerTestCase extends TestCase
         }
 
         foreach ($this->agentIds as $agentId) {
-            $this->engine()->delete("/volumes/journal-agent-home-{$agentId}");
+            foreach ($this->homeVolumesOf($agentId) as $volume) {
+                $this->engine()->delete("/volumes/{$volume}");
+            }
         }
 
         foreach ($this->sessionIds as $sessionId) {
@@ -101,6 +103,18 @@ abstract class DockerTestCase extends TestCase
         $this->agentIds[] = $agentId;
 
         return $agentId;
+    }
+
+    /**
+     * The names of the agent's home volumes, one for each driver it ran under.
+     *
+     * @return list<string>
+     */
+    protected function homeVolumesOf(string $agentId): array
+    {
+        $filters = json_encode(['name' => ["journal-agent-home-{$agentId}-"]], JSON_THROW_ON_ERROR);
+
+        return array_column($this->engine()->get('/volumes', ['filters' => $filters])->throw()->json('Volumes'), 'Name');
     }
 
     /**

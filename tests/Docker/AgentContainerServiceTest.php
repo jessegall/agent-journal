@@ -15,7 +15,8 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Starting an agent through its driver: the driver's command runs, its account's login is mounted where the program
- * reads it, and its hook script reaches the journal at the address the container is given.
+ * reads it, its home is a volume of its own driver, and its hook script reaches the journal at the address the container
+ * is given.
  */
 #[TimeLimit(seconds: 600, reason: 'A first start builds the driver image; later starts reuse its cache.')]
 final class AgentContainerServiceTest extends DockerTestCase
@@ -46,14 +47,17 @@ final class AgentContainerServiceTest extends DockerTestCase
         $this->account = 'test-'.Str::lower(Str::random(8));
         $this->app->make(AccountLoginService::class)->write($this->account, new TestSignIn(), self::LOGIN);
 
+        $driver = new TestDriver();
+        $agentId = $this->newAgentId();
+
         $container = $this->app->make(AgentContainerService::class)->start(
-            new TestDriver(),
+            $driver,
             new AgentRun(
                 'test-model',
                 'low',
                 self::PROMPT,
                 $this->account,
-                $this->newAgentId(),
+                $agentId,
                 false,
                 $this->newSessionId(['journal' => self::SKILL]),
             ),
@@ -64,5 +68,6 @@ final class AgentContainerServiceTest extends DockerTestCase
 
         $this->assertSame(self::REFUSED_BY_THE_JOURNAL, $this->exitCodeOf($container));
         $this->assertStringContainsString(self::PROMPT.self::LOGIN.self::SKILL, $this->logsOf($container));
+        $this->assertSame(["journal-agent-home-{$agentId}-{$driver->key()}"], $this->homeVolumesOf($agentId));
     }
 }

@@ -63,7 +63,7 @@ final readonly class AgentContainerService
             ['JOURNAL_URL' => self::JOURNAL_URL, 'JOURNAL_TOKEN' => $journalToken],
             [self::JOURNAL_HOST => $this->journalAddress],
             [
-                $this->homeOf($run),
+                $this->homeOf($driver, $run),
                 $this->credentialsOf($driver, $run),
                 $this->accountOf($run),
                 $this->skillsOf($driver, $run),
@@ -72,11 +72,12 @@ final readonly class AgentContainerService
     }
 
     /**
-     * The agent's home folder, a volume of its own that outlives each run, so the next run continues its conversation.
+     * The agent's home folder under its driver, a volume that outlives each run, so the next run continues its
+     * conversation; a volume per driver is filled from that driver's own image, so a switched driver owns its home.
      */
-    private function homeOf(AgentRun $run): Mount
+    private function homeOf(AgentDriver $driver, AgentRun $run): Mount
     {
-        return new Mount("journal-agent-home-{$run->agent}", self::HOME, false);
+        return new Mount("journal-agent-home-{$run->agent}-{$driver->key()}", self::HOME, false);
     }
 
     /**
