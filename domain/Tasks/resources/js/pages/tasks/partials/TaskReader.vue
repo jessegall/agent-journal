@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from "@library/RichText";
 import { Link } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import FactItem from "@library/FactItem";
@@ -104,10 +105,13 @@ function numbersOf(items: TaskWaitItemData[]): string[] {
                         That part of the brief is no longer there; search again.
                     </p>
                 </template>
-                <template v-else>
+                <template v-else-if="view.excerpt">
                     <p class="text-body whitespace-pre-wrap text-text-2 [overflow-wrap:anywhere]" data-task-brief>
-                        {{ view.excerpt?.text ?? task.brief }}
+                        {{ view.excerpt.text }}
                     </p>
+                </template>
+                <template v-else>
+                    <RichText class="text-body [overflow-wrap:anywhere]" :html="task.briefHtml" data-task-brief />
                 </template>
             </template>
         </Tabs>

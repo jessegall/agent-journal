@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Data;
 
 use App\Support\AssignmentData;
+use App\Support\MarkdownText;
 use Domain\Comments\Data\CommentList;
 use Domain\Tasks\Enums\TaskStatus;
 use Spatie\LaravelData\Data;
@@ -24,6 +25,8 @@ final class TaskReaderData extends Data
         public readonly TaskStatus $status,
         public readonly int $revision,
         public readonly string $brief,
+        // The brief as safe HTML: its Markdown drawn, nothing in it run.
+        public readonly string $briefHtml,
         public readonly TaskActionsData $actions,
         public readonly string $label,
         public readonly CommentList $comments,
@@ -62,6 +65,7 @@ final class TaskReaderData extends Data
             'status' => $details->status,
             'revision' => $details->revision,
             'brief' => $details->text instanceof TaskText ? $details->text->brief : '',
+            'briefHtml' => $details->text instanceof TaskText ? MarkdownText::safeHtmlOf($details->text->brief) : '',
             'actions' => $actions,
             'label' => "task {$details->number}",
             'comments' => $comments,

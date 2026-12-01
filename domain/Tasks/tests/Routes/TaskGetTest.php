@@ -41,6 +41,18 @@ final class TaskGetTest extends GuardedRouteEntryTestCase
                 ->etc());
     }
 
+    public function test_the_brief_arrives_with_its_markdown_drawn_as_safe_html(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock', 'Done when **ready** <b>now</b>');
+
+        $html = $this->actingAs($journal->ownerUser())
+            ->get(route('tasks.task', ['task' => $task->number, 'tab' => 'brief']))
+            ->inertiaProps('reader.task.briefHtml');
+
+        $this->assertSame([true, false], [str_contains($html, '<strong>ready</strong>'), str_contains($html, '<b>')]);
+    }
+
     public function test_the_tab_asked_for_is_the_one_read(): void
     {
         $journal = $this->journal->owner()->installProfiles();
