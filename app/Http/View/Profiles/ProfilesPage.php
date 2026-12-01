@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Http\View\Profiles;
 
 use App\Http\Requests\Profiles\ProfilesRequest;
+use App\Http\View\Skills\SkillRows;
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
+use App\Models\Skills\ProfileSkill;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Sessions\Contracts\ProfileRules;
+use App\Skills\Enums\SkillAccess;
 use App\Values\ProfileKey;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -31,6 +34,8 @@ final class ProfilesPage extends Data
 
     public readonly Lazy|ProfileDetail|null $shown;
 
+    public readonly Lazy|ProfileSkills $skills;
+
     public function __construct(
         // ----------[ Dependencies ]----------
 
@@ -40,9 +45,12 @@ final class ProfilesPage extends Data
         public readonly ProfileResolver $resolver,
         #[Hidden, FromContainer(ProfileRules::class)]
         public readonly ProfileRules $rules,
+        #[Hidden, FromContainer(SkillRows::class)]
+        public readonly SkillRows $skillRows,
     ) {
         $this->profiles = Lazy::closure(fn () => $this->resolveProfiles());
         $this->shown = Lazy::closure(fn () => $this->resolveShown());
+        $this->skills = Lazy::when($this->request->isShowingOne(...), $this->resolveSkills(...));
     }
 
     // ----------[ Resolvers ]----------
@@ -57,9 +65,30 @@ final class ProfilesPage extends Data
 
     private function resolveShown(): ProfileDetail|null
     {
-        $key = $this->request->shownKey();
+        return $this->request->isShowingOne() ? $this->detailOf($this->request->shownKey()) : null;
+    }
 
-        return $key === null ? null : $this->detailOf($key);
+    /**
+     * The skills the profile's agents get, Access unless set otherwise, and those set to No access, which Add a skill
+     * offers.
+     */
+    private function resolveSkills(): ProfileSkills
+    {
+        $accesses = ProfileSkill::resolveAccessesOf(Profile::findByKey($this->request->shownKey())->id);
+        $given = [];
+        $addable = [];
+
+        foreach ($this->skillRows->all() as $row) {
+            $access = $accesses[$row->key] ?? SkillAccess::Access;
+
+            if ($access === SkillAccess::None) {
+                $addable[] = $row;
+            } else {
+                $given[] = GivenSkill::from(['skill' => $row, 'access' => $access]);
+            }
+        }
+
+        return ProfileSkills::from(['given' => $given, 'addable' => $addable]);
     }
 
     private function detailOf(ProfileKey $key): ProfileDetail

@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import SettingGroup from "@library/SettingGroup";
+import ProfileSkills from "./ProfileSkills.vue";
 import SettingRow from "@library/SettingRow";
-import type { ProfileDetail } from "@library/CoreTypes";
+import type { ProfileDetail, ProfileSkills as ProfileSkillsData } from "@library/CoreTypes";
 import ProfileRules from "./ProfileRules.vue";
 
 /**
  * One profile read in full: the kind of agent, the work it does, its preferred driver, how many run, the rules it works
  * under by group, and its scripts; a retired profile says only that.
  */
-defineProps<{ profile: ProfileDetail }>();
+defineProps<{ profile: ProfileDetail; skills?: ProfileSkillsData }>();
 
 const TIER_HELP = "A start runs the model of this tier, and any other model can be chosen.";
 </script>
@@ -41,6 +42,9 @@ const TIER_HELP = "A start runs the model of this tier, and any other model can 
                     profile.instances
                 }}</SettingRow>
             </SettingGroup>
+            <template v-if="skills">
+                <ProfileSkills :profile-key="profile.key" :profile-label="profile.label" :skills="skills" />
+            </template>
             <SettingGroup label="Rules it works under">
                 <ProfileRules :rules="profile.rules" />
                 <template v-if="profile.script">

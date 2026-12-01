@@ -16,9 +16,14 @@ use App\Http\Controllers\RetryAttemptCleanupController;
 use App\Http\Controllers\SetStartDefaultsController;
 use App\Http\Controllers\SignInAgainController;
 use App\Http\Controllers\SignInChallengeController;
+use App\Http\Controllers\Skills\SetSkillAccessController;
+use App\Http\Controllers\Skills\SkillsController;
+use App\Http\Controllers\Skills\TurnSkillOffController;
+use App\Http\Controllers\Skills\TurnSkillOnController;
 use App\Http\Controllers\StartSignInController;
 use App\Http\Controllers\SubmitSignInCodeController;
 use App\Navigation\RoutedPages;
+use App\Text\StableKey;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
@@ -34,6 +39,27 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('accounts.profile')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(RoutedPages::PAGE_MARK, true);
+    Route::get('skills', SkillsController::class)
+        ->name('accounts.skills')
+        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->defaults(RoutedPages::PAGE_MARK, true);
+    Route::get('skills/{skill}', SkillsController::class)
+        ->name('accounts.skill')
+        ->where('skill', StableKey::ROUTE_PATTERN)
+        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->defaults(RoutedPages::PAGE_MARK, true);
+    Route::post('skills/{skill}/on', TurnSkillOnController::class)
+        ->name('accounts.skill-on')
+        ->where('skill', StableKey::ROUTE_PATTERN)
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
+    Route::post('skills/{skill}/off', TurnSkillOffController::class)
+        ->name('accounts.skill-off')
+        ->where('skill', StableKey::ROUTE_PATTERN)
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
+    Route::post('skills/{skill}/profiles/{profile}', SetSkillAccessController::class)
+        ->name('accounts.skill-access')
+        ->where('skill', StableKey::ROUTE_PATTERN)
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
     Route::get('accounts/starts/{session}', AccountStartController::class)
         ->name('accounts.account-start')
         ->middleware('journal.check:'.AccountOwnerCheck::class)

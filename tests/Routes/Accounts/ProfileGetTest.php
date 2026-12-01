@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Accounts;
 
 use App\Http\Controllers\ProfilesController;
+use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use App\Skills\Enums\SkillAccess;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -28,6 +30,20 @@ final class ProfileGetTest extends GuardedRouteEntryTestCase
                 ->where('shown.isRetired', false)
                 ->has('shown.tier')
                 ->has('shown.rules.groups')
+                ->where('skills.given.0.access', 'access')
+                ->where('skills.addable', [])
+                ->etc(),
+        );
+    }
+
+    public function test_a_skill_taken_away_from_the_profile_is_offered_to_add_again(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal-shell', SkillAccess::None));
+
+        $this->actingAs($journal->ownerUser())->get(route('accounts.profile', ['profile' => 'agent']))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
+                ->where('skills.addable.0.key', 'journal-shell')
                 ->etc(),
         );
     }

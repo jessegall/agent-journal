@@ -18,6 +18,7 @@ use App\Values\ChosenAccount;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
+use Illuminate\Validation\Rules\ProhibitedIf;
 
 /**
  * The form for starting a new agent: the driver, the model (a name or default) and, optionally, the signed-in account
@@ -26,7 +27,7 @@ use Illuminate\Validation\Rules\Enum;
 final class StartNewAgentRequest extends FormRequest
 {
     /**
-     * @return array<string, list<string|Enum>>
+     * @return array<string, list<string|Enum|ProhibitedIf>>
      */
     public function rules(): array
     {

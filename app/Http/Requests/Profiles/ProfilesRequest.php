@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Profiles;
 
+use App\Http\Requests\Web\Concerns\ReadsRouteValue;
 use App\Values\ProfileKey;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,6 +13,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class ProfilesRequest extends FormRequest
 {
+    use ReadsRouteValue;
+
     /**
      * @return array<string, list<string>>
      */
@@ -20,10 +23,13 @@ final class ProfilesRequest extends FormRequest
         return [];
     }
 
-    public function shownKey(): ProfileKey|null
+    public function isShowingOne(): bool
     {
-        $key = $this->route('profile');
+        return $this->hasRouteValue('profile');
+    }
 
-        return is_string($key) ? ProfileKey::from($key) : null;
+    public function shownKey(): ProfileKey
+    {
+        return ProfileKey::from($this->routeText('profile'));
     }
 }

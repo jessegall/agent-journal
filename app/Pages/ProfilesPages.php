@@ -70,6 +70,8 @@ final class ProfilesPages implements LoaderProvider, NavigationProvider, TypePro
         return [
             NavigationItem::link('profiles', 'Profiles', 'accounts.profiles', Icon::Profiles, position: 50)
                 ->visibleWhen(AccountOwnerCheck::class),
+            NavigationItem::link('skills', 'Skills', 'accounts.skills', Icon::Skills, position: 55)
+                ->visibleWhen(AccountOwnerCheck::class),
             NavigationItem::link('accounts', 'Accounts', 'accounts.accounts', Icon::Accounts, position: 60)
                 ->visibleWhen(AccountOwnerCheck::class),
         ];

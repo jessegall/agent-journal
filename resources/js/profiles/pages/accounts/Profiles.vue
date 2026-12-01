@@ -15,6 +15,7 @@ import ProfileReader from "./partials/ProfileReader.vue";
 defineProps<{
     profiles: NonNullable<ProfilesPage["profiles"]>;
     shown: ProfilesPage["shown"];
+    skills?: ProfilesPage["skills"];
 }>();
 
 setLayoutProps({ title: "Profiles" });
@@ -59,7 +60,7 @@ setLayoutProps({ title: "Profiles" });
             </template>
             <template #reader>
                 <template v-if="shown">
-                    <ProfileReader :profile="shown" />
+                    <ProfileReader :profile="shown" :skills="skills" />
                 </template>
                 <template v-else>
                     <EmptyState title="Choose a profile to read it." />

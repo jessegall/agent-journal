@@ -7,6 +7,7 @@ import type { ProfileDetail } from "@library/CoreTypes";
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
+    router: { visit: () => undefined, on: () => () => undefined },
 }));
 
 const rows = [{ key: "agent", label: "Agent", description: "Talks with you" }];

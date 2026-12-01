@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Profiles;
 
+use App\Http\Requests\Web\Concerns\ReadsRouteValue;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -12,6 +13,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class AccountsRequest extends FormRequest
 {
+    use ReadsRouteValue;
+
     /**
      * @return array<string, list<string>>
      */
@@ -30,9 +33,7 @@ final class AccountsRequest extends FormRequest
      */
     public function account(): string|null
     {
-        $account = $this->route('account');
-
-        return is_string($account) ? strtolower($account) : null;
+        return $this->hasRouteValue('account') ? strtolower($this->routeText('account')) : null;
     }
 
     public function isAdding(): bool

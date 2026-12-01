@@ -120,6 +120,18 @@ final class ProfileSkill extends JournalModel implements ReadableModel
             ->all();
     }
 
+    /**
+     * How many profiles cannot load each skill, by skill key; a skill no profile is refused is left out.
+     *
+     * @return array<string, int>
+     */
+    public static function resolveNoAccessCounts(): array
+    {
+        return self::query()->where('access', SkillAccess::None)->limit(10000)->get()
+            ->countBy(fn (self $row) => $row->skill_key)
+            ->all();
+    }
+
     // ----------[ Scopes ]----------
 
     /**

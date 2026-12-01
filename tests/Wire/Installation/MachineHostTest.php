@@ -40,11 +40,9 @@ final class MachineHostTest extends TestCase
 
         $this->assertSame(0, $run->getExitCode(), $run->getOutput().$run->getErrorOutput());
         $this->assertStringContainsString('./cmd/journal-hook', $this->checkout->goBuilds()[0]);
-        $this->assertContains(
-            'journal-runner enroll --journal http://localhost:54700 --host 01mockhost --state '
-                .$this->checkout->home().'/.agent-journal-6/machine/state',
-            $this->checkout->programCalls(),
-        );
+        $enroll = ['journal-runner', 'enroll', '--journal', 'http://localhost:54700', '--host', '01mockhost'];
+        $state = ['--state', $this->checkout->home().'/.agent-journal-6/machine/state'];
+        $this->assertContains(implode(' ', [...$enroll, ...$state]), $this->checkout->programCalls());
         $agent = File::get($this->checkout->home().'/Library/LaunchAgents/nl.journal.machine-host.plist');
         $this->assertStringContainsString($this->checkout->home().'/.agent-journal-6/machine/bin/journal-hook', $agent);
         $this->assertStringContainsString(dirname(base_path('tests/Support/Installation/bin/claude')), $agent);

@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Skills;
+
+use App\Bus\Attributes\Dispatches;
+use App\Bus\Contracts\CommandBus;
+use App\Http\Requests\Skills\SetSkillAccessRequest;
+use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
+
+/**
+ * Sets what one profile's agents get of a skill, from the skill's page or the profile's, and returns to that page.
+ */
+final readonly class SetSkillAccessController
+{
+    #[Dispatches(SetProfileSkillAccessCommand::class)]
+    public function __invoke(
+        string $skill,
+        string $profile,
+        SetSkillAccessRequest $request,
+        CommandBus $commands,
+        Redirector $redirect,
+    ): RedirectResponse {
+        $commands->run(new SetProfileSkillAccessCommand($profile, $skill, $request->access()));
+
+        return $redirect->back(303);
+    }
+}
