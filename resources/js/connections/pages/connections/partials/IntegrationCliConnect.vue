@@ -40,8 +40,8 @@ function connect(): void {
     <div class="space-y-2 rounded-lg border border-line p-4" data-integration-cli>
         <p class="font-medium">Or use the GitHub CLI on this machine</p>
         <p class="text-text-2">
-            The journal takes the token of the gh signed in here, with no OAuth app and no tunnel. It can do whatever
-            that sign-in can; disconnecting leaves gh signed in.
+            The journal uses the GitHub CLI's sign-in on this machine, so no OAuth app or tunnel is needed. It can do
+            whatever that sign-in can, and disconnecting leaves the CLI signed in.
         </p>
         <Button variant="bordered" size="small" :pending="busy" data-integration-cli-connect @click="connect"
             >Connect with the GitHub CLI</Button

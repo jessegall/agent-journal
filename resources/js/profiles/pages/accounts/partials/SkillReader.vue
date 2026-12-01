@@ -38,6 +38,14 @@ const mandatoryWhileOff = computed(() =>
     skill.value.isOn ? [] : props.reader.profiles.filter((profile) => profile.access === "mandatory"),
 );
 
+const offNote = computed(() => {
+    const profiles = mandatoryWhileOff.value;
+
+    return profiles.length > 1
+        ? `Mandatory for ${names(profiles)}, but off: they start without it. Turn it on, or make it Access for them.`
+        : `Mandatory for ${names(profiles)}, but off: ${oneOf(profiles[0]?.profileLabel ?? "")} starts without it. Turn it on, or make it Access for it.`;
+});
+
 const summary = computed(() => {
     const mandatory = props.reader.profiles.filter((profile) => profile.access === "mandatory").length;
     const granted = props.reader.profiles.filter((profile) => profile.access === "access").length;
@@ -102,11 +110,7 @@ function choose(profile: SkillProfileAccess, chosen: SkillAccess): void {
         <template v-if="mandatoryWhileOff.length > 0">
             <p class="flex items-start gap-2 rounded-lg border border-line p-3 text-text-2" role="note" data-skill-warning>
                 <Icon name="alert" size="sm" />
-                <span
-                    >Mandatory for {{ names(mandatoryWhileOff) }}, but off:
-                    {{ mandatoryWhileOff.length > 1 ? "they start" : `${oneOf(mandatoryWhileOff[0]?.profileLabel ?? "")} starts` }}
-                    without it. Turn it on, or make it Access for {{ mandatoryWhileOff.length > 1 ? "them" : "it" }}.</span
-                >
+                <span>{{ offNote }}</span>
             </p>
         </template>
 

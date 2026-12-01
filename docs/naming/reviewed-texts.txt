@@ -23,6 +23,7 @@ Account of a start
 Accounts
 Activate this bundle
 Add a secret
+Add a skill
 Add account
 Add an account
 Add another
@@ -32,12 +33,14 @@ Agent pages
 Agent terminal, read only
 Agents in this project
 Alias
+All
 All caught up
 All projects
 All sources
 All states
 All {{ total }}
 Allow one sample run of this exact line
+Always on
 An agent asks a few questions, then drafts it.
 Answered
 Any
@@ -67,6 +70,7 @@ Cancel sign-in
 Cancel start
 Cancelled
 Cancelling the sign-in…
+Cannot load it.
 Change the last answer
 Chats
 Check and switch
@@ -81,9 +85,7 @@ Checking your notifications again…
 Choices
 Choose a folder
 Choose a place
-Choose a profile to read it.
 Choose a project
-Choose a project to see its agents.
 Choose a source
 Choose a source:
 Choose a way to sign in to continue.
@@ -95,6 +97,7 @@ Chosen: {{ describeRange(chosen) }}.
 Classifying a command does not allow it to run.
 Claude Code
 Cleanup at the service
+Clear the search
 Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
 Clone
@@ -126,6 +129,7 @@ Confirm {{ canConfirm ? highlightedLabel : "" }}
 Connect
 Connect a self-hosted {{ service.label }}
 Connect projects on other machines
+Connect with the GitHub CLI
 Connected
 Connected projects
 Connection recovered
@@ -158,6 +162,7 @@ Dismissed
 Doc {{ number }} · {{ title }}
 Documents
 Domain off
+Domains
 Done
 Drafted by {{ agent }}. Nothing is saved until you submit.
 Drafting
@@ -176,6 +181,8 @@ Environment
 Errors {{ summary.errors }}
 Estimated USD value observed by the journal. It covers only the sessions the journal ran.
 Every host reaches the journal and runs its release, and nothing else needs your attention.
+Every profile reads it
+Every skill is added
 Exact operation
 Examples
 Exceptional work
@@ -259,8 +266,11 @@ Linked records
 Listener port
 Load older
 Loading notifications…
+Loads it when its work calls for it.
 Make default
 Make it the default once it is ready
+Mandatory
+Mandatory: read before it starts. Access: loaded when its work calls for it. Any other skill it cannot load.
 Mark all read
 Mark read
 Menus and lists
@@ -277,11 +287,10 @@ Needs sign-in
 Network
 New compared with the rule in use: {{ revision.addedClasses.join(", ") || "none" }}
 New notifications
-New uses stop at once; the service is told afterwards.
 Next
 Next option
 Next step
-No account selected.
+No access
 No account: a public repository
 No accounts yet
 No active runtimes.
@@ -310,6 +319,7 @@ No share matches these filters.
 No share uses this gateway.
 No shares yet.
 No sign-in service has picked this up yet. The journal's sign-in service is not running or cannot reach the journal; start it again and this sign-in continues.
+No skills yet
 No sources are available to search.
 No terminal signed in to this folder yet.
 No tunnel is set up
@@ -327,6 +337,7 @@ Off
 Offline
 Offline: start the sharing service.
 Older entries
+On
 One piece of text, without spaces.
 Only one new {{ driverLabel(shownDriver) }} account signs in at a time. Resume this one, or cancel it and choose again.
 Only the first 100 places are shown. Use the agent’s Project menu to search all places.
@@ -339,6 +350,8 @@ Open a terminal in the project's folder and run this line.
 Open commands
 Open full run
 Open in the document reader
+Open it on Skills
+Open journal
 Open keyboard help
 Open terminal
 Open the chat
@@ -346,6 +359,7 @@ Open the draft
 Open the {{ label }} sign-in page and sign in.
 Open ↗
 Operation
+Or use the GitHub CLI on this machine
 Ordinary
 Other ways to write it: {{ revision.spellings.join(", ") || "none" }}
 Outcome
@@ -403,6 +417,7 @@ Reading the questions
 Reading {{ group.label }}
 Reading {{ row.entry.name }}
 Reading, sorting and small chores.
+Reads it before it starts.
 Ready
 Reason
 Reason to retire it
@@ -477,6 +492,7 @@ Search again
 Search all
 Search commands, pages and records
 Search results
+Search skills
 Search {{ key }}
 Searching
 Secrets
@@ -512,6 +528,7 @@ Show older attempts
 Show or hide the sidebar
 Show pop-ups again
 Show problems
+Show skills
 Show the account
 Show them again
 Showing earlier results. {{ reason }}
@@ -524,6 +541,8 @@ Signed in
 Signed in as {{ accountIdentity }}.
 Simplest work
 Since {{ clock.format(new Date(problem.since)) }}
+Skill · {{ skill.source }}
+Skills
 Sorting a command into kinds does not allow it to run, and a sample run only shows what the command does.
 Source text
 Sources
@@ -584,6 +603,7 @@ The effort new starts run on this account; the driver's own when none is chosen.
 The gateway provider can see the public address and everything a share shows.
 The gateway that opens the tunnel and its secrets, such as Tunler's master password. A secret is kept and never shown again.
 The journal cannot be reached to check this line is still valid, so it cannot be copied now.
+The journal uses the GitHub CLI's sign-in on this machine, so no OAuth app or tunnel is needed. It can do whatever that sign-in can, and disconnecting leaves the CLI signed in.
 The kind of agent it is.
 The model new starts run on this account; the driver's own when none is chosen.
 The new session failed to start
@@ -598,8 +618,10 @@ The unfinished line
 There are no other agents to assign.
 This account must sign in again.
 This browser did not let the journal copy the line. Select the line above and copy it with your keyboard.
+This cannot be shown here.
 This driver cannot run in a container.
 This item is unavailable
+This journal
 This paste has {{ preview.lines }} lines; each line break may run a command in the terminal.
 This profile is retired.
 This project has no place an agent can work in now.
@@ -650,6 +672,7 @@ Waiting for you to finish on the {{ label }} sign-in page…
 Warnings {{ summary.warnings }}
 Watch terminal
 What
+What it says
 What the agent may do in the project
 What the journal is and how to read and write its records.
 What the line connects

@@ -9,7 +9,7 @@ import TextLink from "@library/TextLink";
 import Toast from "@library/Toast";
 import { sendPageAction } from "@library/pageActions";
 import { skillAccess, skill as skillRoute } from "@generated/routes/accounts";
-import type { GivenSkill, ProfileSkills, SkillAccess } from "@library/CoreTypes";
+import type { GivenSkill, ProfileSkills, SkillAccess, SkillRow } from "@library/CoreTypes";
 import ProfileSkillRow from "./ProfileSkillRow.vue";
 import { oneOf } from "./skillWords";
 
@@ -25,6 +25,22 @@ const takenAway = ref<GivenSkill | null>(null);
 const mandatoryWhileOff = computed(() =>
     props.skills.given.filter((given) => given.access === "mandatory" && !given.skill.isOn),
 );
+
+const offNote = computed(() => {
+    const keys = mandatoryWhileOff.value.map((given) => given.skill.key).join(", ");
+    const isMany = mandatoryWhileOff.value.length > 1;
+
+    return isMany
+        ? `${keys} are mandatory here but turned off, so ${oneOf(props.profileLabel)} starts without them.`
+        : `${keys} is mandatory here but turned off, so ${oneOf(props.profileLabel)} starts without it.`;
+});
+
+/**
+ * A skill Add a skill offers, marked when it is turned off.
+ */
+function addLabelOf(row: SkillRow): string {
+    return row.isOn ? row.key : `${row.key} (off)`;
+}
 
 const summary = computed(() => {
     const mandatory = props.skills.given.filter((given) => given.access === "mandatory").length;
@@ -61,9 +77,7 @@ function giveBack(given: GivenSkill): void {
                     <MenuItem disabled>Every skill is added</MenuItem>
                 </template>
                 <template v-for="row in skills.addable" :key="row.key">
-                    <MenuItem :data-add-skill="row.key" @click="choose(row.key, 'access')"
-                        >{{ row.key }}<template v-if="!row.isOn"> · Off</template></MenuItem
-                    >
+                    <MenuItem :data-add-skill="row.key" @click="choose(row.key, 'access')">{{ addLabelOf(row) }}</MenuItem>
                 </template>
             </MenuTrigger>
         </div>
@@ -72,9 +86,7 @@ function giveBack(given: GivenSkill): void {
             <p class="flex items-start gap-2 rounded-lg border border-line p-3 text-text-2" role="note">
                 <Icon name="alert" size="sm" />
                 <span
-                    >{{ mandatoryWhileOff.map((given) => given.skill.key).join(", ") }}
-                    {{ mandatoryWhileOff.length > 1 ? "are" : "is" }} mandatory here but turned off, so
-                    {{ oneOf(profileLabel) }} starts without {{ mandatoryWhileOff.length > 1 ? "them" : "it" }}.
+                    >{{ offNote }}
                     <TextLink :href="skillRoute(mandatoryWhileOff[0]?.skill.key ?? '')">Open it on Skills</TextLink></span
                 >
             </p>
