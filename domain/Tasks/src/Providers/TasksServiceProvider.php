@@ -65,6 +65,7 @@ final class TasksServiceProvider extends ServiceProvider
         $reads->declare('tasks_assigned', $readGrant);
         $systemEntries->allow(BindTaskCheckResults::ENTRY, TaskPolicy::class);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/agent.php');
+        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands([AssignedTasksCommand::class]);
 
     }

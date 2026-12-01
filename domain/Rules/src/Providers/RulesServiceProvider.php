@@ -33,6 +33,8 @@ final class RulesServiceProvider extends ServiceProvider
 
     public function boot(ExceptionHandler $exceptions, ReadEntitlements $reads): void
     {
+        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
+
         $readGrant = ReadEntitlement::grant(RulePolicy::class);
 
         $reads->declare('rules_read', $readGrant);

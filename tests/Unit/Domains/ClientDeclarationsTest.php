@@ -4,55 +4,28 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains;
 
-use App\Access\Contracts\VisibilityCheck;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
-use App\Exceptions\ClientKeyRepeated;
-use App\Exceptions\ClientPathInvalid;
-use App\Exceptions\ClientPathRepeated;
-use App\Exceptions\ClientRouteConflict;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
-use App\Navigation\Enums\Icon;
 use App\Navigation\Exceptions\ClientKeyInvalid;
-use App\Navigation\Exceptions\ClientResolverInvalid;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
 use App\Support\ClientDeclarations;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;
-use App\Text\Declarations\Section;
 use PHPUnit\Framework\TestCase;
-use Tests\Fixtures\ClientDeclarations\Library\AddBook;
-use Tests\Fixtures\ClientDeclarations\Library\BookCount;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfItems;
 use Tests\Fixtures\Domains\Books\BooksDomain;
-use Tests\Fixtures\Web\FixturePageController;
 
 /**
  * The declarations of every installed domain are checked together at start-up and qualified with each domain's key.
  */
 final class ClientDeclarationsTest extends TestCase
 {
-    public function test_installed_domains_contribute_qualified_pages_actions_and_navigation(): void
+    public function test_installed_domains_contribute_qualified_navigation(): void
     {
         $declarations = DomainRegistry::from(
             [LibraryDomain::class, BooksDomain::class],
         )->clientDeclarations();
-
-        [$books, $book] = $declarations->pages();
-        $this->assertSame(['library.books', 'library'], [$books->key, $books->uri]);
-        $this->assertSame(
-            ['library.book', 'library/{book}', ['book']],
-            [$book->key, $book->uri, $book->path->parameters],
-        );
-        $this->assertSame(FixturePageController::class, $books->page->controller);
-
-        [$add] = $declarations->actions();
-        $this->assertSame(
-            ['library.add', 'library/books', 'library.books'],
-            [$add->routeName, $add->uri, $add->guard->key],
-        );
 
         [$root] = $declarations->navigation();
         $this->assertSame(['library.books', 'library.first-book', 'library.shelves'], $root->keys());
@@ -64,10 +37,7 @@ final class ClientDeclarationsTest extends TestCase
     {
         $declarations = DomainRegistry::from([BooksDomain::class])->clientDeclarations();
 
-        $this->assertSame(
-            [[], [], []],
-            [$declarations->pages(), $declarations->actions(), $declarations->navigation()],
-        );
+        $this->assertSame([], $declarations->navigation());
     }
 
     public function test_dynamic_children_are_checked_like_declared_ones(): void
@@ -82,47 +52,9 @@ final class ClientDeclarationsTest extends TestCase
 
     public function test_a_key_that_names_its_domain_is_refused(): void
     {
-        $this->expectExceptionObject(ClientKeyInvalid::notLocal('Library', 'page', 'library.books'));
+        $this->expectExceptionObject(ClientKeyInvalid::notLocal('Library', 'navigation', 'library.books'));
 
-        $this->check(pages: [$this->page('library.books')]);
-    }
-
-    public function test_a_repeated_page_key_is_refused(): void
-    {
-        $this->expectExceptionObject(ClientKeyRepeated::inDomain('Library', 'page', 'books'));
-
-        $this->check(pages: [$this->page('books'), $this->page('books')->at('other')]);
-    }
-
-    public function test_an_unnormalised_path_is_refused(): void
-    {
-        $this->expectExceptionObject(ClientPathInvalid::notNormalised('library.books', '/books/'));
-
-        $this->check(pages: [$this->page('books')->at('/books/')]);
-    }
-
-    public function test_two_pages_answering_the_same_urls_are_refused(): void
-    {
-        $this->expectExceptionObject(ClientPathRepeated::for('library.one', 'library.two', 'GET', 'library/{}'));
-
-        $this->check(pages: [$this->page('one')->at('{one}'), $this->page('two')->at('{two}')]);
-    }
-
-    public function test_an_action_named_like_a_page_is_refused(): void
-    {
-        $this->expectExceptionObject(ClientRouteConflict::nameRepeated('library.books'));
-
-        $this->check(pages: [$this->page('books')->actions(fn (PageActions $actions) => $actions
-            ->post('add', AddBook::class, 'books'))]);
-    }
-
-    public function test_a_visibility_check_that_is_no_check_is_refused(): void
-    {
-        $this->expectExceptionObject(
-            ClientResolverInvalid::notA('library.books', BookCount::class, VisibilityCheck::class),
-        );
-
-        $this->check(pages: [$this->page('books')->visibleWhen(BookCount::class)]);
+        $this->check(navigation: [NavigationItem::link('library.books', 'Books', 'library.books')]);
     }
 
     public function test_a_root_joining_a_sidebar_group_nobody_declares_is_refused_until_its_owner_declares_it(): void
@@ -130,7 +62,7 @@ final class ClientDeclarationsTest extends TestCase
         $books = NavigationItem::link('books', 'Books', 'library.books', group: 'library.work');
 
         try {
-            $this->check(pages: [$this->page('books')->at('')], navigation: [$books]);
+            $this->check(navigation: [$books]);
             $this->fail('A root joining an undeclared group was accepted.');
         } catch (InvalidNavigationDeclaration $refusal) {
             $this->assertEquals(InvalidNavigationDeclaration::groupMissing('library.books', 'library.work'), $refusal);
@@ -138,7 +70,6 @@ final class ClientDeclarationsTest extends TestCase
 
         $declarations = ClientDeclarations::check([
             DomainEntry::fromClass(LibraryDomain::class)->declaring(
-                pages: [$this->page('books')->at('')],
                 navigation: [$books],
                 sidebarGroups: [SidebarGroup::make('work', 'Work')],
             ),
@@ -147,25 +78,11 @@ final class ClientDeclarationsTest extends TestCase
         $this->assertSame('Work', $declarations->sidebarGroup('library.work')->label);
     }
 
-    private function page(string $key): Page
-    {
-        return Page::build()
-            ->key($key)
-            ->title('Books')
-            ->icon(Icon::Docs)
-            ->controller(FixturePageController::class)
-            ->finish();
-    }
-
     /**
-     * @param  list<Page>  $pages
      * @param  list<NavigationItem>  $navigation
-     * @param  list<Section>  $sections
      */
-    private function check(array $pages = [], array $navigation = [], array $sections = []): ClientDeclarations
+    private function check(array $navigation = []): ClientDeclarations
     {
-        return ClientDeclarations::check(
-            [DomainEntry::fromClass(LibraryDomain::class)->declaring($pages, $navigation, $sections)],
-        );
+        return ClientDeclarations::check([DomainEntry::fromClass(LibraryDomain::class)->declaring(navigation: $navigation)]);
     }
 }

@@ -15,12 +15,9 @@ use App\Assignments\Contracts\InternalAssignableContributor;
 use App\Concerns\HasAssignables;
 use App\Concerns\HasLinkRecords;
 use App\Concerns\HasStates;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Navigation\Contracts\DraftProducerProvider;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
 use App\Records\Contracts\LinkRecordProvider;
@@ -62,14 +59,6 @@ use Domain\Tasks\Events\TaskWaitChanged;
 use Domain\Tasks\Exceptions\TaskGraphChanged;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskWaitRefused;
-use Domain\Tasks\Http\Controllers\AddTaskWaitPageController;
-use Domain\Tasks\Http\Controllers\BlockTaskPageController;
-use Domain\Tasks\Http\Controllers\CancelTaskPageController;
-use Domain\Tasks\Http\Controllers\CreateTaskPageController;
-use Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController;
-use Domain\Tasks\Http\Controllers\SkipTaskWaitPageController;
-use Domain\Tasks\Http\Controllers\StartTaskPageController;
-use Domain\Tasks\Http\Controllers\TasksController;
 use Domain\Tasks\Mcp\Resources\TaskResource;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
@@ -118,7 +107,6 @@ final class TasksDomain extends Domain implements
     LinkRecordProvider,
     McpToolProvider,
     NavigationProvider,
-    PageProvider,
     PolicyProvider,
     SkillProvider,
     StateProvider
@@ -148,34 +136,6 @@ final class TasksDomain extends Domain implements
     public function navigation(): array
     {
         return [NavigationItem::link('list', 'Tasks', 'tasks.list', Icon::Tasks, position: 10)];
-    }
-
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('list')
-                ->title('Tasks')
-                ->icon(Icon::Tasks)
-                ->controller([TasksController::class, 'index'])
-                ->finish()
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('create', CreateTaskPageController::class, 'create-task')),
-            Page::build()
-                ->key('task')
-                ->title('Task')
-                ->icon(Icon::Tasks)
-                ->controller([TasksController::class, 'task'])
-                ->finish()
-                ->at('{task}')
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('{task}/start', StartTaskPageController::class, 'start')
-                    ->post('{task}/block', BlockTaskPageController::class, 'block')
-                    ->post('{task}/cancel', CancelTaskPageController::class, 'cancel')
-                    ->post('{task}/waits', AddTaskWaitPageController::class, 'add-wait')
-                    ->post('{task}/waits/remove', RemoveTaskWaitPageController::class, 'remove-wait')
-                    ->post('{task}/waits/waive', SkipTaskWaitPageController::class, 'waive-wait')),
-        ];
     }
 
     public function exports(): Exports

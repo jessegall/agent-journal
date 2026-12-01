@@ -8,14 +8,10 @@ use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Contracts\Events\EngineListenerProvider;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
 use App\Navigation\Contracts\LoaderProvider;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\Loader;
-use App\Navigation\Enums\Icon;
 use App\Search\Contracts\MessageSearch;
 use App\Skills\Contracts\SkillProvider;
 use App\Support\Domain;
@@ -24,21 +20,6 @@ use App\Support\SearchSource;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Events\DockChanged;
-use Domain\Chat\Http\Controllers\AnswerQuestionController;
-use Domain\Chat\Http\Controllers\ChatController;
-use Domain\Chat\Http\Controllers\DockController;
-use Domain\Chat\Http\Controllers\Membership\AddParticipantController;
-use Domain\Chat\Http\Controllers\Membership\CloseChatController;
-use Domain\Chat\Http\Controllers\Membership\CreateGroupChatController;
-use Domain\Chat\Http\Controllers\Membership\LeaveChatController;
-use Domain\Chat\Http\Controllers\Membership\RemoveParticipantController;
-use Domain\Chat\Http\Controllers\Membership\StartPairChatController;
-use Domain\Chat\Http\Controllers\Membership\TransferChatController;
-use Domain\Chat\Http\Controllers\ReactController;
-use Domain\Chat\Http\Controllers\ReadShownController;
-use Domain\Chat\Http\Controllers\RetryDeliveryController;
-use Domain\Chat\Http\Controllers\SendMessageController;
-use Domain\Chat\Http\Controllers\UndockController;
 use Domain\Chat\Http\Loaders\AgentLogLoader;
 use Domain\Chat\Http\Loaders\AgentPageLoader;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
@@ -54,7 +35,6 @@ final class ChatDomain extends Domain implements
     EngineListenerProvider,
     LoaderProvider,
     McpToolProvider,
-    PageProvider,
     PolicyProvider,
     SkillProvider
 {
@@ -109,41 +89,6 @@ final class ChatDomain extends Domain implements
             Loader::make('start-drivers', StartDriversLoader::class),
             Loader::make('agent-log', AgentLogLoader::class),
             Loader::make('agent-page', AgentPageLoader::class),
-        ];
-    }
-
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('agent-chat')
-                ->title('Chat')
-                ->icon(Icon::Speech)
-                ->controller([ChatController::class, 'agent'])
-                ->finish()
-                ->at('agents/{agent}'),
-            Page::build()
-                ->key('conversation')
-                ->title('Chat')
-                ->icon(Icon::Speech)
-                ->controller([ChatController::class, 'conversation'])
-                ->finish()
-                ->at('{conversation}')
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('messages', SendMessageController::class, 'send')
-                    ->post('messages/retry', RetryDeliveryController::class, 'retry-delivery')
-                    ->post('messages/read', ReadShownController::class, 'read')
-                    ->post('messages/react', ReactController::class, 'react')
-                    ->post('questions/answer', AnswerQuestionController::class, 'answer')
-                    ->post('dock', DockController::class, 'dock')
-                    ->post('dock/remove', UndockController::class, 'undock')
-                    ->post('chats', CreateGroupChatController::class, 'create-group')
-                    ->post('chats/pair', StartPairChatController::class, 'start-pair')
-                    ->post('chats/members', AddParticipantController::class, 'add-member')
-                    ->post('chats/members/remove', RemoveParticipantController::class, 'remove-member')
-                    ->post('chats/transfer', TransferChatController::class, 'transfer')
-                    ->post('chats/leave', LeaveChatController::class, 'leave')
-                    ->post('chats/close', CloseChatController::class, 'close')),
         ];
     }
 

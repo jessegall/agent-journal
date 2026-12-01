@@ -10,8 +10,9 @@ node_modules, and this project's rule for pages.
   `sendPageAction(route, data, { only })` from `@kit/pageActions` or `keyedPost` from `@kit/keyedPost`. The controller
   answers with a redirect back through `App\Http\Responses\PageActionAnswers` (`back()`, `backWithNotice()`,
   `backWith()`), never with JSON; a refusal comes back as the page's errors. A flashed `notice` shows as a toast.
-- A page reads extra data through a loader it declares with `Loader::make(key, Reader::class)` on its `Page`
-  (`->loaders(...)`; the shell's own loaders are in `App\Pages\ShellLoaders`). The frontend calls
+- A page reads extra data through a loader its owner declares with `Loader::make(key, Reader::class)` in its
+  `loaders()` (a `LoaderProvider`; `->visibleWhen(Check::class)` guards it; the shell's own loaders are in
+  `App\Pages\ShellLoaders`). The frontend calls
   `load(descriptor, input)` or, riding on a write, `loadAfter(descriptor, input, send)` from `@kit/loaders`, with the
   typed descriptors generated into `resources/js/generated/loaders.ts`. The call is a same-page partial reload whose
   `X-Journal-Loader` header names the loader; `App\Http\Responses\LoaderProps` answers it under `load_<key>` or

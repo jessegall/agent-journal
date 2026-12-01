@@ -7,20 +7,15 @@ namespace Domain\Reminders;
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Declarations\Page;
 use App\Mcp\Contracts\McpToolProvider;
-use App\Navigation\Contracts\PageProvider;
-use App\Navigation\Enums\Icon;
 use App\Skills\Contracts\SkillProvider;
 use App\Support\Domain;
 use App\Support\Exports;
-use Domain\Reminders\Http\Controllers\RemindersController;
 use Domain\Reminders\Policies\ReminderPolicy;
 use Domain\Reminders\Support\Skills\RemindersSkill;
 
 final class RemindersDomain extends Domain implements
     McpToolProvider,
-    PageProvider,
     PolicyProvider,
     SkillProvider
 {
@@ -41,21 +36,6 @@ final class RemindersDomain extends Domain implements
     {
         return Exports::make()
             ->build();
-    }
-
-    /**
-     * The reminders window, on Home and on its own page.
-     */
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('list')
-                ->title('Reminders')
-                ->icon(Icon::Activity)
-                ->controller(RemindersController::class)
-                ->finish(),
-        ];
     }
 
     public function policies(): array

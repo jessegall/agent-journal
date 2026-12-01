@@ -11,33 +11,6 @@ use App\Agents\Drivers\Data\DriverLookData;
 use App\Agents\Drivers\Enums\MarkTone;
 use App\Agents\Drivers\Enums\SignInCodeDirection;
 use App\Data\Pages\DraftedRecordData;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
-use App\Http\Controllers\Home\HomeController;
-use App\Http\Controllers\Runtimes\CancelRuntimeRequestController;
-use App\Http\Controllers\Runtimes\CancelScriptRuntimeRequestController;
-use App\Http\Controllers\Runtimes\ResolveRuntimeRequestController;
-use App\Http\Controllers\Runtimes\ResumeRuntimeController;
-use App\Http\Controllers\Runtimes\ResumeScriptRuntimeRequestController;
-use App\Http\Controllers\Runtimes\RetryRuntimeRequestController;
-use App\Http\Controllers\Runtimes\RuntimesController;
-use App\Http\Controllers\Runtimes\SendRuntimeRequestAgainController;
-use App\Http\Controllers\Terminal\CancelPrivateEntryController;
-use App\Http\Controllers\Terminal\CancelTerminalTakeController;
-use App\Http\Controllers\Terminal\CheckTerminalScreenController;
-use App\Http\Controllers\Terminal\ChooseTerminalDraftController;
-use App\Http\Controllers\Terminal\CloseTerminalController;
-use App\Http\Controllers\Terminal\OpenPrivateEntryController;
-use App\Http\Controllers\Terminal\OpenTerminalController;
-use App\Http\Controllers\Terminal\ReleaseTerminalControlController;
-use App\Http\Controllers\Terminal\RenewTerminalControlController;
-use App\Http\Controllers\Terminal\RenewTerminalController;
-use App\Http\Controllers\Terminal\SendTerminalInputController;
-use App\Http\Controllers\Terminal\SubmitPrivateInputController;
-use App\Http\Controllers\Terminal\TakeTerminalControlController;
-use App\Http\Controllers\Terminal\TerminalControlReceiptController;
-use App\Http\Controllers\Terminal\TerminalFrameController;
-use App\Http\Controllers\Terminal\TerminalPageController;
 use App\Http\Loaders\Agents\StartPreviewLoader;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
@@ -45,7 +18,6 @@ use App\Http\Loaders\Profiles\StartReceiptLoader;
 use App\Messages\Data\DraftQuestionsData;
 use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Data\NavigationCountsData;
 use App\Navigation\Data\NavigationData;
 use App\Navigation\Data\NavigationGroupData;
@@ -75,7 +47,7 @@ use App\Web\Enums\ViewerType;
  * /web/runtimes, with the owner's recovery actions; Home, first in the sidebar; and the sidebar groups Work and Agents
  * that any domain may join.
  */
-final class WebPages implements LoaderProvider, NavigationProvider, PageProvider, TypeProvider
+final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
 {
     /**
      * The data classes and enums these pages own, generated in the web module.
@@ -125,140 +97,6 @@ final class WebPages implements LoaderProvider, NavigationProvider, PageProvider
     public function navigation(): array
     {
         return [NavigationItem::link('home', 'Home', 'home', Icon::Home)];
-    }
-
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('home')
-                ->title('Home')
-                ->icon(Icon::Home)
-                ->controller(HomeController::class)
-                ->finish(),
-            Page::build()
-                ->key('runtimes')
-                ->title('Runtimes')
-                ->icon(Icon::Activity)
-                ->controller(RuntimesController::class)
-                ->finish()
-                ->at('runtimes')
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post(
-                        'runtimes/{session}/release-hold',
-                        ResumeRuntimeController::class,
-                        'release-runtime-hold',
-                    )
-                    ->post(
-                        'runtimes/requests/{driver_request}/retry',
-                        RetryRuntimeRequestController::class,
-                        'retry-runtime-request',
-                    )
-                    ->post(
-                        'runtimes/requests/{driver_request}/send-again',
-                        SendRuntimeRequestAgainController::class,
-                        'send-runtime-request-again',
-                    )
-                    ->post(
-                        'runtimes/requests/{driver_request}/cancel',
-                        CancelRuntimeRequestController::class,
-                        'cancel-runtime-request',
-                    )
-                    ->post(
-                        'runtimes/requests/{driver_request}/resolve',
-                        ResolveRuntimeRequestController::class,
-                        'resolve-runtime-request',
-                    )
-                    ->post(
-                        'runtimes/requests/{driver_request}/resume-script',
-                        ResumeScriptRuntimeRequestController::class,
-                        'resume-runtime-script',
-                    )
-                    ->post(
-                        'runtimes/requests/{driver_request}/cancel-script',
-                        CancelScriptRuntimeRequestController::class,
-                        'cancel-runtime-script',
-                    )),
-            Page::build()
-                ->key('terminal')
-                ->title('Terminal')
-                ->icon(Icon::Activity)
-                ->controller(TerminalPageController::class)
-                ->finish()
-                ->at('agents/{agent}/terminal')
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post(
-                        'agents/{agent}/terminal/interests',
-                        OpenTerminalController::class,
-                        'open-terminal-interest',
-                    )
-                    ->post(
-                        'agents/{agent}/terminal/interests/renew',
-                        RenewTerminalController::class,
-                        'renew-terminal-interest',
-                    )
-                    ->post(
-                        'agents/{agent}/terminal/interests/close',
-                        CloseTerminalController::class,
-                        'close-terminal-interest',
-                    )
-                    ->get('agents/{agent}/terminal/frame', TerminalFrameController::class, 'terminal-frame')
-                    ->post(
-                        'agents/{agent}/terminal/control/take',
-                        TakeTerminalControlController::class,
-                        'take-terminal-control',
-                    )
-                    ->post(
-                        'agents/{agent}/terminal/control/cancel',
-                        CancelTerminalTakeController::class,
-                        'cancel-terminal-take',
-                    )
-                    ->post(
-                        'agents/{agent}/terminal/control/renew',
-                        RenewTerminalControlController::class,
-                        'renew-terminal-control',
-                    )
-                    ->post(
-                        'agents/{agent}/terminal/control/release',
-                        ReleaseTerminalControlController::class,
-                        'release-terminal-control',
-                    )
-                    ->post(
-                        'agents/{agent}/terminal/control/input',
-                        SendTerminalInputController::class,
-                        'send-terminal-input',
-                    )
-                    ->post(
-                        'agents/{agent}/terminal/control/draft',
-                        ChooseTerminalDraftController::class,
-                        'choose-terminal-draft',
-                    )
-                    ->post(
-                        'agents/{agent}/terminal/control/check',
-                        CheckTerminalScreenController::class,
-                        'check-terminal-screen',
-                    )
-                    ->post(
-                        'agents/{agent}/terminal/private/open',
-                        OpenPrivateEntryController::class,
-                        'open-private-entry',
-                    )
-                    ->post(
-                        'agents/{agent}/terminal/private/submit',
-                        SubmitPrivateInputController::class,
-                        'submit-private-input',
-                    )
-                    ->post(
-                        'agents/{agent}/terminal/private/cancel',
-                        CancelPrivateEntryController::class,
-                        'cancel-private-entry',
-                    )
-                    ->get(
-                        'agents/{agent}/terminal/control',
-                        TerminalControlReceiptController::class,
-                        'terminal-control',
-                    )),
-        ];
     }
 
     /**

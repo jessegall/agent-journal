@@ -4,16 +4,8 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Accounts\AccountOwnerCheck;
 use App\CommandRules\Enums\SyntaxForm;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
-use App\Http\Controllers\Pages\CheckDraftPageController;
-use App\Http\Controllers\Pages\SaveDraftPageController;
-use App\Http\Controllers\ProfileScriptController;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
-use App\Navigation\Enums\Icon;
 use App\Profiles\Data\Flows\FlowEdgeData;
 use App\Profiles\Data\Flows\FlowGraphData;
 use App\Profiles\Data\Flows\FlowNodeData;
@@ -35,25 +27,8 @@ use App\Terminals\Enums\StepStatus;
 /**
  * The pages Core's Scripts declares, for the owner alone, under /scripts: the script editor of one profile.
  */
-final class ScriptsPages implements PageProvider, TypeProvider
+final class ScriptsPages implements TypeProvider
 {
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('profile-script')
-                ->title('Profile script')
-                ->icon(Icon::Accounts)
-                ->controller(ProfileScriptController::class)
-                ->finish()
-                ->at('{profile}')
-                ->visibleWhen(AccountOwnerCheck::class)
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('{profile}/draft/check', CheckDraftPageController::class, 'check-draft')
-                    ->post('{profile}/draft/save', SaveDraftPageController::class, 'save-draft')),
-        ];
-    }
-
     /**
      * The data classes and enums these pages own, generated in the scripts module.
      */

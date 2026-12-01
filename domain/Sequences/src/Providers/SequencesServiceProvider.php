@@ -16,6 +16,8 @@ final class SequencesServiceProvider extends ServiceProvider
 {
     public function boot(RecordSummaries $summaries): void
     {
+        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
+
         $summaries->register(SequenceRun::linkType(), SequenceRunSummaryProvider::class);
     }
 }

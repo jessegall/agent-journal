@@ -39,24 +39,9 @@ use App\CommandRules\Enums\UnsupportedKeyword;
 use App\CommandRules\Enums\WordPlace;
 use App\CommandRules\Enums\WordSegmentType;
 use App\Data\Pages\RequestWindowData;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
-use App\Http\Controllers\ApproveBundlePageController;
-use App\Http\Controllers\ApproveProposalPageController;
-use App\Http\Controllers\ApproveSamplePageController;
-use App\Http\Controllers\CleanRunPageController;
-use App\Http\Controllers\Pages\CommandRequestsController;
-use App\Http\Controllers\Pages\ProcessRunsController;
-use App\Http\Controllers\RefuseProposalPageController;
-use App\Http\Controllers\RestoreRulePageController;
-use App\Http\Controllers\RetireRulePageController;
-use App\Http\Controllers\StopRunPageController;
-use App\Http\Controllers\VerifyRestoredOutputPageController;
 use App\Http\View\Processes\RequestList;
 use App\Http\View\Processes\RequestSort;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
-use App\Navigation\Enums\Icon;
 use App\Processes\Data\BundleListPartData;
 use App\Processes\Data\BundleRowData;
 use App\Processes\Data\ClassificationRuleRowData;
@@ -104,19 +89,8 @@ use App\Records\Enums\RecordRole;
  * state, the active and retired rules and the module bundles waiting, and one request with everything its approval
  * binds.
  */
-final class ProcessPages implements PageProvider, TypeProvider
+final class ProcessPages implements TypeProvider
 {
-    public function pages(): array
-    {
-        return [
-            $this->listPage(),
-            $this->requestPage(),
-            $this->runsPage(),
-            $this->runPage(),
-            $this->runOutcomePage(),
-        ];
-    }
-
     /**
      * The data classes and enums these pages own, generated in the processes module.
      */
@@ -209,73 +183,5 @@ final class ProcessPages implements PageProvider, TypeProvider
     public function declarations(): DomainClient
     {
         return DomainClient::ofCore($this, 'Processes', 'processes');
-    }
-
-    private function listPage(): Page
-    {
-        return Page::build()
-            ->key('command-requests')
-            ->title('Command review')
-            ->icon(Icon::Rules)
-            ->controller([CommandRequestsController::class, 'index'])
-            ->finish()
-            ->actions(fn (PageActions $actions) => $actions
-                ->post('bundles/approval', ApproveBundlePageController::class, 'approve-rule-bundle'));
-    }
-
-    private function requestPage(): Page
-    {
-        return Page::build()
-            ->key('command-request')
-            ->title('Command request')
-            ->icon(Icon::Rules)
-            ->controller([CommandRequestsController::class, 'show'])
-            ->finish()
-            ->at('requests/{request}')
-            ->actions(fn (PageActions $actions) => $actions
-                ->post('requests/{request}/sample-approval', ApproveSamplePageController::class, 'approve-sample')
-                ->post('proposals/{proposal}/approval', ApproveProposalPageController::class, 'approve-proposal')
-                ->post('proposals/{proposal}/rejection', RefuseProposalPageController::class, 'reject-proposal')
-                ->post('rules/{rule}/retirement', RetireRulePageController::class, 'retire-rule')
-                ->post('rules/{rule}/restoration', RestoreRulePageController::class, 'restore-rule'));
-    }
-
-    private function runsPage(): Page
-    {
-        return Page::build()
-            ->key('runs')
-            ->title('Runs')
-            ->icon(Icon::Rules)
-            ->controller([ProcessRunsController::class, 'runs'])
-            ->finish()->at('runs');
-    }
-
-    private function runOutcomePage(): Page
-    {
-        return Page::build()
-            ->key('run-outcome')
-            ->title('Run outcome')
-            ->icon(Icon::Rules)
-            ->controller([ProcessRunsController::class, 'outcome'])
-            ->finish()->at('runs/{run}/outcome');
-    }
-
-    private function runPage(): Page
-    {
-        return Page::build()
-            ->key('run')
-            ->title('Run')
-            ->icon(Icon::Rules)
-            ->controller([ProcessRunsController::class, 'run'])
-            ->finish()
-            ->at('runs/{run}')
-            ->actions(fn (PageActions $actions) => $actions
-                ->post('runs/{run}/stop', StopRunPageController::class, 'stop-run')
-                ->post('runs/{run}/clean', CleanRunPageController::class, 'clean-run')
-                ->post(
-                    'runs/{run}/restored-output-check',
-                    VerifyRestoredOutputPageController::class,
-                    'verify-restored-output',
-                ));
     }
 }

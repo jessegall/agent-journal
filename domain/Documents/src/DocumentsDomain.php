@@ -8,15 +8,12 @@ use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Concerns\HasLinkRecords;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalTool;
 use App\Navigation\Contracts\DraftProducerProvider;
 use App\Navigation\Contracts\MenuProvider;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\Menu;
 use App\Navigation\Declarations\MenuItem;
 use App\Navigation\Declarations\NavigationItem;
@@ -81,16 +78,6 @@ use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Exceptions\StaleRead;
-use Domain\Documents\Http\Controllers\AskDocumentFeedbackPageController;
-use Domain\Documents\Http\Controllers\CloseDraftPageController;
-use Domain\Documents\Http\Controllers\CreateDocumentPageController;
-use Domain\Documents\Http\Controllers\CreateReportPageController;
-use Domain\Documents\Http\Controllers\DocumentsController;
-use Domain\Documents\Http\Controllers\OpenDocumentPageController;
-use Domain\Documents\Http\Controllers\RecoverDocumentPageController;
-use Domain\Documents\Http\Controllers\SaveDraftPageController;
-use Domain\Documents\Http\Controllers\SettleDocumentPageController;
-use Domain\Documents\Http\Controllers\SettleReportPageController;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Policies\DocumentAdministrationPolicy;
@@ -121,7 +108,6 @@ final class DocumentsDomain extends Domain implements
     McpToolProvider,
     MenuProvider,
     NavigationProvider,
-    PageProvider,
     PolicyProvider,
     ShareRecordContributor
 {
@@ -300,55 +286,6 @@ final class DocumentsDomain extends Domain implements
                 ReportSearchProvider::class,
                 ReportReferenceRecognizer::class,
             ),
-        ];
-    }
-
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('library')
-                ->title('Documents')
-                ->icon(Icon::Docs)
-                ->controller([DocumentsController::class, 'index'])
-                ->finish()
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('docs', CreateDocumentPageController::class, 'create-document')
-                    ->post('reports', CreateReportPageController::class, 'create-report')),
-            Page::build()
-                ->key('document')
-                ->title('Document')
-                ->icon(Icon::Docs)
-                ->controller([DocumentsController::class, 'document'])
-                ->finish()
-                ->at('docs/{document}')
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('docs/{document}/open', OpenDocumentPageController::class, 'open-document')
-                    ->post('docs/{document}/save', SaveDraftPageController::class, 'save-draft')
-                    ->post('docs/{document}/close', CloseDraftPageController::class, 'close-draft')
-                    ->post('docs/{document}/settle', SettleDocumentPageController::class, 'settle-document')
-                    ->post('docs/{document}/recover', RecoverDocumentPageController::class, 'recover-draft')
-                    ->post(
-                        'docs/{document}/feedback',
-                        AskDocumentFeedbackPageController::class,
-                        'ask-feedback',
-                    )),
-            Page::build()
-                ->key('revision')
-                ->title('Revision')
-                ->icon(Icon::Docs)
-                ->controller([DocumentsController::class, 'revision'])
-                ->finish()
-                ->at('docs/{document}/revisions/{revision}'),
-            Page::build()
-                ->key('report')
-                ->title('Report')
-                ->icon(Icon::Docs)
-                ->controller([DocumentsController::class, 'report'])
-                ->finish()
-                ->at('reports/{report}')
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('reports/{report}/settle', SettleReportPageController::class, 'settle-report')),
         ];
     }
 

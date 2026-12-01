@@ -8,11 +8,8 @@ use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Concerns\HasLinkRecords;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
 use App\Records\Contracts\LinkRecordProvider;
@@ -31,9 +28,6 @@ use Domain\Rules\Events\RuleRefused;
 use Domain\Rules\Events\RuleRemoved;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Exceptions\RuleNotProposed;
-use Domain\Rules\Http\Controllers\ApproveRuleController;
-use Domain\Rules\Http\Controllers\DenyRuleController;
-use Domain\Rules\Http\Controllers\RulesController;
 use Domain\Rules\Mcp\Resources\RulesResource;
 use Domain\Rules\Mcp\Tools\ProposeRuleTool;
 use Domain\Rules\Mcp\Tools\RuleReadTool;
@@ -53,7 +47,6 @@ final class RulesDomain extends Domain implements
     LinkRecordProvider,
     McpToolProvider,
     NavigationProvider,
-    PageProvider,
     PolicyProvider,
     SkillProvider
 {
@@ -96,21 +89,6 @@ final class RulesDomain extends Domain implements
                 RulePolicy::class,
                 [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete],
             ),
-        ];
-    }
-
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('list')
-                ->title('Rules')
-                ->icon(Icon::Rules)
-                ->controller(RulesController::class)
-                ->finish()
-                ->actions(fn (PageActions $actions) => $actions
-                    ->patch('{rule}/approve', ApproveRuleController::class, 'approve')
-                    ->patch('{rule}/deny', DenyRuleController::class, 'deny')),
         ];
     }
 

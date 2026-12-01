@@ -18,5 +18,8 @@ final class RemindersServiceProvider extends ServiceProvider
         $this->app->scoped(ReminderReader::class);
     }
 
-    public function boot(): void {}
+    public function boot(): void
+    {
+        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/reminders.php');
+    }
 }

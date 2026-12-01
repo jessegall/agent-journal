@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Support\ClientDeclarations;
+use App\Navigation\RoutedPages;
+use Illuminate\Routing\Router;
 use ReflectionClass;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\PageDeclarationScan;
@@ -12,8 +13,7 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Every page is declared and rendered by the controller its declaration names; nothing registers or renders a page
- * past the declarations.
+ * Every page is rendered by the controller of a page route; nothing else renders one.
  */
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the app and the domains.')]
 final class DeclaredPagesTest extends TestCase
@@ -21,18 +21,16 @@ final class DeclaredPagesTest extends TestCase
     /**
      * How a page past the declarations is put right, shown with every finding.
      */
-    private const string HOW_TO_FIX = 'Register the page and its typed renderer with the owning domain.';
+    private const string HOW_TO_FIX = 'Render the page from the controller of a page route in its owner\'s route file.';
 
     /**
-     * The one place each kind is allowed beside the declared controllers: the page builder makes the Page, and the
-     * sign-in page, which no domain declares, renders.
+     * The one render allowed beside the page routes' controllers: the sign-in page, which sits outside the journal.
      */
     private const array ALLOWED = [
-        'app/Declarations/PageFields.php new-page',
         'app/Http/Controllers/Web/LoginController.php render',
     ];
 
-    public function test_a_page_without_its_controller_a_split_chain_an_alias_a_new_page_and_a_render_are_caught(): void
+    public function test_a_render_is_caught(): void
     {
         $found = [];
 
@@ -45,18 +43,12 @@ final class DeclaredPagesTest extends TestCase
         sort($found);
 
         $this->assertSame(
-            [
-                'FoundPages.php:19 page split',
-                'FoundPages.php:22 page orders',
-                'FoundPages.php:24 page aliased',
-                'FoundPages.php:25 new-page ',
-                'FoundPages.php:26 render ',
-            ],
+            ['FoundPages.php:16 render '],
             $found,
         );
     }
 
-    public function test_every_page_is_declared(): void
+    public function test_every_render_is_a_page_routes_controller(): void
     {
         $past = $this->pagesPastTheDeclarations();
 
@@ -72,13 +64,13 @@ final class DeclaredPagesTest extends TestCase
     {
         $entries = [];
         $folders = [app_path(), ...DomainFiles::domainCode()];
-        $allowed = [...self::ALLOWED, ...$this->declaredControllerRenders()];
+        $allowed = [...self::ALLOWED, ...$this->pageRouteRenders()];
 
         foreach (ScanCache::findingsInFolders(new PageDeclarationScan(), $folders) as $path => $findings) {
             $relative = substr($path, strlen(base_path()) + 1);
 
             foreach ($findings as $finding) {
-                $entry = "{$relative} ".($finding['type'] === 'page' ? $finding['detail'] : $finding['type']);
+                $entry = "{$relative} {$finding['type']}";
 
                 if (! in_array($entry, $allowed, true)) {
                     $entries[] = $entry;
@@ -92,18 +84,23 @@ final class DeclaredPagesTest extends TestCase
     }
 
     /**
-     * The render of each controller a page declares, as "path render": a controller page renders its own page object.
+     * The render of each page route's controller, as "path render": a controller renders its own page object.
      *
      * @return list<string>
      */
-    private function declaredControllerRenders(): array
+    private function pageRouteRenders(): array
     {
         $renders = [];
 
-        foreach ($this->app->make(ClientDeclarations::class)->pages() as $page) {
-            $controller = is_array($page->page->controller) ? $page->page->controller[0] : $page->page->controller;
-            $file = (string) new ReflectionClass($controller)->getFileName();
-            $renders[] = substr($file, strlen(base_path()) + 1).' render';
+        foreach ($this->app->make(Router::class)->getRoutes()->getRoutes() as $route) {
+            $controller = $route->getControllerClass();
+
+            $isPage = array_key_exists(RoutedPages::PAGE_MARK, $route->defaults);
+
+            if ($isPage && $controller !== null && class_exists($controller)) {
+                $file = (string) new ReflectionClass($controller)->getFileName();
+                $renders[] = substr($file, strlen(base_path()) + 1).' render';
+            }
         }
 
         return $renders;

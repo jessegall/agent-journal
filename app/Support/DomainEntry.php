@@ -27,7 +27,6 @@ use App\Bus\MiddlewareDeclaration;
 use App\CommandRules\Values\RuleScope;
 use App\Contracts\Events\Event;
 use App\Contracts\Work\IncomingWorkProvider;
-use App\Declarations\Page;
 use App\Exceptions\DomainRequiresItself;
 use App\Exceptions\NotADomain;
 use App\Exceptions\RequiredDomainTwice;
@@ -394,7 +393,7 @@ final readonly class DomainEntry
     }
 
     /**
-     * The pages, navigation and sections this domain declares, as Core's client declarations read them.
+     * The navigation, menus, loaders and types this domain declares, as Core's client declarations read them.
      */
     public function client(): DomainClient
     {
@@ -402,9 +401,8 @@ final readonly class DomainEntry
     }
 
     /**
-     * The given pages, navigation, sections, loaders and types as this domain's, whatever the domain itself declares.
+     * The given navigation, menus, loaders and types as this domain's, whatever the domain itself declares.
      *
-     * @param  list<Page>  $pages
      * @param  list<NavigationItem>  $navigation
      * @param  list<SidebarGroup>  $sidebarGroups
      * @param  list<Menu>  $menus
@@ -413,7 +411,6 @@ final readonly class DomainEntry
      * @param  list<Loader>  $loaders
      */
     public function declaring(
-        array $pages = [],
         array $navigation = [],
         array $sidebarGroups = [],
         array $menus = [],
@@ -425,7 +422,6 @@ final readonly class DomainEntry
             $this->name,
             $this->namespace,
             $this->scriptFolder(),
-            $pages,
             $navigation,
             sidebarGroups: $sidebarGroups,
             menus: $menus,

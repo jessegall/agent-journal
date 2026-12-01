@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Web;
 
-use App\Declarations\Page;
 use App\Http\Controllers\Web\LoginController;
-use App\Navigation\Enums\Icon;
 use App\Support\ClientDeclarations;
 use App\Support\DomainEntry;
 use InvalidArgumentException;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
-use Tests\Fixtures\Web\FixturePageController;
 use Tests\TestCase;
 
 /**
@@ -25,14 +22,7 @@ final class PageComponentsTest extends TestCase
         parent::setUp();
 
         $this->app->instance(ClientDeclarations::class, ClientDeclarations::check([
-            DomainEntry::fromClass(LibraryDomain::class)->declaring(pages: [
-                Page::build()
-                    ->key('index')
-                    ->title('Library')
-                    ->icon(Icon::Docs)
-                    ->controller(FixturePageController::class)
-                    ->finish()->at(''),
-            ]),
+            DomainEntry::fromClass(LibraryDomain::class)->declaring(),
         ]));
     }
 

@@ -11,6 +11,8 @@ use App\Http\Middleware\RecordCalls;
 use App\Http\Middleware\ResolveConnectedProject;
 use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Http\Middleware\Web\ReadIdempotencyKey;
+use App\Http\Middleware\Web\RequireCheck;
+use App\Http\Middleware\Web\RequireDomain;
 use App\Http\Middleware\Web\SelectProject;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -49,6 +51,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(after: AuthenticateUser::class, append: SelectProject::class);
         $middleware->alias([
             'journal.user' => AuthenticateUser::class,
+            'journal.check' => RequireCheck::class,
+            'journal.domain' => RequireDomain::class,
             'journal.host' => AuthenticateHost::class,
             'record.calls' => RecordCalls::class,
         ]);

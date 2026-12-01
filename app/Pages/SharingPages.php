@@ -4,22 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Declarations\Page;
-use App\Declarations\PageActions;
-use App\Http\Controllers\Sharing\ApproveShareRequestController;
-use App\Http\Controllers\Sharing\ConfigureShareGatewayController;
-use App\Http\Controllers\Sharing\CreateShareController;
-use App\Http\Controllers\Sharing\DisableShareGatewayController;
-use App\Http\Controllers\Sharing\MakeShareGatewayDefaultController;
-use App\Http\Controllers\Sharing\RefreshShareScopeController;
-use App\Http\Controllers\Sharing\RetryShareController;
-use App\Http\Controllers\Sharing\RevealShareLinkController;
-use App\Http\Controllers\Sharing\RevokeShareController;
-use App\Http\Controllers\Sharing\SharePreviewController;
-use App\Http\Controllers\Sharing\SharingPagesController;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
-use App\Navigation\Enums\Icon;
 use App\Records\Contracts\TypeProvider;
 use App\Records\Enums\ShareRelationType;
 use App\Sharing\Data\GatewayConfigurePartData;
@@ -43,14 +28,13 @@ use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Enums\ShareAuditActor;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
-use App\Sharing\Support\SharingOwnerCheck;
 
 /**
  * The pages Core's Sharing declares, for the owner alone, at /sharing: the list of shares and proposals, one share with
  * its reveal, retry and revoke, the gateway settings with configure, default and disable, and the preview of sharing
  * one record, which confirms, approves or refreshes.
  */
-final class SharingPages implements PageProvider, TypeProvider
+final class SharingPages implements TypeProvider
 {
     /**
      * The data classes and enums these pages own, generated in the sharing module.
@@ -80,72 +64,6 @@ final class SharingPages implements PageProvider, TypeProvider
             ShareAuditType::class,
             ShareRelationType::class,
             ShareStatus::class,
-        ];
-    }
-
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('shares')
-                ->title('Shares')
-                ->icon(Icon::Docs)
-                ->controller([SharingPagesController::class, 'shares'])
-                ->finish()
-                ->visibleWhen(SharingOwnerCheck::class),
-            Page::build()
-                ->key('share')
-                ->title('Share')
-                ->icon(Icon::Docs)
-                ->controller([SharingPagesController::class, 'share'])
-                ->finish()
-                ->at('shares/{share}')
-                ->visibleWhen(SharingOwnerCheck::class)
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('shares/{share}/link', RevealShareLinkController::class, 'reveal-share-link')
-                    ->post('shares/{share}/retry', RetryShareController::class, 'retry-share')
-                    ->delete('shares/{share}', RevokeShareController::class, 'revoke-share')),
-            Page::build()
-                ->key('gateways')
-                ->title('Share gateways')
-                ->icon(Icon::Docs)
-                ->controller([SharingPagesController::class, 'gateways'])
-                ->finish()
-                ->at('gateways')
-                ->visibleWhen(SharingOwnerCheck::class)
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('gateways', ConfigureShareGatewayController::class, 'configure-share-gateway')
-                    ->post(
-                        'gateways/{configuration}/default',
-                        MakeShareGatewayDefaultController::class,
-                        'make-share-gateway-default',
-                    )
-                    ->delete(
-                        'gateways/{configuration}',
-                        DisableShareGatewayController::class,
-                        'disable-share-gateway',
-                    )),
-            Page::build()
-                ->key('share-preview')
-                ->title('Share')
-                ->icon(Icon::Docs)
-                ->controller([SharingPagesController::class, 'preview'])
-                ->finish()
-                ->at('{reference}')
-                ->visibleWhen(SharingOwnerCheck::class)
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('{reference}/previews', SharePreviewController::class, 'save-share-preview')
-                    ->post('{reference}/shares', CreateShareController::class, 'create-share')
-                    ->post(
-                        'shares/{share}/approval',
-                        ApproveShareRequestController::class,
-                        'approve-share-request',
-                    )
-                    ->post(
-                        'shares/{share}/scope',
-                        RefreshShareScopeController::class,
-                        'refresh-share-scope',
-                    )),
         ];
     }
 

@@ -26,12 +26,7 @@ use App\Connections\Enums\CommandRunStatus;
 use App\Connections\Enums\ConnectionAuditActor;
 use App\Connections\Enums\ConnectionAuditType;
 use App\Connections\IntegrationsEnabledCheck;
-use App\Declarations\Page;
-use App\Http\Controllers\Connections\ConnectPagesController;
-use App\Http\Controllers\Connections\IntegrationsController;
-use App\Http\Controllers\Connections\ProjectsController;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
@@ -43,46 +38,8 @@ use App\Records\Contracts\TypeProvider;
 /**
  * The pages Core's Connections declares, for the owner alone, under /connections: the Connected projects window.
  */
-final class ConnectionsPages implements NavigationProvider, PageProvider, TypeProvider
+final class ConnectionsPages implements NavigationProvider, TypeProvider
 {
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('connect')
-                ->title('Connected projects')
-                ->icon(Icon::Connections)
-                ->controller([ConnectPagesController::class, 'connect'])
-                ->finish()
-                ->visibleWhen(ConnectionsOwnerCheck::class),
-            Page::build()
-                ->key('device')
-                ->title('Approve a terminal')
-                ->icon(Icon::Connections)
-                ->controller([ConnectPagesController::class, 'device'])
-                ->finish()
-                ->at('devices/{code}')
-                ->visibleWhen(ConnectionsOwnerCheck::class),
-            Page::build()
-                ->key('projects')
-                ->title('Projects')
-                ->icon(Icon::Project)
-                ->controller(ProjectsController::class)
-                ->finish()
-                ->at('projects')
-                ->visibleWhen(ConnectionsOwnerCheck::class),
-            // Shown only once integrations are switched on.
-            Page::build()
-                ->key('integrations')
-                ->title('Integrations')
-                ->icon(Icon::Connections)
-                ->controller(IntegrationsController::class)
-                ->finish()
-                ->at('integrations')
-                ->visibleWhen(IntegrationsEnabledCheck::class),
-        ];
-    }
-
     /**
      * Link a local project is found in the command palette and in Settings; the sidebar draws only the design's pages.
      */

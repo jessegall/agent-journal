@@ -6,13 +6,11 @@ namespace Tests\Unit\Web;
 
 use App\Access\Values\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Declarations\Page;
 use App\Http\Responses\LoaderProps;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Navigation\Contracts\ClientOwnerAvailability;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\Loader;
-use App\Navigation\Enums\Icon;
 use App\Notifications\Exceptions\NotificationCursorInvalid;
 use App\Support\ActorReference;
 use App\Support\ClientDeclarations;
@@ -27,7 +25,6 @@ use Tests\Fixtures\ClientDeclarations\Library\RefusingLoader;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsData;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsInput;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsLoader;
-use Tests\Fixtures\Web\FixturePageController;
 use Tests\TestCase;
 
 /**
@@ -47,22 +44,6 @@ final class LoaderPropsTest extends TestCase
 
         $library = DomainEntry::fromClass(LibraryDomain::class);
         $this->app->instance(ClientDeclarations::class, ClientDeclarations::check([$library->declaring(
-            pages: [
-                Page::build()
-                    ->key('books')
-                    ->title('Books')
-                    ->icon(Icon::Docs)
-                    ->controller(FixturePageController::class)
-                    ->finish()
-                    ->at(''),
-                Page::build()
-                    ->key('book')
-                    ->title('Book')
-                    ->icon(Icon::Docs)
-                    ->controller(FixturePageController::class)
-                    ->finish()
-                    ->at('{book}'),
-            ],
             types: [ShelfRowsInput::class, ShelfRowsData::class],
             loaders: [
                 Loader::make('shelf-rows', ShelfRowsLoader::class),

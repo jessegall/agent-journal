@@ -18,9 +18,7 @@ use App\CommandRules\Values\ProgramSpellings;
 use App\Concerns\HasAssignables;
 use App\Concerns\HasLinkRecords;
 use App\Concerns\HasStates;
-use App\Declarations\Page;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
 use App\Records\Contracts\LinkRecordProvider;
@@ -77,7 +75,6 @@ use Tests\Fixtures\Modules\Notes\Skills\HasNotesCondition;
 use Tests\Fixtures\Modules\Notes\Skills\HasNotesParameters;
 use Tests\Fixtures\Modules\Notes\Skills\NotesSkill;
 use Tests\Fixtures\Modules\Notes\Support\NoteAssignments;
-use Tests\Fixtures\Modules\Notes\Http\Controllers\NotesPageController;
 
 /**
  * A module installed outside the domain folder, registered beside the domains only in the architecture fixtures.
@@ -89,7 +86,6 @@ final class NotesDomain extends Domain implements
     CommandRuleProvider,
     LinkRecordProvider,
     NavigationProvider,
-    PageProvider,
     PolicyProvider,
     SkillConditionProvider,
     SkillProvider,
@@ -154,25 +150,6 @@ final class NotesDomain extends Domain implements
     public function assignables(): array
     {
         return [Note::linkType() => NoteAssignments::class];
-    }
-
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('index')
-                ->title('Notes')
-                ->icon(Icon::Docs)
-                ->controller(NotesPageController::class)
-                ->finish()->at(''),
-            Page::build()
-                ->key('collection')
-                ->title('Collection')
-                ->icon(Icon::Docs)
-                ->controller(NotesPageController::class)
-                ->finish()
-                ->at('collections/{collection}'),
-        ];
     }
 
     public function navigation(): array

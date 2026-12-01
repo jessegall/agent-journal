@@ -17,7 +17,6 @@ use App\Contracts\Refusals\StartRefusal;
 use App\CorePages;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
-use App\Http\Middleware\Web\CheckPageVisibility;
 use App\Http\Middleware\Web\CheckProblemOwner;
 use App\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
 use App\Navigation\Contracts\DeclaredPages;
@@ -31,7 +30,6 @@ use App\Settings\Contracts\SettingsAccessPolicy;
 use App\Settings\OwnerSettingsAccess;
 use App\Support\ClientDeclarations;
 use App\Support\ClientOwnerAvailability;
-use App\Support\DeclaredRoutes;
 use App\Support\DomainRegistry;
 use App\Support\DraftProducers;
 use App\Support\InstalledVersion;
@@ -123,14 +121,10 @@ final class WebServiceProvider extends ServiceProvider
         ));
     }
 
-    /**
-     * Asking for the declared routes here makes a declaration the application cannot start with fail the boot.
-     */
     public function boot(
         BroadcastManager $broadcast,
         Dispatcher $events,
         Router $router,
-        DeclaredRoutes $declaredRoutes,
         ExceptionHandler $exceptions,
         PolicyCatalogue $policies,
     ): void {
@@ -143,18 +137,13 @@ final class WebServiceProvider extends ServiceProvider
 
         $this->loadCoreRoutes('web/web.php');
         $this->loadCoreRoutes('web/problems.php');
-        $this->commands([GenerateClientManifest::class]);
-        $router->aliasMiddleware('journal.visible', CheckPageVisibility::class);
-        $router->aliasMiddleware('journal.problem-owner', CheckProblemOwner::class);
 
-        if (! $this->app->routesAreCached()) {
-            $declaredRoutes->register($router);
+        foreach (['web', 'connections', 'processes', 'profiles', 'scripts', 'settings', 'sharing'] as $area) {
+            $this->loadCoreRoutes("{$area}/pages.php");
         }
 
-        // Every provider has registered its routes by now, cached or not, so a prefix someone else uses is found.
-        $this->app->booted(
-            fn () => $declaredRoutes->refuseTakenPrefixes($router->getRoutes(), $this->app->publicPath()),
-        );
+        $this->commands([GenerateClientManifest::class]);
+        $router->aliasMiddleware('journal.problem-owner', CheckProblemOwner::class);
 
         // The channel sign-in runs behind the same session, sign-in and user checks as every page.
         $broadcast->routes(['middleware' => ['web', 'auth', 'journal.user']]);

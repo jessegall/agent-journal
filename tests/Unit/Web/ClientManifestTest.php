@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Web;
 
-use App\Declarations\Page;
 use App\Files\Contracts\Files;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\Loader;
-use App\Navigation\Enums\Icon;
 use App\Support\ClientDeclarations;
 use App\Support\ClientManifest;
 use App\Support\DomainEntry;
@@ -21,7 +19,6 @@ use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsData;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsInput;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsLoader;
 use Tests\Fixtures\ClientDeclarations\Shelf\ShelfDomain;
-use Tests\Fixtures\Web\FixturePageController;
 use Tests\Support\UsesTemporaryFolder;
 use Tests\TestCase;
 use Throwable;
@@ -114,12 +111,6 @@ final class ClientManifestTest extends TestCase
     public function test_each_loader_gets_a_descriptor_typed_with_its_input_and_answer(): void
     {
         $library = DomainEntry::fromClass(LibraryDomain::class)->declaring(
-            pages: [Page::build()
-                ->key('index')
-                ->title('Library')
-                ->icon(Icon::Docs)
-                ->controller(FixturePageController::class)
-                ->finish()->at('')],
             types: [ShelfRowsInput::class, ShelfRowsData::class],
             loaders: [Loader::make('shelf-rows', ShelfRowsLoader::class)],
         );
@@ -158,25 +149,11 @@ final class ClientManifestTest extends TestCase
 
     private function library(): DomainClient
     {
-        return DomainEntry::fromClass(LibraryDomain::class)->declaring(pages: [
-            Page::build()
-                ->key('index')
-                ->title('Library')
-                ->icon(Icon::Docs)
-                ->controller(FixturePageController::class)
-                ->finish()->at(''),
-        ]);
+        return DomainEntry::fromClass(LibraryDomain::class)->declaring();
     }
 
     private function shelf(): DomainClient
     {
-        return DomainEntry::fromClass(ShelfDomain::class)->declaring(pages: [
-            Page::build()
-                ->key('index')
-                ->title('Shelf')
-                ->icon(Icon::Docs)
-                ->controller(FixturePageController::class)
-                ->finish()->at(''),
-        ]);
+        return DomainEntry::fromClass(ShelfDomain::class)->declaring();
     }
 }

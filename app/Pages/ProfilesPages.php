@@ -34,28 +34,10 @@ use App\Accounts\Enums\SignInRefusal;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Accounts\Enums\UsageWindowSlot;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
-use App\Http\Controllers\AccountsController;
-use App\Http\Controllers\AccountStartController;
-use App\Http\Controllers\CancelSignInController;
-use App\Http\Controllers\DismissAccountNoticeController;
-use App\Http\Controllers\ProfilesController;
-use App\Http\Controllers\RecheckAccountController;
-use App\Http\Controllers\RemoveAccountController;
-use App\Http\Controllers\RenameAccountController;
-use App\Http\Controllers\RetryAccountCleanupController;
-use App\Http\Controllers\RetryAttemptCleanupController;
-use App\Http\Controllers\SetStartDefaultsController;
-use App\Http\Controllers\SignInAgainController;
-use App\Http\Controllers\SignInChallengeController;
-use App\Http\Controllers\StartSignInController;
-use App\Http\Controllers\SubmitSignInCodeController;
 use App\Http\Loaders\Accounts\StartAccountsLoader;
 use App\Http\Loaders\Profiles\SignInReceiptLoader;
 use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\NavigationItem;
@@ -73,62 +55,8 @@ use App\Records\Contracts\TypeProvider;
  * The pages Core's Profiles declares, for the owner alone, under /accounts: the saved Claude Code and Codex accounts,
  * with choosing the one each driver starts with and renaming one.
  */
-final class ProfilesPages implements LoaderProvider, NavigationProvider, PageProvider, TypeProvider
+final class ProfilesPages implements LoaderProvider, NavigationProvider, TypeProvider
 {
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('accounts')
-                ->title('Accounts')
-                ->icon(Icon::Accounts)
-                ->controller(AccountsController::class)
-                ->finish()
-                ->visibleWhen(AccountOwnerCheck::class)
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('{account}/start-defaults', SetStartDefaultsController::class, 'start-defaults')
-                    ->patch('{account}', RenameAccountController::class, 'rename')
-                    ->post('sign-ins', StartSignInController::class, 'start-sign-in')
-                    ->post('{account}/sign-in-again', SignInAgainController::class, 'sign-in-again')
-                    ->delete('{account}', RemoveAccountController::class, 'remove')
-                    ->post('{account}/cleanup/retry', RetryAccountCleanupController::class, 'retry-cleanup')
-                    ->post('{account}/recheck', RecheckAccountController::class, 'recheck')
-                    ->post(
-                        'sign-ins/{attempt}/cleanup/retry',
-                        RetryAttemptCleanupController::class,
-                        'retry-sign-in-cleanup',
-                    )
-                    ->post('notices/{notice}/dismiss', DismissAccountNoticeController::class, 'dismiss')
-                    ->post('sign-ins/{attempt}/challenge', SignInChallengeController::class, 'challenge')
-                    ->post('sign-ins/{attempt}/code', SubmitSignInCodeController::class, 'submit-code')
-                    ->post('sign-ins/{attempt}/cancel', CancelSignInController::class, 'cancel-sign-in')),
-            Page::build()
-                ->key('profiles')
-                ->title('Profiles')
-                ->icon(Icon::Accounts)
-                ->controller(ProfilesController::class)
-                ->finish()
-                ->at('profiles')
-                ->visibleWhen(AccountOwnerCheck::class),
-            Page::build()
-                ->key('profile')
-                ->title('Profile')
-                ->icon(Icon::Accounts)
-                ->controller(ProfilesController::class)
-                ->finish()
-                ->at('profiles/{profile}')
-                ->visibleWhen(AccountOwnerCheck::class),
-            Page::build()
-                ->key('account-start')
-                ->title('Account of a start')
-                ->icon(Icon::Accounts)
-                ->controller(AccountStartController::class)
-                ->finish()
-                ->at('starts/{session}')
-                ->visibleWhen(AccountOwnerCheck::class),
-        ];
-    }
-
     public function loaders(): array
     {
         return [

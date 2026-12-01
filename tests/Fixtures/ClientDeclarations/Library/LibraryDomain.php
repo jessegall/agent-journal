@@ -4,23 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Library;
 
-use App\Declarations\Page;
-use App\Declarations\PageActions;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Contracts\SidebarGroupProvider;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
 use App\Navigation\Enums\Icon;
 use App\Support\Domain;
 use App\Support\Exports;
-use Tests\Fixtures\Web\FixturePageController;
 
 /**
  * A fixture domain with a list page, a record page offering a slot, an action, nested navigation and its own sidebar
  * group.
  */
-final class LibraryDomain extends Domain implements NavigationProvider, PageProvider, SidebarGroupProvider
+final class LibraryDomain extends Domain implements NavigationProvider, SidebarGroupProvider
 {
     public function description(): string
     {
@@ -36,27 +32,6 @@ final class LibraryDomain extends Domain implements NavigationProvider, PageProv
     {
         return Exports::make()
             ->build();
-    }
-
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('books')
-                ->title('Books')
-                ->icon(Icon::Docs)
-                ->controller(FixturePageController::class)
-                ->finish()
-                ->at('')
-                ->actions(fn (PageActions $actions) => $actions->post('books', AddBook::class, 'add')),
-            Page::build()
-                ->key('book')
-                ->title('Book')
-                ->icon(Icon::Docs)
-                ->controller(FixturePageController::class)
-                ->finish()
-                ->at('{book}'),
-        ];
     }
 
     public function sidebarGroups(): array

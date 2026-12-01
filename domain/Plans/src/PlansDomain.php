@@ -13,12 +13,9 @@ use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Concerns\HasAssignables;
 use App\Concerns\HasLinkRecords;
 use App\Concerns\HasStates;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Navigation\Contracts\DraftProducerProvider;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
 use App\Records\Contracts\LinkRecordProvider;
@@ -47,20 +44,6 @@ use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Exceptions\StartRefused;
-use Domain\Plans\Http\Controllers\ApplyPlanGraphPageController;
-use Domain\Plans\Http\Controllers\ApprovePlanReviewPageController;
-use Domain\Plans\Http\Controllers\AssignPlanWorkPageController;
-use Domain\Plans\Http\Controllers\CancelPlanPageController;
-use Domain\Plans\Http\Controllers\CancelPlanReviewPageController;
-use Domain\Plans\Http\Controllers\CreatePlanPageController;
-use Domain\Plans\Http\Controllers\FinishPlanPageController;
-use Domain\Plans\Http\Controllers\PlansController;
-use Domain\Plans\Http\Controllers\ReassignPlanWorkPageController;
-use Domain\Plans\Http\Controllers\RequestPlanChangesPageController;
-use Domain\Plans\Http\Controllers\RequestPlanReviewPageController;
-use Domain\Plans\Http\Controllers\StartPlanController;
-use Domain\Plans\Http\Controllers\SuggestPlanGraphPageController;
-use Domain\Plans\Http\Controllers\UndoPlanGraphPageController;
 use Domain\Plans\Mcp\Resources\PlanResource;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
@@ -98,7 +81,6 @@ final class PlansDomain extends Domain implements
     LinkRecordProvider,
     McpToolProvider,
     NavigationProvider,
-    PageProvider,
     PolicyProvider,
     ShareRecordContributor,
     SkillProvider,
@@ -221,66 +203,6 @@ final class PlansDomain extends Domain implements
     public function skills(): array
     {
         return [PlanSkill::class];
-    }
-
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('list')
-                ->title('Plans')
-                ->icon(Icon::Plan)
-                ->controller([PlansController::class, 'index'])
-                ->finish()
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('{plan}/start', StartPlanController::class, 'start')
-                    ->post('create', CreatePlanPageController::class, 'create-plan')),
-            Page::build()
-                ->key('plan-task')
-                ->title('Plan task')
-                ->icon(Icon::Plan)
-                ->controller([PlansController::class, 'planTask'])
-                ->finish()
-                ->at('{plan}/tasks/{task}'),
-            Page::build()
-                ->key('plan')
-                ->title('Plan')
-                ->icon(Icon::Plan)
-                ->controller([PlansController::class, 'plan'])
-                ->finish()
-                ->at('{plan}')
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('{plan}/cancel', CancelPlanPageController::class, 'cancel-plan')
-                    ->post('{plan}/graph/suggest', SuggestPlanGraphPageController::class, 'suggest-waits')
-                    ->post('{plan}/graph/apply', ApplyPlanGraphPageController::class, 'apply-waits')
-                    ->post('{plan}/graph/undo', UndoPlanGraphPageController::class, 'undo-waits')
-                    ->post('{plan}/work', AssignPlanWorkPageController::class, 'assign-work')
-                    ->post('{plan}/work/reassign', ReassignPlanWorkPageController::class, 'reassign-work')
-                    ->post('{plan}/finish', FinishPlanPageController::class, 'finish-plan')
-                    ->post('{plan}/review', RequestPlanReviewPageController::class, 'request-review')
-                    ->post(
-                        '{plan}/review/withdraw',
-                        CancelPlanReviewPageController::class,
-                        'withdraw-review',
-                    )
-                    ->post(
-                        '{plan}/review/approve',
-                        ApprovePlanReviewPageController::class,
-                        'approve-review',
-                    )
-                    ->post(
-                        '{plan}/review/changes',
-                        RequestPlanChangesPageController::class,
-                        'request-changes',
-                    )),
-            Page::build()
-                ->key('phase')
-                ->title('Phase')
-                ->icon(Icon::Plan)
-                ->controller([PlansController::class, 'phase'])
-                ->finish()
-                ->at('{plan}/phases/{phase}'),
-        ];
     }
 
     public function navigation(): array

@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Navigation\Declarations;
 
-use App\Declarations\Page;
-use App\Declarations\RoutePath;
 use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\MenuProvider;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Contracts\SidebarGroupProvider;
 use App\Navigation\Exceptions\ClientComponentMissing;
 use App\Navigation\Exceptions\ClientKeyInvalid;
@@ -34,7 +31,6 @@ final readonly class DomainClient
     private const string CORE_NAMESPACE = 'App';
 
     /**
-     * @param  list<Page>  $pages
      * @param  list<NavigationItem>  $navigation
      * @param  list<SidebarGroup>  $sidebarGroups
      * @param  list<Menu>  $menus
@@ -47,7 +43,6 @@ final readonly class DomainClient
         public string $key,
         public string $namespace,
         public string $scriptFolder,
-        public array $pages,
         public array $navigation,
         public array $sidebarGroups,
         public array $menus,
@@ -75,7 +70,7 @@ final readonly class DomainClient
     }
 
     /**
-     * Reads what a domain or module declares through PageProvider, NavigationProvider,
+     * Reads what a domain or module declares through NavigationProvider,
      * SidebarGroupProvider, MenuProvider, TypeProvider and LoaderProvider, given its name,
      * namespace and folder.
      */
@@ -85,7 +80,6 @@ final readonly class DomainClient
             $name,
             $namespace,
             $scriptFolder,
-            pages: $domain instanceof PageProvider ? $domain->pages() : [],
             navigation: $domain instanceof NavigationProvider ? $domain->navigation() : [],
             sidebarGroups: $domain instanceof SidebarGroupProvider ? $domain->sidebarGroups() : [],
             menus: $domain instanceof MenuProvider ? $domain->menus() : [],
@@ -96,7 +90,6 @@ final readonly class DomainClient
     }
 
     /**
-     * @param  list<Page>  $pages
      * @param  list<NavigationItem>  $navigation
      * @param  list<SidebarGroup>  $sidebarGroups
      * @param  list<Menu>  $menus
@@ -108,7 +101,6 @@ final readonly class DomainClient
         string $name,
         string $namespace,
         string $scriptFolder,
-        array $pages = [],
         array $navigation = [],
         array $sidebarGroups = [],
         array $menus = [],
@@ -121,7 +113,6 @@ final readonly class DomainClient
             key: Str::kebab($name),
             namespace: $namespace,
             scriptFolder: $scriptFolder,
-            pages: $pages,
             navigation: $navigation,
             sidebarGroups: $sidebarGroups,
             menus: $menus,
@@ -141,14 +132,6 @@ final readonly class DomainClient
         }
 
         return "{$this->key}.{$key}";
-    }
-
-    /**
-     * The URI of a path under the domain's prefix, without a leading slash.
-     */
-    public function uri(RoutePath $path): string
-    {
-        return rtrim("{$this->key}/{$path->path}", '/');
     }
 
     public function rendererFile(string $path): string

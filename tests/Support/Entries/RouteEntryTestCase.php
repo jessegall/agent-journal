@@ -11,6 +11,7 @@ use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
+use ReflectionClass;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\CommitsHookRows;
@@ -229,7 +230,7 @@ abstract class RouteEntryTestCase extends TestCase
     }
 
     /**
-     * A page visit renders the page its controller names in its PAGE constant.
+     * A page visit renders one of the pages its controller names in a constant, PAGE or one ending in _PAGE.
      *
      * @param  TestResponse<Response>  $response
      */
@@ -237,10 +238,22 @@ abstract class RouteEntryTestCase extends TestCase
     {
         $controller = $this->route()->getControllerClass();
 
-        if ($this->entry()->method !== 'GET' || $controller === null || ! defined("{$controller}::PAGE")) {
+        if ($this->entry()->method !== 'GET' || $controller === null || ! class_exists($controller)) {
             return;
         }
 
-        $response->assertInertia(fn (AssertableInertia $page) => $page->component(constant("{$controller}::PAGE"), false));
+        $pages = array_values(array_filter(
+            new ReflectionClass($controller)->getConstants(),
+            fn (mixed $value, string $name) => is_string($value) && ($name === 'PAGE' || str_ends_with($name, '_PAGE')),
+            ARRAY_FILTER_USE_BOTH,
+        ));
+
+        if ($pages === []) {
+            return;
+        }
+
+        $response->assertInertia(
+            fn (AssertableInertia $page) => $this->assertContains($page->toArray()['component'], $pages),
+        );
     }
 }

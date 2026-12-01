@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Access\Contracts\VisibilityCheck;
-use App\Declarations\Page;
-use App\Declarations\RegisteredAction;
 use App\Declarations\RegisteredLoader;
 use App\Declarations\RegisteredMenu;
 use App\Declarations\RegisteredMenuItem;
@@ -14,8 +11,6 @@ use App\Declarations\RegisteredNavigation;
 use App\Declarations\RegisteredSidebarGroup;
 use App\Exceptions\ClientDeclarationMissing;
 use App\Exceptions\ClientKeyRepeated;
-use App\Exceptions\ClientPathRepeated;
-use App\Exceptions\ClientRouteConflict;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\Menu;
@@ -23,19 +18,16 @@ use App\Navigation\Declarations\MenuItem;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
-use App\Web\Declarations\RegisteredPage;
 use PhpOption\Option;
 
 /**
- * The pages, actions, loaders and navigation of every installed domain, checked together once at start-up
+ * The loaders, menus and navigation of every installed domain, checked together once at start-up
  * and never changed after. It holds class names and paths only; readers and checks are built per request by whoever
  * uses them.
  */
 final readonly class ClientDeclarations
 {
     /**
-     * @param  array<string, RegisteredPage>  $pages  by full key
-     * @param  array<string, RegisteredAction>  $actions  by route name
      * @param  list<RegisteredNavigation>  $navigation  the root items
      * @param  list<DomainClient>  $owners  every domain, also one that declares nothing
      * @param  array<string, RegisteredSidebarGroup>  $sidebarGroups  by full key
@@ -44,8 +36,6 @@ final readonly class ClientDeclarations
      * @param  array<string, RegisteredLoader>  $loaders  by full key
      */
     private function __construct(
-        private array $pages,
-        private array $actions,
         private array $navigation,
         private array $owners,
         private array $sidebarGroups,
@@ -59,13 +49,10 @@ final readonly class ClientDeclarations
      */
     public static function check(array $domains): self
     {
-        $pages = [];
         $sidebarGroups = [];
         $menus = [];
 
         foreach ($domains as $owner) {
-            self::assertUniqueKeys($owner, 'page', array_map(fn ($page) => $page->key, $owner->pages));
-
             self::assertUniqueKeys(
                 $owner,
                 'sidebar group',
@@ -82,11 +69,6 @@ final readonly class ClientDeclarations
             foreach ($owner->menus as $menu) {
                 $registeredMenu = RegisteredMenu::of($owner, $menu);
                 $menus[$registeredMenu->key] = $registeredMenu;
-            }
-
-            foreach ($owner->pages as $page) {
-                $registered = RegisteredPage::of($owner, $page);
-                $pages[$registered->key] = $registered;
             }
         }
 
@@ -118,11 +100,7 @@ final readonly class ClientDeclarations
             ];
         }
 
-        $actions = self::actionsOf($pages);
-
         $declarations = new self(
-            $pages,
-            $actions,
             $navigation,
             $domains,
             $sidebarGroups,
@@ -131,7 +109,6 @@ final readonly class ClientDeclarations
             self::loadersOf($domains),
         );
 
-        $declarations->refuseRepeatedRoutes();
         $declarations->refuseRepeatedPropNames();
 
         return $declarations;
@@ -155,22 +132,6 @@ final readonly class ClientDeclarations
     public function loader(string $key): Option
     {
         return Option::fromArraysValue($this->loaders, $key);
-    }
-
-    /**
-     * @return list<RegisteredPage>
-     */
-    public function pages(): array
-    {
-        return array_values($this->pages);
-    }
-
-    /**
-     * @return list<RegisteredAction>
-     */
-    public function actions(): array
-    {
-        return array_values($this->actions);
     }
 
     /**
@@ -217,35 +178,12 @@ final readonly class ClientDeclarations
         return $this->sidebarGroups[$key] ?? throw ClientDeclarationMissing::for($key);
     }
 
-    public function page(string $key): RegisteredPage
-    {
-        return $this->pages[$key] ?? throw ClientDeclarationMissing::for($key);
-    }
-
     /**
      * @return list<DomainClient>
      */
     public function owners(): array
     {
         return $this->owners;
-    }
-
-    /**
-     * The domain that declares the page with the given full key.
-     */
-    public function ownerOf(string $key): DomainClient
-    {
-        return $this->page($key)->owner;
-    }
-
-    /**
-     * The checks an actor must pass to see the page with the given full key, in the order they run.
-     *
-     * @return list<class-string<VisibilityCheck>>
-     */
-    public function visibilityChecksOf(string $key): array
-    {
-        return $this->page($key)->visibilityChecks();
     }
 
     /**
@@ -267,29 +205,6 @@ final readonly class ClientDeclarations
             fn (NavigationItem $navigationItem) => RegisteredNavigation::of($parent->owner, $navigationItem),
             $navigationItems,
         );
-    }
-
-    /**
-     * @param  array<string, RegisteredPage>  $pages
-     * @return array<string, RegisteredAction>
-     */
-    private static function actionsOf(array $pages): array
-    {
-        $actions = [];
-
-        foreach ($pages as $guard) {
-            foreach ($guard->declaredActions() as $action) {
-                $registered = RegisteredAction::of($guard->owner, $action, $guard);
-
-                if (array_key_exists($registered->routeName, $actions)) {
-                    throw ClientRouteConflict::nameRepeated($registered->routeName);
-                }
-
-                $actions[$registered->routeName] = $registered;
-            }
-        }
-
-        return $actions;
     }
 
     /**
@@ -350,47 +265,6 @@ final readonly class ClientDeclarations
             if ($count > 1) {
                 throw ClientKeyRepeated::inDomain($owner->name, $type, (string) $key);
             }
-        }
-    }
-
-    /**
-     * Refuses a page key that is also an action name, and two routes of one domain that answer the same method and
-     * URLs.
-     */
-    private function refuseRepeatedRoutes(): void
-    {
-        $routes = [];
-
-        foreach ($this->pages as $page) {
-            $routes[] = [
-                $page->key,
-                'GET',
-                $page->owner->key.'/'.$page->path->shape(),
-            ];
-        }
-
-        foreach ($this->actions as $action) {
-            if (array_key_exists($action->routeName, $this->pages)) {
-                throw ClientRouteConflict::nameRepeated($action->routeName);
-            }
-
-            $routes[] = [
-                $action->routeName,
-                $action->action->method->value,
-                $action->owner->key.'/'.$action->path->shape(),
-            ];
-        }
-
-        $seen = [];
-
-        foreach ($routes as [$name, $method, $shape]) {
-            $route = "{$method} ".rtrim($shape, '/');
-
-            if (array_key_exists($route, $seen)) {
-                throw ClientPathRepeated::for($seen[$route], $name, $method, rtrim($shape, '/'));
-            }
-
-            $seen[$route] = $name;
         }
     }
 

@@ -4,94 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains;
 
-use App\Declarations\ActionRoute;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
-use App\Settings\Enums\ActionMethod;
-use App\Web\Creation\Exceptions\MissingFields;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ClientDeclarations\Library\AddBook;
-use Tests\Fixtures\Web\FixturePageController;
 use ValueError;
 
 /**
- * The values a domain declares its pages and navigation with: immutable, typed, and refused at once when
+ * The values a domain declares its navigation with: immutable, typed, and refused at once when
  * they cannot be right on their own.
  */
 final class ClientDeclarationValuesTest extends TestCase
 {
-    public function test_a_pages_scoped_parts_are_the_parts_their_values_declare_in_the_order_added(): void
-    {
-        $page = Page::build()
-            ->key('plan')
-            ->title('Plan')
-            ->icon(Icon::Plan)
-            ->controller(FixturePageController::class)
-            ->finish()
-            ->actions(fn (PageActions $actions) => $actions
-                ->get('read', AddBook::class, 'read')
-                ->post('start', AddBook::class, 'start')
-                ->patch('rename', AddBook::class, 'rename')
-                ->delete('drop', AddBook::class, 'drop'));
-
-        $this->assertEquals(
-            [
-                ActionRoute::get('read', AddBook::class, 'read'),
-                ActionRoute::post('start', AddBook::class, 'start'),
-                ActionRoute::patch('rename', AddBook::class, 'rename'),
-                ActionRoute::delete('drop', AddBook::class, 'drop'),
-            ],
-            $page->actions,
-        );
-    }
-
-    public function test_a_parameterised_page_records_its_controller_and_actions(): void
-    {
-        $page = Page::build()
-            ->key('plan')
-            ->title('Plan')
-            ->icon(Icon::Plan)
-            ->controller(FixturePageController::class)
-            ->finish()
-            ->at('{plan}')
-            ->actions(fn (PageActions $actions) => $actions->post('start', AddBook::class, 'start'));
-
-        $this->assertSame('{plan}', $page->path);
-        $this->assertSame(FixturePageController::class, $page->controller);
-        $this->assertSame(
-            [ActionMethod::Post, 'start', 'start'],
-            [$page->actions[0]->method, $page->actions[0]->path, $page->actions[0]->name],
-        );
-    }
-
-    public function test_a_page_starts_at_its_own_key_and_a_change_leaves_the_original_untouched(): void
-    {
-        $page = Page::build()
-            ->key('list')
-            ->title('Plans')
-            ->icon(Icon::Plan)
-            ->controller(FixturePageController::class)
-            ->finish();
-        $moved = $page->at('lists/{list}');
-
-        $this->assertSame('', $page->path);
-        $this->assertSame('lists/{list}', $moved->path);
-    }
-
-    public function test_a_page_without_a_controller_is_refused(): void
-    {
-        $this->expectExceptionObject(MissingFields::forType(Page::class, 'controller'));
-
-        Page::build()
-            ->key('list')
-            ->title('Plans')
-            ->icon(Icon::Plan)
-            ->finish();
-    }
-
     public function test_navigation_nests_static_children_with_query_values_and_a_children_reader(): void
     {
         $plans = NavigationItem::link('list', 'Plans', 'plans.list', Icon::Plan, group: 'web.work', position: 200)

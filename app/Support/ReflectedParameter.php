@@ -89,13 +89,18 @@ final class ReflectedParameter
             return None::create();
         }
 
+        $name = $this->parameter->getDefaultValueConstantName();
         $declaring = $this->parameter->getDeclaringClass();
 
-        return Option::fromValue($this->parameter->getDefaultValueConstantName())->map(
-            fn (string $name) => $declaring !== null && str_starts_with($name, 'self::')
-                ? $declaring->getName().substr($name, 4)
-                : $name,
-        );
+        if ($name === null) {
+            return None::create();
+        }
+
+        if ($declaring !== null && str_starts_with($name, 'self::')) {
+            return new Some($declaring->getName().substr($name, 4));
+        }
+
+        return new Some($name);
     }
 
     /**
