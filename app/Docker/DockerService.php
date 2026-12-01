@@ -72,6 +72,7 @@ final readonly class DockerService implements DockerServiceContract
                 ],
             ])
             ->throw();
+
         $container = new Container($created->json('Id'), $start->name);
 
         $this->engine()->post("/containers/{$container->id}/start")->throw();
@@ -99,7 +100,11 @@ final readonly class DockerService implements DockerServiceContract
         $inspection = $this->engine()->get("/containers/{$containerId}/json")->throw();
         $state = ContainerStateData::from($inspection->json('State'));
 
-        return $state->isRunning ? null : $state->exitCode;
+        if ($state->isRunning) {
+            return null;
+        }
+
+        return $state->exitCode;
     }
 
     public function removeContainer(string $containerId): void

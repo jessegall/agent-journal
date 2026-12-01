@@ -71,7 +71,6 @@ final readonly class SessionStateLifecycle
         AgentStackRow::findLockedAuthorizedFor($target)->frames->checkBottom();
     }
 
-
     public function close(StackTarget $target): void
     {
         $this->transaction->assertOpen($target);

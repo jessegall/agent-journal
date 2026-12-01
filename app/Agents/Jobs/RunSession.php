@@ -49,6 +49,7 @@ final class RunSession implements ShouldQueueAfterCommit
                 'failed session run',
                 new FailDeliveriesCommand($this->agentId),
             );
+
             $commands->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($this->agentId));
 
             throw $failure;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\Events\Skills\SkillRead;
 use App\Events\Skills\SkillReadAsked;
-use App\Drivers\Hooks\Enums\AnswerType;
 use App\Models\Agents\AgentSession;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Skills\Enums\ReadEvidence;

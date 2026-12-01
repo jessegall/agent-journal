@@ -66,7 +66,11 @@ final readonly class LoggingDockerService implements DockerServiceContract
         $started = hrtime(true);
         $log->info("{$operation} started", ['subject' => $subject]);
         $answer = $call();
-        $log->info("{$operation} done", ['subject' => $subject, 'milliseconds' => intdiv(hrtime(true) - $started, 1_000_000)]);
+
+        $log->info("{$operation} done", [
+            'subject' => $subject,
+            'milliseconds' => intdiv(hrtime(true) - $started, 1_000_000),
+        ]);
 
         return $answer;
     }

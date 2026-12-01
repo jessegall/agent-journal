@@ -47,7 +47,11 @@ final readonly class ClaudeDriver implements AgentDriver
 
     public function signInProtocols(): array
     {
-        return [new ClaudeSignIn(), new ClaudeTokenSignIn(), new ClaudeKeySignIn()];
+        return [
+            new ClaudeSignIn(),
+            new ClaudeTokenSignIn(),
+            new ClaudeKeySignIn(),
+        ];
     }
 
     public function name(): string
@@ -63,8 +67,21 @@ final readonly class ClaudeDriver implements AgentDriver
     public function command(AgentRun $run): array
     {
         $key = self::ACCOUNT_FOLDER.'/'.self::API_KEY_FILE;
-        $command = ['claude', '--print', $run->prompt, '--model', $run->model, '--effort', $run->effort];
-        $command = $run->continues ? [...$command, '--continue'] : $command;
+
+        $command = [
+            'claude',
+            '--print',
+            $run->prompt,
+            '--model',
+            $run->model,
+            '--effort',
+            $run->effort,
+        ];
+
+        $command = $run->continues ? [
+            ...$command,
+            '--continue',
+        ] : $command;
 
         // An account signed in by API key keeps the key beside empty credentials; Claude Code reads it from its
         // environment.
@@ -94,12 +111,21 @@ final readonly class ClaudeDriver implements AgentDriver
 
     public function models(): array
     {
-        return ['haiku', 'sonnet', 'opus', 'fable'];
+        return [
+            'haiku',
+            'sonnet',
+            'opus',
+            'fable',
+        ];
     }
 
     public function efforts(): array
     {
-        return ['low', 'medium', 'high'];
+        return [
+            'low',
+            'medium',
+            'high',
+        ];
     }
 
     public function defaultEffort(): string

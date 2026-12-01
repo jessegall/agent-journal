@@ -22,7 +22,6 @@ final class ProblemsHelpPostTest extends GuardedRouteEntryTestCase
 
     private const string AGENT = '01jagent000000000000000001';
 
-
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->user('Member');

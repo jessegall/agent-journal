@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Support\CommandRegistry;
 

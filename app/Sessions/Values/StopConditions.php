@@ -65,7 +65,6 @@ final class StopConditions extends Data
         return $this->conditions === [];
     }
 
-
     /**
      * Every condition's key with the hash of its definition, in declaration order.
      *

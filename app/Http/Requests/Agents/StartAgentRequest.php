@@ -17,11 +17,30 @@ final class StartAgentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:80'],
-            'driver' => ['required', 'string', 'max:64'],
-            'accountId' => ['required', 'ulid'],
-            'model' => ['required', 'string', 'max:128'],
-            'effort' => ['required', 'string', 'max:32'],
+            'name' => [
+                'required',
+                'string',
+                'max:80',
+            ],
+            'driver' => [
+                'required',
+                'string',
+                'max:64',
+            ],
+            'accountId' => [
+                'required',
+                'ulid',
+            ],
+            'model' => [
+                'required',
+                'string',
+                'max:128',
+            ],
+            'effort' => [
+                'required',
+                'string',
+                'max:32',
+            ],
         ];
     }
 

@@ -40,7 +40,6 @@ final class CoreCommands
         ];
     }
 
-
     /**
      * The audited pairs whose child runs from a trusted entry as the journal itself: each producer method, its child
      * command and the entry, with the reason it was audited.
@@ -51,7 +50,6 @@ final class CoreCommands
     {
         return [];
     }
-
 
     /**
      * Core as an owner of commands: every core command and class may be used by the domains.

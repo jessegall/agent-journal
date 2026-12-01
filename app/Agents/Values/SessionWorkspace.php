@@ -31,7 +31,6 @@ final readonly class SessionWorkspace
         return new self($workspace->mode, $workspace->environmentId, $agentId, $isWritable, $workspace->sourceType);
     }
 
-
     public function isWorktree(): bool
     {
         return $this->mode === WorkspaceMode::Worktree;

@@ -32,7 +32,11 @@ final readonly class CodexSignIn implements ContainerSignIn
 
     public function command(): array
     {
-        return ['codex', 'login', '--device-auth'];
+        return [
+            'codex',
+            'login',
+            '--device-auth',
+        ];
     }
 
     public function configFolder(): string
@@ -46,7 +50,11 @@ final readonly class CodexSignIn implements ContainerSignIn
         $hasAddress = preg_match('~https://auth\.openai\.com/codex/device\S*~', $plain, $address) === 1;
         $hasCode = preg_match('/\b[A-Z0-9]{4}-[A-Z0-9]{4,5}\b/', $plain, $code) === 1;
 
-        return $hasAddress && $hasCode ? new SignInChallenge($address[0], $code[0]) : null;
+        if ($hasAddress && $hasCode) {
+            return new SignInChallenge($address[0], $code[0]);
+        }
+
+        return null;
     }
 
     public function takesCode(): bool

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support\Decisions;
 
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\Exceptions\NoRefusalReason;
 use App\Exceptions\NoReplacementLine;
-use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\Support\Decisions\Contracts\Answer;
 use App\Support\Decisions\Enums\SimpleAnswer;

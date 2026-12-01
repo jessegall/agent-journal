@@ -31,7 +31,6 @@ final class ProjectsGetTest extends GuardedRouteEntryTestCase
         );
     }
 
-
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->user('Member')->project('Docs')->project('Shop')->idleAgent('Reader', project: 'Shop');

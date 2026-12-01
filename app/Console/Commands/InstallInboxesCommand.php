@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Contracts\JournalCommands;
+use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand as InstallInboxes;
 use Illuminate\Console\Command;
 

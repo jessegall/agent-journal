@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use App\Contracts\Work\StackTransaction;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\Enums\RewriteSupport;
-use App\Contracts\Work\StackTransaction;
 use App\Models\Agents\AgentSession;
 use App\States\AgentStacks;
 use App\States\AgentState;

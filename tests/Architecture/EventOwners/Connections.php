@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Events\Connections\EnvironmentOpened;
 use App\Events\Connections\ProjectCreated;
-use App\Projects\Enums\ProjectImportStatus;
 use Tests\Architecture\Support\EventRole;
 
 /**

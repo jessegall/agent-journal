@@ -43,5 +43,4 @@ final class ProjectsRequest extends FormRequest
     {
         return $this->integer('assignedPage', 1);
     }
-
 }

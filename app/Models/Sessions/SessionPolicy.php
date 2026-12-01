@@ -124,8 +124,6 @@ final class SessionPolicy extends JournalModel implements ReadableModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The policies of the sessions.
      *
@@ -137,6 +135,8 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     {
         $query->whereIn('session_id', $ids);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The rows of the given session.

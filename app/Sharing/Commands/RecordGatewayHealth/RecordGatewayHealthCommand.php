@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RecordGatewayHealth;
 
-use App\Bus\Enums\CommandEntry;
 use App\Attributes\Commands\Entry;
+use App\Bus\Enums\CommandEntry;
 use App\Support\Command;
 
 /**

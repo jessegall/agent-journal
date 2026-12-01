@@ -47,6 +47,7 @@ final class AccountsPage extends Data
         $this->back = $this->request->back();
         $this->accounts = Lazy::closure(fn () => $this->resolveAccounts());
         $chosen = $this->chosen;
+
         $this->reader = $chosen !== null && ! $this->request->isAdding()
             ? Lazy::closure(fn () => $this->resolveReader($chosen))
             : Optional::create();

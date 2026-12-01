@@ -42,7 +42,10 @@ final class Account extends JournalModel implements EventSource, ReadableModel
     use BoundedReads;
     use Linkable;
 
-    protected $attributes = ['name_revision' => 1, 'is_start_default' => false];
+    protected $attributes = [
+        'name_revision' => 1,
+        'is_start_default' => false,
+    ];
 
     protected function casts(): array
     {

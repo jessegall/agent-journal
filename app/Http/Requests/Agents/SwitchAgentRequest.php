@@ -18,9 +18,20 @@ final class SwitchAgentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'driver' => ['required', 'string', 'max:64'],
-            'accountId' => ['required', 'ulid'],
-            'model' => ['required', 'string', 'max:128'],
+            'driver' => [
+                'required',
+                'string',
+                'max:64',
+            ],
+            'accountId' => [
+                'required',
+                'ulid',
+            ],
+            'model' => [
+                'required',
+                'string',
+                'max:128',
+            ],
         ];
     }
 

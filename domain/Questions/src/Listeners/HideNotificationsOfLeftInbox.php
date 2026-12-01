@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Listeners;
 
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Contracts\JournalCommands;
+use App\Bus\Enums\CommandEntry;
 use App\Contracts\Events\Listener;
 use App\Events\Inboxes\InboxLeft;
 use Domain\Questions\Commands\HideLeftInboxNotifications\HideLeftInboxNotificationsCommand;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\RefreshSkills;
 
-use App\Bus\Enums\CommandEntry;
 use App\Attributes\Commands\Entry;
+use App\Bus\Enums\CommandEntry;
 use App\Skills\Values\RefreshResult;
 use App\Support\Command;
 

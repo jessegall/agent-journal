@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Enums\CommandEntry;
 use App\Attributes\Commands\Authorize;
 use App\Attributes\Commands\Effect;
 use App\Attributes\Commands\Entry;
@@ -13,6 +12,7 @@ use App\Attributes\Commands\RetainedActorRequestKey;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\Concerns\Reflects;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Engine\Enums\CommandEffectType;
 use App\Support\ReceiptRetention;

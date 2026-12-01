@@ -16,7 +16,6 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapName(SnakeCaseMapper::class)]
 final class StopCondition extends Data
 {
-
     public const int DEFAULT_SECONDS = 10;
 
     public const int OUTPUT_BYTES = 65536;

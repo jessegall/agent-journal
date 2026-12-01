@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Bus\CommandMiddleware;
 
-use App\Bus\Enums\CommandEntry;
 use App\Bus\CommandCall;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandAdmission;
 use App\Bus\Contracts\CommandMiddleware;
+use App\Bus\Enums\CommandEntry;
 use App\Engine\Enums\CommandAdmissionStage;
 use App\Support\CommandRegistry;
 use Closure;

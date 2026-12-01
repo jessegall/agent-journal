@@ -22,7 +22,10 @@ final readonly class DriverAdapters implements DriverAdaptersContract
 
     public function __construct(ClaudeAdapter $claudeCode, CodexAdapter $codex)
     {
-        $this->adapters = [$claudeCode::hookProtocol() => $claudeCode, $codex::hookProtocol() => $codex];
+        $this->adapters = [
+            $claudeCode::hookProtocol() => $claudeCode,
+            $codex::hookProtocol() => $codex,
+        ];
     }
 
     public function for(string $protocol): DriverAdapter

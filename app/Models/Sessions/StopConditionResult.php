@@ -57,8 +57,6 @@ final class StopConditionResult extends JournalModel implements ReadableModel
 
     // ----------[ Constructors ]----------
 
-    // ----------[ Relations ]----------
-
     /**
      * @return BelongsTo<StopCheck, $this>
      */

@@ -99,7 +99,6 @@ final class AskAboutProblemTest extends TestCase
         $this->assertNull(Problem::query()->findOrFail($problem->id)->inbox_id);
     }
 
-
     private function ask(Problem $problem, string $note): AskAboutProblemCommand
     {
         return new AskAboutProblemCommand($this->version($problem), $this->recipient(), $note);

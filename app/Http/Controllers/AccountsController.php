@@ -20,7 +20,10 @@ final readonly class AccountsController
      * What the sign-in service changes while the page is open: an attempt that waits for its answer or ends, an
      * account signed in, checked or removed.
      */
-    private const array LIVE = ['accounts', 'reader'];
+    private const array LIVE = [
+        'accounts',
+        'reader',
+    ];
 
     public function __construct(private ResponseFactory $inertia, private LiveProps $live) {}
 

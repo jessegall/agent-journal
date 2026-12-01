@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\Events\Inboxes\InboxLeft;
 use App\Events\Messages\MessageSent;
-use App\Drivers\Hooks\Enums\AnswerType;
 use App\Models\Messages\Message;
 use App\Processes\Contracts\ShellCommandParser;
 use App\States\AgentState;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Contracts\JournalCommands;
+use App\Bus\Enums\CommandEntry;
 use App\Models\Access\User;
 use App\Projects\Commands\ProvisionLocalProject\ProvisionLocalProjectCommand;
 use Illuminate\Config\Repository;

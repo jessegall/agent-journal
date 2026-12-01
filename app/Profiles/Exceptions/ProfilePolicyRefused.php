@@ -38,7 +38,6 @@ final class ProfilePolicyRefused extends InvalidArgumentException implements Com
         return new self("Profile {$key} denies {$command}, which is no registered application command.");
     }
 
-
     public static function conflictingCondition(ProfileKey $key, string $condition): self
     {
         return new self("Profile {$key} defines the stop condition {$condition} twice, differently.");

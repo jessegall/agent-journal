@@ -45,7 +45,6 @@ final class DriverReplies
         return DriverReply::json(PreToolBody::from(['hookSpecificOutput' => []]));
     }
 
-
     /**
      * @param  list<string>  $context
      */

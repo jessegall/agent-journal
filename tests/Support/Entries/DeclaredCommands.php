@@ -33,7 +33,6 @@ final readonly class DeclaredCommands
         return [...$declared, ...self::ofMiddleware($route)];
     }
 
-
     /**
      * The commands the route's middleware declares it sends itself, such as a host call's recorded answer.
      *

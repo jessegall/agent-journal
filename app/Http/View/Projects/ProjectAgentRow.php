@@ -34,5 +34,4 @@ final class ProjectAgentRow extends Data
             $change?->waitingLine() ?? $access->label(),
         );
     }
-
 }

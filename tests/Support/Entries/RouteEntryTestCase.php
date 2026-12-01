@@ -193,7 +193,6 @@ abstract class RouteEntryTestCase extends TestCase
         return $call->signer;
     }
 
-
     /**
      * A page visit renders one of the pages its controller names in a constant, PAGE or one ending in _PAGE.
      *

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine;
 
 use App\Access\Values\FrameGrant;
-use App\Bus\Enums\CommandEntry;
 use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Values\FrameSettlement;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Enums\CommandEntry;
 use App\Engine\References\Exceptions\WorkOccurrenceStale;
 use App\Engine\Ticks\ElapsedTime;
 use App\Engine\Ticks\TickContext;

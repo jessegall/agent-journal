@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Web\Data\LoginInput;
 use App\Data\Pages\DraftedRecordData;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
@@ -27,6 +26,7 @@ use App\Records\Contracts\TypeProvider;
 use App\Web\Data\AppContextData;
 use App\Web\Data\InstallationData;
 use App\Web\Data\LoaderReplyData;
+use App\Web\Data\LoginInput;
 use App\Web\Data\ViewerData;
 use App\Web\Drafts\Data\DraftAnswersInput;
 use App\Web\Drafts\Data\DraftQuestionsInput;

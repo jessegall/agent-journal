@@ -134,7 +134,6 @@ final class TestSession
         return $this;
     }
 
-
     /**
      * The reminders the last context start added, in order.
      *

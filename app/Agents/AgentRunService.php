@@ -32,6 +32,7 @@ final readonly class AgentRunService
         $continues = $session->container_id !== null;
         $this->skills->hand($session);
         $token = $this->tokens->newTokenFor($session);
+
         $run = new AgentRun(
             $session->model,
             $session->effort,
@@ -41,6 +42,7 @@ final readonly class AgentRunService
             $continues,
             $session->id,
         );
+
         $name = "journal-agent-{$session->id}-".Str::lower((string) Str::ulid());
         $container = $this->containers->start($this->drivers->get($session->driver_key), $run, $name, $token);
 

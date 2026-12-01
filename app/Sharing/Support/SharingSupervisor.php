@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Contracts\Command;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Bus\Transaction;
 use App\Exceptions\SupervisorInsideTransaction;

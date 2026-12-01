@@ -20,8 +20,8 @@ use Illuminate\Routing\Redirector;
  */
 final readonly class StartAgentChatController
 {
-    #[Dispatches(StartAgentCommand::class)]
     #[Dispatches(StartChatCommand::class)]
+    #[Dispatches(StartAgentCommand::class)]
     public function __invoke(
         StartAgentRequest $request,
         CommandBus $commands,
@@ -35,6 +35,7 @@ final readonly class StartAgentChatController
             $request->model(),
             $request->effort(),
         ));
+
         $inboxId = $commands->run(new StartChatCommand([$actors->actor(), ActorReference::forAgent($agentId)]));
 
         return $redirect->route('chat.conversation', ['conversation' => $inboxId], 303);

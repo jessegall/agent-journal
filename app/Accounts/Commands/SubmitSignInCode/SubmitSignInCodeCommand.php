@@ -18,5 +18,6 @@ use SensitiveParameter;
 #[Authorize(AccountPolicy::class, AccessType::Create)]
 final readonly class SubmitSignInCodeCommand extends Command
 {
-    public function __construct(public string $attemptId, #[SensitiveParameter] public string $code) {}
+    public function __construct(public string $attemptId, #[SensitiveParameter]
+ public string $code) {}
 }

@@ -20,6 +20,10 @@ enum SignInType: string
      */
     public static function forAccount(string|null $accountId): self
     {
-        return $accountId === null ? self::NewAccount : self::SignInAgain;
+        if ($accountId === null) {
+            return self::NewAccount;
+        }
+
+        return self::SignInAgain;
     }
 }

@@ -31,6 +31,9 @@ final readonly class ClaudeKeySignIn implements PastedSignIn
 
     public function loginFilesOf(string $secret): array
     {
-        return [ClaudeDriver::CREDENTIALS_FILE => '{}', ClaudeDriver::API_KEY_FILE => $secret];
+        return [
+            ClaudeDriver::CREDENTIALS_FILE => '{}',
+            ClaudeDriver::API_KEY_FILE => $secret,
+        ];
     }
 }

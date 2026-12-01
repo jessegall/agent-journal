@@ -166,13 +166,17 @@ final class ProfileState extends AgentState implements BaseState
         $stopOutcome = $this->evidence->result($attempt->reference);
 
         return match ($stopOutcome->status) {
-            StopCheckStatus::Pending => [new MessageLine(AgentText::of('core.stop.checks_running'))],
+            StopCheckStatus::Pending => [
+                new MessageLine(AgentText::of('core.stop.checks_running')),
+            ],
             StopCheckStatus::Passed => [
                 $this->passed(),
                 new CertifyStopCheckCommand($this->agentId, $this->sessionId, $stop->hookId),
             ],
             StopCheckStatus::Failed => $this->refuseOrHold($attempt, $stopOutcome->failureSummary()),
-            StopCheckStatus::Unresolved => [Decision::deny('core.stop.checks_unresolved')],
+            StopCheckStatus::Unresolved => [
+                Decision::deny('core.stop.checks_unresolved'),
+            ],
         };
     }
 
@@ -198,9 +202,13 @@ final class ProfileState extends AgentState implements BaseState
         $this->unchangedFailures->failAttempt($attempt->id, $failure);
 
         if ($this->unchangedFailures->count < self::UNCHANGED_FAILURE_LIMIT) {
-            return [Decision::deny(AgentText::of('core.stop.refused', ['conditions' => $failureSummary]))];
+            return [
+                Decision::deny(AgentText::of('core.stop.refused', ['conditions' => $failureSummary])),
+            ];
         }
 
-        return [new MessageLine(AgentText::of('core.stop.held', ['conditions' => $failureSummary]))];
+        return [
+            new MessageLine(AgentText::of('core.stop.held', ['conditions' => $failureSummary])),
+        ];
     }
 }

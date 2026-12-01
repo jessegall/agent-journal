@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Bus\Enums\CommandEntry;
 use App\Actors\ActorStore;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileDraft;

@@ -44,7 +44,6 @@ final class DispatchRefused extends RuntimeException implements CodedRefusal, Co
         );
     }
 
-
     public static function decidedAlready(string $requestId): self
     {
         return new self("The subagent request {$requestId} was decided already.", RefusalCode::Conflict);

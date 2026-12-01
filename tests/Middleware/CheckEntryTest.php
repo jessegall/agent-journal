@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Bus\Enums\CommandEntry;
 use App\Actors\ActorStore;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
 use App\Bus\CommandEntrance;
 use App\Bus\CommandMiddleware\CheckEntry;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Engine\EngineAccess;
 use App\Support\ActorReference;

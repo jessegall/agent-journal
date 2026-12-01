@@ -218,8 +218,6 @@ final class ProfileRun extends JournalModel implements ReadableModel
         return $this->hasMany(ProfileStepResult::class);
     }
 
-    // ----------[ Asserts ]----------
-
     // ----------[ Internals ]----------
 
     private function recordedResult(string $reference): ProfileStepResult|null

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\StateEvents;
 
-use App\Engine\Enums\CommandOriginStatus;
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
+use App\Engine\Enums\CommandOriginStatus;
 use App\States\AgentStack;
 use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethods;

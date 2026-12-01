@@ -58,8 +58,6 @@ final class ProfileRevisionHold extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
-    // ----------[ Queries ]----------
-
     /**
      * The holds whose sessions may still run, oldest first.
      *
@@ -71,6 +69,8 @@ final class ProfileRevisionHold extends JournalModel implements ReadableModel
 
         return array_values($pending->all());
     }
+
+    // ----------[ Queries ]----------
 
     /**
      * The hold on this profile revision.

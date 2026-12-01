@@ -26,6 +26,7 @@ enum Caller: string
     public static function of(array $middleware): self
     {
         $named = fn (string $name) => in_array($name, $middleware, true);
+
         return match (true) {
             $named('journal.agent'), $named(AuthenticateAgent::class) => self::Agent,
             $named('guest') => self::Guest,

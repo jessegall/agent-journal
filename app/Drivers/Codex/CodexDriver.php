@@ -43,7 +43,10 @@ final readonly class CodexDriver implements AgentDriver
 
     public function signInProtocols(): array
     {
-        return [new CodexSignIn(), new CodexKeySignIn()];
+        return [
+            new CodexSignIn(),
+            new CodexKeySignIn(),
+        ];
     }
 
     public function name(): string
@@ -58,7 +61,15 @@ final readonly class CodexDriver implements AgentDriver
 
     public function command(AgentRun $run): array
     {
-        $exec = $run->continues ? ['codex', 'exec', 'resume', '--last'] : ['codex', 'exec'];
+        $exec = $run->continues ? [
+            'codex',
+            'exec',
+            'resume',
+            '--last',
+        ] : [
+            'codex',
+            'exec',
+        ];
 
         return [
             ...$exec,
@@ -90,12 +101,21 @@ final readonly class CodexDriver implements AgentDriver
 
     public function models(): array
     {
-        return ['gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'gpt-6.2-astra'];
+        return [
+            'gpt-6-luna',
+            'gpt-6.1-terra',
+            'gpt-6.2-sol',
+            'gpt-6.2-astra',
+        ];
     }
 
     public function efforts(): array
     {
-        return ['low', 'medium', 'high'];
+        return [
+            'low',
+            'medium',
+            'high',
+        ];
     }
 
     public function defaultEffort(): string

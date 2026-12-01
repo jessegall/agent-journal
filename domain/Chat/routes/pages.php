@@ -33,8 +33,6 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
         ->name('chat.conversation')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-
-
     Route::post('chat/messages', SendMessageController::class)
         ->name('chat.send');
 

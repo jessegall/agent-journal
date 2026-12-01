@@ -108,6 +108,9 @@
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
         ],
+        "pint": [
+            "@lint"
+        ],
         "lint": [
             "pint --parallel",
             "@php -d memory_limit=1G vendor/bin/php-cs-fixer fix --quiet --config=tools/code-style/php-cs-fixer.php"

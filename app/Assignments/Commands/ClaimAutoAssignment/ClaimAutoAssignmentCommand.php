@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Assignments\Commands\ClaimAutoAssignment;
 
-use App\Bus\Enums\CommandEntry;
 use App\Assignments\AutoAssignmentOutcome;
 use App\Attributes\Commands\Entry;
 use App\Attributes\Commands\RepeatableRead;
+use App\Bus\Enums\CommandEntry;
 use App\Support\AutoAssignmentKey;
 use App\Support\Command;
 

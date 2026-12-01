@@ -116,7 +116,6 @@ final class HookPayload extends Data
         return '/';
     }
 
-
     public function isSessionStart(): bool
     {
         return $this->event()->map(fn (HookEvent $event) => $event->isSessionStart())->getOrElse(false);
