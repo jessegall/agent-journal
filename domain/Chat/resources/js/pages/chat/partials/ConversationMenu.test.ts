@@ -186,7 +186,6 @@ describe("ConversationMenu", () => {
         const list = await openList([
             chatAgent("main", "Agent 1", {
                 sessionId: "session-1",
-                hasTerminal: true,
                 status: { ...agents[0].status, actions: [{ type: "stop", label: "End session" }] },
             }),
         ]);

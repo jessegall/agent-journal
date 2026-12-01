@@ -44,13 +44,13 @@ export const agentStates: Record<SessionActivityStatus, AgentState> = {
 };
 
 /**
- * The agent's state: failed when its session failed, waiting while a question of it waits for you or its terminal
- * holds a prompt only you can answer, otherwise what its session state shows.
+ * The agent's state: failed when its session failed, waiting while a question of it waits for you, otherwise what its
+ * session state shows.
  */
-export function agentStateOf(agent: Pick<AgentOptionData, "status" | "waitsOnYou" | "needsAttention">): AgentState {
+export function agentStateOf(agent: Pick<AgentOptionData, "status" | "waitsOnYou">): AgentState {
     const state = agentStates[agent.status.sessionState];
 
-    if (state !== "failed" && (agent.waitsOnYou || agent.needsAttention)) {
+    if (state !== "failed" && agent.waitsOnYou) {
         return "waiting";
     }
 
@@ -58,9 +58,8 @@ export function agentStateOf(agent: Pick<AgentOptionData, "status" | "waitsOnYou
 }
 
 /**
- * The driver the agent's mark shows: its session's, or once the session ended the driver of its latest conversation, so
- * the mark stays the same between sessions; none for an agent that never ran.
+ * The driver the agent's mark shows: its session's; none for an agent with no session.
  */
 export function driverOf(agent: AgentOptionData): string | null {
-    return agent.sessionDriver ?? agent.conversations[0]?.driver ?? null;
+    return agent.sessionDriver;
 }

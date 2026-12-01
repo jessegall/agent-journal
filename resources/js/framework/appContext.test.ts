@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
-import type { AppContextData, DriverLookData, InstallationData, ViewerData } from "@/types/generated";
+import type { AppContextData, DriverChoiceData, InstallationData, ViewerData } from "@/types/generated";
 import { useAppContext } from "./appContext";
 
 // The page's props as Inertia changes them between visits, which the generated read-only shape does not allow.
@@ -10,11 +10,11 @@ const page = reactive<{
     props: ChangingProps<AppContextData> & {
         installation: InstallationData;
         viewer: ViewerData;
-        drivers: DriverLookData[];
+        drivers: DriverChoiceData[];
     };
 }>({
     props: {
-        installation: { name: "Journal", version: "012345678", canRunOnMachine: false },
+        installation: { name: "Journal", version: "012345678" },
         viewer: { type: "guest", canShare: false },
         drivers: [],
     },
@@ -36,7 +36,7 @@ describe("the app context", () => {
         const context = useAppContext();
 
         page.props.viewer = { type: "owner", id: "user-1", name: "Owner", canShare: true };
-        page.props.installation = { name: "Renamed journal", version: "012345678", canRunOnMachine: false };
+        page.props.installation = { name: "Renamed journal", version: "012345678" };
         page.props.navigation = { items: [], groups: [], current: [] };
 
         expect(context.viewer.value.id).toBe("user-1");
@@ -50,25 +50,14 @@ describe("the app context", () => {
 });
 
 describe("a driver look", () => {
-    it("is found by family, alias or vendor name, and an unknown driver keeps its recorded name", () => {
+    it("is found by its key, and an unknown driver keeps its recorded name", () => {
         page.props.drivers = [
-            {
-                family: "acme",
-                label: "Acme",
-                aliases: ["acme-headless"],
-                markUrl: "/images/drivers/acme.svg",
-                markTone: "own",
-                signInCode: "outgoing",
-                models: ["acme-large"],
-                efforts: ["low"],
-                defaultEffort: "low",
-            },
+            { key: "acme", label: "Acme", loginLabel: "API key", markUrl: "/images/drivers/acme.svg", markTone: "own" },
         ];
-        const { driverLook } = useAppContext();
+        const { driverLook, driverLabel } = useAppContext();
 
         expect(driverLook("acme")).toMatchObject({ type: "declared", look: { label: "Acme" } });
-        expect(driverLook("acme-headless")).toMatchObject({ type: "declared", look: { family: "acme" } });
-        expect(driverLook("vendor/acme")).toMatchObject({ type: "declared", look: { family: "acme" } });
         expect(driverLook("gone")).toEqual({ type: "unknown", label: "gone" });
+        expect([driverLabel("acme"), driverLabel("gone")]).toEqual(["Acme", "gone"]);
     });
 });

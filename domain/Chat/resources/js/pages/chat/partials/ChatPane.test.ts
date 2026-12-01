@@ -109,7 +109,6 @@ function chatWith(inboxId: string, runningCommand: RunningCommandData | null = n
                 canClose: false,
             },
             sessionId: null,
-            sessionGeneration: 0,
             unreadCount: hasEntries ? 1 : 0,
             hasOlder: false,
             runningCommand,

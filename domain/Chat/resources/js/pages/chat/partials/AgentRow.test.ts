@@ -67,16 +67,8 @@ describe("AgentRow", () => {
         expect(row.find("[data-agent-settings]").exists()).toBe(false);
     });
 
-    it("shows a pending project change below the agent controls", () => {
-        const change = "Journal becomes read only once its session ends.";
-        const row = rowOf(agentWith({ waitingProjectLine: change }));
-
-        expect(row.get("[data-agent-project-change]").text()).toBe(change);
-        expect(row.get("[data-agent-chip]").find("[data-agent-project-change]").exists()).toBe(false);
-    });
-
-    it("keeps the previous driver's mark when the session ends", () => {
-        const row = rowOf(agentWith({ sessionId: null, sessionDriver: null, avatarDriver: "codex" }));
+    it("marks the agent with its session's driver", () => {
+        const row = rowOf(agentWith({ sessionId: "session-1", sessionDriver: "codex" }));
 
         expect(row.get("[data-agent-chip]").get('[role="img"]').attributes("title")).toBe("codex");
     });

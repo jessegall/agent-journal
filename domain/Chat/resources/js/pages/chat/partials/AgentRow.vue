@@ -67,7 +67,7 @@ const settings = computed(() =>
         >
             <template #trigger>
                 <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
-                    <Avatar :participant="{ kind: 'agent', driver: agent.avatarDriver ?? '' }" />
+                    <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />
                     <span class="min-w-0 truncate text-small font-medium text-text">{{ agent.name }}</span>
                     <template v-if="settings !== ''">
                         <span class="text-meta whitespace-nowrap text-text-4 @max-[560px]:hidden" data-agent-settings>{{
@@ -78,14 +78,5 @@ const settings = computed(() =>
                 </span>
             </template>
         </AgentMenu>
-        <div class="min-w-0 basis-full text-meta [overflow-wrap:anywhere]">
-            <p
-                v-if="agent.waitingProjectLine || agent.failedProjectReason"
-                class="m-0 text-text-3"
-                data-agent-project-change
-            >
-                {{ agent.waitingProjectLine || agent.failedProjectReason }}
-            </p>
-        </div>
     </div>
 </template>
