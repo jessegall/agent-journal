@@ -51,6 +51,15 @@ describe("AgentRow", () => {
         expect(row.get("[data-agent-settings]").text()).toBe("opus · high");
     });
 
+    it("shows only the agent's menu above an empty chat's composer: no status and no session actions", () => {
+        const row = mount(AgentRow, {
+            props: { agent: agentWith(), inboxId: "inbox-1", seed: null, isMenuOnly: true },
+        });
+
+        expect(row.find("[data-running-strip]").exists()).toBe(false);
+        expect(row.find('[data-agent-chip="agent-1"]').exists()).toBe(true);
+    });
+
     it("shows no settings for an agent with no session", () => {
         const row = rowOf(agentWith({ name: "Reviewer", sessionModel: null, sessionEffort: null }));
 

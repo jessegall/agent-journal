@@ -219,27 +219,31 @@ final class Host extends JournalModel implements ReadableModel
 
     /**
      * Keeps that the journal answered a call: an answer on the failing route, ids left out, ends the failure, and a
-     * call the host reported failed on another route fails.
+     * call the host reported failed on another route with an answer, such as an error, fails. A reported call nothing
+     * answered is kept as the host's report only: this answer proves the journal reachable again.
      *
      * @param  list<FailedHostCallData>  $reported
      */
     public function recordCallAnswered(string $route, array $reported, CarbonImmutable $at): void
     {
         $this->last_answered_at = $at;
+        $answered = self::routeWithoutIds($route);
+        // A kept failure nothing answered came from a report of the host, and any answer since proves it over.
+        $reportedOver = $this->link_failure?->status === FailedHostCallData::UNANSWERED ? $this->link_failure->route : null;
+        $isOver = fn (string $failed): bool => $failed === $answered || $failed === $reportedOver;
 
-        if ($this->failing_route !== null
-            && self::routeWithoutIds($route) === self::routeWithoutIds($this->failing_route)) {
+        if ($this->failing_route !== null && $isOver(self::routeWithoutIds($this->failing_route))) {
             $this->failing_since = null;
             $this->failing_route = null;
             $this->last_failure = null;
         }
 
-        if ($this->link_failure?->route === self::routeWithoutIds($route)) {
+        if ($this->link_failure !== null && $isOver($this->link_failure->route)) {
             $this->link_failure = null;
         }
 
         foreach ($reported as $call) {
-            if (self::routeWithoutIds($call->route) === self::routeWithoutIds($route)) {
+            if ($call->wasUnanswered() || self::routeWithoutIds($call->route) === self::routeWithoutIds($route)) {
                 continue;
             }
 

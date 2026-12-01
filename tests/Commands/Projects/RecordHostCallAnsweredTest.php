@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
+use App\Hosts\Data\FailedHostCallData;
 use App\Models\Projects\Host;
 use App\Projects\Commands\RecordHostCallAnswered\RecordHostCallAnsweredCommand;
 use App\Projects\Enums\HostRouteRole;
@@ -86,7 +87,7 @@ final class RecordHostCallAnsweredTest extends TestCase
         $host = $this->journal->enrolledHost();
         $since = CarbonImmutable::now()->toIso8601String();
         $failed = '/host/link-warning-test/records/01m8h3xety90hj842kd9rpgsq1';
-        $reported = [['route' => $failed, 'status' => 0, 'reason' => self::REASON, 'since' => $since]];
+        $reported = [['route' => $failed, 'status' => 500, 'reason' => self::REASON, 'since' => $since]];
         $this->journal->hostCall(
             $host,
             'POST',
@@ -185,7 +186,7 @@ final class RecordHostCallAnsweredTest extends TestCase
         $reported = [
             [
                 'route' => '/host/instructions/claim',
-                'status' => 0,
+                'status' => 500,
                 'reason' => 'refused',
                 'since' => '2026-11-24T10:00:00Z',
             ],
@@ -201,9 +202,50 @@ final class RecordHostCallAnsweredTest extends TestCase
 
         $failure = Host::query()->findOrFail($host->hostId)->link_failure;
         $this->assertSame(
-            ['/host/instructions/claim', 0, '2026-11-24T10:00:00+00:00'],
+            ['/host/instructions/claim', 500, '2026-11-24T10:00:00+00:00'],
             [$failure?->route, $failure?->status, $failure?->since->utc()->toIso8601String()],
         );
+    }
+
+    public function test_a_reported_call_nothing_answered_is_over_once_its_report_is_answered(): void
+    {
+        $host = $this->journal->enrolledHost();
+        $reported = [
+            [
+                'route' => '/host/processes/01m8qmg7np6xbrc85f9ajm011e/output',
+                'status' => FailedHostCallData::UNANSWERED,
+                'reason' => 'connection refused',
+                'since' => '2026-11-24T10:00:00Z',
+            ],
+        ];
+
+        $this->journal->hostCall(
+            $host,
+            'POST',
+            self::FAILING_ROUTE_ANSWERED,
+            '{}',
+            headers: ['HTTP_X_JOURNAL_FAILED_CALLS' => json_encode($reported, JSON_THROW_ON_ERROR)],
+        )->assertSuccessful();
+
+        $answered = Host::query()->findOrFail($host->hostId);
+        $this->assertSame([null, null, true], [$answered->link_failure, $answered->failing_since, $answered->isReachable()]);
+        $this->assertEquals($reported, $answered->reported_failures?->toArray());
+    }
+
+    public function test_a_kept_failure_nothing_answered_ends_on_any_answer(): void
+    {
+        $host = $this->journal->enrolledHost();
+        Host::query()->findOrFail($host->hostId)->recordCallFailure(
+            '/host/processes/01m8qmg7np6xbrc85f9ajm011e/output',
+            FailedHostCallData::UNANSWERED,
+            'connection refused',
+            CarbonImmutable::now(),
+        );
+
+        $this->journal->hostCall($host, 'POST', self::ANSWERED_ROUTE)->assertSuccessful();
+
+        $answered = Host::query()->findOrFail($host->hostId);
+        $this->assertSame([null, null, true], [$answered->link_failure, $answered->failing_since, $answered->isReachable()]);
     }
 
     public function test_the_candidate_scopes_name_hosts_strictly_past_their_cutoffs(): void

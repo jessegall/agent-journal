@@ -11,12 +11,14 @@ import RunningCommand from "./RunningCommand.vue";
 /**
  * The row above a chat's composer that names its agent: on the left what it does now, on the right its mark, name,
  * and the model and effort it runs, which open the agent's own menu. The one action a state needs, such as a failed
- * start's, sits beside it. Side by side each column has its own row.
+ * start's, sits beside it. Side by side each column has its own row. Above the composer of an empty chat only the
+ * agent's menu shows: nothing has run yet, so there is no status to tell.
  */
 const props = defineProps<{
     agent: AgentOptionData;
     inboxId: string;
     seed: RunningCommandData | null;
+    isMenuOnly?: boolean;
 }>();
 
 const emit = defineEmits<{ switchDriver: []; sessionEnded: [] }>();
@@ -30,9 +32,13 @@ const settings = computed(() =>
 <template>
     <div class="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1" data-agent-row>
         <div class="min-w-0 flex-1">
-            <RunningCommand :agent="agent" :inbox-id="inboxId" :seed="seed" />
+            <template v-if="!isMenuOnly">
+                <RunningCommand :agent="agent" :inbox-id="inboxId" :seed="seed" />
+            </template>
         </div>
-        <AgentSessionActions :key="`${agent.id}-${agent.sessionGeneration}`" :agent="agent" />
+        <template v-if="!isMenuOnly">
+            <AgentSessionActions :key="`${agent.id}-${agent.sessionGeneration}`" :agent="agent" />
+        </template>
         <AgentMenu :agent="agent" @switch-driver="emit('switchDriver')" @ended="emit('sessionEnded')">
             <template #trigger>
                 <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">

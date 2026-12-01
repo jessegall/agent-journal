@@ -248,7 +248,7 @@ describe("ChatPane", () => {
         expect(pane.find("[data-running-line]").exists()).toBe(false);
         expect(pane.get("[data-running-idle]").text()).toBe("Working");
     });
-    it("centers the composer while the chat holds no message, and puts it at the bottom once it does", async () => {
+    it("centers the composer with only the agent menu above it while the chat holds no message, and puts it at the bottom once it does", async () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const mountWith = (hasEntries: boolean) =>
             mount(ChatPane, {
@@ -262,6 +262,9 @@ describe("ChatPane", () => {
         const empty = mountWith(false);
         await flushPromises();
         expect(empty.get('[aria-label="Composer"]').classes()).toContain("mb-auto");
+        expect(empty.find('[aria-label="Messages"]').exists()).toBe(false);
+        expect(empty.find("[data-agent-row]").exists()).toBe(true);
+        expect(empty.find("[data-running-strip]").exists()).toBe(false);
 
         const talking = mountWith(true);
         await flushPromises();

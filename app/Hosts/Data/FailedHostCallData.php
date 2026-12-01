@@ -12,10 +12,24 @@ use Spatie\LaravelData\Data;
  */
 final class FailedHostCallData extends Data
 {
+    /**
+     * The status of a call nothing answered, such as while the journal restarted.
+     */
+    public const int UNANSWERED = 0;
+
     public function __construct(
         public readonly string $route,
         public readonly int $status,
         public readonly string $reason,
         public readonly string $since,
     ) {}
+
+    /**
+     * Whether nothing answered the call. Such a failure is over once the host's report of it is answered, since that
+     * answer proves the journal reachable again.
+     */
+    public function wasUnanswered(): bool
+    {
+        return $this->status === self::UNANSWERED;
+    }
 }

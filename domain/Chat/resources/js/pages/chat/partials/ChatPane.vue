@@ -2,6 +2,7 @@
 import { useAppContext } from "@library/appContext";
 import { router } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue";
+import type { ComponentPublicInstance } from "vue";
 import { arrivalAnnouncement } from "../../../composables/arrivalAnnouncement";
 import { useChatTimeline } from "../../../composables/useChatTimeline";
 import { openedRecordOf, recordKey } from "../../../recordPanel";
@@ -87,11 +88,6 @@ const selected = computed(() => {
 
     return props.chat.agents.find((agent) => agent.id === wanted);
 });
-// A chat with no message yet, none sent nor refused: its composer stands in the middle until the first message, with
-// only the start's own log above it.
-const isEmptyChat = computed(
-    () => timeline.entries.value.length === 0 && pending.value.length === 0 && refused.value.length === 0,
-);
 // The chosen agent while its status offers to stop its turn: the composer then shows Stop beside Send.
 const workingAgent = computed(() =>
     selected.value?.status.actions.some((action) => action.type === "interrupt") === true ? selected.value : null,
@@ -207,6 +203,46 @@ const refused = computed(() =>
         reason: owner.value?.refusalOf(entry.intentKey) ?? "",
     })),
 );
+
+// A chat with no message yet, none sent nor refused: its composer stands in the middle until the first message, with
+// only the start's own log above it.
+const isEmptyChat = computed(
+    () => timeline.entries.value.length === 0 && pending.value.length === 0 && refused.value.length === 0,
+);
+
+const composerView = useTemplateRef<ComponentPublicInstance>("composerView");
+
+// The first message moves the composer from the middle of the empty chat down to its place: it slides there.
+watch(
+    isEmptyChat,
+    (isEmpty, wasEmpty) => {
+        const composer = composerView.value?.$el as HTMLElement | undefined;
+
+        if (isEmpty || !wasEmpty || composer === undefined) {
+            return;
+        }
+
+        const centeredTop = composer.getBoundingClientRect().top;
+        void nextTick(() => slideFrom(composer, centeredTop));
+    },
+    { flush: "pre" },
+);
+
+/**
+ * Moves the element back to where it stood, then lets it glide to its new place; with reduced motion it simply jumps.
+ */
+function slideFrom(element: HTMLElement, formerTop: number): void {
+    const distance = formerTop - element.getBoundingClientRect().top;
+
+    if (distance === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+    }
+
+    element.animate([{ transform: `translateY(${distance}px)` }, { transform: "translateY(0)" }], {
+        duration: 360,
+        easing: "cubic-bezier(0.2, 0, 0, 1)",
+    });
+}
 
 /**
  * The record a chat event shows, open beside the chat: the one the user chose, else the newest that still runs, such
@@ -407,6 +443,7 @@ watch(isShown, readOnOpen);
                         data-chat-shown
                     >
                         <MessageList
+                            v-if="!isEmptyChat"
                             :key="conversation.inboxId"
                             :runs="runs"
                             :entries="timeline.entries.value"
@@ -440,6 +477,7 @@ watch(isShown, readOnOpen);
                         <template v-if="selected">
                             <AgentRow
                                 :agent="selected"
+                                :is-menu-only="isEmptyChat"
                                 :inbox-id="conversation.inboxId"
                                 :seed="conversation.runningCommand"
                                 @switch-driver="openSwitch"
@@ -460,6 +498,7 @@ watch(isShown, readOnOpen);
                 <!-- While the start's steps play they stand alone; the composer comes once the start is done. -->
                 <Composer
                     v-if="!startsChat"
+                    ref="composerView"
                     :class="{ 'mb-auto': isEmptyChat }"
                     :draft-key="key"
                     :agent="agentIdsInChat.length === 1 ? (selected?.id ?? null) : null"
