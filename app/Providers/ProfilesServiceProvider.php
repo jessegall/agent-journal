@@ -147,7 +147,6 @@ final class ProfilesServiceProvider extends ServiceProvider
 
         $authorizers->register(Agent::class, ProfileAuthorizerProvider::class);
         $this->loadCoreRoutes('profiles/web.php');
-        $this->loadCoreRoutes('profiles/sign-in-host.php');
     }
 
     /**

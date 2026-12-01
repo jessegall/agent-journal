@@ -248,9 +248,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $actors->registerLabels(Agent::class, AgentLabels::class);
         $actors->registerVisibility(Agent::class, AgentVisibility::class);
         $this->loadCoreRoutes('agents/agents.php');
-        $this->loadCoreRoutes('agents/host.php');
-        $this->loadCoreRoutes('agents/host-protocol.php');
-        $this->loadCoreRoutes('agents/releases.php');
 
         $assignments->registerAssignees(new AssigneeDefinition(Agent::storedType(), AgentAssignees::class));
 
