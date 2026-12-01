@@ -8,14 +8,11 @@ use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\MenuProvider;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\SidebarGroupProvider;
-use App\Navigation\Exceptions\ClientComponentMissing;
 use App\Navigation\Exceptions\ClientKeyInvalid;
 use App\Navigation\Exceptions\ClientResolverInvalid;
 use App\Records\Contracts\TypeProvider;
 use App\Support\DeclaredType;
-use App\Support\ProjectCode;
 use App\Support\Reflector;
-use App\Values\FilePath;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;
 
@@ -134,60 +131,6 @@ final readonly class DomainClient
         return "{$this->key}.{$key}";
     }
 
-    public function rendererFile(string $path): string
-    {
-        if (preg_match('~\A[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*/[A-Z][A-Za-z0-9]*\z~', $path) !== 1) {
-            throw ClientComponentMissing::outsideOwner($this->key, $path);
-        }
-
-        $code = ProjectCode::ofProcess();
-        $root = $code->projectPathOf($this->rendererRoot());
-        $folder = $root;
-
-        foreach (explode('/', "{$path}.vue") as $name) {
-            $entry = $folder->child($name);
-
-            if (! array_any($code->folder($folder->child('*'))->paths(), fn (FilePath $file) => $file == $entry)) {
-                throw ClientComponentMissing::at($this->key, $entry->relative);
-            }
-
-            $folder = $entry;
-        }
-
-        $parent = $folder->parent();
-        $entries = $code->folder($parent->child('*'))->entries;
-
-        if (! array_any($entries, fn ($entry) => $entry->path == $folder && $entry->isFile())) {
-            throw ClientComponentMissing::at($this->key, $folder->relative);
-        }
-
-        $file = $code->realPathOf($folder);
-
-        if (! str_starts_with($file, $code->realPathOf($root).'/')) {
-            throw ClientComponentMissing::outsideOwner($this->key, $path);
-        }
-
-        return $file;
-    }
-
-    private function rendererRoot(): string
-    {
-        if ($this->namespace === self::CORE_NAMESPACE) {
-            return dirname(__DIR__, 3).'/resources/js';
-        }
-
-        return $this->scriptFolder;
-    }
-
-    /**
-     * The folder of the owner's page: pages/<key> under its script folder, holding the components it declares and,
-     * in partials, the ones only they use.
-     */
-    public function pageFolder(): string
-    {
-        return "{$this->scriptFolder}/pages/{$this->key}";
-    }
-
     /**
      * Checks the contract of a section resolver or another declared role.
      *
@@ -197,26 +140,6 @@ final readonly class DomainClient
     {
         if (! Reflector::factory()->isSubclassOf($className, $interface)) {
             throw ClientResolverInvalid::notA($declaration, $className, $interface);
-        }
-    }
-
-    /**
-     * Whether the class is in this owner's namespace: App for Core's page owners, laid out by role, or the
-     * package's own.
-     */
-    public function owns(string $className): bool
-    {
-        return str_starts_with($className, $this->namespace.'\\');
-    }
-
-    /**
-     * Refuses an action controller that is not an invokable class of the declaring owner.
-     */
-    public function assertInvokableController(string $declaration, string $controller): void
-    {
-        if (! $this->owns($controller) || ! Reflector::exists($controller)
-            || ! Reflector::of($controller)->hasMethod('__invoke')) {
-            throw ClientResolverInvalid::controllerNotOwned($declaration, $controller);
         }
     }
 
@@ -272,5 +195,14 @@ final readonly class DomainClient
     {
         return in_array($className, $this->types, true)
             || ($this->namespace !== self::CORE_NAMESPACE && $this->owns($className));
+    }
+
+    /**
+     * Whether the class is in this owner's namespace: App for Core's page owners, laid out by role, or the
+     * package's own.
+     */
+    public function owns(string $className): bool
+    {
+        return str_starts_with($className, $this->namespace.'\\');
     }
 }

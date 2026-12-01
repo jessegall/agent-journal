@@ -61,15 +61,4 @@ final class ClientResolverInvalid extends ClientDeclarationError
             ),
         );
     }
-
-    public static function controllerNotOwned(string $declaration, string $controller): self
-    {
-        return new self(
-            sprintf(
-                '%s names the controller %s, which is not an invokable class of the declaring domain.',
-                $declaration,
-                $controller,
-            ),
-        );
-    }
 }
