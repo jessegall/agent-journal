@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recent activity panel and its states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.th{--focus:#262422;--bg:#ffffff;--raised:#f7f6f4;--hover:#efedea;--sel:#e8e5e1;--bubble:#f4f2ef;--bubble-agent:#f8f7f5;--code-bg:#f6f5f2;--border-2:#dcd8d3;--border-3:#ccc7c1;--line:#e9e6e2;--text:#1c1a18;--text-2:#4a4540;--text-3:#625c56;--text-4:#6f6962;--danger:#bf4f3d;--page:#eceae8;--shadow-pop:0 6px 20px rgba(20,22,30,.13);
+--sx-key:#9a4a12;--sx-str:#2e6b34;--sx-num:#1f5fae;--sx-lit:#8a3e8c;--sx-punct:#7a736c;--skel:#ebe8e4}
+.th.dark{--focus:#e8e6e3;--bg:#141312;--raised:#1a1817;--hover:#201e1c;--sel:#252220;--bubble:#1c1a18;--bubble-agent:#181716;--code-bg:#131211;--border-2:#33302d;--border-3:#3f3b37;--line:#252220;--text:#e9e6e2;--text-2:#b0aaa3;--text-3:#a09a93;--text-4:#9a948d;--danger:#df8b7e;--page:#060505;--shadow-pop:0 8px 22px rgba(0,0,0,.5);
+--sx-key:#e6a679;--sx-str:#a3cf9b;--sx-num:#93b8ee;--sx-lit:#d7a2db;--sx-punct:#8f8983;--skel:#24211f}
+.th{font-family:'Geist',-apple-system,'Segoe UI',system-ui,sans-serif;font-size:13px;line-height:1.45;color:var(--text);background:var(--page);-webkit-font-smoothing:antialiased}
+.th svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace}
+.sechead{margin:0 0 20px}
+.sechead h2{margin:0;font-size:16px;font-weight:600}
+.sechead p{margin:2px 0 0;font-size:12px;color:var(--text-3)}
+.grid{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:32px 24px}
+.cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cell.ctx{grid-column:1 / -1}
+.cap{font-size:12px;color:var(--text-2);height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap b{font-weight:600;color:var(--text)}
+.ctxrow{display:flex;height:560px;border:1px solid var(--border-2);border-radius:12px;overflow:hidden;background:var(--bg)}
+.chat{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 28px}
+.chat .stream{flex:1;display:flex;flex-direction:column;gap:20px;padding-top:24px}
+.me{align-self:flex-end;max-width:70%;background:var(--bubble);border-radius:10px 10px 4px 10px;padding:8px 12px}
+.ag{max-width:80%;width:fit-content;background:var(--bubble-agent);border-radius:10px 10px 10px 4px;padding:8px 12px}
+.ag .m{font-size:11.5px;color:var(--text-3);margin-bottom:2px}
+.ag .m b{font-weight:500;color:var(--text-2)}
+.comp{margin:0 0 14px;height:58px;border:1px solid var(--border-3);border-radius:14px;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 8px 7px;position:relative}
+.comp .ph{position:absolute;left:12px;top:9px;color:var(--text-4)}
+.agb{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;border-radius:8px;padding:3px 8px 3px 4px;font:inherit;font-size:12.5px;color:var(--text);cursor:pointer}
+.lp{width:420px;height:560px;flex:none;display:flex;flex-direction:column;background:var(--raised);border:1px solid var(--border-2);border-radius:12px;overflow:hidden;box-sizing:border-box}
+.ctxrow .lp{border-width:0 0 0 1px;border-radius:0;height:100%}
+.lph{display:flex;align-items:center;gap:8px;height:52px;flex:none;padding:0 8px 0 14px;border-bottom:1px solid var(--line)}
+.lph .tt{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.25}
+.lph b{font-weight:600}
+.lph small{font-size:11.5px;color:var(--text-3)}
+.ib{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:var(--text-3);border:0;background:transparent;padding:0;cursor:pointer;flex:none}
+.ib:hover{background:var(--hover);color:var(--text)}
+.ib:focus-visible,.rowbtn:focus-visible,.cp:focus-visible,.retry:focus-visible,.fresh:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.lpbody{flex:1;min-height:0;overflow-y:auto;position:relative}
+.rows{list-style:none;margin:0;padding:4px 0}
+.row{border-bottom:1px solid var(--line)}
+.rowbtn{display:flex;align-items:center;gap:8px;width:100%;height:34px;padding:0 12px 0 10px;border:0;background:transparent;font:inherit;color:var(--text);text-align:left;cursor:pointer}
+.rowbtn:hover{background:var(--hover)}
+.row.open>.rowbtn{background:var(--sel)}
+.chev{width:14px;height:14px;color:var(--text-3);transition:transform 120ms cubic-bezier(0.2,0,0,1)}
+.row.open .chev{transform:rotate(90deg)}
+.tool{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.ref{flex:none;font-size:11px;line-height:17px;padding:0 6px;border-radius:4px;color:var(--danger);border:1px solid color-mix(in srgb, var(--danger) 40%, transparent);background:color-mix(in srgb, var(--danger) 8%, transparent)}
+.ms,.tm{flex:none;font-size:11.5px;color:var(--text-3);font-variant-numeric:tabular-nums;text-align:right}
+.ms{width:62px}.tm{width:56px}
+.det{padding:6px 12px 12px 32px;display:flex;flex-direction:column;gap:10px}
+.full{font-size:11.5px;color:var(--text-2);overflow-wrap:anywhere;line-height:1.4}
+.dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.dh span{font-size:11.5px;font-weight:500;color:var(--text-3)}
+.cp{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 5px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:11.5px;color:var(--text-3);cursor:pointer}
+.cp:hover{background:var(--hover);color:var(--text)}
+.code{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--code-bg);padding:8px 10px;font-family:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace;font-size:11.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.code.tall{max-height:220px}
+.jk{color:var(--sx-key)}.js{color:var(--sx-str)}.jn{color:var(--sx-num)}.jb{color:var(--sx-lit)}.jp{color:var(--sx-punct)}
+.skel{display:flex;flex-direction:column;gap:7px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--code-bg);height:96px;box-sizing:border-box}
+.bar{height:9px;border-radius:3px;background:var(--skel);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.bar{animation:none}}
+.note{font-size:12px;color:var(--text-3);display:flex;align-items:center;gap:6px}
+.bad{font-size:12px;color:var(--danger)}
+.srow{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 10px;border-bottom:1px solid var(--line)}
+.srow .bar{height:10px}
+.center{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 40px;gap:4px}
+.center b{font-weight:500;color:var(--text-2);font-size:14px}
+.center p{margin:0;font-size:12px;color:var(--text-3)}
+.retry{margin-top:10px;height:26px;padding:0 10px;border:1px solid var(--border-2);border-radius:7px;background:var(--bg);font:inherit;font-size:12px;color:var(--text);cursor:pointer}
+.end{padding:14px 0 18px;text-align:center;font-size:11.5px;color:var(--text-3)}
+.freshwrap{position:sticky;top:8px;height:0;display:flex;justify-content:center;z-index:2}
+.fresh{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 8px;border-radius:999px;border:1px solid var(--border-3);background:var(--raised);box-shadow:var(--shadow-pop);font:inherit;font-size:12px;color:var(--text);cursor:pointer}
+.fresh svg.i{width:13px;height:13px}
+.spin{width:11px;height:11px;border:1.5px solid color-mix(in srgb, currentColor 30%, transparent);border-top-color:currentColor;border-radius:50%;animation:s .9s linear infinite;display:inline-block;flex:none}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="width: 2744px; height: 2620px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-family: Geist, -apple-system, system-ui, sans-serif">
+<sc-for list="{{ themes }}" as="t" hint-placeholder-count="2">
+<div class="{{ t.cls }}" style="padding: 40px 32px; box-sizing: border-box">
+<div class="sechead">
+<h2>{{ t.name }}</h2>
+<p>Recent activity docks as a side panel at the full height of the chat, so it never changes height. Click a line to open or close it.</p>
+</div>
+<div class="grid">
+<sc-for list="{{ t.panels }}" as="p" hint-placeholder-count="10">
+<div class="{{ p.cellClass }}">
+<div class="cap"><b>{{ p.label }}</b> {{ p.hint }}</div>
+<div class="{{ p.wrapClass }}">
+<sc-if value="{{ p.isCtx }}" hint-placeholder-val="{{ false }}">
+<div class="chat">
+<div class="stream">
+<div class="me">What did you look at before you answered?</div>
+<div class="ag"><div class="m"><b>Ada</b> · 14:32</div>Task 4812 and its overview; the full calls are in my recent activity.</div>
+</div>
+<div class="comp"><span class="ph">Message Ada…</span>
+<button class="agb" type="button"><svg class="i" viewBox="0 0 16 16" style="color:#D97757;width:14px;height:14px" aria-hidden="true"><path d="M8 2v12M2 8h12M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4"></path></svg>Ada</button>
+</div>
+</div>
+</sc-if>
+<section class="lp" aria-label="Recent activity">
+<header class="lph">
+<span class="tt"><b>Recent activity</b><small>Ada's tool calls, newest first</small></span>
+<button class="ib" type="button" aria-label="Close recent activity"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+</header>
+<div class="lpbody">
+<sc-if value="{{ p.isList }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ p.isFresh }}" hint-placeholder-val="{{ false }}">
+<div class="freshwrap"><button class="fresh" type="button"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7"></path></svg>New calls</button></div>
+</sc-if>
+<ul class="rows">
+<sc-for list="{{ p.rows }}" as="r" hint-placeholder-count="8">
+<li class="{{ r.cls }}">
+<button class="rowbtn" type="button" aria-expanded="{{ r.expanded }}" title="{{ r.tool }}" onClick="{{ r.toggle }}">
+<svg class="i chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"></path></svg>
+<span class="tool mono">{{ r.tool }}</span>
+<sc-if value="{{ r.isRefused }}" hint-placeholder-val="{{ false }}"><span class="ref mono">{{ r.outcome }}</span></sc-if>
+<span class="ms">{{ r.ms }}</span>
+<span class="tm">{{ r.time }}</span>
+</button>
+<sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+<div class="det">
+<sc-if value="{{ r.isLongName }}" hint-placeholder-val="{{ false }}"><div class="full mono">{{ r.tool }}</div></sc-if>
+<sc-if value="{{ r.isReading }}" hint-placeholder-val="{{ false }}">
+<div><div class="dh"><span>Arguments</span></div>
+<div class="skel" aria-label="Reading the call"><div class="bar" style="width:40%"></div><div class="bar" style="width:72%"></div><div class="bar" style="width:58%"></div><div class="bar" style="width:30%"></div></div></div>
+<div class="note"><span class="spin"></span>Reading the call…</div>
+</sc-if>
+<sc-if value="{{ r.isUnreadable }}" hint-placeholder-val="{{ false }}">
+<p class="bad" role="alert" style="margin:0">This call could not be read.</p>
+</sc-if>
+<sc-if value="{{ r.isRead }}" hint-placeholder-val="{{ false }}">
+<div>
+<div class="dh"><span>Arguments</span><button class="cp" type="button" aria-label="Copy the arguments"><svg class="i" viewBox="0 0 16 16" style="width:13px;height:13px" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"></path></svg>Copy</button></div>
+<div class="code"><sc-for list="{{ r.args }}" as="ln" hint-placeholder-count="3"><div><sc-for list="{{ ln.tokens }}" as="tk"><span class="{{ tk.c }}">{{ tk.t }}</span></sc-for></div></sc-for></div>
+</div>
+<div>
+<div class="dh"><span>Answer</span><button class="cp" type="button" aria-label="Copy the answer"><svg class="i" viewBox="0 0 16 16" style="width:13px;height:13px" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"></path></svg>Copy</button></div>
+<div class="code"><sc-for list="{{ r.answer }}" as="ln" hint-placeholder-count="6"><div><sc-for list="{{ ln.tokens }}" as="tk"><span class="{{ tk.c }}">{{ tk.t }}</span></sc-for></div></sc-for></div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{ p.isMany }}" hint-placeholder-val="{{ false }}"><div class="end">Older calls are not kept.</div></sc-if>
+</sc-if>
+<sc-if value="{{ p.isReadingLog }}" hint-placeholder-val="{{ false }}">
+<div aria-label="Reading the log">
+<sc-for list="{{ skeletonRows }}" as="s" hint-placeholder-count="9">
+<div class="srow"><div class="bar" style="width:12px"></div><div class="bar" style="{{ s.toolStyle }}"></div><div style="flex:1"></div><div class="bar" style="width:40px"></div><div class="bar" style="width:46px"></div></div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ p.isEmpty }}" hint-placeholder-val="{{ false }}">
+<div class="center"><b>No tool calls yet</b><p>The tools Ada calls show here as it works.</p></div>
+</sc-if>
+<sc-if value="{{ p.isUnreadableLog }}" hint-placeholder-val="{{ false }}">
+<div class="center" role="alert"><b>The log could not be read</b><p>The journal did not answer. Nothing was lost.</p><button class="retry" type="button">Try again</button></div>
+</sc-if>
+</div>
+</section>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2744,"height":2620}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { flips: {} };
+  }
+
+  calls() {
+    return [
+      { id: 'c1', tool: 'task_show', ms: 41, time: '14:32:07', args: { task: 4812 }, answer: { task: { number: 4812, title: 'Agent tool call log', status: 'open', plan: null, holder: { type: 'agent', name: 'Ada' }, blockedBy: [], isUrgent: false, estimate: 3, updatedAt: '2026-12-02T14:31:58Z' } } },
+      { id: 'c2', tool: 'worker_dispatch', ms: 6, time: '14:31:52', refused: 'not_entitled', args: { task: 4812, model: 'opus' }, answer: { refused: { code: 'not_entitled', reason: 'A read-only helper cannot dispatch a worker.' } } },
+      { id: 'c3', tool: 'task_overview_with_children_linked_documents_and_open_questions', ms: 212, time: '14:31:40', args: { task: 4790, depth: 2, includeClosed: false }, answer: { task: 4790, children: [4791, 4792], documents: [{ number: 311, title: 'Tool call log' }], questions: [] } },
+      { id: 'c4', tool: 'inbox_history', ms: 18, time: '14:31:02', detail: 'reading', args: {}, answer: {} },
+      { id: 'c5', tool: 'doc_show', ms: 1204, time: '14:30:44', args: { document: 311, revision: null }, answer: { document: { number: 311, title: 'Agent tool call log', abstract: 'Where the log opens, how a call reads, and what each state shows.', author: { type: 'agent', name: 'Ada' }, sections: [
+        { heading: 'Where it opens', words: 214, text: 'The log opens from the clock button in the header of the agent menu and docks as a side panel beside the chat.' },
+        { heading: 'A line', words: 168, text: 'Each line names the tool, a refusal code when the call was refused, how long it took and when it was made.' },
+        { heading: 'Opening a line', words: 302, text: 'Opening a line reads the call and shows its arguments and its answer as highlighted JSON, each in a box of its own.' },
+        { heading: 'States', words: 241, text: 'Reading, empty, could not be read, a call still reading and many calls that scroll inside the fixed height.' },
+        { heading: 'Light and dark', words: 96, text: 'Every colour is a token of the app, with a syntax palette for each theme.' }
+      ], revisions: [12, 11, 10, 9, 8, 7], isShared: true, updatedAt: '2026-12-02T14:28:10Z' } } },
+      { id: 'c6', tool: 'memory_recall', ms: 9, time: '14:30:11', detail: 'unreadable', args: {}, answer: {} },
+      { id: 'c7', tool: 'search_find', ms: 133, time: '14:29:58', args: { words: 'tool call log' }, answer: { hits: [{ type: 'task', number: 4812 }, { type: 'document', number: 311 }, { type: 'message', number: 42122 }] } },
+      { id: 'c8', tool: 'output_read', ms: 15, time: '14:29:30', args: { output: 9921, lines: '1-40' }, answer: { lines: 40, more: true } }
+    ];
+  }
+
+  manyCalls() {
+    const names = ['task_show', 'inbox_history', 'doc_show', 'search_find', 'output_read', 'memory_recall', 'task_list', 'proof_list', 'plan_context', 'message_send'];
+    const out = [];
+    for (let i = 0; i < 40; i++) {
+      const total = 14 * 3600 + 32 * 60 + 7 - i * 23;
+      const hh = Math.floor(total / 3600), mm = Math.floor(total / 60) % 60, ss = total % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      const call = { id: 'm' + i, tool: names[i % names.length], ms: [41, 6, 212, 18, 88, 9, 133, 15][i % 8], time: pad(hh) + ':' + pad(mm) + ':' + pad(ss), args: { page: 1 }, answer: { ok: true } };
+      if (i === 5 || i === 17) { call.refused = 'task_missing'; }
+      out.push(call);
+    }
+    return out;
+  }
+
+  views() {
+    return [
+      { id: 'listed', label: 'A call opened', hint: 'arguments and answer, highlighted', open: ['c1'] },
+      { id: 'refused', label: 'A refused call', hint: 'its code in red, its answer the refusal', open: ['c2'] },
+      { id: 'longName', label: 'A long tool name', hint: 'cut off on the line, whole once opened', open: ['c3'] },
+      { id: 'detail', label: 'Detail still reading', hint: 'and one call that could not be read', open: ['c4', 'c6'] },
+      { id: 'longJson', label: 'A long answer', hint: 'scrolls inside its own box', open: ['c5'] },
+      { id: 'many', label: 'Many calls', hint: 'the list scrolls; new calls wait behind a button', open: [], many: true },
+      { id: 'reading', label: 'Reading the log', hint: 'skeleton lines at the same height', state: 'reading' },
+      { id: 'empty', label: 'No calls yet', hint: '', state: 'empty' },
+      { id: 'unreadable', label: 'The log could not be read', hint: '', state: 'unreadable' }
+    ];
+  }
+
+  tokenLines(value) {
+    const text = JSON.stringify(value, null, 2);
+    const pattern = /("(?:\\.|[^"\\])*")(\s*:)?|(true|false|null)|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|([{}\[\],])|(\s+)/g;
+    return text.split('\n').map((line) => {
+      const tokens = [];
+      let m;
+      pattern.lastIndex = 0;
+      while ((m = pattern.exec(line)) !== null) {
+        if (m[1] !== undefined) {
+          if (m[2] !== undefined) { tokens.push({ t: m[1], c: 'jk' }); tokens.push({ t: m[2], c: 'jp' }); }
+          else { tokens.push({ t: m[1], c: 'js' }); }
+        } else if (m[3] !== undefined) { tokens.push({ t: m[3], c: 'jb' }); }
+        else if (m[4] !== undefined) { tokens.push({ t: m[4], c: 'jn' }); }
+        else if (m[5] !== undefined) { tokens.push({ t: m[5], c: 'jp' }); }
+        else { tokens.push({ t: m[6], c: '' }); }
+      }
+      return { tokens };
+    });
+  }
+
+  row(key, view, call) {
+    const flipKey = key + ':' + call.id;
+    const startsOpen = view.open.indexOf(call.id) !== -1;
+    const open = this.state.flips[flipKey] ? !startsOpen : startsOpen;
+    const detail = call.detail || 'read';
+    return {
+      tool: call.tool,
+      ms: call.ms.toLocaleString('en-US') + ' ms',
+      time: call.time,
+      isRefused: Boolean(call.refused),
+      outcome: call.refused || '',
+      open,
+      expanded: open ? 'true' : 'false',
+      cls: open ? 'row open' : 'row',
+      isLongName: call.tool.length > 34,
+      isReading: detail === 'reading',
+      isUnreadable: detail === 'unreadable',
+      isRead: detail === 'read',
+      args: open && detail === 'read' ? this.tokenLines(call.args) : [],
+      answer: open && detail === 'read' ? this.tokenLines(call.answer) : [],
+      toggle: () => this.setState({ flips: { ...this.state.flips, [flipKey]: !this.state.flips[flipKey] } })
+    };
+  }
+
+  panel(themeKey, view, isCtx) {
+    const key = themeKey + ':' + (isCtx ? 'ctx' : view.id);
+    const state = view.state || 'listed';
+    const calls = view.many ? this.manyCalls() : this.calls();
+    return {
+      label: isCtx ? 'In the chat' : view.label,
+      hint: isCtx ? 'the panel docks on the right of the chat and keeps its full height' : view.hint,
+      isCtx,
+      cellClass: isCtx ? 'cell ctx' : 'cell',
+      wrapClass: isCtx ? 'ctxrow' : '',
+      isList: state === 'listed',
+      isFresh: Boolean(view.many),
+      isMany: Boolean(view.many),
+      isReadingLog: state === 'reading',
+      isEmpty: state === 'empty',
+      isUnreadableLog: state === 'unreadable',
+      rows: state === 'listed' ? calls.map((call) => this.row(key, view, call)) : []
+    };
+  }
+
+  renderVals() {
+    const views = this.views();
+    const themes = [{ key: 'light', name: 'Light', cls: 'th' }, { key: 'dark', name: 'Dark', cls: 'th dark' }];
+    const widths = [62, 48, 70, 40, 55, 66, 44, 58, 50, 62, 47, 69, 52];
+    return {
+      skeletonRows: widths.map((w) => ({ toolStyle: 'width:' + w * 2 + 'px' })),
+      themes: themes.map((t) => ({
+        name: t.name,
+        cls: t.cls,
+        panels: [this.panel(t.key, views[0], true)].concat(views.map((v) => this.panel(t.key, v, false)))
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
