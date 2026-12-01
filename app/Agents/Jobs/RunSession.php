@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Jobs;
 
 use App\Agents\Commands\FailTurn\FailTurnCommand;
+use App\Agents\Commands\ResumeAgent\ResumeAgentCommand;
 use App\Agents\Commands\RunSession\RunSessionCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Bus\Contracts\JournalCommands;
@@ -34,10 +35,17 @@ final class RunSession implements ShouldQueueAfterCommit
      */
     public function handle(JournalCommands $commands): void
     {
-        // The turn shows as starting while its container is made, in a commit of its own.
-        $commands->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($this->agentId));
-
         try {
+            // An agent whose session was ended starts a new one like it; the turn shows as starting while its
+            // container is made, each in a commit of its own.
+            $commands->runAsJournal(
+                CommandEntry::DriverWorker,
+                'session resume',
+                new ResumeAgentCommand($this->agentId),
+            );
+
+            $commands->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($this->agentId));
+
             $commands->runAsJournal(
                 CommandEntry::DriverWorker,
                 'session run',

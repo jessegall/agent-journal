@@ -7,6 +7,7 @@ namespace App\Actors;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\AgentTexts;
 use App\Agents\Jobs\RunSession;
+use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Support\ActorReference;
 use App\Values\AgentText;
@@ -14,7 +15,8 @@ use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Asks an agent to look at what is new for it: an agent whose session is idle gets a queued run whose prompt is to
- * read and answer its new messages; a run still going finds them through its hooks; an agent with no session runs none.
+ * read and answer its new messages, and one whose session was ended gets a new session for that run; a run still going
+ * finds them through its hooks; an agent that never ran, or a retired one, runs none.
  */
 final readonly class ActorAttention implements ActorAttentionContract
 {
@@ -26,7 +28,7 @@ final readonly class ActorAttention implements ActorAttentionContract
             return AttentionOutcome::noRuntime();
         }
 
-        if (AgentSession::findLiveOf($actor->id) === null) {
+        if (! self::canRun($actor->id)) {
             return AttentionOutcome::noRuntime();
         }
 
@@ -34,5 +36,18 @@ final readonly class ActorAttention implements ActorAttentionContract
         $this->jobs->dispatch(new RunSession($actor->id, $prompt));
 
         return AttentionOutcome::accepted($origin->keyFor($actor), 0);
+    }
+
+    /**
+     * Whether the agent runs a session, or ran one before and is not retired, so a new one can start like it.
+     */
+    private static function canRun(string $agentId): bool
+    {
+        if (AgentSession::findLiveOf($agentId) !== null) {
+            return true;
+        }
+
+        return AgentSession::findLatestOf($agentId) !== null
+            && Agent::findWithId($agentId)->exists(fn (Agent $agent) => ! $agent->isRetired());
     }
 }
