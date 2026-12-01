@@ -9,7 +9,6 @@ use App\Api\SignedCall;
 use App\Hosts\EnrolledHost;
 use App\Sessions\AgentClientSettings;
 use App\Support\AgentContext;
-use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Http\Client\Request;
@@ -73,7 +72,7 @@ trait SendsRequests
     }
 
     /**
-     * A call the start signs with the credential it was issued, the named one or a TestStart the test made, over
+     * A call the start sends with the token it was issued, the named one or a TestStart the test made, with
      * exactly this method, target and body.
      *
      * @param  array<string, mixed>|string|null  $body  an array is sent as JSON, a string as it is
@@ -85,20 +84,10 @@ trait SendsRequests
         string $method,
         string $target,
         array|string|null $body = null,
-        string|null $callId = null,
-        CarbonImmutable|null $issuedAt = null,
         array $headers = [],
     ): TestResponse {
         $content = self::contentOf($body);
-        $signed = $this->signerOf($start)->serverHeaders(
-            $content,
-            $callId ?? 'call-'.bin2hex(random_bytes(4)),
-            ($issuedAt ?? CarbonImmutable::now())->getTimestamp(),
-            method: $method,
-            target: $target,
-        );
-
-        $server = [...$signed, ...$headers];
+        $server = [...$this->signerOf($start)->serverHeaders(), ...$headers];
 
         return $this->sendSigned(fn () => $this->test->call($method, $target, server: $server, content: $content));
     }
@@ -115,7 +104,6 @@ trait SendsRequests
         string $tool,
         array $arguments = [],
         int|string $rpcId = 1,
-        string|null $callId = null,
         array $headers = [],
     ): TestResponse {
         $frame = json_encode([
@@ -125,7 +113,7 @@ trait SendsRequests
             'params' => ['name' => $tool, 'arguments' => (object) $arguments],
         ], JSON_THROW_ON_ERROR);
 
-        return $this->mcpFrame($start, $frame, $headers, callId: $callId);
+        return $this->mcpFrame($start, $frame, $headers);
     }
 
     /**
@@ -139,10 +127,8 @@ trait SendsRequests
         TestStart|string $start,
         string $frame,
         array $headers = [],
-        CarbonImmutable|null $issuedAt = null,
-        string|null $callId = null,
     ): TestResponse {
-        return $this->agentCall($start, 'POST', self::MCP_ROUTE, $frame, $callId, $issuedAt, $headers);
+        return $this->agentCall($start, 'POST', self::MCP_ROUTE, $frame, $headers);
     }
 
     /**
@@ -157,14 +143,13 @@ trait SendsRequests
         string $method,
         array $params = [],
         array $headers = [],
-        CarbonImmutable|null $issuedAt = null,
     ): TestResponse {
         $frame = json_encode(
             ['jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => (object) $params],
             JSON_THROW_ON_ERROR,
         );
 
-        return $this->mcpFrame($start, $frame, $headers, $issuedAt);
+        return $this->mcpFrame($start, $frame, $headers);
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support\Entries;
 
-use App\Hosts\EnrolledHost;
 use App\Support\Reflector;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
@@ -87,10 +86,6 @@ abstract class RouteEntryTestCase extends TestCase
             $this->journal->heartbeatOf($this->startOf($call));
         }
 
-        if ($call->caller === Caller::SharedHost || $call->caller === Caller::RelayHost) {
-            $this->journal->markHostAnswered($this->hostOf($call));
-        }
-
         return $call;
     }
 
@@ -115,13 +110,6 @@ abstract class RouteEntryTestCase extends TestCase
                 $call->payload,
                 headers: $call->headers,
             ),
-            Caller::SharedHost, Caller::RelayHost => $this->journal->hostCall(
-                $this->hostOf($call),
-                $method,
-                $target,
-                $call->payload,
-                headers: $call->headers,
-            ),
             Caller::DeviceGrant => $this->json(
                 $method,
                 $target,
@@ -141,7 +129,7 @@ abstract class RouteEntryTestCase extends TestCase
     }
 
     /**
-     * A public call: signed by the host it names when its controller verifies the host itself, else sent as it is.
+     * A public call, sent as it is.
      *
      * @param  array<string, mixed>  $parameters
      * @param  array<string, mixed>  $query
@@ -149,16 +137,6 @@ abstract class RouteEntryTestCase extends TestCase
      */
     private function sendPublic(RouteCall $call, array $parameters, array $query): TestResponse
     {
-        if ($call->signer instanceof EnrolledHost) {
-            return $this->journal->hostCall(
-                $call->signer,
-                $this->entry()->method,
-                $this->targetOf($call),
-                $call->payload,
-                headers: $call->headers,
-            );
-        }
-
         return $this->journal->jsonRoute(
             $this->entry()->method,
             $this->entry()->name,
@@ -216,18 +194,11 @@ abstract class RouteEntryTestCase extends TestCase
 
     private function startOf(RouteCall $call): TestStart|string
     {
-        $this->assertNotInstanceOf(EnrolledHost::class, $call->signer, 'An agent call is signed by a start.');
         $this->assertNotNull($call->signer, 'An agent call is signed by a start: name it in RouteCall::as.');
 
         return $call->signer;
     }
 
-    private function hostOf(RouteCall $call): EnrolledHost
-    {
-        $this->assertInstanceOf(EnrolledHost::class, $call->signer, 'A host call is signed by the host it names.');
-
-        return $call->signer;
-    }
 
     /**
      * A page visit renders one of the pages its controller names in a constant, PAGE or one ending in _PAGE.

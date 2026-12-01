@@ -19,7 +19,6 @@ use App\Models\Accounts\SignInAttempt;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentStackRow;
-use App\Sessions\StartSessions;
 use App\Support\ActorReference;
 use App\Support\StackTransaction;
 use Carbon\CarbonImmutable;
@@ -42,7 +41,6 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Events\TransactionCommitting;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Bus;
-use Tests\Fixtures\Agents\TestSelections;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -472,11 +470,7 @@ final class BaselineTimelinesTest extends TestCase
 
     private function startedSession(): AgentSession
     {
-        $agent = $this->journal->idleAgent('Worker', 'agent')->agentCalled('Worker');
-
-        return $this->app->make(StartSessions::class)
-            ->start($agent, TestSelections::of('claude-code'), TestSelections::requestId())
-            ->session;
+        return $this->journal->idleAgent('Worker')->startSession('Worker', 'Worker')->sessionCalled('Worker');
     }
 
     private function signInAgain(Account $account): SignInAttempt

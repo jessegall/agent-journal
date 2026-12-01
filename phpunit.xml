@@ -19,7 +19,6 @@
             <directory>tests/States</directory>
             <directory>tests/Routes</directory>
             <directory>tests/Mcp</directory>
-            <directory>tests/Hooks</directory>
             <directory>tests/Middleware</directory>
             <directory>tests/Reads</directory>
             <directory>domain/*/tests/Commands</directory>

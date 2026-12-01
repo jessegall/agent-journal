@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\Agents;
+
+use App\Actors\Contracts\CurrentActorSetter;
+use App\Api\SignedCall;
+use App\Models\Agents\Agent;
+use App\Models\Agents\AgentSession;
+use App\Profiles\StartProfilePin;
+use App\Sessions\Contracts\StartTransaction;
+use App\Sessions\States\Support\SessionStateLifecycle;
+use App\Support\ActorReference;
+use App\Support\AgentContext;
+use App\Values\StackTarget;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Application;
+use Tests\Support\TestStartAuthority;
+
+/**
+ * An agent's session the test journal opened, acting as the agent with the token its runs sign their calls with.
+ */
+final readonly class TestStart
+{
+    private function __construct(
+        public Agent $agent,
+        public AgentSession $session,
+        public string $token,
+    ) {}
+
+    public static function of(Agent $agent, AgentSession $session, string $token): self
+    {
+        return new self($agent, $session, $token);
+    }
+
+    /**
+     * Starts a fresh request as this agent and session, binding what the agent middleware binds for its call.
+     */
+    public function startRequest(Application $app): void
+    {
+        $call = new SignedCall('call-1', CarbonImmutable::now(), SignedCall::digestOf(''));
+        $app->forgetScopedInstances();
+        $app->instance(AgentContext::class, AgentContext::ofSession($this->session, $call));
+        $app->make(CurrentActorSetter::class)->set(
+            ActorReference::forAgent($this->agent->id),
+            TestStartAuthority::forAgent($this->agent->id),
+        );
+    }
+
+    public function openStack(Application $app): void
+    {
+        $target = new StackTarget($this->agent->id, $this->session->id);
+        $stacks = $app->make(SessionStateLifecycle::class);
+        $app->make(StartTransaction::class)->runForSession($target->sessionId, fn () => $stacks->open($target));
+    }
+
+    /**
+     * The headers of a call the agent's run sends: its token and a JSON body.
+     *
+     * @return array<string, string>
+     */
+    public function serverHeaders(): array
+    {
+        return [
+            'HTTP_AUTHORIZATION' => "Bearer {$this->token}",
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_ACCEPT' => 'application/json',
+        ];
+    }
+
+    /**
+     * The profile this start was pinned to.
+     */
+    public function pin(): StartProfilePin
+    {
+        return new StartProfilePin((string) $this->session->profile_key, (int) $this->session->profile_revision);
+    }
+}

@@ -12,13 +12,11 @@ use App\Engine\Exceptions\EngineAccessRefused;
 use App\Drivers\Hooks\HookHistoryRetention;
 use App\Models\Agents\AgentStackRow;
 use App\Models\Agents\EngineFrameTime;
-use App\Sessions\StartSessions;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
-use Tests\Fixtures\Agents\TestSelections;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Engine\RunsEnginePasses;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -51,11 +49,9 @@ final class SaveFrameTimesTest extends TestCase
     {
         parent::setUp();
 
-        $session = $this->app->make(StartSessions::class)->start(
-            $this->journal->idleAgent('Test agent', 'agent')->agentCalled('Test agent'),
-            TestSelections::of('claude-code'),
-            TestSelections::requestId(),
-        )->session;
+        $session = $this->journal->idleAgent('Test agent')
+            ->startSession('Test agent', 'Test agent')
+            ->sessionCalled('Test agent');
         $this->target = new StackTarget($session->agent_id, $session->id);
         $this->stack = AgentStackRow::query()->authorizedFor($this->target)->sole();
     }

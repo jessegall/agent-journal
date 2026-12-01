@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Entries;
 
-use App\Hosts\EnrolledHost;
 use Illuminate\Testing\TestResponse;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -21,10 +17,9 @@ abstract class GuardedRouteEntryTestCase extends RouteEntryTestCase
     public function test_a_caller_without_access_is_refused_and_nothing_is_dispatched(): void
     {
         $call = $this->arrangedCall();
-        $stranger = $this->strangerOf($call);
         $this->journal->recordCommands()->recorderReplies($call->replies);
 
-        $this->assertRefused($this->sendAsRefused($call, $stranger));
+        $this->assertRefused($this->sendAsRefused($call));
         $this->journal->assertNothingDispatched();
 
         if ($call->hiddenFrom !== null) {
@@ -35,43 +30,19 @@ abstract class GuardedRouteEntryTestCase extends RouteEntryTestCase
     }
 
     /**
-     * The enrolled host a relay's route refuses, enrolled and answered before anything is recorded; none for another caller.
+     * The call as the route's refused caller: a guest for a user's route, an unsigned call for an agent's, no grant for
+     * a device's, and a signed-in user for a guest's.
      *
-     * @return Option<EnrolledHost>
-     */
-    private function strangerOf(RouteCall $call): Option
-    {
-        if ($call->caller !== Caller::RelayHost) {
-            return None::create();
-        }
-
-        $host = $this->journal->enrolledHost();
-        $this->journal->markHostAnswered($host);
-
-        return new Some($host);
-    }
-
-    /**
-     * The call as the route's refused caller: a guest for a user's route, an unsigned call for an agent's or a host's,
-     * an enrolled host's signature for a relay's, no grant for a device's, and a signed-in user for a guest's.
-     *
-     * @param  Option<EnrolledHost>  $stranger
      * @return TestResponse<Response>
      */
-    private function sendAsRefused(RouteCall $call, Option $stranger): TestResponse
+    private function sendAsRefused(RouteCall $call): TestResponse
     {
         $method = $this->entry()->method;
         $target = $this->targetOf($call);
 
         return match ($call->caller) {
             Caller::User => $this->sendAsGuest($call),
-            Caller::Agent, Caller::SharedHost, Caller::DeviceGrant => $this->json(
-                $method,
-                $target,
-                $call->payload,
-            ),
-            Caller::RelayHost => $this->journal->hostCall(
-                $stranger->get(),
+            Caller::Agent, Caller::DeviceGrant => $this->json(
                 $method,
                 $target,
                 $call->payload,

@@ -35,7 +35,6 @@ use App\Support\StackTransaction;
 use App\Support\Storage\FrameRecord;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
-use Tests\Fixtures\Agents\TestSelections;
 use Tests\Fixtures\Hooks\InMemoryTasks;
 use Tests\Fixtures\Hooks\InMemoryTaskState;
 use Tests\Fixtures\Hooks\ListedCommandParser;
@@ -107,7 +106,14 @@ trait CommittedHookStack
         }
 
         $session = AgentSession::query()->find(TestIds::of(10))
-            ?? new AgentSession()->forceFill(TestSelections::sessionColumns());
+            ?? new AgentSession()->forceFill([
+                'driver_key' => 'claude',
+                'account_id' => TestIds::of(20),
+                'model' => 'haiku',
+                'effort' => 'low',
+                'profile_key' => 'agent',
+                'profile_revision' => 1,
+            ]);
         $session->id = TestIds::of(10);
         $session->agent_id = $agent->id;
         $session->save();

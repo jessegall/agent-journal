@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Messages;
 
-use App\Agents\AgentCreation;
 use App\Agents\Enums\ActivityType;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Events\Messages\MessageSent;
@@ -16,7 +15,6 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Inboxes\InboxMember;
 use App\Models\Messages\Message;
-use App\Sessions\StartSessions;
 use App\Support\ActorReference;
 use App\Support\DomainRegistry;
 use Carbon\CarbonImmutable;
@@ -24,7 +22,6 @@ use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Agents\TestSelections;
 use Tests\Fixtures\Communication\FailingMessageListener;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -163,12 +160,10 @@ final class SendMessageTest extends TestCase
 
     public function test_a_sent_message_keeps_its_indentation(): void
     {
-        $agent = AgentCreation::create('Chat builder', 'agent', $this->localWorkspace());
-        $this->session = $this->app->make(StartSessions::class)->start(
-            $agent,
-            TestSelections::of('claude-code'),
-            TestSelections::requestId(),
-        )->session;
+        $this->session = $this->journal->idleAgent('Chat builder')
+            ->startSession('Chat builder', 'Chat builder')
+            ->sessionCalled('Chat builder');
+        $agent = $this->journal->agentCalled('Chat builder');
         $this->chatInboxId = $this->journal->fixtures(ChatFixtures::class)->pairChat(
             ActorReference::of($this->journal->ownerUser()),
             ActorReference::of($agent),

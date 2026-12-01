@@ -53,32 +53,6 @@ trait OpensRuntimes
     private array $agentScopes = [];
 
     /**
-     * An open headless runtime for the named agent's one session, or for this session, so a command that needs a
-     * runtime to turn request has one.
-     */
-    public function syntheticRuntime(string|AgentSession $agent): self
-    {
-        $intent = new RuntimeIntent(
-            $this->enrolledHost()->hostId,
-            base_path(),
-            'claude-code',
-            '1.0.0',
-            'default',
-            DriverType::Headless,
-            null,
-            null,
-            null,
-        );
-        $this->app->make(AgentRuntimes::class)->open(
-            is_string($agent) ? $this->sessionOf($agent) : $agent,
-            $intent,
-            'start-token',
-        );
-
-        return $this;
-    }
-
-    /**
      * A contained host enrolled under the name, serving the folders, as a server's installation enrols.
      *
      * @param  list<string>  $folders

@@ -109,6 +109,8 @@ abstract class DockerTestCase extends TestCase
     {
         return $this->app->make(Factory::class)
             ->baseUrl('http://docker')
-            ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => config('journal.docker.socket')]]);
+            ->withOptions(['curl' => [
+                CURLOPT_UNIX_SOCKET_PATH => config('journal.docker.socket')
+            ]]);
     }
 }

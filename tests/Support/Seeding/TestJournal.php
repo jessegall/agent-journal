@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Access\AccessSettings;
+use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
+use App\Models\Accounts\Account;
+use App\Sessions\AgentSessions;
+use App\Sessions\SessionTokens;
 use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
 use App\Bus\Enums\CommandEntry;
 use App\Agents\AgentCreation;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
-use App\Agents\Drivers\Contracts\DriverCompatibilities;
 use App\Agents\Enums\AgentPlace;
 use App\Bus\EventUnitLifecycle;
 use App\Hosts\ProcessFeed;
@@ -31,15 +34,12 @@ use App\Projects\CurrentProject;
 use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
 use App\Sessions\Contracts\SessionPolicyReader;
-use App\Sessions\StartedAgent;
-use App\Sessions\StartSessions;
 use App\Sessions\Values\StopIdentity;
 use App\Support\ActorReference;
 use App\Support\Command;
 use App\Support\DomainRegistry;
 use App\Time\Contracts\ServerClock;
 use App\Values\ProjectSelection;
-use App\Values\SelectedDriver;
 use App\Values\StackTarget;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
@@ -49,9 +49,7 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Agents\TestSelections;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Fixtures\Drivers\ShownDriverArrangements;
 use Tests\Fixtures\Projects\LocalAgentProjects;
 use Tests\Support\Assertions\Assert;
 use Tests\Support\Assertions\Facts\JournalFacts;
@@ -90,6 +88,11 @@ final class TestJournal
     private const string OWNER = 'The journal';
 
     /**
+     * The driver a start runs on when the test names none.
+     */
+    private const string TEST_DRIVER = 'claude';
+
+    /**
      * @var array<string, Inbox>
      */
     private array $sharedInboxes = [];
@@ -105,9 +108,16 @@ final class TestJournal
     private array $agents = [];
 
     /**
-     * @var array<string, StartedAgent> each start of an agent, by the name the test gave it
+     * @var array<string, StartedSession> each start of an agent, by the name the test gave it
      */
     private array $starts = [];
+
+    /**
+     * @var array<string, Account> the test account of each driver a start used, by its key
+     */
+    private array $testAccounts = [];
+
+    private bool $hasBuiltInProfiles = false;
 
     /**
      * @var array<string, list<string>> the names of each agent's starts, in the order they were made
@@ -308,7 +318,7 @@ final class TestJournal
 
     /**
      * An agent of the local project on the profile, running one session started as the journal starts one, with its
-     * stack and its driver's runtime, and a personal inbox; the start is named after the agent.
+     * stack and a personal inbox; the start is named after the agent.
      */
     public function agent(
         string $name,
@@ -317,7 +327,6 @@ final class TestJournal
     ): self {
         $this->idleAgent($name, $profile, $project);
         $this->startSession($name, trim($name));
-        $this->syntheticRuntime($name);
 
         return $this;
     }
@@ -356,31 +365,48 @@ final class TestJournal
     }
 
     /**
-     * One more session of the agent, started as the journal starts one, under a parent session when one is named.
+     * One more session of the agent, opened as a start opens one, on a test account of the driver, with the token its
+     * runs sign their calls with.
      */
-    public function startSession(
-        string $agent,
-        string $start,
-        SelectedDriver|null $selection = null,
-        string|null $parent = null,
-    ): self {
+    public function startSession(string $agent, string $start, string $driver = self::TEST_DRIVER): self
+    {
         if (array_key_exists($start, $this->starts)) {
             throw FixtureRefused::occupiedAlias($start, 'start');
         }
 
         $model = $this->agentCalled($agent);
-        $parentSession = $parent === null ? null : $this->sessionCalled($parent);
-        $started = $this->requests->during(static fn () => null, fn () => $this->app->make(StartSessions::class)->start(
-            $model,
-            $selection ?? TestSelections::of('claude-code'),
-            TestSelections::requestId(),
-            $parentSession,
-        ));
+        $this->installBuiltInProfiles();
+        $account = $this->testAccountOf($driver);
+        $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
+            $session = $this->app->make(AgentSessions::class)->start($model, $driver, $account->id, 'haiku', 'low');
+
+            return new StartedSession($session, $this->app->make(SessionTokens::class)->newTokenFor($session));
+        });
         $this->starts[$start] = $started;
         $this->startNames[$agent][] = $start;
         $this->startAgents[$start] = $agent;
 
         return $this;
+    }
+
+    /**
+     * Installs the built-in profiles every start pins, as the installation's seeding does, the first time a start needs
+     * them.
+     */
+    private function installBuiltInProfiles(): void
+    {
+        if (! $this->hasBuiltInProfiles) {
+            $this->runAsJournal(CommandEntry::HostControl, 'built-in profiles', new InstallBuiltInProfilesCommand());
+            $this->hasBuiltInProfiles = true;
+        }
+    }
+
+    /**
+     * The driver's test account, added the first time a start of that driver needs it.
+     */
+    private function testAccountOf(string $driver): Account
+    {
+        return $this->testAccounts[$driver] ??= Account::add($driver, "Test {$driver} account");
     }
 
     /**
@@ -563,17 +589,6 @@ final class TestJournal
     }
 
     /**
-     * Every pinned driver's way of sharing an account's sign-in counts as shown on the real driver from here on, so
-     * its starts run.
-     */
-    public function showDriverArrangements(): self
-    {
-        $this->app->instance(DriverCompatibilities::class, $this->app->make(ShownDriverArrangements::class));
-
-        return $this;
-    }
-
-    /**
      * Agents known only by their id, with no agent row, work in the local project from here on.
      */
     public function placeBareAgentsInLocalProject(): self
@@ -701,7 +716,7 @@ final class TestJournal
         return $this->startOf($agentName)->session;
     }
 
-    public function startOf(string $agentName): StartedAgent
+    public function startOf(string $agentName): StartedSession
     {
         $names = $this->startNames[$agentName] ?? throw FixtureRefused::missingAlias('agent', $agentName, self::OWNER);
 
@@ -717,7 +732,7 @@ final class TestJournal
         return $this->startCalled($start)->session;
     }
 
-    public function startCalled(string $start): StartedAgent
+    public function startCalled(string $start): StartedSession
     {
         return $this->starts[$start] ?? throw FixtureRefused::missingAlias('start', $start, self::OWNER);
     }

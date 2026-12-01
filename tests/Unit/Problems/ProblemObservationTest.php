@@ -52,7 +52,7 @@ final class ProblemObservationTest extends TestCase
     {
         $this->assertNotSame(
             $this->observation()->digest(),
-            $this->observation(subject: new ProblemSubject(ProblemType::HostLink, 'host-2'))->digest(),
+            $this->observation(subject: new ProblemSubject(ProblemType::InstallationService, 'host-2'))->digest(),
         );
     }
 
@@ -69,7 +69,7 @@ final class ProblemObservationTest extends TestCase
         string|null $targetRelease = null,
     ): ProblemObservation {
         return new ProblemObservation(
-            $subject ?? new ProblemSubject(ProblemType::HostLink, 'host-1'),
+            $subject ?? new ProblemSubject(ProblemType::InstallationService, 'host-1'),
             $severity,
             $source,
             CarbonImmutable::parse($since),

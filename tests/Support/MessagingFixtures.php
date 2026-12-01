@@ -109,9 +109,6 @@ trait MessagingFixtures
 
     private function start(string $name): AgentSession
     {
-        $session = $this->journal->idleAgent($name)->startSession($name, $name)->sessionCalled($name);
-        $this->journal->syntheticRuntime($session);
-
-        return $session;
+        return $this->journal->idleAgent($name)->startSession($name, $name)->sessionCalled($name);
     }
 }

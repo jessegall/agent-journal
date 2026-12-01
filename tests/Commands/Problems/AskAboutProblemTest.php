@@ -141,7 +141,7 @@ final class AskAboutProblemTest extends TestCase
     private function problem(): Problem
     {
         return Problem::create(new ProblemObservation(
-            new ProblemSubject(ProblemType::HostLink, '01JHOST0000000000000000001'),
+            new ProblemSubject(ProblemType::InstallationService, '01JHOST0000000000000000001'),
             ProblemSeverity::Error,
             'Host mac-1.home',
             CarbonImmutable::parse('2026-11-28 15:13:00'),

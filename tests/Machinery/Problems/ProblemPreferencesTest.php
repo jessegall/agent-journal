@@ -59,8 +59,8 @@ final class ProblemPreferencesTest extends TestCase
         $problem = Problem::create($this->observation());
         $before = $this->preferences()->allowsAutomaticRepair($problem);
 
-        $this->preferences()->enable($this->owner, ProblemType::HostRelease);
-        $this->preferences()->enable($this->owner, ProblemType::HostRelease);
+        $this->preferences()->enable($this->owner, ProblemType::InstallationService);
+        $this->preferences()->enable($this->owner, ProblemType::InstallationService);
 
         $this->assertFalse($before);
         $this->assertTrue($this->preferences()->allowsAutomaticRepair($problem));
@@ -134,7 +134,7 @@ final class ProblemPreferencesTest extends TestCase
         string $release = '6.2.0',
     ): ProblemObservation {
         return new ProblemObservation(
-            new ProblemSubject(ProblemType::HostRelease, $host),
+            new ProblemSubject(ProblemType::InstallationService, $host),
             ProblemSeverity::Warning,
             'Host mac-1.home',
             CarbonImmutable::parse($since),

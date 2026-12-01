@@ -102,8 +102,8 @@ final class EnableAutoAssignmentTest extends TestCase
     public function test_a_main_agent_enables_named_tasks_by_number_and_shows_the_status(): void
     {
         $owner = $this->journal->ownerUser();
-        $this->main = TestStart::start('agent');
-        $this->worker = TestStart::start('writing-helper');
+        $this->main = $this->journal->signedStart('Main');
+        $this->worker = $this->journal->signedStart('Worker', 'writing-helper');
         $this->journal->relayAgentCommands($this->main);
 
         $tasks = array_map(fn () => Task::factory()->create(), range(1, 3));
