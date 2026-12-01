@@ -535,6 +535,18 @@ return [
 
         'agent_base' => base_path('app/Drivers/resources/Dockerfile'),
         'agent_builds' => storage_path('app/agent-images'),
+
+        /*
+        |--------------------------------------------------------------------------
+        | The journal's address for agents
+        |--------------------------------------------------------------------------
+        |
+        | The app's fixed address on the agent daemon's network, which an agent's
+        | container reaches the journal at as the host journal.
+        |
+        */
+
+        'journal_address' => env('JOURNAL_DOCKER_JOURNAL_ADDRESS', '172.30.209.10'),
     ],
 
     'hooks' => [

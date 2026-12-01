@@ -36,8 +36,11 @@ services:
             retries: 3
             start_period: 60s
         networks:
-            - default
-            - journal-api
+            default:
+            journal-api:
+            # The agent daemon's network, at the fixed address agents' containers reach the journal at.
+            agent-egress:
+                ipv4_address: ${JOURNAL_DOCKER_JOURNAL_ADDRESS:-172.30.209.10}
         # The signed host releases install lines hand out (files.places.releases); the updater publishes one per install.
         volumes:
             - releases:/app/storage/app/releases
@@ -337,8 +340,11 @@ volumes:
             o: "uid=1000,gid=1000,mode=0750"
 
 networks:
-    # The agent daemon's own network, shared with no app, database or cache container.
+    # The agent daemon's network: the daemon and the app, which agents' containers reach the journal at.
     agent-egress:
+        ipam:
+            config:
+                - subnet: 172.30.209.0/24
     # The internal network the app shares with the contained agent host and the sign-in service; it reaches no
     # outside address.
     journal-api:

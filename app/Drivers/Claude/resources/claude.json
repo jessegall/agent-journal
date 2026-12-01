@@ -1,0 +1,9 @@
+{
+    "hasCompletedOnboarding": true,
+    "projects": {
+        "/home/agent": {
+            "hasTrustDialogAccepted": true,
+            "hasCompletedProjectOnboarding": true
+        }
+    }
+}

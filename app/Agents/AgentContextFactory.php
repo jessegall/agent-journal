@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents;
+
+use App\Access\Contracts\StartProfileAdmission;
+use App\Api\SignedCall;
+use App\Exceptions\CredentialRefused;
+use App\Profiles\StartProfilePin;
+use App\Support\AgentContext;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+/**
+ * Builds the context of one agent request from its start token, sent as its bearer token; ids in the body or other
+ * headers count for nothing.
+ */
+final readonly class AgentContextFactory
+{
+    public function __construct(private CredentialLookup $credentials, private StartProfileAdmission $profiles) {}
+
+    /**
+     * The call's context once its token names a live session, with the admitted profile revision its start was
+     * pinned to; any failure is the same refused credential.
+     *
+     * @throws CredentialRefused
+     */
+    public function admit(Request $request): AdmittedAgent
+    {
+        $token = $request->bearerToken() ?? throw CredentialRefused::missing();
+        $session = $this->credentials->sessionFor($token);
+        $pin = new StartProfilePin((string) $session->profile_key, (int) $session->profile_revision);
+        $call = new SignedCall(
+            (string) Str::ulid(),
+            CarbonImmutable::now(),
+            SignedCall::digestOf($request->getContent()),
+        );
+
+        return new AdmittedAgent(
+            AgentContext::ofSession($session, $call),
+            $this->profiles->admit($pin->key, $pin->revision),
+        );
+    }
+}

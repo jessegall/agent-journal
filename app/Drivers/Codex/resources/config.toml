@@ -1,0 +1,11 @@
+# Codex's settings, written before its first start so it asks nothing: hooks on, the workspace trusted and the
+# journal's MCP server, reached with the agent's journal token.
+[features]
+codex_hooks = true
+
+[projects."/home/agent"]
+trust_level = "trusted"
+
+[mcp_servers.journal]
+url = "http://journal:8000/agent/mcp/v1"
+bearer_token_env_var = "JOURNAL_TOKEN"

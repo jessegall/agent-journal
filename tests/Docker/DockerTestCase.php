@@ -38,9 +38,25 @@ abstract class DockerTestCase extends TestCase
     {
         $name = 'journal-docker-test-'.Str::lower(Str::random(8));
         $container = $this->docker()->startContainer(new ContainerStart($image, $name, $command));
-        $this->containerIds[] = $container->id;
+        $this->started($container);
 
         return $container;
+    }
+
+    /**
+     * Marks a container another service started, so it is removed after the test too.
+     */
+    protected function started(Container $container): void
+    {
+        $this->containerIds[] = $container->id;
+    }
+
+    /**
+     * What the container printed on its two streams.
+     */
+    protected function logsOf(Container $container): string
+    {
+        return $this->engine()->get("/containers/{$container->id}/logs?stdout=1&stderr=1")->throw()->body();
     }
 
     /**
@@ -56,7 +72,7 @@ abstract class DockerTestCase extends TestCase
      */
     protected function exitCodeOf(Container $container): int
     {
-        return $this->engine()->timeout(60)->post("/containers/{$container->id}/wait")->throw()->json('StatusCode');
+        return $this->engine()->timeout(600)->post("/containers/{$container->id}/wait")->throw()->json('StatusCode');
     }
 
     protected function docker(): Docker

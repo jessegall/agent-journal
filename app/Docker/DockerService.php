@@ -56,7 +56,11 @@ final readonly class DockerService implements Docker
             ->post('/containers/create?name='.rawurlencode($start->name), [
                 'Image' => $start->image,
                 'Cmd' => $start->command,
-                'HostConfig' => ['Init' => true],
+                'Env' => self::joined($start->environment, '='),
+                'HostConfig' => [
+                    'Init' => true,
+                    'ExtraHosts' => self::joined($start->hosts, ':'),
+                ],
             ])
             ->throw();
         $container = new Container($created->json('Id'), $start->name);
@@ -72,12 +76,23 @@ final readonly class DockerService implements Docker
     }
 
     /**
+     * Each name and its value as one line, such as NAME=value, the way the Engine API takes a list of them.
+     *
+     * @param  array<string, string>  $values
+     * @return list<string>
+     */
+    private static function joined(array $values, string $separator): array
+    {
+        return array_map(fn (string $name) => $name.$separator.$values[$name], array_keys($values));
+    }
+
+    /**
      * The folder as the tar archive Docker takes for a build's context.
      */
     private function contextOf(string $folder): string
     {
         $archive = tempnam(sys_get_temp_dir(), 'docker-context').'.tar';
-        (new PharData($archive))->buildFromDirectory($folder);
+        new PharData($archive)->buildFromDirectory($folder);
         $context = file_get_contents($archive);
         unlink($archive);
 

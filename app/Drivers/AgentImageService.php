@@ -26,12 +26,14 @@ final readonly class AgentImageService
     ) {}
 
     /**
-     * Writes the driver's build folder, its own files and the combined Dockerfile, and returns the image to build.
+     * Writes the driver's build folder, the base's and the driver's own files and the combined Dockerfile, and returns
+     * the image to build.
      */
     public function prepare(AgentDriver $driver): DockerImage
     {
         $folder = "{$this->builds}/{$driver->name()}";
         $this->files->deleteDirectory($folder);
+        $this->files->copyDirectory(dirname($this->base), $folder);
         $this->files->copyDirectory(dirname($driver->dockerfile()), $folder);
         $this->files->put("{$folder}/Dockerfile", $this->dockerfileOf($driver));
 
