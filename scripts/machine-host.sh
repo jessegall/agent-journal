@@ -13,8 +13,8 @@ main() {
     journal_url="http://localhost:$(read_app_port)"
     build_programs "$folder/bin"
     host=$(enroll_machine "$folder" "$journal_url")
-    write_launch_agent "$folder" "$label"
-    restart_launch_agent "$label"
+    write_service "$folder" "$label"
+    restart_service "$label"
     echo "Host $host runs on this machine; its log is $folder/machine-host.log."
 }
 
@@ -45,9 +45,9 @@ enroll_machine() {
     echo "$host"
 }
 
-write_launch_agent() {
+write_service() {
     mkdir -p "$HOME/Library/LaunchAgents"
-    fill_template scripts/machine-host/launch-agent.plist label="$2" folder="$1" home="$HOME" \
+    fill_template scripts/machine-host/service.plist label="$2" folder="$1" home="$HOME" \
         path="$(read_tool_path)" > "$HOME/Library/LaunchAgents/$2.plist"
 }
 
@@ -59,7 +59,7 @@ read_tool_path() {
     echo "$claude:$gh:$PATH"
 }
 
-restart_launch_agent() {
+restart_service() {
     launchctl bootout "gui/$(id -u)/$1" 2>/dev/null || true
     launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$1.plist"
 }

@@ -34,7 +34,7 @@ final class MachineHostTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_a_first_run_builds_the_programs_enrolls_the_machine_and_starts_its_launch_agent(): void
+    public function test_a_first_run_builds_the_programs_enrolls_the_machine_and_starts_its_service(): void
     {
         $run = $this->checkout->runMachineHost();
 
