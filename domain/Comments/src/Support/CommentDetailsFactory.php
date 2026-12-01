@@ -14,14 +14,15 @@ use Domain\Comments\Models\Comment;
 final readonly class CommentDetailsFactory
 {
     /**
-     * A comment as it is shown, its text also as safe HTML.
+     * A comment as it is shown, named by its author's label, its text also as safe HTML.
      */
-    public static function details(Comment $comment): CommentDetails
+    public static function details(Comment $comment, string $authorLabel): CommentDetails
     {
         return new CommentDetails(
             $comment->id,
             $comment->author_type,
             $comment->author_id,
+            $authorLabel,
             $comment->created_at->toIso8601String(),
             $comment->body,
             MarkdownText::safeHtmlOf($comment->body),

@@ -139,6 +139,7 @@ final class PostCommentTest extends TestCase
 
         $this->assertInstanceOf(RecordCommentView::class, $items[0]);
         $this->assertSame(self::QUESTION, $items[0]->comment->body);
+        $this->assertSame($this->journal->ownerUser()->name, $items[0]->comment->authorLabel);
         $this->assertInstanceOf(RecordCommentLocation::class, $location);
         $this->assertSame(sprintf(self::NOTE_LABEL, $this->noteNumber()), $location->target->label);
     }

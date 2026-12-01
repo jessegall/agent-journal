@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Resolvers;
 
+use App\Actors\Contracts\ActorLabels;
 use App\Data\Pages\RecordCard;
 use App\Exceptions\TargetHasNoText;
 use App\Reads\Contracts\TextContent;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\RecordResolver;
+use App\Support\ActorNames;
 use App\Support\BoundedReadBuilder;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
@@ -23,6 +25,7 @@ use Domain\Comments\Data\TextCommentView;
 use Domain\Comments\Exceptions\CommentUnavailable;
 use Domain\Comments\Exceptions\TargetNotCommentable;
 use Domain\Comments\Models\Comment;
+use Domain\Comments\Support\CommentDetailsFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -31,7 +34,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class CommentResolver implements CommentResolverContract
 {
-    public function __construct(private RecordResolver $records) {}
+    public function __construct(private RecordResolver $records, private ActorLabels $labels) {}
 
     public function list(RecordIdentity $target, IdListPage $page): CommentList
     {
@@ -44,9 +47,12 @@ final readonly class CommentResolver implements CommentResolverContract
             ->get();
 
         $shown = $comments->take($page->limit);
+        $names = $this->labels->labelsFor(
+            array_values($shown->map(fn (Comment $comment) => $comment->author())->all()),
+        );
 
         return CommentList::from([
-            'items' => array_values($shown->map(fn (Comment $comment) => self::viewOf($card, $comment))->all()),
+            'items' => array_values($shown->map(fn (Comment $comment) => self::viewOf($card, $comment, $names))->all()),
             'nextAfter' => $comments->count() > $page->limit ? $shown->last()?->id : null,
         ]);
     }
@@ -112,12 +118,19 @@ final readonly class CommentResolver implements CommentResolverContract
         throw TargetNotCommentable::for($target->type);
     }
 
-    private static function viewOf(RecordCard $card, Comment $comment): RecordCommentView|TextCommentView
-    {
+    private static function viewOf(
+        RecordCard $card,
+        Comment $comment,
+        ActorNames $names,
+    ): RecordCommentView|TextCommentView {
+        // An author the journal no longer knows, such as a removed person, is still a comment's author.
+        $author = $names->nameOf($comment->author()) ?? 'Someone who is gone';
+        $details = CommentDetailsFactory::details($comment, $author);
+
         if ($comment->anchor === null) {
-            return new RecordCommentView($card, $comment->details);
+            return new RecordCommentView($card, $details);
         }
 
-        return new TextCommentView($card, $comment->details, $comment->anchor->text());
+        return new TextCommentView($card, $details, $comment->anchor->text());
     }
 }
