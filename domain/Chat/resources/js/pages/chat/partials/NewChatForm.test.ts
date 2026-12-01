@@ -297,6 +297,15 @@ describe("the New chat form", () => {
         expect(posts[0].body).toMatchObject({ place: "machine", driver: "codex", model: "gpt", accountId: null });
     });
 
+    it("says a linked folder's agent runs on that folder's machine, not in a container", async () => {
+        machineHost = true;
+        const view = form();
+        await flushPromises();
+        await pickProject(view, 1);
+
+        expect(view.get('[data-new-chat-row="machine"]').text()).toContain("It runs on Owner laptop");
+    });
+
     it("offers no machine switch while no machine host serves", async () => {
         const view = form();
         await flushPromises();

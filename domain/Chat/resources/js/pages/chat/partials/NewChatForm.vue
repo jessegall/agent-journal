@@ -35,6 +35,19 @@ const choice = useStartDriverChoice(
 );
 const title = ref("");
 const location = ref<ProjectLocationData | null>(null);
+
+/**
+ * Where the agent runs: on this machine, on the machine of a linked folder with the sign-in it keeps there, or in a
+ * container.
+ */
+const placeNote = computed(() => {
+    if (onMachine.value) return "It runs on this machine itself, with its command line, logins and tools, in no project.";
+    if (location.value?.sourceType === "binding") {
+        return `It runs on ${location.value.machine}, signed in with the sign-in that machine keeps for this project.`;
+    }
+
+    return "It runs in a container, apart from this machine.";
+});
 const workspaceMode = ref<"direct" | "worktree" | null>(null);
 const writesDirectly = ref(false);
 const isStarting = ref(false);
@@ -202,13 +215,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
                                 :disabled="isStarting"
                                 data-new-chat-machine
                             />
-                            <p class="m-0 text-small text-text-3">
-                                {{
-                                    onMachine
-                                        ? "It runs on this machine itself, with its command line, logins and tools, in no project."
-                                        : "It runs in a container, apart from this machine."
-                                }}
-                            </p>
+                            <p class="m-0 text-small text-text-3">{{ placeNote }}</p>
                         </div>
                     </div>
                 </template>
