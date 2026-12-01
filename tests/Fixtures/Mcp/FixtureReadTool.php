@@ -53,7 +53,7 @@ final class FixtureReadTool extends JournalReadTool
             'refused' => throw FixtureRecordUnavailable::for($number),
             'broken' => throw FixtureReaderBroke::withSecret(),
             'large' => ToolResult::succeeded(['body' => str_repeat('a', 20 * 1024)], []),
-            'sends' => ToolResult::succeeded(['change' => $this->bus->run(new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'remote_projects'), true, 0))], []),
+            'sends' => ToolResult::succeeded(['change' => $this->bus->run(new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'fix_known_problems'), false, 0))], []),
             'writes' => ToolResult::succeeded(['rows' => $this->database->table('settings_records')->delete()], []),
             default => ToolResult::succeeded(
                 ['number' => $number],

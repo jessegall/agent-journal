@@ -22,12 +22,12 @@ final class ResetPostTest extends GuardedRouteEntryTestCase
 {
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->run(new SetBooleanSettingCommand(new SettingReference('Core', 'remote_projects'), true, 0));
+        $journal->owner()->run(new SetBooleanSettingCommand(new SettingReference('Core', 'fix_known_problems'), false, 0));
 
         return RouteCall::recorded('settings-reset', [])
             ->reply(ResetSettingCommand::class, new SettingsChange('Core', 2, SettingsOutcome::Changed))
             ->expects(ResetSettingCommand::class, [
-                'setting' => new SettingReference('Core', 'remote_projects'),
+                'setting' => new SettingReference('Core', 'fix_known_problems'),
                 'expectedRevision' => 0,
             ]);
     }

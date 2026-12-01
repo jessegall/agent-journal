@@ -167,11 +167,11 @@ final class JournalRecordsCommandsTest extends TestCase
             SetBooleanSettingCommand::class,
             new SettingsChange(SettingRegistry::CORE, 1, SettingsOutcome::Changed),
         );
-        $this->journal->runUnkeyed(new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'remote_projects'), true, 0));
+        $this->journal->runUnkeyed(new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'fix_known_problems'), false, 0));
 
         $this->journal->assertDispatched(
             SetBooleanSettingCommand::class,
-            ['setting' => new SettingReference(SettingRegistry::CORE, 'remote_projects')],
+            ['setting' => new SettingReference(SettingRegistry::CORE, 'fix_known_problems')],
         );
         $this->assertThrows(
             fn () => $this->journal->assertDispatched(

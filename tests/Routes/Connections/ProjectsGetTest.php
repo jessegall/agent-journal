@@ -33,17 +33,6 @@ final class ProjectsGetTest extends GuardedRouteEntryTestCase
         );
     }
 
-    public function test_the_list_address_holds_no_connected_projects(): void
-    {
-        $journal = $this->journal->owner()->installProfiles();
-
-        $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component(ProjectsController::PAGE)
-                ->missing('connections')
-                ->missing('remoteProjects')
-                ->etc(),
-        );
-    }
 
     protected function arrange(TestJournal $journal): RouteCall
     {

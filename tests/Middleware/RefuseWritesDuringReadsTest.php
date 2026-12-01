@@ -26,7 +26,7 @@ final class RefuseWritesDuringReadsTest extends TestCase
     public function test_a_command_run_while_a_condition_evaluates_is_refused_and_writes_nothing(): void
     {
         $this->journal->owner()->actAs('Owner');
-        $command = new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'remote_projects'), true, 0);
+        $command = new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'fix_known_problems'), false, 0);
 
         $this->assertThrows(
             fn () => $this->app->make(ReadOnlyStretch::class)->during('a skill condition', fn () => $this->journal->run($command)),

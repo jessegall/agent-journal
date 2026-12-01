@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\Agents\Drivers\ClaudeCode\Enums\ClaudeCodeTool;
+use App\Drivers\Claude\Enums\ClaudeTool;
 use App\Agents\Inputs\Values\CompactionDetails;
 use App\Agents\Inputs\Values\FileChange;
 use App\Agents\Inputs\Values\FileChanges;
@@ -17,8 +17,8 @@ use App\CommandRules\Enums\CommandEffect;
 use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\ParseOutcome;
 use App\Files\Enums\FileOperation;
-use App\Hooks\Enums\ContextStartType;
-use App\Hooks\Enums\ToolOutcome;
+use App\Drivers\Hooks\Enums\ContextStartType;
+use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Processes\Enums\ShellDialect;
 use App\Sessions\Enums\SessionEndReason;
 use App\Support\Inputs\ContextCompacted;
@@ -106,7 +106,7 @@ final class HookInputs
             ),
             'tool requested' => new ToolRequested(
                 $hook,
-                ClaudeCodeTool::Read->operation(new DriverToolInput(['file_path' => 'app/Models/Task.php'])),
+                ClaudeTool::Read->operation(new DriverToolInput(['file_path' => 'app/Models/Task.php'])),
             ),
             'stop' => new StopRequested($hook, new StopDetails('turn-1', false, '')),
             'compaction' => new ContextCompacted($hook, new CompactionDetails('compaction-1')),

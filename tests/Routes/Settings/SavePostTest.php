@@ -28,7 +28,7 @@ final class SavePostTest extends GuardedRouteEntryTestCase
         return RouteCall::recorded('settings-save', [])
             ->reply(SetBooleanSettingCommand::class, new SettingsChange('Core', 1, SettingsOutcome::Changed))
             ->expects(SetBooleanSettingCommand::class, [
-                'setting' => new SettingReference('Core', 'remote_projects'),
+                'setting' => new SettingReference('Core', 'fix_known_problems'),
                 'isEnabled' => true,
                 'expectedRevision' => 0,
             ]);
@@ -38,9 +38,9 @@ final class SavePostTest extends GuardedRouteEntryTestCase
     {
         $call = RouteCall::as(Caller::User)->payload([
             'owner' => 'Core',
-            'group' => 'connected_projects',
+            'group' => 'general',
             'revision' => 0,
-            'remote_projects' => '0',
+            'fix_known_problems' => '0',
         ]);
         $this->journal->owner();
 

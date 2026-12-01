@@ -37,7 +37,7 @@ final class UnitTestGuardsTest extends TestCase
 
     public function test_a_command_on_the_bus_is_refused(): void
     {
-        $command = new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'remote_projects'), true, 0);
+        $command = new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'fix_known_problems'), false, 0);
 
         $this->assertThrows(fn () => $this->app->make(CommandBus::class)->run($command), BusUsedInUnitTest::class);
     }

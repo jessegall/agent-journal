@@ -22,16 +22,11 @@ final class SettingsGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner()->installProfiles();
 
-        $this->actingAs($journal->ownerUser())->get(route('settings.settings', ['section' => 'tunnel']))->assertInertia(
+        $this->actingAs($journal->ownerUser())->get(route('settings.settings', ['section' => 'general']))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SettingsController::PAGE)
-                ->where('section', 'tunnel')
+                ->where('section', 'general')
                 ->where('groups.0.key', 'general')
-                ->where('groups', fn ($groups) => collect($groups)->contains(
-                    fn ($group) => $group['isTunnel'] && collect($group['rows'])->contains('key', 'tunnel_address'),
-                ))
-                ->where('groups', fn ($groups) => ! collect($groups)->contains('key', 'connected_projects'))
-                ->where('tunnel.address', '')
-                ->where('tunnel.gatewayKeys', fn ($keys) => collect($keys)->contains('tunler'))
+                ->where('groups.0.rows', fn ($rows) => collect($rows)->contains('key', 'display_name'))
                 ->etc(),
         );
     }
