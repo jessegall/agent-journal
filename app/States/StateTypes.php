@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Events\Hooks\StateTypesRequested;
-use App\Sessions\States\ChangeEffortState;
-use App\Sessions\States\ChangeModelState;
-use App\Sessions\States\ClosingWordsState;
 use App\Sessions\States\ProfileState;
 use App\Sessions\States\ReadyState;
 use App\States\Attributes\StateType;
@@ -32,12 +29,9 @@ final class StateTypes implements StateTypesContract
     private const array CORE_STATES = [
         ReadyState::class,
         ProfileState::class,
-        ClosingWordsState::class,
         ReadMessageState::class,
         AnswerMessageState::class,
         ReadSkillState::class,
-        ChangeEffortState::class,
-        ChangeModelState::class,
         OutputState::class,
         ProjectFolderState::class,
         StopHoldState::class,

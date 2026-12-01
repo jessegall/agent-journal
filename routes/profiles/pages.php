@@ -20,8 +20,6 @@ use App\Http\Controllers\Skills\SetSkillAccessController;
 use App\Http\Controllers\Skills\SkillsController;
 use App\Http\Controllers\Skills\TurnSkillOffController;
 use App\Http\Controllers\Skills\TurnSkillOnController;
-use App\Http\Controllers\StartSignInController;
-use App\Http\Controllers\SubmitSignInCodeController;
 use App\Navigation\DeclaredPages;
 use App\Text\StableKey;
 use Illuminate\Support\Facades\Route;
@@ -75,9 +73,6 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::patch('accounts/{account}', RenameAccountController::class)
         ->name('accounts.rename')
         ->middleware('journal.check:'.AccountOwnerCheck::class);
-    Route::post('accounts/sign-ins', StartSignInController::class)
-        ->name('accounts.start-sign-in')
-        ->middleware('journal.check:'.AccountOwnerCheck::class);
     Route::post('accounts/{account}/sign-in-again', SignInAgainController::class)
         ->name('accounts.sign-in-again')
         ->middleware('journal.check:'.AccountOwnerCheck::class);
@@ -98,9 +93,6 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->middleware('journal.check:'.AccountOwnerCheck::class);
     Route::post('accounts/sign-ins/{attempt}/challenge', SignInChallengeController::class)
         ->name('accounts.challenge')
-        ->middleware('journal.check:'.AccountOwnerCheck::class);
-    Route::post('accounts/sign-ins/{attempt}/code', SubmitSignInCodeController::class)
-        ->name('accounts.submit-code')
         ->middleware('journal.check:'.AccountOwnerCheck::class);
     Route::post('accounts/sign-ins/{attempt}/cancel', CancelSignInController::class)
         ->name('accounts.cancel-sign-in')

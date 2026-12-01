@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Problems\Commands\AskAboutProblem;
 
-use App\Agents\AgentStartOnMessage;
 use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
@@ -24,7 +23,6 @@ final readonly class AskAboutProblemHandler implements CommandHandler
     public function __construct(
         private ProblemHelp $help,
         private ProblemConversation $conversation,
-        private AgentStartOnMessage $start,
         private RequestKey $keys,
     ) {}
 
@@ -45,7 +43,6 @@ final readonly class AskAboutProblemHandler implements CommandHandler
         $problem->assertCurrent($command->problem->version);
         $recipient = $this->help->recipient($command->recipient);
         $pair = $this->conversation->pairWith($recipient->actor);
-        $this->start->prepare($recipient->actor->id, $recipient->expectedSessionId);
 
         $problem->handOff($recipient->actor, $pair->inboxId, $key);
         // A message numbers itself in a transaction of its own, so it goes out once this handoff commits.

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Support\Inputs;
 
 use App\Agents\Contracts\RunningTools;
-use App\Agents\Drivers\Contracts\NativeTurnRecords;
 use App\Agents\Inputs\Values\CompactionDetails;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
@@ -72,8 +71,6 @@ final readonly class ContextCompacted implements HookInput
     {
         $visits->compacted($sessionId, $this->hook->hookId, $at);
     }
-
-    public function recordTurn(NativeTurnRecords $turns, string $sessionId, int|null $generation): void {}
 
     public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void
     {

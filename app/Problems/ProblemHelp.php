@@ -5,18 +5,14 @@ declare(strict_types=1);
 namespace App\Problems;
 
 use App\Accounts\Contracts\StartAccounts;
-use App\Agents\Commands\StartNewAgent\StartNewAgentCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Problems\Problem;
-use App\Models\Projects\Environment;
-use App\Models\Projects\Project;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Contracts\ProblemHelpChoice;
 use App\Problems\Data\ProblemHelpData;
 use App\Problems\Data\ProblemRecipientData;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Values\ProblemHelpRecipient;
-use App\Problems\Values\ProblemHelpStart;
 use App\Problems\Values\ProblemPage;
 use App\Problems\Values\ProblemPicker;
 use App\Problems\Values\ProblemRecipient;
@@ -99,21 +95,6 @@ final readonly class ProblemHelp
         }
 
         return new ProblemRecipient(ActorReference::forAgent($agent->agentId), $choice->expectedSessionId);
-    }
-
-    /**
-     * A new agent of the local project, started for the problem with the driver, model and account chosen.
-     */
-    public function newRecipient(ProblemHelpStart $choice): ProblemRecipient
-    {
-        $actor = $this->commands->run(new StartNewAgentCommand(
-            Environment::findDefaultOf(Project::findLocal()->id)->installation_workspace,
-            $choice->driver,
-            $choice->model,
-            $choice->account,
-        ));
-
-        return new ProblemRecipient($actor, null);
     }
 
     /**

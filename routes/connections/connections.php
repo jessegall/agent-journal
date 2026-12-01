@@ -17,11 +17,8 @@ use App\Http\Controllers\Connections\Integrations\RetryIntegrationController;
 use App\Http\Controllers\Connections\Integrations\SaveIntegrationApplicationController;
 use App\Http\Controllers\Connections\Integrations\StartIntegrationController;
 use App\Http\Controllers\DeviceCommandController;
-use App\Http\Controllers\ImportPrivateProjectController;
-use App\Http\Controllers\ImportProjectController;
 use App\Http\Controllers\InstallScriptController;
 use App\Http\Controllers\IssueProjectInvitationController;
-use App\Http\Controllers\RedeemProjectInvitationController;
 use App\Http\Controllers\RetryProjectImportController;
 use App\Http\Controllers\RevokeDeviceGrantController;
 use App\Http\Controllers\RevokeProjectBindingController;
@@ -42,9 +39,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/install/{invitationCode}', InstallScriptController::class)->name('connections.install');
 
-Route::post('/api/project-connections/redeem', RedeemProjectInvitationController::class)
-    ->middleware('throttle:10,1')
-    ->name('connections.redeem');
 
 // A connected machine's journal verbs, signed with the calling start's own token (the agent call envelope).
 Route::middleware('journal.agent')->name('connections.commands.')->group(function (): void {

@@ -35,7 +35,6 @@ use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Accounts\Enums\UsageWindowSlot;
 use App\Http\Loaders\Accounts\StartAccountsLoader;
-use App\Http\Loaders\Profiles\SignInReceiptLoader;
 use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Declarations\DomainClient;
@@ -43,7 +42,6 @@ use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
 use App\Profiles\Data\ScriptDiagnostic;
-use App\Profiles\Data\SignInReceiptInput;
 use App\Profiles\Enums\AuthorizationType;
 use App\Profiles\Enums\CommandDirectory;
 use App\Profiles\Enums\InstancePolicy;
@@ -60,7 +58,6 @@ final class ProfilesPages implements LoaderProvider, NavigationProvider, TypePro
     public function loaders(): array
     {
         return [
-            Loader::make('sign-in-receipt', SignInReceiptLoader::class)->visibleWhen(AccountOwnerCheck::class),
             Loader::make('start-accounts', StartAccountsLoader::class)->visibleWhen(AccountOwnerCheck::class),
         ];
     }
@@ -99,7 +96,6 @@ final class ProfilesPages implements LoaderProvider, NavigationProvider, TypePro
             SignInAttemptData::class,
             SignInMethodData::class,
             SignInReceiptData::class,
-            SignInReceiptInput::class,
             StartAccountsInput::class,
             ScriptDiagnostic::class,
             AccountCheckResult::class,

@@ -13,8 +13,6 @@ use App\Actors\Contracts\ActorInboxResolver as ActorInboxResolverContract;
 use App\Actors\Contracts\ActorTypes;
 use App\Actors\Contracts\PersonalInboxProvisioner as PersonalInboxProvisionerContract;
 use App\Actors\PersonalInboxProvisioner;
-use App\Agents\AgentNotices;
-use App\Agents\Contracts\AgentNotices as AgentNoticesContract;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\AssignmentDestinationResolver;
@@ -83,7 +81,6 @@ final class CommunicationServiceProvider extends ServiceProvider
         $this->app->scoped(SharedHoldersContract::class, SharedHolders::class);
         $this->app->singleton(DestinationRegistry::class);
         $this->app->scoped(AssignmentDestinationResolverContract::class, AssignmentDestinationResolver::class);
-        $this->app->bind(AgentNoticesContract::class, AgentNotices::class);
         $this->app->singleton(NotificationTargets::class);
         $this->app->singleton(NotificationTargetsContract::class, NotificationTargets::class);
         $this->app->bind(NotificationsContract::class, Notifications::class);

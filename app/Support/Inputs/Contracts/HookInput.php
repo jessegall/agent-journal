@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Support\Inputs\Contracts;
 
 use App\Agents\Contracts\RunningTools;
-use App\Agents\Drivers\Contracts\NativeTurnRecords;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
 use App\Hooks\Enums\AnswerType;
@@ -64,11 +63,6 @@ interface HookInput
      * Records the agent's visit to its driver conversation, for a session start or a compaction.
      */
     public function recordVisit(ConversationVisits $visits, string $sessionId, CarbonImmutable $at): void;
-
-    /**
-     * Records the native turn this hook starts, for a submitted prompt; any other hook starts none.
-     */
-    public function recordTurn(NativeTurnRecords $turns, string $sessionId, int|null $generation): void;
 
     /**
      * Records an admitted tool call starting or finishing. A new turn or context clears the running call.

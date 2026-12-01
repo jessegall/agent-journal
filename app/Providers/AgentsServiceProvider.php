@@ -15,7 +15,6 @@ use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorAttention;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\ActorProviderRegistration;
-use App\Actors\Contracts\CurrentActor;
 use App\Actors\Contracts\CurrentAgentRuntimes as CurrentAgentRuntimesContract;
 use App\Actors\Resolvers\CurrentAgentRuntimes;
 use App\Agents\ActivityRetention;
@@ -23,8 +22,6 @@ use App\Agents\AgentActivity;
 use App\Agents\AgentActors;
 use App\Agents\AgentAssignees;
 use App\Agents\AgentDrivers;
-use App\Agents\AgentNotices;
-use App\Agents\AgentProjectCompletion;
 use App\Agents\AgentSessionCounter;
 use App\Agents\AgentVisibility;
 use App\Agents\Contracts\AgentConversations;
@@ -54,7 +51,6 @@ use App\Files\Contracts\WorkspaceReader as WorkspaceReaderContract;
 use App\Inboxes\Contracts\InboxParticipationEnding;
 use App\Inboxes\KeptInboxParticipation;
 use App\Models\Agents\Agent;
-use App\Models\Support\SessionProcessScope;
 use App\Navigation\Contracts\NavigationExpiry as NavigationExpiryContract;
 use App\Navigation\NavigationExpiry;
 use App\Navigation\PendingNavigationWork;
@@ -218,15 +214,6 @@ final class AgentsServiceProvider extends ServiceProvider
                 ->hourly(),
         );
 
-        $this->callAfterResolving(
-            Schedule::class,
-            fn (Schedule $schedule) => $schedule
-                ->call(fn (AgentProjectCompletion $changes) => $changes->recover())
-                ->everyThirtySeconds(),
-        );
-
-        $starts = new SessionProcessScope(static fn () => Container::getInstance()->make(CurrentActor::class));
-
         $policies->register('Core', new PolicyDefinition(ActivityPolicy::class, [AccessType::Read]));
 
         $policies->register('Core', new PolicyDefinition(
@@ -243,7 +230,6 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $systemEntries->allow('account reconciliation', AgentCleanupPolicy::class);
         $systemEntries->allow('driver switch', AgentPolicy::class);
-        $systemEntries->allow(AgentNotices::TRUSTED_ENTRY, AgentPolicy::class);
         $actors->register(Agent::class, AgentActors::class);
         $actors->registerLabels(Agent::class, AgentLabels::class);
         $actors->registerVisibility(Agent::class, AgentVisibility::class);

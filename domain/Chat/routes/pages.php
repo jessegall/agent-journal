@@ -15,8 +15,6 @@ use Domain\Chat\Http\Controllers\Membership\StartPairChatController;
 use Domain\Chat\Http\Controllers\Membership\TransferChatController;
 use Domain\Chat\Http\Controllers\ReactController;
 use Domain\Chat\Http\Controllers\ReadShownController;
-use Domain\Chat\Http\Controllers\RetryDeliveryController;
-use Domain\Chat\Http\Controllers\SendMessageController;
 use Domain\Chat\Http\Controllers\UndockController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,11 +31,7 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
         ->name('chat.conversation')
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
-    Route::post('chat/messages', SendMessageController::class)
-        ->name('chat.send');
 
-    Route::post('chat/messages/retry', RetryDeliveryController::class)
-        ->name('chat.retry-delivery');
 
     Route::post('chat/messages/read', ReadShownController::class)
         ->name('chat.read');

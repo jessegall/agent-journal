@@ -6,14 +6,12 @@ namespace App\Http\Requests\Problems;
 
 use App\Problems\Commands\AskAboutProblem\AskAboutProblemCommand;
 use App\Problems\Values\ProblemHelpRecipient;
-use App\Problems\Values\ProblemHelpStart;
 use App\Problems\Values\ProblemVersion;
-use App\Values\ChosenAccount;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * A handoff: the problem and version the owner saw, an existing agent with the session it showed or a new agent's
- * driver, model and account, and an optional note.
+ * A handoff: the problem and version the owner saw, an existing agent with the session it showed, and an optional
+ * note.
  */
 final class AskAboutProblemRequest extends FormRequest
 {
@@ -40,31 +38,10 @@ final class AskAboutProblemRequest extends FormRequest
             'expectedSessionId' => [
                 'nullable',
                 'ulid',
-                'prohibited_with:driver',
             ],
             'actorId' => [
-                'required_without:driver',
-                'prohibits:driver,model,accountId,accountRevision',
+                'required',
                 'ulid',
-            ],
-            'driver' => [
-                'required_without:actorId',
-                'string',
-                'max:32',
-            ],
-            'model' => [
-                'required_with:driver',
-                'string',
-                'max:100',
-            ],
-            'accountId' => [
-                'required_with:accountRevision',
-                'ulid',
-            ],
-            'accountRevision' => [
-                'required_with:accountId',
-                'integer',
-                'min:0',
             ],
             'note' => [
                 'sometimes',
@@ -79,7 +56,7 @@ final class AskAboutProblemRequest extends FormRequest
     {
         return new AskAboutProblemCommand(
             new ProblemVersion($this->string('id')->lower()->toString(), $this->integer('version')),
-            $this->filled('actorId') ? $this->recipient() : $this->start(),
+            $this->recipient(),
             $this->string('note')->toString(),
         );
     }
@@ -89,14 +66,5 @@ final class AskAboutProblemRequest extends FormRequest
         $session = $this->string('expectedSessionId')->lower()->toString();
 
         return new ProblemHelpRecipient($this->string('actorId')->lower()->toString(), $session === '' ? null : $session);
-    }
-
-    private function start(): ProblemHelpStart
-    {
-        $account = $this->filled('accountId')
-            ? new ChosenAccount($this->string('accountId')->lower()->toString(), $this->integer('accountRevision'))
-            : null;
-
-        return new ProblemHelpStart($this->string('driver')->toString(), $this->string('model')->toString(), $account);
     }
 }

@@ -21,8 +21,6 @@ use App\Navigation\ExpireNavigationRequestsOnTick;
 use App\Processes\Contracts\LoopTimeout as LoopTimeoutContract;
 use App\Processes\Contracts\StopTimes as StopTimesContract;
 use App\Reads\SelfMeasuredCommands;
-use App\Sessions\EnforceSessionStartLimitsOnTick;
-use App\Sessions\InterruptStuckTurnsOnTick;
 use App\Sessions\MarkSilentSessionsOnTick;
 use App\Support\PassedStopCertifier;
 use App\Time\Contracts\MonotonicClock as MonotonicClockContract;
@@ -67,8 +65,6 @@ final class EngineServiceProvider extends ServiceProvider
         $listeners->add(MarkSilentSessionsOnTick::class);
         $listeners->add(PassedStopCertifier::class);
         $listeners->add(ExpireNavigationRequestsOnTick::class);
-        $listeners->add(InterruptStuckTurnsOnTick::class);
-        $listeners->add(EnforceSessionStartLimitsOnTick::class);
         $selfMeasured->add('engine:tick');
         $this->commands([TickCommand::class]);
     }

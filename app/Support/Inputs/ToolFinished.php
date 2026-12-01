@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Support\Inputs;
 
 use App\Agents\Contracts\RunningTools;
-use App\Agents\Drivers\Contracts\NativeTurnRecords;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
 use App\Hooks\Enums\AnswerType;
@@ -63,8 +62,6 @@ final readonly class ToolFinished implements HookInput
     }
 
     public function recordVisit(ConversationVisits $visits, string $sessionId, CarbonImmutable $at): void {}
-
-    public function recordTurn(NativeTurnRecords $turns, string $sessionId, int|null $generation): void {}
 
     public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void
     {

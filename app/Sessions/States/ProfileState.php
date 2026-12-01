@@ -14,7 +14,6 @@ use App\Processes\Contracts\StopPreparer;
 use App\Processes\Values\StopPreparation;
 use App\Processes\Values\StopPreparationRequest;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
-use App\Sessions\Commands\HoldStopCheck\HoldStopCheckCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\StopCheckStatus;
@@ -97,7 +96,6 @@ final class ProfileState extends AgentState implements BaseState
 
         $policy = $this->policies->policyFor($this->sessionId);
         $preparation = $this->prepare($input->hook, $policy);
-        $stopId = $input->hook->hookId;
 
         if ($preparation->status === StopPreparationStatus::Preparing) {
             yield new MessageLine($preparation->message);
@@ -105,10 +103,6 @@ final class ProfileState extends AgentState implements BaseState
 
         if ($preparation->status === StopPreparationStatus::ReturnToActor) {
             yield Decision::deny($preparation->message);
-        }
-
-        if ($preparation->status === StopPreparationStatus::Held && $preparation->notifiesOwner) {
-            yield new HoldStopCheckCommand($this->agentId, $this->sessionId, $stopId, $preparation->message->key);
         }
 
         if ($preparation->status === StopPreparationStatus::Held) {

@@ -97,18 +97,6 @@ final class HookRequest extends FormRequest
         return (string) $this->route('driver');
     }
 
-    /**
-     * The process generation the relay sent, or null for a driver the host did not start.
-     */
-    public function processGeneration(): int|null
-    {
-        if (! $this->has('generation')) {
-            return null;
-        }
-
-        return $this->integer('generation');
-    }
-
     public function payload(): HookPayload
     {
         return HookPayload::from($this->validated());
