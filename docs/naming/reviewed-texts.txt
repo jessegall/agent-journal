@@ -125,6 +125,7 @@ Confirm
 Confirm {{ canConfirm ? highlightedLabel : "" }}
 Connect
 Connect a self-hosted {{ service.label }}
+Connect projects on other machines
 Connected
 Connected projects
 Connection recovered
@@ -249,6 +250,7 @@ Last contact
 Leave blank to keep the stored one
 Leave terminal
 Left to spend
+Let projects on other computers connect to this journal.
 Light
 Link a project
 Link copied.
@@ -380,6 +382,7 @@ Progress report
 Project
 Project files
 Projects
+Projects on other machines
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
 Provider host
 Public address
@@ -633,7 +636,6 @@ Use the dark color scheme
 Use the light color scheme
 Use the terminal
 Use these lines
-Used by main agent
 Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
 Verification pending
 Verifying session
