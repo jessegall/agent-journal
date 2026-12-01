@@ -8,7 +8,7 @@ use App\Agents\Drivers\DefaultDrivers;
 use App\Files\Contracts\Files;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Enums\HostProcessStatus;
-use App\Http\Controllers\Agents\CreateMainAgentController;
+use App\Http\Controllers\Agents\StartNewAgentController;
 use App\Inboxes\Values\InboxMembers;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
@@ -104,10 +104,10 @@ final class NewChatStartTest extends TestCase
                 'model' => 'claude-opus-5-5',
                 'effort' => 'medium',
             ];
-            $journal->route('POST', 'agents.create-main', payload: $body, headers: $headers)->assertRedirect();
+            $journal->route('POST', 'agents.start-new', payload: $body, headers: $headers)->assertRedirect();
             $agent = Agent::query()->sole();
-            $journal->route('POST', 'agents.create-main', payload: $body, headers: $headers)
-                ->assertRedirect()->assertInertiaFlash(CreateMainAgentController::CREATED_AGENT, $agent->id);
+            $journal->route('POST', 'agents.start-new', payload: $body, headers: $headers)
+                ->assertRedirect()->assertInertiaFlash(StartNewAgentController::CREATED_AGENT, $agent->id);
 
             $this->assertTrue($agent->projectOwner()->isGlobal());
             $this->assertSame(1, Agent::query()->count());

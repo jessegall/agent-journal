@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
-use App\Agents\Contracts\MainAgentConversations;
+use App\Agents\Commands\StartNewAgent\StartNewAgentCommand;
+use App\Agents\Contracts\AgentConversations;
 use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Enums\ProjectAccess;
-use App\Agents\UnavailableMainAgentConversations;
+use App\Agents\UnavailableAgentConversations;
 use App\Agents\Values\NewConversationStart;
 use App\Exceptions\AgentConversationUnavailable;
 use App\Models\Agents\Agent;
@@ -23,8 +23,8 @@ use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
-#[TestsCommand(CreateMainAgentCommand::class)]
-final class CreateMainAgentTest extends TestCase
+#[TestsCommand(StartNewAgentCommand::class)]
+final class StartNewAgentTest extends TestCase
 {
     use CommitsHookRows;
 
@@ -34,10 +34,10 @@ final class CreateMainAgentTest extends TestCase
      */
     private const array TABLES = ['agents', 'agent_start_choices', 'project_environments'];
 
-    public function test_an_owner_creates_a_main_agent_with_its_first_start_choice(): void
+    public function test_an_owner_starts_a_new_agent_with_its_first_start_choice(): void
     {
         $this->journal->owner();
-        $command = new CreateMainAgentCommand($this->localWorkspace(), DefaultDrivers::CODEX, 'gpt-5.5', null);
+        $command = new StartNewAgentCommand($this->localWorkspace(), DefaultDrivers::CODEX, 'gpt-5.5', null);
 
         $actor = $this->journal->runAs('Owner', $command);
 
@@ -54,10 +54,10 @@ final class CreateMainAgentTest extends TestCase
         ]);
     }
 
-    public function test_a_main_agent_made_read_only_holds_its_project_read_only(): void
+    public function test_a_new_agent_made_read_only_holds_its_project_read_only(): void
     {
         $this->journal->owner();
-        $command = new CreateMainAgentCommand(
+        $command = new StartNewAgentCommand(
             $this->localWorkspace(),
             DefaultDrivers::CODEX,
             'gpt-5.5',
@@ -71,10 +71,10 @@ final class CreateMainAgentTest extends TestCase
         $this->assertSame(ProjectAccess::ReadOnly, $grant->access);
     }
 
-    public function test_repeating_a_main_agent_creation_without_a_project_keeps_one_agent(): void
+    public function test_repeating_a_new_agent_start_without_a_project_keeps_one_agent(): void
     {
         $this->journal->owner();
-        $command = new CreateMainAgentCommand(new NoProject(), DefaultDrivers::CODEX, 'gpt-5.5', null);
+        $command = new StartNewAgentCommand(new NoProject(), DefaultDrivers::CODEX, 'gpt-5.5', null);
 
         $first = $this->journal->run($command, 'new-chat-key');
         $repeat = $this->journal->run($command, 'new-chat-key');
@@ -87,9 +87,9 @@ final class CreateMainAgentTest extends TestCase
     public function test_a_new_chat_that_cannot_open_leaves_no_agent(): void
     {
         $this->journal->owner();
-        $this->app->instance(MainAgentConversations::class, new UnavailableMainAgentConversations());
+        $this->app->instance(AgentConversations::class, new UnavailableAgentConversations());
         $agents = Agent::query()->count();
-        $command = new CreateMainAgentCommand(
+        $command = new StartNewAgentCommand(
             new NoProject(),
             DefaultDrivers::CODEX,
             'gpt-5.5',
@@ -105,7 +105,7 @@ final class CreateMainAgentTest extends TestCase
     {
         $this->journal->owner();
         $opened = new ArrayObject();
-        $this->app->instance(MainAgentConversations::class, new class($opened) implements MainAgentConversations
+        $this->app->instance(AgentConversations::class, new class($opened) implements AgentConversations
         {
             /** @param  ArrayObject<int, array{string, string}>  $opened */
             public function __construct(private ArrayObject $opened) {}
@@ -122,7 +122,7 @@ final class CreateMainAgentTest extends TestCase
         $project = $this->localWorkspace();
 
         foreach ([$titled, $untitled] as $chat) {
-            $command = new CreateMainAgentCommand($project, DefaultDrivers::CODEX, 'gpt-5.5', null, $chat);
+            $command = new StartNewAgentCommand($project, DefaultDrivers::CODEX, 'gpt-5.5', null, $chat);
             $this->assertThrows(fn () => $this->journal->runAs('Owner', $command), RuntimeException::class);
         }
 

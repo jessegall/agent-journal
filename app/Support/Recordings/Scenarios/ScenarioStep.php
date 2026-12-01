@@ -9,10 +9,10 @@ use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Agents\Commands\ChangeAgentEffort\ChangeAgentEffortCommand;
 use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
-use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
 use App\Agents\Commands\DeliverAgent\DeliverAgentCommand;
 use App\Agents\Commands\InterruptAgent\InterruptAgentCommand;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Agents\Commands\StartNewAgent\StartNewAgentCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Enums\DriverType;
@@ -120,8 +120,8 @@ final class ScenarioStep extends Data
         }
 
         // The creation step makes the agent the later steps name, so it names no agent the run holds yet.
-        if ($this->stepType === ScenarioStepType::CreateMainAgent) {
-            return new CreateMainAgentCommand(
+        if ($this->stepType === ScenarioStepType::StartNewAgent) {
+            return new StartNewAgentCommand(
                 Environment::findDefaultOf(Project::findLocal()->id)->installation_workspace,
                 $run->scenario->driver(),
                 $this->startModel($run),

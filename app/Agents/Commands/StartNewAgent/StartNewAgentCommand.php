@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Commands\CreateMainAgent;
+namespace App\Agents\Commands\StartNewAgent;
 
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\ProjectAccess;
@@ -19,7 +19,7 @@ use App\Values\ChosenAccount;
 use App\Values\ProjectOwner;
 
 /**
- * A user adds another main agent in the chosen workspace, driver, model and account; from the new agent dialog it
+ * A user starts a new agent in the chosen workspace, driver, model and account; from the new agent dialog it
  * starts at once in a conversation with its first message, so a refused start leaves no agent. A repeated request
  * answers the same agent, and a changed body under its key is a conflict.
  *
@@ -27,7 +27,7 @@ use App\Values\ProjectOwner;
  */
 #[RetainedActorRequestKey(answerDays: 30)]
 #[Authorize(AgentPolicy::class, AccessType::Create)]
-final readonly class CreateMainAgentCommand extends Command implements ProjectCommand
+final readonly class StartNewAgentCommand extends Command implements ProjectCommand
 {
     public function __construct(
         public ProjectWorkspace|NoProject $workspace,

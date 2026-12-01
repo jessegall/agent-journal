@@ -24,7 +24,7 @@ export type AppContext = {
     navigation: ComputedRef<NavigationData | undefined>;
     navigationCounts: ComputedRef<NavigationCountsData | undefined>;
     refusalCode: ComputedRef<string | undefined>;
-    /** The owner's accounts a new main agent may start on, by driver family, with each family's default model. */
+    /** The owner's accounts a new agent may start on, by driver family, with each family's default model. */
     startAccounts: ComputedRef<EligibleAccountsData[]>;
 };
 

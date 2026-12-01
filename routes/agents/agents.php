@@ -8,7 +8,6 @@ use App\Http\Controllers\Agents\ChangeAgentEffortController;
 use App\Http\Controllers\Agents\ChangeAgentModelController;
 use App\Http\Controllers\Agents\CheckStartStatusController;
 use App\Http\Controllers\Agents\ContinueStartController;
-use App\Http\Controllers\Agents\CreateMainAgentController;
 use App\Http\Controllers\Agents\DismissSessionStartOutcomeController;
 use App\Http\Controllers\Agents\InterruptAgentController;
 use App\Http\Controllers\Agents\RecheckDriverSwitchController;
@@ -17,6 +16,7 @@ use App\Http\Controllers\Agents\RetireAgentController;
 use App\Http\Controllers\Agents\RetryDriverSwitchController;
 use App\Http\Controllers\Agents\SetProjectAccessController;
 use App\Http\Controllers\Agents\StartAgentController;
+use App\Http\Controllers\Agents\StartNewAgentController;
 use App\Http\Controllers\Agents\StopAgentController;
 use App\Http\Controllers\Api\RecordHeartbeatController;
 use App\Support\ApiRegistrar;
@@ -27,9 +27,9 @@ Route::post('/agents/retire', RetireAgentController::class)
     ->middleware(['web', 'auth', 'journal.user'])
     ->name('agents.retire');
 
-Route::post('/agents/main', CreateMainAgentController::class)
+Route::post('/agents/new', StartNewAgentController::class)
     ->middleware(['web', 'auth', 'journal.user'])
-    ->name('agents.create-main');
+    ->name('agents.start-new');
 
 Route::middleware(['web', 'auth', 'journal.user'])
     ->prefix('/agents/dispatches/{dispatch}')

@@ -7,7 +7,7 @@ export { approve as approveDispatch, refuse as refuseDispatch } from "@/routes/a
 export {
     cancelStart,
     checkStart,
-    createMain as createMainAgent,
+    startNew as startNewAgent,
     effort as changeAgentEffort,
     model as changeAgentModel,
     interrupt as interruptTurn,

@@ -6,7 +6,7 @@ import Input from "@library/Input";
 import { useAppContext } from "@library/appContext";
 import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
-import { accountsPage, createMainAgent } from "@library/sessionStarts";
+import { accountsPage, startNewAgent } from "@library/sessionStarts";
 import { newChat } from "@generated/routes/chat";
 import { computed, ref } from "vue";
 import { useStartDriverChoice } from "../../../composables/useStartDriverChoice";
@@ -86,7 +86,7 @@ function start(): void {
     isStarting.value = true;
     refusal.value = null;
     keyedPost(
-        createMainAgent.url(),
+        startNewAgent.url(),
         {
             driver: chosen.family,
             model: chosen.model,

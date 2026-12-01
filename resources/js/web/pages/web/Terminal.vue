@@ -12,5 +12,5 @@ setLayoutProps({ title: "Terminal" });
 </script>
 
 <template>
-    <div class="h-full"><AgentTerminalPart v-bind="terminal" :chat-url="conversationUrl" /></div>
+    <div class="h-full"><AgentTerminalPart v-bind="terminal" :conversation-url="conversationUrl" /></div>
 </template>

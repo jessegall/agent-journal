@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Commands\CreateMainAgent;
+namespace App\Agents\Commands\StartNewAgent;
 
 use App\Agents\Commands\CreateAgent\CreateAgentCommand;
 use App\Agents\Commands\StartProfileMain\StartProfileMainCommand;
-use App\Agents\Contracts\MainAgentConversations;
+use App\Agents\Contracts\AgentConversations;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
@@ -20,22 +20,22 @@ use Generator;
 use Illuminate\Support\Str;
 
 /**
- * Creates the agent on the main-agent profile through Core's CreateAgentCommand, named Agent and the next number, and
+ * Creates the agent on the Agent profile through Core's CreateAgentCommand, named Agent and the next number, and
  * keeps the chosen driver, model, account and effort for its starts; a new conversation from the dialog then opens
  * under its title, its agent starts and the first message goes out, all inside this one command.
  */
-final readonly class CreateMainAgentHandler implements CommandHandler
+final readonly class StartNewAgentHandler implements CommandHandler
 {
     public function __construct(
         private CommandBus $commands,
-        private MainAgentConversations $conversations,
+        private AgentConversations $conversations,
         private RequestKey $keys,
     ) {}
 
     /**
      * @return Generator<int, CreateAgentCommand, mixed, ActorReference>
      */
-    public function handle(CreateMainAgentCommand $command): Generator
+    public function handle(StartNewAgentCommand $command): Generator
     {
         // The name the owner gave the new conversation names its agent; with none it is numbered.
         $name = $command->conversation->title ?? 'Agent '.(Agent::query()->count() + 1);
@@ -63,7 +63,7 @@ final readonly class CreateMainAgentHandler implements CommandHandler
     }
 
     private function startConversation(
-        CreateMainAgentCommand $command,
+        StartNewAgentCommand $command,
         ActorReference $actor,
         string $name,
     ): void {

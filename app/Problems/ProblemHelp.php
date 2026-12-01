@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Problems;
 
 use App\Accounts\Contracts\StartAccounts;
-use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
+use App\Agents\Commands\StartNewAgent\StartNewAgentCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Problems\Problem;
 use App\Models\Projects\Environment;
@@ -25,7 +25,7 @@ use App\Support\ActorReference;
 use App\Support\HomeAgent;
 
 /**
- * Who helps with a problem and what they are told: an agent the owner may see, or a new main agent in the local
+ * Who helps with a problem and what they are told: an agent the owner may see, or a new agent in the local
  * project on the start choices given, and a plain first message made only of the problem's safe words.
  */
 final readonly class ProblemHelp
@@ -102,11 +102,11 @@ final readonly class ProblemHelp
     }
 
     /**
-     * A new main agent of the local project, started for the problem with the driver, model and account chosen.
+     * A new agent of the local project, started for the problem with the driver, model and account chosen.
      */
     public function newRecipient(ProblemHelpStart $choice): ProblemRecipient
     {
-        $actor = $this->commands->run(new CreateMainAgentCommand(
+        $actor = $this->commands->run(new StartNewAgentCommand(
             Environment::findDefaultOf(Project::findLocal()->id)->installation_workspace,
             $choice->driver,
             $choice->model,

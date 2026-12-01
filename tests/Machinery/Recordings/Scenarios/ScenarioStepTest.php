@@ -6,10 +6,10 @@ namespace Tests\Machinery\Recordings\Scenarios;
 
 use App\Accounts\Commands\BeginSignIn\BeginSignInCommand;
 use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
-use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
 use App\Agents\Commands\DeliverAgent\DeliverAgentCommand;
 use App\Agents\Commands\InterruptAgent\InterruptAgentCommand;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Agents\Commands\StartNewAgent\StartNewAgentCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Enums\DriverType;
@@ -93,7 +93,7 @@ final class ScenarioStepTest extends TestCase
         $this->journal->owner();
         $project = TestProjects::local();
         $scenario = Scenario::read('claude-code/new-chat', (string) json_encode(['steps' => [
-            ['do' => 'create-main-agent', 'agent' => 'Chat', 'model' => 'claude-haiku-5-5'],
+            ['do' => 'start-new-agent', 'agent' => 'Chat', 'model' => 'claude-haiku-5-5'],
             ['do' => 'send-to-agent', 'agent' => 'Chat', 'text' => 'Run: ls.'],
             ['do' => 'stop', 'agent' => 'Chat'],
         ]]));
@@ -101,7 +101,7 @@ final class ScenarioStepTest extends TestCase
 
         $chat = $scenario->steps[0]->commandFor($run, $this->app->make(DriverCatalogue::class));
 
-        $this->assertInstanceOf(CreateMainAgentCommand::class, $chat);
+        $this->assertInstanceOf(StartNewAgentCommand::class, $chat);
         $this->assertSame($project->id, $chat->workspace->projectId);
         $this->assertSame(
             ['claude-code', 'claude-haiku-5-5', null, []],

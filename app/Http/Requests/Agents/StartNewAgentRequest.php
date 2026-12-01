@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Agents;
 
-use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
+use App\Agents\Commands\StartNewAgent\StartNewAgentCommand;
 use App\Agents\Enums\ProjectAccess;
 use App\Agents\Values\NewConversationStart;
 use App\Projects\Contracts\ProjectDirectory;
@@ -19,10 +19,10 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 /**
- * The form for adding a main agent: the driver, the model (a name or default) and, optionally, the signed-in account
+ * The form for starting a new agent: the driver, the model (a name or default) and, optionally, the signed-in account
  * with the sign-in revision shown. The start dialog also supplies its effort, title and workspace choice.
  */
-final class CreateMainAgentRequest extends FormRequest
+final class StartNewAgentRequest extends FormRequest
 {
     /**
      * @return array<string, list<string|Enum>>
@@ -89,9 +89,9 @@ final class CreateMainAgentRequest extends FormRequest
     /**
      * @throws ProjectLocationRefused when the named place is not one the user may start in now
      */
-    public function command(ProjectDirectory $projects): CreateMainAgentCommand
+    public function command(ProjectDirectory $projects): StartNewAgentCommand
     {
-        return new CreateMainAgentCommand(
+        return new StartNewAgentCommand(
             $this->workspace($projects),
             $this->string('driver')->toString(),
             $this->string('model')->toString(),

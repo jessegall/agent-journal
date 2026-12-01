@@ -91,7 +91,7 @@ final class AppContextData extends Data
     public readonly string|Optional|null $selectedProject;
 
     /**
-     * For the owner, each driver family's accounts a new main agent may start on and its default model.
+     * For the owner, each driver family's accounts a new agent may start on and its default model.
      *
      * @var Lazy|list<EligibleAccountsData>|Optional
      */
@@ -332,7 +332,7 @@ final class AppContextData extends Data
             ->map(fn (CurrentUser $signedIn) => ContextLazy::onceLive(
                 fn () => $this->starts->forMainAgentStart(),
                 $this->isStale,
-                $this->starts->isMainAgentStartReady()
+                $this->starts->isAgentStartReady()
                     ? "startAccounts.{$this->viewerKey}"
                     : "startAccounts.settingUp.{$this->viewerKey}",
                 LiveListeners::pageChanges($signedIn->id),

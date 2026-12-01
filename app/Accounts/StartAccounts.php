@@ -41,11 +41,11 @@ final readonly class StartAccounts implements StartAccountsContract
 
     public function forMainAgentStart(): array
     {
-        if (! $this->isMainAgentStartReady()) {
+        if (! $this->isAgentStartReady()) {
             return [];
         }
 
-        $profile = $this->profiles->snapshotFor($this->mainAgentKey());
+        $profile = $this->profiles->snapshotFor($this->agentKey());
 
         return array_map(
             fn (DriverFamily $family) => $this->forFamilyAndProfile($family, $profile),
@@ -53,12 +53,12 @@ final readonly class StartAccounts implements StartAccountsContract
         );
     }
 
-    public function isMainAgentStartReady(): bool
+    public function isAgentStartReady(): bool
     {
-        return $this->profiles->has($this->mainAgentKey());
+        return $this->profiles->has($this->agentKey());
     }
 
-    private function mainAgentKey(): ProfileKey
+    private function agentKey(): ProfileKey
     {
         return ProfileKey::from(ProfileBase::agent()->key);
     }

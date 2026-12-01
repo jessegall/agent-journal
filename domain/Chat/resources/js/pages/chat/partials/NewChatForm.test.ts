@@ -79,7 +79,7 @@ vi.mock("@library/keyedPost", () => ({
         posts.push({ url, body, key, outcome }),
 }));
 vi.mock("@library/sessionStarts", () => ({
-    createMainAgent: { url: () => "/agents/main" },
+    startNewAgent: { url: () => "/agents/main" },
     accountsPage: { url: () => "/accounts" },
 }));
 // The start locations: the journal's own environment with a Git source, a linked folder without one, and an offline one.

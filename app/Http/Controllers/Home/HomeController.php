@@ -10,7 +10,7 @@ use Inertia\Response;
 use Inertia\ResponseFactory;
 
 /**
- * Home opens the page a domain makes the journal's front, the chat; with none, Home shows its own empty page.
+ * Home opens the page a domain makes the journal's front; with none, Home shows its own empty page.
  */
 final readonly class HomeController
 {

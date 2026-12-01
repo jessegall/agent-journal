@@ -437,7 +437,7 @@
         ],
         "uri": "agents/main",
         "name": "agents.create-main",
-        "action": "App\\Http\\Controllers\\Agents\\CreateMainAgentController",
+        "action": "App\\Http\\Controllers\\Agents\\StartNewAgentController",
         "middleware": [
             "web",
             "auth",

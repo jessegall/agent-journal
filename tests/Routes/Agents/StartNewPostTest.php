@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Agents;
 
-use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
+use App\Agents\Commands\StartNewAgent\StartNewAgentCommand;
 use App\Agents\Drivers\DefaultDrivers;
-use App\Http\Controllers\Agents\CreateMainAgentController;
+use App\Http\Controllers\Agents\StartNewAgentController;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStartChoice;
 use App\Projects\Values\NoProject;
@@ -20,20 +20,20 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner opens a new chat: another main agent, made with the driver and model it starts on.
+ * The owner starts a new agent, made with the driver and model it starts on.
  */
-#[TestsRoute('POST', 'agents.create-main')]
-final class CreateMainPostTest extends GuardedRouteEntryTestCase
+#[TestsRoute('POST', 'agents.start-new')]
+final class StartNewPostTest extends GuardedRouteEntryTestCase
 {
-    public function test_two_new_chats_make_two_main_agents_each_keeping_its_choice_for_its_first_start(): void
+    public function test_two_new_agents_each_keep_their_choice_for_their_first_start(): void
     {
         $this->journal->owner()->idleAgent('Main', 'agent');
 
         foreach (['claude-opus-5-5', 'claude-sonnet-5-5'] as $model) {
-            $this->journal->route('POST', 'agents.create-main', payload: [
+            $this->journal->route('POST', 'agents.start-new', payload: [
                 'driver' => DefaultDrivers::CLAUDE_CODE,
                 'model' => $model,
-            ])->assertRedirect()->assertInertiaFlash(CreateMainAgentController::CREATED_AGENT);
+            ])->assertRedirect()->assertInertiaFlash(StartNewAgentController::CREATED_AGENT);
         }
 
         $made = Agent::query()->where('profile_key', ProfileBase::agent()->key)->where('name', 'like', 'Agent %')
@@ -58,12 +58,12 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
         // The page sends its request key as the Idempotency-Key header, the same on a repeat of the same post.
         $key = ['Idempotency-Key' => strtolower((string) Str::ulid())];
 
-        $this->journal->route('POST', 'agents.create-main', payload: $body, headers: $key)->assertRedirect();
+        $this->journal->route('POST', 'agents.start-new', payload: $body, headers: $key)->assertRedirect();
         $first = $agents();
-        $this->journal->route('POST', 'agents.create-main', payload: $body, headers: $key)
+        $this->journal->route('POST', 'agents.start-new', payload: $body, headers: $key)
             ->assertRedirect()
-            ->assertInertiaFlash(CreateMainAgentController::CREATED_AGENT, $first[0]);
-        $this->journal->route('POST', 'agents.create-main', payload: [...$body, 'model' => 'claude-sonnet-5-5'], headers: $key);
+            ->assertInertiaFlash(StartNewAgentController::CREATED_AGENT, $first[0]);
+        $this->journal->route('POST', 'agents.start-new', payload: [...$body, 'model' => 'claude-sonnet-5-5'], headers: $key);
 
         $this->assertSame([1, $first], [count($first), $agents()]);
     }
@@ -73,7 +73,7 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
         $this->journal->owner()->idleAgent('Main', 'agent');
         $agents = Agent::query()->count();
 
-        $this->journal->route('POST', 'agents.create-main', payload: [
+        $this->journal->route('POST', 'agents.start-new', payload: [
             'driver' => DefaultDrivers::CLAUDE_CODE,
             'model' => 'claude-opus-5-5',
             'sourceType' => 'binding',
@@ -88,7 +88,7 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner();
 
-        $this->journal->route('POST', 'agents.create-main', payload: [
+        $this->journal->route('POST', 'agents.start-new', payload: [
             'driver' => DefaultDrivers::CLAUDE_CODE,
             'model' => 'default',
             'sourceType' => 'laptop',
@@ -101,7 +101,7 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner();
 
-        $this->journal->route('POST', 'agents.create-main', payload: [
+        $this->journal->route('POST', 'agents.start-new', payload: [
             'driver' => DefaultDrivers::CLAUDE_CODE,
             'model' => 'default',
             'title' => 'Fix the queue',
@@ -112,7 +112,7 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner();
 
-        $this->journal->route('POST', 'agents.create-main', payload: [
+        $this->journal->route('POST', 'agents.start-new', payload: [
             'driver' => DefaultDrivers::CLAUDE_CODE,
             'model' => 'default',
             'effort' => 'medium',
@@ -130,8 +130,8 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
                 'driver' => DefaultDrivers::CLAUDE_CODE,
                 'model' => 'default',
             ])
-            ->reply(CreateMainAgentCommand::class, $created)
-            ->expects(CreateMainAgentCommand::class, [
+            ->reply(StartNewAgentCommand::class, $created)
+            ->expects(StartNewAgentCommand::class, [
                 'workspace' => new NoProject(),
                 'driver' => DefaultDrivers::CLAUDE_CODE,
                 'model' => 'default',

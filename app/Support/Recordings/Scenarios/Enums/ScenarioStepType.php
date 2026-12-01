@@ -11,8 +11,8 @@ enum ScenarioStepType: string
 {
     case StartSession = 'start-session';
     case SendMessage = 'send-message';
-    // Opens a main agent on the scenario's driver and model, kept under the agent's name.
-    case CreateMainAgent = 'create-main-agent';
+    // Starts a new agent on the scenario's driver and model, kept under the agent's name.
+    case StartNewAgent = 'start-new-agent';
     // Starts an agent on its retained choice when needed, then sends it a message.
     case SendToAgent = 'send-to-agent';
     case Interrupt = 'interrupt';
@@ -53,7 +53,7 @@ enum ScenarioStepType: string
         return in_array($this, [
             self::StartSession,
             self::SendMessage,
-            self::CreateMainAgent,
+            self::StartNewAgent,
             self::Interrupt,
             self::ReleaseHold,
             self::Stop,
@@ -122,7 +122,7 @@ enum ScenarioStepType: string
                 'agent',
                 'text',
             ],
-            self::CreateMainAgent => [
+            self::StartNewAgent => [
                 'agent',
                 'model',
             ],

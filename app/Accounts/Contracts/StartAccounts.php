@@ -24,16 +24,16 @@ interface StartAccounts
     public function forProfileStart(string $driver, string $profileKey): EligibleAccountsData;
 
     /**
-     * The accounts of every driver for a start of the main agent's profile, or none while that profile is not seeded.
+     * The accounts of every driver for a start of the Agent profile, or none while that profile is not seeded.
      *
      * @return list<EligibleAccountsData>
      */
     public function forMainAgentStart(): array;
 
     /**
-     * Whether the main agent's profile is seeded, so a main agent can be started.
+     * Whether the Agent profile is seeded, so an agent can be started.
      */
-    public function isMainAgentStartReady(): bool;
+    public function isAgentStartReady(): bool;
 
     /**
      * The driver families at least one account of the journal can run; it names no account.

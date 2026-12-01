@@ -5,7 +5,7 @@
             "do": "restart-host"
         },
         {
-            "do": "create-main-agent",
+            "do": "start-new-agent",
             "agent": "Chat",
             "model": "claude-haiku-5-5"
         },
