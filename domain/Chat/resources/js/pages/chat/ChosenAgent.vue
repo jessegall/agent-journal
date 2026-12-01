@@ -3,16 +3,12 @@ import { computed } from "vue";
 import type { ChatData } from "@generated/types/chat";
 import ChatTabs from "./partials/ChatTabs.vue";
 import { useStatusAnnouncement } from "../../composables/useStatusAnnouncement";
-import { useChatListShortcut } from "../../composables/useChatBarAsks";
 
 /**
  * The chat bar: the open chats as tabs with New chat and the chat list. The chosen agent is named
- * in its chat, above the composer; here its state changes are read out, and Option+F opens its chat list.
+ * in its chat, above the composer; here its state changes are read out.
  */
 const props = defineProps<Pick<ChatData, "agents" | "nextAgents" | "selectedAgentId">>();
-
-// Option+F opens the list of the chosen agent's chat: one listener for Home.
-useChatListShortcut(() => props.selectedAgentId);
 
 const selected = computed(() => props.agents.find((agent) => agent.id === props.selectedAgentId));
 const announcement = useStatusAnnouncement(

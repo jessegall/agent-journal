@@ -24,7 +24,7 @@ enableAutoUnmount(afterEach);
 
 const { default: ChatTabs } = await import("./ChatTabs.vue");
 const { useOpenChats } = await import("../../../composables/useOpenChats");
-const { requestChatList, requestNewChat } = await import("../../../composables/useChatBarAsks");
+const { requestNewChat } = await import("../../../composables/useChatBarAsks");
 
 function agentWithChat(id: string, name: string, sessionState = "idle"): AgentOptionData {
     return {
@@ -171,7 +171,7 @@ describe("ChatTabs", () => {
         expect(find.attributes("aria-expanded")).toBe("true");
 
         await find.trigger("click");
-        requestChatList("agent-2");
+        window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyF", altKey: true }));
         await flushPromises();
         expect(find.attributes("aria-expanded")).toBe("true");
     });

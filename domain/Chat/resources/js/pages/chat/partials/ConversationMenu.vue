@@ -8,11 +8,11 @@ import ChipButton from "@library/ChipButton";
 import Popover from "@library/Popover";
 import SearchField from "@library/SearchField";
 import { useHostProp } from "@library/hostProp";
-import { computed, ref, useTemplateRef, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { CHAT_LIST_FILTERS, chatListRows, type ChatListFilter } from "../../../chatList";
 import ConversationRow from "./ConversationRow.vue";
-import { onChatListRequest, requestChatChoice } from "../../../composables/useChatBarAsks";
+import { requestChatChoice } from "../../../composables/useChatBarAsks";
 import { useAgentPages } from "../../../composables/useAgentPages";
 import { chooseChat } from "../../../chatChoice";
 import { carriesRecord, droppedRecord, handOverText, useHandOver } from "../../../composables/useHandOver";
@@ -151,11 +151,16 @@ function openActive(): void {
     }
 }
 
-// Option+F asks for the list of the agent this chat shows.
-onChatListRequest(
-    () => props.selectedAgentId,
-    () => (isOpen.value = true),
-);
+// Option+F opens the list wherever it is offered, with a chat open or none.
+function openOnShortcut(event: KeyboardEvent): void {
+    if (event.altKey && !event.metaKey && !event.ctrlKey && event.code === "KeyF") {
+        event.preventDefault();
+        isOpen.value = true;
+    }
+}
+
+onMounted(() => window.addEventListener("keydown", openOnShortcut));
+onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
 
 function openOnDrag(event: DragEvent): void {
     if (carriesRecord(event)) {
