@@ -13,7 +13,6 @@ use App\Agents\Drivers\Enums\SignInCodeDirection;
 use App\Data\Pages\DraftedRecordData;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
-use App\Declarations\PageLoaders;
 use App\Http\Controllers\Home\HomeController;
 use App\Http\Controllers\Runtimes\CancelRuntimeRequestController;
 use App\Http\Controllers\Runtimes\CancelScriptRuntimeRequestController;
@@ -44,6 +43,7 @@ use App\Http\Loaders\Drafts\DraftQuestionsLoader;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
 use App\Http\Loaders\Profiles\StartReceiptLoader;
 use App\Messages\Data\DraftQuestionsData;
+use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Data\NavigationCountsData;
@@ -51,6 +51,7 @@ use App\Navigation\Data\NavigationData;
 use App\Navigation\Data\NavigationGroupData;
 use App\Navigation\Data\NavigationItemData;
 use App\Navigation\Declarations\DomainClient;
+use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
 use App\Notifications\Data\ReadReceiptPartData;
@@ -74,7 +75,7 @@ use App\Web\Enums\ViewerType;
  * /web/runtimes, with the owner's recovery actions; Home, first in the sidebar; and the sidebar groups Work and Agents
  * that any domain may join.
  */
-final class WebPages implements NavigationProvider, PageProvider, TypeProvider
+final class WebPages implements LoaderProvider, NavigationProvider, PageProvider, TypeProvider
 {
     /**
      * The data classes and enums these pages own, generated in the web module.
@@ -111,6 +112,16 @@ final class WebPages implements NavigationProvider, PageProvider, TypeProvider
         ];
     }
 
+    public function loaders(): array
+    {
+        return [
+            Loader::make('draft-questions', DraftQuestionsLoader::class),
+            Loader::make('draft-record', DraftRecordLoader::class),
+            Loader::make('start-receipt', StartReceiptLoader::class),
+            Loader::make('start-preview', StartPreviewLoader::class),
+        ];
+    }
+
     public function navigation(): array
     {
         return [NavigationItem::link('home', 'Home', 'home', Icon::Home)];
@@ -124,12 +135,7 @@ final class WebPages implements NavigationProvider, PageProvider, TypeProvider
                 ->title('Home')
                 ->icon(Icon::Home)
                 ->controller(HomeController::class)
-                ->finish()
-                ->loaders(fn (PageLoaders $loaders) => $loaders
-                    ->add('draft-questions', DraftQuestionsLoader::class)
-                    ->add('draft-record', DraftRecordLoader::class)
-                    ->add('start-receipt', StartReceiptLoader::class)
-                    ->add('start-preview', StartPreviewLoader::class)),
+                ->finish(),
             Page::build()
                 ->key('runtimes')
                 ->title('Runtimes')

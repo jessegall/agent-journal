@@ -10,10 +10,11 @@ use App\Agents\Enums\AccessType;
 use App\Contracts\Events\EngineListenerProvider;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
-use App\Declarations\PageLoaders;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
+use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\PageProvider;
+use App\Navigation\Declarations\Loader;
 use App\Navigation\Enums\Icon;
 use App\Search\Contracts\MessageSearch;
 use App\Skills\Contracts\SkillProvider;
@@ -51,6 +52,7 @@ use Domain\Sequences\SequencesDomain;
 
 final class ChatDomain extends Domain implements
     EngineListenerProvider,
+    LoaderProvider,
     McpToolProvider,
     PageProvider,
     PolicyProvider,
@@ -99,6 +101,17 @@ final class ChatDomain extends Domain implements
         ];
     }
 
+    public function loaders(): array
+    {
+        return [
+            Loader::make('rows', ChatRowsLoader::class),
+            Loader::make('candidates', ChatCandidatesLoader::class),
+            Loader::make('start-drivers', StartDriversLoader::class),
+            Loader::make('agent-log', AgentLogLoader::class),
+            Loader::make('agent-page', AgentPageLoader::class),
+        ];
+    }
+
     public function pages(): array
     {
         return [
@@ -130,13 +143,7 @@ final class ChatDomain extends Domain implements
                     ->post('chats/members/remove', RemoveParticipantController::class, 'remove-member')
                     ->post('chats/transfer', TransferChatController::class, 'transfer')
                     ->post('chats/leave', LeaveChatController::class, 'leave')
-                    ->post('chats/close', CloseChatController::class, 'close'))
-                ->loaders(fn (PageLoaders $loaders) => $loaders
-                    ->add('rows', ChatRowsLoader::class)
-                    ->add('candidates', ChatCandidatesLoader::class)
-                    ->add('start-drivers', StartDriversLoader::class)
-                    ->add('agent-log', AgentLogLoader::class)
-                    ->add('agent-page', AgentPageLoader::class)),
+                    ->post('chats/close', CloseChatController::class, 'close')),
         ];
     }
 

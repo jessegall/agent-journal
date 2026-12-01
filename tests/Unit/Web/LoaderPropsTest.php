@@ -7,7 +7,6 @@ namespace Tests\Unit\Web;
 use App\Access\Values\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Declarations\Page;
-use App\Declarations\PageLoaders;
 use App\Http\Responses\LoaderProps;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Navigation\Contracts\ClientOwnerAvailability;
@@ -55,20 +54,21 @@ final class LoaderPropsTest extends TestCase
                     ->icon(Icon::Docs)
                     ->controller(FixturePageController::class)
                     ->finish()
-                    ->at('')
-                    ->loaders(fn (PageLoaders $loaders) => $loaders->add('shelf-rows', ShelfRowsLoader::class)),
+                    ->at(''),
                 Page::build()
                     ->key('book')
                     ->title('Book')
                     ->icon(Icon::Docs)
                     ->controller(FixturePageController::class)
                     ->finish()
-                    ->at('{book}')
-                    ->visibleWhen(NobodySees::class)
-                    ->loaders(fn (PageLoaders $loaders) => $loaders->add('hidden-rows', ShelfRowsLoader::class)),
+                    ->at('{book}'),
             ],
             types: [ShelfRowsInput::class, ShelfRowsData::class],
-            loaders: [Loader::make('refusing', RefusingLoader::class)],
+            loaders: [
+                Loader::make('shelf-rows', ShelfRowsLoader::class),
+                Loader::make('hidden-rows', ShelfRowsLoader::class)->visibleWhen(NobodySees::class),
+                Loader::make('refusing', RefusingLoader::class),
+            ],
         )]));
         $this->app->instance(ClientOwnerAvailability::class, new class($this) implements ClientOwnerAvailability
         {

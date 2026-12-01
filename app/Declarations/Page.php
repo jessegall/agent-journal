@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace App\Declarations;
 
 use App\Access\Contracts\VisibilityCheck;
-use App\Navigation\Declarations\Loader;
 use App\Navigation\Enums\Icon;
 use App\Web\Creation\Buildable;
 use Closure;
 
 /**
  * A page a domain owns, keyed within its domain: where it lives under the domain's prefix, the controller that
- * renders it, and the actions and loaders it offers. Each change returns a new page.
+ * renders it, and the actions it offers. Each change returns a new page.
  */
 final class Page
 {
@@ -25,7 +24,6 @@ final class Page
      * @param  class-string|array{class-string, string}  $controller  the controller, or the controller and its method,
      *                                                                that renders the page's page object
      * @param  list<ActionRoute>  $actions
-     * @param  list<Loader>  $loaders
      * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone signed in sees the page
      */
     public function __construct(
@@ -35,7 +33,6 @@ final class Page
         public readonly string $path,
         public readonly string|array $controller,
         public readonly array $actions = [],
-        public readonly array $loaders = [],
         public readonly string|null $visibility = null,
     ) {}
 
@@ -58,20 +55,6 @@ final class Page
         $scope($actions);
 
         return clone ($this, ['actions' => $actions->routes()]);
-    }
-
-    /**
-     * The reads the page offers beside its own result, each guarded by the page's visibility as its actions are,
-     * added in the scope.
-     *
-     * @param  Closure(PageLoaders): mixed  $scope
-     */
-    public function loaders(Closure $scope): self
-    {
-        $loaders = new PageLoaders();
-        $scope($loaders);
-
-        return clone ($this, ['loaders' => $loaders->loaders()]);
     }
 
     /**

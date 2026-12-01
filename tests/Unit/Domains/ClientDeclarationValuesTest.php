@@ -7,8 +7,6 @@ namespace Tests\Unit\Domains;
 use App\Declarations\ActionRoute;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
-use App\Declarations\PageLoaders;
-use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
@@ -16,7 +14,6 @@ use App\Settings\Enums\ActionMethod;
 use App\Web\Creation\Exceptions\MissingFields;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ClientDeclarations\Library\AddBook;
-use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsLoader;
 use Tests\Fixtures\Web\FixturePageController;
 use ValueError;
 
@@ -38,20 +35,16 @@ final class ClientDeclarationValuesTest extends TestCase
                 ->get('read', AddBook::class, 'read')
                 ->post('start', AddBook::class, 'start')
                 ->patch('rename', AddBook::class, 'rename')
-                ->delete('drop', AddBook::class, 'drop'))
-            ->loaders(fn (PageLoaders $loaders) => $loaders->add('rows', ShelfRowsLoader::class));
+                ->delete('drop', AddBook::class, 'drop'));
 
         $this->assertEquals(
             [
-                [
-                    ActionRoute::get('read', AddBook::class, 'read'),
-                    ActionRoute::post('start', AddBook::class, 'start'),
-                    ActionRoute::patch('rename', AddBook::class, 'rename'),
-                    ActionRoute::delete('drop', AddBook::class, 'drop'),
-                ],
-                [Loader::make('rows', ShelfRowsLoader::class)],
+                ActionRoute::get('read', AddBook::class, 'read'),
+                ActionRoute::post('start', AddBook::class, 'start'),
+                ActionRoute::patch('rename', AddBook::class, 'rename'),
+                ActionRoute::delete('drop', AddBook::class, 'drop'),
             ],
-            [$page->actions, $page->loaders],
+            $page->actions,
         );
     }
 

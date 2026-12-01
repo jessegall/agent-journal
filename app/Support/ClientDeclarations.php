@@ -128,7 +128,7 @@ final readonly class ClientDeclarations
             $sidebarGroups,
             $menus,
             self::menuItemsOf($domains, $menus),
-            self::loadersOf($domains, $pages),
+            self::loadersOf($domains),
         );
 
         $declarations->refuseRepeatedRoutes();
@@ -320,35 +320,21 @@ final readonly class ClientDeclarations
     }
 
     /**
-     * Every owner's loaders: each page's, guarded by that page, and the owner's own, which no page guards.
+     * Every owner's loaders, each guarded by its own check.
      *
      * @param  list<DomainClient>  $domains
-     * @param  array<string, RegisteredPage>  $pages
      * @return array<string, RegisteredLoader>
      */
-    private static function loadersOf(array $domains, array $pages): array
+    private static function loadersOf(array $domains): array
     {
         $loaders = [];
 
         foreach ($domains as $owner) {
-            $pageLoaders = array_merge([], ...array_map(fn (Page $page) => $page->loaders, $owner->pages));
-
-            self::assertUniqueKeys(
-                $owner,
-                'loader',
-                array_map(fn (Loader $loader) => $loader->name, [...$owner->loaders, ...$pageLoaders]),
-            );
+            self::assertUniqueKeys($owner, 'loader', array_map(fn (Loader $loader) => $loader->name, $owner->loaders));
 
             foreach ($owner->loaders as $loader) {
-                $registered = RegisteredLoader::of($owner, $loader, null);
+                $registered = RegisteredLoader::of($owner, $loader);
                 $loaders[$registered->key] = $registered;
-            }
-
-            foreach ($owner->pages as $page) {
-                foreach ($page->loaders as $loader) {
-                    $registered = RegisteredLoader::of($owner, $loader, $pages[$owner->fullKey('page', $page->key)]);
-                    $loaders[$registered->key] = $registered;
-                }
             }
         }
 

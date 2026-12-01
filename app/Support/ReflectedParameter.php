@@ -78,7 +78,8 @@ final class ReflectedParameter
     }
 
     /**
-     * The constant the default names, such as self::LIMIT; none when the default is no constant or there is none.
+     * The constant the default names, its class written in full, so self::LIMIT reads Payload::LIMIT; none when the
+     * default is no constant or there is none.
      *
      * @return Option<string>
      */
@@ -88,7 +89,13 @@ final class ReflectedParameter
             return None::create();
         }
 
-        return Option::fromValue($this->parameter->getDefaultValueConstantName());
+        $declaring = $this->parameter->getDeclaringClass();
+
+        return Option::fromValue($this->parameter->getDefaultValueConstantName())->map(
+            fn (string $name) => $declaring !== null && str_starts_with($name, 'self::')
+                ? $declaring->getName().substr($name, 4)
+                : $name,
+        );
     }
 
     /**

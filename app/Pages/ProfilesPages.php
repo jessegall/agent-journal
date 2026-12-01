@@ -36,7 +36,6 @@ use App\Accounts\Enums\SignInType;
 use App\Accounts\Enums\UsageWindowSlot;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
-use App\Declarations\PageLoaders;
 use App\Http\Controllers\AccountsController;
 use App\Http\Controllers\AccountStartController;
 use App\Http\Controllers\CancelSignInController;
@@ -54,9 +53,11 @@ use App\Http\Controllers\StartSignInController;
 use App\Http\Controllers\SubmitSignInCodeController;
 use App\Http\Loaders\Accounts\StartAccountsLoader;
 use App\Http\Loaders\Profiles\SignInReceiptLoader;
+use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
+use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
 use App\Profiles\Data\ScriptDiagnostic;
@@ -72,7 +73,7 @@ use App\Records\Contracts\TypeProvider;
  * The pages Core's Profiles declares, for the owner alone, under /accounts: the saved Claude Code and Codex accounts,
  * with choosing the one each driver starts with and renaming one.
  */
-final class ProfilesPages implements NavigationProvider, PageProvider, TypeProvider
+final class ProfilesPages implements LoaderProvider, NavigationProvider, PageProvider, TypeProvider
 {
     public function pages(): array
     {
@@ -84,9 +85,6 @@ final class ProfilesPages implements NavigationProvider, PageProvider, TypeProvi
                 ->controller(AccountsController::class)
                 ->finish()
                 ->visibleWhen(AccountOwnerCheck::class)
-                ->loaders(fn (PageLoaders $loaders) => $loaders
-                    ->add('sign-in-receipt', SignInReceiptLoader::class)
-                    ->add('start-accounts', StartAccountsLoader::class))
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('{account}/start-defaults', SetStartDefaultsController::class, 'start-defaults')
                     ->patch('{account}', RenameAccountController::class, 'rename')
@@ -128,6 +126,14 @@ final class ProfilesPages implements NavigationProvider, PageProvider, TypeProvi
                 ->finish()
                 ->at('starts/{session}')
                 ->visibleWhen(AccountOwnerCheck::class),
+        ];
+    }
+
+    public function loaders(): array
+    {
+        return [
+            Loader::make('sign-in-receipt', SignInReceiptLoader::class)->visibleWhen(AccountOwnerCheck::class),
+            Loader::make('start-accounts', StartAccountsLoader::class)->visibleWhen(AccountOwnerCheck::class),
         ];
     }
 
