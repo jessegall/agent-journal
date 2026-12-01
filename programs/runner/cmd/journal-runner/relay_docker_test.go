@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"path/filepath"
 	"slices"
 	"testing"
 
@@ -46,5 +47,15 @@ func TestAFailingProbeKeepsContainedStartsOff(t *testing.T) {
 
 	if _, err := probeDocker(context.Background(), containers, t.TempDir()); err == nil {
 		t.Fatal("a daemon without budgets passed the probe")
+	}
+}
+
+func TestTheFirstProbeOfANewRelayFolderMakesTheFolderAndStartsAtOne(t *testing.T) {
+	relayFolder := filepath.Join(t.TempDir(), "relays", "binding-1")
+
+	generation, err := nextProbeGeneration(relayFolder)
+
+	if err != nil || generation != 1 {
+		t.Fatalf("the first probe of a new relay folder answered %d, %v; want 1 and no error", generation, err)
 	}
 }

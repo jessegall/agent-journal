@@ -17,3 +17,12 @@ func TestAReleaseFolderIsNamedForItsVersionAndProgramList(t *testing.T) {
 		t.Fatalf("the same list named %s and %s, a changed list %s", first, same, changed)
 	}
 }
+
+// A relay reports the version it was sealed for, the release the journal published, never its folder's digest.
+func TestAnInstallationFolderNamesTheVersionItWasSealedFor(t *testing.T) {
+	folder := InstallationFolder("/home/me/.journal-runner", "local-20261201021351", []byte(`{"drivers":[]}`))
+
+	if version := InstallationVersion(folder); version != "local-20261201021351" {
+		t.Fatalf("the folder %s names version %s; want local-20261201021351", folder, version)
+	}
+}

@@ -21,6 +21,7 @@ import (
 	"journal-runner/host"
 	"journal-runner/hostapi"
 	"journal-runner/project"
+	"journal-runner/release"
 )
 
 const (
@@ -58,7 +59,7 @@ func relay(arguments []string) error {
 		state:        state,
 		binding:      binding,
 		installation: installation,
-		release:      filepath.Base(installation.Folder),
+		release:      release.InstallationVersion(installation.Folder),
 		transport:    &http.Client{Timeout: 30 * time.Second},
 		idle:         &hostapi.IdleWindow{},
 	}

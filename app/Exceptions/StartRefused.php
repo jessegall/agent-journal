@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
+use App\Bus\Contracts\CommandRefusal;
+use App\Contracts\Refusals\CodedRefusal;
+use App\Engine\Enums\RefusalCode;
 use App\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 use Throwable;
 
-final class StartRefused extends RuntimeException
+/**
+ * A start that cannot go ahead now, such as a project with no connected folder: the person who asked is told why.
+ */
+final class StartRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {
     /**
      * @use ThrowsLater<StartRefused>
@@ -63,5 +69,10 @@ final class StartRefused extends RuntimeException
     public static function forRetiredAgent(string $agentId, Throwable $previous): self
     {
         return new self("Agent {$agentId} does not exist or is retired, so it cannot be started.", 0, $previous);
+    }
+
+    public function refusalCode(): RefusalCode
+    {
+        return RefusalCode::Unavailable;
     }
 }

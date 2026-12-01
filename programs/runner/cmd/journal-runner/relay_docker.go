@@ -75,6 +75,10 @@ func probeDocker(ctx context.Context, containers host.Containers, relayFolder st
 // nextProbeGeneration raises and keeps the relay's generation of its Docker probe, so a grant made before this probe
 // no longer matches.
 func nextProbeGeneration(relayFolder string) (int, error) {
+	// The probe runs before the relay serves its first instruction, so its folder may not exist yet.
+	if err := os.MkdirAll(relayFolder, 0o700); err != nil {
+		return 0, err
+	}
 	file := filepath.Join(relayFolder, "docker-generation")
 	held, _ := os.ReadFile(file)
 	generation, _ := strconv.Atoi(strings.TrimSpace(string(held)))

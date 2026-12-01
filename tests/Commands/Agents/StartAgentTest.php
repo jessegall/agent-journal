@@ -22,6 +22,8 @@ use App\Events\Sessions\StartAccepted;
 use App\Exceptions\AgentBusy;
 use App\Exceptions\HostUnavailable;
 use App\Exceptions\StartRefused;
+use App\Engine\Enums\RefusalCode;
+use App\Bus\Contracts\CommandRefusal;
 use App\Hosts\Contracts\DockerImageVerifier;
 use App\Hosts\Contracts\HostCapabilities;
 use App\Hosts\Enums\HostProcessPurpose;
@@ -346,7 +348,8 @@ final class StartAgentTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->start($this->mainStartOf($shopper->id)),
-            StartRefused::class,
+            fn (StartRefused $refused) => $refused instanceof CommandRefusal
+                && $refused->refusalCode() === RefusalCode::Unavailable,
         );
 
         $this->assertSame(0, AgentSession::query()->where('agent_id', $shopper->id)->count());
