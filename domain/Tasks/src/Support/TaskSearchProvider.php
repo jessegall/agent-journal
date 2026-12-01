@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Hosts\Contracts\ServedEnvironment;
+use App\Projects\Contracts\ServedEnvironment;
 use App\Search\Contracts\SearchProvider;
 use App\Search\Contracts\TieredSearch;
 use App\Search\Enums\ScoreTier;

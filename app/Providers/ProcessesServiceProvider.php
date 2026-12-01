@@ -33,7 +33,7 @@ use App\Console\Commands\ReaderProposeCommand;
 use App\Console\Commands\ReaderProveCommand;
 use App\Console\Commands\ReaderSampleRunCommand;
 use App\Console\Commands\RunProcessCommand;
-use App\Hosts\Contracts\ServedEnvironment as ServedEnvironmentContract;
+use App\Projects\Contracts\ServedEnvironment as ServedEnvironmentContract;
 use App\Notifications\Contracts\NotificationTargets;
 use App\Policies\ProcessAdministrationPolicy;
 use App\Policies\ProcessPolicy;
