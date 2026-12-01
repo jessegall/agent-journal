@@ -13,6 +13,7 @@ use App\Events\Sessions\AgentSessionHeartbeatRecorded;
 use App\Events\Sessions\SessionOpened;
 use App\Events\Sessions\SessionSettingsChanged;
 use App\Events\Sessions\SessionSkillsHanded;
+use App\Events\Sessions\SessionTurnChanged;
 use App\Models\Sessions\SessionToken;
 use App\Models\Skills\SkillGeneration;
 use App\Models\Support\Accessor;
@@ -20,6 +21,7 @@ use App\Models\Support\JournalModel;
 use App\Profiles\StartProfilePin;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Enums\SessionStatus;
+use App\Sessions\Enums\TurnStatus;
 use App\Skills\Values\StartProfile;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
@@ -46,6 +48,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $skill_generation_id
  * @property list<string> $skill_keys
  * @property string|null $container_id
+ * @property TurnStatus $turn_status
  * @property SessionStatus $status
  * @property CarbonImmutable|null $ended_at
  * @property CarbonImmutable|null $last_heartbeat_at
@@ -83,18 +86,41 @@ final class AgentSession extends JournalModel implements ReadableModel
             'last_heartbeat_at' => 'immutable_datetime',
             'profile_revision' => 'integer',
             'skill_keys' => 'array',
+            'turn_status' => TurnStatus::class,
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * Keeps the container of the session's current run, so it can be stopped.
+     * Keeps the container of the session's current run, so it can be stopped; the agent works in it from now.
      */
     public function runIn(string $containerId): void
     {
         $this->container_id = $containerId;
+        $this->turn_status = TurnStatus::Working;
         $this->saveAndAssert();
+        $this->raise(new SessionTurnChanged($this->id, $this->turn_status));
+    }
+
+    /**
+     * A turn of the session begins: its container is being made.
+     */
+    public function startTurn(): void
+    {
+        $this->turn_status = TurnStatus::Starting;
+        $this->saveAndAssert();
+        $this->raise(new SessionTurnChanged($this->id, $this->turn_status));
+    }
+
+    /**
+     * The session's turn ended: cleanly, or with its container failing.
+     */
+    public function endTurn(bool $isClean): void
+    {
+        $this->turn_status = $isClean ? TurnStatus::Idle : TurnStatus::Failed;
+        $this->saveAndAssert();
+        $this->raise(new SessionTurnChanged($this->id, $this->turn_status));
     }
 
     /**

@@ -82,6 +82,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Every call the journal makes to the agent Docker daemon, with how long it took (user message 41900).
+        'docker' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/docker.log'),
+            'level' => env('LOG_LEVEL', 'info'),
+            'max_files' => 7,
+            'replace_placeholders' => true,
+        ],
+
         'monthly' => [
             'driver' => 'monthly',
             'path' => storage_path('logs/laravel.log'),

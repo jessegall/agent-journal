@@ -85,9 +85,10 @@ final readonly class AgentDirectory implements AgentDirectoryContract
         $isLive = $session !== null;
         $presence = AgentPresence::of($agent->isRetired(), $isLive);
         $offered = AgentAction::offeredFor($agent->isRetired(), $isLive);
+        $activity = $session?->turn_status->activity() ?? SessionActivityStatus::Stopped;
         $status = new AgentStatus(
-            $isLive ? SessionActivityStatus::Idle : SessionActivityStatus::Stopped,
-            $presence->label(),
+            $activity,
+            $session === null ? $presence->label() : $activity->label(),
             null,
             null,
             null,

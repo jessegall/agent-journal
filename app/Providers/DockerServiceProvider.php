@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Docker\Contracts\DockerService as Docker;
-use App\Docker\DockerService;
+use App\Docker\LoggingDockerService;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -15,6 +15,6 @@ final class DockerServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(Docker::class, DockerService::class);
+        $this->app->bind(Docker::class, LoggingDockerService::class);
     }
 }

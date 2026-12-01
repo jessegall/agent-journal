@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Jobs;
 
+use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\RunSession\RunSessionCommand;
+use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
@@ -32,6 +34,9 @@ final class RunSession implements ShouldQueueAfterCommit
      */
     public function handle(JournalCommands $commands): void
     {
+        // The turn shows as starting while its container is made, in a commit of its own.
+        $commands->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($this->agentId));
+
         try {
             $commands->runAsJournal(
                 CommandEntry::DriverWorker,
@@ -44,6 +49,7 @@ final class RunSession implements ShouldQueueAfterCommit
                 'failed session run',
                 new FailDeliveriesCommand($this->agentId),
             );
+            $commands->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($this->agentId));
 
             throw $failure;
         }

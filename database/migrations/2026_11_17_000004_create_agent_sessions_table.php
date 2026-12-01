@@ -25,6 +25,7 @@ return new class extends Migration
             $table->ulid('skill_generation_id')->nullable();
             $table->json('skill_keys')->default('[]');
             $table->string('container_id', 128)->nullable();
+            $table->string('turn_status', 16)->default('idle');
             $table->string('status', 16)->default('active');
             $table->timestampTz('ended_at')->nullable();
             $table->timestampTz('last_heartbeat_at')->nullable();

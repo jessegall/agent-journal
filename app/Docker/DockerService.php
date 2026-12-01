@@ -38,11 +38,11 @@ final readonly class DockerService implements DockerServiceContract
 
     public function buildImage(DockerImage $image): void
     {
-        $query = http_build_query(['t' => $image->name(), 'dockerfile' => basename($image->dockerfile())]);
         $answer = $this->engine()
             ->timeout(self::BUILD_SECONDS_LIMIT)
+            ->withQueryParameters(['t' => $image->name(), 'dockerfile' => basename($image->dockerfile())])
             ->withBody($this->contextOf(dirname($image->dockerfile())), 'application/x-tar')
-            ->post("/build?{$query}")
+            ->post('/build')
             ->throw();
 
         // The build answers with one JSON line per step; a failed step says so in its error field.
@@ -60,7 +60,8 @@ final readonly class DockerService implements DockerServiceContract
     {
         // Docker's init runs first in the container, so a stop reaches the command and its finished children are reaped.
         $created = $this->engine()
-            ->post('/containers/create?name='.rawurlencode($start->name), [
+            ->withQueryParameters(['name' => $start->name])
+            ->post('/containers/create', [
                 'Image' => $start->image,
                 'Cmd' => $start->command,
                 'Env' => self::joined($start->environment, '='),
@@ -90,7 +91,7 @@ final readonly class DockerService implements DockerServiceContract
 
     public function outputOf(string $containerId): string
     {
-        return $this->engine()->get("/containers/{$containerId}/logs?stdout=1&stderr=1")->throw()->body();
+        return $this->engine()->get("/containers/{$containerId}/logs", ['stdout' => 1, 'stderr' => 1])->throw()->body();
     }
 
     public function exitCodeOf(string $containerId): int|null
@@ -103,7 +104,7 @@ final readonly class DockerService implements DockerServiceContract
 
     public function removeContainer(string $containerId): void
     {
-        $this->engine()->delete("/containers/{$containerId}?force=true")->throw();
+        $this->engine()->withQueryParameters(['force' => 'true'])->delete("/containers/{$containerId}")->throw();
     }
 
     /**
