@@ -29,7 +29,7 @@ type Session struct {
 	offset int64
 	raw    bool
 
-	privateEntry *time.Timer
+	privateEntry  *time.Timer
 	waitForRedraw bool
 }
 

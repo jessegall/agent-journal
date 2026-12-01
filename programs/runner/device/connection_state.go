@@ -24,19 +24,19 @@ const (
 	relayLockName         = "relay.lock"
 	relayReportName       = "relay.json"
 	// credentialBytes gives a credential of 64 base64url characters, as strong as the secret Host makes.
-	credentialBytes = 48
-	installationSecretBytes      = 16
-	rootIDBytes     = 16
+	credentialBytes         = 48
+	installationSecretBytes = 16
+	rootIDBytes             = 16
 )
 
 // PendingConnection is what a relay stages, privately, before it redeems an install line: the opaque id it names the
 // folder by, the credential its host will sign with and the installation's one-time secret. A reply that is lost is
 // recovered with the same credential and installation secret.
 type PendingConnection struct {
-	Origin            string `json:"origin"`
-	CanonicalRoot     string `json:"canonical_root"`
-	RootID            string `json:"root_id"`
-	HostCredential    string `json:"host_credential"`
+	Origin             string `json:"origin"`
+	CanonicalRoot      string `json:"canonical_root"`
+	RootID             string `json:"root_id"`
+	HostCredential     string `json:"host_credential"`
 	InstallationSecret string `json:"installation_secret"`
 }
 

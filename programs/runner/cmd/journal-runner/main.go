@@ -27,7 +27,7 @@ func main() {
 		"install": install, "installation": installation, "status-line": statusLine,
 		"connect":         connect,
 		"install-release": installRelease, "relay": relay, "upgrade-binding": upgradeBinding, "protocol": protocolOnly,
-		"exec-part": execPart,
+		"exec-part": execPart, "view-service": viewService,
 	}
 	maps.Copy(hostCommands, developmentCommands)
 	if len(os.Args) >= 2 && hostCommands[os.Args[1]] != nil {

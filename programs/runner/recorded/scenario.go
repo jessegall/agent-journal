@@ -35,7 +35,7 @@ const (
 type Manifest struct {
 	Format         int      `json:"format"`
 	Protocol       int      `json:"protocol"`
-	ScenarioDigest   string   `json:"scenario_hash"`
+	ScenarioDigest string   `json:"scenario_hash"`
 	Driver         string   `json:"driver"`
 	Build          string   `json:"build"`
 	ProtocolDigest string   `json:"protocol_digest"`

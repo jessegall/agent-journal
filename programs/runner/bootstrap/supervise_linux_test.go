@@ -65,9 +65,9 @@ func TestTheProgramReadsEachReadFileOnTheDescriptorAfterItsStreams(t *testing.T)
 	if err != nil || string(read) != "sk-test-token" {
 		t.Fatalf("the program read %q, %v; want the token", read, err)
 	}
-	paths, program := readPathsOf(programRole, []string{readFilePrefix + token, "claude", readFilePrefix + "kept"})
-	if len(paths) != 1 || paths[0] != token || len(program) != 2 || program[0] != "claude" {
-		t.Fatalf("the relay read %v and runs %v; want the token's file and claude with its own arguments", paths, program)
+	paths, program := readPathsOf(programRole, []string{readFilePrefix + token, "driver", readFilePrefix + "kept"})
+	if len(paths) != 1 || paths[0] != token || len(program) != 2 || program[0] != "driver" {
+		t.Fatalf("the relay read %v and runs %v; want the token's file and the driver with its own arguments", paths, program)
 	}
 	if _, missing := openReadFiles([]string{filepath.Join(t.TempDir(), "missing")}); missing == nil {
 		t.Fatal("a missing read file was opened")

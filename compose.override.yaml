@@ -144,6 +144,8 @@ services:
         # the image's copies, so a change to journal-init or the shell bridge needs no image build.
         volumes:
             - ./.build/dev/protected:/srv/journal/development:ro
+            # The checkout's journal-runner, whose view service serves worktree writers' scoped Git views.
+            - ./.build/dev/bin:/opt/journal-runner:ro
 
     # The Mac's Docker names an image by its manifest digest, not by the config digest the agent daemon pins, so the
     # services the Mac itself runs from the runner image take it by its build tag. The services that run journal-runner

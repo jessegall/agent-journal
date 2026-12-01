@@ -262,6 +262,18 @@ services:
             - ./.docker/accounts-volume/settle-root.sh:/settle-root.sh:ro
         network_mode: none
 
+    # The runner binary the agent daemon's view service runs, copied from the runner image on every start, so an
+    # upgrade of the runner reaches the daemon too.
+    daemon-runner:
+        profiles: [contained]
+        restart: "no"
+        image: ${RUNNER_IMAGE:-journal-runner:unset}
+        user: "0:0"
+        command: ["cp", "/usr/local/bin/journal-runner", "/opt/journal-runner/journal-runner"]
+        volumes:
+            - daemon-runner:/opt/journal-runner
+        network_mode: none
+
     agent-docker:
         profiles: [contained]
         restart: unless-stopped
@@ -275,14 +287,20 @@ services:
             # container's own /proc has paths masked over it.
             - systempaths=unconfined
         # Rootless Docker-in-Docker makes its own network through a TUN device: never privileged, never the
-        # server's socket.
+        # server's socket. FUSE lets the daemon's own namespace serve a worktree writer's scoped Git view.
         devices:
             - /dev/net/tun:/dev/net/tun
+            - /dev/fuse:/dev/fuse
         depends_on:
             accounts-volume:
                 condition: service_completed_successfully
+            daemon-runner:
+                condition: service_completed_successfully
+        # The entry script starts the view service beside the daemon, then the image's own entrypoint.
+        entrypoint: ["/bin/sh", "/opt/journal-daemon/start.sh"]
         environment:
             DOCKER_HOST: unix:///run/agent-docker/docker.sock
+            AGENT_DAEMON_SOCKET_GROUP: ${AGENT_DAEMON_SOCKET_GROUP:-0}
         # Naming dockerd skips the image's default listeners, so the daemon listens on its socket alone, never on TCP.
         # The socket's group is group 1000 outside, the one its clients join: group 0 inside the rootless daemon's user
         # namespace is that group, while a rootful daemon under sysbox-runc (ID-mapped volumes) names 1000 itself.
@@ -297,6 +315,8 @@ services:
             # The daemon's own data: the rootless image keeps it under its user's home, a rootful one in /var/lib/docker.
             - agent-docker-data:${AGENT_DAEMON_DATA:-/home/rootless/.local/share/docker}
             - agent-docker-socket:/run/agent-docker
+            - ./.docker/agent-daemon:/opt/journal-daemon:ro
+            - daemon-runner:/opt/journal-runner:ro
             - accounts-data:/srv/journal/accounts
             # Each start's plan files, written by a helper run and bound read-only into the session's container.
             - session-files:/srv/journal/sessions
@@ -474,6 +494,7 @@ services:
 
 volumes:
     releases:
+    daemon-runner:
     integrations:
     integration-secrets:
     updater-mirror:

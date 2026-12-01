@@ -9,8 +9,8 @@ import (
 
 var recordingTools = map[string]func(string, io.Writer) error{
 	"annotate": func(folder string, _ io.Writer) error { return terminal.Annotate(folder) },
-	"screen": terminal.PrintScreen,
-	"render": renderRecordings,
+	"screen":   terminal.PrintScreen,
+	"render":   renderRecordings,
 }
 
 func renderRecordings(folder string, output io.Writer) error {

@@ -14,7 +14,7 @@ import (
 // width of its object ids. Only the view's own Git processes see it: no hooks, no global or system configuration,
 // no replace refs and no network.
 type Repository struct {
-	GitDir    string
+	GitDir      string
 	DigestWidth int
 }
 

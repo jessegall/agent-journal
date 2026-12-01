@@ -135,4 +135,3 @@ func writeTranscript(path string) error {
 	}
 	return os.WriteFile(path, []byte(`{"type":"user"}`+"\n"), 0o600)
 }
-

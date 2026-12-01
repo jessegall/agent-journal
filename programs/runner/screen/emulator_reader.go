@@ -28,7 +28,7 @@ type EmulatorReader struct {
 	version          uint64
 	feedRefused      bool
 	resizeRefused    bool
-	screenDigest       uint64
+	screenDigest     uint64
 	screenGeneration uint64
 }
 

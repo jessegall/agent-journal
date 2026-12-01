@@ -17,13 +17,13 @@ func plannedSession(t *testing.T, argv []string) Session {
 		Root: t.TempDir(), RuntimeID: "runtime1", SessionID: "session1", Installation: installation,
 		Programs: map[string]string{"PROGRAM_EXECUTABLE": filepath.Join(installation, "bin", "program")},
 		Plan: hostapi.OpenPlan{
-			Argv:        argv,
+			Argv: argv,
 			Environment: []string{
 				"HOME={folder:home}", "PATH={host:INSTALLATION}/bin",
 				"HOOK={host:HOOK_COMMAND}", "RUNNER={host:JOURNAL_RUNNER}",
 			},
-			Folders:     []string{"home", "account"},
-			KeptFiles:   []string{"{folder:account}/credential.json"},
+			Folders:   []string{"home", "account"},
+			KeptFiles: []string{"{folder:account}/credential.json"},
 		},
 	}
 }

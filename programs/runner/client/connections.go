@@ -13,11 +13,11 @@ import (
 // RedeemRequest mirrors App\Http\Requests\Connections\RedeemProjectInvitationRequest: an install line's invitation code, the
 // credential this relay's host will sign with and the folder it connects.
 type RedeemRequest struct {
-	InvitationCode            string `json:"invitationCode"`
+	InvitationCode     string `json:"invitationCode"`
 	InstallationSecret string `json:"installationSecret"`
-	HostCredential    string `json:"hostCredential"`
-	RootID            string `json:"rootId"`
-	CanonicalRoot     string `json:"canonicalRoot"`
+	HostCredential     string `json:"hostCredential"`
+	RootID             string `json:"rootId"`
+	CanonicalRoot      string `json:"canonicalRoot"`
 	// RootIdentity is the filesystem identity of the opened root: device, file id and mount.
 	RootIdentity string `json:"rootIdentity"`
 	ProjectLabel string `json:"projectLabel"`

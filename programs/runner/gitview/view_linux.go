@@ -19,11 +19,14 @@ import (
 
 // Serve mounts the view at the folder the checkout's backlink names and serves it until the server is unmounted.
 // Every mutation the view does not know is refused: links and symbolic links, attribute changes, deletions outside
-// the checkout's own files and staging, and renames across folders.
+// the checkout's own files and staging, and renames across folders. The daemon's root mounts it directly, as the
+// daemon images hold no fusermount, and the writer's own user, another than the server's, may use it.
 func Serve(mountPoint string, view View) (*fuse.Server, error) {
 	served := &servedView{view: view}
 	return fs.Mount(mountPoint, &recordFolder{served: served}, &fs.Options{
-		MountOptions: fuse.MountOptions{FsName: "journal-gitview", Name: "gitview", DisableXAttrs: true},
+		MountOptions: fuse.MountOptions{
+			FsName: "journal-gitview", Name: "gitview", DisableXAttrs: true, AllowOther: true, DirectMount: true,
+		},
 	})
 }
 

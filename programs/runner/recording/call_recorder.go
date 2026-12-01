@@ -28,7 +28,7 @@ type Call struct {
 	Body       string            `json:"body"`
 	IsUpgraded bool              `json:"upgraded"`
 	IsCut      bool              `json:"cut"`
-	IsRefused bool              `json:"withheld"`
+	IsRefused  bool              `json:"withheld"`
 }
 
 // CallRecorder is the recorder of one wire of calls: each exchange's first call opens its draft.

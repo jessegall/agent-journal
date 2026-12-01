@@ -19,11 +19,11 @@ const disconnectingName = "disconnecting"
 type DisconnectStep string
 
 const (
-	StepStopAdmitting   DisconnectStep = "stop new work"
-	StepService DisconnectStep = "disable the relay service"
-	StepRelay   DisconnectStep = "stop the relay and its children"
-	StepSignIns DisconnectStep = "remove this folder's sign-ins"
-	StepState   DisconnectStep = "remove the folder's setup and connection state"
+	StepStopAdmitting DisconnectStep = "stop new work"
+	StepService       DisconnectStep = "disable the relay service"
+	StepRelay         DisconnectStep = "stop the relay and its children"
+	StepSignIns       DisconnectStep = "remove this folder's sign-ins"
+	StepState         DisconnectStep = "remove the folder's setup and connection state"
 )
 
 // DisconnectSteps are every step of a disconnect, in order.
