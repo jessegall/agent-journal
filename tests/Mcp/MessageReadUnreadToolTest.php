@@ -23,7 +23,7 @@ final class MessageReadUnreadToolTest extends McpToolEntryTestCase
     {
         $start = $journal->owner()->signedStart('Planner');
         $journal->sharedInbox('Owner', 'Planner');
-        $message = $journal->post('Owner', $journal->sharedInboxOf('Owner', 'Planner'), 'How far are you?');
+        $message = $journal->postMessage('Owner', $journal->sharedInboxOf('Owner', 'Planner'), 'How far are you?');
 
         return ToolCall::by($start)
             ->arguments(['request_key' => 'unread-1'])

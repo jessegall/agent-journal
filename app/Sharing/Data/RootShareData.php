@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
-use App\Accounts\Data\Support\OptionalOrMissing;
 use App\Models\Sharing\Share;
 use App\Sharing\Enums\ShareStatus;
+use App\Support\Data\OptionalOrMissing;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

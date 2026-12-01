@@ -15,18 +15,6 @@ use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
 use Tests\Support\Assertions\Assert;
 use Tests\Support\Assertions\StateAssert;
-use Tests\Support\Hosts\MockHost;
-use Tests\Support\Hosts\RecordedTerminalHost;
-use Tests\Support\Hosts\TestEnrolledHost;
-use Tests\Support\Hosts\TestHost;
-use Tests\Support\Hosts\TestHostInstruction;
-use Tests\Support\Hosts\TestHostProcess;
-use Tests\Support\Mocks\Answer;
-use Tests\Support\Mocks\ClaudeMock;
-use Tests\Support\Mocks\CodexMock;
-use Tests\Support\Recordings\TestAgentApi;
-use Tests\Support\Recordings\TestScenario;
-use Tests\Support\Recordings\WireAssert;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\Seeding\StateHandle;
 use Tests\Support\Seeding\TestJournal;
@@ -51,20 +39,8 @@ final class FixtureVerbsProvenTest extends TestCase
         Assert::class,
         StateAssert::class,
         StateHandle::class,
-        TestHost::class,
-        TestHostProcess::class,
-        TestHostInstruction::class,
-        TestEnrolledHost::class,
         TestAgent::class,
         TestSession::class,
-        CodexMock::class,
-        ClaudeMock::class,
-        Answer::class,
-        TestScenario::class,
-        WireAssert::class,
-        MockHost::class,
-        TestAgentApi::class,
-        RecordedTerminalHost::class,
     ];
 
     public function test_every_fixture_verb_is_called_by_a_test_of_its_fixture(): void

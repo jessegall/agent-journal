@@ -16,7 +16,6 @@ enum AdmissionRefusalCode: string
     case OptionUnknown = 'option-unknown';
     case UnresolvedExecutable = 'unresolved-executable';
     case PendingReview = 'pending-review';
-    case ReaderRequired = 'reader-required';
     case ClassRefused = 'class-denied';
     case CommandRefused = 'command-denied';
     case OutputHidden = 'output-hidden';
@@ -51,6 +50,6 @@ enum AdmissionRefusalCode: string
      */
     public function shouldOpenRequest(): bool
     {
-        return in_array($this, [self::CommandUnknown, self::OptionUnknown, self::ReaderRequired], true);
+        return in_array($this, [self::CommandUnknown, self::OptionUnknown], true);
     }
 }

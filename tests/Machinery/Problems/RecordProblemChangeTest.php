@@ -53,7 +53,7 @@ final class RecordProblemChangeTest extends TestCase
 
     public function test_later_writers_get_later_numbers_and_quiet_changes_carry_no_label(): void
     {
-        $this->record(new ProblemChanged(self::PROBLEM, ProblemTransitionType::Fixing, 'build-2 runs 6.1.4'));
+        $this->record(new ProblemChanged(self::PROBLEM, ProblemTransitionType::Fixed, 'build-2 runs 6.1.4'));
         $this->record(new ProblemChanged(self::PROBLEM, ProblemTransitionType::HandedOff, 'build-2 runs 6.1.4'));
         $this->record(new ProblemPreferencesChanged(ActorReference::forUser('01JOWNER000000000000000001')));
 

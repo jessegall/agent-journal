@@ -20,3 +20,9 @@ set_setting() {
         printf '%s=%s\n' "$1" "$2" >> .env
     fi
 }
+
+# Writes a new random key of 32 bytes, base64, into a setting that has none yet; a key already set is kept.
+keep_random_key() {
+    [ -n "$(read_setting "$1")" ] && return 0
+    set_setting "$1" "$(openssl rand -base64 32)"
+}

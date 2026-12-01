@@ -25,5 +25,6 @@ final class NotesServiceProvider extends ServiceProvider
     public function boot(RecordSummaries $summaries): void
     {
         $summaries->register(Note::linkType(), NoteSummaries::class);
+        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
     }
 }

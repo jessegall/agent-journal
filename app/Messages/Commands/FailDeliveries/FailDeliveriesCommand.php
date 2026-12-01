@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Messages\Commands\FailDeliveries;
+
+use App\Attributes\Commands\Entry;
+use App\Bus\Enums\CommandEntry;
+use App\Support\Command;
+
+/**
+ * The queue worker gives up on the messages an agent's failed run was to deliver: each still waiting shows the failure
+ * and its reason, so its sender can queue it again.
+ *
+ * @extends Command<null>
+ */
+#[Entry(CommandEntry::DriverWorker)]
+final readonly class FailDeliveriesCommand extends Command
+{
+    public function __construct(public string $agentId) {}
+}

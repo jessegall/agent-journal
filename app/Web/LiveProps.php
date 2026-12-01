@@ -13,6 +13,7 @@ use Inertia\LiveProp;
 use Inertia\ResponseFactory;
 use Inertia\SupportsLiveUpdates;
 use PhpOption\Option;
+use Spatie\LaravelData\Data;
 
 /**
  * Inertia props that refresh when the viewer's page changes: each is marked live on the viewer's own channel, and a
@@ -30,6 +31,29 @@ final readonly class LiveProps
         return $this->listeners($live)
             ->map(fn (LiveListeners $listeners) => $this->inertia->live($read, $listeners->events, $listeners->channel))
             ->getOrElse($read);
+    }
+
+    /**
+     * A page object's props, those named read again whenever the viewer's page changes, such as a list whose rows a
+     * job finishes while the page is open.
+     *
+     * @param  list<string>  $liveProps
+     * @return array<string, mixed>
+     */
+    public function page(Data $page, array $liveProps): array
+    {
+        $props = $page->toArray();
+
+        foreach ($liveProps as $name) {
+            if (! array_key_exists($name, $props)) {
+                continue;
+            }
+
+            $value = $props[$name];
+            $props[$name] = $this->value($value instanceof Closure ? $value : fn () => $value);
+        }
+
+        return $props;
     }
 
     /**

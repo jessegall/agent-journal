@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Machinery;
 
 use App\Models\Agents\AgentSession;
-use App\Sessions\StartSessions;
 use Domain\Plans\Events\PlanProgressChanged;
 use Domain\Plans\Listeners\CountPhaseTaskStates;
 use Domain\Plans\Models\Plan;
@@ -18,7 +17,6 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Illuminate\Events\Dispatcher;
-use Tests\Fixtures\Agents\TestSelections;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -68,11 +66,9 @@ final class TaskStartProgressTest extends TestCase
     {
         parent::setUp();
 
-        $agent = $this->journal->owner()->idleAgent('Worker', 'main-agent')->agentCalled('Worker');
-
-        $this->session = $this->app->make(StartSessions::class)
-            ->start($agent, TestSelections::of('claude-code'), TestSelections::requestId())
-            ->session;
+        $this->session = $this->journal->owner()->idleAgent('Worker')
+            ->startSession('Worker', 'Worker')
+            ->sessionCalled('Worker');
     }
 
     public function test_the_plan_holding_the_task_at_its_start_is_the_one_told_after_the_commit(): void

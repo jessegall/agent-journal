@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Accounts\DraftAnswers;
 use App\Data\Pages\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
 use App\Navigation\Contracts\DraftProducer;
+use App\Web\Drafts\DraftAnswers;
 use Domain\Documents\Models\Document;
 
 /**
@@ -46,7 +46,7 @@ final readonly class DocumentDraftProducer implements DraftProducer
 
         return DraftedRecordData::from([
             'fields' => [
-                'title' => $draft->cutTo(1, Document::TITLE_CHARACTER_LIMIT),
+                'title' => $draft->firstAnswerCutTo(Document::TITLE_CHARACTER_LIMIT),
                 'abstract' => $draft->to(1),
                 'body' => "Who reads it: {$draft->to(2)}\n\nWhat it holds: {$draft->to(3)}",
             ],

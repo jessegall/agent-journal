@@ -23,7 +23,7 @@ use Illuminate\JsonSchema\Types\ObjectType;
 /**
  * Summarizes a plan or phase cascade and links to its complete receipted outcomes.
  */
-#[VisibleToProfiles(DiscoveryProfile::MainAgent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent)]
 abstract class PlanCascadeTool extends JournalWriteTool
 {
     use ReadsAssignmentArguments;

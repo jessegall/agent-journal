@@ -10,10 +10,7 @@ const id = inject(dialogTitleIdKey, undefined);
 </script>
 
 <template>
-  <h2
-    :id="id"
-    class="m-0 min-w-0 flex-1 truncate text-body font-semibold text-text"
-  >
-    <slot />
-  </h2>
+    <h2 :id="id" class="m-0 min-w-0 flex-1 truncate text-body font-semibold text-text">
+        <slot />
+    </h2>
 </template>

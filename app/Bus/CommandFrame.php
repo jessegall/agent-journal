@@ -15,7 +15,6 @@ use App\Bus\CommandMiddleware\LogCommand;
 use App\Bus\CommandMiddleware\RecordReceipt;
 use App\Bus\CommandMiddleware\RecordRefusalReceipt;
 use App\Bus\CommandMiddleware\RefuseMissingModels;
-use App\Bus\CommandMiddleware\RefuseReplacedWorker;
 use App\Bus\CommandMiddleware\RefuseWritesDuringReads;
 use App\Bus\CommandMiddleware\RunInTransaction;
 use App\Bus\CommandMiddleware\ValidateCommand;
@@ -56,7 +55,6 @@ final class CommandFrame
      * @var list<class-string<CommandMiddleware>>
      */
     public const array INSIDE = [
-        RefuseReplacedWorker::class,
         GuardCommandOrigin::class,
         CheckJobGrant::class,
         AuthorizeCommand::class,

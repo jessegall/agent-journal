@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Support\Entries;
 
-use App\Hosts\EnrolledHost;
-use App\Http\Controllers\Web\PageController;
-use App\Support\ClientDeclarations;
 use App\Support\Reflector;
-use App\Web\DeclaredRouteKey;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
+use ReflectionClass;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\CommitsHookRows;
@@ -49,7 +46,7 @@ abstract class RouteEntryTestCase extends TestCase
      */
     protected function assertReachedAndDispatchesItsCommands(RouteCall $call): void
     {
-        if ($call->caller === Caller::User && $this->isPageVisit()) {
+        if ($call->caller === Caller::User && $this->entry()->method === 'GET') {
             $this->journal->installProfiles();
         }
 
@@ -89,10 +86,6 @@ abstract class RouteEntryTestCase extends TestCase
             $this->journal->heartbeatOf($this->startOf($call));
         }
 
-        if ($call->caller === Caller::SharedHost || $call->caller === Caller::RelayHost) {
-            $this->journal->markHostAnswered($this->hostOf($call));
-        }
-
         return $call;
     }
 
@@ -117,19 +110,6 @@ abstract class RouteEntryTestCase extends TestCase
                 $call->payload,
                 headers: $call->headers,
             ),
-            Caller::SharedHost, Caller::RelayHost => $this->journal->hostCall(
-                $this->hostOf($call),
-                $method,
-                $target,
-                $call->payload,
-                headers: $call->headers,
-            ),
-            Caller::DeviceGrant => $this->json(
-                $method,
-                $target,
-                $call->payload,
-                [...$call->headers, 'Authorization' => "Bearer {$call->signer}"],
-            ),
             Caller::Public => $this->sendPublic($call, $parameters, $query),
             Caller::Guest, Caller::User => $this->journal->jsonRoute(
                 $method,
@@ -143,7 +123,7 @@ abstract class RouteEntryTestCase extends TestCase
     }
 
     /**
-     * A public call: signed by the host it names when its controller verifies the host itself, else sent as it is.
+     * A public call, sent as it is.
      *
      * @param  array<string, mixed>  $parameters
      * @param  array<string, mixed>  $query
@@ -151,16 +131,6 @@ abstract class RouteEntryTestCase extends TestCase
      */
     private function sendPublic(RouteCall $call, array $parameters, array $query): TestResponse
     {
-        if ($call->signer instanceof EnrolledHost) {
-            return $this->journal->hostCall(
-                $call->signer,
-                $this->entry()->method,
-                $this->targetOf($call),
-                $call->payload,
-                headers: $call->headers,
-            );
-        }
-
         return $this->journal->jsonRoute(
             $this->entry()->method,
             $this->entry()->name,
@@ -218,36 +188,36 @@ abstract class RouteEntryTestCase extends TestCase
 
     private function startOf(RouteCall $call): TestStart|string
     {
-        $this->assertNotInstanceOf(EnrolledHost::class, $call->signer, 'An agent call is signed by a start.');
         $this->assertNotNull($call->signer, 'An agent call is signed by a start: name it in RouteCall::as.');
 
         return $call->signer;
     }
 
-    private function hostOf(RouteCall $call): EnrolledHost
-    {
-        $this->assertInstanceOf(EnrolledHost::class, $call->signer, 'A host call is signed by the host it names.');
-
-        return $call->signer;
-    }
-
     /**
+     * A page visit renders one of the pages its controller names in a constant, PAGE or one ending in _PAGE.
+     *
      * @param  TestResponse<Response>  $response
      */
     private function assertRendersItsPage(TestResponse $response): void
     {
-        if (! $this->isPageVisit()) {
+        $controller = $this->route()->getControllerClass();
+
+        if ($this->entry()->method !== 'GET' || $controller === null || ! class_exists($controller)) {
             return;
         }
 
-        $component = $this->app->make(ClientDeclarations::class)
-            ->page(DeclaredRouteKey::of($this->route()))
-            ->componentName();
-        $response->assertInertia(fn (AssertableInertia $page) => $page->component($component, false));
-    }
+        $pages = array_values(array_filter(
+            new ReflectionClass($controller)->getConstants(),
+            fn (mixed $value, string $name) => is_string($value) && ($name === 'PAGE' || str_ends_with($name, '_PAGE')),
+            ARRAY_FILTER_USE_BOTH,
+        ));
 
-    private function isPageVisit(): bool
-    {
-        return $this->entry()->method === 'GET' && $this->route()->getControllerClass() === PageController::class;
+        if ($pages === []) {
+            return;
+        }
+
+        $response->assertInertia(
+            fn (AssertableInertia $page) => $this->assertContains($page->toArray()['component'], $pages),
+        );
     }
 }

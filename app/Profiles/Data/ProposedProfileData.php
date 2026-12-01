@@ -19,8 +19,6 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ProposedProfileData extends Data
 {
     /**
-     * @param  list<string>|null  $skillAllowlist  null when the proposal leaves it out
-     * @param  list<string>  $requiredSkills
      * @param  list<ProposedStopConditionData>  $stopConditions
      * @param  list<RefusedGrantData>  $refusedGrants  grants of its base this profile does not hold
      * @param  list<string>  $refusedCommands  application command classes the profile refuses outright
@@ -33,8 +31,6 @@ final class ProposedProfileData extends Data
         public readonly string $description = '',
         public readonly string $instructions = '',
         public readonly string|null $preferredDriver = null,
-        public readonly array|null $skillAllowlist = null,
-        public readonly array $requiredSkills = [],
         public readonly string|null $container = null,
         #[DataCollectionOf(ProposedStopConditionData::class)]
         public readonly array $stopConditions = [],

@@ -10,7 +10,6 @@ use App\Engine\Values\ScanProgress;
 use App\Engine\Values\TickBatch;
 use App\Engine\Values\TickCandidate;
 use App\Models\Agents\AgentStackRow;
-use App\Reads\ReadMeter;
 use App\States\AgentState;
 use App\States\Exceptions\StateSchemaUnknown;
 use App\Support\References\WorkOccurrence;
@@ -44,12 +43,7 @@ final class TickCandidates
     {
         $selected = $this->examineAfter($this->progress, $limit);
 
-        $restored = ReadMeter::ofCurrentScope()->withinSchedule(
-            'engine ticks',
-            fn () => $this->restore($selected),
-        );
-
-        return new TickBatch($restored);
+        return new TickBatch($this->restore($selected));
     }
 
     /**

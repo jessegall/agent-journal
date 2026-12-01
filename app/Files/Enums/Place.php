@@ -11,14 +11,11 @@ enum Place: string
 {
     case Project = 'project';
     case Accounts = 'accounts';
+    case SessionSkills = 'session-skills';
     case SharingSecrets = 'sharing-secrets';
     case SharingTunnels = 'sharing-tunnels';
     case Temporary = 'temporary';
     case ProcessOutput = 'process-output';
-    case HookRuntime = 'hook-runtime';
-    case Releases = 'releases';
-    case Integrations = 'integrations';
-    case IntegrationSecrets = 'integration-secrets';
 
     /**
      * The places a path given from outside, such as a command's --file, may lie in.
@@ -33,8 +30,8 @@ enum Place: string
     public function isPrivate(): bool
     {
         return match ($this) {
-            self::Accounts, self::SharingSecrets, self::SharingTunnels, self::HookRuntime, self::IntegrationSecrets => true,
-            self::Project, self::Temporary, self::ProcessOutput, self::Releases, self::Integrations => false,
+            self::Accounts, self::SharingSecrets, self::SharingTunnels => true,
+            self::Project, self::Temporary, self::ProcessOutput, self::SessionSkills => false,
         };
     }
 
@@ -59,8 +56,8 @@ enum Place: string
                 'node_modules',
                 'storage/app/private',
             ],
-            self::Accounts, self::SharingSecrets, self::SharingTunnels, self::Temporary,
-            self::ProcessOutput, self::HookRuntime, self::Releases, self::Integrations, self::IntegrationSecrets => [],
+            self::Accounts, self::SharingSecrets, self::SharingTunnels, self::Temporary, self::ProcessOutput,
+            self::SessionSkills => [],
         };
     }
 
@@ -71,11 +68,11 @@ enum Place: string
     {
         return match ($this) {
             self::Accounts => 'journal.accounts.root',
+            self::SessionSkills => 'journal.accounts.session_skills_root',
             self::SharingSecrets => 'journal.sharing.secrets_dir',
             self::SharingTunnels => 'journal.sharing.tunnels_dir',
             self::ProcessOutput => 'filesystems.disks.process-output.root',
-            self::Project, self::Temporary, self::HookRuntime, self::Releases, self::Integrations,
-            self::IntegrationSecrets => "journal.files.places.{$this->value}",
+            self::Project, self::Temporary => "journal.files.places.{$this->value}",
         };
     }
 }

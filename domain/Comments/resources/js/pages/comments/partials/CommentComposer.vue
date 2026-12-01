@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import { router, useForm } from '@inertiajs/vue3';
-import type { RecordReadsData } from '@generated/types/comments';
-import type { Section } from '@library/CoreTypes';
-import { post } from '@generated/routes/comments';
-import Button from '@library/Button';
-import SwitchItem from '@library/SwitchItem';
-import { formSendingHooks } from '@library/usePageChanges';
-import SourcePane from '@library/SourcePane';
-import TextComposer from '@library/TextComposer';
-import { describeRange, subjectFields, type CommentSubject, type TextRangeChoice } from '@library/textRange';
-import { renderedLineRange } from '@library/useRenderedSelection';
-import { clearCommentThread, type CommentThread } from './commentThreads';
+import { ref, watch } from "vue";
+import { router, useForm } from "@inertiajs/vue3";
+import type { RecordReadsData } from "@generated/types/comments";
+import type { Section } from "@library/CoreTypes";
+import { post } from "@generated/routes/comments";
+import Button from "@library/Button";
+import SwitchItem from "@library/SwitchItem";
+import { formSendingHooks } from "@library/usePageChanges";
+import SourcePane from "@library/SourcePane";
+import TextComposer from "@library/TextComposer";
+import { describeRange, subjectFields, type CommentSubject, type TextRangeChoice } from "@library/textRange";
+import { renderedLineRange } from "@library/useRenderedSelection";
+import { clearCommentThread, type CommentThread } from "./commentThreads";
 
 /**
  * Writes one comment on a record, about the whole record or a chosen place in its text: a section, the lines of
@@ -22,7 +22,7 @@ const props = defineProps<{ target: string; version?: string; reads?: RecordRead
 
 const form = useForm({
     target: props.target,
-    body: props.thread?.draft.body ?? '',
+    body: props.thread?.draft.body ?? "",
     submission_key: props.thread?.draft.key ?? crypto.randomUUID(),
 });
 
@@ -34,12 +34,12 @@ watch(
         }
     },
 );
-const subject = ref<CommentSubject>({ type: 'record' });
+const subject = ref<CommentSubject>({ type: "record" });
 const sourceWindow = ref<{ firstLine: number; lastLine: number } | null>(null);
 const sectionList = ref<Section[]>([]);
 
 function choose(range: TextRangeChoice): void {
-    subject.value = { type: 'text', range };
+    subject.value = { type: "text", range };
     sourceWindow.value = null;
     sectionList.value = [];
 }
@@ -48,7 +48,7 @@ function takeRenderedLines(): void {
     const lines = renderedLineRange(window.getSelection());
 
     if (lines !== null && props.version !== undefined) {
-        choose({ type: 'lines', version: props.version, ...lines });
+        choose({ type: "lines", version: props.version, ...lines });
     }
 }
 
@@ -67,7 +67,7 @@ watch(
 );
 
 function loadSections(): void {
-    router.reload({ only: ['page'], data: { sectionsVersion: props.version ?? '' } });
+    router.reload({ only: ["page"], data: { sectionsVersion: props.version ?? "" } });
 }
 
 function freshKey(): void {
@@ -90,7 +90,7 @@ function freeze(fields: Record<string, unknown>): boolean {
 function refuse(response: { status: number }): boolean {
     if (props.thread !== undefined && response.status === 403) {
         clearCommentThread(props.thread);
-        form.body = '';
+        form.body = "";
         form.submission_key = props.thread.draft.key;
 
         return false;
@@ -143,9 +143,9 @@ function send(): void {
                 return;
             }
 
-            form.reset('body');
+            form.reset("body");
             freshKey();
-            subject.value = { type: 'record' };
+            subject.value = { type: "record" };
 
             if (props.thread !== undefined) {
                 props.thread.isChecked = false;
@@ -187,7 +187,15 @@ function send(): void {
                 </SwitchItem>
             </p>
             <template v-if="sourceWindow && version">
-                <SourcePane :target="target" :version="version" :first-line="sourceWindow.firstLine" :last-line="sourceWindow.lastLine" :found="reads?.textPart" @choose="choose" @close="sourceWindow = null" />
+                <SourcePane
+                    :target="target"
+                    :version="version"
+                    :first-line="sourceWindow.firstLine"
+                    :last-line="sourceWindow.lastLine"
+                    :found="reads?.textPart"
+                    @choose="choose"
+                    @close="sourceWindow = null"
+                />
             </template>
         </template>
         <template #actions>
@@ -205,7 +213,9 @@ function send(): void {
                 <ul class="flex flex-col gap-1">
                     <template v-for="section in sectionList" :key="section.number">
                         <li>
-                            <Button @click="choose({ type: 'section', version, section: section.number })">{{ section.number }}. {{ section.heading || 'Before the first heading' }}</Button>
+                            <Button @click="choose({ type: 'section', version, section: section.number })"
+                                >{{ section.number }}. {{ section.heading || "Before the first heading" }}</Button
+                            >
                         </li>
                     </template>
                 </ul>

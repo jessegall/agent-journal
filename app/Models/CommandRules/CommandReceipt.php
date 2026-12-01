@@ -254,6 +254,16 @@ final class CommandReceipt extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
+     * Whether the actor ran the command under a request key of its own since the time, such as an agent reading its
+     * numbered output after the command ended.
+     */
+    public static function hasCommandBySince(string $command, string $authorId, CarbonImmutable $since): bool
+    {
+        return self::query()->withoutGlobalScope('caller')->ofCommandBy($command, $authorId)->createdSince($since)
+            ->exists();
+    }
+
+    /**
      * The caller's receipt of the command under the key, read without a lock, if it has one.
      */
     public static function findReadFor(ReceiptCaller $caller, string $command, string $requestKey): self|null
@@ -316,6 +326,28 @@ final class CommandReceipt extends JournalModel implements ReadableModel
         $query->where('command', $command)
             ->where('contract_major', self::CONTRACT_MAJOR)
             ->where('request_key', $requestKey);
+    }
+
+    /**
+     * The receipts of the command its author ran.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofCommandBy(Builder $query, string $command, string $authorId): void
+    {
+        $query->where('command', $command)->where('author_id', $authorId);
+    }
+
+    /**
+     * The receipts made at or after the time.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function createdSince(Builder $query, CarbonImmutable $since): void
+    {
+        $query->where('created_at', '>=', $since);
     }
 
     /**

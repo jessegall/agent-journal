@@ -25,8 +25,7 @@ final class ProfileActivateCommand extends Command
      * A journal whose owner has not signed up yet has nobody to activate the profiles as: the install goes on, says
      * so, and the first install after the owner signs up activates them.
      */
-    public const string NO_OWNER_YET = 'No owner has signed up yet, so the profiles are activated by the first install '
-        .'after the owner signs up.';
+    public const string NO_OWNER_YET = 'No owner has signed up yet, so the profiles are activated by the first install after the owner signs up.';
 
     protected $signature = 'profile:activate {--draft=* : Expected revisions as profile=revision}';
 

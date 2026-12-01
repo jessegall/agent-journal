@@ -12,6 +12,8 @@ use App\Values\ProfileKey;
 use BackedEnum;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Exceptions\CannotCreateData;
 
 /**
  * The arguments of one tool call, holding only fields its tool declares, read through typed getters.
@@ -126,6 +128,31 @@ final readonly class ToolArguments
         }
 
         return null;
+    }
+
+    /**
+     * A data value given as an object, such as a reader definition, built as its class builds itself.
+     *
+     * @template T of Data
+     *
+     * @param  class-string<T>  $type
+     * @return T
+     *
+     * @throws ToolArgumentInvalid
+     */
+    public function data(string $name, string $type): Data
+    {
+        $argument = $this->arguments[$name] ?? null;
+
+        if (! is_array($argument) || array_is_list($argument)) {
+            throw ToolArgumentInvalid::for($name, 'an object');
+        }
+
+        try {
+            return $type::from($argument);
+        } catch (CannotCreateData) {
+            throw ToolArgumentInvalid::for($name, "an object of {$type}'s fields");
+        }
     }
 
     public function ulid(string $name): string

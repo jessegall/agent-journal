@@ -91,6 +91,24 @@ final readonly class Classification
     }
 
     /**
+     * The operation of each part that is a test, check or build, by its node, as its rule and reader name it.
+     *
+     * @return array<int, string>
+     */
+    public function verifiedOperations(): array
+    {
+        $operations = [];
+
+        foreach ($this->parts as $part) {
+            if ($part->contracts !== []) {
+                $operations[$part->node] = $part->contracts[0]->operation;
+            }
+        }
+
+        return $operations;
+    }
+
+    /**
      * Whether a part is a test or check, which waits for the end of its plan phase.
      */
     public function hasVerification(): bool

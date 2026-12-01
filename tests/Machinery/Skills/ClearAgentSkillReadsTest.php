@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Skills;
 
+use App\Drivers\Hooks\Enums\ContextStartType;
+use App\Drivers\Hooks\ReminderContribution;
 use App\Events\Hooks\ContextStarted;
-use App\Hooks\Enums\ContextStartType;
-use App\Hooks\ReminderContribution;
 use App\Listeners\ClearAgentSkillReads;
 use App\Models\Agents\AgentSession;
 use App\Models\Skills\SkillReadEntry;
@@ -31,8 +31,8 @@ final class ClearAgentSkillReadsTest extends TestCase
         $this->journal->owner()->agent('Writer')->agent('Reader');
         $writer = $this->journal->sessionOf('Writer');
         $reader = $this->journal->sessionOf('Reader');
-        SkillReadEntry::create($writer, 'journal', ReadEvidence::SkillShow);
-        SkillReadEntry::create($reader, 'journal', ReadEvidence::SkillShow);
+        SkillReadEntry::create($writer, 'journal', ReadEvidence::FullFileRead);
+        SkillReadEntry::create($reader, 'journal', ReadEvidence::FullFileRead);
 
         $this->boundary($writer, ContextStartType::Start);
 
@@ -57,7 +57,7 @@ final class ClearAgentSkillReadsTest extends TestCase
     {
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
-        SkillReadEntry::create($session, 'journal', ReadEvidence::SkillShow);
+        SkillReadEntry::create($session, 'journal', ReadEvidence::FullFileRead);
 
         $this->boundary($session, $type);
 

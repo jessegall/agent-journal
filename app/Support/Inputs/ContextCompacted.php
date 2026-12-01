@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Support\Inputs;
 
 use App\Agents\Contracts\RunningTools;
-use App\Agents\Drivers\Contracts\NativeTurnRecords;
 use App\Agents\Inputs\Values\CompactionDetails;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
-use App\Hooks\Enums\AnswerType;
-use App\Hooks\Enums\ContextStartType;
-use App\Sessions\Contracts\ConversationVisits;
+use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ContextStartType;
 use App\States\AgentState;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\States\Inputs\Contracts\HookHandler;
@@ -19,7 +17,6 @@ use App\Support\Decisions\Decision;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\Values\HookIdentity;
 use App\Values\StackTarget;
-use Carbon\CarbonImmutable;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -67,13 +64,6 @@ final readonly class ContextCompacted implements HookInput
     {
         return Some::create(ContextStartType::Compact);
     }
-
-    public function recordVisit(ConversationVisits $visits, string $sessionId, CarbonImmutable $at): void
-    {
-        $visits->compacted($sessionId, $this->hook->hookId, $at);
-    }
-
-    public function recordTurn(NativeTurnRecords $turns, string $sessionId, int|null $generation): void {}
 
     public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void
     {

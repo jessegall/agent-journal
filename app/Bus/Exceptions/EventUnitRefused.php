@@ -23,8 +23,7 @@ final class EventUnitRefused extends RuntimeException
     public static function ignoredFailure(string $outer, string $inner): self
     {
         return new self(
-            "The command {$inner}, dispatched inside {$outer}, failed and {$outer} caught it and went on; without a "
-                ."savepoint half of {$inner} would commit, so let the failure end the whole command.",
+            "The command {$inner}, dispatched inside {$outer}, failed and {$outer} caught it and went on; without a savepoint half of {$inner} would commit, so let the failure end the whole command.",
         );
     }
 

@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Agents;
 
-use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\PresenceWindow;
+use App\Agents\AgentActorScope;
 use App\Agents\AgentContextFactory;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Exceptions\CredentialRefused;
-use App\Hosts\Exceptions\ApiSignatureInvalid;
-use App\Support\ActorReference;
 use App\Support\AgentContext;
-use App\Support\ContainerScope;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -34,8 +31,7 @@ final readonly class AuthenticateAgent
 
     public function __construct(
         private AgentContextFactory $contexts,
-        private ContainerScope $scope,
-        private CurrentActorSetter $actors,
+        private AgentActorScope $agents,
         private CommandBus $commands,
         private PresenceWindow $presence,
     ) {}
@@ -47,24 +43,18 @@ final readonly class AuthenticateAgent
     {
         try {
             $admitted = $this->contexts->admit($request);
-        } catch (CredentialRefused|ApiSignatureInvalid) {
+        } catch (CredentialRefused) {
             return new JsonResponse(
                 ['code' => 'unauthenticated', 'message' => self::UNAUTHENTICATED],
                 Response::HTTP_UNAUTHORIZED,
             );
         }
 
-        $context = $admitted->context;
+        return $this->agents->within($admitted, function () use ($admitted, $next, $request): Response {
+            $this->refreshHeartbeatOf($admitted->context);
 
-        return $this->scope->with(AgentContext::class, $context, fn (): Response => $this->actors->within(
-            ActorReference::of($context),
-            $admitted->authority,
-            function () use ($context, $next, $request): Response {
-                $this->refreshHeartbeatOf($context);
-
-                return $next($request);
-            },
-        ));
+            return $next($request);
+        });
     }
 
     /**

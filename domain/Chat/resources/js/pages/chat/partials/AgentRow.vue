@@ -1,76 +1,82 @@
 <script setup lang="ts">
 import Avatar from "@library/Avatar";
 import Icon from "@library/Icon";
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import type { RunningCommandData } from "@library/runningCommands";
 import AgentMenu from "./AgentMenu.vue";
-import AgentSessionActions from "./AgentSessionActions.vue";
 import RunningCommand from "./RunningCommand.vue";
 
 /**
  * The row above a chat's composer that names its agent: on the left what it does now, on the right its mark, name,
  * and the model and effort it runs, which open the agent's own menu. The one action a state needs, such as a failed
- * start's, sits beside it. Side by side each column has its own row.
+ * start's, sits beside it. Above an empty chat's composer only the agent's menu shows.
  */
 const props = defineProps<{
-  agent: AgentOptionData;
-  inboxId: string;
-  seed: RunningCommandData | null;
+    agent: AgentOptionData;
+    inboxId: string;
+    seed: RunningCommandData | null;
+    isMenuOnly?: boolean;
 }>();
 
 const emit = defineEmits<{ switchDriver: []; sessionEnded: [] }>();
 
-const name = computed(() => (props.agent.isMain ? `${props.agent.name} · main` : props.agent.name));
-// The model and effort in quiet text; an agent with no session names none.
-// Where the next session starts.
-const workspaceLine = computed(() => {
-  const workspace = props.agent.workspace;
+// A model or effort chosen in the menu shows at once, before the next turn applies it, until the session runs at it.
+const chosen = ref<{ model: string | null; effort: string | null }>({ model: null, effort: null });
+const shown = computed<AgentOptionData>(() => ({
+    ...props.agent,
+    sessionModel: chosen.value.model ?? props.agent.sessionModel,
+    sessionEffort: chosen.value.effort ?? props.agent.sessionEffort,
+}));
 
-  if (!workspace) {
-    return props.agent.scratchFolderDescription
-      ? `No project · ${props.agent.scratchFolderDescription}`
-      : "No project";
-  }
-
-  const files = workspace.mode === "worktree" ? `Git worktree ${workspace.branch ?? ""}`.trim() : "the files directly";
-
-  return `${workspace.project} on ${workspace.machine} · ${files}`;
-});
-const settings = computed(() =>
-  [props.agent.sessionModel, props.agent.sessionEffort].filter((part) => part !== null && part !== "").join(" · "),
+watch(
+    () => [props.agent.sessionId, props.agent.sessionModel, props.agent.sessionEffort],
+    ([, model, effort], [sessionBefore]) => {
+        const isNewSession = props.agent.sessionId !== sessionBefore;
+        chosen.value = {
+            model: isNewSession || model === chosen.value.model ? null : chosen.value.model,
+            effort: isNewSession || effort === chosen.value.effort ? null : chosen.value.effort,
+        };
+    },
 );
 
+function choose(setting: "model" | "effort", value: string): void {
+    chosen.value = { ...chosen.value, [setting]: value };
+}
+
+// The model and effort in quiet text; an agent with no session names none.
+const settings = computed(() =>
+    [shown.value.sessionModel, shown.value.sessionEffort].filter((part) => part !== null && part !== "").join(" · "),
+);
 </script>
 
 <template>
-<div class="flex min-h-7 items-center gap-2" data-agent-row>
-  <div class="min-w-0 flex-1">
-    <RunningCommand :agent="agent" :inbox-id="inboxId" :seed="seed" />
-  </div>
-  <AgentSessionActions :key="`${agent.id}-${agent.sessionGeneration}`" :agent="agent" />
-  <AgentMenu :agent="agent" @switch-driver="emit('switchDriver')" @ended="emit('sessionEnded')">
-    <template #trigger>
-      <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
-        <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />
-        <span class="min-w-0 truncate text-small font-medium text-text">{{ name }}</span>
-        <template v-if="settings !== ''">
-          <span class="text-meta whitespace-nowrap text-text-4 @max-[560px]:hidden" data-agent-settings>{{
-            settings
-            }}</span>
+    <div class="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1" data-agent-row>
+        <div class="min-w-0 flex-1">
+            <template v-if="!isMenuOnly">
+                <RunningCommand :agent="agent" :inbox-id="inboxId" :seed="seed" />
+            </template>
+        </div>
+        <template v-if="!isMenuOnly">
         </template>
-        <template v-if="workspaceLine !== ''">
-          <span class="text-meta truncate text-text-4 @max-[700px]:hidden" data-agent-workspace>{{ workspaceLine }}</span>
-        </template>
-        <template v-if="agent.waitingProjectLine || agent.failedProjectReason">
-          <span
-            class="text-meta truncate text-text-3 @max-[700px]:hidden"
-            data-agent-project-change
-          >{{ agent.waitingProjectLine || agent.failedProjectReason }}</span>
-        </template>
-        <Icon name="caret" :size="13" class="rotate-180 text-text-3" />
-      </span>
-    </template>
-  </AgentMenu>
-</div>
+        <AgentMenu
+            :agent="shown"
+            @switch-driver="emit('switchDriver')"
+            @ended="emit('sessionEnded')"
+            @chose="choose"
+        >
+            <template #trigger>
+                <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
+                    <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />
+                    <span class="min-w-0 truncate text-small font-medium text-text">{{ agent.name }}</span>
+                    <template v-if="settings !== ''">
+                        <span class="text-meta whitespace-nowrap text-text-4 @max-[560px]:hidden" data-agent-settings>{{
+                            settings
+                        }}</span>
+                    </template>
+                    <Icon name="caret" :size="13" class="shrink-0 rotate-180 text-text-3" />
+                </span>
+            </template>
+        </AgentMenu>
+    </div>
 </template>

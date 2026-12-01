@@ -14,7 +14,7 @@ final readonly class AgentClientSettings
 {
     /**
      * The variables a started process reads its credentials from, the same for every entry point: journal-hook,
-     * journal-mcp, the journal command and mcp:relay.
+     * the MCP endpoint and the journal command.
      */
     public const string JOURNAL_URL = 'JOURNAL_URL';
 

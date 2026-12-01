@@ -42,7 +42,7 @@ final class JournalProfilesTest extends TestCase
 
     public function test_the_built_in_profiles_are_installed_only_when_asked(): void
     {
-        $main = ProfileKey::from('main-agent');
+        $main = ProfileKey::from('agent');
         $this->assertThrows(fn () => $this->journal->assertProfileActive($main));
 
         $this->journal->installProfiles()->assertProfileActive($main);

@@ -13,11 +13,7 @@ const canShare = computed(() => viewer.value.canShare);
 </script>
 
 <template>
-  <template v-if="canShare">
-    <Button
-      variant="bordered"
-      :href="`/sharing/${encodeURIComponent(props.reference)}`"
-      >Share</Button
-    >
-  </template>
+    <template v-if="canShare">
+        <Button variant="bordered" :href="`/sharing/${encodeURIComponent(props.reference)}`">Share</Button>
+    </template>
 </template>

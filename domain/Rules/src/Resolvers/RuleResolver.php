@@ -5,16 +5,14 @@ declare(strict_types=1);
 namespace Domain\Rules\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Components\Collection\LayoutRowData;
 use App\Support\NumberedPage;
-use App\Web\Values\PaneExcerpt;
 use Domain\Rules\Contracts\RuleResolver as RuleResolverContract;
+use Domain\Rules\Data\RuleList;
+use Domain\Rules\Data\RuleView;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Values\RuleDetails;
 use Domain\Rules\Values\RuleFilters;
-use Domain\Rules\Values\RuleList;
-use Domain\Rules\Values\RuleView;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 use PhpOption\None;
@@ -59,18 +57,6 @@ final readonly class RuleResolver implements RuleResolverContract
             $selected->map(self::viewOf(...))->getOrElse(null),
             $filters->selectedRuleId !== null && $selected->isEmpty(),
         );
-    }
-
-    /** @return list<LayoutRowData> */
-    public function preview(RuleFilters $filters, int $limit): array
-    {
-        $records = $this->matching($filters)->orderByDesc('id')->limit($limit)->get(['id', 'number', 'text']);
-
-        return array_values($records->map(fn (Rule $rule) => LayoutRowData::build()
-            ->key($rule->id)
-            ->label(PaneExcerpt::of($rule->text))
-            ->value("Rule {$rule->number}")
-            ->finish())->all());
     }
 
     public function rule(string $ruleId): RuleDetails

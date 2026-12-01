@@ -23,10 +23,12 @@ use App\Events\Processes\PartRunStarted;
 use App\Events\Processes\PartRunStopped;
 use App\Events\Processes\ProcessOutputNumbered;
 use App\Events\Processes\ProcessRunConsumed;
+use App\Events\Processes\ProcessRunEnded;
 use App\Events\Processes\ProcessRunLost;
 use App\Events\Processes\ProcessRunMarkedStale;
 use App\Events\Processes\ProcessRunOutcomeUserRevoked;
 use App\Events\Processes\ProcessRunOutlasted;
+use App\Events\Processes\ProcessRunSpawned;
 use App\Events\Processes\ProcessRunStopped;
 use App\Events\Processes\ProcessRunUpdateCounted;
 use App\Events\Processes\ProposedRuleRefused;
@@ -137,6 +139,20 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProcessRunConsumed('run'),
+    ],
+    ProcessRunSpawned::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProcessRun::recordSpawn',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProcessRunSpawned('run'),
+    ],
+    ProcessRunEnded::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProcessRun::markEnded',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProcessRunEnded('run'),
     ],
     ProcessRunLost::class => [
         'role' => EventRole::RowFact,

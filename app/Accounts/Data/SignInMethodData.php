@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Accounts\Data;
 
-use App\Accounts\Contracts\SignInProtocol;
 use App\Accounts\Enums\SignInMethod;
+use App\Drivers\Contracts\SignInProtocol;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -27,9 +27,10 @@ final class SignInMethodData extends Data
         public readonly string|null $secretSource,
     ) {}
 
-    public static function fromProtocol(SignInMethod $method, SignInProtocol $protocol): self
+    public static function fromProtocol(SignInProtocol $protocol): self
     {
         $card = $protocol->card();
+        $method = $protocol->method();
 
         return SignInMethodData::from([
             'method' => $method,

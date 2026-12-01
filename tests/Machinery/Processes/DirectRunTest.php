@@ -30,7 +30,20 @@ final class DirectRunTest extends TestCase
             ->expectsOutputToContain('Nothing in this request started.')
             ->assertExitCode(1);
         $this->artisan('process:run', ['--line' => 'printf direct'])
-            ->expectsOutputToContain('Output ')
+            ->expectsOutputToContain('direct')
             ->assertExitCode(0);
+    }
+
+    /**
+     * A line that fails on standard error, as a compiler does, shows its errors in the reply, not only a pointer to them.
+     */
+    #[TimeLimit(10, 'It admits and runs ls through the signed channel.')]
+    public function test_what_a_line_prints_on_standard_error_is_shown(): void
+    {
+        $this->journal->relayAgentCommands($this->start);
+
+        $this->artisan('process:run', ['--line' => 'ls /missing-folder-of-the-test'])
+            ->expectsOutputToContain('missing-folder-of-the-test')
+            ->assertExitCode(2);
     }
 }

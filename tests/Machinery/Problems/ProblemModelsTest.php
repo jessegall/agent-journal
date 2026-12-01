@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Problems;
 
 use App\Models\Problems\Problem;
-use App\Models\Problems\ProblemAutoFix;
 use App\Models\Problems\ProblemChange;
 use App\Models\Problems\ProblemIgnore;
 use App\Problems\Enums\ProblemReason;
-use App\Problems\Enums\ProblemRepairTrigger;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemStatus;
 use App\Problems\Enums\ProblemTransitionType;
@@ -99,32 +97,15 @@ final class ProblemModelsTest extends TestCase
         $problem->assertCurrent(1);
     }
 
-    public function test_a_repair_is_found_by_its_instruction_and_matches_only_its_host_and_release(): void
-    {
-        $problem = Problem::create($this->observation(type: ProblemType::HostRelease, release: '6.2.0'));
-        $instruction = '01JINSTRUCTION000000000001';
-
-        $problem->beginRepair('key-1', $instruction, '6.2.0', ProblemRepairTrigger::Owner, CarbonImmutable::now());
-
-        $found = DB::transaction(fn () => Problem::findLockedByInstruction($instruction));
-        $this->assertSame($problem->id, $found?->id);
-        $this->assertTrue($found->matchesRepair(self::HOST, '6.2.0'));
-        $this->assertFalse($found->matchesRepair(self::HOST, '6.3.0'));
-        $this->assertFalse($found->canFixAutomatically());
-
-        $found->failRepair('The host refused the upgrade.');
-        $this->assertFalse($found->canFixAutomatically());
-    }
-
     public function test_the_lock_helpers_read_the_row_under_a_lock(): void
     {
         $problem = Problem::create($this->observation());
-        $subject = new ProblemSubject(ProblemType::HostLink, self::HOST);
+        $subject = new ProblemSubject(ProblemType::InstallationService, self::HOST);
 
         [$byId, $active, $none] = DB::transaction(fn () => [
             Problem::findLockedById($problem->id),
             Problem::findLockedActive($subject),
-            Problem::findLockedActive(new ProblemSubject(ProblemType::HostLink, '01JHOST0000000000000000002')),
+            Problem::findLockedActive(new ProblemSubject(ProblemType::InstallationService, '01JHOST0000000000000000002')),
         ]);
 
         $this->assertSame([$problem->id, $problem->id, null], [$byId->id, $active?->id, $none]);
@@ -143,19 +124,16 @@ final class ProblemModelsTest extends TestCase
         $this->assertNull($problem->handoffInboxFor('request-2', 2));
     }
 
-    public function test_an_ignore_and_an_auto_fix_rule_belong_to_their_owner(): void
+    public function test_an_ignore_belongs_to_its_owner(): void
     {
         $problem = Problem::create($this->observation());
         $owner = ActorReference::forUser('01JOWNER000000000000000001');
 
         $ignore = ProblemIgnore::create($problem, $owner);
-        $rule = ProblemAutoFix::create($owner, ProblemType::HostRelease);
 
         $ignores = ProblemIgnore::query()->byActor($owner)->forProblem($problem)->pluck('id')->all();
-        $rules = ProblemAutoFix::query()->byActor($owner)->forType(ProblemType::HostRelease)->pluck('id')->all();
         $this->assertSame([$ignore->id], $ignores);
         $this->assertSame($problem->fingerprint, $ignore->fingerprint);
-        $this->assertSame([$rule->id], $rules);
 
         $ignore->show();
         $this->assertSame(0, ProblemIgnore::query()->byActor($owner)->count());
@@ -172,7 +150,7 @@ final class ProblemModelsTest extends TestCase
     }
 
     private function observation(
-        ProblemType $type = ProblemType::HostLink,
+        ProblemType $type = ProblemType::InstallationService,
         string $since = '2026-11-28 15:13:00',
         string $reason = 'Its last call was refused.',
         string|null $release = null,
@@ -183,7 +161,7 @@ final class ProblemModelsTest extends TestCase
             'Host mac-1.home',
             CarbonImmutable::parse($since),
             'The host mac-1.home has failed to reach the journal',
-            $type === ProblemType::HostRelease ? ProblemReason::ReleaseMismatch : ProblemReason::CallRefused,
+            $type === ProblemType::InstallationService ? ProblemReason::ReleaseMismatch : ProblemReason::CallRefused,
             $reason,
             'Check that the machine is awake and online.',
             null,

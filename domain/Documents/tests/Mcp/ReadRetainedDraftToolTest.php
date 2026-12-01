@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Mcp;
 
 use App\Events\Sessions\SessionClosed;
-use App\Sessions\AgentSessions;
 use App\Support\StackTransaction;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
@@ -14,9 +13,7 @@ use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Listeners\CloseEndedSessionDraft;
 use Domain\Documents\Mcp\Tools\ReadRetainedDraftTool;
 use Domain\Documents\Models\RetainedDraft;
-use Domain\Documents\Tests\Support\GrantsDraftReads;
 use Domain\Documents\Values\DraftTarget;
-use Tests\Fixtures\Agents\TestSelections;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -30,8 +27,6 @@ use Tests\Support\TestProjects;
 #[TestsMcpTool(ReadRetainedDraftTool::class)]
 final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
 {
-    use GrantsDraftReads;
-
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(DocumentsDomain::class);
@@ -39,16 +34,9 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
 
     protected function arrange(TestJournal $journal): ToolCall
     {
-        $parent = $journal->owner()->signedStart('Writer');
-        $journal->syntheticRuntime($parent->session);
-        $helper = $journal->idleAgent('Document editor', 'writing-helper')->agentCalled('Document editor');
-
-        $session = $this->app->make(AgentSessions::class)->start(
-            $helper,
-            TestSelections::of(),
-            TestSelections::requestId(),
-            $parent->session,
-        );
+        $editor = $journal->owner()->signedStart('Document editor', 'writing-helper');
+        $session = $editor->session;
+        $helper = $journal->agentCalled('Document editor');
 
         $journal->actAsAgentIds($helper->id, $session->id);
 
@@ -70,8 +58,6 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
             ),
         );
 
-        $this->grantDraftReads($parent, $document->id);
-
-        return ToolCall::by($parent)->arguments(['draft_id' => RetainedDraft::query()->sole()->id]);
+        return ToolCall::by($editor)->arguments(['draft_id' => RetainedDraft::query()->sole()->id]);
     }
 }

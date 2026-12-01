@@ -21,7 +21,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
  */
 #[IsReadOnly]
 #[Name('dock_list')]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
 #[Description('The records docked above your conversation: placement id, type, source id, title and state, never a card body. Give chat (the inbox id of the chat) when you are in several chats.')]
 final class DockListTool extends JournalReadTool
 {

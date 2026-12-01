@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Declarations\RegisteredAction;
 use App\Declarations\RegisteredMenu;
 use App\Declarations\RegisteredMenuItem;
 use App\Navigation\Contracts\RecordMenus as RecordMenusContract;
@@ -13,7 +12,10 @@ use App\Navigation\Layout\LayoutMenuGroupData;
 use App\Navigation\Layout\LayoutMenuItemData;
 use App\Settings\Enums\ActionMethod;
 use Illuminate\Contracts\Routing\UrlGenerator;
+use Illuminate\Routing\Route;
+use Illuminate\Routing\Router;
 use Spatie\LaravelData\Optional;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
 /**
  * Builds a menu for the actor of this request: the items of every installed domain whose domain and target are on and
@@ -27,6 +29,7 @@ final readonly class MenuBuilder implements RecordMenusContract
         private VisibilityCheckRunner $visibility,
         private ClientOwnerAvailability $owners,
         private UrlGenerator $urls,
+        private Router $router,
     ) {}
 
     public function onRecord(string $menuKey, string $record): LayoutMenuData
@@ -106,19 +109,26 @@ final readonly class MenuBuilder implements RecordMenusContract
      */
     private function itemData(RegisteredMenuItem $item, array $routeValues): LayoutMenuItemData
     {
-        $target = $item->target;
-        $isAction = $target instanceof RegisteredAction;
-        $routeName = $isAction ? $target->routeName : $target->routeName();
-        $url = $this->urls->route($routeName, $routeValues, false);
+        $route = $this->routeNamed($item->menuItem->route);
+        $url = $this->urls->toRoute($route, $routeValues, false);
         $query = $item->menuItem->query;
 
         return LayoutMenuItemData::build()
             ->key($item->key)
             ->label($item->menuItem->label)
             ->href($query === [] ? $url : $url.'?'.http_build_query($query))
-            ->method($isAction ? $target->action->method : ActionMethod::Get)
+            ->method(ActionMethod::from($route->methods()[0]))
             ->icon($item->menuItem->icon ?? Optional::create())
             ->finish();
+    }
+
+    /**
+     * The route a menu item names; its first method is the one the item sends, GET for a page.
+     */
+    private function routeNamed(string $name): Route
+    {
+        return $this->router->getRoutes()->getByName($name)
+            ?? throw new RouteNotFoundException("Route [{$name}] not defined.");
     }
 
     private function isVisible(RegisteredMenuItem $item): bool

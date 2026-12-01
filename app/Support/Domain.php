@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Contracts\Domains\DomainBootstrapper;
-use App\Contracts\Events\EngineListenerProvider;
 use App\Mcp\Support\McpToolDirectory;
 use App\Mcp\Tools\JournalTool;
 use App\Navigation\Contracts\DraftProducerProvider;
 use App\Scripts\Contracts\ScriptKeywordProvider;
 use App\Scripts\Contracts\ScriptObjectProvider;
 use App\Support\Bootstrappers\DraftProducersBootstrapper;
-use App\Support\Bootstrappers\EngineListenersBootstrapper;
 use App\Support\Bootstrappers\MigrationsBootstrapper;
 use App\Support\Bootstrappers\MorphAliasesBootstrapper;
 use App\Support\Bootstrappers\ScriptDefinitionsBootstrapper;
@@ -103,7 +101,6 @@ abstract class Domain
             : [];
 
         $drafts = $this instanceof DraftProducerProvider ? [DraftProducersBootstrapper::class] : [];
-        $engine = $this instanceof EngineListenerProvider ? [EngineListenersBootstrapper::class] : [];
 
         return array_values(array_unique([
             MigrationsBootstrapper::class,
@@ -111,7 +108,6 @@ abstract class Domain
             ...$fromTraits,
             ...$scripts,
             ...$drafts,
-            ...$engine,
             ...$this->bootstrappers(),
         ]));
     }

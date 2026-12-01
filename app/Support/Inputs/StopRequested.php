@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Support\Inputs;
 
 use App\Agents\Contracts\RunningTools;
-use App\Agents\Drivers\Contracts\NativeTurnRecords;
 use App\Agents\Inputs\Values\StopDetails;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
-use App\Hooks\Enums\AnswerType;
-use App\Sessions\Contracts\ConversationVisits;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\AgentState;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\States\Inputs\Contracts\HookHandler;
@@ -18,7 +16,6 @@ use App\Support\Decisions\Decision;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\Values\HookIdentity;
 use App\Values\StackTarget;
-use Carbon\CarbonImmutable;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -61,10 +58,6 @@ final readonly class StopRequested implements HookInput
     {
         return None::create();
     }
-
-    public function recordVisit(ConversationVisits $visits, string $sessionId, CarbonImmutable $at): void {}
-
-    public function recordTurn(NativeTurnRecords $turns, string $sessionId, int|null $generation): void {}
 
     public function recordTool(RunningTools $tools, StackTarget $target, Decision $decision): void
     {

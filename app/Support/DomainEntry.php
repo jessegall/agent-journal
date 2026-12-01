@@ -27,12 +27,12 @@ use App\Bus\MiddlewareDeclaration;
 use App\CommandRules\Values\RuleScope;
 use App\Contracts\Events\Event;
 use App\Contracts\Work\IncomingWorkProvider;
-use App\Declarations\Page;
 use App\Exceptions\DomainRequiresItself;
 use App\Exceptions\NotADomain;
 use App\Exceptions\RequiredDomainTwice;
 use App\Exceptions\SkillConditionRefused;
 use App\Exceptions\SkillDeclarationRefused;
+use App\Files\Contracts\Files;
 use App\Mcp\Contracts\McpRegistration;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Navigation\Declarations\DomainClient;
@@ -55,7 +55,6 @@ use App\Skills\Contracts\SkillProvider;
 use App\Skills\Values\SkillConditionDefinition;
 use App\States\AgentState;
 use App\States\Contracts\Work\IncomingWork;
-use App\Text\Declarations\Section;
 use App\Values\CommandRule;
 use App\Values\SkillOwner;
 use Illuminate\Contracts\Container\Container;
@@ -219,6 +218,15 @@ final readonly class DomainEntry
     public function scriptFolder(): string
     {
         return $this->laidOutFolder('resources/js', 'Resources/js');
+    }
+
+    /**
+     * Whether the domain draws pages of its own: its script folder holds the pages Inertia renders, whether or not the
+     * sidebar names one of them.
+     */
+    public function hasPages(Files $files): bool
+    {
+        return $files->isFolder($files->filePathOf($this->scriptFolder().'/pages'));
     }
 
     /**
@@ -395,7 +403,7 @@ final readonly class DomainEntry
     }
 
     /**
-     * The pages, navigation and sections this domain declares, as Core's client declarations read them.
+     * The navigation, menus, loaders and types this domain declares, as Core's client declarations read them.
      */
     public function client(): DomainClient
     {
@@ -403,11 +411,9 @@ final readonly class DomainEntry
     }
 
     /**
-     * The given pages, navigation, sections, loaders and types as this domain's, whatever the domain itself declares.
+     * The given navigation, menus, loaders and types as this domain's, whatever the domain itself declares.
      *
-     * @param  list<Page>  $pages
      * @param  list<NavigationItem>  $navigation
-     * @param  list<Section>  $sections
      * @param  list<SidebarGroup>  $sidebarGroups
      * @param  list<Menu>  $menus
      * @param  list<MenuItem>  $menuItems
@@ -415,9 +421,7 @@ final readonly class DomainEntry
      * @param  list<Loader>  $loaders
      */
     public function declaring(
-        array $pages = [],
         array $navigation = [],
-        array $sections = [],
         array $sidebarGroups = [],
         array $menus = [],
         array $menuItems = [],
@@ -428,9 +432,7 @@ final readonly class DomainEntry
             $this->name,
             $this->namespace,
             $this->scriptFolder(),
-            $pages,
             $navigation,
-            $sections,
             sidebarGroups: $sidebarGroups,
             menus: $menus,
             menuItems: $menuItems,

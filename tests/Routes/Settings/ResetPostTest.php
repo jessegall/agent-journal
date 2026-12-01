@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Settings;
 
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
-use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
+use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Values\SettingReference;
 use App\Settings\Values\SettingsChange;
@@ -22,12 +22,12 @@ final class ResetPostTest extends GuardedRouteEntryTestCase
 {
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->run(new SetBooleanSettingCommand(new SettingReference('Core', 'remote_projects'), true, 0));
+        $journal->owner()->run(new SetStringSettingCommand(new SettingReference('Core', 'display_name'), 'Renamed', 0));
 
         return RouteCall::recorded('settings-reset', [])
             ->reply(ResetSettingCommand::class, new SettingsChange('Core', 2, SettingsOutcome::Changed))
             ->expects(ResetSettingCommand::class, [
-                'setting' => new SettingReference('Core', 'remote_projects'),
+                'setting' => new SettingReference('Core', 'display_name'),
                 'expectedRevision' => 0,
             ]);
     }

@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
+use App\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
 use App\Actors\Contracts\CurrentActor;
-use App\Projects\Commands\EnrollHost\EnrollHostCommand;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**
@@ -24,8 +23,19 @@ final class JournalRoutesTest extends TestCase
     {
         $this->journal->owner();
 
-        $this->journal->route('POST', 'actors.presence.heartbeat')->assertNoContent();
-        $this->journal->asGuest()->route('POST', 'actors.presence.heartbeat')->assertRedirect('/login');
+        $this->journal->post('actors.presence.heartbeat')->assertNoContent();
+        $this->journal->asGuest()->post('actors.presence.heartbeat')->assertRedirect('/login');
+    }
+
+    public function test_each_verb_sends_its_own_method(): void
+    {
+        $this->journal->owner()->recordCommands();
+        $account = $this->journal->createAccount('Work');
+
+        $this->journal->get('accounts.accounts')->assertOk();
+        $this->journal->delete('accounts.remove', ['account' => $account->id])->assertRedirect();
+        $this->journal->assertDispatched(RemoveAccountCommand::class, ['accountId' => $account->id]);
+        $this->journal->put('accounts.rename', ['account' => $account->id])->assertMethodNotAllowed();
     }
 
     public function test_an_admitted_member_reaches_a_member_route_and_no_other(): void
@@ -61,15 +71,5 @@ final class JournalRoutesTest extends TestCase
             '/agent/heartbeat',
             ['request_key' => bin2hex(random_bytes(8))],
         )->assertSuccessful();
-    }
-
-    public function test_a_host_call_is_verified_over_its_method_target_and_bytes(): void
-    {
-        $this->journal->owner();
-        $host = $this->journal->asSystem(new EnrollHostCommand('test host', [base_path()]));
-
-        $this->journal->hostCall($host, 'GET', '/host/workspace-reads')->assertOk();
-        $forged = ['HTTP_X_JOURNAL_CALL_SIGNATURE' => 'forged'];
-        $this->journal->hostCall($host, 'GET', '/host/workspace-reads', headers: $forged)->assertUnauthorized();
     }
 }

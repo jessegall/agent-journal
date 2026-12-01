@@ -9,8 +9,6 @@ namespace App\Problems\Enums;
  */
 enum ProblemRowActionType: string
 {
-    case Fix = 'fix';
-    case AutoFix = 'auto-fix';
     case Ignore = 'ignore';
     case Show = 'show';
 }

@@ -6,7 +6,6 @@ namespace Domain\Plans;
 
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Enums\AccessType;
 use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignableContributor;
@@ -14,18 +13,11 @@ use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Concerns\HasAssignables;
 use App\Concerns\HasLinkRecords;
 use App\Concerns\HasStates;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
-use App\Declarations\PageSlots;
-use App\Http\Components\Component\Component;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Navigation\Contracts\DraftProducerProvider;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
-use App\Navigation\Contracts\SectionProvider;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
-use App\Profiles\Enums\SlotContextType;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Contracts\StateProvider;
@@ -34,7 +26,6 @@ use App\Skills\Contracts\SkillProvider;
 use App\Support\Domain;
 use App\Support\Exports;
 use App\Support\SearchSource;
-use App\Text\Declarations\Section;
 use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
@@ -53,33 +44,6 @@ use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Exceptions\StartRefused;
-use Domain\Plans\Http\Controllers\ApplyPlanGraphPageController;
-use Domain\Plans\Http\Controllers\ApprovePlanReviewPageController;
-use Domain\Plans\Http\Controllers\AssignPlanWorkPageController;
-use Domain\Plans\Http\Controllers\CancelPlanPageController;
-use Domain\Plans\Http\Controllers\CancelPlanReviewPageController;
-use Domain\Plans\Http\Controllers\CreatePlanPageController;
-use Domain\Plans\Http\Controllers\FinishPlanPageController;
-use Domain\Plans\Http\Controllers\ReassignPlanWorkPageController;
-use Domain\Plans\Http\Controllers\RequestPlanChangesPageController;
-use Domain\Plans\Http\Controllers\RequestPlanReviewPageController;
-use Domain\Plans\Http\Controllers\StartPlanController;
-use Domain\Plans\Http\Controllers\SuggestPlanGraphPageController;
-use Domain\Plans\Http\Controllers\UndoPlanGraphPageController;
-use Domain\Plans\Http\Pages\Plans\Index as PlansPageData;
-use Domain\Plans\Http\Pages\Plans\IndexBuilder as PlansPageBuilder;
-use Domain\Plans\Http\Pages\Plans\Partials\PhaseTasksPart;
-use Domain\Plans\Http\Pages\Plans\Partials\PlanWindow;
-use Domain\Plans\Http\Pages\Plans\Phase as PhasePageData;
-use Domain\Plans\Http\Pages\Plans\PhaseBuilder as PhasePageBuilder;
-use Domain\Plans\Http\Pages\Plans\Show as PlanPageData;
-use Domain\Plans\Http\Pages\Plans\ShowBuilder as PlanPageBuilder;
-use Domain\Plans\Http\Pages\Plans\Task as PlanTaskPageData;
-use Domain\Plans\Http\Pages\Plans\TaskBuilder as PlanTaskPageBuilder;
-use Domain\Plans\Http\Pages\Resolvers\TaskPlanSection;
-use Domain\Plans\Http\Pages\Resolvers\WaitingPlansSection;
-use Domain\Plans\Http\Windows\PlansWindow;
-use Domain\Plans\Http\Windows\PlansWindowBuilder;
 use Domain\Plans\Mcp\Resources\PlanResource;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
@@ -116,11 +80,8 @@ final class PlansDomain extends Domain implements
     DraftProducerProvider,
     LinkRecordProvider,
     McpToolProvider,
-    NativePartProvider,
     NavigationProvider,
-    PageProvider,
     PolicyProvider,
-    SectionProvider,
     ShareRecordContributor,
     SkillProvider,
     StateProvider
@@ -244,119 +205,10 @@ final class PlansDomain extends Domain implements
         return [PlanSkill::class];
     }
 
-    /**
-     * The native parts the plan layouts mount: the plan's reader with its outline, start and review, and a phase's
-     * tasks a page at a time.
-     *
-     * @return list<class-string<Component>>
-     */
-    public function nativeParts(): array
-    {
-        return [
-            PhaseTasksPart::class,
-            PlanWindow::class,
-        ];
-    }
-
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('list')
-                ->title('Plans')
-                ->icon(Icon::Plan)
-                ->pageType(PlansPageData::class)
-                ->pageBuilder(PlansPageBuilder::class)
-                ->declaredLayout()
-                ->withWindow(PlansWindow::class, PlansWindowBuilder::class, 'PlansPane.vue')
-                ->finish()
-                ->onHome(20)
-                ->withWindowFields('q', 'page', 'state', 'plan')
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('{plan}/start', StartPlanController::class, 'start')
-                    ->post('create', CreatePlanPageController::class, 'create-plan')),
-            Page::build()
-                ->key('plan-task')
-                ->title('Plan task')
-                ->icon(Icon::Plan)
-                ->pageType(PlanTaskPageData::class)
-                ->pageBuilder(PlanTaskPageBuilder::class)
-                ->declaredLayout()
-                ->finish()
-                ->at('{plan}/tasks/{task}'),
-            Page::build()
-                ->key('plan')
-                ->title('Plan')
-                ->icon(Icon::Plan)
-                ->pageType(PlanPageData::class)
-                ->pageBuilder(PlanPageBuilder::class)
-                ->declaredLayout()
-                ->finish()
-                ->at('{plan}')
-                ->inInspector()
-                ->withWindowFields('tab', 'node', 'phase', 'phases_after', 'tasks_after', 'revision')
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('{plan}/cancel', CancelPlanPageController::class, 'cancel-plan')
-                    ->post('{plan}/graph/suggest', SuggestPlanGraphPageController::class, 'suggest-waits')
-                    ->post('{plan}/graph/apply', ApplyPlanGraphPageController::class, 'apply-waits')
-                    ->post('{plan}/graph/undo', UndoPlanGraphPageController::class, 'undo-waits')
-                    ->post('{plan}/work', AssignPlanWorkPageController::class, 'assign-work')
-                    ->post('{plan}/work/reassign', ReassignPlanWorkPageController::class, 'reassign-work')
-                    ->post('{plan}/finish', FinishPlanPageController::class, 'finish-plan')
-                    ->post('{plan}/review', RequestPlanReviewPageController::class, 'request-review')
-                    ->post(
-                        '{plan}/review/withdraw',
-                        CancelPlanReviewPageController::class,
-                        'withdraw-review',
-                    )
-                    ->post(
-                        '{plan}/review/approve',
-                        ApprovePlanReviewPageController::class,
-                        'approve-review',
-                    )
-                    ->post(
-                        '{plan}/review/changes',
-                        RequestPlanChangesPageController::class,
-                        'request-changes',
-                    ))
-                ->slots(fn (PageSlots $slots) => $slots->record('inspector', 'plan', 'plan')),
-            Page::build()
-                ->key('phase')
-                ->title('Phase')
-                ->icon(Icon::Plan)
-                ->pageType(PhasePageData::class)
-                ->pageBuilder(PhasePageBuilder::class)
-                ->declaredLayout()
-                ->finish()
-                ->at('{plan}/phases/{phase}'),
-        ];
-    }
-
-    public function sections(): array
-    {
-        return [
-            Section::layout(
-                'waiting',
-                'Waiting for review',
-                'chat.dock',
-                SlotContextType::Session,
-                WaitingPlansSection::class,
-            ),
-            Section::make(
-                'task-plan',
-                'Plan',
-                'tasks.inspector',
-                SlotContextType::Record,
-                TaskPlanSection::class,
-                'TaskPlanSection.vue',
-            ),
-        ];
-    }
-
     public function navigation(): array
     {
         return [
-            NavigationItem::page('list', 'Plans', Icon::Plan, position: 20),
+            NavigationItem::link('list', 'Plans', 'plans.list', Icon::Plan, position: 20),
         ];
     }
 

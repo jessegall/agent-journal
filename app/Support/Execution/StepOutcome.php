@@ -18,10 +18,15 @@ final readonly class StepOutcome
      */
     public const int KEPT_OUTPUT_BYTE_LIMIT = 1_048_576;
 
+    /**
+     * @param  string  $output  the standard output a substitution takes as its value
+     * @param  string  $printed  what the step printed on both streams, in order, as its agent is shown it
+     */
     public function __construct(
         public StepStatus $status,
         public ExecutionContext $context,
         public string $output = '',
+        public string $printed = '',
     ) {}
 
     /**
@@ -42,6 +47,6 @@ final readonly class StepOutcome
      */
     public function then(self $next): self
     {
-        return new self($next->status, $next->context, $this->output.$next->output);
+        return new self($next->status, $next->context, $this->output.$next->output, $this->printed.$next->printed);
     }
 }

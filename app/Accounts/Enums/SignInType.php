@@ -14,4 +14,16 @@ enum SignInType: string
 {
     case NewAccount = 'new_account';
     case SignInAgain = 'sign_in_again';
+
+    /**
+     * The type of a sign-in for the saved account, or for a new one when there is none.
+     */
+    public static function forAccount(string|null $accountId): self
+    {
+        if ($accountId === null) {
+            return self::NewAccount;
+        }
+
+        return self::SignInAgain;
+    }
 }

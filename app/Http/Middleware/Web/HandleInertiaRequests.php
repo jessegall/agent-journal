@@ -6,8 +6,8 @@ namespace App\Http\Middleware\Web;
 
 use App\Actors\Contracts\CurrentUserResolver;
 use App\Http\Responses\LoaderProps;
-use App\Web\AppContext;
 use App\Web\AppContextFreshness;
+use App\Web\Data\AppContextData;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -29,7 +29,6 @@ class HandleInertiaRequests extends Middleware
     protected $rootView = 'app';
 
     public function __construct(
-        private readonly AppContext $context,
         private readonly LoaderProps $loaders,
         private readonly CurrentUserResolver $users,
         private readonly ResponseFactory $inertia,
@@ -75,7 +74,7 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            ...$this->context->data($request)->toArray(),
+            ...AppContextData::from(['request' => $request])->toArray(),
             ...$this->loaders->of($request),
         ];
     }

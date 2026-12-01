@@ -4,82 +4,75 @@ import { Head, usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
 import GuidedChatDialog from "@/components/creation/GuidedChatDialog.vue";
 import CommandPalette from "@/components/shell/CommandPalette.vue";
-import SearchPalette from "@/components/shell/SearchPalette.vue";
 import KeyboardHelp from "@/components/shell/KeyboardHelp.vue";
 import AppSidebar from "@/components/shell/AppSidebar.vue";
 import AppTopbar from "@/components/shell/AppTopbar.vue";
 import ProblemConsole from "@/components/Problems/ProblemConsole.vue";
 import ToastRegion from "@/components/shell/ToastRegion.vue";
-import {
-  liveStage,
-  retryLiveConnection,
-  useLiveConnection,
-} from "@/composables/useLiveConnection";
+import SidePanelStack from "@/components/shell/SidePanelStack.vue";
+import { liveStage, retryLiveConnection, useLiveConnection } from "@/composables/useLiveConnection";
+import { useDocumentTitle } from "@/framework/documentTitle";
 import { usePresenceHeartbeat } from "@/composables/usePresenceHeartbeat";
 import { isRevealed } from "@/composables/protectedView";
-import {
-  useShellOverlays,
-  useShellShortcuts,
-} from "@/composables/useShellOverlays";
+import { useShellOverlays, useShellShortcuts } from "@/composables/useShellOverlays";
 import type { ProblemSummaryData, ViewerData } from "@/types/generated";
 
 /**
  * The persistent shell every signed-in page sits in.
  */
+// A page rendered by its own controller names its title with setLayoutProps; a declared page sends it as a prop.
+const props = defineProps<{ title?: string }>();
 const page = usePage<{
-  viewer: ViewerData;
-  problemSummary?: ProblemSummaryData;
+    viewer: ViewerData;
+    problemSummary?: ProblemSummaryData;
 }>();
 const { isProblemsOpen } = useShellOverlays();
 // Problems is the admitted owner's alone: the summary must name the viewer and still be revealed in this tab.
 const canOpenProblems = computed(
-  () =>
-    page.props.viewer.type === "owner" &&
-    page.props.problemSummary?.ownerId === page.props.viewer.id &&
-    isRevealed("problemSummary"),
+    () =>
+        page.props.viewer.type === "owner" &&
+        page.props.problemSummary?.ownerId === page.props.viewer.id &&
+        isRevealed("problemSummary"),
 );
 
 useLiveConnection();
 usePresenceHeartbeat();
 useShellShortcuts(() => canOpenProblems.value);
-// The declared page's own title, such as Documents; a page from outside the declarations shows its component.
-const title = computed(() =>
-  typeof page.props.title === "string" ? page.props.title : page.component,
-);
-// The browser tab carries the registered page title alone, never a component name.
-const tabTitle = computed(() =>
-  typeof page.props.title === "string" ? page.props.title : null,
-);
+// The page's own title, such as Documents; a page that names none shows its component.
+const tabTitle = computed(() => props.title ?? (typeof page.props.title === "string" ? page.props.title : null));
+const title = computed(() => tabTitle.value ?? page.component);
+const documentTitle = useDocumentTitle(() => tabTitle.value);
 </script>
 
 <template>
-  <template v-if="tabTitle !== null">
-    <Head :title="tabTitle" />
-  </template>
-  <div class="flex h-dvh w-full overflow-hidden bg-bg text-text">
-    <AppSidebar />
-    <div class="relative flex min-w-0 flex-1 flex-col">
-      <AppTopbar :title="title" />
-      <template v-if="liveStage === 'refused'">
-        <p
-          role="status"
-          class="flex items-center gap-2 border-b border-border px-4 py-1 text-small text-text-3"
-        >
-          Reconnecting…
-          <TextLink @click="retryLiveConnection()">Retry</TextLink>
-        </p>
-      </template>
-      <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
-      <ProblemConsole v-if="canOpenProblems" />
+    <template v-if="tabTitle !== null">
+        <Head :title="documentTitle" />
+    </template>
+    <div class="flex h-dvh w-full overflow-hidden bg-bg text-text">
+        <AppSidebar />
+        <div class="relative flex min-w-0 flex-1 flex-col">
+            <AppTopbar :title="title" />
+            <template v-if="liveStage === 'refused'">
+                <p
+                    role="status"
+                    class="flex items-center gap-2 border-b border-border px-4 py-1 text-small text-text-3"
+                >
+                    Reconnecting…
+                    <TextLink @click="retryLiveConnection()">Retry</TextLink>
+                </p>
+            </template>
+            <template v-if="page.props.accountNotices">
+            </template>
+            <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
+            <SidePanelStack />
+            <template v-if="canOpenProblems">
+                <ProblemConsole />
+            </template>
+        </div>
+        <ToastRegion />
+        <GuidedChatDialog />
+        <CommandPalette :can-open-problems="canOpenProblems" @show-problems="isProblemsOpen = true" />
+        <KeyboardHelp :can-open-problems="canOpenProblems" />
+        <div id="overlay-layer" class="contents"></div>
     </div>
-    <ToastRegion />
-    <GuidedChatDialog />
-    <CommandPalette
-      :can-open-problems="canOpenProblems"
-      @show-problems="isProblemsOpen = true"
-    />
-    <SearchPalette />
-    <KeyboardHelp :can-open-problems="canOpenProblems" />
-    <div id="overlay-layer" class="contents"></div>
-  </div>
 </template>

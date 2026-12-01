@@ -39,12 +39,10 @@ final class EntryPointTestsFixtureTest extends TestCase
         );
 
         $this->assertSame([
-            'The read Tests\\Fixtures\\EntryPointTests\\UntestedRead has no test: write one with #[TestsRead] at '
-                .'tests/Reads/UntestedReadTest.php.',
+            'The read Tests\\Fixtures\\EntryPointTests\\UntestedRead has no test: write one with #[TestsRead] at tests/Reads/UntestedReadTest.php.',
         ], $results->untested());
         $this->assertSame([
-            'tests/Machinery/TestedReadTest.php tests the read Tests\\Fixtures\\EntryPointTests\\TestedRead: move '
-                .'it to tests/Reads.',
+            'tests/Machinery/TestedReadTest.php tests the read Tests\\Fixtures\\EntryPointTests\\TestedRead: move it to tests/Reads.',
         ], $results->misplaced());
     }
 
@@ -68,14 +66,12 @@ final class EntryPointTestsFixtureTest extends TestCase
         );
 
         $this->assertSame([
-            'The command App\\Commands\\Notes\\ArchiveNote has no test: write it at '
-                .'tests/Commands/Notes/ArchiveNoteTest.php with #[TestsCommand].',
+            'The command App\\Commands\\Notes\\ArchiveNote has no test: write it at tests/Commands/Notes/ArchiveNoteTest.php with #[TestsCommand].',
             'tests/States/DraftingTest.php tests the state App\\States\\Drafting without #[TestsState]: add it.',
             'The route method POST settings.save has no test: write it with php tests/bin/entry-tests.php --write.',
             'The MCP tool App\\Mcp\\Tools\\ReadTool has no test: write it with php tests/bin/entry-tests.php --write.',
             'The hook moment claude-code Stop has no test: name it with #[TestsHook] in a test under tests/Hooks.',
-            'The middleware App\\Http\\Middleware\\Gate has no test: write it at tests/Middleware/GateTest.php with '
-                .'#[TestsMiddleware].',
+            'The middleware App\\Http\\Middleware\\Gate has no test: write it at tests/Middleware/GateTest.php with #[TestsMiddleware].',
         ], $results->untested());
     }
 
@@ -96,8 +92,7 @@ final class EntryPointTestsFixtureTest extends TestCase
         $this->assertEqualsCanonicalizing([
             'tests/Machinery/CommandSubjectTest.php names App\\Agents\\Commands\\StartAgent\\StartAgentCommand, a command: '
                 ."its proofs belong in that entry's test.",
-            'tests/Machinery/MissingSubjectTest.php names App\\Support\\NoSuchEngine, which does not exist: name the '
-                .'engine class it proves.',
+            'tests/Machinery/MissingSubjectTest.php names App\\Support\\NoSuchEngine, which does not exist: name the engine class it proves.',
             'tests/Machinery/UnnamedTest.php names no engine class: add #[TestsMachinery(...)] with the class it proves.',
         ], $tests->faults());
     }
@@ -112,8 +107,7 @@ final class EntryPointTestsFixtureTest extends TestCase
         ], []);
 
         $this->assertSame([
-            'The route method POST settings.save is named by more than one test class, in '
-                .'tests/Routes/Settings/SavePostTest.php, tests/Routes/Settings/OtherPostTest.php: keep one.',
+            'The route method POST settings.save is named by more than one test class, in tests/Routes/Settings/SavePostTest.php, tests/Routes/Settings/OtherPostTest.php: keep one.',
         ], $results->doubles());
     }
 }

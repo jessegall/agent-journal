@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Agents\Drivers\Contracts\InstalledVersion as InstalledVersionContract;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
+use App\Web\Contracts\InstalledVersion as InstalledVersionContract;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Process\Factory as ProcessFactory;
 

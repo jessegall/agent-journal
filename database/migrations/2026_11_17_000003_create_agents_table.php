@@ -18,14 +18,12 @@ return new class extends Migration
             $table->string('profile_key', 64);
             // The grant of the project it works in now; its key is added with agent_project_grants.
             $table->ulid('current_grant_id')->nullable();
-            $table->ulid('scratch_host_id')->nullable();
             // The owner's edits of its grants and the agent's switches of its working folder, each its own revision.
             $table->unsignedInteger('project_revision')->default(0);
             $table->unsignedInteger('workspace_revision')->default(0);
             $table->timestampTz('retired_at')->nullable();
             $table->ulid('current_session_id')->nullable();
             $table->unsignedInteger('runtime_generation')->default(0);
-            $table->string('driver_type_preference', 16)->nullable();
             $table->timestampsTz();
             // Lets a table name an agent together with its project in one foreign key.
             $table->unique(['id', 'project_id']);

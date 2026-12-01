@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Assertions;
 
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Contracts\FrameFactory;
@@ -135,16 +135,6 @@ final class StateAssert extends Assert
         $present = array_filter($this->after->frames(), fn (Frame $frame) => $frame->isFor($sought));
 
         PHPUnit::assertNotSame([], $present, "No {$sought->typeKey} frame is on the stack.");
-
-        return $this;
-    }
-
-    /**
-     * @param  list<string>  $typeKeys  bottom first
-     */
-    public function stackIs(array $typeKeys): static
-    {
-        PHPUnit::assertSame($typeKeys, array_map(fn (Frame $frame) => $frame->typeKey(), $this->after->frames()));
 
         return $this;
     }

@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Accounts\Jobs;
+
+use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
+use App\Bus\Contracts\JournalCommands;
+use App\Bus\Enums\CommandEntry;
+use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
+use Illuminate\Foundation\Queue\Queueable;
+
+/**
+ * Watches a sign-in that runs in a container: each look launches its login, shows its challenge or ends it, and a
+ * sign-in that still runs is looked at again a little later, so no worker waits on it.
+ */
+final class WatchSignIn implements ShouldQueueAfterCommit
+{
+    use Queueable;
+
+    /**
+     * How long the worker waits between two looks at a running sign-in.
+     */
+    private const int SECOND_INTERVAL = 2;
+
+    public function __construct(public readonly string $attemptId) {}
+
+    public function handle(JournalCommands $commands, Dispatcher $jobs): void
+    {
+        $isRunning = $commands->runAsJournal(
+            CommandEntry::DriverWorker,
+            'sign-in watch',
+            new WatchSignInCommand($this->attemptId),
+        );
+
+        if ($isRunning) {
+            $jobs->dispatch(new self($this->attemptId)->delay(self::SECOND_INTERVAL));
+        }
+    }
+}

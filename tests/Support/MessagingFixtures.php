@@ -26,8 +26,6 @@ trait MessagingFixtures
         'agent_sessions',
         'session_tokens',
         'agent_stacks',
-        'agent_runtimes',
-        'driver_requests',
         'inboxes',
         'inbox_members',
         'assignments',
@@ -109,9 +107,6 @@ trait MessagingFixtures
 
     private function start(string $name): AgentSession
     {
-        $session = $this->journal->idleAgent($name)->startSession($name, $name)->sessionCalled($name);
-        $this->journal->syntheticRuntime($session);
-
-        return $session;
+        return $this->journal->idleAgent($name)->startSession($name, $name)->sessionCalled($name);
     }
 }

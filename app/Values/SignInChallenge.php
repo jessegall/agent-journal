@@ -5,13 +5,10 @@ declare(strict_types=1);
 namespace App\Values;
 
 /**
- * What the user needs to approve a sign-in: the address to open and, for a device sign-in, the code to enter
- * there. It is shown only through the no-store challenge read and never kept in the database, a page or an event.
+ * What the user approves a sign-in with: the address of the provider's page, and a code to enter there when the
+ * driver gives one.
  */
 final readonly class SignInChallenge
 {
-    public function __construct(
-        public string $address,
-        public string|null $code,
-    ) {}
+    public function __construct(public string $address, public string|null $code) {}
 }

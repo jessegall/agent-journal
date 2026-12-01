@@ -18,6 +18,8 @@ final class DocumentBlockData extends Data
     public function __construct(
         public readonly DocumentBlockType $type,
         public readonly string $text,
+        // The text as safe HTML: a code block's text escaped, any other block's emphasis, code and links drawn.
+        public readonly string $html,
         public readonly int $firstLine,
         public readonly int $lastLine,
     ) {}

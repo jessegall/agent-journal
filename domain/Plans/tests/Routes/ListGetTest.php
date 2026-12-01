@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Routes;
 
-use App\Web\Creation\PageFactory;
-use App\Web\Creation\WindowFactory;
-use Domain\Plans\Http\Pages\Plans\Index as PlansPageData;
-use Domain\Plans\Http\Pages\Plans\IndexBuilder as PlansPageBuilder;
-use Domain\Plans\Http\Windows\PlansWindow;
-use Domain\Plans\Http\Windows\PlansWindowBuilder;
+use App\Http\Responses\PageActionAnswers;
+use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
+use App\Settings\Values\GroupReference;
+use App\Support\DomainRegistry;
+use Domain\Plans\Http\Controllers\PlansController;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
-use Illuminate\Http\Request;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -26,30 +25,19 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'plans.list')]
 final class ListGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_index_builds_its_exact_layout_product(): void
+    public function test_the_page_sends_its_filters_the_plans_they_find_and_the_plan_types(): void
     {
-        $this->journal->owner();
-        $factory = new PageFactory($this->app);
-        $factory->register(PlansPageData::class, PlansPageBuilder::class);
-        $result = $factory->create(PlansPageData::class, Request::create('/plans'));
+        $journal = $this->journal->owner()->installProfiles();
+        $journal->fixtures(PlanFixtures::class)->createPlan('An example');
 
-        $this->assertSame('Plans', $result->root->children[0]->children[0]->text);
-    }
-
-    public function test_the_pane_exposes_only_the_compact_rows_and_full_link(): void
-    {
-        $this->journal->owner();
-        $title = 'An example';
-        $this->journal->fixtures(PlanFixtures::class)->createPlan($title);
-        $factory = new WindowFactory($this->app);
-        $factory->register(PlansWindow::class, PlansWindowBuilder::class);
-
-        $pane = $factory->create(PlansWindow::class, Request::create('/?q=example'))->props;
-
-        $this->assertCount(1, $pane->items);
-        $this->assertSame($title, $pane->items[0]->label);
-        $this->assertSame('Planned', $pane->items[0]->value);
-        $this->assertSame('/plans?q=example', $pane->fullUrl);
+        $this->actingAs($journal->ownerUser())->get(route('plans.list', ['q' => 'example']))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(PlansController::PAGE)
+                ->where('filters.q', 'example')
+                ->where('plans.total', 1)
+                ->where('plans.rows.0.card.title', 'An example')
+                ->has('types')
+                ->etc(),
+        );
     }
 
     protected static function bootedDomains(): array
@@ -59,8 +47,19 @@ final class ListGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
 
         return RouteCall::as(Caller::User);
+    }
+
+    public function test_with_plans_switched_off_the_page_leads_to_its_switch_in_settings_and_says_why(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $journal->asOwner(new DisableSettingGroupCommand(new GroupReference('Core', DomainRegistry::switchKeyOf('Plans')), 0));
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('plans.list'))
+            ->assertRedirect(route('settings.settings', ['section' => DomainRegistry::switchKeyOf('Plans')], false))
+            ->assertInertiaFlash(PageActionAnswers::NOTICE);
     }
 }

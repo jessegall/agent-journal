@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
+use App\Http\Controllers\ProfilesController;
+use App\Profiles\Enums\InstancePolicy;
+use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use App\Skills\Enums\SkillAccess;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -16,13 +21,42 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'accounts.profile')]
 final class ProfileGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_the_profile_named_is_read_beside_the_list(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())->get(route('accounts.profile', ['profile' => 'agent']))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
+                ->where('shown.key', 'agent')
+                ->where('shown.isRetired', false)
+                ->where('shown.instances', InstancePolicy::Reusable->label())
+                ->has('shown.tier')
+                ->has('shown.rules.groups')
+                ->where('skills.given.0.access', 'access')
+                ->where('skills.addable', [])
+                ->etc(),
+        );
+    }
+
+    public function test_a_skill_taken_away_from_the_profile_is_offered_to_add_again(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $journal->asOwner(new SetProfileSkillAccessCommand('agent', 'journal-shell', SkillAccess::None));
+
+        $this->actingAs($journal->ownerUser())->get(route('accounts.profile', ['profile' => 'agent']))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
+                ->where('skills.addable.0.key', 'journal-shell')
+                ->etc(),
+        );
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->user('Member')->installProfiles();
+        $journal->owner()->installProfiles()->user('Member');
 
         return RouteCall::as(Caller::User)
             ->parameters([
-                'profile' => 'main-agent',
+                'profile' => 'agent',
             ])
             ->hiddenFrom('Member');
     }

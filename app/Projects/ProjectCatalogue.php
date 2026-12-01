@@ -32,11 +32,12 @@ final readonly class ProjectCatalogue
                 ? $grants[$project->id]->access->value
                 : self::NO_GRANT,
             'current' => $agent->project_id === $project->id,
+            'folder' => array_key_exists($project->id, $grants) ? $project->container_folder : null,
         ], $page);
 
         $lastShown = array_last($page);
         $nextAfterId = $lastShown !== null && count($projects) > $limit ? $lastShown->id : null;
 
-        return new CataloguePage($listed, $nextAfterId);
+        return new CataloguePage($listed, $nextAfterId, $agent->project_revision);
     }
 }

@@ -4,17 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Declarations\Page;
-use App\Declarations\PageActions;
-use App\Http\Controllers\ResetSettingsPageController;
-use App\Http\Controllers\SaveSettingsPageController;
-use App\Http\Controllers\StartTunnelPageController;
-use App\Http\Controllers\StopTunnelPageController;
-use App\Http\Controllers\SwitchSettingsGroupPageController;
-use App\Http\Pages\Settings\Index as SettingsPageData;
-use App\Http\Pages\Settings\IndexBuilder as SettingsPageBuilder;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
@@ -51,32 +41,14 @@ use App\Settings\SettingsOwnerCheck;
  * The page Core's Settings declares, for the owner alone, at /settings: every owner's settings as groups, with saving a
  * group's edited values, resetting its changed ones and switching a group on or off.
  */
-final class SettingsPages implements NavigationProvider, PageProvider, TypeProvider
+final class SettingsPages implements NavigationProvider, TypeProvider
 {
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('settings')
-                ->title('Settings')
-                ->icon(Icon::Rules)
-                ->pageType(SettingsPageData::class)
-                ->pageBuilder(SettingsPageBuilder::class)
-                ->declaredLayout()
-                ->finish()
-                ->visibleWhen(SettingsOwnerCheck::class)
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('save', SaveSettingsPageController::class, 'save')
-                    ->post('reset', ResetSettingsPageController::class, 'reset')
-                    ->post('switch', SwitchSettingsGroupPageController::class, 'switch')
-                    ->post('tunnel/start', StartTunnelPageController::class, 'tunnel-start')
-                    ->post('tunnel/stop', StopTunnelPageController::class, 'tunnel-stop')),
-        ];
-    }
-
     public function navigation(): array
     {
-        return [NavigationItem::page('settings', 'Settings', Icon::Settings, position: 90)];
+        return [
+            NavigationItem::link('settings', 'Settings', 'settings.settings', Icon::Settings, position: 90)
+                ->visibleWhen(SettingsOwnerCheck::class),
+        ];
     }
 
     /**

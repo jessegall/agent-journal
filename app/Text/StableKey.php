@@ -10,7 +10,12 @@ namespace App\Text;
  */
 final class StableKey
 {
-    private const string PATTERN = '/^[a-z0-9]+(-[a-z0-9]+)*$/D';
+    /**
+     * A key as a route's parameter pattern matches it.
+     */
+    public const string ROUTE_PATTERN = '[a-z0-9]+(?:-[a-z0-9]+)*';
+
+    private const string PATTERN = '/^'.self::ROUTE_PATTERN.'$/D';
 
     private const int MOST_CHARACTERS = 64;
 

@@ -19,10 +19,6 @@ final class ChangeAgentModelRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'requestId' => [
-                'required',
-                'ulid',
-            ],
             'sessionId' => [
                 'required',
                 'ulid',
@@ -41,7 +37,6 @@ final class ChangeAgentModelRequest extends FormRequest
         return new ChangeAgentModelCommand(
             $agentId,
             $this->string('sessionId')->lower()->toString(),
-            $this->string('requestId')->lower()->toString(),
             $this->string('model')->toString(),
         );
     }

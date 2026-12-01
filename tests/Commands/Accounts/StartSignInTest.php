@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Accounts;
+
+use App\Accounts\Commands\StartSignIn\StartSignInCommand;
+use App\Accounts\Enums\SignInMethod;
+use App\Accounts\Enums\SignInStatus;
+use App\Accounts\Exceptions\SignInRefused;
+use App\Accounts\Jobs\WatchSignIn;
+use App\Models\Accounts\SignInAttempt;
+use Illuminate\Support\Facades\Queue;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * The owner starts a sign-in for a new account: a pasted one waits for its secret, a browser one is watched while its
+ * login runs, and a method the driver lacks is refused.
+ */
+#[TestsCommand(StartSignInCommand::class)]
+final class StartSignInTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->journal->owner();
+        Queue::fake();
+    }
+
+    public function test_a_pasted_sign_in_waits_for_its_secret_and_is_not_watched(): void
+    {
+        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+
+        $attempt = SignInAttempt::findById($attemptId);
+        $this->assertSame(SignInStatus::Waiting, $attempt->status);
+        $this->assertNull($attempt->account_id);
+        Queue::assertNotPushed(WatchSignIn::class);
+    }
+
+    public function test_a_browser_sign_in_starts_and_is_watched(): void
+    {
+        $attemptId = $this->journal->asOwner(new StartSignInCommand('codex', SignInMethod::OAuth));
+
+        $this->assertSame(SignInStatus::Starting, SignInAttempt::findById($attemptId)->status);
+        Queue::assertPushed(WatchSignIn::class);
+    }
+
+    public function test_a_second_start_of_the_same_sign_in_joins_the_one_that_runs(): void
+    {
+        $first = $this->journal->asOwner(new StartSignInCommand('codex', SignInMethod::OAuth));
+
+        $this->assertSame($first, $this->journal->asOwner(new StartSignInCommand('codex', SignInMethod::OAuth)));
+        Queue::assertPushed(WatchSignIn::class, 1);
+    }
+
+    public function test_a_method_the_driver_lacks_is_refused(): void
+    {
+        $this->expectException(SignInRefused::class);
+
+        $this->journal->asOwner(new StartSignInCommand('codex', SignInMethod::ProviderToken));
+    }
+}

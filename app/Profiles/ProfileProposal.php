@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Profiles;
 
 use App\Agents\Enums\ExecutionModeType;
-use App\Exceptions\SupervisorRouteInvalid;
 use App\Profiles\Data\PolicyOverrideData;
 use App\Profiles\Data\ProfileConfigurationData;
 use App\Profiles\Data\ProposedProfileData;
@@ -15,7 +14,6 @@ use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\ProfileProposalRefused;
 use App\Values\ProfileBase;
 use App\Values\ProfileKey;
-use App\Values\SupervisorRoutes;
 use Spatie\LaravelData\Exceptions\CannotCastEnum;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;
@@ -129,8 +127,6 @@ final readonly class ProfileProposal
             $fields->instructions,
             self::tier($key, $fields->tier, $base),
             $fields->preferredDriver,
-            $fields->skillAllowlist,
-            $fields->requiredSkills,
             $fields->container === null ? null : self::executionMode($fields->container),
             PolicyOverrideData::from($profile)->toPolicyOverride(),
             array_map(
@@ -142,26 +138,9 @@ final readonly class ProfileProposal
                 $fields->refusedGrants,
             ),
             $fields->refusedCommands,
-            self::supervisors($profile),
             $fields->instancePolicy($key),
             $fields->description,
         );
-    }
-
-    /**
-     * @param  array<string, mixed>  $profile
-     */
-    private static function supervisors(array $profile): SupervisorRoutes
-    {
-        if (! array_key_exists('supervisor', $profile)) {
-            return new SupervisorRoutes();
-        }
-
-        if (! is_array($profile['supervisor'])) {
-            throw SupervisorRouteInvalid::missingDefault();
-        }
-
-        return SupervisorRoutes::parse($profile['supervisor']);
     }
 
     /**

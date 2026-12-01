@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Sharing;
 
-use App\Http\Pages\Sharing\Index as ShareListPageData;
-use App\Http\Pages\Sharing\IndexBuilder as ShareListPageBuilder;
-use App\Web\Creation\PageFactory;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
+use App\Http\Controllers\Sharing\SharingPagesController;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -21,18 +18,29 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'sharing.shares')]
 final class SharesGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_share_list_builder_validates_its_own_cursor(): void
+    public function test_the_page_sends_its_filters_and_the_shares(): void
     {
-        $factory = new PageFactory($this->app);
-        $factory->register(ShareListPageData::class, ShareListPageBuilder::class);
-        $this->expectException(ValidationException::class);
+        $journal = $this->journal->owner()->installProfiles();
 
-        $factory->create(ShareListPageData::class, Request::create('/sharing?after=invalid'));
+        $this->actingAs($journal->ownerUser())->get(route('sharing.shares'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(SharingPagesController::SHARES_PAGE)
+                ->has('filters')
+                ->has('shares.rows')
+                ->where('shares.after', null),
+        );
+    }
+
+    public function test_a_bad_cursor_is_refused(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())->get(route('sharing.shares', ['after' => 'invalid']))
+            ->assertSessionHasErrors('after');
     }
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
 
         return RouteCall::as(Caller::User);
     }

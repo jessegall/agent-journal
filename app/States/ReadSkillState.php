@@ -14,11 +14,9 @@ use App\States\Contracts\Work\UniqueState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
 use App\Support\Decisions\Decision;
-use App\Support\Inputs\ShellCommandRequested;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\ToolFinished;
 use App\Values\AgentText;
-use App\Values\ProvenSkillRead;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -29,9 +27,7 @@ use PhpOption\Some;
 #[StateType('core.skills.read', schemaVersion: 1)]
 final class ReadSkillState extends AgentState implements UniqueState
 {
-    use ToolBudgetDecisions {
-        onShellCommand as private answerShellCommand;
-    }
+    use ToolBudgetDecisions;
 
     private const int MOST_TOOL_USES = 5;
 
@@ -86,15 +82,6 @@ final class ReadSkillState extends AgentState implements UniqueState
 
     // ----------[ Hooks ]----------
 
-    public function onShellCommand(ShellCommandRequested $input): Decision
-    {
-        if ($this->showsASkill($input)) {
-            return Decision::delegate();
-        }
-
-        return $this->answerShellCommand($input);
-    }
-
     public function onStop(StopRequested $input): Decision
     {
         if (! $this->isWaitingOnAgent() || $input->stop->isAfterRefusedStop) {
@@ -142,15 +129,6 @@ final class ReadSkillState extends AgentState implements UniqueState
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * Whether the line is php artisan skill:show of one skill, which the shell classifier does not know as a read and
-     * which the agent must still be able to run once its tool uses are spent.
-     */
-    private function showsASkill(ShellCommandRequested $input): bool
-    {
-        return preg_match(ProvenSkillRead::SKILL_SHOW, trim($input->command->source)) === 1;
-    }
 
     private function mustActNow(): bool
     {

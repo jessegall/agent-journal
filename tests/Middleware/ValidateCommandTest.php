@@ -59,7 +59,7 @@ final class ValidateCommandTest extends TestCase
         parent::setUp();
 
         $this->installCommandModules();
-        $start = $this->journal->signedStart('Main agent', 'main-agent');
+        $start = $this->journal->signedStart('Main agent', 'agent');
         $this->journal->actAsAgentIds($start->agent->id, $start->session->id);
     }
 

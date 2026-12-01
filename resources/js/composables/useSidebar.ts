@@ -1,11 +1,11 @@
-import { onMounted, ref } from 'vue';
-import { keepStored, readStored } from '@/composables/browserStorage';
+import { onMounted, ref } from "vue";
+import { keepStored, readStored } from "@/composables/browserStorage";
 
-const STORAGE_KEY = 'sidebar-mini';
+const STORAGE_KEY = "sidebar-mini";
 /**
  * The width up to which the shell lays itself out for a phone.
  */
-export const PHONE_WIDTH = '(max-width: 760px)';
+export const PHONE_WIDTH = "(max-width: 760px)";
 
 const isMini = ref(false);
 const isOpenOnPhone = ref(false);
@@ -25,7 +25,7 @@ export function useSidebar() {
 
         isMini.value = !isMini.value;
 
-        keepStored('local', STORAGE_KEY, isMini.value ? '1' : '0');
+        keepStored("local", STORAGE_KEY, isMini.value ? "1" : "0");
     }
 
     /**
@@ -38,7 +38,7 @@ export function useSidebar() {
 
         isMini.value = true;
 
-        keepStored('local', STORAGE_KEY, '1');
+        keepStored("local", STORAGE_KEY, "1");
     }
 
     function closeOnPhone(): void {
@@ -46,7 +46,7 @@ export function useSidebar() {
     }
 
     onMounted(() => {
-        isMini.value = readStored('local', STORAGE_KEY) === '1';
+        isMini.value = readStored("local", STORAGE_KEY) === "1";
     });
 
     return { isMini, isOpenOnPhone, toggle, fold, closeOnPhone };

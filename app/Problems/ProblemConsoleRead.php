@@ -7,7 +7,6 @@ namespace App\Problems;
 use App\Actors\Contracts\ActorLabels;
 use App\Models\Messages\MessageReadEntry;
 use App\Models\Problems\Problem;
-use App\Models\Problems\ProblemAutoFix;
 use App\Models\Problems\ProblemChange;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Data\ProblemConsoleData;
@@ -18,14 +17,11 @@ use App\Problems\Data\ProblemTransitionsData;
 use App\Problems\Enums\ProblemSection;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemStatus;
-use App\Problems\Enums\ProblemType;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Values\ProblemCursor;
 use App\Problems\Values\ProblemHistoryView;
 use App\Problems\Values\ProblemPage;
 use App\Problems\Values\ProblemView;
-use App\Settings\Contracts\SettingsResolver;
-use App\Settings\CoreSettings;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,13 +34,8 @@ use Illuminate\Support\Collection;
  */
 final readonly class ProblemConsoleRead
 {
-    private const string UNAVAILABLE_FIX = 'Fix is unavailable while the host runs work, waits on an upgrade or cannot '
-        .'reach the journal.';
-
     public function __construct(
         private ProblemAccess $access,
-        private SettingsResolver $settings,
-        private CoreSettings $core,
         private ProblemConversation $conversation,
         private ActorLabels $labels,
     ) {}
@@ -56,25 +47,18 @@ final readonly class ProblemConsoleRead
     {
         $this->assertOwner();
         $open = fn () => Problem::query()->active()->open()->shownTo($owner);
-        $snapshot = $this->settings->snapshot($this->core);
 
         $counts = [
             'errors' => $open()->ofSeverity(ProblemSeverity::Error)->count(),
             'warnings' => $open()->ofSeverity(ProblemSeverity::Warning)->count(),
-            'fixable' => $open()->openOfType(ProblemType::HostRelease)->onIdleHost()->count(),
-            'fixing' => Problem::query()->active()->inRepair()->count(),
             'cleared' => Problem::query()->closedAs(ProblemStatus::Cleared)->count(),
             'fixed' => Problem::query()->closedAs(ProblemStatus::Fixed)->count(),
             'ignored' => Problem::query()->active()->hiddenFrom($owner)->count(),
-            'isAutoFixed' => $snapshot->boolean($this->core->fixKnownProblems),
-            'settingsRevision' => $snapshot->revision,
             'transitionSequence' => ProblemChange::resolveLatestSequence(),
-            'ruleCount' => ProblemAutoFix::query()->byActor($owner)->count(),
         ];
 
         return ProblemSummaryData::from([
             ...$counts,
-            'fixingLabel' => $this->fixingLabel($counts['fixing']),
             'revision' => hash('sha256', json_encode($counts, JSON_THROW_ON_ERROR)),
             'ownerId' => $owner->actorId(),
         ]);
@@ -194,8 +178,6 @@ final readonly class ProblemConsoleRead
      */
     private function rowsOf(Collection $problems): array
     {
-        $ids = $problems->pluck('id')->all();
-        $fixable = $ids === [] ? [] : Problem::query()->whereKey($ids)->onIdleHost()->pluck('id')->all();
         $recipients = array_values($problems->map(fn (Problem $problem) => $problem->recipient())->filter()->all());
         $names = $this->labels->labelsFor($recipients);
         $messages = $problems->pluck('message_id')->filter()->values()->all();
@@ -208,10 +190,8 @@ final readonly class ProblemConsoleRead
 
         $isHelpAvailable = $this->conversation->isAvailable();
 
-        $row = function (Problem $problem) use ($fixable, $names, $read, $isHelpAvailable): ProblemRowData {
+        $row = function (Problem $problem) use ($names, $read, $isHelpAvailable): ProblemRowData {
             $observation = $problem->observation;
-            $isRelease = $observation->subject->type === ProblemType::HostRelease && $problem->isOpen();
-            $canFix = $isRelease && in_array($problem->id, $fixable, true) && $observation->targetRelease !== null;
             $recipient = $problem->recipient();
             $inbox = $problem->inbox_id;
 
@@ -226,44 +206,20 @@ final readonly class ProblemConsoleRead
                 'reason' => $observation->reason,
                 'advice' => $observation->advice,
                 'command' => $observation->command,
-                'remedy' => $canFix ? "Upgrade the host to release {$observation->targetRelease}" : null,
-                'unavailableReason' => $isRelease && ! $canFix ? self::UNAVAILABLE_FIX : null,
-                'repairFailure' => $problem->repair_failure,
                 'closedAt' => $problem->closed_at?->utc()->toIso8601ZuluString(),
                 'closedReason' => $problem->closed_reason,
                 'recipient' => $recipient === null ? null : $names->nameOf($recipient),
                 'conversationUrl' => $inbox === null ? null : $this->conversation->authorizedUrl($inbox),
-                'hostsUrl' => null,
                 'hasHelp' => $isHelpAvailable && $problem->active_key !== null,
                 'isRecipientRead' => $recipient !== null && in_array(
                     "{$problem->message_id}|{$recipient->actorType()}|{$recipient->actorId()}",
                     $read,
                     true,
                 ),
-                'repairAction' => $problem->repair_release === null
-                    ? null
-                    : "Upgraded the host to release {$problem->repair_release}",
-                'repairTrigger' => $problem->repair_trigger?->value,
                 'repairResult' => $problem->status === ProblemStatus::Fixed ? $problem->closed_reason : null,
             ]);
         };
 
         return array_values($problems->map($row)->all());
-    }
-
-    /**
-     * The pill's words while repairs wait: the oldest one's source, and how many more.
-     */
-    private function fixingLabel(int $fixing): string|null
-    {
-        if ($fixing === 0) {
-            return null;
-        }
-
-        $oldest = Problem::query()->active()->inRepair()->oldestFirst()->first();
-        $name = preg_replace('/^Host /', '', (string) $oldest?->observation->source);
-        $more = $fixing > 1 ? ' and '.($fixing - 1).' more' : '';
-
-        return "Fixing {$name}…{$more}";
     }
 }

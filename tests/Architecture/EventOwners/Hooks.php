@@ -7,7 +7,6 @@ use App\Events\Hooks\HookCallRecorded;
 use App\Events\Hooks\RunningToolChanged;
 use App\Events\Hooks\StateCommandAnswered;
 use App\Events\Hooks\StateTypesRequested;
-use App\Events\Hooks\StopCheckHeld;
 use App\Events\Hooks\ToolCallFinished;
 use Tests\Architecture\Support\EventRole;
 
@@ -21,21 +20,14 @@ return [
         'role' => EventRole::Request,
         'migrated' => false,
         'producers' => [
-            'app/Hooks/ContextCollection.php',
-        ],
-    ],
-    StopCheckHeld::class => [
-        'role' => EventRole::CommandFact,
-        'migrated' => false,
-        'producers' => [
-            'app/Sessions/Commands/HoldStopCheck/HoldStopCheckHandler.php',
+            'app/Drivers/Hooks/ContextCollection.php',
         ],
     ],
     StateCommandAnswered::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/Hooks/Pipes/Answer/PublishHookEffects.php',
+            'app/Drivers/Hooks/Pipes/Answer/PublishHookEffects.php',
         ],
     ],
     StateTypesRequested::class => [
@@ -49,7 +41,7 @@ return [
         'role' => EventRole::Request,
         'migrated' => false,
         'producers' => [
-            'app/Hooks/FinishedToolCalls.php',
+            'app/Drivers/Hooks/FinishedToolCalls.php',
         ],
     ],
     HookCallRecorded::class => [

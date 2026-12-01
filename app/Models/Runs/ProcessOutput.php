@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @property string $id
  * @property int $number
- * @property string $project_id
+ * @property string|null $project_id
  * @property string $process_run_id
  * @property string|null $actor_type
  * @property string|null $actor_id
@@ -74,6 +74,11 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
 
     // ----------[ Queries ]----------
 
+    protected static function showsGlobalRows(): bool
+    {
+        return true;
+    }
+
     /**
      * The number the run already goes on under, so a move asked again answers the same one.
      */
@@ -82,12 +87,48 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
         return self::query()->ofRun($runId)->first();
     }
 
+    /**
+     * The actor's newest numbered output, in whichever project it ran.
+     */
+    public static function findNewestOfActor(string $actorId): self|null
+    {
+        return self::query()->withoutGlobalScopes()->ofActor($actorId)->newestNumberFirst()->first();
+    }
+
     public static function findByNumber(int $number): self|null
     {
         return self::query()->numbered($number)->first();
     }
 
+    /**
+     * The ids of every run that took an output number, in any project, as a subquery.
+     *
+     * @return Builder<self>
+     */
+    public static function findNumberedRunIds(): Builder
+    {
+        return self::query()->withoutGlobalScopes()->select('process_run_id');
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofActor(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestNumberFirst(Builder $query): void
+    {
+        $query->orderByDesc('number');
+    }
 
     /**
      * @param  Builder<self>  $query

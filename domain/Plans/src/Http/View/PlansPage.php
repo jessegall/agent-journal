@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Http\View;
+
+use App\Navigation\Contracts\DraftProducers;
+use App\Projects\ProjectRowLabel;
+use Domain\Plans\Contracts\PlanResolver;
+use Domain\Plans\Data\PhaseReaderData;
+use Domain\Plans\Data\PlanCardData;
+use Domain\Plans\Data\PlanFiltersData;
+use Domain\Plans\Data\PlanReaderData;
+use Domain\Plans\Enums\PlanType;
+use Domain\Plans\Http\Requests\PhaseRequest;
+use Domain\Plans\Http\Requests\PlanRequest;
+use Domain\Plans\Http\Requests\PlansRequest;
+use Domain\Plans\Http\Requests\PlanTaskRequest;
+use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver as PlanCardResolver;
+use Domain\Plans\Support\PlanGraphEditor;
+use Domain\Plans\Support\PlanOutline;
+use Domain\Plans\Support\PlanReviewView;
+use Domain\Plans\Values\PlanCard;
+use Domain\Tasks\Contracts\TaskGraphResolver;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Lazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+/**
+ * The Plans page: the filters it was asked with, the page of plans they find, what a new plan may be, and the plan, phase
+ * or plan's task open beside them when one is.
+ */
+#[TypeScript]
+final class PlansPage extends Data
+{
+    public readonly PlanFiltersData $filters;
+
+    public readonly Lazy|PlanListView $plans;
+
+    /** Whether an agent can plan new work after asking a few questions. */
+    public readonly bool $canDraft;
+
+    /** @var list<PlanType> */
+    public readonly array $types;
+
+    public readonly Lazy|PlanReaderView|null $reader;
+
+    public readonly Lazy|PhaseReaderData|null $phase;
+
+    public readonly Lazy|PlanTaskView|null $planTask;
+
+    public function __construct(
+        // ----------[ Dependencies ]----------
+
+        #[Hidden, FromContainer(PlanResolver::class)]
+        public readonly PlanResolver $resolver,
+        #[Hidden, FromContainer(ProjectRowLabel::class)]
+        public readonly ProjectRowLabel $projectLabels,
+        #[Hidden, FromContainer(DraftProducers::class)]
+        public readonly DraftProducers $producers,
+        #[Hidden, FromContainer(PlansRequest::class)]
+        public readonly PlansRequest $request,
+        #[Hidden, FromContainer(PlanRequest::class)]
+        public readonly PlanRequest $planRequest,
+        #[Hidden, FromContainer(PlanCardResolver::class)]
+        public readonly PlanCardResolver $cards,
+        #[Hidden, FromContainer(PlanOutline::class)]
+        public readonly PlanOutline $outline,
+        #[Hidden, FromContainer(PlanReviewView::class)]
+        public readonly PlanReviewView $review,
+        #[Hidden, FromContainer(TaskGraphResolver::class)]
+        public readonly TaskGraphResolver $graphs,
+        #[Hidden, FromContainer(PlanGraphEditor::class)]
+        public readonly PlanGraphEditor $editing,
+        #[Hidden, FromContainer(PhaseReaderRead::class)]
+        public readonly PhaseReaderRead $phaseRead,
+        #[Hidden, FromContainer(PlanTaskRead::class)]
+        public readonly PlanTaskRead $planTaskRead,
+        #[Hidden]
+        public readonly string|null $planId = null,
+        #[Hidden]
+        public readonly PhaseRequest|null $phaseRequest = null,
+        #[Hidden]
+        public readonly PlanTaskRequest|null $planTaskRequest = null,
+    ) {
+        $this->filters = $this->request->filters();
+        $this->canDraft = $this->producers->offersGuided('plan');
+        $this->types = PlanType::cases();
+        $this->plans = Lazy::closure(fn () => $this->resolvePlans());
+        $this->reader = Lazy::closure(fn () => $this->resolveReader());
+        $this->phase = Lazy::closure(fn () => $this->phaseRequest === null ? null : $this->phaseRead->read($this->phaseRequest));
+
+        $this->planTask = Lazy::closure(
+            fn () => $this->planTaskRequest === null ? null : $this->planTaskRead->read($this->planTaskRequest),
+        );
+    }
+
+    // ----------[ Resolvers ]----------
+
+    private function resolvePlans(): PlanListView
+    {
+        $page = $this->resolver->list($this->filters->toDomain());
+
+        return new PlanListView(
+            array_map(fn (PlanCard $card) => new PlanRow(
+                PlanCardData::fromPlanCard($card),
+                $this->projectLabels->labelFor($card->owner),
+            ), $page->cards),
+            $page->total,
+            $page->page,
+            max(1, $page->lastPage),
+        );
+    }
+
+    private function resolveReader(): PlanReaderView|null
+    {
+        if ($this->planId === null) {
+            return null;
+        }
+
+        $plan = Plan::query()->findOr($this->planId, fn () => throw new NotFoundHttpException());
+        $card = $this->cards->cardOf($plan);
+        $tab = $this->planRequest->chosenTab();
+        $number = (string) $card->number;
+
+        return new PlanReaderView(
+            PlanCardData::fromPlanCard($card),
+            $tab,
+            $tab === 'tasks' ? PlanReaderData::forPlan(
+                $card,
+                $plan->brief,
+                $this->outline->of($plan->id, $card->currentPhase, $this->planRequest->outlinePageAsk()),
+                $this->review->of($plan->id),
+            ) : null,
+            $tab === 'graph' ? $this->editing->offered($this->graphs->graphOf(
+                $plan->id,
+                $plan->taskIds(),
+                $this->planRequest->selectedNode(),
+                route('plans.plan', ['plan' => $number, 'tab' => 'graph'], false),
+            ), $number) : null,
+        );
+    }
+}

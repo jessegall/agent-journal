@@ -1,6 +1,0 @@
-{
-    "method": "POST",
-    "url": "/accounts/01JPAGEREQUESTACCOUNT00000/recheck",
-    "body": {},
-    "headers": {}
-}

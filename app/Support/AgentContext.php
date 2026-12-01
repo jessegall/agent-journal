@@ -8,7 +8,6 @@ use App\Actors\Contracts\Actor;
 use App\Api\SignedCall;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
-use App\Models\Sessions\SessionProcess;
 use App\Sessions\Enums\TransportProfileType;
 use Carbon\CarbonImmutable;
 
@@ -27,13 +26,12 @@ final readonly class AgentContext implements Actor
     ) {}
 
     /**
-     * The context of a call signed for this started session, on the transport its latest start runs on.
+     * The context of a call signed for this session; every session reaches the journal over MCP until starts are
+     * rebuilt.
      */
     public static function ofSession(AgentSession $session, SignedCall $call): self
     {
-        $transport = SessionProcess::resolveTransportOfSession($session->id);
-
-        return new self($session->agent_id, $session->id, $call, $session->last_heartbeat_at, $transport);
+        return new self($session->agent_id, $session->id, $call, $session->last_heartbeat_at, TransportProfileType::Mcp);
     }
 
     /**

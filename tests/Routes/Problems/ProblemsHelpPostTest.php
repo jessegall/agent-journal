@@ -22,19 +22,6 @@ final class ProblemsHelpPostTest extends GuardedRouteEntryTestCase
 
     private const string AGENT = '01jagent000000000000000001';
 
-    public function test_an_agent_and_a_new_agent_at_once_do_not_validate(): void
-    {
-        $this->journal->owner();
-
-        $this->journal->route('POST', 'problems.help', payload: [
-            'id' => self::PROBLEM,
-            'version' => 1,
-            'actorId' => self::AGENT,
-            'driver' => 'claude-code',
-            'model' => 'opus',
-        ])->assertSessionHasErrors('actorId');
-    }
-
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->user('Member');

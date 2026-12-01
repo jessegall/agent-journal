@@ -228,24 +228,6 @@ final class AgentStackRow extends JournalModel implements ReadableModel
     }
 
     /**
-     * The last closed stack among the agent's sessions of this conversation.
-     *
-     * @return Option<self>
-     */
-    public static function findLastClosedBefore(StackTarget $target, string $conversationId): Option
-    {
-        $agentStackRow = self::query()
-            ->withoutGlobalScope(AgentSessionScope::class)
-            ->ofAgentOutsideSession($target)
-            ->ofConversation($target, $conversationId)
-            ->inStatus(StackStatus::Closed)
-            ->lastClosedFirst()
-            ->first();
-
-        return Option::fromValue($agentStackRow);
-    }
-
-    /**
      * The active stack of the target, locked for this transaction.
      */
     public static function findLockedFor(StackTarget $target): self
@@ -308,15 +290,6 @@ final class AgentStackRow extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofConversation(Builder $query, StackTarget $target, string $id): void
-    {
-        $query->whereIn('session_id', AgentSession::findIdsOfConversation($target->agentId, $id));
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
     protected function historyOf(Builder $query, ActorReference $actor): void
     {
         $query->withoutGlobalScope(AgentSessionScope::class)->where('agent_id', $actor->id);
@@ -329,6 +302,24 @@ final class AgentStackRow extends JournalModel implements ReadableModel
     protected function forTarget(Builder $query, StackTarget $target): void
     {
         $query->where('agent_id', $target->agentId)->where('session_id', $target->sessionId);
+    }
+
+    /**
+     * The active stacks of these sessions that hold a frame of the state type, live or finished: the stacks worth
+     * restoring to see whether that frame is still live.
+     *
+     * @param  list<string>  $ids
+     * @return list<self>
+     */
+    public static function findActiveOfSessionsHolding(array $ids, string $typeKey): array
+    {
+        return array_values(self::query()->withoutGlobalScope(AgentSessionScope::class)
+            ->ofSessions($ids)
+            ->inStatus(StackStatus::Active)
+            ->limit(max(count($ids), 1))
+            ->get()
+            ->filter(fn (self $row) => $row->frames->holdAnyOf([$typeKey]))
+            ->all());
     }
 
     /**

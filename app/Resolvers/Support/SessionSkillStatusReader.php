@@ -12,7 +12,6 @@ use App\Models\Skills\SkillGeneration;
 use App\Models\Skills\SkillReadEntry;
 use App\Skills\Contracts\SkillResolver;
 use App\Skills\Exceptions\SkillContextUnavailable;
-use App\Skills\Exceptions\SkillSelectionConflict;
 use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Skills\SkillSelection;
 use App\Skills\Values\HandedSkillsReport;
@@ -154,7 +153,7 @@ final readonly class SessionSkillStatusReader
     {
         try {
             $selected = $this->selection->select($entries, $this->contexts->forSession($session));
-        } catch (SkillSelectionConflict|SkillContextUnavailable $refused) {
+        } catch (SkillContextUnavailable $refused) {
             return [
                 'selected' => [],
                 'reasons' => array_fill_keys(

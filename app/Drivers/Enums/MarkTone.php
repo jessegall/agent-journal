@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Enums;
+
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * How a driver's mark is drawn: in its own colours, or in the text colour so it follows light and dark.
+ */
+#[TypeScript]
+enum MarkTone: string
+{
+    case Own = 'own';
+    case CurrentColor = 'current-color';
+}

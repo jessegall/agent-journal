@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Accounts\SignInChallenges;
 use App\Models\Accounts\SignInAttempt;
 use Illuminate\Http\JsonResponse;
 
@@ -14,13 +13,13 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class SignInChallengeController
 {
-    public function __invoke(string $attempt, SignInChallenges $challenges): JsonResponse
+    public function __invoke(string $attempt): JsonResponse
     {
         $running = SignInAttempt::query()->whereKey($attempt)->first();
-        $challenge = $running !== null && $running->isLive() ? $challenges->challengeOf($running->id) : null;
+        $isShown = $running !== null && $running->isLive();
 
         return new JsonResponse(
-            ['address' => $challenge?->address, 'code' => $challenge?->code],
+            ['address' => $isShown ? $running->address : null, 'code' => $isShown ? $running->code : null],
             headers: ['Cache-Control' => 'no-store', 'Pragma' => 'no-cache'],
         );
     }

@@ -137,7 +137,7 @@ final readonly class MarkdownParts implements MarkdownPartsContract
         $text = $this->sourceOf($file, $owner);
 
         try {
-            return MarkdownText::body($this->withoutFrontMatter(str_replace(["\r\n", "\r"], "\n", $text)));
+            return MarkdownText::body(FrontMatter::without(str_replace(["\r\n", "\r"], "\n", $text)));
         } catch (MarkdownInvalid|ContentMissing|ContentTooLarge $refusal) {
             throw SkillSourceInvalid::unreadable($file, $refusal);
         }
@@ -160,11 +160,6 @@ final readonly class MarkdownParts implements MarkdownPartsContract
         } catch (FileUnreadable $refusal) {
             throw SkillSourceInvalid::unreadable($file, $refusal);
         }
-    }
-
-    private function withoutFrontMatter(string $text): string
-    {
-        return (string) preg_replace('/\A---\n.*?\n---\n/s', '', $text, 1);
     }
 
     /**

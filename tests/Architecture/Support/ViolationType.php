@@ -96,8 +96,7 @@ enum ViolationType: string
             self::PivotNotWritten => "leaves the pivot table of {$violation->subject} to Laravel; write it out",
             self::ModelTableElsewhere => "has model table {$violation->subject}, which {$violation->owner} owns",
             self::TableCreatedTwice => "creates table {$violation->subject}, which {$violation->owner} also creates",
-            self::MigrationNameTwice => "has the migration file name {$violation->subject}, "
-                ."as does {$violation->owner}",
+            self::MigrationNameTwice => "has the migration file name {$violation->subject}, as does {$violation->owner}",
             self::RootMigrationChangesDomainTable => sprintf(
                 'changes table %s of %s from database/migrations',
                 $violation->subject,

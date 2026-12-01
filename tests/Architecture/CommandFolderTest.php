@@ -35,8 +35,7 @@ final class CommandFolderTest extends TestCase
 
     private const string MISPLACED = 'Command attributes on a class no owner lists as a command do nothing.';
 
-    private const string STATIC_STATE = 'A handler or middleware is built for each command '
-        .'and keeps nothing between requests.';
+    private const string STATIC_STATE = 'A handler or middleware is built for each command and keeps nothing between requests.';
 
     protected function setUp(): void
     {

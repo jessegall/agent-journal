@@ -7,7 +7,7 @@ namespace Tests\Unit\Projects;
 use App\Access\Contracts\JournalAdmission;
 use App\Access\Values\OwnerAuthority;
 use App\Actors\ActorStore;
-use App\Projects\Contracts\AgentProjects;
+use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 use App\Support\ActorReference;
 use App\Values\InboxMemberAuthority;

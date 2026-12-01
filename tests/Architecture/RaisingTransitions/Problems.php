@@ -8,9 +8,6 @@ declare(strict_types=1);
  */
 return [
     'Problem::create',
-    'Problem::observe',
-    'Problem::beginRepair',
-    'Problem::failRepair',
     'Problem::close',
     'Problem::handOff',
     'Problem::linkHandoffMessage',
@@ -21,5 +18,4 @@ return [
     'ProblemIgnore::create',
     'ProblemIgnore::accept',
     'ProblemIgnore::show',
-    'ProblemAutoFix::create',
 ];

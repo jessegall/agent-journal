@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Routes;
 
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
+use Domain\Sequences\Http\Controllers\SequencesController;
 use Domain\Sequences\SequencesDomain;
 use Domain\Sequences\Values\SequenceStep;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -21,6 +23,22 @@ use Tests\Support\TestProjects;
 #[TestsRoute('GET', 'sequences.sequence')]
 final class SequenceGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_the_sequence_asked_for_is_read_with_its_steps(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
+            new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),
+        ], TestProjects::localOwner()->key()));
+
+        $this->actingAs($journal->ownerUser())->get(route('sequences.sequence', ['sequence' => $sequenceId]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(SequencesController::PAGE)
+                ->where('chosen.id', $sequenceId)
+                ->where('chosen.steps.0.title', 'Build')
+                ->where('editor', null)
+                ->etc());
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(SequencesDomain::class);
@@ -28,7 +46,7 @@ final class SequenceGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
 
         $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
             new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),

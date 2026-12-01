@@ -7,9 +7,4 @@ declare(strict_types=1);
  * or a model (ModelRaiseCallerTest).
  */
 return [
-    'DeskPreference::switchTo',
-    'DeskRecord::advanceSeating',
-    'DeskRecord::rename',
-    'Layout::remove',
-    'Layout::saveNameAndShape',
 ];

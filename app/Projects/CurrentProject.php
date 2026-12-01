@@ -6,7 +6,7 @@ namespace App\Projects;
 
 use App\Access\OwnerAuthorizerProvider;
 use App\Actors\Contracts\CurrentActor;
-use App\Projects\Contracts\AgentProjects;
+use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
 use App\Values\ProjectOwner;
 use App\Values\ProjectSelection;

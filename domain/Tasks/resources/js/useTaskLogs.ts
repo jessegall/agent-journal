@@ -1,7 +1,7 @@
-import { reactive, watch } from 'vue';
-import type { TaskLogsData, TaskStreamEntryData } from '@generated/types/tasks';
-import { onReconnected } from '@library/retainedPages';
-import { useWindowReload } from '@library/useWindowQuery';
+import { reactive, watch } from "vue";
+import type { TaskLogsData, TaskStreamEntryData } from "@generated/types/tasks";
+import { onReconnected } from "@library/retainedPages";
+import { useRecordQuery } from "@library/useRecordQuery";
 
 /**
  * A task's Logs as the reader holds them: the entries oldest first, the older page's cursor and the last read's
@@ -9,14 +9,14 @@ import { useWindowReload } from '@library/useWindowQuery';
  * refused read clears the rows.
  */
 export function useTaskLogs(incoming: () => TaskLogsData | undefined) {
-    const reload = useWindowReload();
+    const reload = useRecordQuery();
     const logs = reactive({
         entries: [] as TaskStreamEntryData[],
         waiting: [] as TaskStreamEntryData[],
         olderBefore: undefined as string | undefined,
-        askedBefore: '',
+        askedBefore: "",
         hasOlderShown: false,
-        status: 'idle' as 'idle' | 'loading' | 'shown' | 'failed' | 'restricted',
+        status: "idle" as "idle" | "loading" | "shown" | "failed" | "restricted",
     });
 
     function known(): Set<string> {
@@ -24,7 +24,7 @@ export function useTaskLogs(incoming: () => TaskLogsData | undefined) {
     }
 
     function show(data: TaskLogsData): void {
-        const isFirst = logs.status !== 'shown' && logs.entries.length === 0;
+        const isFirst = logs.status !== "shown" && logs.entries.length === 0;
         const ids = known();
         const arrived = data.newest.entries.filter((entry) => !ids.has(entry.id));
 
@@ -44,7 +44,7 @@ export function useTaskLogs(incoming: () => TaskLogsData | undefined) {
             logs.hasOlderShown = true;
         }
 
-        logs.status = 'shown';
+        logs.status = "shown";
     }
 
     watch(incoming, (data) => data !== undefined && show(data), {
@@ -52,18 +52,18 @@ export function useTaskLogs(incoming: () => TaskLogsData | undefined) {
     });
 
     function ask(values: Record<string, string>): void {
-        logs.status = 'loading';
+        logs.status = "loading";
         reload(
-            { section: 'logs', ...values },
+            { section: "logs", ...values },
             {
                 onNetworkError: () => {
-                    logs.status = 'failed';
+                    logs.status = "failed";
 
                     return false;
                 },
                 onHttpException: (response) => {
                     const isRefused = response.status === 403 || response.status === 404;
-                    logs.status = isRefused ? 'restricted' : 'failed';
+                    logs.status = isRefused ? "restricted" : "failed";
 
                     if (isRefused) {
                         logs.entries = [];
@@ -77,7 +77,7 @@ export function useTaskLogs(incoming: () => TaskLogsData | undefined) {
     }
 
     function open(): void {
-        if (logs.status === 'idle') {
+        if (logs.status === "idle") {
             ask({});
         }
     }
@@ -97,11 +97,11 @@ export function useTaskLogs(incoming: () => TaskLogsData | undefined) {
     }
 
     function retry(): void {
-        ask(logs.askedBefore === '' ? {} : { logs_before: logs.askedBefore });
+        ask(logs.askedBefore === "" ? {} : { logs_before: logs.askedBefore });
     }
 
     onReconnected(() => {
-        if (logs.status !== 'idle') {
+        if (logs.status !== "idle") {
             ask({});
         }
     });

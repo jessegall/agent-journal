@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class TaskActionsData extends Data
 {
     public function __construct(
+        // Whether Start is offered at all: a task already started or ended has nothing to start, its state says why.
+        public readonly bool $offersStart,
         public readonly bool $canStart,
         public readonly bool $canBlock,
         public readonly bool $canCancel,

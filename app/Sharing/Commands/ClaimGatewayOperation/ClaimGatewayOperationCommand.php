@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ClaimGatewayOperation;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Attributes\Commands\Entry;
+use App\Bus\Enums\CommandEntry;
 use App\Sharing\Support\ClaimedGatewayOperation;
 use App\Support\Command;
 

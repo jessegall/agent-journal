@@ -16,4 +16,15 @@ enum ProjectAccess: string
     {
         return $this === self::Writable;
     }
+
+    /**
+     * The words the user reads for it beside the agent that holds it, as the Assign choice names it.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::ReadOnly => 'Read only',
+            self::Writable => 'Writes',
+        };
+    }
 }

@@ -6,14 +6,11 @@ namespace Tests\Unit\Web;
 
 use App\Access\Values\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Declarations\Page;
-use App\Declarations\PageLoaders;
 use App\Http\Responses\LoaderProps;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Navigation\Contracts\ClientOwnerAvailability;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\Loader;
-use App\Navigation\Enums\Icon;
 use App\Notifications\Exceptions\NotificationCursorInvalid;
 use App\Support\ActorReference;
 use App\Support\ClientDeclarations;
@@ -22,10 +19,6 @@ use App\Values\InboxMemberAuthority;
 use App\Web\Exceptions\LoaderInputUnreadable;
 use Illuminate\Http\Request;
 use RuntimeException;
-use Tests\Fixtures\ClientDeclarations\Library\BookPageData;
-use Tests\Fixtures\ClientDeclarations\Library\BooksPageData;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BookPageBuilder;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BooksPageBuilder;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\NobodySees;
 use Tests\Fixtures\ClientDeclarations\Library\RefusingLoader;
@@ -51,31 +44,12 @@ final class LoaderPropsTest extends TestCase
 
         $library = DomainEntry::fromClass(LibraryDomain::class);
         $this->app->instance(ClientDeclarations::class, ClientDeclarations::check([$library->declaring(
-            pages: [
-                Page::build()
-                    ->key('books')
-                    ->title('Books')
-                    ->icon(Icon::Docs)
-                    ->pageType(BooksPageData::class)
-                    ->pageBuilder(BooksPageBuilder::class)
-                    ->declaredLayout()
-                    ->finish()
-                    ->at('')
-                    ->loaders(fn (PageLoaders $loaders) => $loaders->add('shelf-rows', ShelfRowsLoader::class)),
-                Page::build()
-                    ->key('book')
-                    ->title('Book')
-                    ->icon(Icon::Docs)
-                    ->pageType(BookPageData::class)
-                    ->pageBuilder(BookPageBuilder::class)
-                    ->declaredLayout()
-                    ->finish()
-                    ->at('{book}')
-                    ->visibleWhen(NobodySees::class)
-                    ->loaders(fn (PageLoaders $loaders) => $loaders->add('hidden-rows', ShelfRowsLoader::class)),
-            ],
             types: [ShelfRowsInput::class, ShelfRowsData::class],
-            loaders: [Loader::make('refusing', RefusingLoader::class)],
+            loaders: [
+                Loader::make('shelf-rows', ShelfRowsLoader::class),
+                Loader::make('hidden-rows', ShelfRowsLoader::class)->visibleWhen(NobodySees::class),
+                Loader::make('refusing', RefusingLoader::class),
+            ],
         )]));
         $this->app->instance(ClientOwnerAvailability::class, new class($this) implements ClientOwnerAvailability
         {

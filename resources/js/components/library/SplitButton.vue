@@ -10,44 +10,44 @@ import Tooltip from "./Tooltip.vue";
  * disables both halves. Measures: docs/designs/kit-components.md.
  */
 defineProps<{
-  label: string;
-  icon?: IconName;
-  hint: string;
-  noun: string;
-  disabled?: boolean;
+    label: string;
+    icon?: IconName;
+    hint: string;
+    noun: string;
+    disabled?: boolean;
 }>();
 
 const emit = defineEmits<{ create: [] }>();
 </script>
 
 <template>
-  <div class="inline-flex">
-    <Tooltip :text="hint">
-      <template #default="{ describedBy }">
-        <Button
-          variant="bordered"
-          size="small"
-          :disabled="disabled"
-          :aria-describedby="describedBy"
-          class="rounded-r-none bg-background text-text focus-visible:z-10"
-          @click="emit('create')"
+    <div class="inline-flex">
+        <Tooltip :text="hint">
+            <template #default="{ describedBy }">
+                <Button
+                    variant="bordered"
+                    size="small"
+                    :disabled="disabled"
+                    :aria-describedby="describedBy"
+                    class="rounded-r-none bg-background text-text focus-visible:z-10"
+                    @click="emit('create')"
+                >
+                    <template v-if="icon !== undefined">
+                        <Icon :name="icon" :size="14" />
+                    </template>
+                    {{ label }}
+                </Button>
+            </template>
+        </Tooltip>
+        <Menu
+            :label="`More ways to create a ${noun}`"
+            :disabled="disabled"
+            :trigger-class="'h-6 rounded-l-none rounded-r-button border border-l-0 border-border-2 bg-background px-1.5 text-text hover:bg-hover focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'"
         >
-          <template v-if="icon !== undefined">
-            <Icon :name="icon" :size="14" />
-          </template>
-          {{ label }}
-        </Button>
-      </template>
-    </Tooltip>
-    <Menu
-      :label="`More ways to create a ${noun}`"
-      :disabled="disabled"
-      :trigger-class="'h-6 rounded-l-none rounded-r-button border border-l-0 border-border-2 bg-background px-1.5 text-text hover:bg-hover focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'"
-    >
-      <template #trigger>
-        <Icon name="caret" :size="14" />
-      </template>
-      <slot />
-    </Menu>
-  </div>
+            <template #trigger>
+                <Icon name="caret" :size="14" />
+            </template>
+            <slot />
+        </Menu>
+    </div>
 </template>

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\CertifyPassedStops;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Attributes\Commands\Entry;
+use App\Bus\Enums\CommandEntry;
 use App\Support\Command;
 
 /**

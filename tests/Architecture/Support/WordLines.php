@@ -18,20 +18,13 @@ final readonly class WordLines
      * The user is never a human, a person or people, in a name or in a text. Personal, as in a personal desk,
      * impersonate and the grammar term third person pass.
      */
-    public const string USER_WORDS = '/(?<![A-Za-z])(?<!third-)(?<!third )(person|people|human)(?!al)|(?<!Third)(Person|People|Human)(?!al)'
-        .'|PERSON(?!AL)|PEOPLE|HUMAN/';
+    public const string USER_WORDS = '/(?<![A-Za-z])(?<!third-)(?<!third )(person|people|human)(?!al)|(?<!Third)(Person|People|Human)(?!al)|PERSON(?!AL)|PEOPLE|HUMAN/';
 
     /**
      * Terminal emulators supply TERM_PROGRAM and TERM_PROGRAM_VERSION, so their names remain readable as supplied.
      * The programs/ folder names shipped executables.
      */
     public const string DRIVER_WORDS = '/(?-i:\bTERM_PROGRAM(?:_VERSION)?\b)(*SKIP)(*F)|program(?!s\/)/i';
-
-    /**
-     * The Go host names a driver a program only in these shapes; program alone there is an OS executable.
-     */
-    public const string GO_DRIVER_WORDS = '/agent programs?\b|ProgramProfile|\.Program\(\)|keyscripts\.Program\b|'
-        .'flags\.String\("program"|json:"program/i';
 
     private const array EXTENSIONS = ['php', 'go', 'ts', 'vue'];
 

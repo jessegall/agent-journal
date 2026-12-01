@@ -4,22 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Commands\CreateAgent\CreateAgentCommand;
+use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Bus\RequestKey;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Models\Inboxes\Inbox;
-use App\Models\Records\Layout;
+use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
+use App\Settings\SettingRegistry;
+use App\Settings\Values\SettingReference;
 use App\Support\CommandRegistry;
-use App\Terminals\Commands\SaveLayout\SaveLayoutCommand;
-use App\Terminals\Data\LayoutShape;
 use LogicException;
 use PHPUnit\Framework\AssertionFailedError;
 use RuntimeException;
-use Tests\Commands\Terminals\SaveLayoutTest;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\TestJournal;
@@ -35,16 +34,16 @@ final class JournalCommandsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_same_key_twice_gives_the_first_answer_and_one_layout(): void
+    public function test_the_same_key_twice_gives_the_first_answer_and_one_change(): void
     {
         $this->journal->owner();
-        $command = new SaveLayoutCommand('Writing', LayoutShape::from(SaveLayoutTest::shape('chat')));
+        $command = new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0);
 
         $first = $this->journal->run($command, 'key-1');
         $again = $this->journal->run($command, 'key-1');
 
         $this->journal->assertResult($first, $again);
-        $this->assertSame(1, Layout::query()->count());
+        $this->assertSame(1, $this->journal->settingsRevision(SettingRegistry::CORE));
     }
 
     public function test_a_refused_command_and_an_unkeyed_one_leave_no_key_behind(): void
@@ -53,9 +52,9 @@ final class JournalCommandsTest extends TestCase
 
         $this->journal->assertRefused(
             CommandInputInvalid::class,
-            fn () => $this->journal->run(new CreateAgentCommand('   ', 'writing-helper', $this->localWorkspace())),
+            fn () => $this->journal->run(new StartAgentCommand('   ', 'claude', 'account', 'haiku', 'low')),
         );
-        $this->journal->runUnkeyed(new SaveLayoutCommand('Writing', LayoutShape::from(SaveLayoutTest::shape('chat'))));
+        $this->journal->runUnkeyed(new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0));
 
         $this->assertNull($this->app->make(RequestKey::class)->key());
     }
@@ -77,7 +76,7 @@ final class JournalCommandsTest extends TestCase
 
         $this->journal->runAsJournal(CommandEntry::HostControl, 'inbox install', new InstallInboxesCommand());
 
-        $this->assertTrue(Inbox::findMain()->exists);
+        $this->assertTrue(Inbox::findNamed(Inbox::MAIN)->get()->exists);
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
     }
 
@@ -87,7 +86,17 @@ final class JournalCommandsTest extends TestCase
 
         $this->journal->throughEntry(new InstallInboxesCommand());
 
-        $this->assertTrue(Inbox::findMain()->exists);
+        $this->assertTrue(Inbox::findNamed(Inbox::MAIN)->get()->exists);
+        $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
+    }
+
+    public function test_a_command_run_as_the_system_runs_on_a_request_of_its_own_and_the_owner_acts_again_after_it(): void
+    {
+        $this->journal->owner();
+
+        $this->journal->asSystem(new InstallInboxesCommand());
+
+        $this->assertTrue(Inbox::findNamed(Inbox::MAIN)->get()->exists);
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
     }
 
@@ -99,7 +108,7 @@ final class JournalCommandsTest extends TestCase
 
         $this->journal->runInside($entry, fn () => $this->app->make(CommandBus::class)->run($install));
 
-        $this->assertTrue(Inbox::findMain()->exists);
+        $this->assertTrue(Inbox::findNamed(Inbox::MAIN)->get()->exists);
     }
 
     public function test_a_journal_command_from_the_wrong_entry_is_refused(): void

@@ -6,16 +6,15 @@ namespace Tests\Support\Seeding;
 
 use App\Access\AccessSettings;
 use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
-use App\Accounts\Enums\CommandEntry;
+use App\Accounts\Enums\SignInMethod;
 use App\Agents\AgentCreation;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
-use App\Agents\Drivers\Contracts\DriverCompatibilities;
-use App\Bus\EventUnitLifecycle;
-use App\Hosts\ProcessFeed;
+use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Values\InboxMembers;
 use App\Messages\Enums\InboxPermission;
 use App\Models\Access\User;
+use App\Models\Accounts\Account;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Inboxes\Inbox;
@@ -24,21 +23,18 @@ use App\Models\Messages\Message;
 use App\Models\Profiles\Profile;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
-use App\Models\Sessions\StopCheck;
-use App\Projects\Contracts\AgentProjects;
+use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
+use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
-use App\Sessions\Contracts\SessionPolicyReader;
-use App\Sessions\StartedAgent;
-use App\Sessions\StartSessions;
-use App\Sessions\Values\StopIdentity;
+use App\Sessions\AgentSessions;
+use App\Sessions\SessionTokens;
 use App\Support\ActorReference;
 use App\Support\Command;
 use App\Support\DomainRegistry;
 use App\Time\Contracts\ServerClock;
 use App\Values\ProjectSelection;
-use App\Values\SelectedDriver;
 use App\Values\StackTarget;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
@@ -46,12 +42,10 @@ use Closure;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\TestCase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Agents\TestSelections;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Fixtures\Drivers\ShownDriverArrangements;
 use Tests\Fixtures\Projects\LocalAgentProjects;
+use Tests\Support\Agents\TestAgent;
 use Tests\Support\Assertions\Assert;
 use Tests\Support\Assertions\Facts\JournalFacts;
 use Tests\Support\FakeServerClock;
@@ -65,20 +59,16 @@ use Tests\Support\TestProjects;
  */
 final class TestJournal
 {
-    use ArrangesHostProcesses;
     use ArrangesProcessRuns;
     use ArrangesProfiles;
     use ArrangesSettings;
     use ArrangesShares;
-    use ArrangesSignIns;
     use ArrangesSkills;
     use AssertsLinks;
     use AssertsMessages;
     use AssertsReceipts;
     use AssertsResults;
     use ObservesEvents;
-    use OpensRuntimes;
-    use PlaysScenarios;
     use PushesStates;
     use RecordsCommands;
     use RunsCommands;
@@ -86,6 +76,11 @@ final class TestJournal
     use StartsScenarios;
 
     private const string OWNER = 'The journal';
+
+    /**
+     * The driver a start runs on when the test names none.
+     */
+    private const string TEST_DRIVER = 'claude';
 
     /**
      * @var array<string, Inbox>
@@ -103,9 +98,26 @@ final class TestJournal
     private array $agents = [];
 
     /**
-     * @var array<string, StartedAgent> each start of an agent, by the name the test gave it
+     * @var array<string, StartedSession> each start of an agent, by the name the test gave it
      */
     private array $starts = [];
+
+    /**
+     * @var array<string, Account> the test account of each driver a start used, by its key
+     */
+    private array $testAccounts = [];
+
+    private bool $hasBuiltInProfiles = false;
+
+    /**
+     * @var array<string, Account> each account the test added, by its label
+     */
+    private array $accounts = [];
+
+    /**
+     * @var array<string, TestAgent> each agent's scope, kept so what it did carries on
+     */
+    private array $agentScopes = [];
 
     /**
      * @var array<string, list<string>> the names of each agent's starts, in the order they were made
@@ -172,22 +184,28 @@ final class TestJournal
     }
 
     /**
-     * The scope asserts the journal's facts, as Inertia's assertInertia asserts a page: its hosts, host processes,
-     * agents, accounts, sign-ins and the running test host, each by its name; a fact it does not touch passes.
+     * The agent of this name, handed to the scope to keep its start choice, retire or reach its session; the same agent
+     * scope carries on from one call to the next.
+     *
+     * @param  Closure(TestAgent): mixed  $scope
+     */
+    public function withAgent(string $name, Closure $scope): self
+    {
+        $this->agentCalled($name);
+        $scope($this->agentScopes[$name] ??= new TestAgent($this, $name));
+
+        return $this;
+    }
+
+    /**
+     * The scope asserts the journal's facts, as Inertia's assertInertia asserts a page: its agents by their names and
+     * its accounts; a fact it does not touch passes.
      *
      * @param  Closure(Assert): mixed  $scope
      */
     public function assertJournal(Closure $scope): self
     {
-        $scope(Assert::root(new JournalFacts(
-            $this->hosts,
-            $this->hostProcesses,
-            $this->agents,
-            $this->signIns,
-            $this->signInChallenges,
-            $this->testHost,
-            $this->app->make(ProcessFeed::class),
-        )));
+        $scope(Assert::root(new JournalFacts($this->agents)));
 
         return $this;
     }
@@ -259,29 +277,11 @@ final class TestJournal
     }
 
     /**
-     * The session's agent stopped under the stop id, opening its attempt under the session's frozen stop conditions,
-     * as the profile state's open command does.
-     */
-    public function openStopAttempt(string $sessionId, string $stopId = 'stop-1'): StopCheck
-    {
-        $session = AgentSession::query()->findOrFail($sessionId);
-        $policy = $this->app->make(SessionPolicyReader::class)->policyFor($sessionId);
-        $stop = new StopIdentity($session->agent_id, $sessionId, $stopId);
-
-        // Opened in its own unit, as the stop hook opens it, so its opening is received.
-        return $this->app->make(EventUnitLifecycle::class)->runInOpen(
-            DB::connection(),
-            'a stop attempt of the test',
-            fn () => StopCheck::createForPolicy($stop, $policy),
-        );
-    }
-
-    /**
      * The agent is the member of the main inbox from now, as the main agent seated at this journal's desk.
      */
     public function seatMainAgent(Agent $agent): self
     {
-        InboxMember::create(Inbox::findMain()->id, ActorReference::of($agent), CarbonImmutable::now());
+        InboxMember::create(Inbox::findNamed(Inbox::MAIN)->get()->id, ActorReference::of($agent), CarbonImmutable::now());
 
         return $this;
     }
@@ -306,18 +306,25 @@ final class TestJournal
 
     /**
      * An agent of the local project on the profile, running one session started as the journal starts one, with its
-     * stack and its driver's runtime, and a personal inbox; the start is named after the agent.
+     * stack and a personal inbox; the start is named after the agent.
      */
     public function agent(
         string $name,
-        string $profile = 'main-agent',
+        string $profile = 'agent',
         string|NoProject|null $project = null,
     ): self {
         $this->idleAgent($name, $profile, $project);
         $this->startSession($name, trim($name));
-        $this->syntheticRuntime($name);
 
         return $this;
+    }
+
+    /**
+     * The agent the naming verb makes, running its session, given back at once instead of read back by its name.
+     */
+    public function createAgent(string $name, string $profile = 'agent'): Agent
+    {
+        return $this->agent($name, $profile)->agentCalled($name);
     }
 
     /**
@@ -325,7 +332,7 @@ final class TestJournal
      */
     public function idleAgent(
         string $name,
-        string $profile = 'main-agent',
+        string $profile = 'agent',
         string|NoProject|null $project = null,
     ): self {
         $name = trim($name);
@@ -339,31 +346,87 @@ final class TestJournal
     }
 
     /**
-     * One more session of the agent, started as the journal starts one, under a parent session when one is named.
+     * One more session of the agent, opened as a start opens one, on a test account of the driver, with the token its
+     * runs sign their calls with, and its stack.
      */
-    public function startSession(
-        string $agent,
-        string $start,
-        SelectedDriver|null $selection = null,
-        string|null $parent = null,
-    ): self {
+    public function startSession(string $agent, string $start, string $driver = self::TEST_DRIVER): self
+    {
+        $this->openSession($agent, $start, $driver);
+        // A start's stack opens in its command's transaction, which a fixture start has none of.
+        $this->testStartCalled($start)->openStack($this->app);
+
+        return $this;
+    }
+
+    /**
+     * One more session of the agent, as startSession opens one but with no stack yet, for a test that builds its own.
+     */
+    public function openSession(string $agent, string $start, string $driver = self::TEST_DRIVER): self
+    {
         if (array_key_exists($start, $this->starts)) {
             throw FixtureRefused::occupiedAlias($start, 'start');
         }
 
         $model = $this->agentCalled($agent);
-        $parentSession = $parent === null ? null : $this->sessionCalled($parent);
-        $started = $this->requests->during(static fn () => null, fn () => $this->app->make(StartSessions::class)->start(
-            $model,
-            $selection ?? TestSelections::of('claude-code'),
-            TestSelections::requestId(),
-            $parentSession,
-        ));
+        $this->installBuiltInProfiles();
+        $account = $this->testAccountOf($driver);
+        $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
+            $session = $this->app->make(AgentSessions::class)->start($model, $driver, $account->id, 'haiku', 'low');
+
+            return new StartedSession($session, $this->app->make(SessionTokens::class)->newTokenFor($session));
+        });
         $this->starts[$start] = $started;
         $this->startNames[$agent][] = $start;
         $this->startAgents[$start] = $agent;
 
         return $this;
+    }
+
+    /**
+     * Installs the built-in profiles every start pins, as the installation's seeding does, the first time a start needs
+     * them.
+     */
+    private function installBuiltInProfiles(): void
+    {
+        if (! $this->hasBuiltInProfiles) {
+            $this->runAsJournal(CommandEntry::HostControl, 'built-in profiles', new InstallBuiltInProfilesCommand());
+            $this->hasBuiltInProfiles = true;
+        }
+    }
+
+    /**
+     * An account of the driver under the label, as the owner adds one on the Accounts page.
+     */
+    public function account(string $label, string $driver = self::TEST_DRIVER): self
+    {
+        if (array_key_exists($label, $this->accounts)) {
+            throw FixtureRefused::occupiedAlias($label, 'account');
+        }
+
+        $this->accounts[$label] = Account::create($driver, $label, SignInMethod::ApiKey);
+
+        return $this;
+    }
+
+    public function accountCalled(string $label): Account
+    {
+        return $this->accounts[$label] ?? throw FixtureRefused::missingAlias('account', $label, self::OWNER);
+    }
+
+    /**
+     * The account the naming verb makes, given back at once instead of read back by its label.
+     */
+    public function createAccount(string $label, string $driver = self::TEST_DRIVER): Account
+    {
+        return $this->account($label, $driver)->accountCalled($label);
+    }
+
+    /**
+     * The driver's test account, added the first time a start of that driver needs it.
+     */
+    private function testAccountOf(string $driver): Account
+    {
+        return $this->testAccounts[$driver] ??= Account::create($driver, "Test {$driver} account", SignInMethod::ApiKey);
     }
 
     /**
@@ -546,17 +609,6 @@ final class TestJournal
     }
 
     /**
-     * Every pinned driver's way of sharing an account's sign-in counts as shown on the real driver from here on, so
-     * its starts run.
-     */
-    public function showDriverArrangements(): self
-    {
-        $this->app->instance(DriverCompatibilities::class, $this->app->make(ShownDriverArrangements::class));
-
-        return $this;
-    }
-
-    /**
      * Agents known only by their id, with no agent row, work in the local project from here on.
      */
     public function placeBareAgentsInLocalProject(): self
@@ -647,9 +699,9 @@ final class TestJournal
     /**
      * A message the user or agent of this name posts to the inbox, under the inbox's next number.
      */
-    public function post(string $sender, Inbox $inbox, string $body): Message
+    public function postMessage(string $sender, Inbox $inbox, string $body): Message
     {
-        return $this->inboxes->post($inbox, $this->agents[$sender] ?? $this->userCalled($sender), $body);
+        return $this->inboxes->postMessage($inbox, $this->agents[$sender] ?? $this->userCalled($sender), $body);
     }
 
     public function ownerUser(): User
@@ -684,7 +736,7 @@ final class TestJournal
         return $this->startOf($agentName)->session;
     }
 
-    public function startOf(string $agentName): StartedAgent
+    public function startOf(string $agentName): StartedSession
     {
         $names = $this->startNames[$agentName] ?? throw FixtureRefused::missingAlias('agent', $agentName, self::OWNER);
 
@@ -700,7 +752,7 @@ final class TestJournal
         return $this->startCalled($start)->session;
     }
 
-    public function startCalled(string $start): StartedAgent
+    public function startCalled(string $start): StartedSession
     {
         return $this->starts[$start] ?? throw FixtureRefused::missingAlias('start', $start, self::OWNER);
     }
@@ -711,7 +763,7 @@ final class TestJournal
      */
     public function signedStart(
         string $name,
-        string $profile = 'main-agent',
+        string $profile = 'agent',
         string|NoProject|null $project = null,
     ): TestStart {
         return $this->idleAgent($name, $profile, $project)->startSession($name, $name)->testStartCalled($name);

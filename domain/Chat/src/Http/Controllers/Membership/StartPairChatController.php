@@ -12,11 +12,12 @@ use App\Sessions\Contracts\AgentDirectory;
 use App\Support\ActorReference;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\StartPairInput;
+use Domain\Chat\Support\ChatDirectory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
 /**
- * Starts the chat of the viewer and an agent it may see, with no first message, where the chat page shows none yet.
+ * Opens the chat of the viewer and an agent it may see, starting it with no first message when there is none yet.
  */
 final readonly class StartPairChatController
 {
@@ -26,6 +27,7 @@ final readonly class StartPairChatController
         AgentDirectory $agents,
         CurrentActor $actors,
         CommandBus $commands,
+        ChatDirectory $chats,
         Redirector $redirect,
     ): RedirectResponse {
         $agent = $agents->visibleAgent($input->agentId);
@@ -35,8 +37,8 @@ final readonly class StartPairChatController
             ActorReference::ofClass(Agent::class, $agent->agentId),
         ];
 
-        $commands->run(new StartChatCommand($members));
+        $inboxId = $chats->existingOf($members)->id ?? $commands->run(new StartChatCommand($members));
 
-        return $redirect->back(303);
+        return $redirect->route('chat.conversation', ['conversation' => $inboxId], 303);
     }
 }

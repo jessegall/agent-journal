@@ -10,7 +10,7 @@ use Symfony\Component\Process\Process;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Every name of the project, in PHP, the frontend, the Go host, the shell scripts and the file names, follows the
+ * Every name of the project, in PHP, the frontend, the shell scripts and the file names, follows the
  * naming rules of tools/refactoring/name-grammar.php and docs/naming/forbidden-words.txt. Nothing is written
  * down as approved: the scan judges each name as it finds it.
  */
@@ -24,7 +24,7 @@ final class NamesFollowTheRulesTest extends TestCase
 
     private static Process|null $fixtureScan = null;
 
-    #[TimeLimit(seconds: 60, reason: 'It reads every name of the project, PHP, frontend, Go and shell, fresh.')]
+    #[TimeLimit(seconds: 60, reason: 'It reads every name of the project, PHP, frontend and shell, fresh.')]
     public function test_every_name_follows_the_naming_rules(): void
     {
         $scan = self::wholeScan();
@@ -51,12 +51,11 @@ final class NamesFollowTheRulesTest extends TestCase
             'a frontend purpose name' => ['variable ledgerToCheck (%s): named for what will be done with it (ledger to check)'],
             'a shell verb with a better word' => ['function report_stop (%s): its verb report'],
             'a shell function without its verb' => ['function ledger_of (%s): a shell function is verb_noun'],
-            'a Go verb with a better word' => ['function reportStop (%s): its verb report'],
         ];
     }
 
     #[DataProvider('faults')]
-    #[TimeLimit(seconds: 10, reason: 'The first data set makes the one scan of the fixture, of PHP, frontend, Go and shell, that the others read.')]
+    #[TimeLimit(seconds: 10, reason: 'The first data set makes the one scan of the fixture, of PHP, frontend and shell, that the others read.')]
     public function test_the_scan_finds_each_kind_of_fault(string $fault): void
     {
         $scan = self::fixtureScan();

@@ -8,14 +8,13 @@ use App\Actors\Contracts\CurrentActor;
 use App\Data\Palette\PaletteHitData;
 use App\Data\Palette\PaletteSearchData;
 use App\Data\Palette\SearchInput;
-use App\Hosts\Contracts\ServedEnvironment;
 use App\Mcp\Support\DeclaredSearch;
-use App\Projects\Contracts\CurrentProject;
 use App\Records\Contracts\RecordResolver;
 use App\Search\Contracts\RecordSearch;
 use App\Search\Contracts\SearchSources;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchWordsInvalid;
+use App\Search\SearchOwnerService;
 use App\Search\Values\DeclaredSearchable;
 use App\Search\Values\EmittedHit;
 use App\Search\Values\SearchAnswer;
@@ -39,9 +38,8 @@ final readonly class SearchLoader
         private SearchSources $eligibility,
         private RecordResolver $records,
         private CurrentActor $actors,
-        private ServedEnvironment $environment,
+        private SearchOwnerService $owners,
         private Session $session,
-        private CurrentProject $projects,
     ) {}
 
     public function __invoke(SearchInput $input): PaletteSearchData
@@ -144,11 +142,9 @@ final readonly class SearchLoader
 
     private function owner(): SearchOwner
     {
-        return new SearchOwner(
+        return $this->owners->of(
             $this->session->getId(),
             $this->actors->actor(),
-            implode(',', $this->environment->environmentIds()),
-            $this->projects->selection()->key(),
             DeclaredSearch::TOOL,
             SearchSurface::Palette,
         );

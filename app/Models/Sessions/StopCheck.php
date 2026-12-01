@@ -8,7 +8,6 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Events\Sessions\StopCheckCertified;
-use App\Events\Sessions\StopCheckConditionsInstructed;
 use App\Events\Sessions\StopCheckOpened;
 use App\Events\Sessions\StopCheckSettled;
 use App\Models\Agents\Agent;
@@ -80,24 +79,18 @@ final class StopCheck extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * The pending attempt of this stop callback, opened once: a retried callback finds the attempt it opened.
-     *
-     * @param  array<string, string>  $conditionHashes  condition key => hash of its definition
+     * The attempt of the stop under the session's policy, opened once: a retried stop finds the one it opened.
      */
-    public static function create(
-        StopIdentity $stop,
-        string $policyDigest,
-        int $workspaceGeneration,
-        array $conditionHashes,
-    ): self {
+    public static function create(StopIdentity $stop, StartPolicy $policy): self
+    {
         $attempt = new self();
         $attempt->setAttribute($attempt->getKeyName(), $attempt->newUniqueId());
         $attempt->agent_id = $stop->agentId;
         $attempt->session_id = $stop->sessionId;
         $attempt->stop_id = $stop->stopId;
-        $attempt->policy_digest = $policyDigest;
-        $attempt->workspace_generation = $workspaceGeneration;
-        $attempt->condition_hashes = $conditionHashes;
+        $attempt->policy_digest = $policy->digest();
+        $attempt->workspace_generation = self::FIRST_GENERATION;
+        $attempt->condition_hashes = $policy->stopConditions->definitionHashes();
         $attempt->status = StopCheckStatus::Pending;
 
         if ($attempt->insertIfAbsent()) {
@@ -105,19 +98,6 @@ final class StopCheck extends JournalModel implements ReadableModel
         }
 
         return self::findOfStop($stop);
-    }
-
-    /**
-     * The attempt of the stop under the session's policy, opened once: a retried stop finds the one it opened.
-     */
-    public static function createForPolicy(StopIdentity $stop, StartPolicy $policy): self
-    {
-        return self::create(
-            $stop,
-            $policy->digest(),
-            self::FIRST_GENERATION,
-            $policy->stopConditions->definitionHashes(),
-        );
     }
 
     // ----------[ Mutations ]----------
@@ -132,16 +112,6 @@ final class StopCheck extends JournalModel implements ReadableModel
         $this->submission_digest = $submissionDigest;
         $this->saveAndAssert();
         $this->raise(new StopCheckSettled($this->id, $this->session_id, $status, $this->outcomeOf($failureSummary)));
-    }
-
-    /**
-     * Records the run_limited order its conditions run under on the session's host, whose answer settles it.
-     */
-    public function runUnder(string $instructionId): void
-    {
-        $this->run_instruction_id = $instructionId;
-        $this->saveAndAssert();
-        $this->raise(new StopCheckConditionsInstructed($this->id, $instructionId));
     }
 
     /**
@@ -160,37 +130,9 @@ final class StopCheck extends JournalModel implements ReadableModel
 
     // ----------[ Predicates ]----------
 
-    /**
-     * Whether results run under this policy digest and workspace generation belong to this attempt.
-     */
-    public function isFor(string $policyDigest, int $workspaceGeneration): bool
-    {
-        return hash_equals($this->policy_digest, $policyDigest)
-            && $this->workspace_generation === $workspaceGeneration;
-    }
-
-    /**
-     * Whether the reported definitions are exactly the conditions this attempt asked for.
-     *
-     * @param  array<string, string>  $definitionHashes  condition key => hash of the definition the host ran
-     */
-    public function asksFor(array $definitionHashes): bool
-    {
-        $asked = $this->condition_hashes;
-        ksort($asked);
-        ksort($definitionHashes);
-
-        return $asked === $definitionHashes;
-    }
-
     public function isSettled(): bool
     {
         return $this->status !== StopCheckStatus::Pending;
-    }
-
-    public function wasSubmittedAs(string $submissionDigest): bool
-    {
-        return $this->submission_digest !== null && hash_equals($this->submission_digest, $submissionDigest);
     }
 
     public function isCertified(): bool
@@ -248,24 +190,6 @@ final class StopCheck extends JournalModel implements ReadableModel
     }
 
     /**
-     * The attempts of these sessions still waiting for the host's results, oldest first.
-     *
-     * @param  list<string>  $sessionIds
-     * @return list<self>
-     */
-    public static function findPendingOf(array $sessionIds): array
-    {
-        return array_values(self::query()
-            ->withoutGlobalScope(AgentSessionScope::class)
-            ->ofSessions($sessionIds)
-            ->inState(StopCheckStatus::Pending)
-            ->oldestFirst()
-            ->limit(50)
-            ->get()
-            ->all());
-    }
-
-    /**
      * Attempts whose final checks passed and whose work is not yet certified, oldest first: their stop was answered
      * before the host reported, or never came back.
      *
@@ -279,23 +203,6 @@ final class StopCheck extends JournalModel implements ReadableModel
             ->uncertified()
             ->oldestFirst()
             ->limit($limit)
-            ->get()
-            ->all());
-    }
-
-    /**
-     * The settled attempts of this session, newest first, at most this many.
-     *
-     * @return list<self>
-     */
-    public static function findLatestSettledOf(string $sessionId, int $count): array
-    {
-        return array_values(self::query()
-            ->withoutGlobalScope(AgentSessionScope::class)
-            ->ofSessions([$sessionId])
-            ->settled()
-            ->newestFirst()
-            ->limit($count)
             ->get()
             ->all());
     }
@@ -318,18 +225,6 @@ final class StopCheck extends JournalModel implements ReadableModel
     public static function findOfStop(StopIdentity $stop): self
     {
         return self::query()->withoutGlobalScope(AgentSessionScope::class)->ofStop($stop)->sole();
-    }
-
-    /**
-     * The attempt whose conditions run under the run_limited order, none or one.
-     *
-     * @return list<self>
-     */
-    public static function findRunUnder(string $instructionId): array
-    {
-        $checks = self::query()->acrossSessions()->underRunInstruction($instructionId)->limit(1)->get();
-
-        return array_values($checks->all());
     }
 
     // ----------[ Scopes ]----------

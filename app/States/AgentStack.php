@@ -7,10 +7,11 @@ namespace App\States;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
-use App\Hooks\Contracts\HookDecider;
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Contracts\HookDecider;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\Contracts\FrameFactory;
 use App\States\Contracts\Work\BaseState;
+use App\States\Contracts\Work\WorkHold;
 use App\States\Decisions\MessageLine;
 use App\States\Declarations\StateMethods;
 use App\States\Exceptions\BottomStateCannotFinish;
@@ -146,6 +147,20 @@ final readonly class AgentStack implements HookDecider
     }
 
     /**
+     * Whether a live state holds the agent from new work, such as the hold a Stop put on it.
+     */
+    public function isHeldFromWork(): bool
+    {
+        foreach ($this->frames as $frame) {
+            if ($frame->isLive() && $frame->state instanceof WorkHold) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The instruction of the top live state that waits on its agent; a state that does not wait is never asked.
      *
      * @return Option<AgentText>
@@ -198,6 +213,25 @@ final readonly class AgentStack implements HookDecider
         }
 
         return clone ($this, ['frames' => [...$this->withoutFrame($lifted)->frames, $lifted]]);
+    }
+
+    /**
+     * The stack without the live frame of the state, taken off as done; a stack without one is left as it is.
+     */
+    public function withLiveFrameReleased(AgentState $state): self
+    {
+        $sought = $this->factory->frameOf($state);
+
+        $released = array_find(
+            $this->frames,
+            fn (Frame $frame) => ! $frame->isBottom() && $frame->isLive() && $frame->isFor($sought),
+        );
+
+        if ($released === null) {
+            return $this;
+        }
+
+        return $this->withoutFrame($released);
     }
 
     /**

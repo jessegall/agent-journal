@@ -59,10 +59,10 @@ final class ProblemConsoleReadTest extends TestCase
         $summary = $this->read()->summary($this->owner);
 
         $this->assertSame(
-            [1, 1, 1, 1, 1, 0, true, $this->owner->actorId()],
+            [1, 1, 1, 1, 1, $this->owner->actorId()],
             [
                 $summary->errors, $summary->warnings, $summary->ignored, $summary->cleared, $summary->fixed,
-                $summary->fixing, $summary->isAutoFixed, $summary->ownerId,
+                $summary->ownerId,
             ],
         );
     }

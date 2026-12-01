@@ -8,11 +8,10 @@ use App\Exceptions\StackTargetRefused;
 use App\Models\Agents\Agent;
 use App\Support\HomeAgent;
 use Illuminate\Database\Eloquent\Builder;
-use PhpOption\Option;
 
 /**
  * The agents whoever acts in this request may see, idle ones included: every one for the user, only itself for an
- * agent; and which of them is the installation's main agent.
+ * agent.
  */
 interface AgentDirectory
 {
@@ -42,11 +41,4 @@ interface AgentDirectory
      * @return Builder<Agent>
      */
     public function visibleQuery(): Builder;
-
-    /**
-     * The designated main agent's id; none before agents:install ran.
-     *
-     * @return Option<string>
-     */
-    public function mainAgentId(): Option;
 }

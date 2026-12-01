@@ -6,18 +6,16 @@ namespace App\Http\Controllers\Hooks;
 
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\Drivers\Contracts\DriverAdapters;
-use App\Agents\Drivers\Hooks\DriverReplies;
 use App\Agents\Exceptions\HookProtocolUnknown;
 use App\Agents\Exceptions\UnreadablePayload;
 use App\Api\Hooks\AgentStateMachine;
+use App\Drivers\Contracts\DriverAdapters;
+use App\Drivers\Hooks\DriverReplies;
+use App\Drivers\Hooks\Exceptions\HookDigestChanged;
+use App\Drivers\Hooks\HookFailure;
+use App\Drivers\Hooks\HookResponse;
 use App\Exceptions\ConversationIncompatible;
 use App\Exceptions\UnsupportedHook;
-use App\Hooks\Exceptions\HookDigestChanged;
-use App\Hooks\Exceptions\StaleProcessGeneration;
-use App\Hooks\HookFailure;
-use App\Hooks\HookResponse;
-use App\Hooks\NativeTurnRecords;
 use App\Http\Requests\Hooks\HookRequest;
 use App\States\Exceptions\HookIdentityExpired;
 use App\States\Exceptions\IncomingWorkFailed;
@@ -39,7 +37,6 @@ final readonly class HookController
     public function __construct(
         private DriverAdapters $adapters,
         private StackOperationDeadline $deadline,
-        private NativeTurnRecords $turns,
         private AgentTexts $texts,
     ) {}
 
@@ -68,29 +65,20 @@ final readonly class HookController
                 return new JsonResponse(HookResponse::fromDriverReply($refusal));
             }
 
-            $sessionId = $access->target()->sessionId;
-            $generation = $request->processGeneration();
-            $this->turns->checkGeneration($sessionId, $generation);
-            $this->turns->acknowledgeTurnRequest($sessionId);
-
             $call = $adapter->callFor($hookInput, $access->hookIdentity());
             $capabilities = $adapter->capabilities();
 
             $answer = function (HookInput $input, Closure $render) use (
-                $sessionId,
-                $generation,
                 $machine,
                 $capabilities,
             ) {
-                $input->recordTurn($this->turns, $sessionId, $generation);
-
                 return $machine->answer($input, $capabilities, $this->deadline, $render);
             };
 
             $reply = $call->replyWith($answer);
         } catch (UnsupportedHook|UnreadablePayload $refused) {
             return $this->failure($refused->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);
-        } catch (HookIdentityExpired|HookDigestChanged|StaleProcessGeneration|ConversationIncompatible $conflict) {
+        } catch (HookIdentityExpired|HookDigestChanged|ConversationIncompatible $conflict) {
             return $this->failure($conflict->getMessage(), Response::HTTP_CONFLICT);
         } catch (StackLockTimedOut|IncomingWorkFailed $unavailable) {
             return $this->failure($unavailable->getMessage(), Response::HTTP_SERVICE_UNAVAILABLE);

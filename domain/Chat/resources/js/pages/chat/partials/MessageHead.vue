@@ -8,30 +8,30 @@ import Avatar from "@library/Avatar";
  * the entry's width when its text is shorter and nothing moves on hover.
  */
 const props = defineProps<{
-  name: string;
-  driver: string | null;
-  time: string;
+    name: string;
+    driver: string | null;
+    time: string;
 }>();
 
 const participant = computed(() => ({
-  kind: props.driver === null ? ("user" as const) : ("agent" as const),
-  driver: props.driver ?? undefined,
-  initials: props.name.slice(0, 1).toUpperCase(),
+    kind: props.driver === null ? ("user" as const) : ("agent" as const),
+    driver: props.driver ?? undefined,
+    initials: props.name.slice(0, 1).toUpperCase(),
 }));
 </script>
 
 <template>
-  <span class="mb-0.5 flex items-center gap-[5px] text-badge text-text-3">
-    <Avatar :participant="participant" />
-    <span class="font-medium text-text-2">{{ name }}</span>
-    <span>· {{ time }}</span>
-    <template v-if="$slots.actions">
-      <span
-        data-message-actions
-        class="-my-px ml-auto flex h-[18px] items-center gap-0.5 pl-2.5 opacity-0 transition-opacity duration-(--duration-hover) group-focus-within/message:opacity-100 group-hover/message:opacity-100"
-      >
-        <slot name="actions" />
-      </span>
-    </template>
-  </span>
+    <span class="mb-0.5 flex items-center gap-[5px] text-badge text-text-3">
+        <Avatar :participant="participant" />
+        <span class="font-medium text-text-2">{{ name }}</span>
+        <span>· {{ time }}</span>
+        <template v-if="$slots.actions">
+            <span
+                data-message-actions
+                class="-my-px ml-auto flex h-[18px] items-center gap-0.5 pl-2.5 opacity-0 transition-opacity duration-(--duration-hover) group-focus-within/message:opacity-100 group-hover/message:opacity-100"
+            >
+                <slot name="actions" />
+            </span>
+        </template>
+    </span>
 </template>

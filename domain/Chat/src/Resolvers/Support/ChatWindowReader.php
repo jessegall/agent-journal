@@ -20,6 +20,7 @@ use App\Models\Messages\Message;
 use App\Models\Messages\MessageReadEntry;
 use App\Support\ActorReference;
 use App\Support\HomeAgent;
+use App\Support\MarkdownText;
 use App\Web\Data\RunningCommandData;
 use Domain\Chat\Data\ChatCapabilitiesData;
 use Domain\Chat\Data\ChatEntryData;
@@ -32,7 +33,6 @@ use Domain\Chat\Data\QuestionEntryData;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Enums\DeliveryStatus;
 use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Support\AgentStartLog;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\DockPageReader;
 use Domain\Questions\Contracts\QuestionSummaryReader;
@@ -55,7 +55,6 @@ final readonly class ChatWindowReader
         private InboxEligibility $eligibility,
         private MessageParticipants $participants,
         private QuestionSummaryReader $questions,
-        private AgentStartLog $startLog,
     ) {}
 
     public function pageFor(HomeAgent|null $agent, Inbox $inbox, string|null $dockToken): ConversationData
@@ -78,7 +77,6 @@ final readonly class ChatWindowReader
             'label' => $inbox->label,
             'agentId' => $agent?->agentId,
             'sessionId' => $agent?->sessionId,
-            'sessionGeneration' => $agent === null ? 0 : $agent->sessionGeneration,
             'viewer' => $viewer->text(),
             'participants' => array_map(fn (ActorReference $member) => ParticipantData::from([
                 'actor' => $member->text(),
@@ -92,7 +90,6 @@ final readonly class ChatWindowReader
             'entries' => $page->entries,
             'dock' => $this->dock->page($inbox, $dockToken),
             'runningCommand' => $agent === null ? null : $this->runningCommandOf($agent),
-            'debugLines' => $agent === null ? [] : $this->startLog->newestStartLines($agent->agentId),
         ]);
     }
 
@@ -228,6 +225,7 @@ final readonly class ChatWindowReader
             'id' => $message->id,
             'number' => $message->number,
             'body' => $message->body,
+            'bodyHtml' => MarkdownText::messageHtmlOf($message->body),
             'targetMessageId' => $message->target_message_id,
             'targetNumber' => $message->target?->number,
             'isReadByViewer' => in_array($message->id, $ids, true),

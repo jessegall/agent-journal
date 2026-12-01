@@ -13,19 +13,19 @@ export function radioGroupChoice<TValue>(
 
     const at = current === null ? -1 : values.indexOf(current);
 
-    if (key === 'ArrowRight' || key === 'ArrowDown') {
+    if (key === "ArrowRight" || key === "ArrowDown") {
         return values[(at + 1) % values.length];
     }
 
-    if (key === 'ArrowLeft' || key === 'ArrowUp') {
+    if (key === "ArrowLeft" || key === "ArrowUp") {
         return values[(at - 1 + values.length) % values.length];
     }
 
-    if (key === 'Home') {
+    if (key === "Home") {
         return values[0];
     }
 
-    if (key === 'End') {
+    if (key === "End") {
         return values[values.length - 1];
     }
 

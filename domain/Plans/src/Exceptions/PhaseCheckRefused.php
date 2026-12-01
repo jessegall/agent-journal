@@ -22,8 +22,7 @@ final class PhaseCheckRefused extends RuntimeException implements CodedRefusal, 
     {
         return new self(
             sprintf(
-                'Receipt %s is not a current validated result: rerun the check after the phase, or read its run with the %s '
-                .'tool and recover by an approved replay.',
+                'Receipt %s is not a current validated result: rerun the check after the phase, or read its run with the %s tool and recover by an approved replay.',
                 $receiptId,
                 CoreToolName::OutputsRead->value,
             ),

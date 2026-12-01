@@ -39,18 +39,13 @@ final class ModelOwnRowTest extends TestCase
 
         yield 'every foreign form' => ['Models/ForeignWriter.php', [
             '29 ForeignWriter::renameOldest writes another row of its class: $oldest->save()',
-            '34 ForeignWriter::closeChildren writes through a relation: '
-                .'$this->children()->update([\'closed\' => true])',
+            '34 ForeignWriter::closeChildren writes through a relation: $this->children()->update([\'closed\' => true])',
             '42 ForeignWriter::tag writes through a relation: $this->tags()->attach($ids)',
             '47 ForeignWriter::forgetClosed writes rows by query: self::query()->where(\'closed\', true)->delete()',
-            '52 ForeignWriter::logDirectly writes the database directly: '
-                .'\Illuminate\Support\Facades\DB::table(\'logs\')',
-            '57 ForeignWriter::addChild writes a row of OwnRowWriter: '
-                .'\Tests\Fixtures\ModelWrites\Models\OwnRowWriter::create(\'child\')',
-            '62 ForeignWriter::announce takes a writing service from the container: '
-                .'\Illuminate\Container\Container::getInstance()->make(\Illuminate\Contracts\Events\Dispatcher::class)',
-            '67 ForeignWriter::announceByHelper dispatches: '
-                .'event(new \Tests\Fixtures\ModelWrites\Models\ForeignWriterChanged())',
+            '52 ForeignWriter::logDirectly writes the database directly: \Illuminate\Support\Facades\DB::table(\'logs\')',
+            '57 ForeignWriter::addChild writes a row of OwnRowWriter: \Tests\Fixtures\ModelWrites\Models\OwnRowWriter::create(\'child\')',
+            '62 ForeignWriter::announce takes a writing service from the container: \Illuminate\Container\Container::getInstance()->make(\Illuminate\Contracts\Events\Dispatcher::class)',
+            '67 ForeignWriter::announceByHelper dispatches: event(new \Tests\Fixtures\ModelWrites\Models\ForeignWriterChanged())',
             '72 ForeignWriter::callByName calls a method by a dynamic name: $this->{$method}()',
             '98 ForeignWriter::runExport starts a process: new \Symfony\Component\Process\Process([\'true\'])',
         ]];
@@ -60,9 +55,7 @@ final class ModelOwnRowTest extends TestCase
         ]];
 
         yield 'the shape of SignInAttempt::finish' => ['Models/Accounts/SignInAttempt.php', [
-            '23 SignInAttempt::finish calls Account::endSignInAgain, which writes: '
-                .'\Tests\Fixtures\ModelWrites\Models\Accounts\Account::lockedForJournal($this->account_id)'
-                .'->endSignInAgain($this)',
+            '23 SignInAttempt::finish calls Account::endSignInAgain, which writes: \Tests\Fixtures\ModelWrites\Models\Accounts\Account::lockedForJournal($this->account_id)->endSignInAgain($this)',
         ]];
     }
 

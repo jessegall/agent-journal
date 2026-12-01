@@ -32,7 +32,8 @@ use App\Processes\OutputDiskCapacity;
 use App\Processes\RunnerCapability;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\SelectedProject;
-use App\Projects\ServedEnvironment;
+use App\Sessions\Contracts\SessionPolicyReader;
+use App\States\StackAccess;
 use App\Support\ActorReference;
 use App\Support\StackTransaction;
 use App\Support\Syntax\TreeParser;
@@ -70,12 +71,13 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private RunnerCapability $runner,
         private CurrentActor $actors,
         private CommandBus $commands,
-        private ServedEnvironment $projects,
         private OutputDiskCapacity $capacity,
         private SelectedProject $selected,
         private StackTransaction $transaction,
         private CurrentProject $currentProject,
         private ForegroundDeadline $deadline,
+        private StackAccess $stack,
+        private SessionPolicyReader $sessionPolicies,
     ) {}
 
     public function admit(
@@ -87,15 +89,22 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $tree = $this->syntax->parse($line, $dialect);
 
         if ($this->currentProject->selection()->isForUnassignedAgent()) {
-            return $this->refused(
-                AdmissionRefusalCode::RunnerUnavailable,
-                $tree,
-                AgentText::of('core.shell.no_project_on_host'),
-                AgentText::of('core.shell.choose_project'),
-            );
+            $sessionId = $this->stack->target()->sessionId;
+
+            if (! $this->sessionPolicies->isFrozenFor($sessionId)
+                || ! $this->sessionPolicies->policyFor($sessionId)->runsInOwnContainer()) {
+                return $this->refused(
+                    AdmissionRefusalCode::RunnerUnavailable,
+                    $tree,
+                    AgentText::of('core.shell.no_project_on_host'),
+                    AgentText::of('core.shell.choose_project'),
+                );
+            }
+
+            $scratch = $this->sessionPolicies->policyFor($sessionId)->execution->folderOf(null);
+            $context = $context->inScratch($scratch);
         }
 
-        $this->projects->assertFolderAllowed($context->workingFolder);
         $actor = $this->actors->actor();
         // A request key answers once for its own actor in the selected project; another's same key is its own.
         $earlier = ProcessRun::query()->ownedBy($actor)->ofAdmission($requestKey)->first();
@@ -135,50 +144,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         }
     }
 
-    public function judge(string $line, ShellDialect $dialect, ExecutionContext $context): AdmissionRefusal|null
-    {
-        $this->projects->assertFolderAllowed($context->workingFolder);
-        $tree = $this->syntax->parse($line, $dialect);
-
-        if ($tree->outcome !== ParseOutcome::Complete) {
-            $reason = $tree->diagnostic === null ? AgentText::of('core.shell.unreadable') : $tree->diagnostic->reason;
-            $rewrite = AgentText::of('core.shell.rewrite');
-
-            return $this->refusal(AdmissionRefusalCode::ofSyntax($tree->outcome), $tree, $reason, $rewrite);
-        }
-
-        try {
-            $classification = ($this->classifier)()->classify($tree, $context);
-        } catch (ClassificationUnavailable $unavailable) {
-            return $this->unreadable(AdmissionRefusalCode::ClassificationUnavailable, $tree, $unavailable);
-        } catch (CommandRuleConflict $conflict) {
-            return $this->unreadable(AdmissionRefusalCode::RuleConflict, $tree, $conflict);
-        }
-
-        $refusal = $this->unknownRefusal($tree, $classification, $context)
-            ?? $this->refusedOrMistimed($tree, $classification, $this->actors->actor());
-
-        if ($refusal !== null) {
-            return $refusal;
-        }
-
-        foreach ($classification->parts as $part) {
-            if ($part->outputRequirement() === OutputRequirement::Full) {
-                $code = AdmissionRefusalCode::RunnerUnavailable;
-
-                if ($this->currentProject->selection()->isForUnassignedAgent()) {
-                    return $this->needsProject($code, $tree, $part);
-                }
-
-                $reason = AgentText::of('core.shell.needs_runner_output');
-
-                return $this->partRefusal($code, $tree, $part, $reason, AgentText::of('core.shell.run_on_runner'));
-            }
-        }
-
-        return null;
-    }
-
     /**
      * The first reason any part of the line may not run, in the order the design checks them, or none.
      */
@@ -207,16 +172,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
         if ($refused !== null) {
             return $refused;
-        }
-
-        foreach ($classification->parts as $part) {
-            if ($part->outputRequirement() === OutputRequirement::Full && ! $this->hasApprovedReader($part)) {
-                $reason = AgentText::of('core.shell.no_reader');
-                $code = AdmissionRefusalCode::ReaderRequired;
-                $refusal = $this->partRefusal($code, $tree, $part, $reason, $this->explain());
-
-                return $this->held($refusal, $part, $tree, $context, RequestPauseReason::ReaderRequired);
-            }
         }
 
         $freeDisk = AgentText::of('core.shell.free_disk');
@@ -260,9 +215,18 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ExecutionContext $context,
     ): AdmissionRefusal|null {
         foreach ($classification->parts as $part) {
+            if ($part->outputRequirement() === OutputRequirement::Full
+                && $this->currentProject->selection()->isForUnassignedAgent()) {
+                $reason = AgentText::of('core.shell.output_needs_project');
+
+                return $this->needsProject(AdmissionRefusalCode::CommandRefused, $tree, $part, $reason);
+            }
+
             if (! $part->isKnown()) {
                 if ($this->currentProject->selection()->isForUnassignedAgent()) {
-                    return $this->needsProject(AdmissionRefusalCode::CommandUnknown, $tree, $part);
+                    $reason = AgentText::of('core.shell.unknown_needs_project');
+
+                    return $this->needsProject(AdmissionRefusalCode::CommandUnknown, $tree, $part, $reason);
                 }
 
                 $unknown = $this->unknown($tree, $part);
@@ -308,18 +272,16 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         return null;
     }
 
+    /**
+     * The refusal of a part an agent with no project cannot run, with the reason the project is needed.
+     */
     private function needsProject(
         AdmissionRefusalCode $code,
         ShellTree $tree,
         PartClassification $part,
+        AgentText $reason,
     ): AdmissionRefusal {
-        return $this->partRefusal(
-            $code,
-            $tree,
-            $part,
-            AgentText::of('core.shell.needs_project'),
-            AgentText::of('core.shell.choose_project'),
-        );
+        return $this->partRefusal($code, $tree, $part, $reason, AgentText::of('core.shell.choose_project'));
     }
 
     private function unknown(ShellTree $tree, PartClassification $part): AdmissionRefusal
@@ -361,17 +323,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         return $this->partRefusal($code, $tree, $part, $reason, AgentText::of('core.shell.ask_owner'));
     }
 
-    private function hasApprovedReader(PartClassification $part): bool
-    {
-        return $part->contracts !== [] && array_all(
-            $part->contracts,
-            fn ($contract) => array_any(
-                $this->rules->approvedFor($contract->operation),
-                fn (RuleRevision $revision) => $revision->reader_approvals->count() > 0,
-            ),
-        );
-    }
-
     /**
      * The refusal with the command request that holds the part's work, opened or reused, and its next step.
      */
@@ -390,6 +341,38 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         return $refusal->heldIn($request->id, $request->nextStep->command);
     }
 
+    /**
+     * Each test, check or build of the line that no proven reader reads runs all the same, and gets its command
+     * request opened, or the open one kept, so its agent proposes and proves a reader for it through its tools.
+     */
+    private function openReaderRequests(ShellTree $tree, Classification $classification, ExecutionContext $context): void
+    {
+        foreach ($classification->parts as $part) {
+            if ($part->outputRequirement() === OutputRequirement::Full && ! $this->hasApprovedReader($part)) {
+                $operation = $part->contracts[0]->operation;
+
+                $this->commands->run(new OpenCommandRequestCommand(
+                    $operation,
+                    hash('sha256', $operation),
+                    $tree->source,
+                    $context->workingFolder,
+                    RequestPauseReason::ReaderRequired,
+                ));
+            }
+        }
+    }
+
+    private function hasApprovedReader(PartClassification $part): bool
+    {
+        return $part->contracts !== [] && array_all(
+            $part->contracts,
+            fn ($contract) => array_any(
+                $this->rules->approvedFor($contract->operation),
+                fn (RuleRevision $revision) => $revision->reader_approvals->count() > 0,
+            ),
+        );
+    }
+
     private function admitted(
         ShellTree $tree,
         Classification $classification,
@@ -398,6 +381,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         string $requestKey,
     ): Admission {
         $plan = $this->planner->plan($tree, $classification);
+        $this->openReaderRequests($tree, $classification, $context);
         $policy = $this->permissions->forActor($actor);
         $references = array_map(fn (ClassFact $fact) => $fact->origin->reference(), $classification->facts());
 
@@ -407,7 +391,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             $stored = $this->transaction->run(fn () => ProcessRun::create($actor, new RunAdmission(
                 $requestKey,
                 RunMode::Normal,
-                $this->selected->find()->id,
+                $this->currentProject->selection()->isForUnassignedAgent() ? null : $this->selected->find()->id,
                 hash('sha256', $tree->source),
                 $tree->dialect,
                 $this->rules->registry()->revision(),

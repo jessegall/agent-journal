@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Profiles;
 
-use App\Accounts\Values\AccountLabel;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -12,6 +11,11 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class RenameAccountRequest extends FormRequest
 {
+    /**
+     * The longest name an account takes.
+     */
+    public const int LABEL_LIMIT = 80;
+
     /**
      * @return array<string, list<string>>
      */
@@ -21,12 +25,7 @@ final class RenameAccountRequest extends FormRequest
             'label' => [
                 'required',
                 'string',
-                'max:'.AccountLabel::LENGTH_LIMIT,
-            ],
-            'seenRevision' => [
-                'nullable',
-                'integer',
-                'min:0',
+                'max:'.self::LABEL_LIMIT,
             ],
         ];
     }
@@ -44,18 +43,6 @@ final class RenameAccountRequest extends FormRequest
     public function accountId(): string
     {
         return (string) $this->route('account');
-    }
-
-    /**
-     * The name revision the page showed, so a name renamed meanwhile is not overwritten unseen.
-     */
-    public function seenRevision(): int|null
-    {
-        if ($this->filled('seenRevision')) {
-            return $this->integer('seenRevision');
-        }
-
-        return null;
     }
 
     public function label(): string

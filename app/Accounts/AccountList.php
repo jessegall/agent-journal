@@ -4,123 +4,168 @@ declare(strict_types=1);
 
 namespace App\Accounts;
 
-use App\Accounts\Contracts\AccountStarts;
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountListPageData;
 use App\Accounts\Data\AccountRowData;
-use App\Accounts\Data\AccountUsageData;
+use App\Accounts\Data\AccountStartData;
 use App\Accounts\Data\DriverMethodsData;
-use App\Accounts\Data\PendingAttemptCleanupData;
-use App\Accounts\Data\SelectedAccount;
-use App\Accounts\Data\SignInAttemptData;
-use App\Accounts\Values\MonthCost;
-use App\Agents\Drivers\DefaultDrivers;
+use App\Accounts\Data\EligibleAccountData;
+use App\Accounts\Data\EligibleAccountsData;
+use App\Accounts\Data\SignInMethodData;
+use App\Accounts\Enums\AccountStatus;
+use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\DriverService;
+use App\Files\Contracts\Files;
+use App\Files\Enums\Place;
 use App\Models\Accounts\Account;
-use App\Models\Accounts\AccountUsageCost;
-use App\Models\Accounts\AccountUsageTokens;
-use App\Models\Accounts\AccountUsageWindow;
-use App\Models\Accounts\ActiveAccount;
 use App\Models\Accounts\SignInAttempt;
-use App\Support\RecordIdentity;
-use Carbon\CarbonImmutable;
+use App\Models\Agents\AgentSession;
+use App\Sessions\Enums\StartUnavailableReason;
+use App\Values\FilePath;
 use Spatie\LaravelData\Optional;
 
+/**
+ * The Accounts page's list: each account with how it signs in, whether its login is there, its start defaults and how
+ * many agents run on it; while the owner adds one, the sign-ins under way and each driver's ways to sign in.
+ */
 final readonly class AccountList
 {
+    /**
+     * The most starts an account's settings list.
+     */
     private const int RECENT_START_LIMIT = 5;
 
-    public function __construct(private AccountStarts $starts, private SignInProtocols $protocols) {}
+    public function __construct(private DriverService $drivers, private Files $files) {}
 
     public function page(int $page, int $size, bool $isAdding): AccountListPageData
     {
         $listed = Account::findListedPage($page, $size);
-        $accounts = array_values($listed->items());
-        $now = CarbonImmutable::now();
-        $rows = $this->rowsOf($accounts, AccountUsageWindow::findCurrentOf($accounts), $now);
+        $rows = $this->rowsOf(array_values($listed->items()));
 
-        $fields = AccountListPageData::build()
-            ->rows($rows)
-            ->total($listed->total())
-            ->page($listed->currentPage())
-            ->lastPage($listed->lastPage());
-
-        if ($isAdding) {
-            $fields->addForm($this->addForm($rows, $now));
-        }
-
-        return $fields->finish();
+        return AccountListPageData::from([
+            'rows' => $rows,
+            'total' => $listed->total(),
+            'page' => $listed->currentPage(),
+            'lastPage' => $listed->lastPage(),
+            'addForm' => $isAdding ? $this->addForm($rows) : Optional::create(),
+        ]);
     }
 
-    public function reader(string $account, int $page): SelectedAccount|null
+    /**
+     * The account the reader shows; none for an account that is gone.
+     */
+    public function reader(string $accountId): AccountRowData|null
     {
-        $selected = Account::findKept($account);
+        $account = Account::query()->whereKey($accountId)->first();
 
-        if ($selected === null) {
+        if ($account === null) {
             return null;
         }
 
-        $usage = AccountUsageWindow::findPageOf($selected, $page);
-        $rows = $this->rowsOf([$selected], [$selected->id => array_values($usage->items())], CarbonImmutable::now());
+        return $this->rowsOf([$account])[0];
+    }
 
-        return new SelectedAccount($rows[0], $usage->currentPage(), $usage->lastPage());
+    /**
+     * Each driver's accounts a new agent may start on, with the model and effort each starts at; an account whose login
+     * is gone says it needs signing in again.
+     *
+     * @return list<EligibleAccountsData>
+     */
+    public function forStarts(): array
+    {
+        $accounts = Account::findListed();
+
+        return array_map(function (AgentDriver $driver) use ($accounts) {
+            $own = array_values(array_filter($accounts, fn (Account $account) => $account->driver === $driver->key()));
+
+            return EligibleAccountsData::from([
+                'driver' => $driver->key(),
+                'accounts' => array_map(fn (Account $account) => $this->eligibleOf($account, $driver), $own),
+                'defaultModel' => $driver->models()[0],
+            ]);
+        }, $this->drivers->all());
+    }
+
+    /**
+     * An account as a start offers it, with the model and effort agents of it start at.
+     */
+    private function eligibleOf(Account $account, AgentDriver $driver): EligibleAccountData
+    {
+        $reason = $this->hasLogin($account) ? null : StartUnavailableReason::NeedsSignIn;
+
+        return EligibleAccountData::from([
+            'id' => $account->id,
+            'label' => $account->label,
+            'unavailableReason' => $reason,
+            'unavailableSentence' => $reason?->sentence(),
+            'expiresAt' => null,
+            'signInRevision' => $account->name_revision,
+            'isDefault' => $account->is_start_default,
+            'isStartDefault' => $account->is_start_default,
+            'startModel' => $account->start_model ?? $driver->models()[0],
+            'startEffort' => $account->start_effort ?? $driver->defaultEffort(),
+        ]);
     }
 
     /**
      * @param  list<Account>  $accounts
-     * @param  array<string, list<AccountUsageWindow>>  $windows
      * @return list<AccountRowData>
      */
-    private function rowsOf(array $accounts, array $windows, CarbonImmutable $now): array
+    private function rowsOf(array $accounts): array
     {
-        $families = array_values(array_unique(array_column($accounts, 'account_protocol')));
-        $selections = ActiveAccount::findForListedFamilies($families);
-        $identities = array_map(static fn (Account $account): RecordIdentity => $account->record_identity, $accounts);
-        $counts = $this->starts->counts($identities);
-        $histories = $this->starts->histories($identities, self::RECENT_START_LIMIT);
-        $costs = AccountUsageCost::resolveMonthTotals(array_column($accounts, 'id'), $now);
-        $threads = AccountUsageTokens::findNewestOf($accounts);
+        $ids = array_column($accounts, 'id');
+        $running = AgentSession::resolveRunningCountsOf($ids);
+        $recent = AgentSession::findRecentOfAccounts($ids, self::RECENT_START_LIMIT);
 
-        return array_map(function (Account $account) use ($selections, $counts, $histories, $windows, $costs, $threads) {
-            $identity = $account->record_identity;
-            $active = $selections[$account->account_protocol] ?? null;
-
-            return AccountRowData::build()
-                ->account($account, $this->protocols)
-                ->isActive($active?->account_id === $account->id)
-                ->runningCount($counts->runningFor($identity))
-                ->recentStarts(array_map(Data\AccountStartData::fromUse(...), $histories->forAccount($identity)))
-                ->usage($this->usageOf($account, $windows[$account->id] ?? [], $costs, $threads))
-                ->finish();
-        }, $accounts);
-    }
-
-    /**
-     * @param  list<AccountUsageWindow>  $windows
-     * @param  array<string, MonthCost>  $costs
-     * @param  array<string, AccountUsageTokens>  $threads
-     */
-    private function usageOf(Account $account, array $windows, array $costs, array $threads): AccountUsageData|Optional
-    {
-        return AccountUsageData::build()->readings(
-            $windows,
-            $costs[$account->id] ?? null,
-            $threads[$account->id] ?? null,
-        )->finish();
+        return array_map(fn (Account $account) => AccountRowData::from([
+            'id' => $account->id,
+            'driver' => $account->driver,
+            'label' => $account->label,
+            'nameRevision' => $account->name_revision,
+            'signIn' => $this->methodOf($account),
+            'status' => $this->hasLogin($account) ? AccountStatus::Authenticated : AccountStatus::Unauthenticated,
+            'identity' => null,
+            'workspace' => null,
+            'isActive' => $account->is_start_default,
+            'isStartDefault' => $account->is_start_default,
+            'startModel' => $account->start_model,
+            'startEffort' => $account->start_effort,
+            'runningCount' => $running[$account->id] ?? 0,
+            'checkedAt' => null,
+            'expiresAt' => null,
+            'recentStarts' => array_map(fn (AgentSession $session) => AccountStartData::from([
+                'sessionId' => $session->id,
+                'startedAt' => $session->created_at->toIso8601String(),
+                'isRunning' => $session->isActive(),
+            ]), $recent[$account->id] ?? []),
+            'usage' => Optional::create(),
+        ]), $accounts);
     }
 
     /**
      * @param  list<AccountRowData>  $rows
      */
-    private function addForm(array $rows, CarbonImmutable $now): AccountListData
+    private function addForm(array $rows): AccountListData
     {
-        return AccountListData::build()
-            ->rows($rows)
-            ->attempts(array_map(SignInAttemptData::fromAttempt(...), SignInAttempt::findRecentFor($now)))
-            ->pendingCleanups(array_map(PendingAttemptCleanupData::fromAttempt(...), SignInAttempt::findPendingCleanups()))
-            ->methods(array_map(
-                fn (string $driver) => DriverMethodsData::build()->driver($driver)->protocols($this->protocols)->finish(),
-                DefaultDrivers::familyKeys(),
-            ))
-            ->finish();
+        return AccountListData::from([
+            'rows' => $rows,
+            'attempts' => SignInAttempt::findShown(),
+            'methods' => array_map(fn (AgentDriver $driver) => DriverMethodsData::from([
+                'driver' => $driver->key(),
+                'methods' => $driver->signInProtocols(),
+            ]), $this->drivers->all()),
+        ]);
+    }
+
+    private function methodOf(Account $account): SignInMethodData
+    {
+        return SignInMethodData::from($this->drivers->signInProtocolOf($account->driver, $account->sign_in_method));
+    }
+
+    private function hasLogin(Account $account): bool
+    {
+        $file = basename($this->drivers->get($account->driver)->credentialsFile());
+
+        return $this->files->exists(FilePath::in(Place::Accounts, "{$account->id}/{$file}"));
     }
 }

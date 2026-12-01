@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Hooks;
 
-use App\Agents\Drivers\Hooks\HookPayload;
-use App\Hooks\TextOrArrayRule;
+use App\Drivers\Hooks\HookPayload;
+use App\Drivers\Hooks\TextOrArrayRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -95,18 +95,6 @@ final class HookRequest extends FormRequest
     public function driver(): string
     {
         return (string) $this->route('driver');
-    }
-
-    /**
-     * The process generation the relay sent, or null for a driver the host did not start.
-     */
-    public function processGeneration(): int|null
-    {
-        if (! $this->has('generation')) {
-            return null;
-        }
-
-        return $this->integer('generation');
     }
 
     public function payload(): HookPayload

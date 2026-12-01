@@ -17,6 +17,7 @@ enum LocationRefusal: string
     case NotGitFolder = 'not-git-folder';
     case NoCommitYet = 'no-commit-yet';
     case GitUnproved = 'git-unproved';
+    case WorktreeUnproved = 'worktree-unproved';
     case TerminalOnly = 'terminal-only';
     case HostOnly = 'host-only';
 
@@ -31,6 +32,7 @@ enum LocationRefusal: string
             self::NotGitFolder => 'Not a Git folder.',
             self::NoCommitYet => 'No commit yet.',
             self::GitUnproved => 'Its machine has not shown a Git folder with a commit yet.',
+            self::WorktreeUnproved => 'Its machine has not yet proved it can keep an agent to a worktree of its own.',
             self::TerminalOnly => 'Its machine runs agents only in its own terminal: Docker is off or not checked.',
             self::HostOnly => 'This journal runs its agents on its own host, not in containers.',
         };

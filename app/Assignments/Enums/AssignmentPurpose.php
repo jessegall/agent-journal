@@ -12,7 +12,6 @@ enum AssignmentPurpose: string
 {
     case PublicWork = 'public-work';
     case InternalResponsibility = 'internal-responsibility';
-    case JournalAssigned = 'journal-assigned';
 
     public function isPublic(): bool
     {

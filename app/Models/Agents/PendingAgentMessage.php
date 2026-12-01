@@ -14,8 +14,6 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @property string $id
@@ -86,23 +84,5 @@ final class PendingAgentMessage extends JournalModel implements ReadableModel
     public static function countFor(ActorReference $agent): int
     {
         return self::query()->ownedBy($agent)->count();
-    }
-
-    public static function countAttentionFor(ActorReference $agent): int
-    {
-        return self::query()->ownedBy($agent)->askingAttention()->count();
-    }
-
-    // ----------[ Scopes ]----------
-
-    /**
-     * The messages that ask for the agent's attention.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function askingAttention(Builder $query): void
-    {
-        $query->where('requests_attention', true);
     }
 }

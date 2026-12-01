@@ -6,7 +6,6 @@ namespace App\Connections;
 
 use App\Access\Contracts\VisibilityCheck;
 use App\Actors\Contracts\Actor;
-use App\Hosts\Contracts\HostOperatorAccess;
 
 /**
  * Shows the Connected projects window and its actions to an actor who may issue install lines, which only the owner
@@ -14,7 +13,7 @@ use App\Hosts\Contracts\HostOperatorAccess;
  */
 final readonly class ConnectionsOwnerCheck implements VisibilityCheck
 {
-    public function __construct(private HostOperatorAccess $access) {}
+    public function __construct(private ConnectionsOwnerAccess $access) {}
 
     public function allows(Actor $actor): bool
     {

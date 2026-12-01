@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers;
+
+use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\Values\Container;
+use App\Docker\Values\ContainerStart;
+use App\Docker\Values\Mount;
+use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Values\AgentRun;
+use Illuminate\Container\Attributes\Config;
+use SensitiveParameter;
+
+/**
+ * Starts a run of an agent in a container of its driver's image: the driver's command, the agent's home volume, its
+ * account's login and its session's skills mounted read-only where the driver reads them, and the journal's address and
+ * the agent's token, with which its hooks and MCP calls reach the journal.
+ */
+final readonly class AgentContainerService
+{
+    /**
+     * The host name the journal has inside an agent's container.
+     */
+    public const string JOURNAL_HOST = 'journal';
+
+    public const string JOURNAL_URL = 'http://'.self::JOURNAL_HOST.':8000';
+
+    /**
+     * The home folder of the agent's user in every agent image.
+     */
+    private const string HOME = '/home/agent';
+
+    public function __construct(
+        private Docker $docker,
+        private AgentImageService $images,
+        #[Config('journal.docker.journal_address')]
+        private string $journalAddress,
+        #[Config('journal.accounts.root')]
+        private string $accounts,
+        #[Config('journal.accounts.session_skills_root')]
+        private string $sessionSkills,
+    ) {}
+
+    /**
+     * Builds the driver's image when it changed, and starts the agent's container under the name.
+     */
+    public function start(
+        AgentDriver $driver,
+        AgentRun $run,
+        string $name,
+        #[SensitiveParameter]
+        string $journalToken,
+    ): Container {
+        $image = $this->images->prepare($driver);
+        $this->docker->buildImage($image);
+
+        return $this->docker->startContainer(new ContainerStart(
+            $image->name(),
+            $name,
+            $driver->command($run),
+            ['JOURNAL_URL' => self::JOURNAL_URL, 'JOURNAL_TOKEN' => $journalToken],
+            [self::JOURNAL_HOST => $this->journalAddress],
+            [
+                $this->homeOf($run),
+                $this->credentialsOf($driver, $run),
+                $this->accountOf($run),
+                $this->skillsOf($driver, $run),
+            ],
+        ));
+    }
+
+    /**
+     * The agent's home folder, a volume of its own that outlives each run, so the next run continues its conversation.
+     */
+    private function homeOf(AgentRun $run): Mount
+    {
+        return new Mount("journal-agent-home-{$run->agent}", self::HOME, false);
+    }
+
+    /**
+     * The account's login file, named as the driver names it, mounted read-only where the driver reads it.
+     */
+    private function credentialsOf(AgentDriver $driver, AgentRun $run): Mount
+    {
+        $file = basename($driver->credentialsFile());
+
+        return new Mount("{$this->accounts}/{$run->account}/{$file}", $driver->credentialsFile(), true);
+    }
+
+    /**
+     * The account's whole folder, read-only, for a login the driver reads beside its credentials, such as an API key.
+     */
+    private function accountOf(AgentRun $run): Mount
+    {
+        return new Mount("{$this->accounts}/{$run->account}", AgentDriver::ACCOUNT_FOLDER, true);
+    }
+
+    /**
+     * The skills the session was handed, mounted read-only where the driver reads skills.
+     */
+    private function skillsOf(AgentDriver $driver, AgentRun $run): Mount
+    {
+        return new Mount("{$this->sessionSkills}/{$run->session}", $driver->skillsFolder(), true);
+    }
+}

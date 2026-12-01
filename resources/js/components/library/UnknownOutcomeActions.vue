@@ -10,6 +10,6 @@ const emit = defineEmits<{ check: []; resend: [] }>();
 </script>
 
 <template>
-  <Button variant="bordered" @click="emit('check')">{{ checkLabel }}</Button>
-  <Button variant="bordered" @click="emit('resend')">Send again</Button>
+    <Button variant="bordered" @click="emit('check')">{{ checkLabel }}</Button>
+    <Button variant="bordered" @click="emit('resend')">Send again</Button>
 </template>

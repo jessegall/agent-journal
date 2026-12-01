@@ -15,6 +15,6 @@ final readonly class ShelfChildren implements NavigationChildren
     {
         $this->calls->readers[] = 'children';
 
-        return [NavigationItem::page('secret-shelf', 'Secret shelf', page: 'shelf', route: ['shelf' => '9'])];
+        return [NavigationItem::link('secret-shelf', 'Secret shelf', 'shelf.shelf', values: ['shelf' => '9'])];
     }
 }

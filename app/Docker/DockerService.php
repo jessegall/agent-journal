@@ -1,0 +1,145 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Docker;
+
+use App\Docker\Contracts\DockerImage;
+use App\Docker\Contracts\DockerService as DockerServiceContract;
+use App\Docker\Data\BuildStepData;
+use App\Docker\Data\ContainerStateData;
+use App\Docker\Exceptions\ImageBuildFailed;
+use App\Docker\Values\Container;
+use App\Docker\Values\ContainerStart;
+use App\Docker\Values\Mount;
+use App\Files\Contracts\Files;
+use App\Values\FilePath;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Http\Client\PendingRequest;
+use PharData;
+
+/**
+ * Docker through its Engine API, on the socket of the agent daemon.
+ */
+final readonly class DockerService implements DockerServiceContract
+{
+    /**
+     * The longest a build may take: a first build downloads its base image and packages.
+     */
+    private const int BUILD_SECONDS_LIMIT = 900;
+
+    public function __construct(
+        private Factory $http,
+        private Files $files,
+        #[Config('journal.docker.socket')]
+        private string $socket,
+    ) {}
+
+    public function buildImage(DockerImage $image): void
+    {
+        $answer = $this->engine()
+            ->timeout(self::BUILD_SECONDS_LIMIT)
+            ->withQueryParameters(['t' => $image->name(), 'dockerfile' => basename($image->dockerfile())])
+            ->withBody($this->contextOf(dirname($image->dockerfile())), 'application/x-tar')
+            ->post('/build')
+            ->throw();
+
+        // The build answers with one JSON line per step; a failed step says so in its error field.
+        $lines = implode(',', explode("\n", trim($answer->body())));
+        $steps = BuildStepData::collect(json_decode("[{$lines}]", true, flags: JSON_THROW_ON_ERROR));
+
+        foreach ($steps as $step) {
+            if ($step->error !== null) {
+                throw ImageBuildFailed::of($image->name(), $step->error);
+            }
+        }
+    }
+
+    public function startContainer(ContainerStart $start): Container
+    {
+        // Docker's init runs first in the container, so a stop reaches the command and its finished children are reaped.
+        $created = $this->engine()
+            ->withQueryParameters(['name' => $start->name])
+            ->post('/containers/create', [
+                'Image' => $start->image,
+                'Cmd' => $start->command,
+                'Env' => self::joined($start->environment, '='),
+                'HostConfig' => [
+                    'Init' => true,
+                    'ExtraHosts' => self::joined($start->hosts, ':'),
+                    'Binds' => array_map(fn (Mount $mount) => $mount->bind(), $start->mounts),
+                ],
+            ])
+            ->throw();
+
+        $container = new Container($created->json('Id'), $start->name);
+
+        $this->engine()->post("/containers/{$container->id}/start")->throw();
+
+        return $container;
+    }
+
+    public function isRunning(string $containerId): bool
+    {
+        return $this->engine()->get("/containers/{$containerId}/json")->throw()->json('State.Running') === true;
+    }
+
+    public function stopContainer(string $containerId): void
+    {
+        $this->engine()->post("/containers/{$containerId}/stop")->throw();
+    }
+
+    public function outputOf(string $containerId): string
+    {
+        return $this->engine()->get("/containers/{$containerId}/logs", ['stdout' => 1, 'stderr' => 1])->throw()->body();
+    }
+
+    public function exitCodeOf(string $containerId): int|null
+    {
+        $inspection = $this->engine()->get("/containers/{$containerId}/json")->throw();
+        $state = ContainerStateData::from($inspection->json('State'));
+
+        if ($state->isRunning) {
+            return null;
+        }
+
+        return $state->exitCode;
+    }
+
+    public function removeContainer(string $containerId): void
+    {
+        $this->engine()->withQueryParameters(['force' => 'true'])->delete("/containers/{$containerId}")->throw();
+    }
+
+    /**
+     * Each name and its value as one line, such as NAME=value, the way the Engine API takes a list of them.
+     *
+     * @param  array<string, string>  $values
+     * @return list<string>
+     */
+    private static function joined(array $values, string $separator): array
+    {
+        return array_map(fn (string $name) => $name.$separator.$values[$name], array_keys($values));
+    }
+
+    /**
+     * The folder as the tar archive Docker takes for a build's context.
+     */
+    private function contextOf(string $folder): string
+    {
+        return $this->files->scratchFolder(function (FilePath $scratch) use ($folder): string {
+            $archive = $scratch->child('context.tar');
+            new PharData($this->files->realPath($scratch).'/context.tar')->buildFromDirectory($folder);
+
+            return $this->files->read($archive);
+        });
+    }
+
+    private function engine(): PendingRequest
+    {
+        return $this->http
+            ->baseUrl('http://docker')
+            ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
+    }
+}

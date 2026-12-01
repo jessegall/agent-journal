@@ -4,93 +4,53 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Agents\Commands\ChangeAgentEffort\ChangeAgentEffortCommand;
 use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
-use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
-use App\Agents\Drivers\Enums\RequestProgress;
-use App\Hosts\EnrolledHost;
-use App\Models\Drivers\DriverRequest;
-use App\Models\Projects\Host;
-use App\Values\TurnEnd;
-use Tests\Support\Agents\OpensLedgerRuntimes;
-use Tests\Support\CommitsHookRows;
+use App\Agents\Exceptions\SessionSettingRefused;
+use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A setting the host staged counts as applied only on its turn's evidence: the model the output names confirms a model
- * change, while an effort change stays unconfirmed.
+ * The owner picks another model for the session the agent runs now; a model its driver lacks and a session that is no
+ * longer the agent's running one are refused.
  */
 #[TestsCommand(ChangeAgentModelCommand::class)]
 final class ChangeAgentModelTest extends TestCase
 {
-    use CommitsHookRows;
-    use OpensLedgerRuntimes;
+    use RefreshHookDatabase;
 
-    private const array TABLES = [
-        'agents',
-        'agent_sessions',
-        'session_tokens',
-        'agent_stacks',
-        'hook_calls',
-        'hosts',
-        'agent_runtimes',
-        'driver_requests',
-        'driver_turns',
-        'accounts',
-        'active_accounts',
-        'session_processes',
-        'links',
-    ];
-
-    /**
-     * A setting change the host staged waits for a turn and counts as applied only on that turn's evidence: the model
-     * its output names confirms a model change, while an effort change, which no output shows, stays unconfirmed.
-     */
-    public function test_a_staged_setting_is_applied_only_on_the_turns_evidence(): void
+    protected function setUp(): void
     {
-        [$host, $opened] = $this->openRuntime();
-        $agentId = $this->agentIdOf($opened);
-        $model = $this->asOwner(
-            new ChangeAgentModelCommand($agentId, $opened->sessionId, 'model-1', 'claude-sonnet-5-5'),
-        );
-        $effort = $this->asOwner(new ChangeAgentEffortCommand($agentId, $opened->sessionId, 'effort-1', 'high'));
-        $this->journal->claimRequestsOnHost($host->hostId, 10);
+        parent::setUp();
 
-        foreach ([$model, $effort] as $setting) {
-            $this->notifyTurnEnd($host, $setting->requestId, null);
-        }
-
-        $this->assertSame(RequestProgress::Staged, DriverRequest::query()->findOrFail($model->requestId)->progress);
-
-        foreach ([$model, $effort] as $setting) {
-            $this->notifyTurnEnd($host, $setting->requestId, new TurnEnd(exitCode: 0, model: 'claude-sonnet-5-5'));
-        }
-
-        $this->assertSame(
-            [RequestProgress::Applied, RequestProgress::DeliveryUncertain],
-            [
-                DriverRequest::query()->findOrFail($model->requestId)->progress,
-                DriverRequest::query()->findOrFail($effort->requestId)->progress,
-            ],
-        );
+        $this->journal->owner()->agent('Main');
     }
 
-    /**
-     * The host's report of a request: staged without a turn's end, or the turn's end as the host saw it.
-     */
-    private function notifyTurnEnd(EnrolledHost $host, string $requestId, TurnEnd|null $turnEnd): void
+    public function test_the_running_session_runs_on_the_model_from_now(): void
     {
-        $request = DriverRequest::query()->findOrFail($requestId);
+        $session = $this->journal->sessionOf('Main');
 
-        $this->journal->asSystem(new NotifyRequestProgressCommand(
-            $host->hostId,
-            $request->id,
-            $request->attempt_version,
-            $turnEnd?->progress() ?? RequestProgress::Staged,
-            null,
-            $turnEnd?->outcome(),
-            turnEnd: $turnEnd,
-        ));
+        $this->journal->asOwner(new ChangeAgentModelCommand($session->agent_id, $session->id, 'opus'));
+
+        $this->assertSame('opus', $session->refresh()->model);
+    }
+
+    public function test_a_model_the_driver_lacks_is_refused(): void
+    {
+        $session = $this->journal->sessionOf('Main');
+
+        $this->expectException(SessionSettingRefused::class);
+
+        $this->journal->asOwner(new ChangeAgentModelCommand($session->agent_id, $session->id, 'gpt-6-luna'));
+    }
+
+    public function test_a_session_that_no_longer_runs_is_refused(): void
+    {
+        $session = $this->journal->sessionOf('Main');
+
+        $this->expectException(SessionSettingRefused::class);
+
+        $this->journal->asOwner(new ChangeAgentModelCommand($session->agent_id, Str::lower((string) Str::ulid()), 'opus'));
     }
 }

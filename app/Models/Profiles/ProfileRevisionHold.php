@@ -6,7 +6,6 @@ namespace App\Models\Profiles;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Events\Sessions\ProfileRevisionHoldReconciled;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
@@ -60,18 +59,6 @@ final class ProfileRevisionHold extends JournalModel implements ReadableModel
     // ----------[ Mutations ]----------
 
     /**
-     * The profile revision's hold was reconciled at the time given.
-     */
-    public function markReconciledAt(CarbonImmutable $time): void
-    {
-        $this->reconciled_at = $time;
-        $this->saveAndAssert();
-        $this->raise(new ProfileRevisionHoldReconciled($this->id));
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
      * The holds whose sessions may still run, oldest first.
      *
      * @return list<self>
@@ -82,6 +69,8 @@ final class ProfileRevisionHold extends JournalModel implements ReadableModel
 
         return array_values($pending->all());
     }
+
+    // ----------[ Queries ]----------
 
     /**
      * The hold on this profile revision.

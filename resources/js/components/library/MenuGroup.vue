@@ -12,8 +12,8 @@ const labelId = `menu-group-${useId()}`;
 </script>
 
 <template>
-  <div role="group" :aria-labelledby="labelId">
-    <GroupLabel :id="labelId" place="menu">{{ label }}</GroupLabel>
-    <slot />
-  </div>
+    <div role="group" :aria-labelledby="labelId">
+        <GroupLabel :id="labelId" place="menu">{{ label }}</GroupLabel>
+        <slot />
+    </div>
 </template>

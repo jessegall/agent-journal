@@ -19,7 +19,6 @@
             <directory>tests/States</directory>
             <directory>tests/Routes</directory>
             <directory>tests/Mcp</directory>
-            <directory>tests/Hooks</directory>
             <directory>tests/Middleware</directory>
             <directory>tests/Reads</directory>
             <directory>domain/*/tests/Commands</directory>
@@ -40,6 +39,10 @@
         <testsuite name="Wire">
             <directory>tests/Wire</directory>
         </testsuite>
+        <!-- The journal's Docker against the real agent daemon: run with test:docker. -->
+        <testsuite name="Docker">
+            <directory>tests/Docker</directory>
+        </testsuite>
     </testsuites>
     <!-- Tests that play recordings or start a host run only when asked for: composer test:wire. -->
     <groups>
@@ -47,6 +50,10 @@
             <group>end-to-end</group>
         </exclude>
     </groups>
+    <!-- Every run leaves each test's duration behind, so the slowest tests are seen at once (user 37091). -->
+    <logging>
+        <junit outputFile="storage/logs/test-durations.xml"/>
+    </logging>
     <source>
         <include>
             <directory>app</directory>

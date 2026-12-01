@@ -17,7 +17,7 @@ final class RunOutcomeSummaryData extends Data
     public function __construct(
         public readonly string $runId,
         public readonly string $label,
-        public readonly string $projectId,
+        public readonly string|null $projectId,
         public readonly string $attemptReference,
         public readonly string $result,
         public readonly string $completedAt,

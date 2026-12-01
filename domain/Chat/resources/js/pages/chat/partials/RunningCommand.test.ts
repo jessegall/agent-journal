@@ -9,84 +9,87 @@ import { RUNNING_COMMAND_GAP_MS } from "../../../composables/useRunningCommand";
 import RunningCommand from "./RunningCommand.vue";
 
 function agentIn(sessionState: SessionActivityStatus, reason: string | null = null): AgentOptionData {
-  const labels: Partial<Record<SessionActivityStatus, string>> = {
-    working: "Working",
-    starting: "Starting the session",
-    "waiting-for-sign-in": "Waiting for sign-in",
-  };
+    const labels: Partial<Record<SessionActivityStatus, string>> = {
+        working: "Working",
+        starting: "Starting the session",
+        "waiting-for-sign-in": "Waiting for sign-in",
+    };
 
-  return {
-    id: "agent-1",
-    waitsOnYou: false,
-    needsAttention: false,
-    status: { sessionState, reason, label: labels[sessionState] ?? "Stopped" },
-  } as unknown as AgentOptionData;
+    return {
+        id: "agent-1",
+        waitsOnYou: false,
+        needsAttention: false,
+        status: { sessionState, reason, label: labels[sessionState] ?? "Stopped" },
+    } as unknown as AgentOptionData;
 }
 
 function running(line: string | null, changedAt = new Date().toISOString()): RunningCommandData {
-  return { agentId: "agent-1", line, isRunning: line !== null, changedAt };
+    return { agentId: "agent-1", line, isRunning: line !== null, changedAt };
 }
 
 function mountStrip(
-  sessionState: SessionActivityStatus = "working",
-  seed: RunningCommandData | null = null,
-  reason: string | null = null,
+    sessionState: SessionActivityStatus = "working",
+    seed: RunningCommandData | null = null,
+    reason: string | null = null,
 ) {
-  return mount(RunningCommand, {
-    props: { agent: agentIn(sessionState, reason), inboxId: "chat-1", seed },
-  });
+    return mount(RunningCommand, {
+        props: { agent: agentIn(sessionState, reason), inboxId: "chat-1", seed },
+    });
 }
 
 enableAutoUnmount(afterEach);
 
 describe("RunningCommand", () => {
-  it("names the seeded command with its full text as the title beside the working dot", () => {
-    const strip = mountStrip("working", running("Bash npm test"));
+    it("names the seeded command with its full text as the title beside the working dot", () => {
+        const strip = mountStrip("working", running("Bash npm test"));
 
-    const line = strip.get("[data-running-line]");
-    expect([line.text(), line.attributes("title")]).toEqual(["Bash npm test", "Bash npm test"]);
-    expect(line.classes()).toContain("truncate");
-    expect(strip.get("[data-running-dot]").attributes("data-dot-state")).toBe("working");
-  });
+        const line = strip.get("[data-running-line]");
+        expect([line.text(), line.attributes("title")]).toEqual(["Bash npm test", "Bash npm test"]);
+        expect(line.classes()).toContain("truncate");
+        expect(strip.get("[data-running-dot]").attributes("data-dot-state")).toBe("working");
+    });
 
-  it.each([
-    ["working", "Working", "working"],
-    ["starting", "Starting the session", "working"],
-    ["idle", "Idle", "idle"],
-    ["stopped", "Idle", "idle"],
-    ["waiting-for-sign-in", "Waiting for sign-in", "waiting"],
-  ] as const)("shows a %s agent with no command in its session's words beside its dot", (sessionState, word, state) => {
-    const strip = mountStrip(sessionState);
+    it.each([
+        ["working", "Working", "working"],
+        ["starting", "Starting the session", "working"],
+        ["idle", "Idle", "idle"],
+        ["stopped", "Idle", "idle"],
+        ["waiting-for-sign-in", "Waiting for sign-in", "waiting"],
+    ] as const)(
+        "shows a %s agent with no command in its session's words beside its dot",
+        (sessionState, word, state) => {
+            const strip = mountStrip(sessionState);
 
-    expect(strip.get("[data-running-idle]").text()).toBe(word);
-    expect(strip.find("[data-running-line]").exists()).toBe(false);
-    expect(strip.get("[data-running-dot]").attributes("data-dot-state")).toBe(state);
-  });
+            expect(strip.get("[data-running-idle]").text()).toBe(word);
+            expect(strip.find("[data-running-line]").exists()).toBe(false);
+            expect(strip.get("[data-running-dot]").attributes("data-dot-state")).toBe(state);
+        },
+    );
 
-  it("names a failed agent's reason beside the failed dot", () => {
-    const strip = mountStrip("failed", null, "The host was unlinked from this journal.");
+    it("names a failed agent's reason beside the failed dot", () => {
+        const strip = mountStrip("failed", null, "The host was unlinked from this journal.");
 
-    expect(strip.get("[data-running-idle]").text()).toBe("The host was unlinked from this journal.");
-    expect(strip.get("[data-running-dot]").attributes("data-dot-state")).toBe("failed");
-  });
+        expect(strip.get("[data-running-idle]").text()).toBe("The host was unlinked from this journal.");
+        expect(strip.get("[data-running-dot]").attributes("data-dot-state")).toBe("failed");
+    });
 
-  it("rolls in a new text and keeps the same element for the same text again", async () => {
-    vi.useFakeTimers();
-    const strip = mountStrip();
-    notifyRunningCommand(running("Bash npm test", "2026-11-28T10:00:00.000000Z"));
-    await nextTick();
-    const first = strip.get("[data-running-line]").element;
+    it("rolls in a new text and keeps the same element for the same text again", async () => {
+        vi.useFakeTimers();
+        const strip = mountStrip();
+        notifyRunningCommand(running("Bash npm test", "2026-11-28T10:00:00.000000Z"));
+        await nextTick();
+        const first = strip.get("[data-running-line]").element;
 
-    vi.advanceTimersByTime(RUNNING_COMMAND_GAP_MS);
-    notifyRunningCommand(running("Bash npm test", "2026-11-28T10:00:01.000000Z"));
-    await nextTick();
-    expect(strip.get("[data-running-line]").element).toBe(first);
+        vi.advanceTimersByTime(RUNNING_COMMAND_GAP_MS);
+        notifyRunningCommand(running("Bash npm test", "2026-11-28T10:00:01.000000Z"));
+        await nextTick();
+        expect(strip.get("[data-running-line]").element).toBe(first);
 
-    vi.advanceTimersByTime(RUNNING_COMMAND_GAP_MS);
-    notifyRunningCommand(running("Bash npm run build", "2026-11-28T10:00:02.000000Z"));
-    await nextTick();
-    expect(strip.get("[data-running-line]").element).not.toBe(first);
-    expect(strip.get("[data-running-line]").text()).toBe("Bash npm run build");
-    vi.useRealTimers();
-  });
+        vi.advanceTimersByTime(RUNNING_COMMAND_GAP_MS);
+        notifyRunningCommand(running("Bash npm run build", "2026-11-28T10:00:02.000000Z"));
+        await nextTick();
+        expect(strip.get("[data-running-line]").element).not.toBe(first);
+        expect(strip.get("[data-running-line]").text()).toBe("Bash npm run build");
+        vi.useRealTimers();
+    });
 });

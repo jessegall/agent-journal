@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace App\Events\Accounts;
 
+use App\Accounts\Contracts\ShownOnAccounts;
+
 /**
- * An account's removal finished: its folder is gone and it signs in no more.
+ * The owner removed an account, and its login with it.
  */
-final readonly class AccountRemoved implements AccountEvent
+final readonly class AccountRemoved implements AccountEvent, ShownOnAccounts
 {
-    public function __construct(public string $driver, public string $accountId) {}
+    public function __construct(public string $accountId, public string $driver) {}
+
+    public function subjectId(): string
+    {
+        return $this->accountId;
+    }
 }

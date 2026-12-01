@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains;
 
+use App\Files\Contracts\Files;
 use App\Providers\DomainEventServiceProvider;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;
@@ -55,7 +56,22 @@ final class DomainListTest extends TestCase
         }
 
         $this->assertContains(app_path('Listeners'), $paths);
-        $this->assertContains(app_path('Mcp/Listeners'), $paths);
         $this->assertNotContains(app_path('Http/Listeners'), $paths);
+    }
+
+    public function test_a_domain_switch_says_whether_it_hides_pages_or_only_agent_tools(): void
+    {
+        $switches = $this->app->make(DomainRegistry::class)->domainSwitches($this->app->make(Files::class));
+        $hintOf = fn (string $domain) => $switches->of($domain)->get()->description();
+
+        $this->assertSame(
+            [
+                DomainRegistry::PAGES_SWITCH_HINT,
+                DomainRegistry::PAGES_SWITCH_HINT,
+                DomainRegistry::PAGES_SWITCH_HINT,
+                DomainRegistry::TOOLS_SWITCH_HINT,
+            ],
+            [$hintOf('Plans'), $hintOf('Chat'), $hintOf('Reminders'), $hintOf('Memory')],
+        );
     }
 }

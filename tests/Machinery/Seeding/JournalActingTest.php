@@ -77,7 +77,7 @@ final class JournalActingTest extends TestCase
 
     public function test_an_agent_with_a_row_keeps_its_own_project_when_bare_agents_are_placed_locally(): void
     {
-        $this->journal->placeBareAgentsInLocalProject()->owner()->project('Shop')->agent('Cy', 'main-agent', 'Shop')
+        $this->journal->placeBareAgentsInLocalProject()->owner()->project('Shop')->agent('Cy', 'agent', 'Shop')
             ->actAs('Cy');
 
         $this->assertEquals(
@@ -152,8 +152,8 @@ final class JournalActingTest extends TestCase
     public function test_a_command_run_as_an_agent_id_or_a_start_is_that_agents_and_leaves_it_acting(): void
     {
         $this->journal->owner()->agent('Ada')->agent('Bea')->sharedInbox('Owner', 'Ada')->sharedInbox('Owner', 'Bea');
-        $this->journal->post('Owner', $this->journal->sharedInboxOf('Owner', 'Ada'), 'For Ada.');
-        $this->journal->post('Owner', $this->journal->sharedInboxOf('Owner', 'Bea'), 'For Bea.');
+        $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Ada'), 'For Ada.');
+        $this->journal->postMessage('Owner', $this->journal->sharedInboxOf('Owner', 'Bea'), 'For Bea.');
         $ada = $this->journal->agentCalled('Ada')->id;
 
         $byId = $this->journal->runAsAgentId($ada, new ReadUnreadMessagesCommand());

@@ -7,74 +7,46 @@ namespace App\Agents;
 use App\Access\Contracts\StartProfileAdmission;
 use App\Api\SignedCall;
 use App\Exceptions\CredentialRefused;
-use App\Hosts\Exceptions\ApiSignatureInvalid;
+use App\Models\Agents\AgentSession;
 use App\Profiles\StartProfilePin;
 use App\Support\AgentContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
- * Builds the context of one agent request from its start token and signed call; ids in the body or other headers
- * count for nothing.
+ * Builds the context of one agent request from its start token, sent as its bearer token; ids in the body or other
+ * headers count for nothing.
  */
 final readonly class AgentContextFactory
 {
     public function __construct(private CredentialLookup $credentials, private StartProfileAdmission $profiles) {}
 
     /**
-     * The call's context once its credential, its signature and its profile pair passed, with the admitted profile
-     * revision its start was pinned to; any failure is the same refused credential.
+     * The call's context once its token names a live session, with the admitted profile revision its start was
+     * pinned to; any failure is the same refused credential.
      *
      * @throws CredentialRefused
-     * @throws ApiSignatureInvalid
      */
     public function admit(Request $request): AdmittedAgent
     {
-        $session = $this->credentials->sessionFor(self::tokenOf($request));
+        $token = $request->bearerToken() ?? throw CredentialRefused::missing();
+
+        return $this->admitSession($this->credentials->sessionFor($token), $request->getContent());
+    }
+
+    /**
+     * The context of the session acting as its agent, with the call's body and the admitted profile revision its
+     * start was pinned to.
+     */
+    public function admitSession(AgentSession $session, string $body): AdmittedAgent
+    {
         $pin = new StartProfilePin((string) $session->profile_key, (int) $session->profile_revision);
-        $context = AgentContext::ofSession($session, $this->verifiedCall($request, $pin));
+        $call = new SignedCall((string) Str::ulid(), CarbonImmutable::now(), SignedCall::digestOf($body));
 
-        return new AdmittedAgent($context, $this->profiles->admit($pin->key, $pin->revision));
-    }
-
-    private static function tokenOf(Request $request): string
-    {
-        return $request->bearerToken() ?? throw CredentialRefused::missing();
-    }
-
-    private function verifiedCall(Request $request, StartProfilePin $pin): SignedCall
-    {
-        $token = self::tokenOf($request);
-        $callId = $this->header($request, SignedCall::ID_HEADER);
-        $issuedAt = (int) $this->header($request, SignedCall::ISSUED_AT_HEADER);
-        $signature = $this->header($request, SignedCall::SIGNATURE_HEADER);
-        $bodyDigest = SignedCall::digestOf($request->getContent());
-        $claimed = $this->header($request, SignedCall::PROFILE_HEADER);
-        $claimedRevision = $this->header($request, SignedCall::PROFILE_REVISION_HEADER);
-
-        if ($claimed !== $pin->key || $claimedRevision !== (string) $pin->revision) {
-            throw CredentialRefused::profileMismatched();
-        }
-
-        $expected = SignedCall::agentSignatureFor(
-            $token,
-            $request->getMethod(),
-            $request->getRequestUri(),
-            $callId,
-            $issuedAt,
-            $request->getContent(),
-            $pin,
+        return new AdmittedAgent(
+            AgentContext::ofSession($session, $call),
+            $this->profiles->admit($pin->key, $pin->revision),
         );
-
-        if (! hash_equals($expected, $signature)) {
-            throw ApiSignatureInvalid::mismatched($callId);
-        }
-
-        return new SignedCall($callId, CarbonImmutable::createFromTimestamp($issuedAt), $bodyDigest);
-    }
-
-    private function header(Request $request, string $name): string
-    {
-        return $request->headers->get($name) ?? throw ApiSignatureInvalid::missing($name);
     }
 }

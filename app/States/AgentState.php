@@ -6,8 +6,8 @@ namespace App\States;
 
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
+use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Engine\Enums\NoSubject;
-use App\Hooks\Contracts\HookDecider;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\States\Inputs\Contracts\HookHandler;
 use App\States\References\SubjectReference;

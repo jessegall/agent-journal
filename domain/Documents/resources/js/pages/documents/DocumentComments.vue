@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { useHostProp } from '@library/hostProp';
-import { router } from '@inertiajs/vue3';
-import { computed, nextTick, ref, useTemplateRef } from 'vue';
-import Block from '@library/Block';
-import CommentBar from '@library/CommentBar';
-import CommentThread from '@library/CommentThread';
-import LineCommentable from '@library/LineCommentable';
-import MenuItem from '@library/MenuItem';
-import MenuTrigger from '@library/MenuTrigger';
-import Button from '@library/Button';
-import type { DocumentCommentsPartData } from '@generated/types/documents';
-import { draftFor, sendLineComment } from '@library/lineComments';
+import { useRecordProps } from "@library/useRecordQuery";
+import { router } from "@inertiajs/vue3";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
+import Block from "@library/Block";
+import CommentBar from "@library/CommentBar";
+import CommentThread from "@library/CommentThread";
+import LineCommentable from "@library/LineCommentable";
+import MenuItem from "@library/MenuItem";
+import MenuTrigger from "@library/MenuTrigger";
+import Button from "@library/Button";
+import type { DocumentCommentsPartData } from "@generated/types/documents";
+import { draftFor, sendLineComment } from "@library/lineComments";
 
 /**
  * A document's text drawn as its Markdown blocks for a reader to comment on: select text or press Comment (C) on a
@@ -18,10 +18,10 @@ import { draftFor, sendLineComment } from '@library/lineComments';
  * and a failed send offers Retry.
  */
 const props = defineProps<DocumentCommentsPartData>();
-const hostProp = useHostProp();
+const recordProps = useRecordProps();
 
-const state = ref<'idle' | 'sending' | 'failed'>('idle');
-const feedback = useTemplateRef<HTMLElement>('feedback');
+const state = ref<"idle" | "sending" | "failed">("idle");
+const feedback = useTemplateRef<HTMLElement>("feedback");
 const hasFeedback = computed(() => props.feedbackAddress !== undefined && props.recipients.length > 0);
 
 /** The place, from one, of the block that holds a line of the revision. */
@@ -40,12 +40,7 @@ function textOf(from: number, to: number): string {
     return props.blocks
         .slice(from - 1, to)
         .map((block) => block.text)
-        .join(' ');
-}
-
-/** A block's text cut where `code` starts and ends, so the code reads in mono. */
-function piecesOf(text: string): { text: string; isCode: boolean }[] {
-    return text.split(/`([^`]+)`/).map((piece, index) => ({ text: piece, isCode: index % 2 === 1 }));
+        .join(" ");
 }
 
 function threadsEndingAt(block: number) {
@@ -58,14 +53,14 @@ function rangeWords(first: number, last: number): string {
 
 function send(from: number, to: number, close: () => void): void {
     const { first, last } = linesOf(from, to);
-    state.value = 'sending';
+    state.value = "sending";
     sendLineComment(props.commentAddress, props.target, props.revision, first, last, {
-        only: [hostProp],
+        only: recordProps,
         onSent: () => {
-            state.value = 'idle';
+            state.value = "idle";
             close();
         },
-        onFailed: () => (state.value = 'failed'),
+        onFailed: () => (state.value = "failed"),
     });
 }
 
@@ -80,7 +75,7 @@ function sendFeedback(recipientId: string, from: number, to: number): void {
         { agent: recipientId, first_line: first, last_line: last },
         {
             preserveScroll: true,
-            onSuccess: () => void nextTick(() => feedback.value?.querySelector<HTMLElement>('button')?.focus()),
+            onSuccess: () => void nextTick(() => feedback.value?.querySelector<HTMLElement>("button")?.focus()),
         },
     );
 }
@@ -104,12 +99,8 @@ function sendFeedback(recipientId: string, from: number, to: number): void {
                     @step="step"
                     @comment="comment"
                     :class="{ 'ml-4.5 list-item': blocks[line - 1].type === 'item' }"
-                    ><template v-for="(piece, index) in piecesOf(blocks[line - 1].text)" :key="index"
-                        ><template v-if="piece.isCode"
-                            ><code class="font-mono text-small">{{ piece.text }}</code></template
-                        ><template v-else>{{ piece.text }}</template></template
-                    ></Block
-                >
+                    ><span class="rich-inline" v-html="blocks[line - 1].html"></span
+                ></Block>
             </template>
             <template #thread="{ line }">
                 <template v-for="thread in threadsEndingAt(line)" :key="thread.id">

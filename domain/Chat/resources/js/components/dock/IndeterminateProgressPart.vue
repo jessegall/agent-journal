@@ -10,5 +10,5 @@ defineProps<{ node: IndeterminateProgressNode }>();
 </script>
 
 <template>
-  <ProgressMeter :label="node.label" />
+    <ProgressMeter :label="node.label" />
 </template>

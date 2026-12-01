@@ -8,20 +8,16 @@ use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Policies\AccountPolicy;
 use App\Support\Command;
+use SensitiveParameter;
 
 /**
- * The owner types the code the provider's page showed, or gives the key or token of a secret method, into a live
- * sign-in; the host's runner hands it to the driver once, and a repeat under the same request key changes nothing. Neither is stored with the attempt; a secret leaves only
- * its keyed fingerprint.
+ * The owner gives a waiting sign-in its answer: the pasted secret, or the code the provider's page gave.
  *
  * @extends Command<null>
  */
-#[Authorize(AccountPolicy::class, AccessType::Edit)]
+#[Authorize(AccountPolicy::class, AccessType::Create)]
 final readonly class SubmitSignInCodeCommand extends Command
 {
-    public function __construct(
-        public string $attemptId,
-        public string $code,
-        public string $submissionKey,
-    ) {}
+    public function __construct(public string $attemptId, #[SensitiveParameter]
+ public string $code) {}
 }

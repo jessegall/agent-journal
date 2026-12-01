@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Accounts\Data;
 
-use App\Values\AccountUse;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -19,9 +18,4 @@ final class AccountStartData extends Data
         public readonly string $startedAt,
         public readonly bool $isRunning,
     ) {}
-
-    public static function fromUse(AccountUse $use): self
-    {
-        return new self($use->sessionId, $use->startedAt->toIso8601String(), $use->isRunning());
-    }
 }

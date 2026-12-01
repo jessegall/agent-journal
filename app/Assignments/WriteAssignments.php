@@ -11,7 +11,6 @@ use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Assignments\Contracts\AssignmentWriter;
 use App\Assignments\Contracts\CleanupAssignmentWriter;
-use App\Assignments\Contracts\JournalAssignmentWriter;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Exceptions\AssignmentConflict;
@@ -35,8 +34,7 @@ use Closure;
  */
 final readonly class WriteAssignments implements
     AssignmentWriter,
-    CleanupAssignmentWriter,
-    JournalAssignmentWriter
+    CleanupAssignmentWriter
 {
     public function __construct(
         private CurrentActor $actors,
@@ -47,7 +45,6 @@ final readonly class WriteAssignments implements
         private AnswerFrames $answers,
         private AssignmentBatch $batch,
         private AdmitPublicAssignments $admission,
-        private AdmitJournalAssignment $journalAdmission,
     ) {}
 
     public function assign(RecordIdentity $record, AssigneeIdentity $recipient): AssignmentResult
@@ -62,13 +59,6 @@ final readonly class WriteAssignments implements
         $this->transaction->assertOpen();
 
         return $this->assignAdmitted($this->admission->admitCleanup($record, $recipient));
-    }
-
-    public function assignForJournal(JournalAssignment $assignment): AssignmentResult
-    {
-        $this->transaction->assertOpen();
-
-        return $this->assignAdmitted($this->journalAdmission->admit($assignment));
     }
 
     private function assignAdmitted(AdmittedAssignment $admitted): AssignmentResult
@@ -94,27 +84,6 @@ final readonly class WriteAssignments implements
         $admitted = $this->admission->admitPublic($record, $recipient);
 
         return $this->replaceAdmitted($admitted, $expected);
-    }
-
-    public function reassignForJournal(JournalAssignment $assignment, AssignmentReference $expected): AssignmentResult
-    {
-        $this->transaction->assertOpen();
-
-        return $this->replaceAdmitted($this->journalAdmission->admit($assignment, $expected), $expected);
-    }
-
-    public function releaseForJournal(RecordIdentity $record): void
-    {
-        $this->transaction->assertOpen();
-        $this->providers->journalProvider($record->type)->assertJournalRelease($record);
-        $current = $this->store->lockCurrent($record);
-
-        if ($current->isEmpty()) {
-            return;
-        }
-
-        $this->store->remove($current->get());
-        $this->changed(AssignmentReason::Unassigned, $record, $current->get(), null);
     }
 
     private function replaceAdmitted(AdmittedAssignment $admitted, AssignmentReference $expected): AssignmentResult

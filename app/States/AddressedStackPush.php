@@ -7,6 +7,7 @@ namespace App\States;
 use App\Exceptions\StackTargetRefused;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentStackRow;
+use App\States\Exceptions\FrameNotHeld;
 use App\States\Mutations\StatePush;
 use App\Support\StackTransaction;
 use App\Values\StackTarget;
@@ -30,6 +31,19 @@ final readonly class AddressedStackPush
         $this->assertRunning($target);
         $stack = AgentStackRow::findLockedAuthorizedFor($target);
         $this->statePush->push($target, $stack, $state);
+    }
+
+    /**
+     * Takes the live frame of the state off the running stack of the target as done, such as a Resume ends a hold.
+     *
+     * @throws FrameNotHeld when the stack holds no live frame of the state
+     */
+    public function release(StackTarget $target, AgentState $state): void
+    {
+        $this->transaction->assertOpen($target);
+
+        $this->assertRunning($target);
+        $this->statePush->release($target, AgentStackRow::findLockedAuthorizedFor($target), $state);
     }
 
     /**

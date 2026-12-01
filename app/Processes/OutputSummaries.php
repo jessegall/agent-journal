@@ -8,7 +8,9 @@ use App\Api\Processes\OutputSummary;
 use App\Api\Processes\PartSummary;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\ResultReceipts;
+use App\CommandRules\ActiveRules;
 use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
+use App\Models\CommandRules\CommandRequest;
 use App\Models\Runs\OutputAssessment;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
@@ -22,7 +24,12 @@ use App\Values\EvidenceRange;
  */
 final readonly class OutputSummaries
 {
-    public function __construct(private ResultReceipts $receipts, private CommandBus $commands) {}
+    public function __construct(
+        private ResultReceipts $receipts,
+        private CommandBus $commands,
+        private ActiveRules $rules,
+        private PartAssessments $assessments,
+    ) {}
 
     public function of(ProcessRun $run): OutputSummary
     {
@@ -71,7 +78,13 @@ final readonly class OutputSummaries
         $result = OutputAssessment::findLatestOf($part);
 
         if ($result === null) {
-            return PartResult::unavailable(['no assessment']);
+            $request = $this->assessments->pairOf($part) === [] ? CommandRequest::findOpenOfOperation($part->operation) : null;
+
+            if ($this->rules->registry()->needsReader($part->operation) && $request !== null) {
+                return PartResult::noReader($request->id);
+            }
+
+            return PartResult::unread();
         }
 
         $codes = array_map(fn (OutputProblem $problem) => $problem->code->value, $result->problems->items());

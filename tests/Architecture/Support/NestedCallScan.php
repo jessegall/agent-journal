@@ -59,8 +59,7 @@ final readonly class NestedCallScan implements FileScan
         }
 
         if ($call instanceof MethodCall && self::readsOneRow($call->var) && ! self::isOptionCall($call)) {
-            $faults[] = ['line' => $call->getStartLine(), 'fault' => 'a call on a row read in one expression: name the '
-                .'pair as a method that takes the id, such as markMessageDelivered($id)'];
+            $faults[] = ['line' => $call->getStartLine(), 'fault' => 'a call on a row read in one expression: name the pair as a method that takes the id, such as markMessageDelivered($id)'];
         }
 
         if (! $call instanceof MethodCall && ! $call instanceof NullsafeMethodCall && ! $call instanceof StaticCall
@@ -74,8 +73,7 @@ final readonly class NestedCallScan implements FileScan
 
         foreach ($call->getArgs() as $argument) {
             if (self::readsRows($argument->value)) {
-                $faults[] = ['line' => $argument->value->getStartLine(), 'fault' => 'a row read passed straight into '
-                    .'another call: bind it to a variable first'];
+                $faults[] = ['line' => $argument->value->getStartLine(), 'fault' => 'a row read passed straight into another call: bind it to a variable first'];
             }
         }
 

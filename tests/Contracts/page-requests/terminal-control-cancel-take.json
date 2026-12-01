@@ -1,7 +1,0 @@
-{
-    "method": "POST",
-    "url": "/web/agents/01JPAGEREQUESTAGENT0000000/terminal/control/cancel",
-    "body": {
-        "takeId": "take-1"
-    }
-}

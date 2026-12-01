@@ -21,8 +21,11 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Name(self::NAME)]
 #[IsDestructive(false)]
 #[Dispatches(ProveReaderCommand::class)]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent)]
-#[Description("Prove a held command request's reader revision against its sample runs, for the owner's approval.")]
+#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent)]
+#[Description(
+    "Prove a held command request's reader revision against its runs: your own runs of the command, or samples the "
+    .'owner allowed. A reader of a command already allowed is approved by its proof; one of a new command waits for the owner.',
+)]
 final class CommandRequestProveTool extends JournalWriteTool
 {
     public const string NAME = 'command_requests_prove';
@@ -53,6 +56,6 @@ final class CommandRequestProveTool extends JournalWriteTool
 
     protected function present(mixed $reply): ToolResult
     {
-        return ToolResult::succeeded(['proof_id' => $reply, 'state' => 'awaiting_approval']);
+        return ToolResult::succeeded(['proof_id' => $reply]);
     }
 }

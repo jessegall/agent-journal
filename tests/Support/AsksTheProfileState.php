@@ -6,7 +6,7 @@ namespace Tests\Support;
 
 use App\Agents\Inputs\Values\StopDetails;
 use App\Contracts\Events\Event as JournalEvent;
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\Sessions\States\ProfileState;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;

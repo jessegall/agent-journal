@@ -44,7 +44,7 @@ final class RecordRefusalReceiptTest extends TestCase
         parent::setUp();
 
         $this->installCommandModules();
-        $this->start = $this->journal->signedStart('Main agent', 'main-agent');
+        $this->start = $this->journal->signedStart('Main agent', 'agent');
         $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
         $this->app->make(RequestKey::class)->set(self::KEY);
     }

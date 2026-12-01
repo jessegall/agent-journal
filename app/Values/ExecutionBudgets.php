@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Values;
 
 use App\Exceptions\ExecutionBudgetInvalid;
-use App\Hosts\Protocol\Payloads\HostContainerBudgetsPayload;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Support\Transformation\TransformationContextFactory;
 
 /**
  * The resources one start may use: every limit above zero, memory and swap equal, and none above
@@ -90,23 +88,10 @@ final class ExecutionBudgets extends Data
     }
 
     /**
-     * The budgets the host enforces; the wall time is not one of them, as the journal ends a session at its
-     * deadline itself.
-     */
-    public function hostBudgets(): HostContainerBudgetsPayload
-    {
-        $byPropertyName = TransformationContextFactory::create()->withoutPropertyNameMapping();
-
-        $sent = $this->except('wallSeconds', 'tmpBytes', 'homeBytes', 'workspaceBytes')->transform($byPropertyName);
-
-        return HostContainerBudgetsPayload::from($sent);
-    }
-
-    /**
-     * The main agent's budget in its container, larger than a subagent's: 4 cores, 8 GiB memory and swap, 512
+     * The agent's budget in its container, larger than a subagent's: 4 cores, 8 GiB memory and swap, 512
      * processes, 4,096 files, a 1 GiB tmp, a 256 MiB home, a 20 GiB workspace and twelve hours.
      */
-    public static function mainAgent(): self
+    public static function agent(): self
     {
         return new self(
             4,

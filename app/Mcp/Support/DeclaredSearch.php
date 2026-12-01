@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Hosts\Contracts\ServedEnvironment;
 use App\Mcp\Contracts\Continuations as ContinuationsContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
-use App\Projects\Contracts\CurrentProject;
 use App\Search\Contracts\RecordSearch;
 use App\Search\Contracts\SearchSources;
 use App\Search\Enums\SearchSurface;
+use App\Search\SearchOwnerService;
 use App\Search\Values\DeclaredSearchable;
 use App\Search\Values\EmittedHit;
 use App\Search\Values\ScopeResolution;
@@ -37,8 +36,7 @@ final readonly class DeclaredSearch
         private SearchSources $eligibility,
         private ContinuationsContract $continuations,
         private AgentContext $agent,
-        private ServedEnvironment $environment,
-        private CurrentProject $projects,
+        private SearchOwnerService $owners,
     ) {}
 
     public function search(ToolArguments $arguments): ToolResult
@@ -162,11 +160,9 @@ final readonly class DeclaredSearch
 
     private function owner(): SearchOwner
     {
-        return new SearchOwner(
+        return $this->owners->of(
             $this->agent->sessionId,
             ActorReference::forAgent($this->agent->agentId),
-            implode(',', $this->environment->environmentIds()),
-            $this->projects->selection()->key(),
             self::TOOL,
             SearchSurface::AgentTool,
         );

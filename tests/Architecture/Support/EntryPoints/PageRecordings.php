@@ -75,8 +75,7 @@ final readonly class PageRecordings
         return match (true) {
             $entry === null => "The recording {$recording} calls no named route: record it again or delete it.",
             $files === [] => "The recording {$recording} calls {$entry}, which no route test names.",
-            default => implode(', ', $files)." does not load the recording {$recording}: send it with "
-                ."RouteCall::recorded('{$recording}', [...]).",
+            default => implode(', ', $files)." does not load the recording {$recording}: send it with RouteCall::recorded('{$recording}', [...]).",
         };
     }
 }

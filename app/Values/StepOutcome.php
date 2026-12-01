@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Values;
 
-use App\Terminals\Enums\StepStatus;
+use App\Scripts\Enums\StepStatus;
 
 final readonly class StepOutcome
 {

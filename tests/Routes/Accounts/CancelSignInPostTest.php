@@ -12,7 +12,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner cancels a sign-in that is under way.
+ * The owner gives a running sign-in up.
  */
 #[TestsRoute('POST', 'accounts.cancel-sign-in')]
 final class CancelSignInPostTest extends GuardedRouteEntryTestCase
@@ -22,12 +22,8 @@ final class CancelSignInPostTest extends GuardedRouteEntryTestCase
         $journal->owner()->user('Member');
         $attemptId = strtolower((string) Str::ulid());
 
-        return RouteCall::recorded('account-sign-in-cancel', [
-            '01JPAGEREQUESTATTEMPT00000' => $attemptId,
-        ])
-            ->expects(CancelSignInCommand::class, [
-                'attemptId' => $attemptId,
-            ])
+        return RouteCall::recorded('account-sign-in-cancel', ['01JPAGEREQUESTATTEMPT00000' => $attemptId])
+            ->expects(CancelSignInCommand::class, ['attemptId' => $attemptId])
             ->hiddenFrom('Member');
     }
 }

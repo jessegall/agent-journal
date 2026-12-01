@@ -12,18 +12,15 @@ use Tests\Architecture\Support\DomainFiles;
  */
 final class OldCodeWordsTest extends TestCase
 {
-    private const string OLD_NAME = '/^(?:Legacy|Old|Deprecated)[A-Z_]|[a-z](?:Legacy|Deprecated)(?:[A-Z_]|$)'
-        .'|^(?:legacy|deprecated)[A-Z_]|^(?:TerminalHandling|OpenJournalTerminal(?:Command|Handler)?)$/';
+    private const string OLD_NAME = '/^(?:Legacy|Old|Deprecated)[A-Z_]|[a-z](?:Legacy|Deprecated)(?:[A-Z_]|$)|^(?:legacy|deprecated)[A-Z_]|^(?:TerminalHandling|OpenJournalTerminal(?:Command|Handler)?)$/';
 
-    private const string OLD_COMMENT = '/\b(?:legacy|deprecated|the old (?:parser|code|way|version)|kept for now'
-        .'|until the cutover|stays until a cutover)\b/i';
+    private const string OLD_COMMENT = '/\b(?:legacy|deprecated|the old (?:parser|code|way|version)|kept for now|until the cutover|stays until a cutover)\b/i';
 
     /**
      * Files that name another program's older protocol in its own words, each with the program it describes.
      */
     private const array OTHER_PROGRAMS = [
         'app/Mcp/Support/Frame.php' => 'an MCP client that still sends the initialize of an earlier MCP protocol',
-        'app/Mcp/Support/RelayFrames.php' => 'the same MCP initialize, relayed',
         'app/Agents/Drivers/Codex/CodexSkills.php' => "Codex's own earlier skills folder",
         'app/Support/Rules/PackageRules.php' => "npm's --legacy-peer-deps flag",
     ];

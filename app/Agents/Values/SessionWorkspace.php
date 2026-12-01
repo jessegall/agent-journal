@@ -31,14 +31,6 @@ final readonly class SessionWorkspace
         return new self($workspace->mode, $workspace->environmentId, $agentId, $isWritable, $workspace->sourceType);
     }
 
-    /**
-     * Whether the source is a linked folder, which keeps the journal's own .journal folder.
-     */
-    public function isLinkedFolder(): bool
-    {
-        return $this->sourceType === ProjectSourceType::Binding;
-    }
-
     public function isWorktree(): bool
     {
         return $this->mode === WorkspaceMode::Worktree;
@@ -50,5 +42,21 @@ final readonly class SessionWorkspace
     public function worktree(): RelativeWorkspacePath
     {
         return RelativeWorkspacePath::agentWorktree($this->environmentId, $this->agentId);
+    }
+
+    /**
+     * The key of the worktree's reservation, as its preparation names its branch and folder: environment and agent.
+     */
+    public function worktreeReservation(): string
+    {
+        return "{$this->environmentId}/{$this->agentId}";
+    }
+
+    /**
+     * The worktree's branch, as its preparation (workspace-worktree.sh) makes it.
+     */
+    public function worktreeBranch(): string
+    {
+        return "refs/heads/journal/{$this->worktreeReservation()}";
     }
 }

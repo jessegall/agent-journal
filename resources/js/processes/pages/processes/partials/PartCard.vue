@@ -1,12 +1,8 @@
 <script setup lang="ts">
-import type {
-    PartOutputData,
-    PartSnapshotData,
-    ProblemData,
-} from '@generated/types/processes';
-import { computed } from 'vue';
-import PartOutput from './PartOutput.vue';
-import ProblemList from './ProblemList.vue';
+import type { PartOutputData, PartSnapshotData, ProblemData } from "@generated/types/processes";
+import { computed } from "vue";
+import PartOutput from "./PartOutput.vue";
+import ProblemList from "./ProblemList.vue";
 
 /**
  * One part of a run with its four observations as text: lifecycle with its own end, capture, the reader's reading
@@ -22,19 +18,17 @@ const props = defineProps<{
 
 const result = computed(() => {
     if (props.evidenceOnly) {
-        return 'evidence only';
+        return "evidence only";
     }
     if (props.part.receiptId !== null) {
         return `${props.part.outcome} (receipt ${props.part.receiptId})`;
     }
 
-    return props.part.resultId === null
-        ? 'result unavailable: not assessed'
-        : 'result unavailable';
+    return props.part.resultId === null ? "result unavailable: not assessed" : "result unavailable";
 });
 const exitText = computed(() => {
     if (props.part.receiptId !== null || props.part.problems.length === 0) {
-        return '';
+        return "";
     }
 
     return `Process ${props.part.end}. Output could not be interpreted.`;
@@ -49,8 +43,7 @@ const exitText = computed(() => {
             <p>Output removed</p>
         </template>
         <p>
-            Output {{ part.capture }}, after {{ part.elapsedSeconds }} seconds:
-            {{ JSON.stringify(part.bytes) }} bytes
+            Output {{ part.capture }}, after {{ part.elapsedSeconds }} seconds: {{ JSON.stringify(part.bytes) }} bytes
         </p>
         <p>Reading: {{ part.reading }}</p>
         <p>Result: {{ result }}</p>

@@ -1,0 +1,4 @@
+services:
+    agent-docker:
+        image: docker:28-dind-rootless
+        command: ["dockerd", "--host=unix:///run/agent-docker/docker.sock"]

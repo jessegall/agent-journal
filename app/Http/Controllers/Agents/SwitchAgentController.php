@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Agents;
+
+use App\Agents\Commands\SwitchAgent\SwitchAgentCommand;
+use App\Bus\Attributes\Dispatches;
+use App\Bus\Contracts\CommandBus;
+use App\Http\Requests\Agents\SwitchAgentRequest;
+use App\Http\Responses\PageActionAnswers;
+use Illuminate\Http\RedirectResponse;
+
+final readonly class SwitchAgentController
+{
+    #[Dispatches(SwitchAgentCommand::class)]
+    public function __invoke(
+        SwitchAgentRequest $request,
+        string $agent,
+        CommandBus $commands,
+        PageActionAnswers $answers,
+    ): RedirectResponse {
+        $commands->run($request->command($agent));
+
+        return $answers->back();
+    }
+}

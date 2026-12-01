@@ -6,25 +6,35 @@ namespace App\Agents\Commands\StartAgent;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\Bus\Contracts\AgentStartCommand;
 use App\Policies\AgentPolicy;
-use App\Sessions\StartReceipt;
 use App\Support\Command;
-use App\Values\StartRequest;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
- * Starts an agent for one request: its session, selection and credential in the command's transaction; a repeat of
- * the same request finds the same start, and nothing starts a driver before the commit.
+ * The owner starts a new agent on a driver and one of its accounts, with the model and effort chosen; its first run
+ * answers the first message it is sent. The answer is the new agent's id.
  *
- * @extends Command<StartReceipt>
+ * @extends Command<string>
  */
 #[Authorize(AgentPolicy::class, AccessType::Create)]
-final readonly class StartAgentCommand extends Command implements AgentStartCommand
+final readonly class StartAgentCommand extends Command
 {
-    public function __construct(public StartRequest $request) {}
+    /**
+     * The most characters an agent's name holds.
+     */
+    public const int NAME_CHARACTER_LIMIT = 255;
 
-    public function startedAgentId(): string
-    {
-        return $this->request->agentId;
-    }
+    public function __construct(
+        #[Required, Max(self::NAME_CHARACTER_LIMIT)]
+        public string $name,
+        #[Required]
+        public string $driver,
+        #[Required]
+        public string $accountId,
+        #[Required]
+        public string $model,
+        #[Required]
+        public string $effort,
+    ) {}
 }

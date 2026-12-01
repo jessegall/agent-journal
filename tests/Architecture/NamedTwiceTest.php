@@ -17,8 +17,7 @@ use Tests\TestCase;
 #[TimeLimit(seconds: 20, reason: 'It parses every test file, from the scan cache after the first run.')]
 final class NamedTwiceTest extends TestCase
 {
-    private const string HOW_TO_FIX = 'Make the record with the create verb, which gives it back; add the verb when the '
-        .'fixture has none.';
+    private const string HOW_TO_FIX = 'Make the record with the create verb, which gives it back; add the verb when the fixture has none.';
 
     private const string FIXTURE = 'tests/Fixtures/Architecture/NamedTwice/NamedTwiceChains.php';
 

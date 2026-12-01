@@ -69,7 +69,8 @@ final class AdmissionClaimTest extends TestCase
 
     public function test_a_command_that_can_outlast_its_wait_needs_room_the_disk_reports(): void
     {
-        config(['filesystems.disks.process-output.root' => base_path('storage/no-such-output-disk')]);
+        // A root under a file can never be made, so the disk cannot say how much room it has.
+        config(['filesystems.disks.process-output.root' => base_path('composer.json/output')]);
 
         $this->assertSame(
             [true, false],

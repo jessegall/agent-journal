@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { ReadReceiptPartData } from '@generated/types/web';
-import { useNotifications } from '@library/notifications';
-import { watch } from 'vue';
+import type { ReadReceiptPartData } from "@generated/types/web";
+import { useNotifications } from "@library/notifications";
+import { watch } from "vue";
 
 /**
  * A page's receipt part: while the page shows a target, the reader's own receipt of it, if any, becomes read, also

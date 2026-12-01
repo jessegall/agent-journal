@@ -65,8 +65,8 @@ final class JournalInboxesTest extends TestCase
         $this->journal->owner()->user('Sam')->sharedInbox('Owner', 'Sam');
         $chat = $this->journal->sharedInboxOf('Owner', 'Sam');
 
-        $first = $this->journal->post('Owner', $chat, 'Hello');
-        $second = $this->journal->post('Sam', $chat, 'Hi');
+        $first = $this->journal->postMessage('Owner', $chat, 'Hello');
+        $second = $this->journal->postMessage('Sam', $chat, 'Hi');
 
         $this->assertSame($first->number + 1, $second->number);
         $this->journal->assertMessageSent($chat, 'Owner', 'Hello')->assertMessageSent($chat, 'Sam', 'Hello', 0);
@@ -77,7 +77,7 @@ final class JournalInboxesTest extends TestCase
     {
         $this->journal->owner()->installInboxes();
 
-        $this->assertTrue(Inbox::findMain()->exists);
+        $this->assertTrue(Inbox::findNamed(Inbox::MAIN)->get()->exists);
     }
 
     public function test_a_seated_main_agent_is_the_main_inboxs_member(): void
@@ -87,7 +87,7 @@ final class JournalInboxesTest extends TestCase
 
         $this->journal->seatMainAgent($agent);
 
-        $this->assertNotNull(InboxMember::findActive(Inbox::findMain()->id, ActorReference::of($agent)));
+        $this->assertNotNull(InboxMember::findActive(Inbox::findNamed(Inbox::MAIN)->get()->id, ActorReference::of($agent)));
     }
 
     public function test_an_actors_own_inbox_is_made_once_and_found_again(): void

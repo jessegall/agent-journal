@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Accounts\Enums;
 
-use App\Agents\Drivers\Enums\DriverFailure;
 use App\Sessions\Enums\StartUnavailableReason;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Why the owner is told to look at a driver's accounts: no account is chosen, the chosen one must sign in again, it
- * is held while it changes, a request was refused as signed out, or the provider limits the account.
+ * Why the owner is told to look at a driver's accounts: no account is chosen, the chosen one must sign in again (also
+ * when a request was refused as signed out), it is held while it changes, or the provider limits the account.
  */
 #[TypeScript]
 enum AccountNoticeReason: string
@@ -18,7 +17,6 @@ enum AccountNoticeReason: string
     case NoAccount = 'no_account';
     case NeedsSignIn = 'needs_sign_in';
     case Maintenance = 'maintenance';
-    case SignInRefused = 'sign_in_rejected';
     case AccountLimited = 'account_limited';
 
     /**
@@ -31,19 +29,6 @@ enum AccountNoticeReason: string
             StartUnavailableReason::NeedsSignIn => self::NeedsSignIn,
             StartUnavailableReason::Maintenance => self::Maintenance,
             StartUnavailableReason::ChosenAccountMissing, StartUnavailableReason::ChosenAccountChanged => null,
-        };
-    }
-
-    /**
-     * The notice a driver failure leaves, or none for a failure the owner need not act on.
-     */
-    public static function forFailure(DriverFailure $failure): self|null
-    {
-        return match ($failure) {
-            DriverFailure::AuthenticationFailed => self::SignInRefused,
-            DriverFailure::RateLimit, DriverFailure::AccountOnHold, DriverFailure::BillingError,
-            DriverFailure::OrganizationNotAllowed => self::AccountLimited,
-            DriverFailure::ServerError, DriverFailure::Unknown => null,
         };
     }
 }

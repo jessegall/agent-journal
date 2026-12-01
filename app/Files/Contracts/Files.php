@@ -145,6 +145,12 @@ interface Files
     public function makeFolder(FilePath $folder, Permissions $permissions): void;
 
     /**
+     * Makes the user of the id the owner of the file or folder, as a container that runs as that user must own what it
+     * reads alone.
+     */
+    public function changeOwner(FilePath $path, int $userId): void;
+
+    /**
      * Removes a file or a link, never its target; a missing file is no failure.
      */
     public function delete(FilePath $file): void;

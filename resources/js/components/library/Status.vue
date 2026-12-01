@@ -13,42 +13,38 @@ import type { StatusState } from "./status";
  */
 // secondary draws the word in the second text colour, as the agent bar does.
 const props = defineProps<{
-  state: StatusState;
-  label?: string;
-  strong?: boolean;
-  secondary?: boolean;
-  live?: boolean;
+    state: StatusState;
+    label?: string;
+    strong?: boolean;
+    secondary?: boolean;
+    live?: boolean;
 }>();
 
 const look = computed(() => statusLooks[props.state]);
 const emphasised = computed(() => props.strong || look.value.strong);
 const wordLook = computed(() => {
-  if (emphasised.value) {
-    return "font-medium text-text";
-  }
+    if (emphasised.value) {
+        return "font-medium text-text";
+    }
 
-  return props.secondary ? "text-text-2" : "text-text-3";
+    return props.secondary ? "text-text-2" : "text-text-3";
 });
 </script>
 
 <template>
-  <span
-    :role="live ? 'status' : undefined"
-    class="inline-flex items-center gap-1.5 text-small whitespace-nowrap"
-    :class="[
-      wordLook,
-      look.mark === 'alert' && 'text-danger',
-      look.mark === 'spinner' && 'text-text-2',
-    ]"
-  >
-    <SwitchCase :value="look.mark">
-      <template #spinner><Spinner /></template>
-      <template #tick><Icon name="tick" size="md" /></template>
-      <template #alert><Icon name="alert" size="md" /></template>
-      <template #hollow><Dot tone="hollow" /></template>
-      <template #brand><Dot tone="brand" /></template>
-      <template #solid><Dot tone="solid" /></template>
-    </SwitchCase>
-    {{ label ?? look.word }}
-  </span>
+    <span
+        :role="live ? 'status' : undefined"
+        class="inline-flex items-center gap-1.5 text-small whitespace-nowrap"
+        :class="[wordLook, look.mark === 'alert' && 'text-danger', look.mark === 'spinner' && 'text-text-2']"
+    >
+        <SwitchCase :value="look.mark">
+            <template #spinner><Spinner /></template>
+            <template #tick><Icon name="tick" size="md" /></template>
+            <template #alert><Icon name="alert" size="md" /></template>
+            <template #hollow><Dot tone="hollow" /></template>
+            <template #brand><Dot tone="brand" /></template>
+            <template #solid><Dot tone="solid" /></template>
+        </SwitchCase>
+        {{ label ?? look.word }}
+    </span>
 </template>

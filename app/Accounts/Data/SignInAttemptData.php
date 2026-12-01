@@ -8,7 +8,6 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Models\Accounts\SignInAttempt;
-use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -27,8 +26,6 @@ final class SignInAttemptData extends Data
         public readonly SignInType $type,
         public readonly string|null $accountId,
         public readonly string|null $resultAccountId,
-        public readonly bool $isWaitingForAgents,
-        public readonly bool $isUnclaimed,
         public readonly SignInStatus $status,
         public readonly bool $isAwaitingSignIn,
         public readonly string $expiresAt,
@@ -39,13 +36,11 @@ final class SignInAttemptData extends Data
     {
         return new self(
             $attempt->id,
-            $attempt->account_protocol,
+            $attempt->driver,
             $attempt->method,
             $attempt->type,
             $attempt->account_id,
-            $attempt->resultAccount?->id,
-            $attempt->isWaitingForAgents(),
-            $attempt->isUnclaimedSince(CarbonImmutable::now()),
+            $attempt->result_account_id,
             $attempt->status,
             $attempt->status->isAwaitingSignIn(),
             $attempt->expires_at->toIso8601String(),

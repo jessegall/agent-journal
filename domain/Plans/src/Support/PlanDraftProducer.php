@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use App\Accounts\DraftAnswers;
 use App\Data\Pages\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
 use App\Navigation\Contracts\DraftProducer;
+use App\Web\Drafts\DraftAnswers;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
 
@@ -43,7 +43,7 @@ final readonly class PlanDraftProducer implements DraftProducer
 
         return DraftedRecordData::from([
             'fields' => [
-                'title' => $draft->cutTo(1, Plan::TITLE_CHARACTER_LIMIT),
+                'title' => $draft->firstAnswerCutTo(Plan::TITLE_CHARACTER_LIMIT),
                 'brief' => rtrim($draft->to(2), '.')."; before it starts: {$draft->to(3)}",
                 'type' => PlanType::cases()[0]->value,
             ],

@@ -9,6 +9,7 @@ use App\Exceptions\SkillKeyInvalid;
 use App\Reads\Values\MarkdownPart;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Enums\ConditionOutcome;
+use App\Skills\Values\SkillAvailability;
 use App\Skills\Values\SkillContext;
 use App\Skills\Values\StartProfile;
 use App\Values\DriverKey;
@@ -48,7 +49,7 @@ final class SkillContractsTest extends TestCase
             TestActors::agentIdentity(3),
             TestIds::of(4),
             'main',
-            StartProfile::profileFree(),
+            StartProfile::profileFree(SkillAvailability::everything()),
             DriverKey::from('codex'),
             ProviderKey::from('openai'),
         );

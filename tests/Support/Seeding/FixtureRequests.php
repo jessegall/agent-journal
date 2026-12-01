@@ -8,14 +8,14 @@ use App\Access\Contracts\AuthoritySource;
 use App\Access\Values\OwnerAuthority;
 use App\Actors\Contracts\AgentTexts;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Agents\Drivers\Capabilities\DriverCapabilities;
-use App\Agents\Drivers\Enums\ToolAllowance;
-use App\Agents\Drivers\Hooks\DriverReplies;
 use App\Api\Hooks\AgentStateMachine;
 use App\Api\SignedCall;
 use App\Bus\OutsideCommandAllowance;
+use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverReplies;
+use App\Drivers\Hooks\Enums\ToolAllowance;
 use App\Models\Access\User;
-use App\Models\Sessions\SessionProcess;
+use App\Sessions\Enums\TransportProfileType;
 use App\States\HookAnswer;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
@@ -219,7 +219,7 @@ final class FixtureRequests
             $target->sessionId,
             new SignedCall($callId, CarbonImmutable::now(), str_repeat('a', 64)),
             null,
-            SessionProcess::resolveTransportOfSession($target->sessionId),
+            TransportProfileType::Mcp,
         ));
         $this->app->make(CurrentActorSetter::class)->set(
             ActorReference::forAgent($target->agentId),

@@ -26,8 +26,6 @@ use App\Values\ProfileScript;
 use App\Values\ProfileSnapshot;
 use App\Values\ProfileStartPolicy;
 use App\Values\ScriptSource;
-use App\Values\SupervisorProfile;
-use App\Values\SupervisorRoutes;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,13 +36,10 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string $profile_id
  * @property int $revision
  * @property ProfileBase $base
- * @property string $instructions
+ * @property string|null $instructions
  * @property ModelTier $preferred_tier
- * @property list<string>|null $skill_allowlist
- * @property list<string> $required_skills
  * @property ProfileStartPolicy $start_policy
  * @property ProfileAuthorization $authorization
- * @property SupervisorRoutes $supervisor
  * @property InstancePolicy $instances
  * @property ScriptSource $script_source
  * @property CompiledScript|null $compiled_script
@@ -66,9 +61,6 @@ final class ProfileRevision extends JournalModel implements ReadableModel
 
     /**
      * @return array<string, string>
-     *
-     * @column skill_allowlist list<string>|null
-     * @column required_skills list<string>
      */
     protected function casts(): array
     {
@@ -76,11 +68,8 @@ final class ProfileRevision extends JournalModel implements ReadableModel
             'revision' => 'integer',
             'base' => ProfileBaseCast::class,
             'preferred_tier' => ModelTier::class,
-            'skill_allowlist' => 'array',
-            'required_skills' => 'array',
             'start_policy' => ProfileStartPolicy::class,
             'authorization' => ProfileAuthorization::class,
-            'supervisor' => SupervisorRoutes::class,
             'instances' => InstancePolicy::class,
             'script_source' => ScriptSource::class,
             'compiled_script' => CompiledScript::class,
@@ -107,11 +96,8 @@ final class ProfileRevision extends JournalModel implements ReadableModel
         $profileRevision->base = $definition->base;
         $profileRevision->instructions = $definition->instructions;
         $profileRevision->preferred_tier = $definition->preferredTier;
-        $profileRevision->skill_allowlist = $definition->skillAllowlist;
-        $profileRevision->required_skills = $definition->requiredSkills;
         $profileRevision->start_policy = $definition->start;
         $profileRevision->authorization = $definition->authorization;
-        $profileRevision->supervisor = $definition->supervisor;
         $profileRevision->instances = $definition->instances;
         $profileRevision->script_source = $source;
         $profileRevision->compiled_script = $compiled;
@@ -186,29 +172,6 @@ final class ProfileRevision extends JournalModel implements ReadableModel
             ->mapWithKeys(fn (self $revision) => [
                 (string) $revision->getAttribute('profile_key') => $revision->script_source,
             ])->all();
-    }
-
-    /**
-     * @return list<SupervisorProfile>
-     */
-    public static function resolveCurrentSupervisorProfiles(): array
-    {
-        $profiles = [];
-
-        self::query()
-            ->currentOfUnretiredProfiles()
-            ->select(['profile_revisions.*', 'profiles.key as profile_key'])
-            ->chunkById(50, function ($revisions) use (&$profiles): void {
-                foreach ($revisions as $revision) {
-                    $profiles[] = new SupervisorProfile(
-                        ProfileKey::from((string) $revision->getAttribute('profile_key')),
-                        $revision->supervisor,
-                        $revision->authorization,
-                    );
-                }
-            }, 'profile_revisions.id', 'id');
-
-        return $profiles;
     }
 
     /**

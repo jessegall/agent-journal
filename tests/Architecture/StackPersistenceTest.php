@@ -22,9 +22,9 @@ final class StackPersistenceTest extends TestCase
     private const array SHARED_PATH = [
         'app/States/Mutations/StatePush.php',
         'app/States/EngineStacks.php',
-        'app/Hooks/Pipes/Answer/SaveCall.php',
+        'app/Drivers/Hooks/Pipes/Answer/SaveCall.php',
         'app/Sessions/States/Support/SessionStateLifecycle.php',
-        'app/Hooks/HookHistoryRetention.php',
+        'app/Drivers/Hooks/HookHistoryRetention.php',
         'app/Models/Agents/AgentStackRow.php',
     ];
 

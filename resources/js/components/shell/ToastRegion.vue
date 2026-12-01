@@ -21,9 +21,7 @@ const toasts = useToasts();
 const bell = useBellPanel();
 const { toasts: shown, summary, announcement, isQuiet } = toasts;
 const region = ref<HTMLElement | null>(null);
-const hasOutcomesToShow = computed(
-  () => !isQuiet.value && (shown.value.length > 0 || summary.value.length > 0),
-);
+const hasOutcomesToShow = computed(() => !isQuiet.value && (shown.value.length > 0 || summary.value.length > 0));
 const page = usePage();
 const { viewer } = useAppContext();
 
@@ -31,29 +29,25 @@ const { viewer } = useAppContext();
  * Only the tab that holds the presentation claim shows new arrivals; every other tab only counts them.
  */
 onNotificationArrivals((arrivals) => {
-  const userId = viewer.value.id;
+    const userId = viewer.value.id;
 
-  if (userId === undefined || !holdsPresentation(userId)) {
-    return;
-  }
+    if (userId === undefined || !holdsPresentation(userId)) {
+        return;
+    }
 
-  notificationToasts(arrivals, page.url).forEach((outcome) =>
-    toasts.show(outcome),
-  );
+    notificationToasts(arrivals, page.url).forEach((outcome) => toasts.show(outcome));
 });
 
 /**
  * A page action's flashed notice shows as a success toast, once, on the page it came back to.
  */
 const stopHearingFlash = router.on("flash", (event) =>
-  flashedNoticeToast(event.detail.flash, page.url).forEach((outcome) =>
-    toasts.show(outcome),
-  ),
+    flashedNoticeToast(event.detail.flash, page.url).forEach((outcome) => toasts.show(outcome)),
 );
 onBeforeUnmount(stopHearingFlash);
 
 function holdsFocus(element: Element | null): boolean {
-  return element !== null && region.value?.contains(element) === true;
+    return element !== null && region.value?.contains(element) === true;
 }
 
 /**
@@ -61,104 +55,86 @@ function holdsFocus(element: Element | null): boolean {
  * focus was inside what went.
  */
 async function afterRemoval(hadFocus: boolean): Promise<void> {
-  await nextTick();
+    await nextTick();
 
-  if (!hadFocus) {
-    return;
-  }
+    if (!hadFocus) {
+        return;
+    }
 
-  const next = region.value?.querySelector<HTMLElement>("a, button");
+    const next = region.value?.querySelector<HTMLElement>("a, button");
 
-  if (next) {
-    next.focus();
+    if (next) {
+        next.focus();
 
-    return;
-  }
+        return;
+    }
 
-  bell.focusBell();
+    bell.focusBell();
 }
 
 function dismiss(key: string, event: Event): void {
-  const hadFocus = holdsFocus(event.currentTarget as Element | null);
-  toasts.dismiss(key);
-  void afterRemoval(hadFocus);
+    const hadFocus = holdsFocus(event.currentTarget as Element | null);
+    toasts.dismiss(key);
+    void afterRemoval(hadFocus);
 }
 
 function dismissSummary(event: Event): void {
-  const hadFocus = holdsFocus(event.currentTarget as Element | null);
-  toasts.dismissSummary();
-  void afterRemoval(hadFocus);
+    const hadFocus = holdsFocus(event.currentTarget as Element | null);
+    toasts.dismissSummary();
+    void afterRemoval(hadFocus);
 }
 
 function openBell(): void {
-  toasts.dismissSummary();
-  bell.open();
+    toasts.dismissSummary();
+    bell.open();
 }
 
 function quiet(event: Event): void {
-  const hadFocus = holdsFocus(event.currentTarget as Element | null);
-  toasts.quietForUser();
-  void afterRemoval(hadFocus);
+    const hadFocus = holdsFocus(event.currentTarget as Element | null);
+    toasts.quietForUser();
+    void afterRemoval(hadFocus);
 }
 </script>
 
 <template>
-  <div>
-    <p role="status" aria-live="polite" class="sr-only">{{ announcement }}</p>
-    <template v-if="hasOutcomesToShow">
-      <section
-        ref="region"
-        aria-label="Outcomes"
-        class="fixed right-4 bottom-26 z-(--z-toast) flex w-[min(360px,calc(100vw-32px))] flex-col gap-2"
-      >
-        <template v-for="toast in shown" :key="toast.key">
-          <div
-            class="flex animate-[toast-in_var(--duration-pop)_var(--ease-journal)] items-center gap-2.5 rounded-menu border bg-raised px-3 py-[9px] text-small text-text-2 shadow-pop"
-            :class="
-              toast.type === 'failure' ? 'border-danger' : 'border-border-2'
-            "
-            @mouseenter="toasts.hold(toast.key, 'hover')"
-            @mouseleave="toasts.release(toast.key, 'hover')"
-            @focusin="toasts.hold(toast.key, 'focus')"
-            @focusout="toasts.release(toast.key, 'focus')"
-          >
-            <template v-if="toast.type === 'failure'">
-              <Icon name="warn" :size="14" class="shrink-0 text-danger" />
-            </template>
-            <p
-              class="m-0 line-clamp-3 min-w-0 flex-1 [overflow-wrap:anywhere]"
-              :title="toast.title"
+    <div>
+        <p role="status" aria-live="polite" class="sr-only">{{ announcement }}</p>
+        <template v-if="hasOutcomesToShow">
+            <section
+                ref="region"
+                aria-label="Outcomes"
+                class="fixed top-20 right-4 z-(--z-toast) flex w-[min(360px,calc(100vw-32px))] flex-col gap-2"
             >
-              {{ toast.title }}
-            </p>
-            <Button variant="bordered" size="sm" :href="toast.href"
-              >Open</Button
-            >
-            <Button
-              variant="bordered"
-              size="sm"
-              @click="dismiss(toast.key, $event)"
-              >Dismiss</Button
-            >
-          </div>
+                <template v-for="toast in shown" :key="toast.key">
+                    <div
+                        class="flex animate-[toast-in_var(--duration-pop)_var(--ease-journal)] items-center gap-2.5 rounded-menu border bg-raised px-3 py-[9px] text-small text-text-2 shadow-pop"
+                        :class="toast.type === 'failure' ? 'border-danger' : 'border-border-2'"
+                        @mouseenter="toasts.hold(toast.key, 'hover')"
+                        @mouseleave="toasts.release(toast.key, 'hover')"
+                        @focusin="toasts.hold(toast.key, 'focus')"
+                        @focusout="toasts.release(toast.key, 'focus')"
+                    >
+                        <template v-if="toast.type === 'failure'">
+                            <Icon name="warn" :size="14" class="shrink-0 text-danger" />
+                        </template>
+                        <p class="m-0 line-clamp-3 min-w-0 flex-1 [overflow-wrap:anywhere]" :title="toast.title">
+                            {{ toast.title }}
+                        </p>
+                        <Button variant="bordered" size="sm" :href="toast.href">Open</Button>
+                        <Button variant="bordered" size="sm" @click="dismiss(toast.key, $event)">Dismiss</Button>
+                    </div>
+                </template>
+                <template v-if="summary.length > 0">
+                    <div
+                        class="flex items-center gap-2.5 rounded-menu border border-border-2 bg-raised px-3 py-[9px] text-small text-text-2 shadow-pop"
+                    >
+                        <p class="m-0 min-w-0 flex-1">{{ summary.length }} more outcomes</p>
+                        <Button variant="bordered" size="sm" @click="openBell">Show in notifications</Button>
+                        <Button variant="bordered" size="sm" @click="dismissSummary">Dismiss</Button>
+                    </div>
+                </template>
+                <TextLink variant="quiet" class="self-end" @click="quiet"> Hide pop-ups for now </TextLink>
+            </section>
         </template>
-        <template v-if="summary.length > 0">
-          <div
-            class="flex items-center gap-2.5 rounded-menu border border-border-2 bg-raised px-3 py-[9px] text-small text-text-2 shadow-pop"
-          >
-            <p class="m-0 min-w-0 flex-1">{{ summary.length }} more outcomes</p>
-            <Button variant="bordered" size="sm" @click="openBell"
-              >Show in notifications</Button
-            >
-            <Button variant="bordered" size="sm" @click="dismissSummary"
-              >Dismiss</Button
-            >
-          </div>
-        </template>
-        <TextLink variant="quiet" class="self-end" @click="quiet">
-          Hide pop-ups for now
-        </TextLink>
-      </section>
-    </template>
-  </div>
+    </div>
 </template>

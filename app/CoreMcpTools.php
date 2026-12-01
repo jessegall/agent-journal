@@ -7,7 +7,6 @@ namespace App;
 use App\Mcp\Contracts\McpRegistration;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Resources\OverviewResource;
-use App\Mcp\Tools\CapabilitiesReadTool;
 use App\Mcp\Tools\JournalTool;
 use App\Mcp\Tools\OverviewReadTool;
 use App\Mcp\Tools\SearchTool;
@@ -23,7 +22,6 @@ final class CoreMcpTools
      */
     private const array ORIENTATION_TOOLS = [
         OverviewReadTool::class,
-        CapabilitiesReadTool::class,
         SearchTool::class,
     ];
 

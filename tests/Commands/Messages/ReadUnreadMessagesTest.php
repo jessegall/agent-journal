@@ -27,8 +27,8 @@ final class ReadUnreadMessagesTest extends TestCase
     {
         $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
         $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
-        $this->journal->post('Owner', $chat, 'Start the build.');
-        $this->journal->post('Owner', $chat, 'Then the tests.');
+        $this->journal->postMessage('Owner', $chat, 'Start the build.');
+        $this->journal->postMessage('Owner', $chat, 'Then the tests.');
 
         $first = $this->journal->actAs('Planner')->run(new ReadUnreadMessagesCommand());
         $second = $this->journal->run(new ReadUnreadMessagesCommand());
@@ -46,7 +46,7 @@ final class ReadUnreadMessagesTest extends TestCase
         $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
 
         foreach (range(1, ReadUnreadMessagesCommand::LIMIT + 1) as $number) {
-            $this->journal->post('Owner', $chat, "Step {$number}.");
+            $this->journal->postMessage('Owner', $chat, "Step {$number}.");
         }
 
         Event::fake([MessageRead::class]);

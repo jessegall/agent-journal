@@ -11,7 +11,6 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\ListenerRegistry;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentStackRow;
-use App\Sessions\StartSessions;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -41,7 +40,6 @@ use Domain\Tasks\Tests\TestCase;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Event;
 use RuntimeException;
-use Tests\Fixtures\Agents\TestSelections;
 use Tests\Fixtures\Tasks\FailsAfterPush;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
@@ -227,11 +225,9 @@ final class StartTaskTest extends TestCase
 
     public function test_the_start_and_its_repeat_each_name_the_actor_that_started_the_task(): void
     {
-        $agent = $this->journal->idleAgent('Worker', 'main-agent')->agentCalled('Worker');
-
-        $this->session = $this->app->make(StartSessions::class)
-            ->start($agent, TestSelections::of('claude-code'), TestSelections::requestId())
-            ->session;
+        $this->session = $this->journal->idleAgent('Worker')
+            ->startSession('Worker', 'Worker')
+            ->sessionCalled('Worker');
 
         $task = $this->tasks()->createTask('task');
         $started = $this->received(TaskStarted::class);
@@ -264,11 +260,9 @@ final class StartTaskTest extends TestCase
 
     public function test_a_failure_after_the_push_leaves_no_task_run_or_stack_change(): void
     {
-        $agent = $this->journal->idleAgent('Worker', 'main-agent')->agentCalled('Worker');
-
-        $this->session = $this->app->make(StartSessions::class)
-            ->start($agent, TestSelections::of('claude-code'), TestSelections::requestId())
-            ->session;
+        $this->session = $this->journal->idleAgent('Worker')
+            ->startSession('Worker', 'Worker')
+            ->sessionCalled('Worker');
 
         $task = $this->tasks()->createTask('task');
         $stackRows = AgentStackRow::query()->withoutGlobalScopes()->count();

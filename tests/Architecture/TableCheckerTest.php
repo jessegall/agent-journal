@@ -21,8 +21,7 @@ final class TableCheckerTest extends TestCase
 {
     private const string TABLE_TWICE = 'creates table notes, which %s also creates';
 
-    private const string FILE_NAME_TWICE = 'has the migration file name 2026_01_01_000000_create_tasks_table.php, '
-        .'as does %s';
+    private const string FILE_NAME_TWICE = 'has the migration file name 2026_01_01_000000_create_tasks_table.php, as does %s';
 
     private const string TABLE_CHANGED = 'changes table tasks of Tasks from database/migrations';
 

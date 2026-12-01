@@ -7,16 +7,11 @@ namespace App\Events\Accounts;
 use App\Accounts\Contracts\ShownOnAccounts;
 
 /**
- * An account became or stopped being the one new agents start on, or its model or effort for new agents changed.
+ * An account's start defaults changed: its model, its effort, or whether it is its driver's default.
  */
 final readonly class AccountStartDefaultsChanged implements AccountEvent, ShownOnAccounts
 {
-    public function __construct(public string $driver, public string $accountId) {}
-
-    public function driver(): string
-    {
-        return $this->driver;
-    }
+    public function __construct(public string $accountId, public string $driver) {}
 
     public function subjectId(): string
     {

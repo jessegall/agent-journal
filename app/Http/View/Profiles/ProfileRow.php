@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\View\Profiles;
+
+use App\Models\Profiles\Profile;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One profile in the list: its key, its label and what it is for.
+ */
+#[TypeScript]
+final class ProfileRow extends Data
+{
+    public function __construct(
+        public readonly string $key,
+        public readonly string $label,
+        public readonly string $description,
+    ) {}
+
+    public static function fromProfile(Profile $profile): self
+    {
+        return new self($profile->key, $profile->label, $profile->description);
+    }
+}

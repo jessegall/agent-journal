@@ -10,7 +10,7 @@ namespace App\Projects\Values;
 final readonly class CataloguePage
 {
     /**
-     * @param  list<array{id: string, label: string, access: string, current: bool}>  $projects
+     * @param  list<array{id: string, label: string, access: string, current: bool, folder: string|null}>  $projects
      */
-    public function __construct(public array $projects, public string|null $nextAfterId) {}
+    public function __construct(public array $projects, public string|null $nextAfterId, public int $revision) {}
 }

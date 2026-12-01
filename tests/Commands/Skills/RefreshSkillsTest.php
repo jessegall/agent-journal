@@ -8,7 +8,6 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Models\Agents\AgentSession;
 use App\Models\Skills\SkillGeneration;
-use App\Sessions\Enums\SessionStatus;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use App\Skills\CoreSkills;
@@ -21,7 +20,6 @@ use App\Skills\Values\SkillDraft;
 use App\Support\DomainRegistry;
 use App\Values\SkillOwner;
 use Illuminate\Database\DatabaseManager;
-use Tests\Fixtures\Agents\TestSelections;
 use Tests\Fixtures\Skills\Guide\BrokenGuideSkill;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -148,13 +146,7 @@ final class RefreshSkillsTest extends TestCase
 
     private function start(): AgentSession
     {
-        $agent = $this->journal->idleAgent('Main', 'main-agent')->agentCalled('Main');
-        $session = new AgentSession()->forceFill(TestSelections::sessionColumns());
-        $session->agent_id = $agent->id;
-        $session->status = SessionStatus::Active;
-        $session->save();
-
-        return $session;
+        return $this->journal->idleAgent('Main')->startSession('Main', 'Main')->sessionCalled('Main');
     }
 
     /**

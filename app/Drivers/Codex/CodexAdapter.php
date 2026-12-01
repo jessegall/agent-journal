@@ -1,0 +1,252 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Codex;
+
+use App\Actors\Contracts\AgentTexts;
+use App\Agents\Inputs\Values\FileChanges;
+use App\Agents\Inputs\Values\PromptDetails;
+use App\Agents\Inputs\Values\SessionEndDetails;
+use App\Agents\Inputs\Values\StopDetails;
+use App\Drivers\Codex\Enums\CodexTool;
+use App\Drivers\Contracts\DriverAdapter;
+use App\Drivers\Contracts\DriverCall;
+use App\Drivers\Hooks\BackgroundCommandGuard;
+use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverReplies;
+use App\Drivers\Hooks\DriverReply;
+use App\Drivers\Hooks\Enums\HookEvent;
+use App\Drivers\Hooks\Enums\RewriteSupport;
+use App\Drivers\Hooks\Enums\ToolAllowance;
+use App\Drivers\Hooks\GuardedFiles;
+use App\Drivers\Hooks\HookPayload;
+use App\Drivers\Hooks\JournalToolCall;
+use App\Drivers\Hooks\JournalTools;
+use App\Drivers\Hooks\JudgedCall;
+use App\Exceptions\UnsupportedHook;
+use App\Files\Enums\FileAccess;
+use App\Processes\Contracts\ShellCommandParser;
+use App\Processes\Enums\ShellDialect;
+use App\States\HookAnswer;
+use App\Support\Inputs\FileEditRequested;
+use App\Support\Inputs\PromptSubmitted;
+use App\Support\Inputs\SessionEnded;
+use App\Support\Inputs\SessionStarted;
+use App\Support\Inputs\ShellCommandRequested;
+use App\Support\Inputs\StopRequested;
+use App\Support\Inputs\Values\DriverToolInput;
+use App\Support\Inputs\Values\HookIdentity;
+
+/**
+ * Reads Codex's hook payloads into the journal's inputs and renders its answers as Codex replies. Codex takes a
+ * rewritten command only with a native allow, which the journal never sends, so a rewrite is refused with the journal
+ * run alternative.
+ */
+final readonly class CodexAdapter implements DriverAdapter
+{
+    public const string PROTOCOL = 'codex';
+
+    private const string DRIVER = 'Codex';
+
+    private const ToolAllowance ALLOWANCE = ToolAllowance::NoDecision;
+
+    public const array NATIVE_EVENTS = [
+        'SessionStart',
+        'UserPromptSubmit',
+        'PreToolUse',
+        'PostToolUse',
+        'Stop',
+        'SessionEnd',
+    ];
+
+    public const array NATIVE_CHILD_TOOLS = [
+        'collaboration.spawn_agent',
+        'collaboration.wait_agent',
+        'collaboration.send_message',
+        'collaboration.followup_task',
+        'collaboration.interrupt_agent',
+        'collaboration.list_agents',
+    ];
+
+    public function __construct(
+        private ShellCommandParser $parser,
+        private JournalTools $journalTools,
+        private GuardedFiles $files,
+        private BackgroundCommandGuard $backgrounding,
+    ) {}
+
+    public static function hookProtocol(): string
+    {
+        return self::PROTOCOL;
+    }
+
+    public function journalToolRules(): array
+    {
+        return [];
+    }
+
+    public function hookCommand(): string
+    {
+        return 'journal-hook '.self::hookProtocol();
+    }
+
+    /**
+     * Codex writes rollout-<time>-<session id>.jsonl.
+     */
+    public function namesTranscriptOf(string $fileName, string $nativeId): bool
+    {
+        return str_starts_with($fileName, 'rollout-') && str_ends_with($fileName, '-'.$nativeId.'.jsonl');
+    }
+
+    /**
+     * Codex keeps large tool outputs in the transcript.
+     */
+    public function hasOutputsBesideTranscript(): bool
+    {
+        return false;
+    }
+
+    public static function nativeEvents(): array
+    {
+        return self::NATIVE_EVENTS;
+    }
+
+    public static function nativeChildTools(): array
+    {
+        return self::NATIVE_CHILD_TOOLS;
+    }
+
+    public function capabilities(): DriverCapabilities
+    {
+        return new DriverCapabilities(
+            self::DRIVER,
+            'Codex 0.165.0, hook payloads captured on 2026-11-17',
+            ['onSessionStart', 'onPrompt', 'onShellCommand', 'onFileEdit', 'onStop', 'onToolFinished', 'onSessionEnd'],
+            RewriteSupport::NeedsApproval,
+        );
+    }
+
+    public function callFor(HookPayload $hookInput, HookIdentity $hook): DriverCall
+    {
+        $event = $hookInput->event()->getOrCall(
+            UnsupportedHook::throwing()->for(self::DRIVER, $hookInput->hookEventName),
+        );
+
+        return match ($event) {
+            HookEvent::SessionStart => new JudgedCall(
+                new SessionStarted($hook, $hookInput->startDetails()),
+                fn (HookAnswer $answer, AgentTexts $texts) => DriverReplies::observation(
+                    HookEvent::SessionStart,
+                    $answer,
+                    $texts,
+                ),
+            ),
+            HookEvent::UserPromptSubmit => new JudgedCall(
+                new PromptSubmitted(
+                    $hook,
+                    new PromptDetails(
+                        $hookInput->nativePromptId() ?? $hook->hookId,
+                        $hookInput->promptText(),
+                        $hookInput->nativePromptId(),
+                    ),
+                ),
+                fn (HookAnswer $answer, AgentTexts $texts) => DriverReplies::prompt($answer, $texts),
+            ),
+            HookEvent::PreToolUse => $this->toolCall($hookInput, $hook),
+            HookEvent::PostToolUse => $this->callsJournalTools($hookInput)
+                ? JournalToolCall::finished()
+                : JudgedCall::forFinishedTool($hook, $hookInput),
+            HookEvent::Stop => new JudgedCall(
+                new StopRequested($hook, new StopDetails(
+                    $hook->hookId,
+                    $hookInput->isAfterRefusedStop(),
+                    $hookInput->closingWords(),
+                )),
+                fn (HookAnswer $answer, AgentTexts $texts) => DriverReplies::stop($answer, $texts),
+            ),
+            HookEvent::SessionEnd => new JudgedCall(
+                new SessionEnded($hook, new SessionEndDetails($hookInput->endReason())),
+                fn (HookAnswer $answer, AgentTexts $texts) => DriverReplies::observation(
+                    HookEvent::SessionEnd,
+                    $answer,
+                    $texts,
+                ),
+            ),
+            HookEvent::StopFailure => throw UnsupportedHook::for(self::DRIVER, $hookInput->hookEventName),
+        };
+    }
+
+    public function renderShell(HookAnswer $answer, DriverToolInput $original, AgentTexts $texts): DriverReply
+    {
+        return DriverReplies::shell($answer, $original, RewriteSupport::NeedsApproval, self::ALLOWANCE, $texts);
+    }
+
+    public function renderStop(HookAnswer $answer, AgentTexts $texts): DriverReply
+    {
+        return DriverReplies::stop($answer, $texts);
+    }
+
+    /**
+     * After a call to the journal's own tools nothing walks the stack again; after any other tool the journal is told.
+     */
+    private function callsJournalTools(HookPayload $hookInput): bool
+    {
+        $tool = CodexTool::tryFrom($hookInput->toolNameText());
+
+        return $this->journalTools->names($hookInput->toolNameText())
+            || ($tool instanceof CodexTool && $tool->discoversJournalTools());
+    }
+
+    private function toolCall(HookPayload $hookInput, HookIdentity $hook): DriverCall
+    {
+        $journalCall = JournalToolCall::starting(self::ALLOWANCE);
+
+        if ($this->journalTools->names($hookInput->toolNameText())) {
+            return $journalCall;
+        }
+
+        $tool = CodexTool::named($hookInput->toolNameText());
+
+        if ($tool->drivesBackgroundTerminal()) {
+            return $this->backgrounding->refusal();
+        }
+
+        if ($tool->canReadResources()) {
+            $this->journalTools->requireJournalResource(self::DRIVER, $hookInput);
+        }
+
+        if ($tool->discoversJournalTools()) {
+            return $journalCall;
+        }
+
+        $original = $hookInput->toolArguments();
+
+        if ($tool->isShell()) {
+            $command = $this->parser->parse($hookInput->argument('command'), ShellDialect::Bash);
+
+            if ($this->backgrounding->isInLine($command)) {
+                return $this->backgrounding->refusal();
+            }
+
+            return $this->files->guardShell($hook, $command, fn () => new JudgedCall(
+                new ShellCommandRequested($hook, $command, $hookInput->workFolder()),
+                fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
+            ));
+        }
+
+        $changes = FileChanges::fromPatch($hookInput->argument('command'));
+
+        $edit = new FileEditRequested($hook, $changes);
+
+        return $this->files->callUnlessRefused(
+            $hook,
+            FileAccess::Write,
+            $changes->paths(),
+            fn () => new JudgedCall(
+                $edit,
+                fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
+            ),
+        );
+    }
+}

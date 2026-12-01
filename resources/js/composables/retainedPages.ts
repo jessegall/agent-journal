@@ -1,5 +1,5 @@
-import { watch } from 'vue';
-import { liveGeneration } from './useLiveConnection';
+import { watch } from "vue";
+import { liveGeneration } from "./useLiveConnection";
 
 /**
  * The one way a retained list receives a reconnect: each mounted list that keeps pages registers what it reads again,

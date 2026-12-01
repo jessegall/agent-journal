@@ -10,8 +10,7 @@ use App\Policies\AccountPolicy;
 use App\Support\Command;
 
 /**
- * The owner sets what new agents start with on one account: whether it is the account new agents start on, and the
- * model and effort they run there; none keeps the driver's own.
+ * The owner sets the model and effort agents of an account start with, and whether it is its driver's default account.
  *
  * @extends Command<null>
  */
@@ -20,8 +19,8 @@ final readonly class SetStartDefaultsCommand extends Command
 {
     public function __construct(
         public string $accountId,
-        public bool $isDefault,
         public string|null $model,
         public string|null $effort,
+        public bool $isDefault,
     ) {}
 }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
-use App\Accounts\Commands\BeginSignIn\BeginSignInCommand;
-use App\Accounts\Commands\BeginSignInAgain\BeginSignInAgainCommand;
+use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
+use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Profiles\Exceptions\SignInReceiptUnnamed;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -60,17 +60,17 @@ final class SignInReceiptInput extends Data
     public function command(): string
     {
         if ($this->isRenewal()) {
-            return BeginSignInAgainCommand::class;
+            return SignInAgainCommand::class;
         }
 
-        return BeginSignInCommand::class;
+        return StartSignInCommand::class;
     }
 
     public function target(): string
     {
         return match (true) {
-            is_string($this->account) => BeginSignInAgainCommand::targetOf($this->account),
-            is_string($this->driver) => BeginSignInCommand::targetOf($this->driver),
+            is_string($this->account) => SignInAgainCommand::targetOf($this->account),
+            is_string($this->driver) => StartSignInCommand::targetOf($this->driver),
             default => throw SignInReceiptUnnamed::for($this->key),
         };
     }

@@ -9,7 +9,6 @@ use App\Assignments\Contracts\AssigneeResolver;
 use App\Assignments\Contracts\AssignmentResolver;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\CommandRules\Enums\ReadView;
-use App\Http\Components\Collection\LayoutRowData;
 use App\States\Contracts\Work\CurrentState;
 use App\States\Frames\Frame;
 use App\States\References\SubjectReference;
@@ -73,21 +72,6 @@ final readonly class PlanResolver implements PlanResolverContract
             $total,
             $this->selection($filters, $focused),
         );
-    }
-
-    /** @return list<LayoutRowData> */
-    public function preview(PlanFilters $filters, int $limit): array
-    {
-        $records = $this->listed($filters)
-            ->listOrder($this->focusedPlanId())
-            ->limit($limit)
-            ->get(['id', 'title', 'status']);
-
-        return array_values($records->map(fn (Plan $plan) => LayoutRowData::build()
-            ->key($plan->id)
-            ->label($plan->title)
-            ->value(ucfirst($plan->status->value))
-            ->finish())->all());
     }
 
     public function assignedToCaller(AssignedPlanFilters $filters): AssignedPlanList

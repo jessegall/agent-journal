@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Accounts\Data;
 
-use App\Accounts\Data\Support\OptionalOrMissing;
-use App\Accounts\Values\MonthCost;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,22 +14,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AccountMonthCostData extends Data
 {
-    use OptionalOrMissing;
-
     public function __construct(
         public readonly string $usd,
         public readonly int $observations,
         public readonly string $monthStart,
         public readonly string $lastObservedAt,
     ) {}
-
-    public static function fromCost(MonthCost $cost): self
-    {
-        return new self(
-            $cost->usd->amount,
-            $cost->observations,
-            $cost->monthStart->toIso8601String(),
-            $cost->lastObservedAt->toIso8601String(),
-        );
-    }
 }

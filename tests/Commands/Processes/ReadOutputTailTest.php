@@ -49,4 +49,18 @@ final class ReadOutputTailTest extends TestCase
             [$read->actor_id, $read->first_byte, $read->end_byte],
         );
     }
+
+    public function test_an_agent_with_no_project_reads_its_scratch_run_and_the_read_is_recorded(): void
+    {
+        $run = $this->journal->scratchStart('Scratch')
+            ->processRun('Scratch read', 'uname -s')
+            ->runningPart('Scratch read', new PartKey(1, 1, 'uname'))
+            ->processRunCalled('Scratch read');
+        $bus = $this->app->make(CommandBus::class);
+        $bus->run(new RecordRunChunkCommand($run->id, 1, 1, 'uname', OutputStream::Stdout, 0, base64_encode("Linux\n")));
+
+        $tail = $bus->run(new ReadOutputTailCommand($run->id, 1, OutputStream::Stdout, 1));
+
+        $this->assertSame(['Linux', null], [$tail->text, EvidenceRead::query()->withoutGlobalScopes()->sole()->project_id]);
+    }
 }

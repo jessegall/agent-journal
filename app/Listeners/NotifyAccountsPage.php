@@ -19,6 +19,6 @@ final readonly class NotifyAccountsPage implements Listener
 
     public function handle(ShownOnAccounts $fact): void
     {
-        $this->events->dispatch(new AccountsChanged($fact->driver(), $fact->subjectId()));
+        $this->events->dispatch(new AccountsChanged($fact->driver, $fact->subjectId()));
     }
 }

@@ -11,10 +11,10 @@ use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Navigation\Contracts\ClientOwnerAvailability;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
 use App\Support\ClientDeclarations;
+use App\Support\VisibilityCheckRunner;
 use App\Values\InboxMemberAuthority;
 use App\Web\Data\LoaderReplyData;
 use App\Web\Exceptions\LoaderInputUnreadable;
-use App\Web\PageVisibility;
 use App\Web\Values\LoaderInput;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -39,7 +39,7 @@ final readonly class LoaderProps
         private ClientOwnerAvailability $owners,
         private CurrentActor $actors,
         private InboxMemberRoutes $memberRoutes,
-        private PageVisibility $visibility,
+        private VisibilityCheckRunner $visibility,
         private Container $container,
     ) {}
 
@@ -77,7 +77,7 @@ final readonly class LoaderProps
 
     /**
      * Whether the viewer may call the loader: its owner is on, someone is signed in, an inbox member only on a key
-     * opened to members, and its guarding page is visible to the viewer.
+     * opened to members, and the viewer passes its check.
      */
     private function isOpen(RegisteredLoader $loader): bool
     {
@@ -89,7 +89,7 @@ final readonly class LoaderProps
             return false;
         }
 
-        return $loader->guardKey === null || $this->visibility->isVisible($loader->guardKey);
+        return $this->visibility->allow(array_filter([$loader->visibility]));
     }
 
     /**

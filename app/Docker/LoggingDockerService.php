@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Docker;
+
+use App\Docker\Contracts\DockerImage;
+use App\Docker\Contracts\DockerService as DockerServiceContract;
+use App\Docker\Values\Container;
+use App\Docker\Values\ContainerStart;
+use Closure;
+use Illuminate\Log\LogManager;
+
+/**
+ * The Docker service the journal uses: it hands every call to the Docker service and writes each to the docker log
+ * channel with how long it took, so the Docker service itself logs nothing. A call that throws leaves only its start.
+ */
+final readonly class LoggingDockerService implements DockerServiceContract
+{
+    public function __construct(private DockerService $docker, private LogManager $logs) {}
+
+    public function buildImage(DockerImage $image): void
+    {
+        $this->logged('build image', $image->name(), fn () => $this->docker->buildImage($image));
+    }
+
+    public function startContainer(ContainerStart $start): Container
+    {
+        return $this->logged('start container', $start->name, fn () => $this->docker->startContainer($start));
+    }
+
+    public function isRunning(string $containerId): bool
+    {
+        return $this->logged('read whether running', $containerId, fn () => $this->docker->isRunning($containerId));
+    }
+
+    public function stopContainer(string $containerId): void
+    {
+        $this->logged('stop container', $containerId, fn () => $this->docker->stopContainer($containerId));
+    }
+
+    public function outputOf(string $containerId): string
+    {
+        return $this->logged('read output', $containerId, fn () => $this->docker->outputOf($containerId));
+    }
+
+    public function exitCodeOf(string $containerId): int|null
+    {
+        return $this->logged('read exit code', $containerId, fn () => $this->docker->exitCodeOf($containerId));
+    }
+
+    public function removeContainer(string $containerId): void
+    {
+        $this->logged('remove container', $containerId, fn () => $this->docker->removeContainer($containerId));
+    }
+
+    /**
+     * @template TAnswer
+     *
+     * @param  Closure(): TAnswer  $call
+     * @return TAnswer
+     */
+    private function logged(string $operation, string $subject, Closure $call): mixed
+    {
+        $log = $this->logs->channel('docker');
+        $started = hrtime(true);
+        $log->info("{$operation} started", ['subject' => $subject]);
+        $answer = $call();
+
+        $log->info("{$operation} done", [
+            'subject' => $subject,
+            'milliseconds' => intdiv(hrtime(true) - $started, 1_000_000),
+        ]);
+
+        return $answer;
+    }
+}

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
+use App\Http\Controllers\Pages\ProcessRunsController;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -19,9 +21,19 @@ final class RunGetTest extends GuardedRouteEntryTestCase
 {
     use RunsAcmeRequests;
 
+    public function test_the_run_of_the_route_is_sent_with_its_parts(): void
+    {
+        $this->send($this->arrangedCall(), Caller::User)->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ProcessRunsController::RUN_PAGE)
+                ->has('run.snapshot')
+                ->has('run.outputs')
+                ->etc(),
+        );
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
         $this->openAcmeRequest();
         $runId = $this->normalRun(0, self::PASSED_OUTPUT)->process_run_id;
 

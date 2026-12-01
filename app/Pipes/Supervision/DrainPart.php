@@ -22,15 +22,17 @@ final readonly class DrainPart implements Pipe
         $queued = $spawned->queued;
         $events = $queued->state->events;
         $stdout = '';
+        $printed = '';
 
-        $keep = function (OutputStream $stream, string $bytes) use ($queued, $events, &$stdout): void {
+        $keep = function (OutputStream $stream, string $bytes) use ($queued, $events, &$stdout, &$printed): void {
             $events->output($queued->part, $stream, $bytes);
             $isKept = $stream === OutputStream::Stdout && strlen($stdout) < StepOutcome::KEPT_OUTPUT_BYTE_LIMIT;
             $stdout .= $isKept ? $bytes : '';
+            $printed .= strlen($printed) < StepOutcome::KEPT_OUTPUT_BYTE_LIMIT ? $bytes : '';
         };
 
         $drained = $spawned->process->drain($keep, SpawnedProcess::DRAIN_SECONDS, $queued->state->stop);
 
-        return new DrainedPart($spawned, $stdout, $drained);
+        return new DrainedPart($spawned, $stdout, $printed, $drained);
     }
 }

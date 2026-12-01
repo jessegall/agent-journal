@@ -12,7 +12,7 @@ use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\Command;
 use App\Bus\Exceptions\HandlerAnswerRefused;
 use App\Contracts\Events\Event;
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
 use App\States\Exceptions\StateAnswerRefused;

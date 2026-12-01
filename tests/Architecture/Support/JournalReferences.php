@@ -11,11 +11,9 @@ namespace Tests\Architecture\Support;
  */
 final readonly class JournalReferences
 {
-    private const string REFERENCE = '/\buser\s+\d{4,}|\b(?:rules?|user messages?|messages?|tasks?|docs?|documents?'
-        .'|reports?|plans?|phases?|questions?|memor(?:y|ies)|decisions?)\s+\d+|\breports? of \d+/i';
+    private const string REFERENCE = '/\buser\s+\d{4,}|\b(?:rules?|user messages?|messages?|tasks?|docs?|documents?|reports?|plans?|phases?|questions?|memor(?:y|ies)|decisions?)\s+\d+|\breports? of \d+/i';
 
-    private const string EXAMPLE = '/such as|like|e\.g\.|example|users name|users refer|how users|labelled|test user'
-        .'|within|named as/i';
+    private const string EXAMPLE = '/such as|like|e\.g\.|example|users name|users refer|how users|labelled|test user|within|named as/i';
 
     private const string PHP_COMMENT = '~/\*.*?\*/|//[^\n]*|#(?!\[)[^\n]*~s';
 

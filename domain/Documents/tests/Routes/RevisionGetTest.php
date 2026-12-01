@@ -6,6 +6,8 @@ namespace Domain\Documents\Tests\Routes;
 
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
+use Domain\Documents\Http\Controllers\DocumentsController;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -20,6 +22,19 @@ use Tests\Support\TestProjects;
 #[TestsRoute('GET', 'documents.revision')]
 final class RevisionGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_the_revision_opens_on_its_own_page_with_its_text(): void
+    {
+        $call = $this->arrangedCall();
+        $this->journal->installProfiles();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('documents.revision', $call->parameters))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component(DocumentsController::REVISION_PAGE)
+                ->where('revision.number', '1')
+                ->has('bodyHtml'));
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(DocumentsDomain::class);
@@ -27,7 +42,7 @@ final class RevisionGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
 
         $document = $journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),

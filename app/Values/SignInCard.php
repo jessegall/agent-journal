@@ -16,6 +16,6 @@ final readonly class SignInCard
         public string $title,
         public string $description,
         public string $billingNote,
-        public string|null $secretSource,
+        public string|null $secretSource = null,
     ) {}
 }

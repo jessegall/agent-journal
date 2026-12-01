@@ -8,11 +8,9 @@ use App\Access\Contracts\VisibilityCheck;
 use App\Exceptions\InvalidMenuDeclaration;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\MenuItem;
-use App\Web\Declarations\RegisteredPage;
 
 /**
- * A checked menu item of an installed domain: its full key, the menu it joins, and the page or action of its own
- * domain it targets, whose route takes exactly the menu's record parameter.
+ * A checked menu item of an installed domain: its full key, the menu it joins, and the route it opens or sends.
  */
 final readonly class RegisteredMenuItem
 {
@@ -21,15 +19,12 @@ final readonly class RegisteredMenuItem
         public MenuItem $menuItem,
         public string $key,
         public RegisteredMenu $menu,
-        public RegisteredPage|RegisteredAction $target,
     ) {}
 
     /**
      * @param  array<string, RegisteredMenu>  $menus  by full key
-     * @param  array<string, RegisteredPage>  $pages  by full key
-     * @param  array<string, RegisteredAction>  $actions  by route name
      */
-    public static function of(DomainClient $owner, MenuItem $item, array $menus, array $pages, array $actions): self
+    public static function of(DomainClient $owner, MenuItem $item, array $menus): self
     {
         $key = $owner->fullKey('menu item', $item->key);
 
@@ -41,50 +36,16 @@ final readonly class RegisteredMenuItem
             $owner->assertImplements($key, $item->visibility, VisibilityCheck::class);
         }
 
-        $menu = $menus[$item->menu];
-        $target = self::targetOf($owner, $key, $item, $pages, $actions);
-
-        if (! $target->path->isFilledBy($menu->parameters())) {
-            throw InvalidMenuDeclaration::contextMismatch($key, $menu->key, $target->path->path);
-        }
-
-        return new self($owner, $item, $key, $menu, $target);
+        return new self($owner, $item, $key, $menus[$item->menu]);
     }
 
     /**
-     * The checks an actor must pass to see the item: its own, then those of the page it opens or guards its action.
+     * The checks an actor must pass to see the item.
      *
      * @return list<class-string<VisibilityCheck>>
      */
     public function visibilityChecks(): array
     {
-        $guard = $this->target instanceof RegisteredAction ? $this->target->guard : $this->target;
-
-        return [
-            ...array_filter([$this->menuItem->visibility]),
-            ...$guard->visibilityChecks(),
-        ];
-    }
-
-    /**
-     * @param  array<string, RegisteredPage>  $pages
-     * @param  array<string, RegisteredAction>  $actions
-     */
-    private static function targetOf(
-        DomainClient $owner,
-        string $key,
-        MenuItem $item,
-        array $pages,
-        array $actions,
-    ): RegisteredPage|RegisteredAction {
-        if ($item->page !== null) {
-            $pageKey = $owner->fullKey('page', $item->page);
-
-            return $pages[$pageKey] ?? throw InvalidMenuDeclaration::targetMissing($key, $pageKey);
-        }
-
-        $routeName = $owner->fullKey('action', (string) $item->action);
-
-        return $actions[$routeName] ?? throw InvalidMenuDeclaration::targetMissing($key, $routeName);
+        return array_filter([$this->menuItem->visibility]);
     }
 }

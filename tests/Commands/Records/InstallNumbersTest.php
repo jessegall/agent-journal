@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Records;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Models\Records\GlobalGroup;
 use App\Records\Commands\InstallNumbers\InstallNumbersCommand;
 use Tests\Support\Entries\Attributes\TestsCommand;

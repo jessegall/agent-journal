@@ -4,20 +4,45 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
+use App\Bus\Contracts\CommandRefusal;
+use App\Contracts\Refusals\CodedRefusal;
+use App\Engine\Enums\RefusalCode;
 use App\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 use Throwable;
 
-final class StartRefused extends RuntimeException
+/**
+ * A start that cannot go ahead now, such as a project with no connected folder: the user who asked is told why.
+ */
+final class StartRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {
     /**
      * @use ThrowsLater<StartRefused>
      */
     use ThrowsLater;
 
+    public static function accountOfOtherDriver(string $account, string $driver): self
+    {
+        return new self("The account {$account} is not an account of {$driver}.");
+    }
+
+    public static function notRunning(string $agent): self
+    {
+        return new self("{$agent} runs no session: start it first.");
+    }
+
     public static function projectNotServed(string $label): self
     {
         return new self("No folder of {$label} is connected right now.");
+    }
+
+    /**
+     * A folder that is connected but runs agents only in its own terminal, while the start must run in a container.
+     */
+    public static function containersNotServed(string $label): self
+    {
+        return new self("The folder of {$label} runs agents only in its own terminal: Docker is off on its machine "
+            .'or was not allowed when it was connected.');
     }
 
     public static function projectChanging(string $agent): self
@@ -63,5 +88,10 @@ final class StartRefused extends RuntimeException
     public static function forRetiredAgent(string $agentId, Throwable $previous): self
     {
         return new self("Agent {$agentId} does not exist or is retired, so it cannot be started.", 0, $previous);
+    }
+
+    public function refusalCode(): RefusalCode
+    {
+        return RefusalCode::Unavailable;
     }
 }

@@ -1,26 +1,26 @@
-import type { SequenceStepData } from '@generated/types/sequences';
+import type { SequenceStepData } from "@generated/types/sequences";
 
 /**
  * The order of a sequence's steps while it is edited: adding, removing and moving return a new list and say where the
  * focus goes, so the editor only draws them.
  */
-export type Direction = 'up' | 'down';
+export type Direction = "up" | "down";
 
 /** The other way a step can move. */
 export function oppositeOf(direction: Direction): Direction {
-    return direction === 'up' ? 'down' : 'up';
+    return direction === "up" ? "down" : "up";
 }
 
-export type FocusAfter = { kind: 'step'; id: string } | { kind: 'add' };
+export type FocusAfter = { kind: "step"; id: string } | { kind: "add" };
 
 export function emptyStep(id: string): SequenceStepData {
-    return { id, title: '', runsWhen: '', doneWhen: '' };
+    return { id, title: "", runsWhen: "", doneWhen: "" };
 }
 
 export function canMove(steps: SequenceStepData[], id: string, direction: Direction): boolean {
     const index = steps.findIndex((step) => step.id === id);
 
-    return index >= 0 && (direction === 'up' ? index > 0 : index < steps.length - 1);
+    return index >= 0 && (direction === "up" ? index > 0 : index < steps.length - 1);
 }
 
 /**
@@ -33,7 +33,7 @@ export function moveStep(steps: SequenceStepData[], id: string, direction: Direc
 
     const index = steps.findIndex((step) => step.id === id);
 
-    return moveTo(steps, id, direction === 'up' ? index - 1 : index + 1);
+    return moveTo(steps, id, direction === "up" ? index - 1 : index + 1);
 }
 
 /**
@@ -60,7 +60,7 @@ export function removeStep(steps: SequenceStepData[], id: string): { steps: Sequ
     const remaining = steps.filter((step) => step.id !== id);
     const next = remaining[Math.min(index, remaining.length - 1)];
 
-    return { steps: remaining, focus: next === undefined ? { kind: 'add' } : { kind: 'step', id: next.id } };
+    return { steps: remaining, focus: next === undefined ? { kind: "add" } : { kind: "step", id: next.id } };
 }
 
 /**

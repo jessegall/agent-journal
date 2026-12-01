@@ -138,6 +138,22 @@ final class CommandRule extends Data
     /**
      * The digest of the stored rule, which binds a proposal's request id and an approved revision to this payload.
      */
+    /**
+     * Whether the other rule lets run exactly what this one does: the same program, words, classes, purpose, binding
+     * and wait; only how its output is read may differ.
+     */
+    public function admitsTheSameAs(self $other): bool
+    {
+        return $this->program->toArray() === $other->program->toArray()
+            && $this->subcommands === $other->subcommands
+            && $this->arguments->toArray() === $other->arguments->toArray()
+            && $this->classes->values() === $other->classes->values()
+            && $this->purpose === $other->purpose
+            && $this->outputRequirement === $other->outputRequirement
+            && $this->binding->toArray() === $other->binding->toArray()
+            && $this->wait === $other->wait;
+    }
+
     public function digest(): string
     {
         return hash('sha256', json_encode($this->toArray(), JSON_THROW_ON_ERROR));

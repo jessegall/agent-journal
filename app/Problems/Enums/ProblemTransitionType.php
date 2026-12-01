@@ -7,18 +7,16 @@ namespace App\Problems\Enums;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What one change of the Problems console was: a problem opened, its details changed, a repair started, it was
- * fixed or cleared, a repair failed, it was handed to an agent, or an owner's preferences changed.
+ * What one change of the Problems console was: a problem opened, its details changed, it was fixed or cleared, it was
+ * handed to an agent, or an owner's preferences changed.
  */
 #[TypeScript]
 enum ProblemTransitionType: string
 {
     case New = 'new';
     case Changed = 'changed';
-    case Fixing = 'fixing';
     case Fixed = 'fixed';
     case Cleared = 'cleared';
-    case Failed = 'failed';
     case HandedOff = 'handed-off';
     case Preferences = 'preferences';
 
@@ -28,7 +26,7 @@ enum ProblemTransitionType: string
     public function isAnnounced(): bool
     {
         return match ($this) {
-            self::New, self::Fixing, self::Fixed, self::Cleared, self::Failed => true,
+            self::New, self::Fixed, self::Cleared => true,
             self::Changed, self::HandedOff, self::Preferences => false,
         };
     }

@@ -14,7 +14,6 @@ use App\Files\Contracts\Files;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
 use App\Mcp\Support\McpCatalogue;
-use App\Support\ClientDeclarations;
 use App\Values\FilePath;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Routing\Router;
@@ -34,7 +33,7 @@ $files = $app->make(Files::class);
 $mode = $argv[1] ?? '';
 $router = $app->make(Router::class);
 $expected = new EntryTestFiles(
-    new RouteEntries($router, $app->make(ClientDeclarations::class)),
+    new RouteEntries($router),
     $router,
     $app->make(McpCatalogue::class),
     $files,

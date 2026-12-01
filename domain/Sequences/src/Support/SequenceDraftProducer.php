@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Support;
 
-use App\Accounts\DraftAnswers;
 use App\Data\Pages\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
 use App\Navigation\Contracts\DraftProducer;
+use App\Web\Drafts\DraftAnswers;
 use Domain\Sequences\Http\Requests\SaveSequenceRequest;
 
 /**
@@ -47,7 +47,7 @@ final readonly class SequenceDraftProducer implements DraftProducer
 
         return DraftedRecordData::from([
             'fields' => [
-                'name' => $draft->cutTo(1, SaveSequenceRequest::TEXT_CHARACTER_LIMIT),
+                'name' => $draft->firstAnswerCutTo(SaveSequenceRequest::TEXT_CHARACTER_LIMIT),
                 'steps' => implode("\n", $steps),
                 'doneWhen' => $draft->to(3),
                 'draftedBy' => self::AGENT,

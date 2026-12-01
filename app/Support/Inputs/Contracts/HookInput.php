@@ -5,19 +5,16 @@ declare(strict_types=1);
 namespace App\Support\Inputs\Contracts;
 
 use App\Agents\Contracts\RunningTools;
-use App\Agents\Drivers\Contracts\NativeTurnRecords;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
-use App\Hooks\Enums\AnswerType;
-use App\Hooks\Enums\ContextStartType;
-use App\Sessions\Contracts\ConversationVisits;
+use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\ContextStartType;
 use App\States\AgentState;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\Values\HookIdentity;
 use App\Values\StackTarget;
-use Carbon\CarbonImmutable;
 use PhpOption\Option;
 
 /**
@@ -59,16 +56,6 @@ interface HookInput
      * @return Option<ContextStartType>
      */
     public function contextStart(): Option;
-
-    /**
-     * Records the agent's visit to its driver conversation, for a session start or a compaction.
-     */
-    public function recordVisit(ConversationVisits $visits, string $sessionId, CarbonImmutable $at): void;
-
-    /**
-     * Records the native turn this hook starts, for a submitted prompt; any other hook starts none.
-     */
-    public function recordTurn(NativeTurnRecords $turns, string $sessionId, int|null $generation): void;
 
     /**
      * Records an admitted tool call starting or finishing. A new turn or context clears the running call.

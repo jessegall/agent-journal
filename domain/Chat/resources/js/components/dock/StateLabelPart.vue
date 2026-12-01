@@ -9,5 +9,5 @@ defineProps<{ node: StateLabelNode }>();
 </script>
 
 <template>
-  <ToneLabel :text="node.text" :tone="node.tone" />
+    <ToneLabel :text="node.text" :tone="node.tone" />
 </template>

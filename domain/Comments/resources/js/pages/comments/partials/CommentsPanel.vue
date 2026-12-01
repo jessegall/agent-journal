@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
-import { ref, watch } from 'vue';
-import type { CommentList, RecordCommentView, TextCommentView } from '@generated/types/comments';
-import type { RecordReadsData } from '@generated/types/comments';
-import Button from '@library/Button';
-import CommentComposer from './CommentComposer.vue';
-import CommentItem from './CommentItem.vue';
-import CommentLocation from './CommentLocation.vue';
-import { clearCommentThread, type CommentThread } from './commentThreads';
-import { onReconnected } from '@library/retainedPages';
+import { router } from "@inertiajs/vue3";
+import { ref, watch } from "vue";
+import type { CommentList, RecordCommentView, TextCommentView } from "@generated/types/comments";
+import type { RecordReadsData } from "@generated/types/comments";
+import Button from "@library/Button";
+import CommentComposer from "./CommentComposer.vue";
+import CommentItem from "./CommentItem.vue";
+import CommentLocation from "./CommentLocation.vue";
+import { clearCommentThread, type CommentThread } from "./commentThreads";
+import { onReconnected } from "@library/retainedPages";
 
 /**
  * A record's comments, oldest first, a page at a time, and the form that writes one; without the record's version the
@@ -25,7 +25,7 @@ const props = defineProps<{
 
 const items = ref<(RecordCommentView | TextCommentView)[]>([...props.comments.items]);
 const nextAfter = ref<string | null>(props.comments.nextAfter);
-const failure = ref('');
+const failure = ref("");
 const openedId = ref<string | null>(null);
 
 // Set while the page is read again for the comments after the last one shown, so that read adds to the list.
@@ -68,17 +68,17 @@ onReconnected(() => {
 
 function readMore(): void {
     isReadingMore = true;
-    failure.value = '';
+    failure.value = "";
     router.reload({
-        only: ['page'],
-        data: { commentsAfter: nextAfter.value ?? '' },
+        only: ["page"],
+        data: { commentsAfter: nextAfter.value ?? "" },
         onError: () => {
             isReadingMore = false;
-            failure.value = 'The next comments could not be read.';
+            failure.value = "The next comments could not be read.";
         },
         onNetworkError: () => {
             isReadingMore = false;
-            failure.value = 'The next comments could not be read.';
+            failure.value = "The next comments could not be read.";
 
             return false;
         },
@@ -91,7 +91,7 @@ function readMore(): void {
                 nextAfter.value = null;
             }
 
-            failure.value = 'The next comments could not be read.';
+            failure.value = "The next comments could not be read.";
 
             return false;
         },
@@ -114,7 +114,12 @@ function readMore(): void {
             </div>
         </template>
         <template v-if="openedId">
-            <CommentLocation :target="target" :comment-id="openedId" :found="reads?.commentLocation" @close="openedId = null" />
+            <CommentLocation
+                :target="target"
+                :comment-id="openedId"
+                :found="reads?.commentLocation"
+                @close="openedId = null"
+            />
         </template>
         <CommentComposer :target="target" :version="version" :reads="reads" :thread="thread" />
     </section>

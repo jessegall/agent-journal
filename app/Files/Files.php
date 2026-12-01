@@ -233,6 +233,11 @@ final class Files implements FilesContract
         $this->writer->makeFolderWithMode($real, $permissions->folderMode(), $folder->label());
     }
 
+    public function changeOwner(FilePath $path, int $userId): void
+    {
+        $this->writer->changeOwner($this->confinement->resolvedForWrite($path), $userId, $path->label());
+    }
+
     public function delete(FilePath $file): void
     {
         $path = $this->confinement->entryPath($file);

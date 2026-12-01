@@ -44,9 +44,11 @@ final class AgentListingTest extends TestCase
         $chat = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner')
             ->pairChatOf('Owner', 'Planner');
 
-        CarbonImmutable::setTestNow('2026-11-30 09:00:00');
+        // The members joined on the database's clock, so the messages are sent after it, whenever the test runs.
+        $sent = CarbonImmutable::now()->addHour()->startOfMinute();
+        CarbonImmutable::setTestNow($sent);
         $this->journal->runAs('Owner', new SendMessageCommand($chat->id, 'Run the checks.'));
-        CarbonImmutable::setTestNow('2026-11-30 09:05:00');
+        CarbonImmutable::setTestNow($sent->addMinutes(5));
         $this->journal->runAs('Planner', new SendMessageCommand($chat->id, 'All green.'));
         $this->journal->runAs('Planner', new SendMessageCommand($chat->id, 'Shall I merge?'));
         $this->journal->actAs('Owner');
@@ -59,7 +61,7 @@ final class AgentListingTest extends TestCase
             [
                 $planner->unreadCount,
                 $planner->lastActiveAt !== null
-                    && CarbonImmutable::parse($planner->lastActiveAt)->equalTo('2026-11-30 09:05:00'),
+                    && CarbonImmutable::parse($planner->lastActiveAt)->equalTo($sent->addMinutes(5)),
                 $reviewer->unreadCount,
                 $reviewer->lastActiveAt,
                 $reviewer->waitsOnYou,

@@ -15,8 +15,7 @@ final class ProfileDraftSaveCommand extends Command
 {
     use RunsApiPipelines;
 
-    protected $signature = 'profile:draft {profile} {--source=- : The script text, - for standard input}'
-        .' {--commands={} : The command definitions as JSON} {--expected-revision=0} {--request-key=} {--json}';
+    protected $signature = 'profile:draft {profile} {--source=- : The script text, - for standard input} {--commands={} : The command definitions as JSON} {--expected-revision=0} {--request-key=} {--json}';
 
     protected $description = 'Save script text and command definitions into a profile\'s shared draft';
 

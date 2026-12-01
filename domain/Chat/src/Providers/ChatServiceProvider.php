@@ -6,15 +6,15 @@ namespace Domain\Chat\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Values\ReadEntitlement;
-use App\Agents\Contracts\MainAgentConversations as MainAgentChatsContract;
 use App\Inboxes\Contracts\InboxMemberPolicies;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Inboxes\Contracts\InboxParticipationEnding;
-use App\Navigation\Contracts\WindowOffers;
 use App\Notifications\Contracts\NotificationTargets;
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
 use App\Providers\TypeScriptServiceProvider;
 use App\Support\ProjectCode;
+use App\Web\Contracts\AgentConversationAddress;
+use App\Web\Contracts\HomeDestination;
 use Domain\Chat\Contracts\Docking\CardEncoder as CardEncoderContract;
 use Domain\Chat\Contracts\Docking\DestinationGate as DestinationGateContract;
 use Domain\Chat\Contracts\Docking\DockedSources as DockedSourcesContract;
@@ -22,8 +22,9 @@ use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDocks as FallbackDocksContract;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Resolvers\QuestionNotificationTarget;
-use Domain\Chat\Support\AgentDockOffers;
 use Domain\Chat\Support\ChatDepartures;
+use Domain\Chat\Support\ChatHome;
+use Domain\Chat\Support\ChatOfAgent;
 use Domain\Chat\Support\DockedSources;
 use Domain\Chat\Support\Docking\DestinationGate;
 use Domain\Chat\Support\Docking\DockedRun;
@@ -31,7 +32,6 @@ use Domain\Chat\Support\Docking\DockRegistry;
 use Domain\Chat\Support\Docking\FallbackDocks;
 use Domain\Chat\Support\Docking\OutputDockableProvider;
 use Domain\Chat\Support\Docking\RunDockableProvider;
-use Domain\Chat\Support\MainAgentChats;
 use Domain\Chat\Support\ProblemConversation;
 use Domain\Chat\Support\Wire\CardEncoder;
 use Domain\Chat\Support\Wire\DockNodeTypes;
@@ -49,7 +49,6 @@ final class ChatServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(WindowOffers::class, AgentDockOffers::class);
         $this->app->bind(DockedSourcesContract::class, DockedSources::class);
         $this->app->bind(DockRegistrationContract::class, DockRegistry::class);
         $this->app->bind(DestinationGateContract::class, DestinationGate::class);
@@ -58,7 +57,8 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->singleton(PartMap::class, PartMap::standard(...));
         $this->app->tag([DockNodeTypes::class], TypeScriptServiceProvider::PROVIDER_TAG);
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
-        $this->app->bind(MainAgentChatsContract::class, MainAgentChats::class);
+        $this->app->bind(HomeDestination::class, ChatHome::class);
+        $this->app->bind(AgentConversationAddress::class, ChatOfAgent::class);
         $this->app->bind(InboxParticipationEnding::class, ChatDepartures::class);
     }
 
@@ -77,6 +77,7 @@ final class ChatServiceProvider extends ServiceProvider
 
         $reads->declare('dock_list', ReadEntitlement::resolver());
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/agent.php');
+        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsIn(dirname(__DIR__)));
     }
 }

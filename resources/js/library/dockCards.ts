@@ -16,4 +16,4 @@ export type {
     StateLabelNode,
     SubtitleNode,
     TitleNode,
-} from '@/generated/types/shared';
+} from "@/generated/types/shared";

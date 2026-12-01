@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Inboxes\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Models\Access\User;

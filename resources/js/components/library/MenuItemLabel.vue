@@ -7,7 +7,7 @@
 </script>
 
 <template>
-  <span class="min-w-0 flex-1 truncate text-small leading-[1.3]">
-    <slot />
-  </span>
+    <span class="min-w-0 flex-1 truncate text-small leading-[1.3]">
+        <slot />
+    </span>
 </template>

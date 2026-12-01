@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\Routes;
 
+use Domain\Sequences\Http\Controllers\SequencesController;
 use Domain\Sequences\SequencesDomain;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -18,6 +20,17 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'sequences.runs')]
 final class RunsGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_the_runs_list_is_sent_with_no_run_read(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())->get(route('sequences.runs'))
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(SequencesController::RUNS_PAGE)
+                ->where('run', null)
+                ->has('list')
+                ->etc());
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(SequencesDomain::class);
@@ -25,7 +38,7 @@ final class RunsGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
 
         return RouteCall::as(Caller::User);
     }

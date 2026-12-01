@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Accounts\Data;
 
-use App\Accounts\Data\Support\OptionalOrMissing;
-use App\Models\Accounts\AccountUsageTokens;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,8 +14,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AccountThreadTokensData extends Data
 {
-    use OptionalOrMissing;
-
     public function __construct(
         public readonly int $total,
         public readonly int|null $input,
@@ -27,17 +23,4 @@ final class AccountThreadTokensData extends Data
         public readonly int|null $lastTurnTotal,
         public readonly string $observedAt,
     ) {}
-
-    public static function fromSnapshot(AccountUsageTokens $snapshot): self
-    {
-        return new self(
-            $snapshot->total,
-            $snapshot->input,
-            $snapshot->cached_input,
-            $snapshot->output,
-            $snapshot->reasoning_output,
-            $snapshot->last_turn_total,
-            $snapshot->observed_at->toIso8601String(),
-        );
-    }
 }

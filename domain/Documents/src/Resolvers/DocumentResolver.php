@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Http\Components\Collection\LayoutRowData;
 use App\Records\Contracts\RecordResolver;
 use App\Support\TextSelection;
 use Domain\Documents\Contracts\Documents\DocumentResolver as DocumentResolverContract;
@@ -39,7 +38,9 @@ final readonly class DocumentResolver implements DocumentResolverContract
         $words = $filters->searchWords();
         $matching = fn (Builder|HasOneOrMany $revisions) => self::closedMatching($revisions, $words->get());
 
-        $documents = $this->matching($filters)
+        $matches = $this->matching($filters);
+
+        $documents = (clone $matches)
             ->when(
                 $filters->searches(),
                 fn (Builder $query) => $query->withCurrentRevision(),
@@ -71,24 +72,8 @@ final readonly class DocumentResolver implements DocumentResolverContract
             'page' => $filters->page,
             'hasNextPage' => $documents->count() > $size,
             'next' => $documents->count() > $size ? $page->last()?->id : null,
+            'total' => $matches->count(),
         ]);
-    }
-
-    /** @return list<LayoutRowData> */
-    public function preview(DocumentFilters $filters, int $limit): array
-    {
-        $records = $this->matching($filters)
-            ->newestFirst()
-            ->limit($limit)
-            ->with('currentRevision:id,title')
-            ->get(['id', 'number', 'current_revision_id']);
-
-        return array_values($records->map(fn (Document $record) => LayoutRowData::build()
-            ->key($record->id)
-            ->label($record->currentRevision->title)
-            ->value('Document')
-            ->href(route('documents.document', ['document' => $record->number], false))
-            ->finish())->all());
     }
 
     /** @return Builder<Document> */

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Contracts\ResultReceipts;
+use App\Bus\Enums\CommandEntry;
 use App\Exceptions\ProcessRunOfAnotherActor;
 use App\Models\Access\User;
 use App\Processes\Contracts\ProcessRunResolver;

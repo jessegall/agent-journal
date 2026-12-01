@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Contracts\Documents;
 
 use App\Data\Pages\RecordCard;
-use App\Http\Components\Collection\LayoutRowData;
 use App\Support\TextSelection;
 use App\Text\Exceptions\SectionMissing;
 use Domain\Documents\Data\DocumentFilters;
@@ -27,13 +26,6 @@ interface DocumentResolver
      * The documents that match the filters.
      */
     public function list(DocumentFilters $filters): PublicationList;
-
-    /**
-     * The rows shown in the window for these filters.
-     *
-     * @return list<LayoutRowData>
-     */
-    public function preview(DocumentFilters $filters, int $limit): array;
 
     /**
      * @throws DocumentMissing

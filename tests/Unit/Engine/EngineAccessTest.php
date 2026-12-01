@@ -9,7 +9,7 @@ use App\Actors\ActorStore;
 use App\Actors\SystemActor;
 use App\Engine\EngineAccess;
 use App\Engine\Exceptions\EngineAccessRefused;
-use App\Projects\Contracts\AgentProjects;
+use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Support\ActorReference;
 use App\Values\StackTarget;
 use PHPUnit\Framework\TestCase;

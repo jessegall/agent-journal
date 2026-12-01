@@ -1,14 +1,11 @@
 <script setup lang="ts">
-import Button from '@library/Button';
-import type {
-    BundleListPartData,
-    BundleRowData,
-} from '@generated/types/processes';
-import { usePage } from '@inertiajs/vue3';
-import { computed, nextTick, reactive, useTemplateRef } from 'vue';
-import { useHostProp } from '@library/hostProp';
-import { keyedPost } from '@library/keyedPost';
-import { approveRuleBundle } from '@generated/routes/processes';
+import Button from "@library/Button";
+import type { BundleListPartData, BundleRowData } from "@generated/types/processes";
+import { usePage } from "@inertiajs/vue3";
+import { computed, nextTick, reactive, useTemplateRef } from "vue";
+import { useHostProp } from "@library/hostProp";
+import { keyedPost } from "@library/keyedPost";
+import { approveRuleBundle } from "@generated/routes/processes";
 
 /**
  * The module rule bundles waiting for activation, as a native part of the review list: each at its exact digest, with
@@ -20,8 +17,8 @@ const page = usePage<{ errors: Record<string, string> }>();
 const host = useHostProp();
 const requests = new Map<string, string>();
 const pending = reactive(new Set<string>());
-const alert = useTemplateRef<HTMLElement>('alert');
-const refusal = computed(() => page.props.errors.review ?? '');
+const alert = useTemplateRef<HTMLElement>("alert");
+const refusal = computed(() => page.props.errors.review ?? "");
 
 function approveBundle(bundle: BundleRowData): void {
     if (pending.has(bundle.digest)) {
@@ -40,13 +37,17 @@ function approveBundle(bundle: BundleRowData): void {
         },
         request,
         {
-            onAccepted: () => { requests.delete(bundle.digest); },
+            onAccepted: () => {
+                requests.delete(bundle.digest);
+            },
             onRefused: () => {
                 requests.delete(bundle.digest);
                 void nextTick(() => alert.value?.focus());
             },
             onUncertain: () => {},
-            onFinish: () => { pending.delete(bundle.digest); },
+            onFinish: () => {
+                pending.delete(bundle.digest);
+            },
         },
         [host],
     );
@@ -64,17 +65,10 @@ function approveBundle(bundle: BundleRowData): void {
         </template>
         <template v-else>
             <ul class="flex flex-col gap-1">
-                <template
-                    v-for="bundle in bundles"
-                    :key="`${bundle.module}@${bundle.digest}`"
-                >
+                <template v-for="bundle in bundles" :key="`${bundle.module}@${bundle.digest}`">
                     <li class="flex flex-wrap items-center gap-2">
-                        <span
-                            >{{ bundle.module }} {{ bundle.version }} ({{
-                                bundle.digest.slice(0, 12)
-                            }}):</span
-                        >
-                        <span>{{ bundle.rules.join(', ') }}</span>
+                        <span>{{ bundle.module }} {{ bundle.version }} ({{ bundle.digest.slice(0, 12) }}):</span>
+                        <span>{{ bundle.rules.join(", ") }}</span>
                         <Button variant="bordered" :pending="pending.has(bundle.digest)" @click="approveBundle(bundle)">
                             Activate this bundle
                         </Button>

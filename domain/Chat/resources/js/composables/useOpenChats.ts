@@ -1,100 +1,90 @@
-import { reactive, watch } from "vue";
+import { reactive, ref, watch } from "vue";
+import type { Ref } from "vue";
 import { keepStoredJson, readStoredJson } from "@library/browserStorage";
 
 /**
- * The chats one user keeps open on Home: the tabs in their order, the same chats the most recently used first, and
- * how many of them show side by side as columns. Only the tabs are kept across reloads: Home always opens one chat.
+ * The chats one user keeps open: the tabs in their order, and the same chats the most recently used first.
  */
-export type OpenChats = { agentIds: string[]; recent: string[]; columns: number };
-
-type KeptChats = Pick<OpenChats, "agentIds" | "recent">;
+export type OpenChats = { agentIds: string[]; recent: string[] };
 
 /**
- * The most chats Home shows side by side: the chosen one and three beside it.
+ * The tab closed last, with the place it had, until it is brought back or its notice is dismissed.
  */
-export const MOST_COLUMNS = 4;
+export type ClosedTab = { agentId: string; name: string; place: number };
 
 const stores = new Map<string, OpenChats>();
 
+// The closed tab outlives the page that closed it: closing the chat on screen moves to the next chat's page.
+const closedTabs = new Map<string, Ref<ClosedTab | null>>();
+
 function readKept(key: string): OpenChats {
-  const kept = readStoredJson<KeptChats>("local", key, (decoded) => {
-    const read = decoded as Partial<KeptChats> | null;
+    return (
+        readStoredJson<OpenChats>("local", key, (decoded) => {
+            const read = decoded as Partial<OpenChats> | null;
 
-    if (!Array.isArray(read?.agentIds)) {
-      return null;
-    }
+            if (!Array.isArray(read?.agentIds)) {
+                return null;
+            }
 
-    const agentIds = read.agentIds.filter((id) => typeof id === "string");
-    const recent = (Array.isArray(read.recent) ? read.recent : []).filter((id) => agentIds.includes(id));
+            const agentIds = read.agentIds.filter((id) => typeof id === "string");
+            const recent = (Array.isArray(read.recent) ? read.recent : []).filter((id) => agentIds.includes(id));
 
-    return { agentIds, recent: [...recent, ...agentIds.filter((id) => !recent.includes(id))] };
-  }) ?? { agentIds: [], recent: [] };
-
-  // Side by side lasts only while the user keeps it on this page: a load of Home shows one chat.
-  return { ...kept, columns: 1 };
+            return { agentIds, recent: [...recent, ...agentIds.filter((id) => !recent.includes(id))] };
+        }) ?? { agentIds: [], recent: [] }
+    );
 }
 
 /**
  * The open chats of one user, their tabs kept in this browser across reloads: open one (a new tab goes last, and it
- * becomes the most recently used), close one, bring a closed one back, and pick how many show side by side. Every
- * part of Home that reads them shares the same store.
+ * becomes the most recently used), close one, and bring a closed one back. Every part that reads them shares the store.
  */
 export function useOpenChats(viewerId: string) {
-  const key = `journal.open-chats.${viewerId}`;
-  const known = stores.get(key);
-  const chats = known ?? reactive(readKept(key));
+    const key = `journal.open-chats.${viewerId}`;
+    const known = stores.get(key);
+    const closed = closedTabs.get(key) ?? ref<ClosedTab | null>(null);
+    closedTabs.set(key, closed);
+    const chats = known ?? reactive(readKept(key));
 
-  if (known === undefined) {
-    stores.set(key, chats);
-    watch(
-      () => ({ agentIds: chats.agentIds, recent: chats.recent }),
-      (tabs) => keepStoredJson("local", key, tabs),
-      { deep: true },
-    );
-  }
-
-  function open(agentId: string): void {
-    if (!chats.agentIds.includes(agentId)) {
-      chats.agentIds = [...chats.agentIds, agentId];
+    if (known === undefined) {
+        stores.set(key, chats);
+        watch(
+            () => ({ agentIds: chats.agentIds, recent: chats.recent }),
+            (tabs) => keepStoredJson("local", key, tabs),
+            { deep: true },
+        );
     }
 
-    chats.recent = [agentId, ...chats.recent.filter((id) => id !== agentId)];
-  }
+    function open(agentId: string): void {
+        if (!chats.agentIds.includes(agentId)) {
+            chats.agentIds = [...chats.agentIds, agentId];
+        }
 
-  function close(agentId: string): void {
-    chats.agentIds = chats.agentIds.filter((id) => id !== agentId);
-    chats.recent = chats.recent.filter((id) => id !== agentId);
-  }
+        chats.recent = [agentId, ...chats.recent.filter((id) => id !== agentId)];
+    }
 
-  // A closed tab comes back at the place it had, as the least recently used.
-  function restore(agentId: string, place: number): void {
-    const others = chats.agentIds.filter((id) => id !== agentId);
-    chats.agentIds = [...others.slice(0, place), agentId, ...others.slice(place)];
-    chats.recent = [...chats.recent.filter((id) => id !== agentId), agentId];
-  }
+    function close(agentId: string, name: string): void {
+        closed.value = { agentId, name, place: chats.agentIds.indexOf(agentId) };
+        chats.agentIds = chats.agentIds.filter((id) => id !== agentId);
+        chats.recent = chats.recent.filter((id) => id !== agentId);
+    }
 
-  /**
-   * Shows this many of the open chats side by side, never more than are open or than Home holds; one shows one chat.
-   */
-  function showColumns(count: number): void {
-    chats.columns = Math.max(1, Math.min(count, MOST_COLUMNS, Math.max(1, chats.agentIds.length)));
-  }
+    // The tab closed last comes back at the place it had, as the least recently used.
+    function restore(): void {
+        const tab = closed.value;
 
-  /**
-   * The column counts the user may pick now: one, and up to as many as there are open chats.
-   */
-  function columnChoices(): number[] {
-    const most = Math.min(MOST_COLUMNS, Math.max(1, chats.agentIds.length));
+        if (tab === null) {
+            return;
+        }
 
-    return Array.from({ length: most }, (_, index) => index + 1);
-  }
+        const others = chats.agentIds.filter((id) => id !== tab.agentId);
+        chats.agentIds = [...others.slice(0, tab.place), tab.agentId, ...others.slice(tab.place)];
+        chats.recent = [...chats.recent.filter((id) => id !== tab.agentId), tab.agentId];
+        closed.value = null;
+    }
 
-  /**
-   * The chats shown beside the chosen one: the most recently used other open chats, as many as the columns leave.
-   */
-  function besideOf(chosenId: string | undefined): string[] {
-    return chats.recent.filter((id) => id !== chosenId).slice(0, chats.columns - 1);
-  }
+    function forgetClosed(): void {
+        closed.value = null;
+    }
 
-  return { chats, open, close, restore, showColumns, columnChoices, besideOf };
+    return { chats, closed, open, close, restore, forgetClosed };
 }

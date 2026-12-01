@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
+use App\Http\Controllers\Pages\CommandRequestsController;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -19,9 +21,24 @@ final class CommandRequestGetTest extends GuardedRouteEntryTestCase
 {
     use RunsAcmeRequests;
 
+    public function test_the_request_of_the_route_is_sent_with_its_next_steps(): void
+    {
+        $this->journal->owner()->installProfiles();
+        $this->openAcmeRequest();
+        $this->journal->actAs('Owner');
+
+        $this->get(route('processes.command-request', ['request' => $this->requestId]))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->component(CommandRequestsController::REQUEST_PAGE)
+                ->where('detail.request.id', $this->requestId)
+                ->has('detail.steps')
+                ->etc(),
+        );
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
         $this->openAcmeRequest();
 
         $journal->actAs('Owner');

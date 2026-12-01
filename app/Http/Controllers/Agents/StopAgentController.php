@@ -7,30 +7,19 @@ namespace App\Http\Controllers\Agents;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Requests\Agents\StopAgentRequest;
-use App\Http\Responses\PageActionAnswers;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 
 /**
- * Stops the session the caller saw: a page's form returns to that page with the stop request's id flashed, so the bar
- * follows that stop.
+ * Stops a running agent through the bus and returns to the page.
  */
 final readonly class StopAgentController
 {
-    /**
-     * The flash key a form reads the stop request's id from.
-     */
-    public const string STOP_REQUEST = 'stopRequestId';
-
     #[Dispatches(StopAgentCommand::class)]
-    public function __invoke(
-        StopAgentRequest $request,
-        string $agent,
-        CommandBus $commands,
-        PageActionAnswers $answers,
-    ): RedirectResponse {
-        $receipt = $commands->run($request->command($agent));
+    public function __invoke(string $agent, CommandBus $commands, Redirector $redirect): RedirectResponse
+    {
+        $commands->run(new StopAgentCommand($agent));
 
-        return $answers->backWith(self::STOP_REQUEST, $receipt->requestId);
+        return $redirect->back(303);
     }
 }

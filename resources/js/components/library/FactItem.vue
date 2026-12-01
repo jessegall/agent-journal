@@ -7,8 +7,8 @@ defineProps<{ term: string }>();
 </script>
 
 <template>
-  <div class="contents">
-    <dt class="text-text-3">{{ term }}</dt>
-    <dd class="m-0 text-text-2 [overflow-wrap:anywhere]"><slot /></dd>
-  </div>
+    <div class="contents">
+        <dt class="text-text-3">{{ term }}</dt>
+        <dd class="m-0 text-text-2 [overflow-wrap:anywhere]"><slot /></dd>
+    </div>
 </template>

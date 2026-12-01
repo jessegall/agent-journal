@@ -9,7 +9,6 @@ use App\Skills\Conditions\Everyone;
 use App\Skills\Data\SkillAgentSelection;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillContextUnavailable;
-use App\Skills\Exceptions\SkillSelectionConflict;
 use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Skills\Values\ExcludedSkill;
 use App\Skills\Values\SkillEntry;
@@ -66,7 +65,6 @@ final readonly class SkillPreview
      *
      * @throws SkillAgentHidden
      * @throws SkillContextUnavailable
-     * @throws SkillSelectionConflict
      */
     public function forAgent(SkillEntry $skill, array $skills, Agent $agent): SkillAgentSelection
     {

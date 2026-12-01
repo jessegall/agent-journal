@@ -4,102 +4,68 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Agents;
 
-use App\Agents\Commands\StartAgent\StartAgentCommand;
-use App\Agents\Drivers\Contracts\DriverCatalogue;
-use App\Agents\Drivers\Enums\DriverType;
-use App\Agents\Enums\ConversationModeType;
-use App\Hosts\ArrangementSetting;
-use App\Models\Agents\Agent;
-use App\Sessions\Contracts\BuiltInStartProfiles;
-use App\Sessions\Enums\StartOriginType;
-use App\Sessions\StartPreviews;
-use App\Sessions\Values\StartPolicy;
-use App\Support\AgentImage;
-use App\Values\ModelSelection;
-use App\Values\SelectedDriver;
-use App\Values\StartRequest;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 /**
- * A user starts a main agent with a driver and a model named outright: no profile chooses either, so leaving
- * one out, or asking for the default model, is refused before any session exists.
+ * The owner starts an agent: its name, the driver and account it runs on, and the model and effort.
  */
 final class StartAgentRequest extends FormRequest
 {
     /**
-     * @return array<string, list<mixed>>
+     * @return array<string, list<string>>
      */
     public function rules(): array
     {
         return [
-            'requestId' => [
+            'name' => [
+                'required',
+                'string',
+                'max:80',
+            ],
+            'driver' => [
+                'required',
+                'string',
+                'max:64',
+            ],
+            'accountId' => [
                 'required',
                 'ulid',
             ],
-            'driver' => [
-                'nullable',
-                'string',
-                'max:32',
-            ],
             'model' => [
-                'nullable',
+                'required',
                 'string',
-                'max:100',
+                'max:128',
             ],
             'effort' => [
-                'nullable',
+                'required',
                 'string',
                 'max:32',
             ],
-            'driverType' => [
-                'nullable',
-                Rule::enum(DriverType::class),
-            ],
-            'actor' => ['prohibited'],
-            'session' => ['prohibited'],
         ];
     }
 
-    public function command(
-        DriverCatalogue $drivers,
-        BuiltInStartProfiles $profiles,
-        StartPreviews $previews,
-        ArrangementSetting $arrangement,
-        AgentImage $image,
-    ): StartAgentCommand {
-        $agent = Agent::query()->findOrFail(strtolower((string) $this->route('agent')));
+    public function name(): string
+    {
+        return $this->string('name')->trim()->toString();
+    }
 
-        $selection = SelectedDriver::resolve(
-            $this->filled('driver') ? $this->string('driver')->toString() : null,
-            ModelSelection::fromInput($this->filled('model') ? $this->string('model')->toString() : null),
-            $this->filled('effort') ? $this->string('effort')->toString() : null,
-            null,
-            null,
-            $drivers,
-        );
+    public function driver(): string
+    {
+        return $this->string('driver')->toString();
+    }
 
-        [$driverType] = $previews->chosenDriverType(
-            $agent,
-            $selection->driver,
-            $this->enum('driverType', DriverType::class),
-            $profiles->defaultDriverTypeOf($agent->profile_key),
-        );
+    public function accountId(): string
+    {
+        return $this->string('accountId')->lower()->toString();
+    }
 
-        return new StartAgentCommand(new StartRequest(
-            $this->string('requestId')->lower()->toString(),
-            strtolower((string) $this->route('agent')),
-            $selection,
-            StartOriginType::MainStart,
-            null,
-            null,
-            ConversationModeType::New,
-            null,
-            // An installation that runs its agents contained starts its main agents in a container too.
-            $arrangement->arrangement->isContained()
-                ? StartPolicy::mainInContainer($image->reference)
-                : StartPolicy::mainOnHost(),
-            $driverType,
-        ));
+    public function model(): string
+    {
+        return $this->string('model')->trim()->toString();
+    }
+
+    public function effort(): string
+    {
+        return $this->string('effort')->trim()->toString();
     }
 }

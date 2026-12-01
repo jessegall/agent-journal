@@ -15,7 +15,6 @@ use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillContextUnavailable;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillMissing;
-use App\Skills\Exceptions\SkillSelectionConflict;
 use App\Skills\SkillAuthoringService;
 use App\Skills\SkillPreview;
 use App\Values\SkillKey;
@@ -58,8 +57,7 @@ final class SkillPreviewCommand extends Command
             |SkillDeclarationInvalid
             |SkillConditionInvalid
             |SkillAgentHidden
-            |SkillContextUnavailable
-            |SkillSelectionConflict $failure
+            |SkillContextUnavailable $failure
         ) {
             $this->error($failure->getMessage());
 

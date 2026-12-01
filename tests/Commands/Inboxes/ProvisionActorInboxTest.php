@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;

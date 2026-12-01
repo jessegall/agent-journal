@@ -56,5 +56,50 @@
     "install": "{web}/apps/{slug}/installations/new",
     "installations": "{api}/user/installations",
     "repositories": "{api}/user/installations/{id}/repositories"
-  }
+  },
+  "actions": [
+    {
+      "key": "repository.search",
+      "capability": "repository.read",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "endpoint": {
+        "base": "{api}",
+        "path": "/search/repositories",
+        "method": "GET"
+      },
+      "body": {
+        "q": {
+          "input": "query",
+          "append": " user:@me fork:true"
+        },
+        "per_page": "20"
+      },
+      "outputs": {
+        "id": {
+          "pointer": "/id",
+          "type": "integer"
+        },
+        "path": {
+          "pointer": "/full_name",
+          "type": "string"
+        },
+        "address": {
+          "pointer": "/clone_url",
+          "type": "string"
+        },
+        "visibility": {
+          "pointer": "/visibility",
+          "type": "string"
+        }
+      },
+      "list": true,
+      "items": "/items"
+    }
+  ]
 }

@@ -8,34 +8,34 @@ import { sendReaction } from "../../../reactions";
  * own. A reaction is a reply, so one given stays; a message without reactions draws nothing.
  */
 const props = defineProps<{
-  reactions: ReactionCount[];
-  messageId: string;
-  inboxId: string;
-  conversationProp: string;
+    reactions: ReactionCount[];
+    messageId: string;
+    inboxId: string;
+    conversationProp: string;
 }>();
 
 function add(reaction: ReactionCount): void {
-  if (!reaction.isOwn) {
-    sendReaction(props.inboxId, props.messageId, reaction.emoji, props.conversationProp);
-  }
+    if (!reaction.isOwn) {
+        sendReaction(props.inboxId, props.messageId, reaction.emoji, props.conversationProp);
+    }
 }
 </script>
 
 <template>
-  <template v-if="reactions.length > 0">
-    <div class="mt-1.5 flex flex-wrap items-center gap-1" aria-label="Reactions">
-      <template v-for="reaction in reactions" :key="reaction.emoji">
-        <ChipButton
-          size="sm"
-          :count="reaction.count"
-          :pressed="reaction.isOwn"
-          :own="reaction.isOwn"
-          :aria-label="`${reaction.emoji} ${reaction.count}`"
-          @click="add(reaction)"
-        >
-          {{ reaction.emoji }}
-        </ChipButton>
-      </template>
-    </div>
-  </template>
+    <template v-if="reactions.length > 0">
+        <div class="mt-1.5 flex flex-wrap items-center gap-1" aria-label="Reactions">
+            <template v-for="reaction in reactions" :key="reaction.emoji">
+                <ChipButton
+                    size="sm"
+                    :count="reaction.count"
+                    :pressed="reaction.isOwn"
+                    :own="reaction.isOwn"
+                    :aria-label="`${reaction.emoji} ${reaction.count}`"
+                    @click="add(reaction)"
+                >
+                    {{ reaction.emoji }}
+                </ChipButton>
+            </template>
+        </div>
+    </template>
 </template>

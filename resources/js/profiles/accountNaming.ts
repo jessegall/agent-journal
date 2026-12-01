@@ -1,9 +1,8 @@
-import { rename } from '@generated/routes/accounts';
-import type { AccountListData } from '@generated/types/accounts';
-import type { WindowResult } from '@library/PageTypes';
-import { useForm } from '@inertiajs/vue3';
-import { formSendingHooks } from '@library/usePageChanges';
-import { computed, ref, watch } from 'vue';
+import { rename } from "@generated/routes/accounts";
+import type { AccountListPageData } from "@library/CoreTypes";
+import { useForm } from "@inertiajs/vue3";
+import { formSendingHooks } from "@library/usePageChanges";
+import { computed, ref, watch } from "vue";
 
 /**
  * How long Saved shows after a name was saved.
@@ -13,11 +12,9 @@ const SAVED_MILLISECONDS = 2000;
 /**
  * The form that names an account, shared by the rename dialog and the wizard's naming step: it holds the name, can
  * save only a changed name that is not empty, sends the name revision it was shown so a rename made meanwhile is not
- * overwritten, and keeps the host's refusal under the field.
+ * overwritten, and keeps the journal's refusal under the field.
  */
-export function useAccountNaming(
-    account: () => { id: string; label: string; nameRevision: number },
-) {
+export function useAccountNaming(account: () => { id: string; label: string; nameRevision: number }) {
     const naming = useForm({ label: account().label });
 
     /**
@@ -25,9 +22,7 @@ export function useAccountNaming(
      * and names the name now saved; an edit clears it.
      */
     const refusal = computed(
-        () =>
-            naming.errors.label ??
-            (naming.errors as Record<string, string | undefined>).command,
+        () => naming.errors.label ?? (naming.errors as Record<string, string | undefined>).command,
     );
 
     watch(
@@ -40,11 +35,11 @@ export function useAccountNaming(
     const canSave = computed(() => {
         const name = naming.label.trim();
 
-        return name !== '' && name !== account().label;
+        return name !== "" && name !== account().label;
     });
 
     /**
-     * Puts the account's saved name back in the field and clears the host's refusal, so an unsaved edit is dropped.
+     * Puts the account's saved name back in the field and clears the journal's refusal, so an unsaved edit is dropped.
      */
     function revert(): void {
         naming.label = account().label;
@@ -71,17 +66,12 @@ export function useAccountNaming(
 
         naming
             .transform(() => ({ label, seenRevision: nameRevision }))
-            .optimistic<{ page: WindowResult<AccountListData> }>((props) =>
-                renamedIn(props.page, id, label),
-            )
+            .optimistic<{ accounts?: AccountListPageData }>((props) => renamedIn(props.accounts, id, label))
             .submit(rename({ account: id }), {
                 preserveScroll: true,
                 onSuccess: () => {
                     saved.value = true;
-                    window.setTimeout(
-                        () => (saved.value = false),
-                        SAVED_MILLISECONDS,
-                    );
+                    window.setTimeout(() => (saved.value = false), SAVED_MILLISECONDS);
                     onSaved();
                 },
                 ...formSendingHooks(),
@@ -92,20 +82,16 @@ export function useAccountNaming(
 }
 
 /**
- * The page with the account's row renamed, when the page lists accounts; any other page is left as it is.
+ * The account list with the account's row renamed, when the page lists accounts; any other page is left as it is.
  */
 function renamedIn(
-    page: WindowResult<AccountListData>,
+    accounts: AccountListPageData | undefined,
     id: string,
     label: string,
-): { page: WindowResult<AccountListData> } | Record<string, never> {
-    if (page.status !== 'ready' || !Array.isArray(page.data.rows)) {
+): { accounts: AccountListPageData } | Record<string, never> {
+    if (accounts === undefined) {
         return {};
     }
 
-    const rows = page.data.rows.map((row) =>
-        row.id === id ? { ...row, label } : row,
-    );
-
-    return { page: { ...page, data: { ...page.data, rows } } };
+    return { accounts: { ...accounts, rows: accounts.rows.map((row) => (row.id === id ? { ...row, label } : row)) } };
 }

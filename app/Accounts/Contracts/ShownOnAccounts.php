@@ -12,12 +12,10 @@ use App\Contracts\Events\Event;
  */
 interface ShownOnAccounts extends Event
 {
-    public string $driver { get; }
-
     /**
      * The driver whose accounts page shows the fact.
      */
-    public function driver(): string;
+    public string $driver { get; }
 
     /**
      * The id of the account or sign-in the fact is about.

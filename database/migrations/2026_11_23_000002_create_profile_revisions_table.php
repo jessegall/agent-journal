@@ -15,13 +15,12 @@ return new class extends Migration
             $table->foreignUlid('profile_id')->constrained('profiles')->cascadeOnDelete();
             $table->unsignedInteger('revision');
             $table->string('base', 32);
-            $table->text('instructions');
+            $table->text('instructions')->nullable();
             $table->unsignedTinyInteger('preferred_tier');
             $table->json('skill_allowlist')->nullable();
             $table->json('required_skills');
             $table->json('start_policy');
             $table->json('authorization');
-            $table->json('supervisor');
             $table->string('instances', 16);
             $table->json('script_source');
             $table->json('compiled_script')->nullable();

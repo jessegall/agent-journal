@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Drivers\Capabilities\DriverCapabilities;
-use App\Agents\Drivers\Enums\RewriteSupport;
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Models\Agents\AgentSession;
 use App\Providers\DomainEventServiceProvider;
 use App\States\AgentState;

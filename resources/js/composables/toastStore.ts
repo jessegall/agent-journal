@@ -1,5 +1,5 @@
-import { ref } from 'vue';
-import type { Ref } from 'vue';
+import { ref } from "vue";
+import type { Ref } from "vue";
 
 /**
  * How long a success or a report toast stays on screen while nothing holds it.
@@ -16,7 +16,7 @@ export const INDIVIDUAL_LIMIT = 2;
  */
 const SPEECH_GATHER_MILLISECONDS = 300;
 
-export type ToastType = 'success' | 'failure' | 'report';
+export type ToastType = "success" | "failure" | "report";
 
 /**
  * One live outcome as a toast presents it: a key of its own, its type, a plain title and the server's destination.
@@ -52,7 +52,7 @@ type Countdown = { remaining: number; startedAt: number; timer: ReturnType<typeo
 export function toastStore(now: () => number = Date.now): ToastStore {
     const toasts = ref<Toast[]>([]);
     const summary = ref<ToastOutcome[]>([]);
-    const announcement = ref('');
+    const announcement = ref("");
     const isQuiet = ref(false);
     const countdowns = new Map<string, Countdown>();
     let gathered: ToastOutcome[] = [];
@@ -111,7 +111,7 @@ export function toastStore(now: () => number = Date.now): ToastStore {
         const toast: Toast = { ...outcome, holds: [] };
         toasts.value = [...toasts.value, toast];
 
-        if (outcome.type !== 'failure') {
+        if (outcome.type !== "failure") {
             countdowns.set(outcome.key, { remaining: SUCCESS_MILLISECONDS, startedAt: now(), timer: undefined });
             startCountdown(toast);
         }
@@ -167,7 +167,7 @@ export function toastStore(now: () => number = Date.now): ToastStore {
         gathered = [];
         toasts.value = [];
         summary.value = [];
-        announcement.value = '';
+        announcement.value = "";
     }
 
     function quiet(): void {

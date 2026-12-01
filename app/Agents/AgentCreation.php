@@ -16,22 +16,37 @@ use App\Projects\Values\ProjectWorkspace;
  */
 final readonly class AgentCreation
 {
-    public static function create(string $name, string $profileKey, ProjectWorkspace|NoProject $workspace): Agent
-    {
+    public static function create(
+        string $name,
+        string $profileKey,
+        ProjectWorkspace|NoProject $workspace,
+        ProjectAccess $access = ProjectAccess::Writable,
+    ): Agent {
         $agent = Agent::create($name, $profileKey);
 
         if ($workspace instanceof ProjectWorkspace) {
-            $agent->workIn(AgentProjectGrant::create($agent, $workspace, ProjectAccess::Writable));
+            $agent->workIn(AgentProjectGrant::create($agent, $workspace, $access));
         }
 
         return $agent;
     }
 
     /**
-     * Moves the agent to the workspace under a writable grant of its project.
+     * Grants the agent the workspace's project with this access, or changes the grant it holds there. An agent with no
+     * project works in it from then on; one that works in it takes the grant's new workspace; any other keeps its own.
      */
-    public static function assign(Agent $agent, ProjectWorkspace $workspace): void
+    public static function grant(Agent $agent, ProjectWorkspace $workspace, ProjectAccess $access): void
     {
-        $agent->assignWorkspace(AgentProjectGrant::create($agent, $workspace, ProjectAccess::Writable));
+        $grant = AgentProjectGrant::create($agent, $workspace, $access);
+
+        if ($agent->current_grant_id === null) {
+            $agent->assignWorkspace($grant);
+
+            return;
+        }
+
+        if ($agent->current_grant_id === $grant->id) {
+            $agent->workIn($grant);
+        }
     }
 }

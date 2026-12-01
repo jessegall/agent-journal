@@ -30,8 +30,7 @@ return new class extends Migration
             SQL);
 
         DB::statement(
-            'ALTER TABLE notification_receipts ADD CONSTRAINT notification_receipts_sequence_positive '
-                .'CHECK (sequence > 0)',
+            'ALTER TABLE notification_receipts ADD CONSTRAINT notification_receipts_sequence_positive CHECK (sequence > 0)',
         );
     }
 

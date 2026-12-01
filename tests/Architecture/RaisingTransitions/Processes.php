@@ -14,7 +14,6 @@ return [
     'ClassificationRule::retire',
     'EvidencePermit::consume',
     'EvidencePermit::expire',
-    'RuleProposal::withdraw',
     'RuleProposal::adopt',
     'PartRun::start',
     'PartRun::finishProcess',
@@ -29,5 +28,4 @@ return [
     'ClassificationRule::restoreFrom',
     'CommandAlias::recordLine',
     'RuleProposal::approve',
-    'RuleProposal::reject',
 ];

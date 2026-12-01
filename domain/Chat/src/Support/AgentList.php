@@ -11,9 +11,7 @@ use App\Models\Inboxes\InboxMember;
 use App\Models\Messages\Message;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Sessions\Contracts\AgentDirectory;
-use App\Sessions\Contracts\ProfileResolver;
 use App\Support\HomeAgent;
-use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
@@ -46,7 +44,6 @@ final readonly class AgentList
         private ChatDirectory $chats,
         private CurrentActor $actors,
         private MessageParticipants $participants,
-        private ProfileResolver $profiles,
         private QuestionSummaryReader $questions,
         private ProjectDirectory $projects,
     ) {}
@@ -140,23 +137,15 @@ final readonly class AgentList
         $inboxIds = array_values(array_filter(array_map(fn (RankedAgent $row) => $row->inboxId, $rows)));
         $unread = $this->unreadIn($inboxIds);
         $waiting = $this->waitingIn($inboxIds);
-        $mainProfiles = $this->mainProfilesAmong($agents);
-        $designated = $this->agents->mainAgentId()->getOrElse(null);
 
-        return array_map(function (HomeAgent $agent) use (
-            $byAgent,
-            $unread,
-            $waiting,
-            $mainProfiles,
-            $designated,
-        ): AgentOptionData {
+        return array_map(function (HomeAgent $agent) use ($byAgent, $unread, $waiting): AgentOptionData {
             $row = $byAgent[$agent->agentId];
 
             $activity = new AgentChatSummary(
-                $agent->agentId === $designated || in_array($agent->profileKey, $mainProfiles, true),
-                $unread[$row->inboxId] ?? 0,
+                $row->inboxId,
+                $row->inboxId === null ? 0 : $unread[$row->inboxId] ?? 0,
                 $row->lastActiveAt === null ? null : CarbonImmutable::parse($row->lastActiveAt),
-                in_array($row->inboxId, $waiting, true),
+                $row->inboxId !== null && in_array($row->inboxId, $waiting, true),
             );
 
             return AgentOptionData::fromAgentOption($agent, $activity, $this->projects->scratchFolderDescription());
@@ -253,28 +242,5 @@ final readonly class AgentList
         );
 
         return array_values($open->map(fn (ShownQuestion $question) => $question->inboxId)->unique()->all());
-    }
-
-    /**
-     * The profile keys among the agents whose profile coordinates the journal's work; a profile that is gone is none.
-     *
-     * @param  list<HomeAgent>  $agents
-     * @return list<string>
-     */
-    private function mainProfilesAmong(array $agents): array
-    {
-        $keys = array_values(array_unique(array_map(fn (HomeAgent $agent) => $agent->profileKey, $agents)));
-
-        return array_values(array_filter($keys, function (string $key): bool {
-            $profile = ProfileKey::from($key);
-
-            if (! $this->profiles->has($profile)) {
-                return false;
-            }
-
-            $snapshot = $this->profiles->snapshotFor($profile);
-
-            return $snapshot->base->isCoordinator();
-        }));
     }
 }

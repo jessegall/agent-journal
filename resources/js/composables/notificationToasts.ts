@@ -1,5 +1,5 @@
-import type { NotificationItem } from '@/generated/types/core';
-import type { ToastOutcome } from './toastStore';
+import type { NotificationItem } from "@/generated/types/core";
+import type { ToastOutcome } from "./toastStore";
 
 /**
  * The toast a new arrival earns, if any: a run's failure or success and a report that is ready. Questions and merge
@@ -17,11 +17,11 @@ export function toastOf(item: NotificationItem, currentUrl: string): ToastOutcom
         return null;
     }
 
-    if (target.key === 'report') {
-        return { key: item.id, type: 'report', title: item.title, href: target.url };
+    if (target.key === "report") {
+        return { key: item.id, type: "report", title: item.title, href: target.url };
     }
 
-    if (target.key !== 'run' || item.title === 'Run outcome unknown') {
+    if (target.key !== "run" || item.title === "Run outcome unknown") {
         return null;
     }
 
@@ -31,7 +31,7 @@ export function toastOf(item: NotificationItem, currentUrl: string): ToastOutcom
 
     return {
         key: item.id,
-        type: item.title === 'Run failed' ? 'failure' : 'success',
+        type: item.title === "Run failed" ? "failure" : "success",
         title: item.title,
         href: target.url,
     };

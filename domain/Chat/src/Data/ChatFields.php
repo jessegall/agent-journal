@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Http\Components\Box\LayoutBox;
-use App\Navigation\Data\Pages\SlotSectionData;
 use App\Web\Creation\Exceptions\MissingFields;
 use Spatie\LaravelData\Optional;
 
@@ -14,20 +12,9 @@ abstract class ChatFields
     /** @var list<AgentOptionData> */
     private array $agents;
 
-    private bool $isSetupRequired;
-
-    private string|Optional $mainAgentId;
-
     private string|Optional $selectedAgentId;
 
-    /** @var list<SlotSectionData> */
-    private array $dockSections = [];
-
     private ConversationData|Optional $conversation;
-
-    private string|Optional $setupNotice;
-
-    private string|Optional $startChatAgentId;
 
     /** @var list<ChatSummaryData> */
     private array $chats = [];
@@ -36,42 +23,23 @@ abstract class ChatFields
 
     private string|Optional $selectedInboxId;
 
-    private LayoutBox|Optional $noAccounts;
+    private string|Optional $addAccountAddress;
 
     private AgentPageCursorData|null $nextAgents = null;
 
     /** Starts with optional selection and conversation data absent. */
     public function __construct()
     {
-        $this->mainAgentId = new Optional();
+        $this->addAccountAddress = new Optional();
         $this->selectedAgentId = new Optional();
         $this->conversation = new Optional();
-        $this->setupNotice = new Optional();
-        $this->startChatAgentId = new Optional();
         $this->selectedInboxId = new Optional();
-        $this->noAccounts = new Optional();
     }
 
     /** @param list<AgentOptionData> $agents */
     public function agents(array $agents): static
     {
         $this->agents = $agents;
-
-        return $this;
-    }
-
-    /** Whether the page still needs its main agent. */
-    public function isSetupRequired(bool $isSetupRequired): static
-    {
-        $this->isSetupRequired = $isSetupRequired;
-
-        return $this;
-    }
-
-    /** The project's main agent, when one has been created. */
-    public function mainAgentId(string|Optional $agentId): static
-    {
-        $this->mainAgentId = $agentId;
 
         return $this;
     }
@@ -84,34 +52,10 @@ abstract class ChatFields
         return $this;
     }
 
-    /** @param  list<SlotSectionData>  $sections */
-    public function dockSections(array $sections): static
-    {
-        $this->dockSections = $sections;
-
-        return $this;
-    }
-
     /** The conversation selected for the current visit. */
     public function conversation(ConversationData|Optional $conversation): static
     {
         $this->conversation = $conversation;
-
-        return $this;
-    }
-
-    /** The instruction shown when the selected conversation needs setup. */
-    public function setupNotice(string|Optional $notice): static
-    {
-        $this->setupNotice = $notice;
-
-        return $this;
-    }
-
-    /** The chosen agent the viewer has no chat with yet, offered as a chat to start. */
-    public function startChatWith(string $agentId): static
-    {
-        $this->startChatAgentId = $agentId;
 
         return $this;
     }
@@ -140,10 +84,10 @@ abstract class ChatFields
         return $this;
     }
 
-    /** The setup action shown while no account can start a session. */
-    public function noAccounts(LayoutBox|Optional $notice): static
+    /** Where the account wizard opens, given only while no account is signed in. */
+    public function addAccountAddress(string|Optional $address): static
     {
-        $this->noAccounts = $notice;
+        $this->addAccountAddress = $address;
 
         return $this;
     }
@@ -168,23 +112,14 @@ abstract class ChatFields
             throw MissingFields::forType($type, 'agents');
         }
 
-        if (! isset($this->isSetupRequired)) {
-            throw MissingFields::forType($type, 'isSetupRequired');
-        }
-
         return new $type(
             agents: $this->agents,
-            isSetupRequired: $this->isSetupRequired,
-            mainAgentId: $this->mainAgentId,
             selectedAgentId: $this->selectedAgentId,
-            dockSections: $this->dockSections,
             conversation: $this->conversation,
-            setupNotice: $this->setupNotice,
-            startChatAgentId: $this->startChatAgentId,
             chats: $this->chats,
             canCreateChats: $this->canCreateChats,
             selectedInboxId: $this->selectedInboxId,
-            noAccounts: $this->noAccounts,
+            addAccountAddress: $this->addAccountAddress,
             nextAgents: $this->nextAgents,
         );
     }

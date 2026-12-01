@@ -14,16 +14,17 @@ final readonly class StartProfile
 {
     private function __construct(
         public ProfileSnapshot|null $snapshot,
+        public SkillAvailability $availability,
     ) {}
 
-    public static function of(ProfileSnapshot $snapshot): self
+    public static function of(ProfileSnapshot $snapshot, SkillAvailability $availability): self
     {
-        return new self($snapshot);
+        return new self($snapshot, $availability);
     }
 
-    public static function profileFree(): self
+    public static function profileFree(SkillAvailability $availability): self
     {
-        return new self(null);
+        return new self(null, $availability);
     }
 
     public function isProfileFree(): bool
@@ -58,17 +59,13 @@ final readonly class StartProfile
     }
 
     /**
-     * The skills the profile requires; none for a session started without one.
+     * The skills the profile's agents must read at the start, leaving out any switched off.
      *
      * @return list<string>
      */
     public function requiredSkills(): array
     {
-        if ($this->snapshot === null) {
-            return [];
-        }
-
-        return $this->snapshot->requiredSkills;
+        return $this->availability->mandatoryKeys();
     }
 
     /**

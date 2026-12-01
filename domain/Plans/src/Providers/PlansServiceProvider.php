@@ -6,6 +6,7 @@ namespace Domain\Plans\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Values\ReadEntitlement;
+use App\Records\Contracts\RecordHolderLabel;
 use App\Records\Contracts\RecordSummaries;
 use App\Support\ProjectCode;
 use App\Time\Contracts\VerificationTiming;
@@ -16,6 +17,7 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\PhaseTiming;
+use Domain\Plans\Support\PlanOfTask;
 use Domain\Plans\Support\PlanSummaries;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
@@ -32,6 +34,7 @@ final class PlansServiceProvider extends ServiceProvider
     {
         $this->app->scoped(PlanResolverContract::class, PlanResolver::class);
         $this->app->scoped(VerificationTiming::class, PhaseTiming::class);
+        $this->app->bind(RecordHolderLabel::class, PlanOfTask::class);
     }
 
     public function boot(
@@ -60,6 +63,7 @@ final class PlansServiceProvider extends ServiceProvider
         }
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/agent.php');
+        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsIn(dirname(__DIR__)));
 
     }

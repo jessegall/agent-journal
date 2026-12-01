@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Docker;
+
+use App\Accounts\AccountLoginService;
+use App\Drivers\AgentContainerService;
+use App\Drivers\Values\AgentRun;
+use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Docker\Fixtures\TestDriver;
+use Tests\Docker\Fixtures\TestSignIn;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * Starting an agent through its driver: the driver's command runs, its account's login is mounted where the program
+ * reads it, and its hook script reaches the journal at the address the container is given.
+ */
+#[TimeLimit(seconds: 600, reason: 'A first start builds the driver image; later starts reuse its cache.')]
+final class AgentContainerServiceTest extends DockerTestCase
+{
+    private const string PROMPT = 'journal-test-prompt';
+
+    private const string LOGIN = 'journal-test-login';
+
+    private const string SKILL = 'journal-test-skill';
+
+    /**
+     * The exit code of curl when the journal refuses the call: the agent has no session yet, so its token is refused.
+     */
+    private const int REFUSED_BY_THE_JOURNAL = 22;
+
+    private string $account;
+
+    protected function tearDown(): void
+    {
+        $this->app->make(AccountLoginService::class)->remove($this->account);
+
+        parent::tearDown();
+    }
+
+    #[Test]
+    public function the_agent_runs_with_its_accounts_login_and_its_sessions_skills_and_its_hook_reaches_the_journal(): void
+    {
+        $this->account = 'test-'.Str::lower(Str::random(8));
+        $this->app->make(AccountLoginService::class)->write($this->account, new TestSignIn(), self::LOGIN);
+
+        $container = $this->app->make(AgentContainerService::class)->start(
+            new TestDriver(),
+            new AgentRun(
+                'test-model',
+                'low',
+                self::PROMPT,
+                $this->account,
+                $this->newAgentId(),
+                false,
+                $this->newSessionId(['journal' => self::SKILL]),
+            ),
+            'journal-docker-test-'.Str::lower(Str::random(8)),
+            'no-session',
+        );
+        $this->started($container);
+
+        $this->assertSame(self::REFUSED_BY_THE_JOURNAL, $this->exitCodeOf($container));
+        $this->assertStringContainsString(self::PROMPT.self::LOGIN.self::SKILL, $this->logsOf($container));
+    }
+}

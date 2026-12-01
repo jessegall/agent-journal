@@ -21,11 +21,11 @@ final class StoredRuleShapeTest extends TestCase
 
     private const string CHECK_RULE = 'core.php.artisan-test';
 
-    private const string RULE_DIGEST = 'ce78b2ec1cc0119ea6dd6c72bb7def50cdf2df1e8370f0948f7900f0d2e35d3d';
+    private const string RULE_DIGEST = '5fadf476c752f9a7fd3e7b46b58e954c9f207f4e666856cb87dca87e3d796d10';
 
     private const string CONTRACT_DIGEST = '92af1389e389ff69c4f634bdba8ab6c38ca0e20b692b386787de57bcb4ffac97';
 
-    private const string REPLACING_DIGEST = '29252d033dc892cf763cad5a099f611bbb2d66c36251a967a99ef0fe80324775';
+    private const string REPLACING_DIGEST = '304ee3da4dd255f1767386546436812ddb6f303f1f40a0d5b3e8bcad6f3ea10d';
 
     public function test_a_check_rule_and_its_contract_keep_their_stored_digests(): void
     {

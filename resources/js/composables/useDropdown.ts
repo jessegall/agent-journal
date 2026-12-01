@@ -1,5 +1,5 @@
-import { ref, useTemplateRef } from 'vue';
-import { useCloseOutside } from './useCloseOutside';
+import { ref, useTemplateRef } from "vue";
+import { useCloseOutside } from "./useCloseOutside";
 
 /**
  * A dropdown's open state, closed by a pointer outside the element the template names `refName`, which holds both

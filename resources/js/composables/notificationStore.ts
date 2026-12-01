@@ -1,7 +1,7 @@
-import type { NotificationItem } from '@/generated/types/core';
-import type { NotificationChangePage, NotificationPage } from '@/types/generated';
-import { computed, ref, shallowRef } from 'vue';
-import type { ComputedRef, Ref } from 'vue';
+import type { NotificationItem } from "@/generated/types/core";
+import type { NotificationChangePage, NotificationPage } from "@/types/generated";
+import { computed, ref, shallowRef } from "vue";
+import type { ComputedRef, Ref } from "vue";
 
 /**
  * How long a snapshot may show after its last successful authorization; after it the bell hides what it shows
@@ -12,13 +12,13 @@ export const LEASE_MILLISECONDS = 30_000;
 /**
  * The pending key of a Mark all under way.
  */
-export const MARK_ALL = 'all';
+export const MARK_ALL = "all";
 
 /**
  * Why a notification request failed: the server refused it, or its answer never arrived, so only a later read can
  * say whether it took effect.
  */
-export type NotificationFailure = 'refused' | 'lost';
+export type NotificationFailure = "refused" | "lost";
 
 export class NotificationRequestFailed extends Error {
     constructor(public readonly failure: NotificationFailure) {
@@ -41,7 +41,7 @@ export type NotificationClient = {
  * What the bell renders: still loading, the first load failed, a snapshot is loaded, a refresh failed with the
  * last snapshot kept, or the lease ran out.
  */
-export type NotificationLoadState = 'loading' | 'failed' | 'loaded' | 'refreshFailed' | 'expired';
+export type NotificationLoadState = "loading" | "failed" | "loaded" | "refreshFailed" | "expired";
 
 export type NotificationStore = {
     state: Ref<NotificationLoadState>;
@@ -73,11 +73,8 @@ export type NotificationStore = {
  * purge, is dropped; a snapshot older than its lease hides; a mark whose answer was lost reads again and retries only
  * while the receipt is still unread, so the count falls once.
  */
-export function notificationStore(
-    client: NotificationClient,
-    now: () => number = Date.now,
-): NotificationStore {
-    const state = ref<NotificationLoadState>('loading');
+export function notificationStore(client: NotificationClient, now: () => number = Date.now): NotificationStore {
+    const state = ref<NotificationLoadState>("loading");
     const snapshot = shallowRef<NotificationPage | null>(null);
     const pending = ref<ReadonlySet<string>>(new Set());
     let generation = 0;
@@ -89,12 +86,8 @@ export function notificationStore(
     const hasNewItems = ref(false);
     let olderLoaded = false;
 
-    const shown = computed(() =>
-        state.value === 'loaded' || state.value === 'refreshFailed'
-            ? snapshot.value
-            : null,
-    );
-    const canChange = computed(() => state.value === 'loaded' && !olderFailed.value);
+    const shown = computed(() => (state.value === "loaded" || state.value === "refreshFailed" ? snapshot.value : null));
+    const canChange = computed(() => state.value === "loaded" && !olderFailed.value);
     const items = computed(() => (shown.value === null ? [] : listed.value));
     const hasOlder = computed(() => olderCursor.value !== null);
 
@@ -129,7 +122,7 @@ export function notificationStore(
             list(page);
         }
 
-        state.value = 'loaded';
+        state.value = "loaded";
     }
 
     function failed(startedIn: number): void {
@@ -137,7 +130,7 @@ export function notificationStore(
             return;
         }
 
-        state.value = snapshot.value === null ? 'failed' : 'refreshFailed';
+        state.value = snapshot.value === null ? "failed" : "refreshFailed";
     }
 
     async function refresh(): Promise<void> {
@@ -166,9 +159,11 @@ export function notificationStore(
      * Whether the snapshot shows the target's receipt read; a target outside the snapshot may still be unread.
      */
     function isTargetRead(targetKey: string, targetId: string): boolean {
-        return snapshot.value?.items.some(
-            (item) => item.target?.key === targetKey && item.target.id === targetId && item.readAt !== null,
-        ) ?? false;
+        return (
+            snapshot.value?.items.some(
+                (item) => item.target?.key === targetKey && item.target.id === targetId && item.readAt !== null,
+            ) ?? false
+        );
     }
 
     /**
@@ -197,11 +192,13 @@ export function notificationStore(
             take(await send(), startedIn);
         } catch (error) {
             // A refused mark changed nothing: the reader holds no such receipt, so the snapshot stands as it is.
-            if (error instanceof NotificationRequestFailed && error.failure === 'lost') {
+            if (error instanceof NotificationRequestFailed && error.failure === "lost") {
                 await refresh();
 
                 if (startedIn === generation && isUnread()) {
-                    await send().then((page) => take(page, startedIn)).catch(() => undefined);
+                    await send()
+                        .then((page) => take(page, startedIn))
+                        .catch(() => undefined);
                 }
             }
         } finally {
@@ -243,10 +240,10 @@ export function notificationStore(
                 }
 
                 for (const change of page.changes) {
-                    if (change.type === 'remove') {
+                    if (change.type === "remove") {
                         removed.add(change.receiptId);
                         created.delete(change.receiptId);
-                    } else if (change.type === 'create' && change.item !== undefined) {
+                    } else if (change.type === "create" && change.item !== undefined) {
                         created.set(change.receiptId, change.item);
                     }
                 }
@@ -256,7 +253,7 @@ export function notificationStore(
             }
         } catch (error) {
             // A cursor the server no longer reads starts again from the first page, as a reset does.
-            if (error instanceof NotificationRequestFailed && error.failure === 'refused') {
+            if (error instanceof NotificationRequestFailed && error.failure === "refused") {
                 await refresh();
 
                 return [];
@@ -321,7 +318,7 @@ export function notificationStore(
 
     function checkLease(): void {
         if (snapshot.value !== null && now() - authorizedAt >= LEASE_MILLISECONDS) {
-            state.value = 'expired';
+            state.value = "expired";
         }
     }
 
@@ -336,7 +333,7 @@ export function notificationStore(
         olderLoaded = false;
         pending.value = new Set();
         authorizedAt = 0;
-        state.value = 'loading';
+        state.value = "loading";
     }
 
     return {
@@ -352,7 +349,11 @@ export function notificationStore(
         canChange,
         refresh,
         markRead: async (receiptId) => {
-            await mark(receiptId, () => client.markRead(receiptId), () => isStillUnread(receiptId));
+            await mark(
+                receiptId,
+                () => client.markRead(receiptId),
+                () => isStillUnread(receiptId),
+            );
             showReadOlderRow(receiptId);
         },
         markAll: async () => {
@@ -362,7 +363,11 @@ export function notificationStore(
                 return;
             }
 
-            await mark(MARK_ALL, () => client.markAll(through), () => snapshot.value !== null && snapshot.value.unread > 0);
+            await mark(
+                MARK_ALL,
+                () => client.markAll(through),
+                () => snapshot.value !== null && snapshot.value.unread > 0,
+            );
         },
         markTargetRead: (targetKey, targetId) =>
             mark(

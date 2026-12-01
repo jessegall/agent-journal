@@ -37,10 +37,10 @@ final class ContractSnapshotTest extends TestCase
         $snapshot = $this->app->make(ContractSnapshot::class);
         $recorded = $snapshot->render();
         $modified = json_decode($recorded, flags: JSON_THROW_ON_ERROR);
-        $modified->profiles->{'main-agent'}->docs_read->inputSchema->properties->revision->minimum = 2;
+        $modified->profiles->{'agent'}->docs_read->inputSchema->properties->revision->minimum = 2;
 
         self::assertSame(
-            ['main-agent/docs_read'],
+            ['agent/docs_read'],
             $snapshot->differences($recorded, json_encode($modified, JSON_THROW_ON_ERROR)),
         );
     }

@@ -105,6 +105,16 @@ final readonly class FileWriter
     }
 
     /**
+     * Makes the user of the id the owner of the file or folder.
+     */
+    public function changeOwner(#[SensitiveParameter] string $real, int $userId, string $label): void
+    {
+        if (! @chown($real, $userId)) {
+            throw FileUnwritable::at($label);
+        }
+    }
+
+    /**
      * Makes a folder and every missing folder above it with the mode.
      */
     public function makeFolder(#[SensitiveParameter] string $real, int $mode, string $label): void

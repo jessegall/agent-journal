@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Agents\AgentCreation;
 use App\Engine\Enums\NoSubject;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStackRow;
-use App\Sessions\AgentSessions;
 use App\Sessions\States\ReadyState;
 use App\States\References\SubjectReference;
 use App\States\StateTypes;
@@ -16,7 +14,6 @@ use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
-use Tests\Fixtures\Agents\TestSelections;
 
 /**
  * Stacks of running sessions written straight to the database, with a bottom frame, a frame of a type that does not
@@ -35,12 +32,10 @@ trait BuildsTickingStacks
         string $plainType = 'test.plain',
         string $subjectValue = 'subject',
     ): AgentStackRow {
-        $agent = AgentCreation::create('Ticking agent', 'main-agent', $this->localWorkspace());
-        $session = $this->app->make(AgentSessions::class)->start(
-            $agent,
-            TestSelections::of(),
-            TestSelections::requestId(),
-        );
+        $session = $this->journal->idleAgent('Ticking agent')
+            ->openSession('Ticking agent', 'Ticking agent')
+            ->sessionCalled('Ticking agent');
+        $agent = $this->journal->agentCalled('Ticking agent');
         $records = [
             // The ready state is saved with its agent and session, as a session's opening writes them.
             new FrameRecord(

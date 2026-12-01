@@ -6,10 +6,12 @@ namespace App\Listeners;
 
 use App\Contracts\Events\InboxScopedFact;
 use App\Contracts\Events\Listener;
+use App\Events\Web\AgentActivityChanged;
 use App\Events\Web\PageChanged;
 use App\Messages\Contracts\AdmittedRecipients;
 use App\Models\Access\User;
 use App\Models\Inboxes\InboxMember;
+use App\Navigation\Contracts\AgentActivityUpdate;
 use App\Navigation\Contracts\ClientUpdate;
 use App\Support\ActorReference;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -39,6 +41,12 @@ final readonly class BroadcastPageChange implements Listener
         $this->log->info('A page fact was committed.', ['fact' => $fact::class, 'users' => count($userIds)]);
 
         if ($userIds === []) {
+            return;
+        }
+
+        if ($fact instanceof AgentActivityUpdate) {
+            $this->events->dispatch(new AgentActivityChanged($userIds));
+
             return;
         }
 

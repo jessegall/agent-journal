@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sharing;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Models\Sharing\Share;
 use App\Models\Sharing\ShareGatewayConfiguration;
 use App\Sharing\Commands\ExpireShares\ExpireSharesCommand;

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import Button from '@library/Button';
-import { computed, useId } from 'vue';
-import type { TaskGraphEdge, TaskGraphNode } from '@generated/types/tasks';
-import { layoutOf, NODE_HEIGHT, NODE_WIDTH } from '../../../taskGraph';
+import Button from "@library/Button";
+import { computed, useId } from "vue";
+import type { TaskGraphEdge, TaskGraphNode } from "@generated/types/tasks";
+import { layoutOf, NODE_HEIGHT, NODE_WIDTH } from "../../../taskGraph";
 
 /**
  * One canvas of a task graph: each task a node in the column of its wait depth, with an arrow from each task that must
@@ -30,8 +30,8 @@ const markerId = `graph-arrow-${useId()}`;
 type DrawnEdge = TaskGraphEdge & { mark: string };
 
 const drawn = computed((): DrawnEdge[] => [
-    ...props.edges.map((edge) => ({ ...edge, mark: props.added.some((each) => sameWait(each, edge)) ? 'added' : '' })),
-    ...props.removed.map((edge) => ({ ...edge, mark: 'removed' })),
+    ...props.edges.map((edge) => ({ ...edge, mark: props.added.some((each) => sameWait(each, edge)) ? "added" : "" })),
+    ...props.removed.map((edge) => ({ ...edge, mark: "removed" })),
 ]);
 const layout = computed(() => layoutOf(props.nodes, [...props.edges, ...props.added]));
 
@@ -66,7 +66,7 @@ function isLit(edge: TaskGraphEdge): boolean {
  * An edge the change adds is the thickest, a lit edge thicker than the rest.
  */
 function strokeWidthOf(edge: DrawnEdge): number {
-    if (edge.mark === 'added') {
+    if (edge.mark === "added") {
         return 3;
     }
 
@@ -77,9 +77,22 @@ function strokeWidthOf(edge: DrawnEdge): number {
 <template>
     <div class="min-w-0 flex-1 overflow-auto rounded-card border border-line p-3" :aria-label="label" role="group">
         <div class="relative" :style="{ width: `${layout.width}px`, height: `${layout.height}px` }">
-            <svg class="pointer-events-none absolute inset-0" :width="layout.width" :height="layout.height" aria-hidden="true">
+            <svg
+                class="pointer-events-none absolute inset-0"
+                :width="layout.width"
+                :height="layout.height"
+                aria-hidden="true"
+            >
                 <defs>
-                    <marker :id="markerId" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto">
+                    <marker
+                        :id="markerId"
+                        viewBox="0 0 8 8"
+                        refX="7"
+                        refY="4"
+                        markerWidth="8"
+                        markerHeight="8"
+                        orient="auto"
+                    >
                         <path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" />
                     </marker>
                 </defs>
@@ -102,7 +115,7 @@ function strokeWidthOf(edge: DrawnEdge): number {
                             text-anchor="middle"
                             class="fill-current text-small text-text"
                         >
-                            {{ edge.mark === 'added' ? '+ added' : '− removed' }}
+                            {{ edge.mark === "added" ? "+ added" : "− removed" }}
                         </text>
                     </template>
                 </template>

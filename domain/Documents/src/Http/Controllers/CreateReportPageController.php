@@ -23,7 +23,7 @@ final readonly class CreateReportPageController
         ProjectDestination $destination,
         Redirector $redirect,
     ): RedirectResponse {
-        $commands->run(
+        $created = $commands->run(
             new CreateReportCommand(
                 $request->title(),
                 $request->abstract(),
@@ -33,6 +33,7 @@ final readonly class CreateReportPageController
             ),
         );
 
-        return $redirect->back(303);
+        // The new report opens at its own address beside the list, as a new task opens.
+        return $redirect->to(route('documents.report', ['report' => $created->number], false), 303);
     }
 }

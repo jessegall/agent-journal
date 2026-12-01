@@ -22,9 +22,9 @@ final class HoldProfileRevisionTest extends TestCase
     {
         $this->journal->owner();
 
-        $holdId = $this->journal->run(new HoldProfileRevisionCommand('main-agent', 2));
+        $holdId = $this->journal->run(new HoldProfileRevisionCommand('agent', 2));
 
         $hold = ProfileRevisionHold::query()->findOrFail($holdId);
-        $this->assertSame(['main-agent', 2, null], [$hold->profile_key, $hold->profile_revision, $hold->reconciled_at]);
+        $this->assertSame(['agent', 2, null], [$hold->profile_key, $hold->profile_revision, $hold->reconciled_at]);
     }
 }

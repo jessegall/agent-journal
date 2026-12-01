@@ -32,13 +32,13 @@ final class TestStartAuthority
 
         $base = array_find(ProfileBase::all(), fn (ProfileBase $base) => $base->key === $profileKey);
 
-        return self::of($base ?? ProfileBase::mainAgent());
+        return self::of($base ?? ProfileBase::agent());
     }
 
     public static function of(ProfileBase|null $base = null): StartProfileAuthority
     {
         return self::granting(
-            $base ?? ProfileBase::mainAgent(),
+            $base ?? ProfileBase::agent(),
             Container::getInstance()->make(PolicyCatalogue::class)->grantable(),
         );
     }
@@ -57,8 +57,6 @@ final class TestStartAuthority
             'base' => $type,
             'instructions' => 'Work as the test asks.',
             'preferredTier' => ModelTier::Inventive,
-            'skillAllowlist' => null,
-            'requiredSkills' => [],
             'start' => TestStartPolicies::for($type),
             'authorization' => BuiltInAuthorizations::for($type, $definitions),
         ]));

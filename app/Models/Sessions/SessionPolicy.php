@@ -12,6 +12,7 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Exceptions\SessionPolicyFrozen;
 use App\Sessions\Values\ExecutionPolicy;
+use App\Sessions\Values\FrozenGrant;
 use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Sessions\Values\StopConditions;
@@ -68,14 +69,16 @@ final class SessionPolicy extends JournalModel implements ReadableModel
      * Stores the start's policy and its workspace snapshot.
      *
      * @param  Option<FrozenWorkspace>  $workspace
+     * @param  list<FrozenGrant>  $grants  every project the start may reach
      */
     public static function create(
         AgentSession $session,
         Option $workspace,
         StartPolicy $policy,
         int $projectRevision = 0,
+        array $grants = [],
     ): self {
-        $snapshot = $policy->freezeWorkspace($workspace, $projectRevision);
+        $snapshot = $policy->freezeWorkspace($workspace, $projectRevision, $grants);
         $frozen = new self();
         $frozen->session_id = $session->id;
         $frozen->profile_key = $snapshot->profileKey;
@@ -88,22 +91,6 @@ final class SessionPolicy extends JournalModel implements ReadableModel
         $frozen->save();
 
         return $frozen;
-    }
-
-    /**
-     * The label of each stop condition the session must pass, by condition key.
-     *
-     * @return array<string, string>
-     */
-    public function stopConditionLabels(): array
-    {
-        $labels = [];
-
-        foreach ($this->stop_conditions->conditions as $condition) {
-            $labels[$condition->key] = $condition->label;
-        }
-
-        return $labels;
     }
 
     // ----------[ Accessors ]----------
@@ -137,43 +124,6 @@ final class SessionPolicy extends JournalModel implements ReadableModel
 
     // ----------[ Queries ]----------
 
-    public static function resolveWorkspaceIdentityOf(string $sessionId): string|null
-    {
-        return self::query()->ofSession($sessionId)->first()?->execution_policy->workspaceIdentity;
-    }
-
-    /**
-     * When each session's start must have ended: its start plus the wall budget frozen with it, by session id. A
-     * session without a frozen policy has no budget and is not named.
-     *
-     * @param  list<AgentSession>  $sessions
-     * @return array<string, CarbonImmutable>
-     */
-    public static function resolveWallDeadlinesOf(array $sessions): array
-    {
-        if ($sessions === []) {
-            return [];
-        }
-
-        $starts = [];
-
-        foreach ($sessions as $session) {
-            $starts[$session->id] = CarbonImmutable::instance($session->created_at);
-        }
-
-        $policies = self::query()->ofSessions(array_keys($starts))->get();
-        $deadlines = [];
-
-        foreach ($policies as $policy) {
-            $wallSeconds = $policy->execution_policy->budgets->wallSeconds;
-            $deadlines[$policy->session_id] = $starts[$policy->session_id]->addSeconds($wallSeconds);
-        }
-
-        return $deadlines;
-    }
-
-    // ----------[ Scopes ]----------
-
     /**
      * The policies of the sessions.
      *
@@ -185,6 +135,8 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     {
         $query->whereIn('session_id', $ids);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The rows of the given session.

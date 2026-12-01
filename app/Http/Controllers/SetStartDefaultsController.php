@@ -26,9 +26,9 @@ final readonly class SetStartDefaultsController
     ): RedirectResponse {
         $commands->run(new SetStartDefaultsCommand(
             $request->accountId(),
-            $request->isDefault(),
             $request->model(),
             $request->effort(),
+            $request->isDefault(),
         ));
 
         return $redirect->back(303);

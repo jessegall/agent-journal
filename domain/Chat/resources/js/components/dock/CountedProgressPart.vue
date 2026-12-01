@@ -9,9 +9,5 @@ defineProps<{ node: CountedProgressNode }>();
 </script>
 
 <template>
-  <ProgressMeter
-    :label="`${node.completed} of ${node.total}`"
-    :completed="node.completed"
-    :total="node.total"
-  />
+    <ProgressMeter :label="`${node.completed} of ${node.total}`" :completed="node.completed" :total="node.total" />
 </template>

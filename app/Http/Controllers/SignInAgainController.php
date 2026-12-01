@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Accounts\Commands\BeginSignInAgain\BeginSignInAgainCommand;
+use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
 use App\Attributes\Web\RefreshesAppContext;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
@@ -18,10 +18,10 @@ use Illuminate\Routing\Redirector;
 #[RefreshesAppContext]
 final readonly class SignInAgainController
 {
-    #[Dispatches(BeginSignInAgainCommand::class)]
+    #[Dispatches(SignInAgainCommand::class)]
     public function __invoke(SignInAgainRequest $request, CommandBus $commands, Redirector $redirect): RedirectResponse
     {
-        $commands->run(new BeginSignInAgainCommand($request->accountId()));
+        $commands->run(new SignInAgainCommand($request->accountId()));
 
         return $redirect->back(303);
     }

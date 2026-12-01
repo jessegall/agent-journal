@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Models\Agents;
 
 use App\Agents\Enums\AgentProjectChangeStage;
+use App\Agents\Enums\ProjectAccessSetting;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
+use App\Agents\Values\ProjectAccessEdit;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Events\Sessions\AgentProjectChangeApplied;
 use App\Events\Sessions\AgentProjectChangeCancelled;
 use App\Events\Sessions\AgentProjectChangeFailed;
 use App\Events\Sessions\AgentProjectChangeReplaced;
@@ -17,21 +18,23 @@ use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
-use App\Values\ProjectOwner;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
+ * The owner's desired access of an agent to one project. It waits while a session of the agent runs, is applied to
+ * the agent's grant once none does, and keeps its reason when applying it failed, so the owner can retry it.
+ *
  * @property string $id
  * @property string $agent_id
  * @property string $request_id
  * @property string|null $session_id
- * @property string|null $project_id
+ * @property string $project_id
+ * @property ProjectAccessSetting $access
  * @property string|null $environment_id
  * @property ProjectSourceType|null $source_type
  * @property string|null $source_id
@@ -39,12 +42,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property AgentProjectChangeStage $stage
  * @property string|null $failure_reason
  * @property string|null $target_label
- * @property-read ProjectOwner $target_owner
+ * @property-read ProjectAccessEdit $edit
  */
 final class AgentProjectChange extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
+
+    private const int PROJECTS_PER_AGENT_LIMIT = 100;
 
     /**
      * @return array<string, string>
@@ -53,6 +58,7 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
     {
         return [
             'stage' => AgentProjectChangeStage::class,
+            'access' => ProjectAccessSetting::class,
             'source_type' => ProjectSourceType::class,
             'workspace_mode' => WorkspaceMode::class,
         ];
@@ -60,24 +66,28 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
 
     // ----------[ Constructors ]----------
 
+    /**
+     * Records the owner's edit, waiting for the session given or for none.
+     */
     public static function create(
         Agent $agent,
         string $requestId,
-        ProjectWorkspace|NoProject $workspace,
+        ProjectAccessEdit $edit,
         AgentSession|null $session,
     ): self {
         $change = new self();
         $change->agent_id = $agent->id;
         $change->request_id = $requestId;
         $change->session_id = $session?->id;
+        $change->project_id = $edit->projectId;
+        $change->access = $edit->setting;
         $change->stage = AgentProjectChangeStage::Pending;
 
-        if ($workspace instanceof ProjectWorkspace) {
-            $change->project_id = $workspace->projectId;
-            $change->environment_id = $workspace->environmentId;
-            $change->source_type = $workspace->sourceType;
-            $change->source_id = $workspace->sourceId;
-            $change->workspace_mode = $workspace->mode;
+        if ($edit->workspace !== null) {
+            $change->environment_id = $edit->workspace->environmentId;
+            $change->source_type = $edit->workspace->sourceType;
+            $change->source_id = $edit->workspace->sourceId;
+            $change->workspace_mode = $edit->workspace->mode;
         }
 
         $change->saveAndAssert();
@@ -89,17 +99,7 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
     // ----------[ Mutations ]----------
 
     /**
-     * Records that the agent moved to the requested workspace.
-     */
-    public function markApplied(): void
-    {
-        $this->setFinished(AgentProjectChangeStage::Applied, null);
-        $this->saveAndAssert();
-        $this->raise(new AgentProjectChangeApplied($this->id, $this->agent_id));
-    }
-
-    /**
-     * Records why the requested workspace could not be applied.
+     * Records why the desired access could not be applied; it stays the owner's desired access until a newer edit.
      */
     public function fail(string $reason): void
     {
@@ -109,7 +109,7 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
     }
 
     /**
-     * Closes the request when a newer one takes its place.
+     * Closes the edit when a newer one of the same project takes its place.
      */
     public function replace(): void
     {
@@ -119,7 +119,7 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
     }
 
     /**
-     * Closes the request when the owner takes it back.
+     * Closes the edit when the owner sets the project back to the access the agent holds.
      */
     public function cancel(): void
     {
@@ -142,57 +142,65 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
         return $this->stage === AgentProjectChangeStage::Pending;
     }
 
-    public function hasEndedAwaitedSession(): bool
+    public function isFailed(): bool
+    {
+        return $this->stage === AgentProjectChangeStage::Failed;
+    }
+
+    /**
+     * Whether the host proved that nothing of the awaited session runs any more; an end the journal only inferred
+     * leaves the old access possibly usable, so the change keeps waiting.
+     */
+    public function hasConfirmedAwaitedExit(): bool
     {
         return $this->session()->ended()->exists();
     }
 
-    // ----------[ Transformers ]----------
-
-    public function targetWorkspace(): ProjectWorkspace|NoProject
-    {
-        if ($this->project_id === null) {
-            return new NoProject();
-        }
-
-        assert($this->environment_id !== null);
-        assert($this->source_type !== null);
-        assert($this->source_id !== null);
-        assert($this->workspace_mode !== null);
-
-        return new ProjectWorkspace(
-            $this->project_id,
-            $this->environment_id,
-            $this->source_type,
-            $this->source_id,
-            $this->workspace_mode,
-        );
-    }
-
     // ----------[ Answers ]----------
 
-    public function waitingLine(string|null $project): string|null
+    /**
+     * The line an agent row shows while the edit waits for the session to end, read with its project's label.
+     */
+    public function waitingLine(): string|null
     {
         if (! $this->isPending()) {
             return null;
         }
 
-        $current = $project === null ? 'No project' : "In {$project}";
-        $next = $this->target_label === null ? 'has no project' : "moves to {$this->target_label}";
+        if ($this->access->isOff()) {
+            return "{$this->target_label} is turned off once its session ends";
+        }
 
-        return "{$current} until its session ends, then {$next}";
+        return "{$this->target_label} becomes {$this->access->phrase()} once its session ends";
     }
 
     // ----------[ Accessors ]----------
 
     /**
-     * @return Attribute<ProjectOwner, never>
+     * The owner's edit this row records: off for the project, or the access and the workspace it names.
+     *
+     * @return Attribute<ProjectAccessEdit, never>
      */
-    protected function targetOwner(): Attribute
+    protected function edit(): Attribute
     {
-        return Accessor::get(fn () => $this->project_id === null
-            ? ProjectOwner::global()
-            : ProjectOwner::ofProject($this->project_id));
+        return Accessor::get(function (): ProjectAccessEdit {
+            if ($this->access->isOff()) {
+                return ProjectAccessEdit::remove($this->project_id);
+            }
+
+            assert($this->environment_id !== null);
+            assert($this->source_type !== null);
+            assert($this->source_id !== null);
+            assert($this->workspace_mode !== null);
+
+            return ProjectAccessEdit::grant(new ProjectWorkspace(
+                $this->project_id,
+                $this->environment_id,
+                $this->source_type,
+                $this->source_id,
+                $this->workspace_mode,
+            ), $this->access);
+        });
     }
 
     // ----------[ Relations ]----------
@@ -217,6 +225,8 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
+     * The latest edit of each agent, a waiting one first, with its project's label.
+     *
      * @param  list<string>  $ids
      * @return array<string, self>
      */
@@ -231,19 +241,69 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
             ->all();
     }
 
+    /**
+     * The owner's desired access of each agent that differs from its grants: the latest edit of each project while it
+     * waits or failed, by agent and then by project.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, array<string, self>>
+     */
+    public static function findDesiredOfAgents(array $ids): array
+    {
+        $desired = [];
+
+        $latest = self::query()
+            ->forAgents($ids)
+            ->latestOfEachProject()
+            ->limit(max(count($ids), 1) * self::PROJECTS_PER_AGENT_LIMIT)
+            ->get();
+
+        foreach ($latest as $change) {
+            if ($change->isPending() || $change->isFailed()) {
+                $desired[$change->agent_id][$change->project_id] = $change;
+            }
+        }
+
+        return $desired;
+    }
+
     public static function findOpenOf(string $agentId): self|null
     {
         return self::query()->pending()->ofAgent($agentId)->first();
     }
 
-    public static function findLockedOpenOf(string $agentId): self|null
+    public static function findLockedOpenOfAgentIn(string $agentId, string $projectId): self|null
     {
-        return self::query()->pending()->ofAgent($agentId)->lockForUpdate()->first();
+        return self::query()->pending()->ofAgent($agentId)->inProject($projectId)->lockForUpdate()->first();
     }
 
-    public static function findWaitingFor(string $sessionId): self|null
+    public static function findLockedOpenWithId(string $agentId, string $changeId): self|null
     {
-        return self::query()->pending()->awaiting($sessionId)->first();
+        return self::query()->pending()->ofAgent($agentId)->whereKey($changeId)->lockForUpdate()->first();
+    }
+
+    /**
+     * Whether the latest edit of the agent's access to the project failed, so the owner's choice is still to apply.
+     */
+    public static function hasFailedLatestOfAgentIn(string $agentId, string $projectId): bool
+    {
+        $latest = self::query()->ofAgent($agentId)->inProject($projectId)->newestFirst()->first();
+
+        return $latest !== null && $latest->isFailed();
+    }
+
+    /**
+     * @return list<self>
+     */
+    public static function findWaitingFor(string $sessionId): array
+    {
+        return array_values(self::query()
+            ->pending()
+            ->awaiting($sessionId)
+            ->oldestFirst()
+            ->limit(self::PROJECTS_PER_AGENT_LIMIT)
+            ->get()
+            ->all());
     }
 
     /**
@@ -281,6 +341,15 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
 
     /**
      * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
      * @param  list<string>  $ids
      */
     #[Scope]
@@ -302,6 +371,38 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
             ->orderByRaw('(agent_project_changes.stage = ?) DESC', [AgentProjectChangeStage::Pending->value])
             ->orderByDesc('agent_project_changes.created_at')
             ->orderByDesc('agent_project_changes.id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('id');
+    }
+
+    /**
+     * One row for each agent and project: its latest edit.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function latestOfEachProject(Builder $query): void
+    {
+        $query->distinct(['agent_id', 'project_id'])
+            ->orderBy('agent_id')
+            ->orderBy('project_id')
+            ->orderByDesc('id');
     }
 
     /**

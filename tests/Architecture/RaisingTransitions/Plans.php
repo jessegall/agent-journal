@@ -12,7 +12,6 @@ return [
     'Plan::startOnce',
     'Phase::advanceRevision',
     'Phase::recordProgress',
-    'PlanReviewEdition::withdraw',
     'PlanReviewEdition::approve',
     'PlanReviewEdition::requestChanges',
     'PlanReviewEdition::markHistorical',

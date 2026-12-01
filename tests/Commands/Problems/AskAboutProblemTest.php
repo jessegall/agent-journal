@@ -8,14 +8,11 @@ use App\Models\Agents\Agent;
 use App\Models\Messages\Message;
 use App\Models\Problems\Problem;
 use App\Problems\Commands\AskAboutProblem\AskAboutProblemCommand;
-use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Enums\ProblemReason;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemType;
 use App\Problems\Exceptions\ProblemRefused;
-use App\Problems\UnavailableConversation;
 use App\Problems\Values\ProblemHelpRecipient;
-use App\Problems\Values\ProblemHelpStart;
 use App\Problems\Values\ProblemObservation;
 use App\Problems\Values\ProblemSubject;
 use App\Problems\Values\ProblemVersion;
@@ -55,7 +52,7 @@ final class AskAboutProblemTest extends TestCase
         parent::setUp();
 
         // The agent asked runs a session, so the handoff writes to it and starts nothing.
-        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'main-agent')->startSession('Agent 2', 'running');
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent')->startSession('Agent 2', 'running');
     }
 
     public function test_asking_an_agent_sends_one_plain_message_and_links_the_problem_to_its_chat(): void
@@ -102,20 +99,6 @@ final class AskAboutProblemTest extends TestCase
         $this->assertNull(Problem::query()->findOrFail($problem->id)->inbox_id);
     }
 
-    public function test_without_chat_a_new_agent_is_never_made(): void
-    {
-        $this->app->instance(ProblemConversation::class, new UnavailableConversation());
-        $problem = $this->problem();
-        $agents = Agent::query()->count();
-        $start = new ProblemHelpStart('claude-code', 'opus', null);
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new AskAboutProblemCommand($this->version($problem), $start, '')),
-            ProblemRefused::class,
-        );
-        $this->assertSame($agents, Agent::query()->count());
-    }
-
     private function ask(Problem $problem, string $note): AskAboutProblemCommand
     {
         return new AskAboutProblemCommand($this->version($problem), $this->recipient(), $note);
@@ -141,7 +124,7 @@ final class AskAboutProblemTest extends TestCase
     private function problem(): Problem
     {
         return Problem::create(new ProblemObservation(
-            new ProblemSubject(ProblemType::HostLink, '01JHOST0000000000000000001'),
+            new ProblemSubject(ProblemType::InstallationService, '01JHOST0000000000000000001'),
             ProblemSeverity::Error,
             'Host mac-1.home',
             CarbonImmutable::parse('2026-11-28 15:13:00'),

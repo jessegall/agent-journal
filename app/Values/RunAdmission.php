@@ -19,7 +19,7 @@ final readonly class RunAdmission
     public function __construct(
         public string $admissionId,
         public RunMode $mode,
-        public string $projectId,
+        public string|null $projectId,
         public string $sourceDigest,
         public ShellDialect $dialect,
         public string $registryRevision,

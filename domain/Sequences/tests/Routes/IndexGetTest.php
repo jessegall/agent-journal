@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\Routes;
 
-use App\Web\Creation\PageFactory;
-use Domain\Sequences\Http\Pages\Sequences\Index as SequenceIndexPageData;
-use Domain\Sequences\Http\Pages\Sequences\IndexBuilder as SequenceIndexPageBuilder;
+use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
+use Domain\Sequences\Http\Controllers\SequencesController;
 use Domain\Sequences\SequencesDomain;
-use Illuminate\Http\Request;
+use Domain\Sequences\Values\SequenceStep;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -16,6 +15,7 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
+use Tests\Support\TestProjects;
 
 /**
  * The owner opens the list of sequences.
@@ -23,26 +23,21 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'sequences.index')]
 final class IndexGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_sequence_index_builds_its_declared_layout_type(): void
-    {
-        $this->journal->owner();
-        $factory = new PageFactory($this->app);
-        $factory->register(SequenceIndexPageData::class, SequenceIndexPageBuilder::class);
-        $index = $factory->create(SequenceIndexPageData::class, Request::create('/sequences'));
-
-        $this->assertSame('Sequences', $index->root->children[0]->children[0]->text);
-    }
-
-    public function test_the_full_index_exposes_the_projected_layout(): void
+    public function test_the_list_sends_the_sequences_and_reads_none(): void
     {
         $journal = $this->journal->owner()->installProfiles();
 
+        $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
+            new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),
+        ], TestProjects::localOwner()->key()));
+
         $this->actingAs($journal->ownerUser())->get(route('sequences.index'))->assertInertia(
-            fn (AssertableInertia $page) => $page
-                ->component('layout/DeclaredLayout')
-                ->where('page.status', 'ready')
-                ->where('page.data.root.children.0.children.0.text', 'Sequences')
-                ->missing('page.data.shown'),
+            fn (AssertableInertia $page) => $page->component(SequencesController::PAGE)
+                ->where('sequences.0.id', $sequenceId)
+                ->where('sequences.0.stepCount', 1)
+                ->where('chosen', null)
+                ->where('editor', null)
+                ->etc(),
         );
     }
 
@@ -53,7 +48,7 @@ final class IndexGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
 
         return RouteCall::as(Caller::User);
     }

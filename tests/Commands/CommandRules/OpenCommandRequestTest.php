@@ -28,12 +28,10 @@ final class OpenCommandRequestTest extends TestCase
         $this->journal->owner()->project('Shop')
             ->idleAgent('Ada')
             ->idleAgent('Bo')
-            ->idleAgent('Cy', 'main-agent', 'Shop');
+            ->idleAgent('Cy', 'agent', 'Shop');
     }
 
-    private const string PROPOSE_STEP = 'the command_types_propose tool with request %s';
-
-    private const string APPROVE_STEP = "waiting for the owner to approve request %s's sample";
+    private const string PROPOSE_STEP = 'command_types_propose for request %s';
 
     public function test_opening_twice_returns_the_same_request_with_its_propose_step(): void
     {
@@ -65,7 +63,7 @@ final class OpenCommandRequestTest extends TestCase
 
         $again = CommandRequest::query()->findOrFail($first);
         $this->assertSame(RequestStatus::AwaitingSampleApproval, $again->status);
-        $this->assertSame(sprintf(self::APPROVE_STEP, $first), $again->nextStep->command);
+        $this->assertSame(RequestStatus::AwaitingSampleApproval->nextStep($first, 'acme verify')->command, $again->nextStep->command);
     }
 
     private function open(string $agent, string $folder): string

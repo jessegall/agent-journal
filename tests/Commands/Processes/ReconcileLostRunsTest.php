@@ -13,6 +13,7 @@ use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\PartEndType;
 use App\Processes\Enums\ShellDialect;
+use App\Processes\RunReconciler;
 use App\Processes\Values\PartKey;
 use App\Values\ExecutionContext;
 use Tests\Fixtures\Agents\TestStart;
@@ -72,6 +73,16 @@ final class ReconcileLostRunsTest extends TestCase
         $this->artisan('process:reconcile')->expectsOutputToContain('0 runs marked lost');
 
         $this->assertSame(LifecycleStatus::Running, $this->part->refresh()->lifecycle);
+    }
+
+    public function test_a_run_that_beats_now_is_lost_once_its_silence_window_has_passed(): void
+    {
+        $this->run->recordHeartbeat();
+        $this->travel(RunReconciler::REPLAY_WINDOW_SECONDS + 1)->seconds();
+
+        $lost = $this->journal->asSystem(new ReconcileLostRunsCommand());
+
+        $this->assertSame([1, LifecycleStatus::Lost], [$lost, $this->run->refresh()->lifecycle]);
     }
 
     private function silence(): void

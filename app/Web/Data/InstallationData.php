@@ -8,8 +8,8 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The installation every page names: its display name and the version the sidebar shows (a release tag on main,
- * else the short commit hash).
+ * The installation every page names: its display name, the version the sidebar shows (a release tag on main, else the
+ * short commit hash), and whether a host on the machine itself can run a new agent.
  */
 #[TypeScript]
 final class InstallationData extends Data

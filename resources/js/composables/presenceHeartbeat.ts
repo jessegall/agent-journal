@@ -16,10 +16,7 @@ export type HeartbeatSender = () => Promise<number>;
 
 const SIGN_IN_REFUSED = [401, 419];
 
-export function presenceHeartbeat(
-    send: HeartbeatSender,
-    intervalMilliseconds: number,
-): PresenceHeartbeat {
+export function presenceHeartbeat(send: HeartbeatSender, intervalMilliseconds: number): PresenceHeartbeat {
     let timer: ReturnType<typeof setInterval> | undefined;
     let pending = false;
 

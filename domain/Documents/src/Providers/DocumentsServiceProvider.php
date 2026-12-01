@@ -6,7 +6,6 @@ namespace Domain\Documents\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Values\ReadEntitlement;
-use App\Agents\Drivers\Contracts\AttachmentReferences;
 use App\Agents\Enums\AccessType;
 use App\Notifications\Contracts\NotificationTargets;
 use App\Records\Contracts\RecordSummaries;
@@ -36,7 +35,6 @@ use Domain\Documents\Resolvers\ReportReader;
 use Domain\Documents\Resolvers\ReportResolver;
 use Domain\Documents\Support\DocumentSummaries;
 use Domain\Documents\Support\ReportSummaries;
-use Domain\Documents\Support\SealedAttachments;
 use Domain\Documents\Support\UploadStore;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Builder;
@@ -54,7 +52,6 @@ final class DocumentsServiceProvider extends ServiceProvider
         $this->app->bind(DraftReaderContract::class, DraftReader::class);
         $this->app->bind(ReportResolverContract::class, ReportResolver::class);
         $this->app->scoped(AttachmentReaderContract::class, AttachmentReader::class);
-        $this->app->scoped(AttachmentReferences::class, SealedAttachments::class);
         $this->app->scoped(DocumentReaderContract::class, DocumentReader::class);
         $this->app->scoped(ReportReaderContract::class, ReportReader::class);
     }
@@ -84,6 +81,7 @@ final class DocumentsServiceProvider extends ServiceProvider
         );
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/agent.php');
+        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsIn(dirname(__DIR__)));
     }
 

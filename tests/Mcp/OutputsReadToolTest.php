@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Api\Processes\NumberedOutputRead;
 use App\Api\Processes\OutputTail;
 use App\Mcp\Tools\OutputsReadTool;
-use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
+use App\Models\Runs\ProcessOutput;
+use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Values\PartKey;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -26,14 +28,19 @@ final class OutputsReadToolTest extends McpToolEntryTestCase
         $run = $journal->actAs('Runner')
             ->processRun('Read', 'cat composer.json')
             ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->outputNumbered('Read')
             ->processRunCalled('Read');
+        $number = ProcessOutput::findOfRun($run->id)?->number;
 
         return ToolCall::by($start)
-            ->arguments(['run' => $run->id, 'part' => 1, 'stream' => 'stdout', 'request_key' => 'read-1'])
-            ->reply(ReadOutputTailCommand::class, new OutputTail('diagnostic output', 'stdout', "done\n", 0, 5))
-            ->expects(ReadOutputTailCommand::class, [
-                'processRunId' => $run->id,
-                'part' => 1,
+            ->arguments(['output' => $number, 'stream' => 'stdout', 'request_key' => 'read-1'])
+            ->reply(ReadNumberedOutputCommand::class, new NumberedOutputRead(
+                'run-1',
+                ['make exited with code 0'],
+                new OutputTail('diagnostic output', 'stdout', "done\n", 0, 5),
+            ))
+            ->expects(ReadNumberedOutputCommand::class, [
+                'number' => $number,
                 'stream' => OutputStream::Stdout,
                 'lines' => 200,
             ]);

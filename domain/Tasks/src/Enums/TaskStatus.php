@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Enums;
 
-use App\Http\Components\Text\Enums\BadgeTone;
 use App\Processes\Enums\Tone;
 use App\Records\Values\RecordStanding;
 
@@ -39,37 +38,6 @@ enum TaskStatus: string
     public function standingWord(): string
     {
         return $this->standing()->word;
-    }
-
-    /**
-     * The word and tone a declared layout badge shows for this state.
-     *
-     * @return array{string, BadgeTone}
-     */
-    public function badge(): array
-    {
-        return match ($this) {
-            self::Open => [
-                'Open',
-                BadgeTone::Waiting,
-            ],
-            self::Started => [
-                'Working',
-                BadgeTone::Busy,
-            ],
-            self::Blocked => [
-                'Blocked',
-                BadgeTone::Warn,
-            ],
-            self::Finished => [
-                'Done',
-                BadgeTone::Good,
-            ],
-            self::Cancelled => [
-                'Cancelled',
-                BadgeTone::Quiet,
-            ],
-        };
     }
 
     /**

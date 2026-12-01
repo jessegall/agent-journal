@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Access\Values\BridgeReservation;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
-use App\Hooks\Contracts\HookDecider;
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Contracts\HookDecider;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\Support\Decisions\Decision;
 use App\Support\Storage\WalkStep;
 use App\Values\AgentText;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * What one walk ends with: the answering decision, the context every visited state added, the messages among it, the
@@ -24,6 +27,13 @@ final readonly class HookAnswer
      * The decision the walk itself gave, kept when a decider replaces it, such as the shell admission's runner line.
      */
     public Decision $walkedDecision;
+
+    /**
+     * What the shell bridge may run for an admitted shell call; none for any other answer.
+     *
+     * @var Option<BridgeReservation>
+     */
+    public Option $reservation;
 
     /**
      * @param  list<string>  $context
@@ -40,6 +50,15 @@ final readonly class HookAnswer
         public array $effects = [],
     ) {
         $this->walkedDecision = $decision;
+        $this->reservation = None::create();
+    }
+
+    /**
+     * The same allowed answer, with what the shell bridge may run for it.
+     */
+    public function withReservation(BridgeReservation $reservation): self
+    {
+        return clone ($this, ['reservation' => Some::create($reservation)]);
     }
 
     /**

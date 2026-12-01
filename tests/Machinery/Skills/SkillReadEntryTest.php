@@ -25,17 +25,17 @@ final class SkillReadEntryTest extends TestCase
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
 
-        $entry = SkillReadEntry::create($session, 'journal', ReadEvidence::SkillShow);
+        $entry = SkillReadEntry::create($session, 'journal', ReadEvidence::FullFileRead);
 
         $stored = SkillReadEntry::query()->whereKey($entry->id)->sole();
         $this->assertSame($session->agent_id, $stored->agent_id);
         $this->assertSame($session->id, $stored->session_id);
         $this->assertSame('journal', $stored->skill_key);
-        $this->assertSame(ReadEvidence::SkillShow, $stored->evidence);
+        $this->assertSame(ReadEvidence::FullFileRead, $stored->evidence);
 
         $raised = $entry->takeRaisedEvents();
         $this->assertCount(1, $raised);
-        $this->assertEquals(new SkillRead($session->id, 'journal', ReadEvidence::SkillShow), $raised[0]);
+        $this->assertEquals(new SkillRead($session->id, 'journal', ReadEvidence::FullFileRead), $raised[0]);
     }
 
     public function test_a_second_read_is_a_second_row_and_the_newest_comes_first(): void
@@ -56,9 +56,9 @@ final class SkillReadEntryTest extends TestCase
         $this->journal->owner()->agent('Writer')->agent('Reader');
         $writer = $this->journal->sessionOf('Writer');
         $reader = $this->journal->sessionOf('Reader');
-        SkillReadEntry::create($writer, 'journal', ReadEvidence::SkillShow);
-        SkillReadEntry::create($writer, 'journal-plans', ReadEvidence::SkillShow);
-        SkillReadEntry::create($reader, 'journal', ReadEvidence::SkillShow);
+        SkillReadEntry::create($writer, 'journal', ReadEvidence::FullFileRead);
+        SkillReadEntry::create($writer, 'journal-plans', ReadEvidence::FullFileRead);
+        SkillReadEntry::create($reader, 'journal', ReadEvidence::FullFileRead);
 
         foreach (SkillReadEntry::findBatchOfAgent($writer->agent_id) as $entry) {
             $entry->forget();

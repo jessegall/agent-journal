@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Actors\PersonalInboxProvisioner;
 use App\Bus\Contracts\JournalCommands;
+use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\InboxReceiver;
 use App\Messages\Contracts\MessageSender;
@@ -57,7 +57,7 @@ final readonly class FixtureInboxes
     /**
      * A message the sender posts to the inbox, under the inbox's next number taken under the inbox's lock.
      */
-    public function post(Inbox $inbox, MessageSender $sender, string $body): Message
+    public function postMessage(Inbox $inbox, MessageSender $sender, string $body): Message
     {
         $locked = Inbox::findLockedById($inbox->id);
         $number = $locked->takeMessageNumber();

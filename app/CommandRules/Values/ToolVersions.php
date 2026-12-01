@@ -35,7 +35,32 @@ final readonly class ToolVersions
             $versions['package-lock.json: '.substr((string) $path, strlen('node_modules/'))] = $package->version;
         }
 
+        $goModule = self::goModuleOf("{$root}/go.mod");
+
+        if ($goModule !== null) {
+            $versions['go.mod: go'] = $goModule;
+        }
+
         return new self($versions);
+    }
+
+    /**
+     * The Go version a project's go.mod names in its go line; a project with no go.mod names none.
+     */
+    private static function goModuleOf(string $path): string|null
+    {
+        $code = ProjectCode::ofProcess();
+        $relative = $code->projectPathOf($path);
+
+        if ($code->folder($relative)->isEmpty()) {
+            return null;
+        }
+
+        if (preg_match('/^go (\d+\.\d+)/m', $code->file($relative), $match) === 1) {
+            return $match[1];
+        }
+
+        return null;
     }
 
     /**
@@ -54,8 +79,16 @@ final readonly class ToolVersions
     /**
      * Whether the tool read from the source is installed at exactly that version.
      */
+    /**
+     * Whether the project names a version of the tool at all, such as a Go project's go.mod.
+     */
+    public function names(string $source): bool
+    {
+        return array_key_exists($source, $this->versions);
+    }
+
     public function hasInstalled(string $source, string $version): bool
     {
-        return array_key_exists($source, $this->versions) && $this->versions[$source] === $version;
+        return $this->names($source) && $this->versions[$source] === $version;
     }
 }

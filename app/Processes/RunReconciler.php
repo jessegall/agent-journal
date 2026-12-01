@@ -24,9 +24,9 @@ final readonly class RunReconciler
     /**
      * @return int the number of runs marked lost
      */
-    public function reconcile(): int
+    public function reconcile(CarbonImmutable $now): int
     {
-        $moment = CarbonImmutable::now()->subSeconds(self::REPLAY_WINDOW_SECONDS);
+        $moment = $now->subSeconds(self::REPLAY_WINDOW_SECONDS);
         $runs = ProcessRun::query()->acrossActors()->silentSince($moment)->limit(200)->get();
 
         $lost = 0;

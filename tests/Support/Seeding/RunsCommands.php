@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Actors\ActorStore;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailures;
 use App\Bus\Contracts\JournalCommands as JournalCommandsContract;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Bus\OutsideCommandAllowance;
 use App\Bus\RequestKey;

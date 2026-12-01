@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Values;
 
-use App\Hosts\Protocol\Payloads\HostPlanFilePayload;
-
 /**
  * One file a process plan hands its process, such as a driver's settings: a plain name in the process's own files
  * folder, and its whole content.
@@ -36,17 +34,5 @@ final readonly class PlanFile
     public static function template(string $name, string $content): self
     {
         return new self($name, $content, true);
-    }
-
-    /**
-     * The file as a plan carries it.
-     */
-    public function protocolData(): HostPlanFilePayload
-    {
-        return HostPlanFilePayload::from([
-            'name' => $this->name,
-            'content' => $this->content,
-            'template' => $this->isTemplate,
-        ]);
     }
 }

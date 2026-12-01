@@ -8,7 +8,6 @@ use App\Access\Contracts\OperationNames;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Agents\Enums\ExecutionModeType;
 use App\Bus\Contracts\Command;
-use App\Hosts\ArrangementSetting;
 use App\Profiles\Enums\PolicyOriginType;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\Values\HostAccess;
@@ -18,7 +17,6 @@ use App\Sessions\Values\StopConditions;
 use App\Support\AgentImage;
 use App\Support\CommandRegistry;
 use App\Values\AccessPolicy;
-use App\Values\ExecutionBudgets;
 use App\Values\OperationGrant;
 use App\Values\ProfileDefinition;
 use App\Values\ProfileKey;
@@ -36,7 +34,6 @@ final readonly class PolicyResolver
         private OperationNames $operations,
         private PolicyCatalogue $policies,
         private CommandRegistry $commands,
-        private ArrangementSetting $arrangement,
         private AgentImage $image,
     ) {}
 
@@ -83,13 +80,10 @@ final readonly class PolicyResolver
             $profile->base,
             $profile->instructions,
             $profile->tier,
-            $profile->skillAllowlist,
-            $profile->requiredSkills,
             $start,
             BuiltInAuthorizations::for($profile->base, $this->policies->grantable())
                 ->without($profile->refusedGrants)
                 ->denying($this->applicationCommands($profile->key, $profile->refusedCommands)),
-            $profile->supervisor,
             $profile->instances,
             $profile->description,
         );
@@ -172,36 +166,19 @@ final readonly class PolicyResolver
     }
 
     /**
-     * @throws ProfilePolicyRefused
+     * Every agent runs in its own container on the agent image.
      */
     private function execution(ProposedProfile $profile): ExecutionPolicy
     {
         $type = $profile->base;
 
-        if ($this->arrangement->arrangement->isContained()) {
-            return new ExecutionPolicy(
-                ExecutionModeType::RequiredContainer,
-                $this->image->reference,
-                $type->containedBudgets,
-                [],
-                $type->isAttachable(),
-            );
-        }
-
-        $mode = $profile->container ?? $type->defaultExecutionMode();
-
-        if ($type->isContainerRequired() && $mode !== ExecutionModeType::RequiredContainer) {
-            throw ProfilePolicyRefused::writerOutsideContainer($profile->key);
-        }
-
-        $image = $mode === ExecutionModeType::RequiredContainer ? $this->image->reference : null;
-
-        return ExecutionPolicy::from([
-            'mode' => $mode,
-            'image_reference' => $image,
-            'budgets' => ExecutionBudgets::defaults(),
-            'network_capabilities' => [],
-        ]);
+        return new ExecutionPolicy(
+            ExecutionModeType::RequiredContainer,
+            $this->image->reference,
+            $type->containedBudgets,
+            [],
+            $type->isAttachable(),
+        );
     }
 
     /**

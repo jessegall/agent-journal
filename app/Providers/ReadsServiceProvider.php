@@ -141,7 +141,6 @@ final class ReadsServiceProvider extends ServiceProvider
             ) => ReadMeter::ofCurrentScope()->recordQuery(
                 (string) $on->getName(),
                 ! self::doesOnlyRead($query),
-                $query,
             ),
         );
     }

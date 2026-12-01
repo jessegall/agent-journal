@@ -6,6 +6,8 @@ namespace Domain\Documents\Tests\Routes;
 
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
+use Domain\Documents\Http\Controllers\DocumentsController;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -20,6 +22,38 @@ use Tests\Support\TestProjects;
 #[TestsRoute('GET', 'documents.document')]
 final class DocumentGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_the_document_opens_on_its_page_at_its_text_with_the_other_tabs_unread(): void
+    {
+        $call = $this->arrangedCall();
+        $this->journal->installProfiles();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('documents.document', $call->parameters))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component(DocumentsController::PAGE)
+                ->where('record.document.title', 'Design')
+                ->where('record.tab', 'text')
+                ->has('record.text.lines')
+                ->has('record.actions')
+                ->where('record.history', null)
+                ->where('record.details', null)
+                ->etc());
+    }
+
+    public function test_the_history_tab_reads_the_revisions_alone(): void
+    {
+        $call = $this->arrangedCall();
+        $this->journal->installProfiles();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('documents.document', [...$call->parameters, 'tab' => 'history']))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('record.tab', 'history')
+                ->has('record.history')
+                ->where('record.text', null)
+                ->etc());
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(DocumentsDomain::class);
@@ -27,7 +61,7 @@ final class DocumentGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
 
         $document = $journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),

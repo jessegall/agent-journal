@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Drivers\Hooks\HookRetryWindow;
 use App\Exceptions\StackTargetRefused;
-use App\Hooks\HookRetryWindow;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Exceptions\AgentContextMissing;
 use App\States\Exceptions\HookIdentityExpired;

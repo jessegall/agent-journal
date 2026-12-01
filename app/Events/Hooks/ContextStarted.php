@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Events\Hooks;
 
-use App\Asks\Contracts\AnsweredAtOnce;
-use App\Hooks\Contracts\Work\ReminderContribution;
-use App\Hooks\Enums\ContextStartType;
+use App\Contracts\Events\AnsweredAtOnce;
+use App\Drivers\Hooks\Contracts\Work\ReminderContribution;
+use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Values\StackTarget;
 
 /**

@@ -1,7 +1,7 @@
 # Inertia v3 in this project
 
 Laravel Boost writes `.claude/skills/inertia-vue-development/SKILL.md` from Inertia's own skill, and this guideline
-comes first. It holds the corrections of report 350 to that skill, checked against `@inertiajs/vue3` 3.11.0 in
+comes first. It holds the corrections to that skill, checked against `@inertiajs/vue3` 3.11.0 in
 node_modules, and this project's rule for pages.
 
 ## Pages change and read only through Inertia
@@ -10,21 +10,31 @@ node_modules, and this project's rule for pages.
   `sendPageAction(route, data, { only })` from `@kit/pageActions` or `keyedPost` from `@kit/keyedPost`. The controller
   answers with a redirect back through `App\Http\Responses\PageActionAnswers` (`back()`, `backWithNotice()`,
   `backWith()`), never with JSON; a refusal comes back as the page's errors. A flashed `notice` shows as a toast.
-- A page reads extra data through a loader it declares with `Loader::make(key, Reader::class)` on its `Page`
-  (`->loaders(...)`; the shell's own loaders are in `App\Pages\ShellLoaders`). The frontend calls
+- A page reads extra data through a loader its owner declares with `Loader::make(key, Reader::class)` in its
+  `loaders()` (a `LoaderProvider`; `->visibleWhen(Check::class)` guards it; the shell's own loaders are in
+  `App\Pages\ShellLoaders`). The frontend calls
   `load(descriptor, input)` or, riding on a write, `loadAfter(descriptor, input, send)` from `@kit/loaders`, with the
   typed descriptors generated into `resources/js/generated/loaders.ts`. The call is a same-page partial reload whose
   `X-Journal-Loader` header names the loader; `App\Http\Responses\LoaderProps` answers it under `load_<key>` or
   `loaderFailure` (ok, invalid or unavailable).
-- What every page receives is the typed app context: `App\Web\Data\AppContextData`, built by
-  `App\Web\AppContext` with `ContextLazy` fields and read with `useAppContext()` from `@kit/appContext`.
+- A page is a controller that renders its page object: one `#[TypeScript]` Spatie Data class per page with `Lazy|T`
+  props set in its constructor (`Lazy::closure` sent with the page, `Lazy::inertia` only when asked,
+  `Lazy::inertiaDeferred` after the first paint), its dependencies as `#[Hidden, FromContainer]` constructor
+  parameters and each prop from a private `resolveX()`; the controller only renders it. The server never names a
+  component, window, slot or layout; the Vue page decides what is shown, its props typed from the page object.
+- What every page receives beside its page object is the typed app context, `App\Web\Data\AppContextData`, a page
+  object of the same shape shared from the Inertia middleware's `share()`, read with `useAppContext()` from
+  `@kit/appContext`.
+- Every link to a journal page is Inertia's `<Link>`, given a Wayfinder route object (`:href="task(7)"`); the shared
+  `Button`, `MenuItem` and `TextLink` render one when given an `href`. A plain `<a>` is only for another site or a
+  place on the same page.
 - Pages stay current through Inertia live props: `App\Web\LiveProps` marks a page's props live on the
   viewer's `journal.user` channel, `resources/js/framework/liveTransport.ts` carries them over the tab's one
   connection, and `composables/usePageChanges.ts` takes over each live reload as an async read that never cancels a
   form or a navigation.
 - JSON is only for machine clients: the agent CLI's calls, the relay and the terminal's control stream. A sign-in
   challenge stays its own no-store request, so no page prop or history entry holds its secret.
-- A post from a page with open state passes `only` and `preserveState` (rule 56).
+- A post from a page with open state passes `only` and `preserveState`.
 
 ## Corrections to the official skill
 
@@ -57,5 +67,5 @@ node_modules, and this project's rule for pages.
 
 ## Sources
 
-Report 350; `node_modules/@inertiajs/vue3/dist/index.js`, `node_modules/@inertiajs/core/types/types.d.ts` and
+`node_modules/@inertiajs/vue3/dist/index.js`, `node_modules/@inertiajs/core/types/types.d.ts` and
 `node_modules/@inertiajs/vue3/types/usePoll.d.ts`; the v3 docs indexed at https://inertiajs.com/docs/llms.txt.

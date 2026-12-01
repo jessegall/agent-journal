@@ -18,14 +18,9 @@ use App\CommandRules\Values\ProgramSpellings;
 use App\Concerns\HasAssignables;
 use App\Concerns\HasLinkRecords;
 use App\Concerns\HasStates;
-use App\Declarations\Page;
-use App\Declarations\PageSlots;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
-use App\Navigation\Contracts\SectionProvider;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
-use App\Profiles\Enums\SlotContextType;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillConditionProvider;
@@ -33,7 +28,6 @@ use App\Skills\Contracts\SkillProvider;
 use App\Skills\Values\SkillConditionDefinition;
 use App\Support\Domain;
 use App\Support\Exports;
-use App\Text\Declarations\Section;
 use App\Values\ArgumentGrammar;
 use App\Values\CommandClassSet;
 use App\Values\CommandRule;
@@ -67,11 +61,7 @@ use Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote\TwoRoomsNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\UserNote\UserNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
-use Tests\Fixtures\Modules\Notes\Data\CollectionPageData;
-use Tests\Fixtures\Modules\Notes\Data\NotesPageData;
 use Tests\Fixtures\Modules\Notes\Events\NoteRemoved;
-use Tests\Fixtures\Modules\Notes\Http\Pages\CollectionPageBuilder;
-use Tests\Fixtures\Modules\Notes\Http\Pages\NotesPageBuilder;
 use Tests\Fixtures\Modules\Notes\Links\NoteLinkRecords;
 use Tests\Fixtures\Modules\Notes\Links\NotePageLinkRecords;
 use Tests\Fixtures\Modules\Notes\Links\NoteSnapshotLinkRecords;
@@ -81,7 +71,6 @@ use Tests\Fixtures\Modules\Notes\Models\NoteSnapshot;
 use Tests\Fixtures\Modules\Notes\Policies\NotePolicy;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 use Tests\Fixtures\Modules\Notes\Resolvers\CollectionChildren;
-use Tests\Fixtures\Modules\Notes\Resolvers\NoteSectionResolver;
 use Tests\Fixtures\Modules\Notes\Skills\HasNotesCondition;
 use Tests\Fixtures\Modules\Notes\Skills\HasNotesParameters;
 use Tests\Fixtures\Modules\Notes\Skills\NotesSkill;
@@ -97,9 +86,7 @@ final class NotesDomain extends Domain implements
     CommandRuleProvider,
     LinkRecordProvider,
     NavigationProvider,
-    PageProvider,
     PolicyProvider,
-    SectionProvider,
     SkillConditionProvider,
     SkillProvider,
     StateProvider
@@ -165,49 +152,13 @@ final class NotesDomain extends Domain implements
         return [Note::linkType() => NoteAssignments::class];
     }
 
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('index')
-                ->title('Notes')
-                ->icon(Icon::Docs)
-                ->pageType(NotesPageData::class)
-                ->pageBuilder(NotesPageBuilder::class)
-                ->declaredLayout()
-                ->finish()->at(''),
-            Page::build()
-                ->key('collection')
-                ->title('Collection')
-                ->icon(Icon::Docs)
-                ->pageType(CollectionPageData::class)
-                ->pageBuilder(CollectionPageBuilder::class)
-                ->declaredLayout()
-                ->finish()
-                ->at('collections/{collection}')
-                ->slots(fn (PageSlots $slots) => $slots->record('note', 'collection', 'collection')),
-        ];
-    }
-
     public function navigation(): array
     {
         return [
-            NavigationItem::page('index', 'Notes', Icon::Docs, position: 50)->children([
+            NavigationItem::link('index', 'Notes', 'notes.index', Icon::Docs, position: 50)->children([
                 NavigationItem::heading('collections', 'Collections', childrenResolver: CollectionChildren::class),
             ]),
         ];
-    }
-
-    public function sections(): array
-    {
-        return [Section::make(
-            'count',
-            'Notes',
-            'chat.dock',
-            SlotContextType::Session,
-            NoteSectionResolver::class,
-            'NoteSection.vue',
-        )];
     }
 
     public function commands(): array

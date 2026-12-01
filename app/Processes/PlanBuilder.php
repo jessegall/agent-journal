@@ -50,12 +50,14 @@ final class PlanBuilder
 
     /**
      * @param  list<string>  $positional  $1, $2 ... of the shell this tree runs in
+     * @param  array<int, string>  $operations  the operation of each test, check or build the line runs, by its node
      */
     public function __construct(
         private readonly ShellTree $tree,
         private readonly TreeParser $syntax,
         private readonly array $positional,
         private readonly PartNumbers $numbers,
+        private readonly array $operations,
         private readonly int $firstNode = 0,
     ) {}
 
@@ -160,12 +162,17 @@ final class PlanBuilder
             return $this->shell($node, $context, $argv, $redirects, $children, self::SHELLS[basename($program)]);
         }
 
-        $type = in_array($program, self::BUILTINS, true) ? StepType::Builtin : StepType::Command;
+        $type = in_array($program, self::BUILTINS, true) && ! self::printsToAFile($program, $redirects)
+            ? StepType::Builtin
+            : StepType::Command;
+
+        $nodeId = $this->firstNode + $node->id;
 
         return PlanStep::from([
             'type' => $type,
-            'node' => $this->firstNode + $node->id,
+            'node' => $nodeId,
             'context' => $context,
+            'operation' => $this->operations[$nodeId] ?? $program ?? '',
             'argv' => $argv,
             'redirects' => $redirects,
             'assignments' => $assignments,
@@ -204,12 +211,15 @@ final class PlanBuilder
         }
 
         $first = $this->numbers->rangeFor(count($inner->nodes));
-        $child = new self($inner, $this->syntax, array_slice($arguments, 1), $this->numbers, $first)->root();
+
+        $child = new self($inner, $this->syntax, array_slice($arguments, 1), $this->numbers, $this->operations, $first)
+            ->root();
 
         return PlanStep::from([
             'type' => StepType::Shell,
             'node' => $this->firstNode + $node->id,
             'context' => $context,
+            'operation' => self::programOf($argv) ?? '',
             'argv' => $argv,
             'redirects' => $redirects,
             'children' => [...$substitutions, $child],
@@ -309,6 +319,17 @@ final class PlanBuilder
                 ),
             ),
         );
+    }
+
+    /**
+     * Whether an echo or printf writes to a file: it then runs as the program of that name, so its file is written
+     * where its command runs, in a session's container too.
+     *
+     * @param  list<PlanRedirect>  $redirects
+     */
+    private static function printsToAFile(string|null $program, array $redirects): bool
+    {
+        return in_array($program, ['echo', 'printf'], true) && $redirects !== [];
     }
 
     /**

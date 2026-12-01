@@ -12,9 +12,9 @@ use App\Providers\CommandBusServiceProvider;
 use App\Providers\CommunicationServiceProvider;
 use App\Providers\ConnectionsServiceProvider;
 use App\Providers\CoreServiceProvider;
+use App\Providers\DockerServiceProvider;
 use App\Providers\DomainEventServiceProvider;
 use App\Providers\DomainServiceProvider;
-use App\Providers\DriversServiceProvider;
 use App\Providers\EngineServiceProvider;
 use App\Providers\FilesServiceProvider;
 use App\Providers\HooksServiceProvider;
@@ -29,7 +29,6 @@ use App\Providers\ScriptsServiceProvider;
 use App\Providers\SettingsServiceProvider;
 use App\Providers\SharingServiceProvider;
 use App\Providers\SkillsServiceProvider;
-use App\Providers\SupervisionServiceProvider;
 use App\Providers\TextServiceProvider;
 use App\Providers\TypeScriptServiceProvider;
 use App\Providers\WebServiceProvider;
@@ -44,12 +43,11 @@ return [
     CoreServiceProvider::class,
     ProfilesServiceProvider::class,
     ScriptsServiceProvider::class,
-    SupervisionServiceProvider::class,
     ActorsServiceProvider::class,
     AgentsServiceProvider::class,
     AssignmentsServiceProvider::class,
     RecordsServiceProvider::class,
-    DriversServiceProvider::class,
+    DockerServiceProvider::class,
     ConnectionsServiceProvider::class,
     CommunicationServiceProvider::class,
     TextServiceProvider::class,

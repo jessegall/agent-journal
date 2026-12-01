@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Support;
 
+use App\Accounts\Commands\RenameAccount\RenameAccountCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Support\Reflector;
-use App\Terminals\Commands\SaveLayout\SaveLayoutCommand;
 use Error;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -29,7 +29,7 @@ final class EntryAttributesTest extends TestCase
 
     public function test_two_command_attributes_on_one_class_are_refused(): void
     {
-        $test = new #[TestsCommand(SendMessageCommand::class)] #[TestsCommand(SaveLayoutCommand::class)] class {};
+        $test = new #[TestsCommand(SendMessageCommand::class)] #[TestsCommand(RenameAccountCommand::class)] class {};
 
         $this->assertThrows(
             fn () => Reflector::of($test)->attribute(TestsCommand::class),

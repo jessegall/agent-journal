@@ -11,10 +11,10 @@ defineProps<{ icon?: IconName }>();
 </script>
 
 <template>
-  <Button variant="word">
-    <template v-if="icon !== undefined" #icon>
-      <Icon :name="icon" :size="14" />
-    </template>
-    <slot />
-  </Button>
+    <Button variant="word">
+        <template v-if="icon !== undefined" #icon>
+            <Icon :name="icon" :size="14" />
+        </template>
+        <slot />
+    </Button>
 </template>

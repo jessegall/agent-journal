@@ -7,22 +7,18 @@ import Icon from "./Icon.vue";
  * example "Started by Agent 1 for plan 54 · 14:01". It is plain text with no action.
  */
 withDefaults(defineProps<{ variant?: "centred" | "origin" }>(), {
-  variant: "centred",
+    variant: "centred",
 });
 </script>
 
 <template>
-  <p
-    class="flex items-center gap-1.75 text-badge text-text-3"
-    :class="
-      variant === 'centred'
-        ? 'mx-auto max-w-[86%] justify-center text-center'
-        : ''
-    "
-  >
-    <template v-if="variant === 'origin'">
-      <Icon name="users" :size="14" />
-    </template>
-    <span class="min-w-0"><slot /></span>
-  </p>
+    <p
+        class="flex items-center gap-1.75 text-badge text-text-3"
+        :class="variant === 'centred' ? 'mx-auto max-w-[86%] justify-center text-center' : ''"
+    >
+        <template v-if="variant === 'origin'">
+            <Icon name="users" :size="14" />
+        </template>
+        <span class="min-w-0"><slot /></span>
+    </p>
 </template>

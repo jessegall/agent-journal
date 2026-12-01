@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
-import { onMounted, ref, watch } from 'vue';
-import type { RecordCommentLocation, TextCommentLocation } from '@generated/types/comments';
-import Button from '@library/Button';
-import SwitchItem from '@library/SwitchItem';
-import CommentSource from './CommentSource.vue';
+import { Link, router } from "@inertiajs/vue3";
+import { onMounted, ref, watch } from "vue";
+import type { RecordCommentLocation, TextCommentLocation } from "@generated/types/comments";
+import Button from "@library/Button";
+import SwitchItem from "@library/SwitchItem";
+import CommentSource from "./CommentSource.vue";
 
 /**
  * Where one comment leads: a whole-record comment opens its record and shows no text; a text comment shows the
@@ -15,26 +15,29 @@ const props = defineProps<{ target: string; commentId: string; found?: RecordCom
 
 defineEmits<{ close: [] }>();
 
-type Loaded = { state: 'loading' } | { state: 'unavailable'; message: string } | { state: 'found'; place: RecordCommentLocation | TextCommentLocation };
+type Loaded =
+    | { state: "loading" }
+    | { state: "unavailable"; message: string }
+    | { state: "found"; place: RecordCommentLocation | TextCommentLocation };
 
-const loaded = ref<Loaded>({ state: 'loading' });
+const loaded = ref<Loaded>({ state: "loading" });
 
 // The page answers the location it was asked for beside the record.
 watch(
     () => props.found,
     (place) => {
         if (place !== undefined) {
-            loaded.value = { state: 'found', place };
+            loaded.value = { state: "found", place };
         }
     },
 );
 
 onMounted(() => {
     router.reload({
-        only: ['page'],
+        only: ["page"],
         data: { commentLocation: props.commentId },
         onError: (errors) => {
-            loaded.value = { state: 'unavailable', message: Object.values(errors)[0] ?? 'it could not be read' };
+            loaded.value = { state: "unavailable", message: Object.values(errors)[0] ?? "it could not be read" };
         },
     });
 });
@@ -47,12 +50,19 @@ onMounted(() => {
                 <p class="text-small text-text-3">Opening the comment's place…</p>
             </template>
             <template #unavailable="{ item: unavailable }">
-                <p class="text-small text-warn">The place this comment points at is not available: {{ unavailable.message }}</p>
+                <p class="text-small text-warn">
+                    The place this comment points at is not available: {{ unavailable.message }}
+                </p>
             </template>
             <template #found="{ item: found }">
                 <SwitchItem :item="found.place" by="type">
                     <template #record="{ item: record }">
-                        <a :href="record.target.route ?? undefined" class="text-small underline">Open {{ record.target.label }}</a>
+                        <component
+                            :is="record.target.route ? Link : 'span'"
+                            :href="record.target.route ?? undefined"
+                            class="text-small underline"
+                            >Open {{ record.target.label }}</component
+                        >
                     </template>
                     <template #text="{ item: text }">
                         <CommentSource :location="text" />

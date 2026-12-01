@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Sharing;
 
+use App\Http\Controllers\Sharing\SharingPagesController;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -16,9 +18,21 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'sharing.gateways')]
 final class GatewaysGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_the_page_sends_whether_sharing_runs_the_revisions_and_the_configure_form(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())->get(route('sharing.gateways'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(SharingPagesController::GATEWAYS_PAGE)
+                ->where('isSharingRunning', false)
+                ->has('revisions', 0)
+                ->has('configure.gatewayKeys'),
+        );
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
 
         return RouteCall::as(Caller::User);
     }

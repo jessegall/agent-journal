@@ -4,12 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Assignments\Contracts\AssignmentRegistration;
-use App\Assignments\Enums\AssignmentPurpose;
-use App\Assignments\JournalAssignableProvider;
 use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
 use App\Messages\MessageSearch;
-use App\Models\Asks\Ask;
 use App\Pipelines\Support\PipelineRunner;
 use App\Processes\Contracts\StatementDeadlines as StatementDeadlinesContract;
 use App\Search\Contracts\MessageSearch as MessageSearchContract;
@@ -39,19 +35,9 @@ final class CoreServiceProvider extends ServiceProvider
         $this->app->bind(MessageSearchContract::class, MessageSearch::class);
     }
 
-    public function boot(AssignmentRegistration $assignments): void
+    public function boot(): void
     {
         // Core's Artisan commands, app/Console/Commands, for the console and for the journal routes that list them.
         $this->commands(ProjectCode::consoleCommandsIn(dirname(__DIR__)));
-
-        $assignments->registerOwner('Supervision', []);
-
-        $assignments->registerRecord(
-            Ask::linkType(),
-            JournalAssignableProvider::class,
-            'Supervision',
-            AssignmentPurpose::JournalAssigned,
-        );
-
     }
 }

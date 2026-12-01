@@ -6,7 +6,6 @@ namespace App\Pipes\Run;
 
 use App\Api\Processes\ProcessApi;
 use App\Bus\Contracts\Pipe;
-use App\Mcp\Tools\OutputsReadTool;
 use App\Processes\Run\PartResult;
 use App\Support\Run\SupervisedRun;
 use App\Values\CommandReport;
@@ -16,17 +15,28 @@ use App\Values\CommandReport;
  */
 final readonly class NotifyPartResults implements Pipe
 {
-    private const string READ_OUTPUT_LINE = 'Output %1$s: read it with the %2$s tool, run %1$s.';
-
     public function __construct(private ProcessApi $processes) {}
 
     public function handle(SupervisedRun $run): CommandReport
     {
+        $report = $run->report;
+
+        // A run that went on under a number answers no one here: reading its summary would count as its agent's read
+        // and settle the notice that its output ended before the agent saw it.
+        if ($this->processes->readRunProgress($run->runId)->hasMovedOn) {
+            return $report;
+        }
+
         $summary = $this->processes->readOutputSummary($run->runId);
-        $report = $run->report->line('')->line(sprintf(self::READ_OUTPUT_LINE, $run->runId, OutputsReadTool::NAME));
+        // The agent's shell printed every byte of a run that ended within its wait.
+        $this->processes->recordShownOutput($run->runId);
 
         foreach ($summary->parts as $part) {
-            $report = $report->line("{$part->operation}: ".PartResult::fromAnswer($part->partSummary)->describe());
+            $result = PartResult::fromAnswer($part->partSummary)->describe();
+
+            if ($result !== '') {
+                $report = $report->line("{$part->operation} (run {$run->runId}): {$result}");
+            }
         }
 
         return $report;

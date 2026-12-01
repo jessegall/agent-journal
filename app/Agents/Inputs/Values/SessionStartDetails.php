@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Inputs\Values;
 
-use App\Hooks\Enums\ContextStartType;
+use App\Drivers\Hooks\Enums\ContextStartType;
 
 final readonly class SessionStartDetails
 {

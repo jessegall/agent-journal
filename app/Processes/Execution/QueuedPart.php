@@ -126,6 +126,73 @@ final readonly class QueuedPart implements SpawnablePart
     }
 
     /**
+     * The part's descriptors as a part in a container takes them: its file redirects left to the container, so here
+     * each is a plain pipe, while a descriptor that duplicates another stays as it is.
+     *
+     * @return array<int, array<int, string|int>>
+     */
+    public function containedDescriptors(): array
+    {
+        $descriptors = $this->descriptors();
+
+        foreach ($this->fileRedirects() as $redirect) {
+            $descriptors[$redirect->descriptor] = $redirect->descriptor === 0 ? [
+                'pipe',
+                'r',
+            ] : [
+                'pipe',
+                'w',
+            ];
+        }
+
+        return $descriptors;
+    }
+
+    /**
+     * Each file redirect as the container's executor opens it: descriptor, mode and path, as exec-part takes it.
+     *
+     * @return list<string>
+     */
+    public function containedRedirects(): array
+    {
+        return array_map(fn (PlanRedirect $redirect) => implode(':', [
+            $redirect->descriptor,
+            match ($redirect->type) {
+                RedirectType::Input => 'read',
+                RedirectType::Append => 'append',
+                default => 'write',
+            },
+            $this->pathOf($redirect),
+        ]), $this->fileRedirects());
+    }
+
+    /**
+     * @return list<PlanRedirect>
+     */
+    private function fileRedirects(): array
+    {
+        return array_values(array_filter(
+            $this->step->redirects,
+            fn (PlanRedirect $redirect) => in_array(
+                $redirect->type,
+                [RedirectType::Output, RedirectType::Clobber, RedirectType::Append, RedirectType::Input],
+                true,
+            ),
+        ));
+    }
+
+    private function pathOf(PlanRedirect $redirect): string
+    {
+        $target = $this->text($redirect->target);
+
+        if (str_starts_with($target, '/')) {
+            return $target;
+        }
+
+        return rtrim($this->context->workingFolder, '/').'/'.$target;
+    }
+
+    /**
      * The variables the part starts with: the context's, then its own assignments, never a secret one.
      *
      * @return array<string, string>
@@ -148,7 +215,7 @@ final readonly class QueuedPart implements SpawnablePart
     private function descriptor(PlanRedirect $redirect): array
     {
         $target = $this->text($redirect->target);
-        $path = str_starts_with($target, '/') ? $target : rtrim($this->context->workingFolder, '/').'/'.$target;
+        $path = $this->pathOf($redirect);
 
         return match ($redirect->type) {
             RedirectType::Output, RedirectType::Clobber => [

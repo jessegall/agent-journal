@@ -24,15 +24,12 @@ use App\Assignments\Contracts\SharedHolders as SharedHoldersContract;
 use App\Assignments\DestinationRegistry;
 use App\Concerns\LoadsCoreRoutes;
 use App\Console\Commands\InstallInboxesCommand;
-use App\Engine\EngineListenerSet;
 use App\Inboxes\ActorInboxResolver;
 use App\Inboxes\Contracts\InboxLookup as InboxLookupContract;
 use App\Inboxes\Contracts\InboxMemberPolicies;
 use App\Inboxes\Contracts\InboxMemberRoutes;
-use App\Inboxes\Contracts\MainInbox as MainInboxContract;
 use App\Inboxes\InboxAssignees;
 use App\Inboxes\InboxLookup;
-use App\Inboxes\MainInbox;
 use App\Inboxes\SharedHolders;
 use App\Links\MessageLinkRecords;
 use App\Messages\Contracts\MessageParticipants as MessageParticipantsContract;
@@ -70,20 +67,19 @@ final class CommunicationServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->bind(AgentNoticesContract::class, AgentNotices::class);
         $this->app->bind(NotificationDeliveryContract::class, NotificationDelivery::class);
         $this->app->scoped(MessageParticipants::class);
         $this->app->bind(MessageParticipantsContract::class, MessageParticipants::class);
         $this->app->scoped(PersonalInboxProvisionerContract::class, PersonalInboxProvisioner::class);
         $this->app->scoped(ActorInboxResolverContract::class, ActorInboxResolver::class);
         $this->app->scoped(RunClaimsContract::class, RunClaims::class);
-        $this->app->scoped(MainInboxContract::class, MainInbox::class);
         $this->app->scoped(InboxLookupContract::class, InboxLookup::class);
         $this->app->bind(MessageReaderPolicyContract::class, MessageReaderPolicy::class);
         $this->app->scoped(ReaderWorkProfiles::class);
         $this->app->scoped(SharedHoldersContract::class, SharedHolders::class);
         $this->app->singleton(DestinationRegistry::class);
         $this->app->scoped(AssignmentDestinationResolverContract::class, AssignmentDestinationResolver::class);
-        $this->app->bind(AgentNoticesContract::class, AgentNotices::class);
         $this->app->singleton(NotificationTargets::class);
         $this->app->singleton(NotificationTargetsContract::class, NotificationTargets::class);
         $this->app->bind(NotificationsContract::class, Notifications::class);
@@ -102,7 +98,6 @@ final class CommunicationServiceProvider extends ServiceProvider
         NotificationTargets $notificationTargets,
         InboxMemberPolicies $inboxMembers,
         InboxMemberRoutes $memberRoutes,
-        EngineListenerSet $engineListeners,
         ActorTypes $actorTypes,
         SystemEntryPolicies $systemEntries,
     ): void {

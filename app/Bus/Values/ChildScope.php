@@ -6,7 +6,7 @@ namespace App\Bus\Values;
 
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Values\FrameGrant;
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
 use PhpOption\Option;

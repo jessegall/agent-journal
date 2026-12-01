@@ -5,17 +5,13 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Api\SignedCall;
-use App\Hosts\EnrolledHost;
 use App\Sessions\AgentClientSettings;
 use App\Support\AgentContext;
-use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Fixtures\Agents\TestStart;
 
@@ -29,7 +25,7 @@ trait SendsRequests
     private const string MCP_ROUTE = '/agent/mcp/v1';
 
     /**
-     * The named route as the user in place, or as a guest after asGuest(), with the payload as form data.
+     * A GET of the named route as the user in place, or as a guest after asGuest(), with the payload as form data.
      *
      * @param  array<string, mixed>  $parameters
      * @param  array<string, mixed>  $query
@@ -37,13 +33,106 @@ trait SendsRequests
      * @param  array<string, string>  $headers
      * @return TestResponse<Response>
      */
-    public function route(
-        string $method,
+    public function get(
         string $name,
         array $parameters = [],
         array $query = [],
         array $payload = [],
         array $headers = [],
+    ): TestResponse {
+        return $this->sendForm('GET', $name, $parameters, $query, $payload, $headers);
+    }
+
+    /**
+     * A POST to the named route as the user in place, or as a guest after asGuest(), with the payload as form data.
+     *
+     * @param  array<string, mixed>  $parameters
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, string>  $headers
+     * @return TestResponse<Response>
+     */
+    public function post(
+        string $name,
+        array $parameters = [],
+        array $query = [],
+        array $payload = [],
+        array $headers = [],
+    ): TestResponse {
+        return $this->sendForm('POST', $name, $parameters, $query, $payload, $headers);
+    }
+
+    /**
+     * A PUT to the named route as the user in place, or as a guest after asGuest(), with the payload as form data.
+     *
+     * @param  array<string, mixed>  $parameters
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, string>  $headers
+     * @return TestResponse<Response>
+     */
+    public function put(
+        string $name,
+        array $parameters = [],
+        array $query = [],
+        array $payload = [],
+        array $headers = [],
+    ): TestResponse {
+        return $this->sendForm('PUT', $name, $parameters, $query, $payload, $headers);
+    }
+
+    /**
+     * A PATCH to the named route as the user in place, or as a guest after asGuest(), with the payload as form data.
+     *
+     * @param  array<string, mixed>  $parameters
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, string>  $headers
+     * @return TestResponse<Response>
+     */
+    public function patch(
+        string $name,
+        array $parameters = [],
+        array $query = [],
+        array $payload = [],
+        array $headers = [],
+    ): TestResponse {
+        return $this->sendForm('PATCH', $name, $parameters, $query, $payload, $headers);
+    }
+
+    /**
+     * A DELETE of the named route as the user in place, or as a guest after asGuest(), with the payload as form data.
+     *
+     * @param  array<string, mixed>  $parameters
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, string>  $headers
+     * @return TestResponse<Response>
+     */
+    public function delete(
+        string $name,
+        array $parameters = [],
+        array $query = [],
+        array $payload = [],
+        array $headers = [],
+    ): TestResponse {
+        return $this->sendForm('DELETE', $name, $parameters, $query, $payload, $headers);
+    }
+
+    /**
+     * @param  array<string, mixed>  $parameters
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, string>  $headers
+     * @return TestResponse<Response>
+     */
+    private function sendForm(
+        string $method,
+        string $name,
+        array $parameters,
+        array $query,
+        array $payload,
+        array $headers,
     ): TestResponse {
         $uri = self::uriOf($name, $parameters, $query);
 
@@ -73,7 +162,7 @@ trait SendsRequests
     }
 
     /**
-     * A call the start signs with the credential it was issued, the named one or a TestStart the test made, over
+     * A call the start sends with the token it was issued, the named one or a TestStart the test made, with
      * exactly this method, target and body.
      *
      * @param  array<string, mixed>|string|null  $body  an array is sent as JSON, a string as it is
@@ -85,20 +174,10 @@ trait SendsRequests
         string $method,
         string $target,
         array|string|null $body = null,
-        string|null $callId = null,
-        CarbonImmutable|null $issuedAt = null,
         array $headers = [],
     ): TestResponse {
         $content = self::contentOf($body);
-        $signed = $this->signerOf($start)->serverHeaders(
-            $content,
-            $callId ?? 'call-'.bin2hex(random_bytes(4)),
-            ($issuedAt ?? CarbonImmutable::now())->getTimestamp(),
-            method: $method,
-            target: $target,
-        );
-
-        $server = [...$signed, ...$headers];
+        $server = [...$this->signerOf($start)->serverHeaders(), ...$headers];
 
         return $this->sendSigned(fn () => $this->test->call($method, $target, server: $server, content: $content));
     }
@@ -115,7 +194,6 @@ trait SendsRequests
         string $tool,
         array $arguments = [],
         int|string $rpcId = 1,
-        string|null $callId = null,
         array $headers = [],
     ): TestResponse {
         $frame = json_encode([
@@ -125,7 +203,7 @@ trait SendsRequests
             'params' => ['name' => $tool, 'arguments' => (object) $arguments],
         ], JSON_THROW_ON_ERROR);
 
-        return $this->mcpFrame($start, $frame, $headers, callId: $callId);
+        return $this->mcpFrame($start, $frame, $headers);
     }
 
     /**
@@ -139,10 +217,8 @@ trait SendsRequests
         TestStart|string $start,
         string $frame,
         array $headers = [],
-        CarbonImmutable|null $issuedAt = null,
-        string|null $callId = null,
     ): TestResponse {
-        return $this->agentCall($start, 'POST', self::MCP_ROUTE, $frame, $callId, $issuedAt, $headers);
+        return $this->agentCall($start, 'POST', self::MCP_ROUTE, $frame, $headers);
     }
 
     /**
@@ -157,14 +233,13 @@ trait SendsRequests
         string $method,
         array $params = [],
         array $headers = [],
-        CarbonImmutable|null $issuedAt = null,
     ): TestResponse {
         $frame = json_encode(
             ['jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => (object) $params],
             JSON_THROW_ON_ERROR,
         );
 
-        return $this->mcpFrame($start, $frame, $headers, $issuedAt);
+        return $this->mcpFrame($start, $frame, $headers);
     }
 
     /**
@@ -192,40 +267,6 @@ trait SendsRequests
         });
 
         return $this;
-    }
-
-    /**
-     * A call the host signs with its secret, over exactly this method, target and body.
-     *
-     * @param  array<string, mixed>|string|null  $body  an array is sent as JSON, a string as it is
-     * @param  array<string, string>  $headers  more request headers, by their server key, such as the failed calls a
-     *                                          host reports
-     * @return TestResponse<Response>
-     */
-    public function hostCall(
-        EnrolledHost $host,
-        string $method,
-        string $target,
-        array|string|null $body = null,
-        string|null $callId = null,
-        CarbonImmutable|null $issuedAt = null,
-        array $headers = [],
-    ): TestResponse {
-        $content = self::contentOf($body);
-        $callId ??= (string) Str::uuid();
-        $time = ($issuedAt ?? CarbonImmutable::now())->getTimestamp();
-        $signature = SignedCall::signatureFor($host->secret, $method, $target, $callId, $time, $content);
-        $server = [
-            'CONTENT_TYPE' => 'application/json',
-            'HTTP_ACCEPT' => 'application/json',
-            'HTTP_AUTHORIZATION' => "Bearer {$host->secret}",
-            self::serverKey(SignedCall::ID_HEADER) => $callId,
-            self::serverKey(SignedCall::ISSUED_AT_HEADER) => (string) $time,
-            self::serverKey(SignedCall::SIGNATURE_HEADER) => $signature,
-            ...$headers,
-        ];
-
-        return $this->sendSigned(fn () => $this->test->call($method, $target, server: $server, content: $content));
     }
 
     private function signerOf(TestStart|string $start): TestStart

@@ -6,20 +6,16 @@ namespace Domain\Documents;
 
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Enums\AccessType;
 use App\Concerns\HasLinkRecords;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
-use App\Declarations\PageSlots;
-use App\Http\Components\Component\Component;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalTool;
 use App\Navigation\Contracts\DraftProducerProvider;
+use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\MenuProvider;
 use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\PageProvider;
+use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\Menu;
 use App\Navigation\Declarations\MenuItem;
 use App\Navigation\Declarations\NavigationItem;
@@ -84,31 +80,7 @@ use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Exceptions\StaleRead;
-use Domain\Documents\Http\Controllers\AskDocumentFeedbackPageController;
-use Domain\Documents\Http\Controllers\CloseDraftPageController;
-use Domain\Documents\Http\Controllers\CreateDocumentPageController;
-use Domain\Documents\Http\Controllers\CreateReportPageController;
-use Domain\Documents\Http\Controllers\OpenDocumentPageController;
-use Domain\Documents\Http\Controllers\RecoverDocumentPageController;
-use Domain\Documents\Http\Controllers\SaveDraftPageController;
-use Domain\Documents\Http\Controllers\SettleDocumentPageController;
-use Domain\Documents\Http\Controllers\SettleReportPageController;
-use Domain\Documents\Http\Pages\Documents\Index as LibraryPageData;
-use Domain\Documents\Http\Pages\Documents\IndexBuilder as LibraryPageBuilder;
-use Domain\Documents\Http\Pages\Documents\Partials\DocumentComments;
-use Domain\Documents\Http\Pages\Documents\Partials\DocumentFeedback;
-use Domain\Documents\Http\Pages\Documents\Partials\DraftEditor;
-use Domain\Documents\Http\Pages\Documents\Partials\RecordLinks;
-use Domain\Documents\Http\Pages\Documents\Partials\RecordShare;
-use Domain\Documents\Http\Pages\Documents\Partials\RecoverForm;
-use Domain\Documents\Http\Pages\Documents\Show as DocumentPageData;
-use Domain\Documents\Http\Pages\Documents\ShowBuilder as DocumentPageBuilder;
-use Domain\Documents\Http\Pages\Reports\Show as ReportPageData;
-use Domain\Documents\Http\Pages\Reports\ShowBuilder as ReportPageBuilder;
-use Domain\Documents\Http\Pages\Revisions\Show as RevisionPageData;
-use Domain\Documents\Http\Pages\Revisions\ShowBuilder as RevisionPageBuilder;
-use Domain\Documents\Http\Windows\DocumentsWindow;
-use Domain\Documents\Http\Windows\DocumentsWindowBuilder;
+use Domain\Documents\Http\Loaders\DocumentPanelLoader;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Policies\DocumentAdministrationPolicy;
@@ -136,11 +108,10 @@ use Domain\Documents\Values\RetainedDraftView;
 final class DocumentsDomain extends Domain implements
     DraftProducerProvider,
     LinkRecordProvider,
+    LoaderProvider,
     McpToolProvider,
     MenuProvider,
-    NativePartProvider,
     NavigationProvider,
-    PageProvider,
     PolicyProvider,
     ShareRecordContributor
 {
@@ -323,87 +294,6 @@ final class DocumentsDomain extends Domain implements
     }
 
     /**
-     * The native parts the record layouts mount: a record's comments, a document's line comments and feedback, its links
-     * and its share control, and a document's draft editor and the form that recovers a held draft.
-     *
-     * @return list<class-string<Component>>
-     */
-    public function nativeParts(): array
-    {
-        return [
-            DocumentComments::class,
-            DocumentFeedback::class,
-            DraftEditor::class,
-            RecordLinks::class,
-            RecordShare::class,
-            RecoverForm::class,
-        ];
-    }
-
-    public function pages(): array
-    {
-        return [
-            Page::build()
-                ->key('library')
-                ->title('Documents')
-                ->icon(Icon::Docs)
-                ->pageType(LibraryPageData::class)
-                ->pageBuilder(LibraryPageBuilder::class)
-                ->declaredLayout()
-                ->withWindow(DocumentsWindow::class, DocumentsWindowBuilder::class, 'DocumentsPane.vue')
-                ->finish()
-                ->onHome(27)
-                ->withWindowFields('page', 'query', 'state', 'after', 'type')
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('docs', CreateDocumentPageController::class, 'create-document')
-                    ->post('reports', CreateReportPageController::class, 'create-report')),
-            Page::build()
-                ->key('document')
-                ->title('Document')
-                ->icon(Icon::Docs)
-                ->pageType(DocumentPageData::class)
-                ->pageBuilder(DocumentPageBuilder::class)
-                ->declaredLayout()
-                ->finish()
-                ->at('docs/{document}')
-                ->inInspector()
-                ->withWindowFields('tab', 'commentLocation', 'sectionsVersion', 'textVersion', 'firstLine', 'lastLine')
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('docs/{document}/open', OpenDocumentPageController::class, 'open-document')
-                    ->post('docs/{document}/save', SaveDraftPageController::class, 'save-draft')
-                    ->post('docs/{document}/close', CloseDraftPageController::class, 'close-draft')
-                    ->post('docs/{document}/settle', SettleDocumentPageController::class, 'settle-document')
-                    ->post('docs/{document}/recover', RecoverDocumentPageController::class, 'recover-draft')
-                    ->post(
-                        'docs/{document}/feedback',
-                        AskDocumentFeedbackPageController::class,
-                        'ask-feedback',
-                    ))
-                ->slots(fn (PageSlots $slots) => $slots->record('inspector', 'document', 'doc')),
-            Page::build()
-                ->key('revision')
-                ->title('Revision')
-                ->icon(Icon::Docs)
-                ->pageType(RevisionPageData::class)
-                ->pageBuilder(RevisionPageBuilder::class)
-                ->declaredLayout()
-                ->finish()
-                ->at('docs/{document}/revisions/{revision}'),
-            Page::build()
-                ->key('report')
-                ->title('Report')
-                ->icon(Icon::Docs)
-                ->pageType(ReportPageData::class)
-                ->pageBuilder(ReportPageBuilder::class)
-                ->declaredLayout()
-                ->finish()
-                ->at('reports/{report}')
-                ->actions(fn (PageActions $actions) => $actions
-                    ->post('reports/{report}/settle', SettleReportPageController::class, 'settle-report')),
-        ];
-    }
-
-    /**
      * The actions menu of one document, opened from its actions button on its page or its row in the library, or by a
      * right click on the row; other domains may join it by its full key, documents.document-actions.
      */
@@ -415,19 +305,32 @@ final class DocumentsDomain extends Domain implements
     public function menuItems(): array
     {
         return [
-            MenuItem::opens('document-links', 'Links', self::DOCUMENT_ACTIONS, 'document', ['tab' => 'links'])
+            MenuItem::opens('document-links', 'Links', self::DOCUMENT_ACTIONS, 'documents.document', ['tab' => 'links'])
                 ->inGroup('open', 10),
-            MenuItem::opens('document-history', 'History', self::DOCUMENT_ACTIONS, 'document', ['tab' => 'history'])
+            MenuItem::opens(
+                'document-history',
+                'History',
+                self::DOCUMENT_ACTIONS,
+                'documents.document',
+                ['tab' => 'history'],
+            )
                 ->inGroup('open', 20),
-            MenuItem::sends('document-edit', 'Edit', self::DOCUMENT_ACTIONS, 'open-document')
+            MenuItem::sends('document-edit', 'Edit', self::DOCUMENT_ACTIONS, 'documents.open-document')
                 ->inGroup('edit', 30),
+        ];
+    }
+
+    public function loaders(): array
+    {
+        return [
+            Loader::make('document-panel', DocumentPanelLoader::class),
         ];
     }
 
     public function navigation(): array
     {
         return [
-            NavigationItem::page('library', 'Documents', Icon::Docs, position: 30),
+            NavigationItem::link('library', 'Documents', 'documents.library', Icon::Docs, position: 30),
         ];
     }
 }

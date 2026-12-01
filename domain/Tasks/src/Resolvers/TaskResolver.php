@@ -10,7 +10,6 @@ use App\Assignments\Contracts\AssignmentQuery;
 use App\Assignments\Contracts\AssignmentResolver;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\CommandRules\Enums\ReadView;
-use App\Http\Components\Collection\LayoutRowData;
 use App\States\Contracts\Work\CurrentState;
 use App\States\Frames\Frame;
 use App\Support\AssigneeIdentity;
@@ -52,20 +51,6 @@ final readonly class TaskResolver implements TaskResolverContract
         $tasks = $matching->orderBy('id')->forPage($filters->page->number, $filters->page->size)->get();
 
         return $this->listOf($tasks, $filters, $total);
-    }
-
-    /**
-     * @return list<LayoutRowData>
-     */
-    public function preview(TaskFilters $filters, int $limit): array
-    {
-        $records = $this->matching($filters)->orderBy('id')->limit($limit)->get(['id', 'title', 'status']);
-
-        return array_values($records->map(fn (Task $task) => LayoutRowData::build()
-            ->key($task->id)
-            ->label($task->title)
-            ->value($task->status->standingWord())
-            ->finish())->all());
     }
 
     public function details(string $taskId, ReadView $view): TaskDetails

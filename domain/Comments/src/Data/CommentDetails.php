@@ -17,6 +17,8 @@ final class CommentDetails extends Data
         public readonly string $id,
         public readonly string $authorType,
         public readonly string $authorId,
+        // The author as users read it: a user's or an agent's name.
+        public readonly string $authorLabel,
         public readonly string $createdAt,
         public readonly string $body,
         public readonly string $bodyHtml,

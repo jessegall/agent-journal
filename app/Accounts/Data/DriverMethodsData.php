@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Accounts\Data;
 
-use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,11 +14,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class DriverMethodsData extends Data
 {
-    /** @use Buildable<DriverMethodsDataFields> */
-    use Buildable;
-
-    protected const string FIELDS = DriverMethodsDataFields::class;
-
     /**
      * @param  list<SignInMethodData>  $methods
      */

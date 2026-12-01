@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import Input from '@library/Input';
-import Textarea from '@library/Textarea';
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
-import Button from '@library/Button';
-import { keyedPost } from '@library/keyedPost';
-import Dialog from '@library/Dialog';
-import SendNotices from '@library/SendNotices';
-import OptionCards from '@library/OptionCards';
-import { useWindowReload } from '@library/useWindowQuery';
-import { addWait, removeWait, waiveWait } from '@generated/routes/tasks';
-import type { TaskWaitChoiceData } from '@generated/types/tasks';
-import { useHostProp } from '@library/hostProp';
+import Input from "@library/Input";
+import Textarea from "@library/Textarea";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import Button from "@library/Button";
+import { keyedPost } from "@library/keyedPost";
+import Dialog from "@library/Dialog";
+import SendNotices from "@library/SendNotices";
+import OptionCards from "@library/OptionCards";
+import { useRecordQuery } from "@library/useRecordQuery";
+import { addWait, removeWait, waiveWait } from "@generated/routes/tasks";
+import type { TaskWaitChoiceData } from "@generated/types/tasks";
+import { useHostProp } from "@library/hostProp";
 
 /**
  * One change of a task's waits in a dialog that names the task and the effect: adding a prerequisite found by search,
@@ -18,34 +18,34 @@ import { useHostProp } from '@library/hostProp';
  * a lost answer shows Outcome unknown.
  */
 const props = defineProps<{
-    change: 'add' | 'remove' | 'waive';
+    change: "add" | "remove" | "waive";
     number: string;
     prerequisite: string | undefined;
     choices: TaskWaitChoiceData[];
 }>();
 const emit = defineEmits<{ close: [] }>();
 
-const reload = useWindowReload();
+const reload = useRecordQuery();
 const pane = useHostProp();
-const reasonField = useTemplateRef<InstanceType<typeof Textarea>>('reasonField');
+const reasonField = useTemplateRef<InstanceType<typeof Textarea>>("reasonField");
 const key = ref(crypto.randomUUID());
-const search = ref('');
-const chosen = ref(props.prerequisite ?? '');
-const reason = ref('');
+const search = ref("");
+const chosen = ref(props.prerequisite ?? "");
+const reason = ref("");
 const choiceOptions = computed(() =>
     props.choices.map((choice) => ({
         value: choice.number,
         title: `Task ${choice.number}`,
-        aside: '',
+        aside: "",
         description: choice.title,
     })),
 );
-const refusal = ref('');
-const status = ref<'editing' | 'sending' | 'unknown'>('editing');
+const refusal = ref("");
+const status = ref<"editing" | "sending" | "unknown">("editing");
 
 watch(
     () => props.prerequisite,
-    (number) => (chosen.value = number ?? ''),
+    (number) => (chosen.value = number ?? ""),
 );
 
 const title = computed(
@@ -66,7 +66,10 @@ const effect = computed(
 );
 
 function find(): void {
-    reload({ section: 'waits', prerequisite_q: search.value }, { onNetworkError: () => false, onHttpException: () => false });
+    reload(
+        { section: "waits", prerequisite_q: search.value },
+        { onNetworkError: () => false, onHttpException: () => false },
+    );
 }
 
 function routeOf(): string {
@@ -76,25 +79,27 @@ function routeOf(): string {
 }
 
 function send(): void {
-    refusal.value = '';
-    status.value = 'sending';
+    refusal.value = "";
+    status.value = "sending";
     keyedPost(
         routeOf(),
-        props.change === 'waive' ? { prerequisite: chosen.value, reason: reason.value } : { prerequisite: chosen.value },
+        props.change === "waive"
+            ? { prerequisite: chosen.value, reason: reason.value }
+            : { prerequisite: chosen.value },
         key.value,
         {
-            onAccepted: () => emit('close'),
+            onAccepted: () => emit("close"),
             onRefused: async (message) => {
-                status.value = 'editing';
-                refusal.value = message ?? 'This change was refused.';
+                status.value = "editing";
+                refusal.value = message ?? "This change was refused.";
 
-                if (props.change === 'waive' && reason.value.trim() === '') {
+                if (props.change === "waive" && reason.value.trim() === "") {
                     await nextTick();
                     reasonField.value?.focus();
                 }
             },
             onUncertain: () => {
-                status.value = 'unknown';
+                status.value = "unknown";
             },
         },
         [pane],
@@ -102,8 +107,8 @@ function send(): void {
 }
 
 function checkTask(): void {
-    reload({ section: 'waits' }, { onNetworkError: () => false, onHttpException: () => false });
-    emit('close');
+    reload({ section: "waits" }, { onNetworkError: () => false, onHttpException: () => false });
+    emit("close");
 }
 </script>
 
@@ -141,7 +146,11 @@ function checkTask(): void {
                     <Textarea ref="reasonField" v-model="reason" :rows="3" required />
                 </label>
             </template>
-            <SendNotices :refusal="refusal" :is-unknown="status === 'unknown'" unknown="the change may or may not have been made." />
+            <SendNotices
+                :refusal="refusal"
+                :is-unknown="status === 'unknown'"
+                unknown="the change may or may not have been made."
+            />
         </div>
         <template #footer>
             <Button @click="emit('close')">Cancel</Button>
@@ -149,13 +158,9 @@ function checkTask(): void {
                 <Button variant="bordered" @click="checkTask">Check task</Button>
             </template>
             <template v-else>
-                <Button
-                    variant="primary"
-                    :pending="status === 'sending'"
-                    :disabled="chosen === ''"
-                    @click="send"
-                    >{{ { add: 'Add prerequisite', remove: 'Remove wait', waive: 'Waive wait' }[change] }}</Button
-                >
+                <Button variant="primary" :pending="status === 'sending'" :disabled="chosen === ''" @click="send">{{
+                    { add: "Add prerequisite", remove: "Remove wait", waive: "Waive wait" }[change]
+                }}</Button>
             </template>
         </template>
     </Dialog>

@@ -19,8 +19,7 @@ final class InstallShippedReadersCommand extends Command
 {
     use ReadsProjectOption;
 
-    protected $signature = 'process:install-shipped-readers'
-        .' {--project= : The key of the project to install into, the local project when none is given}';
+    protected $signature = 'process:install-shipped-readers {--project= : The key of the project to install into, the local project when none is given}';
 
     protected $description = 'Approve the readers Core ships for the installed tools that match them';
 

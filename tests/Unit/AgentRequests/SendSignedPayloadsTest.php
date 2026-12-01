@@ -32,7 +32,7 @@ final class SendSignedPayloadsTest extends TestCase
         Sleep::fake();
         $this->app->instance(
             AgentClientSettings::class,
-            new AgentClientSettings('http://journal.test', 'start-token', new StartProfilePin('main-agent', 1)),
+            new AgentClientSettings('http://journal.test', 'start-token', new StartProfilePin('agent', 1)),
         );
     }
 

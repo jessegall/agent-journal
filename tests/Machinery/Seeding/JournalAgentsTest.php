@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Hooks\Enums\ContextStartType;
+use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Sessions\Enums\SessionStatus;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
@@ -25,37 +25,36 @@ final class JournalAgentsTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['agents', 'agent_sessions', 'session_tokens', 'agent_stacks', 'hook_calls'];
+    private const array TABLES = [
+        'agents',
+        'agent_sessions',
+        'session_tokens',
+        'agent_stacks',
+        'hook_calls',
+        'inboxes',
+        'inbox_members',
+        'command_receipts',
+        'links',
+    ];
 
-    public function test_a_session_falls_silent_and_a_heartbeat_makes_it_active_again(): void
+    public function test_a_made_agent_is_given_back_running_its_session(): void
     {
-        $this->journal->owner()
-            ->idleAgent('Writer')->startSession('Writer', 'Writer')
-            ->withAgent('Writer', fn (TestAgent $writer) => $writer->session(
-                fn (TestSession $session) => $session->silentFor(121),
-            ))
-            ->assertJournal(fn (Assert $journal) => $journal
-                ->where('agents.Writer.session.status', SessionStatus::Silent))
-            ->withAgent('Writer', fn (TestAgent $writer) => $writer
-                ->session(fn (TestSession $session) => $session->sendHeartbeat()))
-            ->assertJournal(fn (Assert $journal) => $journal
-                ->has('agents.Writer.session', fn (Assert $session) => $session
-                    ->where('status', SessionStatus::Active)
-                    ->missing('silentSince')
-                    ->has('lastHeartbeat')
-                    ->etc()));
+        $agent = $this->journal->owner()->createAgent('Writer');
+
+        $this->assertSame('Writer', $agent->name);
+        $this->assertSame($agent->id, $this->journal->sessionOf('Writer')->agent_id);
     }
 
-    public function test_an_exited_session_ends_and_a_context_start_keeps_its_reminders(): void
+    public function test_a_stopped_session_ends_and_a_context_start_keeps_its_reminders(): void
     {
         $this->journal->owner()
             ->agent('Writer')
             ->withAgent('Writer', fn (TestAgent $writer) => $writer
                 ->session(fn (TestSession $session) => $this->assertIsList(
-                    $session->handSkills()->startContext(ContextStartType::Start)->reminders(),
+                    $session->startContext(ContextStartType::Start)->reminders(),
                 )))
             ->withAgent('Writer', fn (TestAgent $writer) => $writer->session(
-                fn (TestSession $session) => $session->exited('exit code 0'),
+                fn (TestSession $session) => $session->stop(),
             ))
             ->assertJournal(fn (Assert $journal) => $journal
                 ->where('agents.Writer.session.status', SessionStatus::Ended));
@@ -89,15 +88,5 @@ final class JournalAgentsTest extends TestCase
             FixtureRefused::class,
             fn (TestJournal $journal) => $journal->withAgent('Nobody', fn (TestAgent $nobody) => $nobody->retire()),
         );
-    }
-
-    public function test_the_owner_delivers_a_message_to_an_agent(): void
-    {
-        $this->journal->owner()->agent('Writer')->withAgent(
-            'Writer',
-            fn (TestAgent $writer) => $writer->deliver('first', 'Run: ls.'),
-        );
-
-        $this->journal->assertJournal(fn (Assert $journal) => $journal->has('agents.Writer.runtime'));
     }
 }

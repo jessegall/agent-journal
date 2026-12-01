@@ -9,7 +9,7 @@ use App\Access\OwnerAuthorizerProvider;
 use App\Actors\ActorStore;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxMemberPolicies;
-use App\Projects\Contracts\AgentProjects;
+use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 
 /**

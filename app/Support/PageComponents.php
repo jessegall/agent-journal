@@ -4,20 +4,24 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Files\Contracts\Files;
+use App\Files\Enums\Place;
+use App\Values\FilePath;
 use Illuminate\Support\Str;
 use Illuminate\View\FileViewFinder;
 use InvalidArgumentException;
 
 /**
- * Inertia's page check, answered from the same declarations the client manifest is built from: a declared page's component
- * by its <domain>/<path> name, and the guest layout the sign-in page is drawn by, under resources/js/pages, through
- * Laravel's view finder.
+ * Inertia's page check, answered from the same declarations the client manifest is built from: a page by its
+ * <domain>/<path> name in its domain's page folder, and a core page under resources/js/pages through Laravel's view
+ * finder.
  */
 final readonly class PageComponents
 {
     public function __construct(
         private ClientDeclarations $declarations,
         private FileViewFinder $shellPages,
+        private Files $files,
         private string $root,
     ) {}
 
@@ -36,13 +40,12 @@ final readonly class PageComponents
      */
     public function find(string $component): string
     {
-        foreach ($this->declarations->pages() as $page) {
-            if ($page->componentName() === $component) {
-                return $page->componentFile;
-            }
+        foreach ($this->declarations->owners() as $owner) {
+            $file = "{$owner->scriptFolder}/pages/{$component}.vue";
+            $isOwners = str_starts_with($component, "{$owner->key}/");
 
-            if ($page->windowFile !== null && $page->windowComponentName() === $component) {
-                return $page->windowFile;
+            if ($isOwners && $this->files->exists(FilePath::in(Place::Project, Str::after($file, "{$this->root}/")))) {
+                return $file;
             }
         }
 

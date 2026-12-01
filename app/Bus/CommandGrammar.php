@@ -40,8 +40,7 @@ final readonly class CommandGrammar
         'float',
     ];
 
-    private const string UNLISTED_ARRAY = 'is an array without a list<int>, list<string>, list of an enum or list of '
-        .'a value docblock';
+    private const string UNLISTED_ARRAY = 'is an array without a list<int>, list<string>, list of an enum or list of a value docblock';
 
     /**
      * @param  callable(string): bool  $canName  whether the command's owner may name a value class

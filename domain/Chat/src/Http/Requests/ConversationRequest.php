@@ -4,46 +4,37 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use App\Web\Values\WindowInstance;
-use App\Web\Values\WindowVisitState;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The chat window's own query: the agent it talks to, when one is chosen, the chat, the one agent whose chat a reload
- * reads when it is not the chosen one's, and where the dock's next page starts.
+ * A chat page's request: the chat its address names by its inbox, and where the dock's next page starts.
  */
 final class ConversationRequest extends FormRequest
 {
+    /**
+     * The request header that names where the dock's next page starts, sent by the chat's own reload.
+     */
+    private const string DOCK_HEADER = 'X-Journal-Chat-Dock';
+
     /**
      * @return array<string, list<string>>
      */
     public function rules(): array
     {
-        return ['conversation' => [
-            'nullable',
-            'string',
-            'ulid',
-        ]];
+        return [];
     }
 
     /**
-     * The chat the query names by its inbox, when it names one.
+     * The chat the page's address names by its inbox; the chat home names none.
      *
      * @return Option<string>
      */
     public function chosenInbox(): Option
     {
-        $addressed = $this->string('conversation')->toString();
-        $chosen = $addressed === '' ? $this->viewText('inbox') : $addressed;
-
-        if ($chosen === null) {
-            return None::create();
-        }
-
-        return new Some(strtolower($chosen));
+        return $this->routed('conversation');
     }
 
     /**
@@ -51,50 +42,20 @@ final class ConversationRequest extends FormRequest
      */
     public function dockToken(): string|null
     {
-        return $this->viewText('dock');
-    }
-
-    /**
-     * The agent whose chat a reload reads, such as a column side by side that is not chosen; the chosen agent's when
-     * it names none.
-     *
-     * @return Option<string>
-     */
-    public function columnAgent(): Option
-    {
-        $read = $this->viewText('read');
-
-        if ($read === null) {
-            return None::create();
-        }
-
-        return new Some(strtolower($read));
+        return $this->header(self::DOCK_HEADER);
     }
 
     /**
      * @return Option<string>
      */
-    public function chosenAgent(): Option
+    private function routed(string $parameter): Option
     {
-        $chosen = $this->viewText('agent');
+        $routed = $this->route($parameter);
 
-        if ($chosen === null) {
+        if (! is_string($routed)) {
             return None::create();
         }
 
-        return new Some(strtolower($chosen));
-    }
-
-    private function viewText(string $key): string|null
-    {
-        $window = WindowInstance::ofVisit($this);
-        $instance = $window === null ? 'chat.conversation' : $window->name();
-        $field = WindowVisitState::ofVisit($this)->stateFor($instance)->fields[$key] ?? null;
-
-        if (is_string($field)) {
-            return $field;
-        }
-
-        return null;
+        return new Some(strtolower($routed));
     }
 }

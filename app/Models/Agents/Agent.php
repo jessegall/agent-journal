@@ -5,10 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Agents;
 
 use App\Actors\Contracts\RecipientActor;
-use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
-use App\Agents\Values\RunningRuntime;
-use App\Asks\Contracts\QuestionRecipient;
 use App\Assignments\Contracts\Assignee;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
@@ -16,12 +13,10 @@ use App\Concerns\OrdersByCreation;
 use App\Concerns\OrdersById;
 use App\Concerns\TakesPartInMessages;
 use App\Contracts\Events\EventSource;
-use App\Events\Sessions\AgentDriverTypePreferred;
 use App\Events\Sessions\AgentProjectAssigned;
-use App\Events\Sessions\AgentProjectUnassigned;
 use App\Events\Sessions\AgentRetired;
 use App\Events\Sessions\AgentRuntimeAdopted;
-use App\Events\Sessions\AgentScratchHostKept;
+use App\Events\Sessions\AgentWorkspaceSelected;
 use App\Exceptions\ModelMissing;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
@@ -38,13 +33,13 @@ use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use App\Values\ProjectOwner;
 use App\Values\ProjectSelection;
-use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -57,12 +52,11 @@ use PhpOption\Some;
  * @property string $profile_key
  * @property string|null $current_grant_id
  * @property int $workspace_revision
- * @property string|null $scratch_host_id
  * @property int $project_revision
  * @property CarbonImmutable|null $retired_at
  * @property string|null $current_session_id
+ * @property-read AgentSession|null $latestSession
  * @property int $runtime_generation
- * @property DriverType|null $driver_type_preference
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Project|null $project
@@ -78,7 +72,6 @@ final class Agent extends JournalModel implements
     MessageReceiver,
     MessageSender,
     ProjectOwned,
-    QuestionRecipient,
     ReadableModel,
     RecipientActor
 {
@@ -99,7 +92,6 @@ final class Agent extends JournalModel implements
         return [
             'retired_at' => 'datetime',
             'project_revision' => 'integer',
-            'driver_type_preference' => DriverType::class,
             'workspace_revision' => 'integer',
         ];
     }
@@ -107,7 +99,8 @@ final class Agent extends JournalModel implements
     // ----------[ Constructors ]----------
 
     /**
-     * A new agent with no project yet and the profile it uses by default; AgentCreation grants its workspace.
+     * A new agent with no project yet, the profile it uses by default and where it runs; AgentCreation grants its
+     * workspace.
      */
     public static function create(string $name, string $profileKey): self
     {
@@ -133,20 +126,13 @@ final class Agent extends JournalModel implements
         $this->current_grant_id = $grant->id;
         $this->project_revision++;
         $this->saveAndAssert();
-        $this->raise(new AgentProjectAssigned($this->id, $grant->project_id, $earlier->key()));
-    }
 
-    /**
-     * Clears the workspace and advances the project revision.
-     */
-    public function unassignProject(): void
-    {
-        $earlier = $this->projectOwner()->projectId();
-        $this->project_id = null;
-        $this->current_grant_id = null;
-        $this->project_revision++;
-        $this->saveAndAssert();
-        $this->raise(new AgentProjectUnassigned($this->id, $earlier));
+        $this->raise(new AgentProjectAssigned(
+            $this->id,
+            $grant->project_id,
+            $earlier->key(),
+            Project::resolveContainerFolderOf($grant->project_id),
+        ));
     }
 
     /**
@@ -158,31 +144,7 @@ final class Agent extends JournalModel implements
         $this->current_grant_id = $grant->id;
         $this->workspace_revision++;
         $this->saveAndAssert();
-    }
-
-    /**
-     * Keeps the serving host for the agent’s next scratch start.
-     */
-    public function keepScratchHost(string $hostId): void
-    {
-        if ($this->scratch_host_id === $hostId) {
-            return;
-        }
-
-        $this->scratch_host_id = $hostId;
-        $this->saveAndAssert();
-        $this->raise(new AgentScratchHostKept($this->id, $hostId));
-    }
-
-    /**
-     * The driver type this agent's starts use from now on when they name none, kept once a start that asked to save it
-     * runs.
-     */
-    public function preferDriverType(DriverType $driverType): void
-    {
-        $this->driver_type_preference = $driverType;
-        $this->saveAndAssert();
-        $this->raise(new AgentDriverTypePreferred($this->id, $driverType));
+        $this->raise(new AgentWorkspaceSelected($this->id, $grant->project_id, $grant->id));
     }
 
     /**
@@ -226,22 +188,6 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The runtime of the current session, when that session runs under a driver that can be asked for a turn.
-     *
-     * @return Option<RunningRuntime>
-     */
-    public function currentRuntime(): Option
-    {
-        if ($this->current_session_id === null || ! AgentRuntime::canActForSession($this->current_session_id)) {
-            return None::create();
-        }
-
-        $target = new StackTarget($this->id, $this->current_session_id);
-
-        return Some::create(new RunningRuntime($target, $this->runtime_generation));
-    }
-
-    /**
      * The workspace the agent uses on its next start, if it has a project.
      *
      * @return Option<ProjectWorkspace>
@@ -253,6 +199,17 @@ final class Agent extends JournalModel implements
         }
 
         return Some::create(AgentProjectGrant::resolveWorkspaceOf($this->current_grant_id));
+    }
+
+    /**
+     * The workspace the agent uses on its next start, read from the workspaces of grants already read, by grant id.
+     *
+     * @param  array<string, ProjectWorkspace>  $workspaces
+     * @return Option<ProjectWorkspace>
+     */
+    public function currentWorkspaceAmong(array $workspaces): Option
+    {
+        return Option::fromArraysValue($workspaces, $this->current_grant_id);
     }
 
     // ----------[ Answers ]----------
@@ -267,11 +224,18 @@ final class Agent extends JournalModel implements
         return $this->id;
     }
 
-    // ----------[ Asserts ]----------
+    // ----------[ Relations ]----------
 
     /**
-     * @throws AgentProjectChangeRefused
+     * @return HasOne<AgentSession, $this>
      */
+    public function latestSession(): HasOne
+    {
+        return $this->hasOne(AgentSession::class)->latestOfMany(['created_at', 'id']);
+    }
+
+    // ----------[ Asserts ]----------
+
     public function assertRevisionSeen(int $revision): void
     {
         if ($this->project_revision !== $revision) {
@@ -280,6 +244,17 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * @throws AgentProjectChangeRefused
+     */
+    /**
+     * The project the agent of this id works in now, or none.
+     */
+    public static function resolveProjectOf(string $id): string|null
+    {
+        return self::query()->whereKey($id)->value('project_id');
+    }
 
     #[Override]
     public static function storedType(): string
@@ -365,14 +340,6 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * @return LengthAwarePaginator<int, self>
-     */
-    public static function findListedOutsideProject(string $projectId, int $page): LengthAwarePaginator
-    {
-        return self::listedPage(self::query()->outsideProject($projectId), $page);
-    }
-
-    /**
      * @param  Builder<self>  $query
      * @return LengthAwarePaginator<int, self>
      */
@@ -386,6 +353,17 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The agents with their newest session loaded.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withLatestSession(Builder $query): void
+    {
+        $query->with('latestSession');
+    }
 
     /**
      * The agents that run under the profile.

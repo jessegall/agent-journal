@@ -20,8 +20,6 @@ use App\Support\ActorReference;
  */
 final readonly class ShareEnding
 {
-    public function __construct(private GatewayDemands $demands) {}
-
     /**
      * Revokes a live share or dismisses a proposal; returns whether anything changed.
      */
@@ -65,7 +63,7 @@ final readonly class ShareEnding
 
         $configurationId = $share->share_gateway_configuration_id;
 
-        if ($wasLive && $configurationId !== null && ! $this->demands->isNeeded($configurationId)) {
+        if ($wasLive && $configurationId !== null && ! Share::hasAnyLiveOn($configurationId)) {
             $configuration = ShareGatewayConfiguration::query()->findOrFail($share->share_gateway_configuration_id);
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }

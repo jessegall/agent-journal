@@ -8,7 +8,6 @@ use App\Exceptions\ProfileMissing;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Values\ProfileKey;
 use App\Values\ProfileSnapshot;
-use App\Values\SupervisorProfile;
 
 /**
  * Reads the current revision of a profile by its stable key.
@@ -31,11 +30,6 @@ interface ProfileResolver
      * Whether a profile with the key exists.
      */
     public function has(ProfileKey $key): bool;
-
-    /**
-     * @return list<SupervisorProfile>
-     */
-    public function supervisorProfiles(): array;
 
     /**
      * A start's pinned revision, refused when the profile is no longer admitted; a pin older than the current

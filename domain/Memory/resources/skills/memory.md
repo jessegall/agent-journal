@@ -12,12 +12,11 @@ Every compaction of your session lowers each of your memories by one; at nought 
 
 ## Keeping memories
 
-- `memory:save "<text>" --weight <1 to 10>` keeps a memory; write what to do and when, not what happened, and name where it came from, such as the message or task number. A promise you cannot keep yet is kept at once and weighed high until it is done.
-- `memory:list` lists your memories with their weights and revisions.
-- `memory:edit <memory> --revision <revision>` changes its text or weight; name the revision you read, so a change made meanwhile is refused rather than overwritten.
-- `memory:remove <memory>` removes one that is done or no longer true.
+- `memories_create` keeps a memory; write what to do and when, not what happened, and name where it came from, such as the message or task number. A promise you cannot keep yet is kept at once and weighed high until it is done.
+- `memories_list` lists your memories with their weights.
+- `memories_edit` changes a memory's text or weight; a change made meanwhile is refused rather than overwritten.
+- `memories_remove` removes one that is done or no longer true.
 
-A retry after a failed attempt goes with `--request-key`, the key the failure printed, so nothing is saved twice.
 
 ## Numbers
 

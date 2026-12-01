@@ -14,6 +14,7 @@ use App\Exceptions\AmbiguousDomainRoot;
 use App\Exceptions\DomainCycle;
 use App\Exceptions\DomainListedTwice;
 use App\Exceptions\RequiredDomainMissing;
+use App\Files\Contracts\Files;
 use App\Mcp\Contracts\McpRegistration;
 use App\Navigation\Declarations\DomainClient;
 use App\Settings\CoreSettings;
@@ -33,6 +34,16 @@ final readonly class DomainRegistry
      * The environment value that names the domains a process boots, by class, separated by commas.
      */
     public const string BOOTED_DOMAINS = 'JOURNAL_BOOTED_DOMAINS';
+
+    /**
+     * What the switch of a domain with pages turns off.
+     */
+    public const string PAGES_SWITCH_HINT = 'When off, its pages are hidden and its commands refused. Nothing is deleted.';
+
+    /**
+     * What the switch of a domain with no page of its own turns off: agents reach it through their tools alone.
+     */
+    public const string TOOLS_SWITCH_HINT = 'It has no page of its own: agents use it through their tools, which are refused while it is off. Nothing is deleted.';
 
     /**
      * @param  array<string, DomainEntry>  $domainsByName
@@ -98,8 +109,8 @@ final readonly class DomainRegistry
     }
 
     /**
-     * The pages, navigation and sections every domain declares through PageProvider, NavigationProvider and
-     * SectionProvider, checked together with Core's own; a domain that declares none of them adds nothing.
+     * The navigation, menus and loaders every domain declares, checked together with Core's own; a domain that
+     * declares none of them adds nothing.
      */
     public function clientDeclarations(DomainClient ...$coreDeclarations): ClientDeclarations
     {
@@ -201,22 +212,31 @@ final readonly class DomainRegistry
     }
 
     /**
+     * The key of a domain's switch in Settings, which is also the section that shows it.
+     */
+    public static function switchKeyOf(string $domainName): string
+    {
+        return 'domain_'.strtolower($domainName);
+    }
+
+    /**
      * Every owner's settings, Core's first and then the domains in bootstrap/domains.php order, checked together, with
-     * one Core switch per domain keyed domain_<name>, on by default. Start-up stops at the first wrong declaration.
+     * one Core switch per domain keyed domain_<name>, on by default, whose hint says whether the domain has pages.
+     * Start-up stops at the first wrong declaration.
      *
      * @throws SettingDeclarationInvalid
      */
-    public function domainSwitches(): DomainSwitches
+    public function domainSwitches(Files $files): DomainSwitches
     {
         $groups = [];
 
         foreach ($this->all() as $entry) {
             $groups[$entry->name] = ToggleGroup::make(
-                'domain_'.strtolower($entry->name),
+                self::switchKeyOf($entry->name),
                 $entry->name,
                 true,
                 [],
-                'When off, its pages are hidden. Nothing is deleted.',
+                $entry->hasPages($files) ? self::PAGES_SWITCH_HINT : self::TOOLS_SWITCH_HINT,
             );
         }
 

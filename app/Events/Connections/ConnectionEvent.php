@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace App\Events\Connections;
 
 use App\Contracts\Events\Event;
+use DateTimeImmutable;
 
 /**
- * A fact about projects, their bindings, invitations and installs: every event of that subject implements it, so a
- * listener typed on it receives them all.
+ * A fact about one project, at the moment it happened: every event of that subject implements it, so a listener typed
+ * on it receives them all.
  */
-interface ConnectionEvent extends Event {}
+interface ConnectionEvent extends Event
+{
+    public string $projectId { get; }
+
+    public DateTimeImmutable $occurredAt { get; }
+}

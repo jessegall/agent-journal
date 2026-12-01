@@ -24,11 +24,8 @@ final readonly class ProfileSnapshots
             'base' => $revision->base,
             'instructions' => $revision->instructions,
             'preferredTier' => $revision->preferred_tier,
-            'skillAllowlist' => $revision->skill_allowlist,
-            'requiredSkills' => $revision->required_skills,
             'start' => $revision->start_policy,
             'authorization' => $revision->authorization,
-            'supervisor' => $revision->supervisor,
             'instances' => $revision->instances,
         ]);
     }

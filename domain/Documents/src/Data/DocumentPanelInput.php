@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Data;
+
+use Domain\Documents\Models\Document;
+use Spatie\LaravelData\Attributes\Validation\Regex;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The document a side panel shows: by its number, as a link in a text names it, or by its id, as a search hit or a
+ * chat card does.
+ */
+#[TypeScript]
+final class DocumentPanelInput extends Data
+{
+    public function __construct(
+        #[Regex('/^([1-9][0-9]{0,9}|[0-9a-hjkmnp-tv-z]{26})$/')]
+        public readonly string $recordKey,
+    ) {}
+
+    public function number(): int
+    {
+        if (ctype_digit($this->recordKey)) {
+            return (int) $this->recordKey;
+        }
+
+        return Document::resolveNumberOf($this->recordKey);
+    }
+}

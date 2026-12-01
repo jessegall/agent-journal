@@ -26,11 +26,11 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly]
 #[Name('projects_list')]
 #[VisibleToProfiles(
-    DiscoveryProfile::MainAgent,
+    DiscoveryProfile::Agent,
     DiscoveryProfile::ReadOnlySubagent,
     DiscoveryProfile::WritingSubagent,
 )]
-#[Description('Every project of the owner, in id order, with your access to each (off, read_only or writable) and whether you work in it now: give after_id and limit (1 to 100, 20 unless given), or the continuation a result gave.')]
+#[Description('Every project of the owner, in id order, with your access to each (off, read_only or writable), whether you work in it now and the folder it is in for you, and the revision project_switch takes: give after_id and limit (1 to 100, 20 unless given), or the continuation a result gave.')]
 final class ProjectsListTool extends JournalReadTool
 {
     private const int DEFAULT_LIMIT = 20;
@@ -72,6 +72,6 @@ final class ProjectsListTool extends JournalReadTool
             )),
         ])];
 
-        return ToolResult::succeeded(['projects' => $page->projects], $nextActions);
+        return ToolResult::succeeded(['projects' => $page->projects, 'revision' => $page->revision], $nextActions);
     }
 }

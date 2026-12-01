@@ -9,7 +9,7 @@ use App\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
-use App\Terminals\Enums\StepStatus;
+use App\Scripts\Enums\StepStatus;
 use App\Values\StepOutcome;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

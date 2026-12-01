@@ -1,8 +1,8 @@
-import { useAppContext } from '@/framework/appContext';
-import { onBeforeUnmount, onMounted, watch } from 'vue';
-import { xsrfToken } from '@/echo';
-import { heartbeat } from '@/routes/actors/presence';
-import { presenceHeartbeat } from './presenceHeartbeat';
+import { useAppContext } from "@/framework/appContext";
+import { onBeforeUnmount, onMounted, watch } from "vue";
+import { xsrfToken } from "@/echo";
+import { heartbeat } from "@/routes/actors/presence";
+import { presenceHeartbeat } from "./presenceHeartbeat";
 
 /**
  * How often an open viewer beats; config/actors.php heartbeat_seconds holds the same 30 seconds for the server.
@@ -26,7 +26,7 @@ export function usePresenceHeartbeat(): void {
     }
 
     function beatWhenVisible(): void {
-        if (document.visibilityState === 'visible') {
+        if (document.visibilityState === "visible") {
             sender.beatNow();
         }
     }
@@ -34,22 +34,22 @@ export function usePresenceHeartbeat(): void {
     onMounted(() => {
         follow(viewer.value.id);
         watch(() => viewer.value.id, follow);
-        document.addEventListener('visibilitychange', beatWhenVisible);
+        document.addEventListener("visibilitychange", beatWhenVisible);
     });
     onBeforeUnmount(() => {
-        document.removeEventListener('visibilitychange', beatWhenVisible);
+        document.removeEventListener("visibilitychange", beatWhenVisible);
         sender.stop();
     });
 }
 
 async function sendHeartbeat(): Promise<number> {
     const response = await fetch(heartbeat.url(), {
-        method: 'POST',
-        credentials: 'same-origin',
+        method: "POST",
+        credentials: "same-origin",
         headers: {
-            Accept: 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-XSRF-TOKEN': xsrfToken(),
+            Accept: "application/json",
+            "X-Requested-With": "XMLHttpRequest",
+            "X-XSRF-TOKEN": xsrfToken(),
         },
     });
 

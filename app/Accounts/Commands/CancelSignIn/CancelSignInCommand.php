@@ -10,12 +10,11 @@ use App\Policies\AccountPolicy;
 use App\Support\Command;
 
 /**
- * The owner cancels a sign-in; the attempt ends before its process is stopped, so a late result changes nothing.
- * Cancelling an ended attempt changes nothing.
+ * The owner gives a sign-in up; its container and folders go with it.
  *
  * @extends Command<null>
  */
-#[Authorize(AccountPolicy::class, AccessType::Edit)]
+#[Authorize(AccountPolicy::class, AccessType::Create)]
 final readonly class CancelSignInCommand extends Command
 {
     public function __construct(public string $attemptId) {}

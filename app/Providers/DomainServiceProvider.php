@@ -14,6 +14,7 @@ use App\Bus\Contracts\PipelineRunner;
 use App\CommandRules\CommandRuleRegistry;
 use App\CoreCommands;
 use App\CoreMcpTools;
+use App\Files\Contracts\Files;
 use App\Mcp\Support\McpCatalogue;
 use App\Reflection\Contracts\ReflectorFactory;
 use App\Search\SearchablesRegistry;
@@ -24,15 +25,10 @@ use App\Settings\SettingRegistry;
 use App\Skills\ConditionRegistry;
 use App\Skills\CoreSkills;
 use App\Skills\SkillRegistry;
-use App\Support\ClientDeclarations;
 use App\Support\CommandRegistry;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;
 use App\Support\Rules\CoreRules;
-use App\Web\Creation\DeclaredSurfaceCheck;
-use App\Web\Creation\PageFactory;
-use App\Web\Creation\SurfaceAttributeMap;
-use App\Web\Creation\WindowFactory;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Foundation\Events\DiscoverEvents;
@@ -52,18 +48,8 @@ class DomainServiceProvider extends ServiceProvider
         $registry = DomainRegistry::from($this->domainClasses());
 
         $this->app->instance(DomainRegistry::class, $registry);
-        $this->app->singleton(PageFactory::class);
-        $this->app->singleton(SurfaceAttributeMap::class);
-        $this->app->singleton(WindowFactory::class);
 
-        $this->app->booting(function () use ($registry): void {
-            $this->registerDomainProviders($registry);
-
-            $this->app->make(DeclaredSurfaceCheck::class)->registerDeclarations(
-                $this->app->make(ClientDeclarations::class),
-                $this->app->make(SurfaceAttributeMap::class),
-            );
-        });
+        $this->app->booting(fn () => $this->registerDomainProviders($registry));
 
         $this->keepMigrationsOfUnbootedDomains($registry);
 
@@ -95,7 +81,10 @@ class DomainServiceProvider extends ServiceProvider
             fn () => ConditionRegistry::of($registry->skillConditionDeclarations()),
         );
 
-        $this->app->singleton(DomainSwitches::class, fn () => $registry->domainSwitches());
+        $this->app->singleton(
+            DomainSwitches::class,
+            fn () => $registry->domainSwitches($this->app->make(Files::class)),
+        );
 
         $this->app->singleton(
             SettingRegistry::class,
@@ -204,11 +193,7 @@ class DomainServiceProvider extends ServiceProvider
 
     private function settingRegistry(DomainRegistry $registry, DomainSwitches $switches): SettingRegistry
     {
-        $core = new CoreSettings(
-            $switches->groups(),
-            config()->string('journal.integrations.callback_origin'),
-            config()->string('journal.integrations.callback_gateway'),
-        );
+        $core = new CoreSettings($switches->groups());
 
         $settings = $registry->settingDeclarations($core);
 

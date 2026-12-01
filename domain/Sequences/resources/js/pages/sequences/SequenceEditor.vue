@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
-import { computed, nextTick, ref, useTemplateRef } from 'vue';
-import Button from '@library/Button';
-import DraftedBanner from '@library/DraftedBanner';
-import Field from '@library/Field';
-import FormErrors from '@library/FormErrors';
-import Icon from '@library/Icon';
-import IconButton from '@library/IconButton';
-import type { SequenceEditorPartData } from '@generated/types/sequences';
-import { canMove, emptyStep, errorsByStep, moveStep, moveTo, oppositeOf, removeStep } from '../../sequenceDraft';
-import type { Direction, FocusAfter } from '../../sequenceDraft';
+import { router } from "@inertiajs/vue3";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
+import Button from "@library/Button";
+import DraftedBanner from "@library/DraftedBanner";
+import Field from "@library/Field";
+import FormErrors from "@library/FormErrors";
+import Icon from "@library/Icon";
+import IconButton from "@library/IconButton";
+import Select from "@library/Select";
+import { useProjectChoice } from "@library/useProjectChoice";
+import type { SequenceEditorPartData } from "@generated/types/sequences";
+import { canMove, emptyStep, errorsByStep, moveStep, moveTo, oppositeOf, removeStep } from "../../sequenceDraft";
+import type { Direction, FocusAfter } from "../../sequenceDraft";
 
 /**
  * The steps of a sequence definition as an editable list: each row holds Step title, Runs when and Done when, a drag
@@ -17,13 +19,16 @@ import type { Direction, FocusAfter } from '../../sequenceDraft';
  * show beside their field and a failed save keeps every text.
  */
 const props = defineProps<SequenceEditorPartData>();
+// A new sequence belongs to a project, or to none (Global); an existing one keeps its own.
+const projectChoice = useProjectChoice(() => true);
+const { project, isAsked: isProjectAsked, options: projectOptions } = projectChoice;
 
 const name = ref(props.name);
 const steps = ref([...props.steps]);
 const errors = ref<Record<string, string>>({});
 const isSaving = ref(false);
-const root = useTemplateRef<HTMLElement>('root');
-const addWrap = useTemplateRef<HTMLElement>('addWrap');
+const root = useTemplateRef<HTMLElement>("root");
+const addWrap = useTemplateRef<HTMLElement>("addWrap");
 const dragging = ref<string | null>(null);
 
 const parsed = computed(() => errorsByStep(errors.value));
@@ -34,13 +39,13 @@ function stepElement(id: string): HTMLElement | null {
 
 function focusAfter(target: FocusAfter): void {
     void nextTick(() => {
-        if (target.kind === 'add') {
-            addWrap.value?.querySelector<HTMLElement>('button')?.focus();
+        if (target.kind === "add") {
+            addWrap.value?.querySelector<HTMLElement>("button")?.focus();
 
             return;
         }
 
-        stepElement(target.id)?.querySelector<HTMLElement>('input')?.focus();
+        stepElement(target.id)?.querySelector<HTMLElement>("input")?.focus();
     });
 }
 
@@ -48,7 +53,7 @@ function add(): void {
     const step = emptyStep(crypto.randomUUID());
 
     steps.value = [...steps.value, step];
-    focusAfter({ kind: 'step', id: step.id });
+    focusAfter({ kind: "step", id: step.id });
 }
 
 function remove(id: string): void {
@@ -73,7 +78,7 @@ function startDrag(event: PointerEvent, id: string): void {
     dragging.value = id;
 
     function place(at: PointerEvent): void {
-        const rows = [...(root.value?.querySelectorAll<HTMLElement>('[data-step]') ?? [])].filter(
+        const rows = [...(root.value?.querySelectorAll<HTMLElement>("[data-step]") ?? [])].filter(
             (row) => row.dataset.step !== id,
         );
         const index = rows.findIndex((row) => at.clientY < row.getBoundingClientRect().top + row.offsetHeight / 2);
@@ -82,13 +87,13 @@ function startDrag(event: PointerEvent, id: string): void {
     }
 
     function stop(): void {
-        window.removeEventListener('pointermove', place);
-        window.removeEventListener('pointerup', stop);
+        window.removeEventListener("pointermove", place);
+        window.removeEventListener("pointerup", stop);
         dragging.value = null;
     }
 
-    window.addEventListener('pointermove', place);
-    window.addEventListener('pointerup', stop);
+    window.addEventListener("pointermove", place);
+    window.addEventListener("pointerup", stop);
 }
 
 function save(): void {
@@ -96,21 +101,22 @@ function save(): void {
     errors.value = {};
 
     router.visit(props.saveAddress, {
-        method: props.method === 'PATCH' ? 'patch' : 'post',
-        data: {
+        method: props.method === "PATCH" ? "patch" : "post",
+        data: projectChoice.withProject({
             name: name.value,
             version: props.version ?? null,
-            steps: steps.value.map((step) => ({
-                id: step.id,
-                title: step.title,
-                runs_when: step.runsWhen,
-                done_when: step.doneWhen,
-            })),
-        },
+            // Keyed by each step's id, so a refused field comes back named by the step it belongs to.
+            steps: Object.fromEntries(
+                steps.value.map((step) => [
+                    step.id,
+                    { id: step.id, title: step.title, runs_when: step.runsWhen, done_when: step.doneWhen },
+                ]),
+            ),
+        }),
         preserveState: true,
         preserveScroll: true,
         onError: (received) => (errors.value = received),
-        onSuccess: () => void nextTick(() => document.querySelector<HTMLElement>('[data-edit-steps]')?.focus()),
+        onSuccess: () => void nextTick(() => document.querySelector<HTMLElement>("[data-edit-steps]")?.focus()),
         onFinish: () => (isSaving.value = false),
     });
 }
@@ -122,6 +128,9 @@ function save(): void {
             <DraftedBanner :agent="draftedBy" />
         </template>
         <FormErrors :errors="Object.fromEntries(parsed.others.map((message, index) => [`other-${index}`, message]))" />
+        <template v-if="method !== 'PATCH' && isProjectAsked">
+            <Select v-model="project" :options="projectOptions" placeholder="Choose a project" data-sequence-project />
+        </template>
         <Field v-model="name" label="Name" :error="errors.name" />
         <template v-if="steps.length === 0">
             <p class="text-small text-text-3">This sequence has no steps yet.</p>

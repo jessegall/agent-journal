@@ -63,6 +63,17 @@ final class ProcessGrants extends Data
     }
 
     /**
+     * Whether a command that writes, edits or deletes files, or installs a package, may run: allowed and not refused.
+     */
+    public function allowsFileChanges(): bool
+    {
+        return array_any(
+            $this->allowed->classes,
+            fn (CommandClass $class) => $class->isFileChange() && ! $this->refused->contains($class),
+        );
+    }
+
+    /**
      * Whether everything the other grants may run is within these grants: no class past this ceiling or allowed here,
      * every denial here kept, and no exact pattern this does not allow; anything it cannot prove is refused.
      */

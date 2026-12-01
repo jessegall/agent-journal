@@ -4,171 +4,80 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Accounts;
 
-use App\Access\Values\OwnerAuthority;
+use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
+use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
-use App\Accounts\Exceptions\SignInAnswerRefused;
-use App\Accounts\SignInChallenges;
-use App\Actors\Contracts\CurrentActorSetter;
-use App\Agents\Drivers\DefaultDrivers;
-use App\Bus\Contracts\CommandBus;
-use App\Exceptions\SignInCodeInvalid;
+use App\Accounts\Exceptions\SignInRefused;
+use App\Drivers\DriverService;
+use App\Files\Contracts\Files;
+use App\Files\Enums\Place;
+use App\Models\Accounts\Account;
 use App\Models\Accounts\SignInAttempt;
-use App\Support\ActorReference;
-use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
-use Tests\Support\CommitsHookRows;
+use App\Values\FilePath;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
-use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The owner submits a code or key for a waiting sign-in: a long key reaches the host once and only its fingerprint is
- * saved, an oauth code keeps its short limit, control characters and pasted error messages are refused, an answer is
- * taken only while the attempt waits, and a codex device sign-in takes no answer.
+ * A pasted secret signs the account in at once and writes its login into the account's folder; an answer to a
+ * sign-in that no longer waits is refused.
  */
-#[TimeLimit(seconds: 3, reason: 'It commits attempts through the bus and empties three tables per test.')]
 #[TestsCommand(SubmitSignInCodeCommand::class)]
 final class SubmitSignInCodeTest extends TestCase
 {
-    use CommitsHookRows;
-
-    private const string PASTE_ADVICE = 'it has spaces. Paste the';
-
-    private const array TABLES = [
-        'users',
-        'accounts',
-        'active_accounts',
-        'sign_in_attempts',
-        'command_receipts',
-        'links',
-    ];
+    use RefreshHookDatabase;
+    use UsesTemporaryPlaces;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->app->make(CurrentActorSetter::class)->set(
-            ActorReference::forUser(TestIds::of(1)),
-            new OwnerAuthority('test'),
-        );
+        $this->placeInTemporaryFolder(Place::Accounts);
+        $this->journal->owner();
     }
 
-    public function test_a_long_key_reaches_the_host_once_and_only_its_digest_is_saved(): void
+    public function test_a_pasted_secret_adds_a_signed_in_account_with_its_login(): void
     {
-        $key = str_repeat('k', 3000);
-        $attempt = $this->signInAttempt(DefaultDrivers::CLAUDE_CODE, SignInMethod::ApiKey, 'request-1');
+        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
 
-        $this->submit($attempt, " {$key} ");
+        $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
 
-        $challenges = $this->app->make(SignInChallenges::class);
-        $this->assertSame($key, $challenges->takeCode($attempt->refresh()));
-        $this->assertNull($challenges->takeCode($attempt->refresh()));
-        $row = (string) json_encode(DB::table('sign_in_attempts')->where('id', $attempt->id)->sole());
-        $this->assertStringNotContainsString($key, $row);
-        $this->assertSame(64, strlen((string) $attempt->refresh()->fingerprint));
+        $attempt = SignInAttempt::findById($attemptId);
+        $this->assertSame(SignInStatus::Complete, $attempt->status);
+        $account = Account::query()->findOrFail($attempt->result_account_id);
+        $this->assertSame(SignInMethod::ProviderToken, $account->sign_in_method);
+        $this->assertTrue($this->hasLogin($account));
     }
 
-    public function test_the_same_key_and_program_give_the_same_digest_and_others_another(): void
+    public function test_signing_in_again_keeps_the_account_and_renews_its_login(): void
     {
-        $fingerprints = [];
+        $account = $this->journal->createAccount('Work');
+        $attemptId = $this->journal->asOwner(new SignInAgainCommand($account->id));
 
-        $cases = [['claude-code', 'key-1'], ['claude-code', 'key-1'], ['codex', 'key-1'], ['claude-code', 'key-2']];
+        $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
 
-        foreach ($cases as $index => [$driver, $key]) {
-            $attempt = $this->signInAttempt($driver, SignInMethod::ApiKey, "request-{$index}");
-            $this->submit($attempt, $key);
-            $fingerprints[] = $attempt->refresh()->fingerprint;
-        }
-
-        $this->assertSame($fingerprints[0], $fingerprints[1]);
-        $this->assertCount(3, array_unique($fingerprints));
+        $this->assertSame($account->id, SignInAttempt::findById($attemptId)->result_account_id);
+        $this->assertSame(1, Account::query()->count());
+        $this->assertTrue($this->hasLogin($account));
     }
 
-    public function test_an_oauth_code_keeps_its_short_limit_and_a_control_character_is_refused_for_both(): void
+    public function test_an_answer_to_a_sign_in_that_no_longer_waits_is_refused(): void
     {
-        $oauth = $this->signInAttempt(DefaultDrivers::CLAUDE_CODE, SignInMethod::OAuth, 'request-1');
-        $secret = $this->signInAttempt(DefaultDrivers::CLAUDE_CODE, SignInMethod::ApiKey, 'request-2');
+        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+        $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
 
-        $this->assertThrows(fn () => $this->submit($oauth, str_repeat('k', 3000)), SignInCodeInvalid::class);
-        $this->assertThrows(fn () => $this->submit($oauth, "ab\u{0007}c"), SignInCodeInvalid::class);
-        $this->assertThrows(fn () => $this->submit($secret, "ab\u{0007}c"), SignInCodeInvalid::class);
-        $this->assertNull($oauth->refresh()->fingerprint);
+        $this->expectException(SignInRefused::class);
+
+        $this->journal->asOwner(new SubmitSignInCodeCommand($attemptId, 'fake-setup-token'));
     }
 
-    public function test_a_pasted_error_message_is_refused_and_the_attempt_waits_for_the_real_code(): void
+    private function hasLogin(Account $account): bool
     {
-        $challenges = $this->app->make(SignInChallenges::class);
-        $pasted = "Error in event handler: TypeError: Cannot read properties of undefined (reading 'id')";
-        $code = 'Ksaw83zu7MDwmacNrrJ8tHqQXm1P6Rs1n7KMTUjY2lKY1#DV0-PaIOKpbJKqe--nxwxE48';
+        $file = basename($this->app->make(DriverService::class)->get($account->driver)->credentialsFile());
 
-        foreach ([
-            SignInMethod::OAuth,
-            SignInMethod::ProviderToken,
-        ] as $index => $method) {
-            $attempt = $this->signInAttempt(DefaultDrivers::CLAUDE_CODE, $method, "request-{$index}");
-
-            $this->assertThrows(
-                fn () => $this->submit($attempt, $pasted),
-                SignInCodeInvalid::class,
-                self::PASTE_ADVICE,
-            );
-            $this->assertNull($challenges->takeCode($attempt->refresh()));
-            $this->assertTrue($attempt->refresh()->isLive());
-            $this->assertNotSame(SignInStatus::Checking, $attempt->status);
-
-            $this->submit($attempt, $code);
-            $this->assertSame($code, $challenges->takeCode($attempt->refresh()));
-            $this->assertSame(SignInStatus::Checking, $attempt->refresh()->status);
-        }
-    }
-
-    public function test_an_answer_is_taken_only_while_the_attempt_waits_and_a_repeat_is_its_first_receipt(): void
-    {
-        $challenges = $this->app->make(SignInChallenges::class);
-        $attempt = $this->signInAttempt(DefaultDrivers::CLAUDE_CODE, SignInMethod::OAuth, 'request-1');
-        $answer = fn (string $code, string $key) => $this->app->make(CommandBus::class)
-            ->run(new SubmitSignInCodeCommand($attempt->id, $code, $key));
-
-        $this->assertThrows(fn () => $answer('1234', 'answer-1'), SignInAnswerRefused::class);
-        $attempt->refresh()->waitForUser();
-        $answer('1234', 'answer-1');
-        $answer('9999', 'answer-1');
-
-        $this->assertSame('1234', $challenges->takeCode($attempt->refresh()));
-        $this->assertNull($challenges->takeCode($attempt->refresh()));
-        $this->assertSame(SignInStatus::Checking, $attempt->refresh()->status);
-        $this->assertThrows(fn () => $answer('5678', 'answer-2'), SignInAnswerRefused::class);
-    }
-
-    public function test_a_code_is_bounded_in_bytes_and_a_codex_device_sign_in_takes_no_answer(): void
-    {
-        $oauth = $this->signInAttempt(DefaultDrivers::CLAUDE_CODE, SignInMethod::OAuth, 'request-1');
-        $device = $this->signInAttempt(DefaultDrivers::CODEX, SignInMethod::OAuth, 'request-2');
-
-        $this->assertThrows(fn () => $this->submit($oauth, str_repeat('a', 513)), SignInCodeInvalid::class);
-        $this->assertThrows(fn () => $this->submit($oauth, str_repeat('é', 257)), SignInCodeInvalid::class);
-        $this->assertSame(SignInStatus::Waiting, $oauth->refresh()->status);
-        $this->assertThrows(fn () => $this->submit($device, '1234'), SignInAnswerRefused::class);
-        $this->assertSame(SignInStatus::Waiting, $device->refresh()->status);
-    }
-
-    private function signInAttempt(string $driver, SignInMethod $method, string $requestKey): SignInAttempt
-    {
-        return SignInAttempt::create(
-            ActorReference::system(),
-            $driver,
-            $method,
-            '/journal/accounts/'.$requestKey,
-            CarbonImmutable::now()->addMinutes(10),
-        );
-    }
-
-    private function submit(SignInAttempt $attempt, string $text): void
-    {
-        $attempt->waitForUser();
-        $this->app->make(CommandBus::class)->run(new SubmitSignInCodeCommand($attempt->id, $text, 'answer-'.bin2hex(random_bytes(4))));
+        return $this->app->make(Files::class)->exists(FilePath::in(Place::Accounts, "{$account->id}/{$file}"));
     }
 }

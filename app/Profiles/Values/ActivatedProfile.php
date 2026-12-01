@@ -6,7 +6,6 @@ namespace App\Profiles\Values;
 
 use App\Profiles\Enums\ProfileChangeType;
 use App\Values\ProfileKey;
-use App\Values\SupervisorCoverage;
 
 /**
  * A profile an activation reached, with the revision number it appended and how it differs from the revision that was
@@ -14,14 +13,10 @@ use App\Values\SupervisorCoverage;
  */
 final readonly class ActivatedProfile
 {
-    /**
-     * @param  list<SupervisorCoverage>  $supervisorCoverage
-     */
     public function __construct(
         public ProfileKey $key,
         public int $revision,
         public ProfileChangeType $change,
-        public array $supervisorCoverage,
         public ScriptDiff $script,
     ) {}
 }

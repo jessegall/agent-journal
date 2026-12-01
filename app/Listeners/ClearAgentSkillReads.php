@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Listeners;
 
 use App\Contracts\Events\Listener;
+use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Events\Hooks\ContextStarted;
-use App\Hooks\Enums\ContextStartType;
 use App\Models\Skills\SkillReadEntry;
 
 /**

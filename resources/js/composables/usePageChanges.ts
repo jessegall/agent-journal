@@ -1,28 +1,22 @@
-import type { PendingVisit } from '@inertiajs/core';
-import { router, usePage } from '@inertiajs/vue3';
-import { onBeforeUnmount, onMounted, reactive, readonly, ref } from 'vue';
-import { LOADER_HEADER } from '@/framework/loaders';
-import { login } from '@/routes';
-import { traceLive } from './liveTrace';
-import { purge, trackProtectedRead } from './protectedView';
+import type { PendingVisit } from "@inertiajs/core";
+import { router, usePage } from "@inertiajs/vue3";
+import { onBeforeUnmount, onMounted, reactive, readonly, ref } from "vue";
+import { LOADER_HEADER } from "@/framework/loaders";
+import { login } from "@/routes";
+import { traceLive } from "./liveTrace";
+import { purge, trackProtectedRead } from "./protectedView";
 
 /**
  * Keeps the page on screen up to date with the live changes, as this tab's own reloads that never cancel a form or a
  * visit: changes during a read make one more read, a form being sent makes it wait, and a failed read retries with a
  * growing pause, giving up a read with no answer by its deadline.
  */
-export type PageReadStatus = 'idle' | 'reading' | 'retrying' | 'failed';
-
-/**
- * Why the page is to be read again: a live event, a catch-up after the channel was first signed in to, the window
- * regaining focus, or a caller that knows its change.
- */
-export type DirtyReason = 'signal' | 'catch-up' | 'focus' | 'write';
+export type PageReadStatus = "idle" | "reading" | "retrying" | "failed";
 
 /**
  * How one read ended: its answer was applied, it failed, or a navigation cancelled it.
  */
-export type PageReadEnd = 'applied' | 'failed' | 'cancelled';
+export type PageReadEnd = "applied" | "failed" | "cancelled";
 
 /**
  * Reads the named props again and calls ended exactly once when that read is over.
@@ -53,7 +47,7 @@ type ReadInFlight = { isOver: boolean };
  * The page reads of one tab: one at a time, each covering every change marked before it started.
  */
 export class PageReadScheduler {
-    readonly status = ref<PageReadStatus>('idle');
+    readonly status = ref<PageReadStatus>("idle");
 
     /**
      * The dirty generation the last applied read covered.
@@ -90,11 +84,11 @@ export class PageReadScheduler {
     /**
      * Marks the props dirty and answers the generation marked: a read covers it once appliedGeneration reaches it.
      */
-    markDirty(reason: DirtyReason, props: string[]): number {
+    markDirty(props: string[]): number {
         const marked = ++this.dirtyGeneration;
         props.forEach((prop) => this.wanted.add(prop));
 
-        if (this.status.value === 'failed') {
+        if (this.status.value === "failed") {
             this.resume();
 
             return marked;
@@ -143,15 +137,15 @@ export class PageReadScheduler {
         this.failures = 0;
         this.wanted.clear();
         this.dirtyGeneration = this.appliedGeneration.value;
-        this.status.value = 'idle';
+        this.status.value = "idle";
     }
 
     private resume(): void {
         clearTimeout(this.retryTimer);
         this.retryTimer = undefined;
         this.failures = 0;
-        this.status.value = 'idle';
-        traceLive('read resumed');
+        this.status.value = "idle";
+        traceLive("read resumed");
         this.readNext();
     }
 
@@ -178,17 +172,17 @@ export class PageReadScheduler {
         this.wanted.clear();
         this.isReading = true;
         this.inFlight = read;
-        this.status.value = this.failures === 0 ? 'reading' : 'retrying';
+        this.status.value = this.failures === 0 ? "reading" : "retrying";
 
         this.deadlineTimer = setTimeout(() => {
             if (read.isOver) {
                 return;
             }
 
-            traceLive('read timed out');
+            traceLive("read timed out");
             this.giveUpRead();
             this.timedOut(only);
-            this.settle('failed', covered, only);
+            this.settle("failed", covered, only);
         }, READ_DEADLINE_MS);
 
         this.read(only, (end) => {
@@ -203,32 +197,32 @@ export class PageReadScheduler {
 
             // A navigation cancelled it: the page it leads to reads the dirty work when it arrives. A signal marked
             // since the read started is what cancelled it, and no page follows, so its read comes now.
-            if (end !== 'cancelled' || this.dirtyGeneration > covered) {
+            if (end !== "cancelled" || this.dirtyGeneration > covered) {
                 this.readNext();
             }
         });
     }
 
     private settle(end: PageReadEnd, covered: number, only: string[]): void {
-        if (end === 'applied') {
+        if (end === "applied") {
             this.failures = 0;
             this.appliedGeneration.value = Math.max(this.appliedGeneration.value, covered);
-            this.status.value = 'idle';
+            this.status.value = "idle";
 
             return;
         }
 
         only.forEach((prop) => this.wanted.add(prop));
 
-        if (end === 'cancelled') {
-            traceLive('read cancelled');
-            this.status.value = 'idle';
+        if (end === "cancelled") {
+            traceLive("read cancelled");
+            this.status.value = "idle";
 
             return;
         }
 
         this.failures++;
-        this.status.value = this.failures > RETRY_DELAYS_MS.length ? 'failed' : 'retrying';
+        this.status.value = this.failures > RETRY_DELAYS_MS.length ? "failed" : "retrying";
         this.retryTimer = setTimeout(() => {
             this.retryTimer = undefined;
             this.readNext();
@@ -265,9 +259,10 @@ export class PageReadScheduler {
 const staleProps = reactive(new Set<string>());
 
 /**
- * Whether this tab is sending its own page read now, so its before event is let through.
+ * The header that marks this tab's own page read, so its before event is let through whenever it goes out, also when
+ * it waited behind another reload.
  */
-let isSendingOwnRead = false;
+const OWN_READ = "X-Journal-Own-Read";
 
 /**
  * The live props the page on screen holds: those the server marked live and the page asked for.
@@ -285,7 +280,9 @@ function requestedLiveProps(): string[] {
 function requestedDeferredProps(): string[] {
     const page = usePage();
 
-    return Object.values(page.deferredProps ?? {}).flat().filter((prop) => page.props[prop] !== undefined);
+    return Object.values(page.deferredProps ?? {})
+        .flat()
+        .filter((prop) => page.props[prop] !== undefined);
 }
 
 /**
@@ -297,55 +294,50 @@ function readPage(wanted: string[], ended: (end: PageReadEnd) => void): void {
 
     // Nothing on the page is live: the read is over at once, after the caller has taken the generation it marked.
     if (only.length === 0) {
-        queueMicrotask(() => ended('applied'));
+        queueMicrotask(() => ended("applied"));
 
         return;
     }
 
-    let end: PageReadEnd = 'cancelled';
+    let end: PageReadEnd = "cancelled";
     let untrack: (() => void) | undefined;
     const finish = (how: PageReadEnd) => {
         untrack?.();
         ended(how);
     };
     const failed = () => {
-        end = 'failed';
+        end = "failed";
         only.forEach((name) => staleProps.add(name));
-        traceLive('read failed');
+        traceLive("read failed");
     };
 
-    isSendingOwnRead = true;
+    router.reload({
+        only,
+        headers: { [OWN_READ]: "1" },
+        async: true,
+        preserveUrl: true,
+        preserveErrors: true,
+        onCancelToken: (token) => (untrack = trackProtectedRead(token)),
+        onStart: () => traceLive("read started"),
+        onSuccess: () => {
+            end = "applied";
+            staleProps.clear();
+            traceLive("read applied");
+        },
+        onHttpException: (response) => {
+            failed();
+            answerRefusedRead(response.status);
 
-    try {
-        router.reload({
-            only,
-            async: true,
-            preserveUrl: true,
-            preserveErrors: true,
-            onCancelToken: (token) => (untrack = trackProtectedRead(token)),
-            onStart: () => traceLive('read started'),
-            onSuccess: () => {
-                end = 'applied';
-                staleProps.clear();
-                traceLive('read applied');
-            },
-            onHttpException: (response) => {
-                failed();
-                answerRefusedRead(response.status);
+            return false;
+        },
+        onNetworkError: () => {
+            failed();
 
-                return false;
-            },
-            onNetworkError: () => {
-                failed();
-
-                return false;
-            },
-            onFinish: () => finish(end),
-            onCancel: () => finish('cancelled'),
-        });
-    } finally {
-        isSendingOwnRead = false;
-    }
+            return false;
+        },
+        onFinish: () => finish(end),
+        onCancel: () => finish("cancelled"),
+    });
 }
 
 const reads = new PageReadScheduler(readPage, (only) => only.forEach((name) => staleProps.add(name)));
@@ -359,16 +351,18 @@ function isLiveVisit(visit: PendingVisit): boolean {
     const page = usePage();
     const live = new Set(Object.keys(page.liveProps ?? {}));
     // Inertia sets the flag on the visit it sends for deferred props, though its PendingVisit type does not name it.
-    const loadsDeferredProps = 'deferredProps' in visit && visit.deferredProps === true;
+    const loadsDeferredProps = "deferredProps" in visit && visit.deferredProps === true;
 
     // A signal reads the page's own address again; a reload that changes the address, such as choosing a chat, is not one.
-    return visit.method === 'get'
-        && visit.url.search === window.location.search
-        && visit.only.length > 0
-        && !(LOADER_HEADER in visit.headers)
-        && !loadsDeferredProps
-        && visit.only.every((prop) => live.has(prop))
-        && visit.only.some((prop) => page.props[prop] !== undefined);
+    return (
+        visit.method === "get" &&
+        visit.url.search === window.location.search &&
+        visit.only.length > 0 &&
+        !(LOADER_HEADER in visit.headers) &&
+        !loadsDeferredProps &&
+        visit.only.every((prop) => live.has(prop)) &&
+        visit.only.some((prop) => page.props[prop] !== undefined)
+    );
 }
 
 /**
@@ -393,10 +387,10 @@ export const pageReadStatus = readonly(reads.status);
 export const appliedReadGeneration = readonly(reads.appliedGeneration);
 
 /**
- * Marks the page's live props to be read again, for a caller that knows why, and answers the generation marked.
+ * Marks the page's live props to be read again and answers the generation marked.
  */
-export function markDirty(reason: DirtyReason): number {
-    return reads.markDirty(reason, requestedLiveProps());
+export function markDirty(): number {
+    return reads.markDirty(requestedLiveProps());
 }
 
 /**
@@ -404,7 +398,7 @@ export function markDirty(reason: DirtyReason): number {
  * cleared and show nothing until a read in the new generation answers them; answers the generation marked.
  */
 export function markShownPropsDirty(): number {
-    return reads.markDirty('signal', [...requestedLiveProps(), ...requestedDeferredProps()]);
+    return reads.markDirty([...requestedLiveProps(), ...requestedDeferredProps()]);
 }
 
 /**
@@ -428,30 +422,30 @@ export function forgetPageChanges(): void {
  * marks the live props dirty.
  */
 export function useLiveVisits(): void {
-    const markFocused = () => markDirty('focus');
+    const markFocused = () => markDirty();
     let stopBefore: (() => void) | undefined;
     let stopNavigate: (() => void) | undefined;
 
     onMounted(() => {
-        stopBefore = router.on('before', (event) => {
+        stopBefore = router.on("before", (event) => {
             const visit = event.detail.visit;
 
-            if (isSendingOwnRead || !isLiveVisit(visit)) {
+            if (visit.headers[OWN_READ] !== undefined || !isLiveVisit(visit)) {
                 return;
             }
 
-            traceLive('signal received');
-            reads.markDirty('signal', visit.only);
+            traceLive("signal received");
+            reads.markDirty(visit.only);
 
             return false;
         });
-        stopNavigate = router.on('navigate', () => reads.pageArrived());
-        window.addEventListener('focus', markFocused);
+        stopNavigate = router.on("navigate", () => reads.pageArrived());
+        window.addEventListener("focus", markFocused);
     });
     onBeforeUnmount(() => {
         stopBefore?.();
         stopNavigate?.();
-        window.removeEventListener('focus', markFocused);
+        window.removeEventListener("focus", markFocused);
     });
 }
 

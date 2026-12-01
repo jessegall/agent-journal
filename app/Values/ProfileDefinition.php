@@ -25,21 +25,14 @@ final readonly class ProfileDefinition
         'start.provenance',
     ];
 
-    /**
-     * @param  list<string>|null  $skillAllowlist
-     * @param  list<string>  $requiredSkills
-     */
     public function __construct(
         public ProfileKey $key,
         public string $label,
         public ProfileBase $base,
         public string $instructions,
         public ModelTier $preferredTier,
-        public array|null $skillAllowlist,
-        public array $requiredSkills,
         public ProfileStartPolicy $start,
         public ProfileAuthorization $authorization,
-        public SupervisorRoutes $supervisor = new SupervisorRoutes(),
         public InstancePolicy $instances = InstancePolicy::Reusable,
         public string $description = '',
     ) {}
@@ -51,10 +44,5 @@ final readonly class ProfileDefinition
     public function differsFrom(ProfileSnapshot $active): bool
     {
         return ! Reflector::propertiesMatch($this, $active, self::NOT_CONFIGURATION);
-    }
-
-    public function supervisorProfile(): SupervisorProfile
-    {
-        return new SupervisorProfile($this->key, $this->supervisor, $this->authorization);
     }
 }

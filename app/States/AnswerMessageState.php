@@ -106,9 +106,7 @@ final class AnswerMessageState extends AgentState implements DurableState, Uniqu
      */
     public function onMessageSent(MessageSent $event): void
     {
-        if ($event->targetMessageId === $this->messageId && $this->isOwnAgent($event->sender)) {
-            $this->isAnswered = true;
-        }
+        $this->answerWhen($event->targetMessageId === $this->messageId, $event->sender);
     }
 
     /**
@@ -116,12 +114,20 @@ final class AnswerMessageState extends AgentState implements DurableState, Uniqu
      */
     public function onInboxLeft(InboxLeft $event): void
     {
-        if ($event->inboxId === $this->inboxId && $this->isOwnAgent($event->actor)) {
-            $this->isAnswered = true;
-        }
+        $this->answerWhen($event->inboxId === $this->inboxId, $event->actor);
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Marks the message answered when the event is about it and comes from this state's own agent.
+     */
+    private function answerWhen(bool $isAboutThisMessage, ActorReference $actor): void
+    {
+        if ($isAboutThisMessage && $this->isOwnAgent($actor)) {
+            $this->isAnswered = true;
+        }
+    }
 
     private function isOwnAgent(ActorReference $actor): bool
     {

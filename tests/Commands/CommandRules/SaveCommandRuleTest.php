@@ -91,7 +91,7 @@ final class SaveCommandRuleTest extends TestCase
 
     public function test_a_rule_of_one_project_never_classifies_a_command_of_another(): void
     {
-        $this->journal->project('Shop')->idleAgent('Cy', 'main-agent', 'Shop');
+        $this->journal->project('Shop')->idleAgent('Cy', 'agent', 'Shop');
         $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(
             new SaveCommandRuleCommand('save-1', AcmeDeclarations::proposed($this->tidyRule()), 0, 'reviewed'),
         );

@@ -12,7 +12,9 @@
         "types:check": "npm run types:generate && npm run imports:check && vue-tsc --noEmit",
         "imports:check": "node scripts/check-domain-imports.mjs",
         "types:generate": "php artisan journal:client-manifest && php artisan wayfinder:generate --with-form && php -d memory_limit=512M artisan typescript:transform",
-        "build:sharing": "vp build --config vite.sharing.config.ts"
+        "build:sharing": "vp build --config vite.sharing.config.ts",
+        "format": "prettier --write \"resources/js/**/*.{ts,vue}\" \"domain/*/resources/js/**/*.{ts,vue}\" \"**/*.{yml,yaml}\"",
+        "lint": "prettier --check \"resources/js/**/*.{ts,vue}\" \"domain/*/resources/js/**/*.{ts,vue}\" \"**/*.{yml,yaml}\""
     },
     "dependencies": {
         "@codemirror/autocomplete": "^6.20.4",
@@ -51,6 +53,7 @@
         "happy-dom": "^21.0.4",
         "pixelmatch": "^7.1.0",
         "playwright": "^1.57.0",
+        "prettier": "3.6.2",
         "typescript": "^5.2.2",
         "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
         "vite-plus": "1.4.0",

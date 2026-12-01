@@ -11,6 +11,6 @@ const emit = defineEmits<{ react: [emoji: string]; reply: [] }>();
 </script>
 
 <template>
-  <ReactionChoice :speaker="authorLabel" @choose="(emoji) => emit('react', emoji)" />
-  <MessageAction icon="reply" @click="emit('reply')">Reply</MessageAction>
+    <ReactionChoice :speaker="authorLabel" @choose="(emoji) => emit('react', emoji)" />
+    <MessageAction icon="reply" @click="emit('reply')">Reply</MessageAction>
 </template>

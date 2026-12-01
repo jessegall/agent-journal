@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Storage;
 
-use App\Exceptions\StoredValueInvalid;
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\AnswerType;
 use Spatie\LaravelData\Data;
 
 /**
@@ -13,7 +12,11 @@ use Spatie\LaravelData\Data;
  */
 final class RecordedAnswer extends Data
 {
+    use ChecksStoredVersion;
+
     public const int CURRENT_VERSION = 1;
+
+    public const string STORED_NAME = 'answer';
 
     public function __construct(
         public readonly int $version,
@@ -26,14 +29,5 @@ final class RecordedAnswer extends Data
     public static function of(AnswerType $type, string $stdout, string $stderr = '', int $exitCode = 0): self
     {
         return new self(self::CURRENT_VERSION, $type, $stdout, $stderr, $exitCode);
-    }
-
-    public function assertCurrentVersion(): self
-    {
-        if ($this->version !== self::CURRENT_VERSION) {
-            throw StoredValueInvalid::forVersion('answer', $this->version);
-        }
-
-        return $this;
     }
 }

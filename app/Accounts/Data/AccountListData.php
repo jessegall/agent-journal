@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Accounts\Data;
 
-use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,15 +14,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AccountListData extends Data
 {
-    /** @use Buildable<AccountListDataFields> */
-    use Buildable;
-
-    protected const string FIELDS = AccountListDataFields::class;
-
     /**
      * @param  list<AccountRowData>  $rows
      * @param  list<SignInAttemptData>  $attempts
-     * @param  list<PendingAttemptCleanupData>  $pendingCleanups
      * @param  list<DriverMethodsData>  $methods
      */
     public function __construct(
@@ -31,8 +24,6 @@ final class AccountListData extends Data
         public readonly array $rows,
         #[DataCollectionOf(SignInAttemptData::class)]
         public readonly array $attempts,
-        #[DataCollectionOf(PendingAttemptCleanupData::class)]
-        public readonly array $pendingCleanups,
         #[DataCollectionOf(DriverMethodsData::class)]
         public readonly array $methods,
     ) {}

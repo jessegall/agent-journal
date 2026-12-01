@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
-import Button from '@library/Button';
-import SwitchCase from '@library/SwitchCase';
-import { useWindowReload } from '@library/useWindowQuery';
-import { task as taskRoute } from '@generated/routes/tasks';
-import type { TaskWaitActionsData, TaskWaitItemData, TaskWaitsData } from '@generated/types/tasks';
-import TaskWaitDialog from './partials/TaskWaitDialog.vue';
-import { rememberFollowedWait, takeFollowedWait } from '../../openedWaits';
-import { taskStateLook } from '../../taskLooks';
+import { Link } from "@inertiajs/vue3";
+import { nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
+import Button from "@library/Button";
+import SwitchCase from "@library/SwitchCase";
+import { useRecordQuery } from "@library/useRecordQuery";
+import { task as taskRoute } from "@generated/routes/tasks";
+import type { TaskWaitActionsData, TaskWaitItemData, TaskWaitsData } from "@generated/types/tasks";
+import TaskWaitDialog from "./partials/TaskWaitDialog.vue";
+import { rememberFollowedWait, takeFollowedWait } from "../../openedWaits";
+import { taskStateLook } from "../../taskLooks";
 
 /**
  * A task's waits both ways: Waits for and Holds up, each line naming the other task, its state and whether the wait is
@@ -21,11 +21,11 @@ const props = defineProps<{
     number: string;
 }>();
 
-const dialog = ref<{ change: 'add' | 'remove' | 'waive'; prerequisite: string | undefined } | null>(null);
+const dialog = ref<{ change: "add" | "remove" | "waive"; prerequisite: string | undefined } | null>(null);
 
-const reload = useWindowReload();
-const list = useTemplateRef<HTMLElement>('list');
-const status = ref<'loading' | 'shown' | 'failed'>(props.waits === undefined ? 'loading' : 'shown');
+const reload = useRecordQuery();
+const list = useTemplateRef<HTMLElement>("list");
+const status = ref<"loading" | "shown" | "failed">(props.waits === undefined ? "loading" : "shown");
 const shown = ref<TaskWaitsData | undefined>(props.waits);
 
 watch(
@@ -33,23 +33,23 @@ watch(
     (waits) => {
         if (waits !== undefined) {
             shown.value = waits;
-            status.value = 'shown';
+            status.value = "shown";
         }
     },
 );
 
 function ask(): void {
-    status.value = 'loading';
+    status.value = "loading";
     reload(
-        { section: 'waits' },
+        { section: "waits" },
         {
             onNetworkError: () => {
-                status.value = 'failed';
+                status.value = "failed";
 
                 return false;
             },
             onHttpException: () => {
-                status.value = 'failed';
+                status.value = "failed";
 
                 return false;
             },
@@ -73,7 +73,7 @@ onMounted(async () => {
 });
 
 function stateText(item: TaskWaitItemData): string {
-    return item.status === undefined ? '' : taskStateLook[item.status].label;
+    return item.status === undefined ? "" : taskStateLook[item.status].label;
 }
 
 function metText(item: TaskWaitItemData): string {
@@ -83,18 +83,18 @@ function metText(item: TaskWaitItemData): string {
         return `Waived by ${item.skippedByType} ${item.skippedById} on ${when}: ${item.skipReason}`;
     }
 
-    return item.isSatisfied ? 'Met' : 'Outstanding';
+    return item.isSatisfied ? "Met" : "Outstanding";
 }
 
-function spoken(direction: 'waitsFor' | 'holdsUp', item: TaskWaitItemData): string {
+function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): string {
     const others = {
         task: `task ${item.number}`,
-        removed: 'a removed task',
-        hidden: 'a task you cannot see',
+        removed: "a removed task",
+        hidden: "a task you cannot see",
     } as Record<string, string>;
     const other = others[item.type];
 
-    return direction === 'waitsFor'
+    return direction === "waitsFor"
         ? `Task ${props.number} waits for ${other}`
         : `${other.charAt(0).toUpperCase()}${other.slice(1)} waits for task ${props.number}`;
 }
@@ -116,25 +116,16 @@ function spoken(direction: 'waitsFor' | 'holdsUp', item: TaskWaitItemData): stri
         </template>
         <template v-if="actions?.canEdit">
             <div>
-                <Button
-                    size="small"
-                    variant="bordered"
-                    @click="dialog = { change: 'add', prerequisite: undefined }"
+                <Button size="small" variant="bordered" @click="dialog = { change: 'add', prerequisite: undefined }"
                     >Add prerequisite</Button
                 >
             </div>
         </template>
         <template v-if="shown !== undefined">
-            <template
-                v-for="direction in (['waitsFor', 'holdsUp'] as const)"
-                :key="direction"
-            >
-                <section
-                    class="flex flex-col gap-1"
-                    :aria-label="direction === 'waitsFor' ? 'Waits for' : 'Holds up'"
-                >
+            <template v-for="direction in ['waitsFor', 'holdsUp'] as const" :key="direction">
+                <section class="flex flex-col gap-1" :aria-label="direction === 'waitsFor' ? 'Waits for' : 'Holds up'">
                     <h3 class="text-small font-medium text-text-2">
-                        {{ direction === 'waitsFor' ? 'Waits for' : 'Holds up' }}
+                        {{ direction === "waitsFor" ? "Waits for" : "Holds up" }}
                     </h3>
                     <template v-if="shown[direction].length === 0">
                         <p class="text-small text-text-3">None</p>
@@ -167,9 +158,7 @@ function spoken(direction: 'waitsFor' | 'holdsUp', item: TaskWaitItemData): stri
                                     </template>
                                 </SwitchCase>
                                 <span class="text-text-2">{{ metText(item) }}</span>
-                                <template
-                                    v-if="direction === 'waitsFor' && item.number !== undefined"
-                                >
+                                <template v-if="direction === 'waitsFor' && item.number !== undefined">
                                     <template v-if="actions?.canEdit">
                                         <Button
                                             size="small"
@@ -177,9 +166,7 @@ function spoken(direction: 'waitsFor' | 'holdsUp', item: TaskWaitItemData): stri
                                             >Remove</Button
                                         >
                                     </template>
-                                    <template
-                                        v-if="actions?.canSkip && !item.isSatisfied"
-                                    >
+                                    <template v-if="actions?.canSkip && !item.isSatisfied">
                                         <Button
                                             size="small"
                                             @click="dialog = { change: 'waive', prerequisite: item.number }"

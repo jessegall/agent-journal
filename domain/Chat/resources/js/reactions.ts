@@ -6,9 +6,9 @@ import { react } from "@generated/routes/chat";
  * place.
  */
 export function sendReaction(inboxId: string, messageId: string, emoji: string, conversationProp: string): void {
-  router.post(
-    react().url,
-    { inboxId, messageId, emoji },
-    { preserveScroll: true, preserveState: true, only: [conversationProp] },
-  );
+    router.post(
+        react().url,
+        { inboxId, messageId, emoji },
+        { preserveScroll: true, preserveState: true, only: [conversationProp] },
+    );
 }

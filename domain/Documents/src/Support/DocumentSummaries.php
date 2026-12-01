@@ -23,6 +23,7 @@ final readonly class DocumentSummaries implements SummaryProvider
     {
         $document = Document::query()
             ->sharedPublished()
+            ->withCurrentRevision()
             ->whereKey($id)
             ->firstOr(RecordUnavailable::throwing()->forModel(Document::class, $id));
 

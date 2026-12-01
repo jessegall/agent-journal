@@ -4,55 +4,16 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\SubmitSignInCode;
 
-use App\Accounts\Exceptions\SignInAnswerRefused;
-use App\Accounts\SignInChallenges;
-use App\Accounts\SignInProtocols;
-use App\Accounts\Values\SignInSecret;
+use App\Accounts\AccountSignInService;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Accounts\SignInAttempt;
-use App\Values\SignInCode;
-use Carbon\CarbonImmutable;
-use Illuminate\Container\Attributes\Config;
 
 final readonly class SubmitSignInCodeHandler implements CommandHandler
 {
-    public function __construct(
-        private SignInChallenges $challenges,
-        private SignInProtocols $protocols,
-        #[Config('app.key')]
-        private string $appKey,
-    ) {}
+    public function __construct(private AccountSignInService $signIns) {}
 
     public function handle(SubmitSignInCodeCommand $command): void
     {
-        $attempt = SignInAttempt::findLockedForOwner($command->attemptId);
-
-        if ($attempt->hasTakenAnswer($command->submissionKey)) {
-            return;
-        }
-
-        $attempt->assertWaitsForAnswer(CarbonImmutable::now());
-
-        if (! $this->protocols->for($attempt->account_protocol, $attempt->method)->canTakeAnswer()) {
-            throw SignInAnswerRefused::asksForNone($attempt->id);
-        }
-
-        $text = $attempt->method->isSecret()
-            ? $this->secretOf($attempt, $command->code)
-            : SignInCode::from($command->code)->code;
-
-        $this->challenges->typeCode($attempt->id, $command->submissionKey, $text, $attempt->expires_at);
-        $attempt->acceptAnswer($command->submissionKey);
-    }
-
-    /**
-     * The key or token the owner gave, with its fingerprint kept on the attempt.
-     */
-    private function secretOf(SignInAttempt $attempt, string $text): string
-    {
-        $secret = SignInSecret::from($text);
-        $attempt->keepDigest($secret->digestFor($attempt->account_protocol, $attempt->method, $this->appKey));
-
-        return $secret->secret;
+        $this->signIns->submit(SignInAttempt::findById($command->attemptId), $command->code);
     }
 }

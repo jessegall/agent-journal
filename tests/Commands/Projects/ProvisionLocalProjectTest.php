@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Messages\Enums\InboxPermission;
 use App\Models\Access\EnvironmentUserGrant;

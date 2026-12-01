@@ -4,35 +4,26 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use App\Accounts\Enums\CommandEntry;
-use App\Agents\Commands\DeliverAgent\DeliverAgentCommand;
 use App\Agents\Contracts\AgentNotices as AgentNoticesContract;
-use App\Bus\Contracts\JournalCommands;
+use App\Agents\Jobs\RunSession;
 use App\Models\Agents\AgentSession;
+use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
- * Delivers a journal notice as text to the agent's running session, under a key that makes a repeat the same
- * delivery.
+ * Hands a journal notice to the agent as a run of its live session, so the agent reads it at once; an agent with no
+ * session gets none.
  */
 final readonly class AgentNotices implements AgentNoticesContract
 {
-    public const string TRUSTED_ENTRY = 'agent notice';
-
-    public function __construct(private JournalCommands $journal) {}
+    public function __construct(private Dispatcher $jobs) {}
 
     public function notify(string $agentId, string $text, string $key): bool
     {
-        $session = AgentSession::findLiveOf($agentId);
-
-        if ($session === null) {
+        if (AgentSession::findLiveOf($agentId) === null) {
             return false;
         }
 
-        $this->journal->runAsJournal(
-            CommandEntry::Application,
-            self::TRUSTED_ENTRY,
-            DeliverAgentCommand::text($agentId, $session->id, $key, $text),
-        );
+        $this->jobs->dispatch(new RunSession($agentId, $text));
 
         return true;
     }

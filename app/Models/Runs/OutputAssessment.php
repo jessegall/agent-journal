@@ -25,7 +25,7 @@ use Spatie\LaravelData\DataCollection;
 
 /**
  * @property string $id
- * @property string $project_id
+ * @property string|null $project_id
  * @property string $part_run_id
  * @property string $reader_revision_id
  * @property string $rule_revision_id

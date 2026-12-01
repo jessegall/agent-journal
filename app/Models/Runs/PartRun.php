@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Runs;
 
+use App\CommandRules\Enums\EvidenceSource;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Processes\PartRunCaptured;
@@ -24,6 +25,7 @@ use App\Processes\Enums\PartEndType;
 use App\Processes\Exceptions\PartTransitionRefused;
 use App\Processes\Values\PartKey;
 use App\Records\Contracts\ReadableModel;
+use App\Values\EvidenceRange;
 use App\Values\PartEnd;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -261,6 +263,24 @@ final class PartRun extends JournalModel implements ReadableModel
         return array_map(fn (string $stream) => OutputStream::from($stream), $written);
     }
 
+    /**
+     * One range of every byte for each stream the part wrote.
+     *
+     * @return list<EvidenceRange>
+     */
+    public function shownRanges(): array
+    {
+        return array_map(
+            fn (OutputStream $stream) => EvidenceRange::bytes(
+                $this->id,
+                EvidenceSource::of($stream),
+                0,
+                $this->stream_offsets[$stream->value],
+            ),
+            $this->recordedStreams(),
+        );
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -347,6 +367,16 @@ final class PartRun extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
+     * The syntax node of the part of the run that started last, the command a reader means when it names none.
+     *
+     * @throws ModelNotFoundException
+     */
+    public static function resolveNewestNodeOf(string $runId): int
+    {
+        return self::query()->ofProcessRun($runId)->startedLastFirst()->firstOrFail()->syntax_node;
+    }
+
+    /**
      * The latest attempt of the part at a syntax node of the run.
      *
      * @throws ModelNotFoundException
@@ -425,6 +455,17 @@ final class PartRun extends JournalModel implements ReadableModel
     protected function withAttempt(Builder $query, int $attempt): void
     {
         $query->where('attempt', $attempt);
+    }
+
+    /**
+     * The part that was queued last first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function startedLastFirst(Builder $query): void
+    {
+        $query->latest('created_at')->latest('id');
     }
 
     /**

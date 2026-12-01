@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Agents;
+
+use App\Agents\Commands\SwitchAgent\SwitchAgentCommand;
+use App\Exceptions\StartRefused;
+use App\Models\Agents\AgentSession;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * The owner moves an agent to another driver, account or model: another model on the same account keeps the session,
+ * another account ends it and starts a new one, and an account of another driver is refused.
+ */
+#[TestsCommand(SwitchAgentCommand::class)]
+final class SwitchAgentTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->journal->owner()->agent('Main');
+    }
+
+    public function test_another_model_on_the_same_account_keeps_the_session(): void
+    {
+        $session = $this->journal->sessionOf('Main');
+
+        $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, 'claude', $session->account_id, 'opus'));
+
+        $this->assertSame($session->id, AgentSession::findLiveOf($session->agent_id)?->id);
+        $this->assertSame('opus', $session->refresh()->model);
+    }
+
+    public function test_another_account_ends_the_session_and_starts_one_at_the_same_effort(): void
+    {
+        $session = $this->journal->sessionOf('Main');
+        $home = $this->journal->createAccount('Home');
+
+        $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, 'claude', $home->id, 'sonnet'));
+
+        $live = AgentSession::findLiveOf($session->agent_id);
+        $this->assertNotSame($session->id, $live?->id);
+        $this->assertSame($home->id, $live?->account_id);
+        $this->assertSame($session->effort, $live?->effort);
+        $this->assertFalse($session->refresh()->isActive());
+    }
+
+    public function test_an_account_of_another_driver_is_refused(): void
+    {
+        $session = $this->journal->sessionOf('Main');
+        $home = $this->journal->createAccount('Home', 'codex');
+
+        $this->expectException(StartRefused::class);
+
+        $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, 'claude', $home->id, 'sonnet'));
+    }
+}

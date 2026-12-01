@@ -157,6 +157,14 @@ final class CommandRequest extends JournalModel implements ProjectOwned, Readabl
     /**
      * The request with that id, locked for the change about to be made to it.
      */
+    /**
+     * The caller's open request of the operation, such as the one a run without a reader opened, if there is one.
+     */
+    public static function findOpenOfOperation(string $operation): self|null
+    {
+        return self::query()->withOperation($operation)->stillOpen()->newestFirst()->first();
+    }
+
     public static function findLockedForChange(string $id): self
     {
         return self::query()->with('project')->whereKey($id)->lockForUpdate()->sole();
@@ -177,11 +185,12 @@ final class CommandRequest extends JournalModel implements ProjectOwned, Readabl
     }
 
     /**
-     * Whether the request waits for a proven reader, the one state a proof may be given in.
+     * Whether the request takes a proven reader: after its sample, or before any, when its agent proves the reader on
+     * its own runs of the command instead of a sample the owner allows.
      */
     public function awaitsProof(): bool
     {
-        return $this->status === RequestStatus::AwaitingProof;
+        return $this->status === RequestStatus::AwaitingProof || $this->status === RequestStatus::AwaitingSampleApproval;
     }
 
     /**
@@ -363,6 +372,17 @@ final class CommandRequest extends JournalModel implements ProjectOwned, Readabl
     protected function forOperation(Builder $query, string $operation, string $bindingDigest): void
     {
         $query->where('operation', $operation)->where('binding_digest', $bindingDigest);
+    }
+
+    /**
+     * The newest request first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('id');
     }
 
     /**

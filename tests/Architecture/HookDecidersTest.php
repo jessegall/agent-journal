@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Hooks\Contracts\HookDecider;
+use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Support\Reflector;
 use Tests\Architecture\Support\HookAnswerScan;
 use Tests\Support\ScanCache\ScanCache;
@@ -29,8 +29,7 @@ final class HookDecidersTest extends TestCase
     {
         $this->assertSame(
             [
-                'tests/Fixtures/HookDeciders/UndeclaredDecider.php:17 '
-                .'Tests\Fixtures\HookDeciders\UndeclaredDecider builds Decision::deny',
+                'tests/Fixtures/HookDeciders/UndeclaredDecider.php:17 Tests\Fixtures\HookDeciders\UndeclaredDecider builds Decision::deny',
             ],
             $this->undeclaredIn([base_path('tests/Fixtures/HookDeciders')]),
         );

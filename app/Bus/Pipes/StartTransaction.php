@@ -11,7 +11,6 @@ use App\Bus\EventUnitLifecycle;
 use App\Bus\Values\CommandOutcome;
 use App\Bus\Values\CommandTransactionRun;
 use App\Bus\Values\TransactionOptions;
-use App\Reads\ReadMeter;
 use App\Support\StackOperationDeadline;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
@@ -49,13 +48,7 @@ final readonly class StartTransaction implements Pipe
             throw StackLockTimedOut::spent(-$deadline->milliseconds);
         }
 
-        $attempt = fn (): CommandOutcome => $this->attempt($run, $next, $deadline);
-
-        if ($run->isRetry()) {
-            return ReadMeter::ofCurrentScope()->withinSchedule('transaction retry', $attempt);
-        }
-
-        return $attempt();
+        return $this->attempt($run, $next, $deadline);
     }
 
     /**

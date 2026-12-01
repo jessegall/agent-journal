@@ -165,14 +165,6 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
         $this->raise(new SequenceEnded($this->id, $this->owningActor(), $this->status));
     }
 
-    /**
-     * What the chat says of a step the run came to: the step's place among them and its words.
-     */
-    public function stepLine(int $step): string
-    {
-        return "step {$step} of ".count($this->steps).' · '.$this->steps[$step - 1];
-    }
-
     // ----------[ Queries ]----------
 
     /**

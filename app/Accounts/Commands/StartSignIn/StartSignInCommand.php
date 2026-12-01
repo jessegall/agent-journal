@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Accounts\Commands\StartSignIn;
+
+use App\Accounts\Enums\SignInMethod;
+use App\Agents\Enums\AccessType;
+use App\Attributes\Commands\Authorize;
+use App\Bus\Contracts\TargetedCommand;
+use App\Policies\AccountPolicy;
+use App\Support\Command;
+
+/**
+ * The owner starts signing a new account of the driver in by the method; the answer is the sign-in.
+ *
+ * @extends Command<string>
+ */
+#[Authorize(AccountPolicy::class, AccessType::Create)]
+final readonly class StartSignInCommand extends Command implements TargetedCommand
+{
+    public function __construct(public string $driver, public SignInMethod $method) {}
+
+    /**
+     * The receipt is for the driver whose new account it signs in.
+     */
+    public static function targetOf(string $driver): string
+    {
+        return "add:{$driver}";
+    }
+
+    public function receiptTarget(): string
+    {
+        return self::targetOf($this->driver);
+    }
+}

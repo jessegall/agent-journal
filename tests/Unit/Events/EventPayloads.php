@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Events;
 
-use App\Events\Accounts\AccountsChanged;
 use App\Events\Accounts\ProfileRevisionRevoked;
 use App\Events\Assignments\AssignmentsChanged;
 use App\Events\Engine\EngineTicked;
 use App\Events\Hooks\ContextStarted;
 use App\Events\Hooks\StateTypesRequested;
-use App\Events\Hooks\StopCheckHeld;
 use App\Events\Hooks\ToolCallFinished;
 use App\Events\Links\LinksRemoved;
 use App\Events\Messages\MessageClaimed;
@@ -24,16 +22,9 @@ use App\Events\Processes\ProposedRuleRefused;
 use App\Events\Processes\RuleActivated;
 use App\Events\Processes\RuleRetired;
 use App\Events\Processes\RunChanged;
-use App\Events\Sessions\AccountSettingsRequested;
-use App\Events\Sessions\AccountUseChanged;
-use App\Events\Sessions\AgentHoldReleased;
-use App\Events\Sessions\AgentRuntimeReassigned;
-use App\Events\Sessions\DriverFailed;
-use App\Events\Sessions\DriverRequestRecovered;
 use App\Events\Sessions\SessionClosed;
 use App\Events\Sessions\SessionOpened;
-use App\Events\Sessions\StartAccepted;
-use App\Events\Sessions\StartRefusedWithoutAccount;
+use App\Events\Sessions\SessionSkillsHanded;
 use App\Events\Sessions\StartSettingsRequested;
 use App\Events\Settings\SettingsChanged;
 use App\Events\Sharing\ShareActivated;
@@ -90,43 +81,6 @@ final class EventPayloads
     public static function facts(): array
     {
         return [
-            AgentHoldReleased::class => [
-                'fields' => [
-                    'runtimeId' => 'string',
-                    'hold' => 'App\Agents\Drivers\Enums\PauseReason',
-                    'actor' => 'App\Support\ActorReference',
-                    'reason' => 'string',
-                ],
-            ],
-            AgentRuntimeReassigned::class => [
-                'fields' => [
-                    'runtimeId' => 'string',
-                    'fromHostId' => 'string',
-                    'toHostId' => 'string',
-                    'processGeneration' => 'int',
-                    'actor' => 'App\Support\ActorReference',
-                    'proof' => 'string',
-                    'reason' => 'string',
-                ],
-            ],
-            DriverRequestRecovered::class => [
-                'fields' => [
-                    'requestId' => 'string',
-                    'action' => 'App\Agents\Drivers\Enums\RecoveryAction',
-                    'actor' => 'App\Support\ActorReference',
-                    'reason' => 'string',
-                ],
-            ],
-            DriverFailed::class => [
-                'fields' => [
-                    'agentId' => 'string',
-                    'sessionId' => 'string',
-                    'driver' => 'string',
-                    'failure' => 'App\Agents\Drivers\Enums\DriverFailure',
-                    'account' => '?App\Support\RecordIdentity',
-                    'accountGeneration' => '?int',
-                ],
-            ],
             SessionClosed::class => [
                 'fields' => [
                     'agentId' => 'string',
@@ -137,22 +91,13 @@ final class EventPayloads
                 'fields' => [
                     'agentId' => 'string',
                     'sessionId' => 'string',
-                    'conversationId' => '?string',
                 ],
             ],
-            StartAccepted::class => [
+            SessionSkillsHanded::class => [
                 'fields' => [
-                    'requestId' => 'string',
-                    'agentId' => 'string',
                     'sessionId' => 'string',
-                    'parentAgentId' => '?string',
-                ],
-            ],
-            StartRefusedWithoutAccount::class => [
-                'fields' => [
-                    'agentId' => 'string',
-                    'driver' => 'string',
-                    'reason' => 'App\Sessions\Enums\StartUnavailableReason',
+                    'generationId' => 'string',
+                    'keys' => 'array',
                 ],
             ],
             AssignmentsChanged::class => [
@@ -204,12 +149,6 @@ final class EventPayloads
                 'fields' => [
                     'now' => 'Carbon\CarbonImmutable',
                     'sincePrevious' => 'App\Engine\Ticks\ElapsedTime',
-                ],
-            ],
-            StopCheckHeld::class => [
-                'fields' => [
-                    'work' => 'App\Support\RecordIdentity',
-                    'attempt' => 'App\Values\StopCheckReference',
                 ],
             ],
             LinksRemoved::class => [
@@ -373,7 +312,6 @@ final class EventPayloads
                 'fields' => [
                     'draftId' => 'string',
                     'documentId' => 'string',
-                    'parent' => '?App\Support\ActorReference',
                 ],
             ],
             RecordSettled::class => [
@@ -512,14 +450,11 @@ final class EventPayloads
     public static function skipped(): array
     {
         return [
-            AccountSettingsRequested::class => 'request',
-            AccountUseChanged::class => 'projection',
             StartSettingsRequested::class => 'request',
             ContextStarted::class => 'request',
             StateTypesRequested::class => 'request',
             ToolCallFinished::class => 'request',
             RunChanged::class => 'projection',
-            AccountsChanged::class => 'projection',
             PageChanged::class => 'projection',
             PlanProgressChanged::class => 'projection',
             TaskStartCommitted::class => 'projection',

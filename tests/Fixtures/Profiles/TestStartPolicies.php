@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Profiles;
 
-use App\Agents\Drivers\DefaultDrivers;
+use App\Support\AgentImage;
 use App\Values\ProfileBase;
 use App\Values\ProfileStartPolicy;
+use Illuminate\Container\Container;
 
 /**
- * The global default start policy of a profile type, pinned to Claude Code, as tests that only need a valid policy
- * use.
+ * The start policy a profile base gets by default, as a test's authority hands it.
  */
 final class TestStartPolicies
 {
@@ -18,8 +18,9 @@ final class TestStartPolicies
     {
         return ProfileStartPolicy::defaultsFor(
             $type,
-            DefaultDrivers::CLAUDE_CODE,
+            null,
             hash('sha256', "test defaults of {$type->key}"),
+            Container::getInstance()->make(AgentImage::class),
         );
     }
 }

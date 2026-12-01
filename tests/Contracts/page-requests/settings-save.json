@@ -3,9 +3,9 @@
     "url": "/settings/save",
     "body": {
         "owner": "Core",
-        "group": "connected_projects",
+        "group": "general",
         "revision": 0,
-        "remote_projects": "1"
+        "display_name": "Renamed"
     },
     "headers": {}
 }

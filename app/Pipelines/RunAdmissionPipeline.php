@@ -6,9 +6,11 @@ namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipelines\Support\Step;
+use App\Pipes\Run\AwaitInForeground;
 use App\Pipes\Run\FetchAdmission;
 use App\Pipes\Run\NotifyAlreadyStarted;
 use App\Support\Run\FetchedAdmission;
+use App\Support\Run\ForegroundAttachment;
 use App\Support\Run\PendingAdmission;
 use App\Values\CommandReport;
 
@@ -25,12 +27,19 @@ final readonly class RunAdmissionPipeline implements PipelineDefinition
 
     public function pipes(): array
     {
+        // Under a custodian the call only waits: the run the custodian starts takes the admission itself.
         return [
-            FetchAdmission::class,
             Step::conditional(
-                fn (FetchedAdmission $admission) => $admission->isAlreadyStarted(),
-                then: NotifyAlreadyStarted::class,
-                else: RunAdmittedLinePipeline::class,
+                fn () => getenv(ForegroundAttachment::CUSTODIAN_VARIABLE) !== false,
+                then: AwaitInForeground::class,
+                else: [
+                    FetchAdmission::class,
+                    Step::conditional(
+                        fn (FetchedAdmission $admission) => $admission->isAlreadyStarted(),
+                        then: NotifyAlreadyStarted::class,
+                        else: RunAdmittedLinePipeline::class,
+                    ),
+                ],
             ),
         ];
     }

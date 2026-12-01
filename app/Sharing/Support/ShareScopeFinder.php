@@ -7,7 +7,6 @@ namespace App\Sharing\Support;
 use App\Exceptions\RecordUnavailable;
 use App\Models\Records\Link;
 use App\Projects\CurrentProject;
-use App\Reads\ReadMeter;
 use App\Records\Contracts\ShareRecordProvider;
 use App\Records\Exceptions\ShareBudgetExceeded;
 use App\Sharing\Exceptions\ShareScopeTooLarge;
@@ -61,12 +60,7 @@ final readonly class ShareScopeFinder
 
             $card = $budget->run(fn () => $provider->preview(new ShareSelection($root, []), $budget));
 
-            $linked = ReadMeter::ofCurrentScope()->withinSchedule(
-                'share scope batches',
-                fn () => $this->linkedFrom($root, $budget),
-            );
-
-            return new ShareCandidates($card, $linked);
+            return new ShareCandidates($card, $this->linkedFrom($root, $budget));
         } catch (ShareBudgetExceeded $exceeded) {
             throw ShareScopeTooLarge::because($exceeded);
         }

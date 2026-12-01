@@ -1,15 +1,5 @@
 FROM node:24-bookworm-slim AS node
 
-# journal-runner, the protected agent host, built from programs/runner for the runner image. The modules are
-# downloaded from go.mod and go.sum alone, and both Go caches live in BuildKit cache mounts, so a code change compiles
-# only the packages it touched.
-FROM golang:1.26.4-bookworm AS agent-host
-WORKDIR /src
-COPY programs/runner/go.mod programs/runner/go.sum ./
-RUN --mount=type=cache,target=/go/pkg/mod go mod download
-COPY programs/runner/ ./
-RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build CGO_ENABLED=0 go build -o /out/journal-runner ./cmd/journal-runner
-
 # Tunler for the share service, built from one pinned commit whose source archive must match its checksum; see
 # docs/sharing/binaries.md for how the commit and the sum were checked.
 FROM golang:1.26.4-bookworm AS tunler
@@ -71,10 +61,13 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 
-# The journal's PHP console: the packages and the code, with no frontend build. The app and the runner image build on
-# it, so there is one PHP setup.
+# The journal's PHP console: the pinned gateway programs, the packages and the code, with no frontend build. The app,
+# the development container and the share service build on it, so each can check and open a gateway; the programs come
+# first, as they change least, and are copied from their own stages, never downloaded twice.
 FROM php AS console
 
+COPY --from=tunler /out/tunler /opt/sharing/bin/tunler
+COPY --from=ngrok /out/ngrok /opt/sharing/bin/ngrok
 COPY --from=vendor /app/vendor ./vendor
 COPY . .
 RUN composer dump-autoload --optimize
@@ -139,51 +132,9 @@ EXPOSE 8000
 
 CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=8000", "--caddyfile=.docker/app/Caddyfile"]
 
-# The share service: the same application with the pinned gateway programs, run by the sharing supervisor as its first
+# The share service: the same application, with its pinned gateway programs, run by the sharing supervisor as its first
 # process. It publishes no port; a gateway reaches the share-only listener on loopback.
 FROM app AS share
 
-COPY --from=tunler /out/tunler /opt/sharing/bin/tunler
-COPY --from=ngrok /out/ngrok /opt/sharing/bin/ngrok
-
 CMD ["php", "artisan", "sharing:supervise"]
 
-# The runner's tools, apart from the journal's code: the pinned claude and codex, journal-runner, the Docker client and
-# the service user and folders. A code change leaves this stage cached.
-FROM php AS runner-tools
-
-# Each driver's pinned build is its image folder's VERSION, the one place a driver's version is written.
-COPY .docker/drivers/claude-code/VERSION /tmp/drivers/claude-code.version
-COPY .docker/drivers/codex/VERSION /tmp/drivers/codex.version
-
-RUN --mount=type=cache,target=/root/.npm --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
-    rm -f /etc/apt/apt.conf.d/docker-clean && apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates nodejs npm \
-    && npm install -g "@anthropic-ai/claude-code@$(cat /tmp/drivers/claude-code.version)" "@openai/codex@$(cat /tmp/drivers/codex.version)" \
-    && apt-get purge -y npm && apt-get autoremove -y && rm -rf /tmp/drivers
-
-# The Docker client the contained agent host starts containers with, on the agent daemon only.
-COPY --from=docker:28-cli /usr/local/bin/docker /usr/local/bin/docker
-
-# Compose cannot chown a named volume: a volume mounted on an empty folder of the image takes its owner and mode on
-# first use, so the agent host's state folder and the accounts folder are made here, owner-only for 10001.
-RUN groupadd --gid 10001 journal \
-    && useradd --uid 10001 --gid 10001 --home-dir /home/journal --no-create-home journal \
-    && mkdir -p /var/lib/journal-host /srv/journal/accounts \
-    && chown 10001:10001 /var/lib/journal-host /srv/journal/accounts \
-    && chmod 0700 /var/lib/journal-host /srv/journal/accounts
-
-COPY --from=agent-host /out/journal-runner /usr/local/bin/journal-runner
-
-# The runner image: the tools above and the console with no .env. The agent-host, agent-host-enroll and accounts
-# services each give it their command; it has no entrypoint of its own and runs as 10001:10001.
-FROM runner-tools AS runner
-
-# The code is copied with the modes it has where it was built, where some files may be private: it is made readable,
-# and only storage and the bootstrap cache writable, for the user the services run as.
-COPY --from=console --chmod=a+rX /app /app
-RUN rm -f /app/.env \
-    && chown -R 10001:10001 /app/storage /app/bootstrap/cache
-USER 10001:10001
-ENTRYPOINT []
-CMD []

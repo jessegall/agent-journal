@@ -6,15 +6,12 @@ namespace App\Sessions\States;
 
 use App\Agents\Enums\StopPreparationStatus;
 use App\Contracts\Events\Event;
-use App\Events\Hooks\StopCheckHeld;
-use App\Models\Sessions\SessionRequest;
 use App\Models\Sessions\StopCheck;
 use App\Processes\Contracts\StopEvidence;
 use App\Processes\Contracts\StopPreparer;
 use App\Processes\Values\StopPreparation;
 use App\Processes\Values\StopPreparationRequest;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
-use App\Sessions\Commands\HoldStopCheck\HoldStopCheckCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\StopCheckStatus;
@@ -97,7 +94,6 @@ final class ProfileState extends AgentState implements BaseState
 
         $policy = $this->policies->policyFor($this->sessionId);
         $preparation = $this->prepare($input->hook, $policy);
-        $stopId = $input->hook->hookId;
 
         if ($preparation->status === StopPreparationStatus::Preparing) {
             yield new MessageLine($preparation->message);
@@ -105,10 +101,6 @@ final class ProfileState extends AgentState implements BaseState
 
         if ($preparation->status === StopPreparationStatus::ReturnToActor) {
             yield Decision::deny($preparation->message);
-        }
-
-        if ($preparation->status === StopPreparationStatus::Held && $preparation->notifiesOwner) {
-            yield new HoldStopCheckCommand($this->agentId, $this->sessionId, $stopId, $preparation->message->key);
         }
 
         if ($preparation->status === StopPreparationStatus::Held) {
@@ -133,9 +125,7 @@ final class ProfileState extends AgentState implements BaseState
             return StopPreparation::finalChecks();
         }
 
-        $work = SessionRequest::findOwnerStartOf($this->sessionId)
-            ->map(fn (SessionRequest $start) => WorkReference::forRecord($start->owner_work))
-            ->getOrElse(WorkReference::free(self::OWN_WORK));
+        $work = WorkReference::free(self::OWN_WORK);
 
         return $this->preparer->prepare(new StopPreparationRequest(
             new StackTarget($this->agentId, $this->sessionId)->actorReference(),
@@ -176,13 +166,17 @@ final class ProfileState extends AgentState implements BaseState
         $stopOutcome = $this->evidence->result($attempt->reference);
 
         return match ($stopOutcome->status) {
-            StopCheckStatus::Pending => [new MessageLine(AgentText::of('core.stop.checks_running'))],
+            StopCheckStatus::Pending => [
+                new MessageLine(AgentText::of('core.stop.checks_running')),
+            ],
             StopCheckStatus::Passed => [
                 $this->passed(),
                 new CertifyStopCheckCommand($this->agentId, $this->sessionId, $stop->hookId),
             ],
             StopCheckStatus::Failed => $this->refuseOrHold($attempt, $stopOutcome->failureSummary()),
-            StopCheckStatus::Unresolved => [Decision::deny('core.stop.checks_unresolved')],
+            StopCheckStatus::Unresolved => [
+                Decision::deny('core.stop.checks_unresolved'),
+            ],
         };
     }
 
@@ -197,8 +191,7 @@ final class ProfileState extends AgentState implements BaseState
     }
 
     /**
-     * Refuses a failed stop, or holds the work once this failure is the last of a run of unchanged failures and notifies
-     * its owner the first time.
+     * Refuses a failed stop, or holds the work once this failure is the last of a run of unchanged failures.
      *
      * @return list<Decision|MessageLine|Event>
      */
@@ -209,20 +202,13 @@ final class ProfileState extends AgentState implements BaseState
         $this->unchangedFailures->failAttempt($attempt->id, $failure);
 
         if ($this->unchangedFailures->count < self::UNCHANGED_FAILURE_LIMIT) {
-            return [Decision::deny(AgentText::of('core.stop.refused', ['conditions' => $failureSummary]))];
-        }
-
-        $held = new MessageLine(AgentText::of('core.stop.held', ['conditions' => $failureSummary]));
-
-        if ($this->unchangedFailures->count > self::UNCHANGED_FAILURE_LIMIT) {
-            return [$held];
+            return [
+                Decision::deny(AgentText::of('core.stop.refused', ['conditions' => $failureSummary])),
+            ];
         }
 
         return [
-            $held,
-            ...SessionRequest::findOwnerStartOf($this->sessionId)
-                ->map(fn (SessionRequest $start) => [new StopCheckHeld($start->owner_work, $attempt->reference)])
-                ->getOrElse([]),
+            new MessageLine(AgentText::of('core.stop.held', ['conditions' => $failureSummary])),
         ];
     }
 }

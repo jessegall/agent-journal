@@ -2,9 +2,9 @@
 
 ## Why the schema changed
 
-Every record now belongs to a project. The create migrations themselves hold the owner columns (a `project_id` on
-agents, environments made before every table that names them), so the schema of version 6 is only ever made from
-the create migrations. No migration converts old rows.
+Every record now belongs to a project. The create migrations hold the owner columns (a `project_id` on agents,
+environments made before every table that names them). A later schema change comes as a migration of its own, which
+`php artisan migrate` applies to an existing database.
 
 ## What happens to existing rows
 

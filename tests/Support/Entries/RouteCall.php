@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Support\Entries;
 
 use App\Bus\Contracts\Command;
-use App\Hosts\EnrolledHost;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Agents\HostContract;
 use Tests\Support\Bus\ExpectedCommand;
@@ -64,16 +63,14 @@ final class RouteCall
     public private(set) string|null $recordedAddress = null;
 
     /**
-     * @param  TestStart|EnrolledHost|string|null  $signer  the start that signs an agent call, the host of a host call
-     *                                                      or of a public call its controller verifies, or the bearer
-     *                                                      token of a device grant's call
+     * @param  TestStart|string|null  $signer  the start that signs an agent call
      */
     private function __construct(
         public readonly Caller $caller,
-        public readonly TestStart|EnrolledHost|string|null $signer,
+        public readonly TestStart|string|null $signer,
     ) {}
 
-    public static function as(Caller $caller, TestStart|EnrolledHost|string|null $signer = null): self
+    public static function as(Caller $caller, TestStart|string|null $signer = null): self
     {
         return new self($caller, $signer);
     }

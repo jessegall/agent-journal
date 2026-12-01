@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Routes;
 
-use App\Web\WindowStateHeader;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Http\Controllers\TasksController;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
-use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -22,25 +22,74 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'tasks.task')]
 final class TaskGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_home_reads_the_task_inspector_without_rebuilding_home(): void
+    public function test_the_task_opens_in_the_reader_beside_the_list_at_its_waits(): void
     {
-        $journal = $this->journal->owner();
+        $journal = $this->journal->owner()->installProfiles();
         $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
 
-        $state = json_encode([[
-            'instance' => 'inspector',
-            'fields' => ['page' => 'tasks.task', 'task' => (string) $task->number],
-        ]], JSON_THROW_ON_ERROR);
+        $this->actingAs($journal->ownerUser())
+            ->get(route('tasks.task', ['task' => $task->number]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component(TasksController::PAGE)
+                ->has('tasks.rows', 1)
+                ->where('reader.task.number', (string) $task->number)
+                ->where('reader.task.title', 'Ship the dock')
+                ->where('reader.tab', 'waits')
+                ->has('reader.task.waitActions')
+                ->missing('reader.task.logs')
+                ->missing('reader.task.proofs')
+                ->where('reader.excerpt', null)
+                ->etc());
+    }
 
-        $this->actingAs($journal->ownerUser())->get(route('home'), [
-            Header::PARTIAL_COMPONENT => 'layout/DeclaredLayout',
-            Header::PARTIAL_ONLY => 'inspector',
-            WindowStateHeader::STATE => rtrim(strtr(base64_encode($state), '+/', '-_'), '='),
-        ])->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('inspector.status', 'ready')
-            ->where('inspector.data.renderer', 'core:components/Page/RecipePage')
-            ->has('inspector.data.root')
-            ->missing('page'));
+    public function test_the_brief_arrives_with_its_markdown_drawn_as_safe_html(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock', 'Done when **ready** <b>now</b>');
+
+        $html = $this->actingAs($journal->ownerUser())
+            ->get(route('tasks.task', ['task' => $task->number, 'tab' => 'brief']))
+            ->inertiaProps('reader.task.briefHtml');
+
+        $this->assertSame([true, false], [str_contains($html, '<strong>ready</strong>'), str_contains($html, '<b>')]);
+    }
+
+    public function test_a_task_being_worked_on_offers_no_start_and_no_reason_for_one(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $tasks = $journal->fixtures(TaskFixtures::class)->taskIn('Ship the dock', TaskStatus::Started);
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('tasks.task', ['task' => $tasks->taskCalled('Ship the dock')->number]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('reader.task.actions.offersStart', false)
+                ->where('reader.task.actions.canStart', false)
+                ->missing('reader.task.actions.startReason')
+                ->etc());
+    }
+
+    public function test_the_tab_asked_for_is_the_one_read(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('tasks.task', ['task' => $task->number, 'section' => 'proofs']))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('reader.tab', 'proofs')
+                ->has('reader.task.proofs')
+                ->missing('reader.task.waitActions')
+                ->missing('reader.task.logs')
+                ->etc());
+    }
+
+    public function test_the_list_alone_opens_no_task(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())->get(route('tasks.list'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(TasksController::PAGE)->where('reader', null)->etc(),
+        );
     }
 
     protected static function bootedDomains(): array
@@ -50,7 +99,7 @@ final class TaskGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $task = $journal->owner()->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->owner()->installProfiles()->fixtures(TaskFixtures::class)->createTask('Ship the dock');
 
         return RouteCall::as(Caller::User)
             ->parameters(['task' => $task->number]);

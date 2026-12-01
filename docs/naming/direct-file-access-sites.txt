@@ -21,7 +21,4 @@ exempt GatewayBinary app/Sharing/Support/Gateways/NgrokGateway.php is_executable
 exempt GatewayBinary app/Sharing/Support/Gateways/NgrokGateway.php is_file()
 exempt GatewayBinary app/Sharing/Support/Gateways/TunlerGateway.php is_executable()
 exempt GatewayBinary app/Sharing/Support/Gateways/TunlerGateway.php is_file()
-exempt HostSecretFile app/Hosts/HostSecret.php file_get_contents()
-exempt HostSecretFile app/Hosts/HostSecret.php fileperms()
-exempt HostSecretFile app/Hosts/HostSecret.php is_file()
 exempt UserNamedFile app/Console/Commands/ProcessExportCommand.php file_put_contents()

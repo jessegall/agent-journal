@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Profiles;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Models\Profiles\Profile;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -30,7 +30,7 @@ final class InstallBuiltInProfilesTest extends TestCase
         $installed = Profile::query()->count();
         $this->journal->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallBuiltInProfilesCommand());
 
-        $this->assertTrue(Profile::query()->where('key', 'main-agent')->exists());
+        $this->assertTrue(Profile::query()->where('key', 'agent')->exists());
         $this->assertSame($installed, Profile::query()->count());
     }
 }

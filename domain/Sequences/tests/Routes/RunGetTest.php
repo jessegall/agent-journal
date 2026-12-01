@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\Routes;
 
+use Domain\Sequences\Http\Controllers\SequencesController;
 use Domain\Sequences\SequencesDomain;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtures;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -19,6 +21,18 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'sequences.run')]
 final class RunGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_the_run_asked_for_is_read_beside_its_actors_runs(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $run = $journal->fixtures(SequenceFixtures::class)->createRun('Release', ['Build', 'Ship']);
+
+        $this->actingAs($journal->ownerUser())->get(route('sequences.run', ['run' => $run->number]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(SequencesController::RUNS_PAGE)
+                ->where('run.number', $run->number)
+                ->where('run.steps', ['Build', 'Ship'])
+                ->etc());
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(SequencesDomain::class);
@@ -26,7 +40,7 @@ final class RunGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
 
         $run = $journal->fixtures(SequenceFixtures::class)->createRun('Release', ['Build', 'Ship']);
 

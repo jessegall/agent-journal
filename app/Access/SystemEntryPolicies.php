@@ -28,7 +28,6 @@ final class SystemEntryPolicies implements SystemEntryPoliciesContract
         'built-in profiles' => [],
         'number install' => [],
         'desk install' => [],
-        'main agent install' => [],
         'driver switch' => [],
         'account reconciliation' => [],
     ];

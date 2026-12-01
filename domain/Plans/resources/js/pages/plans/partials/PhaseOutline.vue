@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref, useId, watch } from 'vue';
-import Button from '@library/Button';
-import CountedProgress from '@library/CountedProgress';
-import Disclosure from '@library/Disclosure';
-import { useWindowReload } from '@library/useWindowQuery';
-import type { PhaseHeadingData, PlanOutlineData } from '@generated/types/plans';
-import PhaseTaskList from './PhaseTaskList.vue';
-import { currentPhaseRule, progressText } from '../../../planLooks';
-import { usePhasePages } from '../../../usePhasePages';
+import { nextTick, reactive, ref, useId, watch } from "vue";
+import Button from "@library/Button";
+import CountedProgress from "@library/CountedProgress";
+import Disclosure from "@library/Disclosure";
+import { useRecordQuery } from "@library/useRecordQuery";
+import type { PhaseHeadingData, PlanOutlineData } from "@generated/types/plans";
+import PhaseTaskList from "./PhaseTaskList.vue";
+import { currentPhaseRule, progressText } from "../../../planLooks";
+import { usePhasePages } from "../../../usePhasePages";
 
 /**
  * A plan's phases in their order, a page of headings at a time: each heading with its counted progress, the Current
@@ -16,31 +16,24 @@ import { usePhasePages } from '../../../usePhasePages';
 const props = defineProps<{ outline: PlanOutlineData }>();
 
 const idPrefix = useId();
-const reload = useWindowReload();
-const { phases: pages, open, loadMore, retry, announcement } = usePhasePages(
-    () => props.outline.phaseTasks,
-    true,
-);
+const reload = useRecordQuery();
+const { phases: pages, open, loadMore, retry, announcement } = usePhasePages(() => props.outline.phaseTasks, true);
 const headings = ref<PhaseHeadingData[]>([]);
 const nextPhasesAfter = ref<string | undefined>(undefined);
-const askedPhasesAfter = ref('0');
+const askedPhasesAfter = ref("0");
 const isLoadingPhases = ref(false);
 const expanded = reactive(new Set<string>());
 
 watch(
     () => props.outline,
     (outline) => {
-        const byNumber = new Map(
-            headings.value.map((heading) => [heading.number, heading]),
-        );
+        const byNumber = new Map(headings.value.map((heading) => [heading.number, heading]));
 
         for (const heading of outline.phases) {
             byNumber.set(heading.number, heading);
         }
 
-        headings.value = [...byNumber.values()].sort(
-            (first, second) => Number(first.number) - Number(second.number),
-        );
+        headings.value = [...byNumber.values()].sort((first, second) => Number(first.number) - Number(second.number));
 
         if (outline.phasesAfter === askedPhasesAfter.value) {
             nextPhasesAfter.value = outline.nextPhasesAfter;
@@ -83,10 +76,7 @@ function loadMorePhases(): void {
 
     askedPhasesAfter.value = nextPhasesAfter.value;
     isLoadingPhases.value = true;
-    reload(
-        { phases_after: nextPhasesAfter.value },
-        { onNetworkError: failPhases, onHttpException: failPhases },
-    );
+    reload({ phases_after: nextPhasesAfter.value }, { onNetworkError: failPhases, onHttpException: failPhases });
 }
 </script>
 
@@ -106,20 +96,12 @@ function loadMorePhases(): void {
                             :controls="`${headingId(heading.number)}-tasks`"
                             @toggle="toggle(heading)"
                         >
-                            <span class="tabular-nums"
-                                >Phase {{ heading.number }}</span
-                            >
-                            <span class="[overflow-wrap:anywhere]">{{
-                                heading.title
-                            }}</span>
+                            <span class="tabular-nums">Phase {{ heading.number }}</span>
+                            <span class="[overflow-wrap:anywhere]">{{ heading.title }}</span>
                         </Disclosure>
                     </h3>
                     <template v-if="heading.isCurrent">
-                        <span
-                            class="text-small font-medium text-text-2"
-                            :title="currentPhaseRule"
-                            >Current phase</span
-                        >
+                        <span class="text-small font-medium text-text-2" :title="currentPhaseRule">Current phase</span>
                     </template>
                     <CountedProgress
                         :owner="`phase ${heading.number}`"
@@ -150,11 +132,7 @@ function loadMorePhases(): void {
         </ol>
         <template v-if="nextPhasesAfter !== undefined">
             <div>
-                <Button
-                    size="small"
-                    variant="bordered"
-                    :pending="isLoadingPhases"
-                    @click="loadMorePhases"
+                <Button size="small" variant="bordered" :pending="isLoadingPhases" @click="loadMorePhases"
                     >More phases</Button
                 >
             </div>

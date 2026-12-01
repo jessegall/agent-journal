@@ -1,33 +1,16 @@
 import { router } from "@inertiajs/vue3";
-import { isWindowShown, setWindowFields } from "@library/useWindowQuery";
-
-const HOME_CHAT_PROP = "window_chat_conversation";
+import { conversation, startPair } from "@generated/routes/chat";
 
 /**
- * Selects the agent in Home's bar and updates the conversation if the preview is visible.
+ * Opens the viewer's chat with an agent on its own page, addressed by its inbox; with no chat yet it is started first,
+ * and the start opens it.
  */
-export function chooseHomeChat(bar: string, agentId: string, sessionId: string | null): void {
-  setWindowFields("chat.conversation", {
-    agent: agentId,
-    session: sessionId ?? undefined,
-    inbox: undefined,
-    read: undefined,
-    dock: undefined,
-  });
-  const only = isWindowShown(HOME_CHAT_PROP) ? [HOME_CHAT_PROP, bar] : [bar];
-  router.reload({ only });
-}
+export function chooseChat(agent: { id: string; inboxId: string | null }): void {
+    if (agent.inboxId !== null) {
+        router.visit(conversation(agent.inboxId));
 
-/**
- * Selects the conversation on its full address.
- */
-export function chooseChat(agentId: string, sessionId: string | null): void {
-  setWindowFields("chat.conversation", {
-    agent: agentId,
-    session: sessionId ?? undefined,
-    inbox: undefined,
-    read: undefined,
-    dock: undefined,
-  });
-  router.reload({ only: ["page"] });
+        return;
+    }
+
+    router.post(startPair().url, { agentId: agent.id });
 }

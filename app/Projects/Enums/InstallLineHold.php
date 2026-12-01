@@ -16,7 +16,7 @@ enum InstallLineHold: string
     public function sentence(): string
     {
         return match ($this) {
-            self::SwitchedOff => 'Switch on Connect projects on other machines in Settings first.',
+            self::SwitchedOff => 'Switch on Connect projects on other machines above first.',
             self::OriginNotHttps => 'The server address is not an https address; set JOURNAL_SERVER_ORIGIN.',
             self::NoRelease => 'No host release this server can offer is published yet.',
         };

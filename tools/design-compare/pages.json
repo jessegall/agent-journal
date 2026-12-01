@@ -1,13 +1,10 @@
 {
-    "web.home": {
+    "home": {
         "views": [
             "ended-chat",
             "helper-start-line",
-            "home-agent-bar",
             "home-chat",
             "home-composer",
-            "home-docked-activity",
-            "home-floating-activity",
             "new-chat-files",
             "new-chat-project",
             "problems-console",
@@ -80,18 +77,13 @@
             "settings-connect"
         ]
     },
-    "connections.connect": {
-        "noDesign": "The design connects a project from Settings, which the settings-connect view compares."
-    },
     "rules.list": {
         "noDesign": "The design draws no Rules page yet."
     },
     "connections.projects": {
         "noDesign": "The design draws no Projects page yet."
     },
-    "connections.integrations": {
-        "views": [
-            "integrations"
-        ]
+    "accounts.skills": {
+        "noDesign": "The Skills page was built from the Design canvas; the comparison has no view of it yet."
     }
 }

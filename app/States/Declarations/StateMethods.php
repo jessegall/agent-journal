@@ -137,8 +137,7 @@ final class StateMethods
         }
 
         if (! $this->answersAsHooksDo($method)) {
-            throw InvalidStateMethod::for($method, 'must return void or what a hook returns: an AnswerPart, a Command, '
-                .'an Event, an AgentState to push or a Generator of them, never null, an array or an iterable.');
+            throw InvalidStateMethod::for($method, 'must return void or what a hook returns: an AnswerPart, a Command, an Event, an AgentState to push or a Generator of them, never null, an array or an iterable.');
         }
 
         return $event->name();
@@ -254,8 +253,7 @@ final class StateMethods
             ->getOrElse(false);
 
         if ($isStateMoment && $declaresMany) {
-            throw InvalidStateMethod::for($method, 'must declare several answers as a Generator, never an array or '
-                .'an iterable.');
+            throw InvalidStateMethod::for($method, 'must declare several answers as a Generator, never an array or an iterable.');
         }
     }
 

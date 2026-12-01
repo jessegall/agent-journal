@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\CommandRules\Enums\ReceiptStatus;
-use App\Terminals\Commands\SaveLayout\SaveLayoutCommand;
-use App\Terminals\Data\LayoutShape;
-use Tests\Commands\Terminals\SaveLayoutTest;
+use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
+use App\Settings\SettingRegistry;
+use App\Settings\Values\SettingReference;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\TestJournal;
@@ -24,7 +24,7 @@ final class JournalReceiptsTest extends TestCase
     public function test_a_keyed_command_leaves_a_completed_receipt_that_replays_its_reply(): void
     {
         $this->journal->owner();
-        $command = new SaveLayoutCommand('Writing', LayoutShape::from(SaveLayoutTest::shape('chat')));
+        $command = new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0);
         $reply = $this->journal->run($command, 'key-1');
 
         $receipt = $this->journal->commandReceipt($command, 'key-1');
@@ -35,7 +35,7 @@ final class JournalReceiptsTest extends TestCase
     public function test_another_user_sees_no_receipt_under_the_same_key(): void
     {
         $this->journal->owner()->user('Sam');
-        $command = new SaveLayoutCommand('Writing', LayoutShape::from(SaveLayoutTest::shape('chat')));
+        $command = new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0);
         $this->journal->run($command, 'key-1');
 
         $this->journal->actAs('Sam')->assertNoReceipt($command, 'key-1');

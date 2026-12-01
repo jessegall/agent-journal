@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { ShareControlsPartData } from '@generated/types/sharing';
-import { keyedPost } from '@library/keyedPost';
-import { revealShareLink } from '@generated/routes/sharing';
-import { router, usePage } from '@inertiajs/vue3';
-import FormErrors from '@library/FormErrors';
-import Button from '@library/Button';
-import { ref, watch } from 'vue';
+import type { ShareControlsPartData } from "@generated/types/sharing";
+import { keyedPost } from "@library/keyedPost";
+import { revealShareLink } from "@generated/routes/sharing";
+import { router, usePage } from "@inertiajs/vue3";
+import FormErrors from "@library/FormErrors";
+import Button from "@library/Button";
+import { ref, watch } from "vue";
 
 /**
  * A share's direct controls as a native part of its page: reveal and copy its address, retry and revoke. The address
@@ -36,7 +36,7 @@ function reveal(): void {
     keyedPost(revealShareLink(props.id).url, {}, crypto.randomUUID(), {
         onAccepted: (flash) => {
             const url = flash.revealedLink;
-            revealed.value = typeof url === 'string' ? url : null;
+            revealed.value = typeof url === "string" ? url : null;
             revealFailed.value = revealed.value === null;
         },
         onRefused: () => (revealFailed.value = true),
@@ -58,7 +58,7 @@ function retry(): void {
         `/sharing/shares/${props.id}/retry`,
         {},
         {
-            headers: { 'Idempotency-Key': crypto.randomUUID() },
+            headers: { "Idempotency-Key": crypto.randomUUID() },
             preserveScroll: true,
         },
     );
@@ -67,7 +67,7 @@ function retry(): void {
 function revoke(): void {
     revealed.value = null;
     router.delete(`/sharing/shares/${props.id}`, {
-        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        headers: { "Idempotency-Key": crypto.randomUUID() },
         preserveScroll: true,
     });
 }
@@ -81,15 +81,11 @@ function revoke(): void {
                 <template v-if="revealed">
                     <div class="flex items-center gap-2">
                         <code>{{ revealed }}</code>
-                        <Button type="button" @click="copy">{{
-                            copied ? 'Copied' : 'Copy'
-                        }}</Button>
+                        <Button type="button" @click="copy">{{ copied ? "Copied" : "Copy" }}</Button>
                     </div>
                 </template>
                 <template v-else>
-                    <Button type="button" @click="reveal"
-                        >Reveal address</Button
-                    >
+                    <Button type="button" @click="reveal">Reveal address</Button>
                 </template>
                 <template v-if="revealFailed">
                     <p>The address is not available.</p>
@@ -101,9 +97,7 @@ function revoke(): void {
                 <Button type="button" @click="retry">Retry</Button>
             </template>
             <template v-if="canRevoke">
-                <Button type="button" @click="revoke">{{
-                    status === 'proposed' ? 'Dismiss' : 'Revoke'
-                }}</Button>
+                <Button type="button" @click="revoke">{{ status === "proposed" ? "Dismiss" : "Revoke" }}</Button>
             </template>
         </div>
     </div>

@@ -20,8 +20,7 @@ final class ClientResolverInvalid extends ClientDeclarationError
     {
         return new self(
             sprintf(
-                '%s names the resolver %s, whose constructor takes more than one form request; a resolver reads one '
-                    .'request.',
+                '%s names the resolver %s, whose constructor takes more than one form request; a resolver reads one request.',
                 $declaration,
                 $resolver,
             ),
@@ -58,17 +57,6 @@ final class ClientResolverInvalid extends ClientDeclarationError
                 $declaration,
                 $dataClass,
                 $owner,
-            ),
-        );
-    }
-
-    public static function controllerNotOwned(string $declaration, string $controller): self
-    {
-        return new self(
-            sprintf(
-                '%s names the controller %s, which is not an invokable class of the declaring domain.',
-                $declaration,
-                $controller,
             ),
         );
     }

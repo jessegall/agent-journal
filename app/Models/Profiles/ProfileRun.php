@@ -7,14 +7,12 @@ namespace App\Models\Profiles;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Accounts\ProfileRunFinished;
-use App\Events\Accounts\ProfileRunResumed;
 use App\Events\Accounts\ProfileRunStarted;
 use App\Events\Accounts\ProfileRunSuspended;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
 use App\Profiles\Enums\ProfileRunStatus;
-use App\Profiles\Exceptions\ProfileRunRefused;
 use App\Reads\Values\RelationRead;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
@@ -143,21 +141,6 @@ final class ProfileRun extends JournalModel implements ReadableModel
     }
 
     /**
-     * The step the run waited for is reported: the run goes on.
-     *
-     * @throws ProfileRunRefused when the run does not wait for this step
-     */
-    public function resumeAfter(string $reference): void
-    {
-        $this->assertAwaiting($reference);
-
-        $this->status = ProfileRunStatus::Running;
-        $this->awaited_step = null;
-        $this->saveAndAssert();
-        $this->raise(new ProfileRunResumed($this->id));
-    }
-
-    /**
      * Ends the run in a finished state with what it told the actor and how many unchanged returns led to it.
      */
     public function finish(ProfileRunStatus $status, string $message, int $unchangedReturns): void
@@ -233,20 +216,6 @@ final class ProfileRun extends JournalModel implements ReadableModel
     public function results(): HasMany
     {
         return $this->hasMany(ProfileStepResult::class);
-    }
-
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a resume of a run that is not suspended on that step.
-     *
-     * @throws ProfileRunRefused
-     */
-    private function assertAwaiting(string $reference): void
-    {
-        if ($this->status !== ProfileRunStatus::Suspended || $this->awaited_step !== $reference) {
-            throw ProfileRunRefused::stepNotAwaited($this->id, $reference);
-        }
     }
 
     // ----------[ Internals ]----------

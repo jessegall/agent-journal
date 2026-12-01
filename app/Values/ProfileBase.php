@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Values;
 
-use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\ExecutionModeType;
 use App\Exceptions\BuiltInProfileMissing;
@@ -40,22 +39,20 @@ final readonly class ProfileBase
         // What its sessions may use in a container on a server; locally every start keeps the defaults.
         public ExecutionBudgets $containedBudgets,
         // Whether its driver is its container's own terminal process, which the host attaches to, again after a
-        // restart: the main agent's is; a subagent runs without a terminal.
+        // restart: the agent's is; a subagent runs without a terminal.
         public bool $isAttachable,
-        // How its sessions run when a start names no driver type.
-        public DriverType $defaultDriverType,
     ) {}
 
     /**
-     * The main agent: it changes and runs the workspace on the protected host, coordinates the journal's work and
-     * keeps working while the journal is away.
+     * The agent the owner starts: it reads, changes and runs anything in its project, coordinates the journal's work
+     * and keeps working while the journal is away.
      */
-    public static function mainAgent(): self
+    public static function agent(): self
     {
         return new self(
-            'main-agent',
-            'Main agent',
-            'Changes and runs the project on this machine, and coordinates the journal\'s work.',
+            'agent',
+            'Agent',
+            'Reads, changes and runs anything in its project, and talks with you.',
             ModelTier::Inventive,
             [...self::looking(), ...self::changing(), AccessType::Delegate, ...self::running()],
             [HostAccess::root('.', [...self::looking(), ...self::changing(), ...self::running()])],
@@ -64,9 +61,8 @@ final readonly class ProfileBase
             [],
             OfflineReplyMode::Neutral,
             true,
-            ExecutionBudgets::mainAgent(),
+            ExecutionBudgets::agent(),
             true,
-            DriverType::Headless,
         );
     }
 
@@ -89,7 +85,6 @@ final readonly class ProfileBase
             false,
             ExecutionBudgets::defaults(),
             false,
-            DriverType::Headless,
         );
     }
 
@@ -107,12 +102,11 @@ final readonly class ProfileBase
             [HostAccess::root('.', [...self::looking(), ...self::changing(), ...self::running()])],
             ExecutionModeType::RequiredContainer,
             true,
-            [StopCondition::cleanWorktree()],
+            [],
             OfflineReplyMode::Refuse,
             false,
             ExecutionBudgets::defaults(),
             false,
-            DriverType::Headless,
         );
     }
 
@@ -122,7 +116,7 @@ final readonly class ProfileBase
     public static function all(): array
     {
         return [
-            self::mainAgent(),
+            self::agent(),
             self::writingSubagent(),
             self::readOnlySubagent(),
         ];

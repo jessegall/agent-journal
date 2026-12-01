@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace Tests\Middleware;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Commands\CreateAgent\CreateAgentCommand;
 use App\Bus\CommandCall;
 use App\Bus\CommandMiddleware\GuardCommandProject;
 use App\Bus\Exceptions\CrossProjectWrite;
+use App\CommandRules\Commands\SaveCommandAlias\SaveCommandAliasCommand;
 use App\CommandRules\Enums\ReceiptStatus;
 use App\Exceptions\RecordUnavailable;
-use App\Models\Agents\Agent;
+use App\Models\CommandRules\CommandAlias;
 use App\Projects\CurrentProject;
 use App\Projects\Values\NoProject;
-use App\Projects\Values\ProjectWorkspace;
 use App\Values\ProjectOwner;
 use App\Values\ProjectSelection;
 use Tests\Fixtures\Projects\OwnedWrite;
@@ -38,8 +37,7 @@ final class GuardCommandProjectTest extends TestCase
     public function test_an_agent_naming_another_project_is_refused_with_a_receipt_and_no_row(): void
     {
         $this->journal->owner()->project('Shop')->environment('Shop floor', 'Shop')->agent('Ada')->actAs('Ada');
-        $workspace = $this->journal->environmentCalled('Shop floor')->installation_workspace;
-        $command = new CreateAgentCommand('Stranger', 'main-agent', $workspace);
+        $command = new SaveCommandAliasCommand($this->journal->projectCalled('Shop')->id, 'stranger', 'git status', []);
 
         $this->journal->assertRefused(CrossProjectWrite::class, fn () => $this->journal->run($command, 'key-1'));
 
@@ -47,7 +45,7 @@ final class GuardCommandProjectTest extends TestCase
             $this->journal->commandReceipt($command, 'key-1'),
             ReceiptStatus::Refused,
         );
-        $this->assertSame(0, Agent::query()->where('name', 'Stranger')->count());
+        $this->assertSame(0, CommandAlias::query()->withoutGlobalScopes()->where('name', 'stranger')->count());
     }
 
     public function test_an_agent_writes_its_own_project_and_not_global(): void
@@ -79,15 +77,7 @@ final class GuardCommandProjectTest extends TestCase
     public function test_a_project_that_does_not_exist_is_refused_as_unavailable(): void
     {
         $this->journal->owner()->inAllProjects();
-        $local = $this->localWorkspace();
-        $workspace = new ProjectWorkspace(
-            self::MISSING_PROJECT,
-            $local->environmentId,
-            $local->sourceType,
-            $local->sourceId,
-            $local->mode,
-        );
-        $command = new CreateAgentCommand('Stranger', 'main-agent', $workspace);
+        $command = new SaveCommandAliasCommand(self::MISSING_PROJECT, 'stranger', 'git status', []);
 
         $this->journal->assertRefused(RecordUnavailable::class, fn () => $this->journal->run($command));
     }

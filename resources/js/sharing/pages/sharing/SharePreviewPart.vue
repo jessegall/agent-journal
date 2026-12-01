@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import type { SharePreviewData } from '@generated/types/sharing';
-import { useForm } from '@inertiajs/vue3';
-import Button from '@library/Button';
-import { withChoice } from '@library/choices';
-import FormErrors from '@library/FormErrors';
-import Select from '@library/Select';
-import Toggle from '@library/Toggle';
-import { formSendingHooks } from '@library/usePageChanges';
-import { computed, ref } from 'vue';
-import UpdateLiveShareButton from './partials/UpdateLiveShareButton.vue';
+import type { SharePreviewData } from "@generated/types/sharing";
+import { useForm } from "@inertiajs/vue3";
+import Button from "@library/Button";
+import { withChoice } from "@library/choices";
+import FormErrors from "@library/FormErrors";
+import Select from "@library/Select";
+import Toggle from "@library/Toggle";
+import { formSendingHooks } from "@library/usePageChanges";
+import { computed, ref } from "vue";
+import UpdateLiveShareButton from "./partials/UpdateLiveShareButton.vue";
 
 /**
  * The share preview's choices: which linked records go with the shared one, Save preview, and the confirmations of a
@@ -22,9 +22,7 @@ const data = computed(() => ({ ...props }));
 const form = useForm({
     selected:
         data.value.savedPreview?.selectedIds ??
-        data.value.candidates
-            .filter((candidate) => candidate.isShared)
-            .map((candidate) => candidate.id),
+        data.value.candidates.filter((candidate) => candidate.isShared).map((candidate) => candidate.id),
 });
 
 /**
@@ -35,22 +33,22 @@ function choose(id: string, isChosen: boolean): void {
 }
 
 function save(): void {
-    form.post(
-        `/sharing/${encodeURIComponent(data.value.rootReference)}/previews`,
-        { preserveScroll: true, ...formSendingHooks() },
-    );
+    form.post(`/sharing/${encodeURIComponent(data.value.rootReference)}/previews`, {
+        preserveScroll: true,
+        ...formSendingHooks(),
+    });
 }
 
 const durations = [
-    { label: '1 hour', minutes: 60 },
-    { label: '1 day', minutes: 1440 },
-    { label: '7 days', minutes: 10080 },
-    { label: '30 days', minutes: 43200 },
+    { label: "1 hour", minutes: 60 },
+    { label: "1 day", minutes: 1440 },
+    { label: "7 days", minutes: 10080 },
+    { label: "30 days", minutes: 43200 },
 ] as const;
 
 const minutes = ref<number>(10080);
 
-const confirm = useForm({ previewId: '', previewDigest: '', minutes: 10080 });
+const confirm = useForm({ previewId: "", previewDigest: "", minutes: 10080 });
 const confirmationKeys = new Map<string, string>();
 
 /**
@@ -75,7 +73,7 @@ function confirmTo(url: string): void {
     confirm.previewDigest = saved.digest;
     confirm.minutes = minutes.value;
     confirm.post(url, {
-        headers: { 'Idempotency-Key': keyOf(saved.id, url, minutes.value) },
+        headers: { "Idempotency-Key": keyOf(saved.id, url, minutes.value) },
         preserveScroll: true,
     });
 }
@@ -118,11 +116,7 @@ function confirmTo(url: string): void {
                         <Button
                             type="button"
                             :disabled="confirm.processing"
-                            @click="
-                                confirmTo(
-                                    `/sharing/${encodeURIComponent(data.rootReference)}/shares`,
-                                )
-                            "
+                            @click="confirmTo(`/sharing/${encodeURIComponent(data.rootReference)}/shares`)"
                             >Share</Button
                         >
                     </template>
@@ -133,18 +127,11 @@ function confirmTo(url: string): void {
                             @confirm-to="confirmTo"
                         />
                     </template>
-                    <template
-                        v-for="proposal in data.openProposals"
-                        :key="proposal.id"
-                    >
+                    <template v-for="proposal in data.openProposals" :key="proposal.id">
                         <Button
                             type="button"
                             :disabled="confirm.processing"
-                            @click="
-                                confirmTo(
-                                    `/sharing/shares/${proposal.id}/approval`,
-                                )
-                            "
+                            @click="confirmTo(`/sharing/shares/${proposal.id}/approval`)"
                             >Approve proposal {{ proposal.number }}</Button
                         >
                     </template>
@@ -153,12 +140,7 @@ function confirmTo(url: string): void {
             </section>
         </template>
         <form class="flex gap-2" @submit.prevent="save">
-            <Button
-                type="submit"
-                :pending="form.processing"
-                :disabled="form.processing"
-                >Save preview</Button
-            >
+            <Button type="submit" :pending="form.processing" :disabled="form.processing">Save preview</Button>
             <FormErrors :errors="form.errors" />
         </form>
     </div>

@@ -18,6 +18,7 @@ use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use League\CommonMark\Extension\CommonMark\Node\Block\IndentedCode;
 use League\CommonMark\Extension\CommonMark\Node\Block\ListItem;
+use League\CommonMark\Extension\InlinesOnly\InlinesOnlyExtension;
 use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Node\Block\AbstractBlock;
 use League\CommonMark\Node\Block\Document;
@@ -358,6 +359,28 @@ final readonly class MarkdownText
     }
 
     /**
+     * HTML for one line of Markdown drawn inside a block of its own, such as a document's paragraph: its emphasis, code
+     * and links, with no paragraph around it, made safe the same way as a body.
+     */
+    public static function inlineHtmlOf(string $text): string
+    {
+        $environment = self::safeEnvironment([]);
+
+        $environment->addExtension(new InlinesOnlyExtension());
+
+        return rtrim(self::converted($environment, $text), "\n");
+    }
+
+    /**
+     * HTML for a message, made safe as any body, where each line break the writer made stays a line break, as a message
+     * is written line by line.
+     */
+    public static function messageHtmlOf(string $text): string
+    {
+        return self::converted(self::coreEnvironment(['renderer' => ['soft_break' => "<br />\n"]]), $text);
+    }
+
+    /**
      * HTML for text shown to the public through a share: safe as any body, and with every link that does not leave for
      * an http or https address shown as its plain text, since no server-approved path stands behind it.
      */
@@ -376,9 +399,7 @@ final readonly class MarkdownText
      */
     private static function rendered(string $text, int|null $firstLine): string
     {
-        $environment = new Environment(['html_input' => 'escape', 'allow_unsafe_links' => false]);
-
-        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment = self::coreEnvironment([]);
 
         if ($firstLine !== null) {
             $environment->addEventListener(
@@ -387,8 +408,45 @@ final readonly class MarkdownText
             );
         }
 
-        $html = (string) new MarkdownConverter($environment)->convert($text);
+        return self::converted($environment, $text);
+    }
 
+    /**
+     * The text converted in the environment, with each image shown as a link and every link opened safely.
+     */
+    private static function converted(Environment $environment, string $text): string
+    {
+        return self::withSafeLinks((string) new MarkdownConverter($environment)->convert($text));
+    }
+
+    /**
+     * A safe environment that reads the whole of CommonMark: blocks as well as inline text.
+     *
+     * @param  array<string, mixed>  $settings
+     */
+    private static function coreEnvironment(array $settings): Environment
+    {
+        $environment = self::safeEnvironment($settings);
+        $environment->addExtension(new CommonMarkCoreExtension());
+
+        return $environment;
+    }
+
+    /**
+     * An environment that escapes raw HTML and drops unsafe links, with the given settings beside them.
+     *
+     * @param  array<string, mixed>  $settings
+     */
+    private static function safeEnvironment(array $settings): Environment
+    {
+        return new Environment(['html_input' => 'escape', 'allow_unsafe_links' => false, ...$settings]);
+    }
+
+    /**
+     * Rendered HTML with each image shown as a link and every link opened without its opener or referrer.
+     */
+    private static function withSafeLinks(string $html): string
+    {
         $html = (string) preg_replace(
             '/<img src="([^"]*)" alt="([^"]*)"[^>]*>/',
             '<a href="$1" rel="noopener noreferrer">$2</a>',

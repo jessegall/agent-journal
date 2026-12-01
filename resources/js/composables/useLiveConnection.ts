@@ -1,24 +1,24 @@
-import { notifyChatAccessEnded } from '@/library/chatAccess';
-import { notifyRunningCommand } from '@/library/runningCommands';
-import { useAppContext } from '@/framework/appContext';
-import { onBeforeUnmount, onMounted, readonly, ref, watch } from 'vue';
-import type { LiveHandlers, UserConnection } from '@/echo';
-import { connectUser } from '@/echo';
-import { attachLiveConnection } from '@/framework/liveTransport';
-import { liveTrace } from './liveTrace';
-import { clearProtectedViews, purge } from './protectedView';
-import { followNotificationsSignal, reconcileNotifications } from './useNotifications';
-import { forgetPageChanges, markDirty, markShownPropsDirty, useLiveVisits } from './usePageChanges';
+import { notifyChatAccessEnded } from "@/library/chatAccess";
+import { notifyRunningCommand } from "@/library/runningCommands";
+import { useAppContext } from "@/framework/appContext";
+import { onBeforeUnmount, onMounted, readonly, ref, shallowRef, watch } from "vue";
+import type { LiveHandlers, UserConnection } from "@/echo";
+import { connectUser } from "@/echo";
+import { attachLiveConnection } from "@/framework/liveTransport";
+import { liveTrace } from "./liveTrace";
+import { clearProtectedViews, purge } from "./protectedView";
+import { followNotificationsSignal, reconcileNotifications } from "./useNotifications";
+import { forgetPageChanges, markDirty, markShownPropsDirty, useLiveVisits } from "./usePageChanges";
 
 /**
  * Where the tab's live connection stands: connecting until the transport and the private channel are both signed in
  * to, subscribed after that, and refused when the channel sign-in failed. Each sign-in to the channel counts one
  * subscription generation.
  */
-export type LiveStage = 'connecting' | 'subscribed' | 'refused';
+export type LiveStage = "connecting" | "subscribed" | "refused";
 
 export class LiveConnectionState {
-    readonly stage = ref<LiveStage>('connecting');
+    readonly stage = ref<LiveStage>("connecting");
 
     readonly generation = ref(0);
 
@@ -28,10 +28,10 @@ export class LiveConnectionState {
      */
     subscribed(): void {
         this.generation.value++;
-        this.stage.value = 'subscribed';
+        this.stage.value = "subscribed";
 
         if (this.generation.value === 1) {
-            markDirty('catch-up');
+            markDirty();
 
             return;
         }
@@ -43,16 +43,16 @@ export class LiveConnectionState {
      * The transport went away: what protected views show is cleared at once, and read again once signed in again.
      */
     lost(): void {
-        this.stage.value = 'connecting';
+        this.stage.value = "connecting";
         clearProtectedViews();
     }
 
     refused(): void {
-        this.stage.value = 'refused';
+        this.stage.value = "refused";
     }
 
     restart(): void {
-        this.stage.value = 'connecting';
+        this.stage.value = "connecting";
     }
 }
 
@@ -65,13 +65,16 @@ export const liveStage = readonly(state.stage);
  */
 export const liveGeneration = readonly(state.generation);
 
-let reconnect: (() => void) | undefined;
+/**
+ * How the mounted shell opens its connection again; nothing while no shell is mounted.
+ */
+const reconnect = shallowRef<() => void>(() => undefined);
 
 /**
  * Opens the connection again after its channel sign-in was refused.
  */
 export function retryLiveConnection(): void {
-    reconnect?.();
+    reconnect.value();
 }
 
 /**
@@ -84,7 +87,8 @@ export function useLiveConnection(): void {
     useLiveVisits();
 
     function handlersFor(isCurrent: () => boolean): LiveHandlers {
-        const whileCurrent = <Arguments extends unknown[]>(run: (...values: Arguments) => void) =>
+        const whileCurrent =
+            <Arguments extends unknown[]>(run: (...values: Arguments) => void) =>
             (...values: Arguments) => {
                 if (isCurrent()) {
                     run(...values);
@@ -110,7 +114,10 @@ export function useLiveConnection(): void {
 
     function open(userId: string): void {
         state.restart();
-        const opened: UserConnection = connectUser(userId, handlersFor(() => connection === opened));
+        const opened: UserConnection = connectUser(
+            userId,
+            handlersFor(() => connection === opened),
+        );
         connection = opened;
         attachLiveConnection(opened);
     }
@@ -137,7 +144,7 @@ export function useLiveConnection(): void {
 
     onMounted(() => {
         window.journalLiveTrace = liveTrace;
-        reconnect = () => {
+        reconnect.value = () => {
             const userId = connection?.userId;
             connection?.leave();
             connection = undefined;
@@ -151,7 +158,7 @@ export function useLiveConnection(): void {
         watch(() => viewer.value.id, follow);
     });
     onBeforeUnmount(() => {
-        reconnect = undefined;
+        reconnect.value = () => undefined;
         follow(undefined);
     });
 }

@@ -3,19 +3,19 @@
  * see in the browser console which stage of a delivery was missed. It holds no message text and no record ids.
  */
 export type LiveTraceStep =
-    | 'transport connected'
-    | 'transport lost'
-    | 'subscription authorized'
-    | 'subscription refused'
-    | 'foreign channel refused'
-    | 'signal received'
-    | 'chat access ended'
-    | 'read started'
-    | 'read applied'
-    | 'read failed'
-    | 'read timed out'
-    | 'read cancelled'
-    | 'read resumed';
+    | "transport connected"
+    | "transport lost"
+    | "subscription authorized"
+    | "subscription refused"
+    | "foreign channel refused"
+    | "signal received"
+    | "chat access ended"
+    | "read started"
+    | "read applied"
+    | "read failed"
+    | "read timed out"
+    | "read cancelled"
+    | "read resumed";
 
 export type LiveTraceEntry = { at: string; step: LiveTraceStep };
 

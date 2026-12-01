@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Http\View;
+
+use App\Data\Pages\RecordCard;
+use Domain\Comments\Data\RecordCommentsPartData;
+use Domain\Documents\Data\RecordInspection;
+use Domain\Documents\Data\ReportView;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The report open on its own page: the report, its text as safe HTML, the tab it was opened at and that tab's content,
+ * its comments and whether it is shared publicly, its links or its details; a tab not open is not read.
+ */
+#[TypeScript]
+final class ReportRecordView extends Data
+{
+    /**
+     * @param  list<RecordCard>|null  $links
+     */
+    public function __construct(
+        public readonly ReportView $report,
+        public readonly string $bodyHtml,
+        public readonly string $tab,
+        public readonly bool|null $isPublic,
+        public readonly RecordCommentsPartData|null $comments,
+        public readonly array|null $links,
+        public readonly RecordInspection|null $details,
+    ) {}
+}

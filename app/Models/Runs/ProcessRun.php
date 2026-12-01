@@ -9,13 +9,16 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Processes\OutputReadAcknowledged;
 use App\Events\Processes\ProcessRunConsumed;
+use App\Events\Processes\ProcessRunEnded;
 use App\Events\Processes\ProcessRunLost;
 use App\Events\Processes\ProcessRunMarkedStale;
 use App\Events\Processes\ProcessRunOutcomeUserRevoked;
 use App\Events\Processes\ProcessRunOutlasted;
+use App\Events\Processes\ProcessRunSpawned;
 use App\Events\Processes\ProcessRunStopped;
 use App\Events\Processes\ProcessRunUpdateCounted;
 use App\Models\Access\User;
+use App\Models\Support\Accessor;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
@@ -30,11 +33,13 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Reads\Values\RelationRead;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
+use App\Values\EvidenceRange;
 use App\Values\ExecutionPlan;
 use App\Values\RunAdmission;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -42,7 +47,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $id
  * @property string $admission_id
  * @property RunMode $mode
- * @property string $project_id
+ * @property string|null $project_id
  * @property string|null $actor_type
  * @property string|null $actor_id
  * @property string $source_digest
@@ -63,6 +68,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $wait_veto_node
  * @property string $wait_veto_reason
  * @property int $foreground_seconds
+ * @property-read int $foreground_seconds_left
  * @property CarbonImmutable|null $consumed_at
  * @property CarbonImmutable|null $heartbeat_at
  * @property CarbonImmutable|null $shown_at
@@ -230,6 +236,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
 
         $this->started_at = CarbonImmutable::now();
         $this->saveAndAssert();
+        $this->raise(new ProcessRunSpawned($this->id));
     }
 
     /**
@@ -263,8 +270,16 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     }
 
     /**
-     * Records that the run was stopped and why; a stopped run never ends with a pass.
-     *
+     * Records that the run's supervisor reported its end, so it is no longer running.
+     */
+    public function markEnded(): void
+    {
+        $this->lifecycle = LifecycleStatus::Ended;
+        $this->save();
+        $this->raise(new ProcessRunEnded($this->id));
+    }
+
+    /**
      * Nothing more will come from the run's supervisor; its unfinished parts were marked lost.
      */
     public function markLost(): void
@@ -298,6 +313,14 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
         if ($this->isByActor($reader)) {
             $this->raise(new OutputReadAcknowledged($this->id));
         }
+    }
+
+    /**
+     * Whether it went on past its agent's wait under an output number, so its own reply reaches no one.
+     */
+    public function hasOutputNumber(): bool
+    {
+        return ProcessOutput::findOfRun($this->id) !== null;
     }
 
     /**
@@ -380,6 +403,14 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     }
 
     /**
+     * Whether someone asked the run to stop, from its page or as its agent's stop.
+     */
+    public function isStopRequested(): bool
+    {
+        return $this->stop_requested_at !== null;
+    }
+
+    /**
      * Whether the actor is the run's responsible actor or the user its request entitled to the outcome.
      */
     public function hasOutcomeFor(ActorReference $actor): bool
@@ -458,6 +489,32 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
         return [];
     }
 
+    /**
+     * Every byte each part of the run printed, one range for each stream it wrote, as a shell that showed it whole.
+     *
+     * @return list<EvidenceRange>
+     */
+    public function shownRanges(): array
+    {
+        $parts = $this->parts()->limit(self::PART_LIMIT)->get();
+
+        return array_merge([], ...$parts->map(fn (PartRun $part) => $part->shownRanges())->all());
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * How many seconds of its foreground wait are left, counted from its real start; the whole wait before it starts.
+     *
+     * @return Attribute<int, never>
+     */
+    protected function foregroundSecondsLeft(): Attribute
+    {
+        return Accessor::get(fn (): int => $this->started_at === null
+            ? $this->foreground_seconds
+            : max(0, $this->foreground_seconds - (int) $this->started_at->diffInSeconds(CarbonImmutable::now())));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -524,6 +581,21 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
 
     // ----------[ Queries ]----------
 
+    protected static function showsGlobalRows(): bool
+    {
+        return true;
+    }
+
+    /**
+     * The ids of every run of the actor, in any project, as a subquery.
+     *
+     * @return Builder<self>
+     */
+    public static function findIdsOfActor(string $actorId): Builder
+    {
+        return self::query()->withoutGlobalScopes()->ofActorId($actorId)->select('id');
+    }
+
     /**
      * The run with that id whichever actor owns it, for the journal's own work on a run it was handed.
      */
@@ -551,6 +623,14 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     protected function withAllParts(Builder $query): void
     {
         $query->with(['parts' => RelationRead::complete(max: self::PART_LIMIT)->constraint()]);
+    }
+
+    /**
+     * Whether the actor has a run that has not ended yet.
+     */
+    public static function hasUnfinishedOfActor(string $actorId): bool
+    {
+        return self::query()->withoutGlobalScopes()->ofActorId($actorId)->unfinished()->exists();
     }
 
     /**
@@ -582,6 +662,17 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
                 ->orWhere(fn (Builder $never) => $never
                     ->whereNull('heartbeat_at')
                     ->where('consumed_at', '<', $moment)));
+    }
+
+    /**
+     * The runs the actor started.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofActorId(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
     }
 
     /**

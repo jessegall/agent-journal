@@ -1,7 +1,7 @@
-import type { CompletionContext, CompletionResult } from '@codemirror/autocomplete';
-import type { Diagnostic } from '@codemirror/lint';
-import { StreamLanguage, type StreamParser } from '@codemirror/language';
-import type { Text } from '@codemirror/state';
+import type { CompletionContext, CompletionResult } from "@codemirror/autocomplete";
+import type { Diagnostic } from "@codemirror/lint";
+import { StreamLanguage, type StreamParser } from "@codemirror/language";
+import type { Text } from "@codemirror/state";
 
 /**
  * The editor's view of the script language, built from what the journal says it is: its keyword tokens, its objects
@@ -32,19 +32,19 @@ export function scriptHighlighting(vocabulary: ScriptVocabulary): StreamLanguage
                 return null;
             }
 
-            if (stream.match('#')) {
+            if (stream.match("#")) {
                 stream.skipToEnd();
 
-                return 'comment';
+                return "comment";
             }
 
             if (stream.match(/^"(?:[^"\\]|\\.)*"?/)) {
-                return 'string';
+                return "string";
             }
 
             const word = stream.match(/^[A-Za-z_][A-Za-z0-9_.-]*/);
 
-            if (typeof word !== 'object' || word === null) {
+            if (typeof word !== "object" || word === null) {
                 stream.next();
 
                 return null;
@@ -53,10 +53,10 @@ export function scriptHighlighting(vocabulary: ScriptVocabulary): StreamLanguage
             const text = word[0];
 
             if (keywords.has(text)) {
-                return 'keyword';
+                return "keyword";
             }
 
-            return text.includes('.') ? 'propertyName' : 'variableName';
+            return text.includes(".") ? "propertyName" : "variableName";
         },
     };
 
@@ -72,12 +72,12 @@ export function scriptCompletion(vocabulary: ScriptVocabulary) {
         const member = context.matchBefore(/[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z0-9_]*/);
 
         if (member !== null) {
-            const [object] = member.text.split('.');
+            const [object] = member.text.split(".");
             const members = vocabulary.members[object] ?? [];
 
             return {
                 from: member.from + object.length + 1,
-                options: members.map((name) => ({ label: name, type: 'property' })),
+                options: members.map((name) => ({ label: name, type: "property" })),
             };
         }
 
@@ -91,10 +91,10 @@ export function scriptCompletion(vocabulary: ScriptVocabulary) {
         const before = line.text.slice(0, context.pos - line.from).trimStart();
         const afterRun = /^RUN\s+\S*$/.test(before);
         const options = afterRun
-            ? vocabulary.commands.map((name) => ({ label: name, type: 'function' }))
+            ? vocabulary.commands.map((name) => ({ label: name, type: "function" }))
             : [
-                  ...vocabulary.keywords.map((name) => ({ label: name, type: 'keyword' })),
-                  ...Object.keys(vocabulary.members).map((name) => ({ label: name, type: 'variable' })),
+                  ...vocabulary.keywords.map((name) => ({ label: name, type: "keyword" })),
+                  ...Object.keys(vocabulary.members).map((name) => ({ label: name, type: "variable" })),
               ];
 
         return { from: word?.from ?? context.pos, options };
@@ -110,16 +110,16 @@ export function editorDiagnostics(document: Text, diagnostics: ScriptDiagnosticR
         .map((diagnostic): Diagnostic => {
             const line = document.line(diagnostic.line);
             const characters = Array.from(line.text);
-            const startUnits = characters.slice(0, Math.max(diagnostic.column - 1, 0)).join('').length;
+            const startUnits = characters.slice(0, Math.max(diagnostic.column - 1, 0)).join("").length;
             const lengthUnits = characters
                 .slice(Math.max(diagnostic.column - 1, 0), diagnostic.column - 1 + Math.max(diagnostic.length, 1))
-                .join('').length;
+                .join("").length;
             const from = Math.min(line.from + startUnits, line.to);
 
             return {
                 from,
                 to: Math.min(from + Math.max(lengthUnits, 1), line.to),
-                severity: 'error',
+                severity: "error",
                 message: `${diagnostic.code}: ${diagnostic.message}`,
             };
         });

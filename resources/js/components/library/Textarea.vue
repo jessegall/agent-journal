@@ -7,29 +7,29 @@ import { computed, useTemplateRef } from "vue";
  * parent that holds it by ref can focus() it and reach its element, to size it to its text.
  */
 const props = withDefaults(
-  defineProps<{
-    rows?: number;
-    invalid?: boolean;
-    bare?: boolean;
-    text?: "field" | "body";
-  }>(),
-  {
-    rows: 3,
-    invalid: false,
-    bare: false,
-    text: "field",
-  },
+    defineProps<{
+        rows?: number;
+        invalid?: boolean;
+        bare?: boolean;
+        text?: "field" | "body";
+    }>(),
+    {
+        rows: 3,
+        invalid: false,
+        bare: false,
+        text: "field",
+    },
 );
 const value = defineModel<string>({ default: "" });
 const look = computed(() => {
-  if (!props.bare) {
-    return "input min-h-17.5 resize-y";
-  }
+    if (!props.bare) {
+        return "input min-h-17.5 resize-y";
+    }
 
-  return [
-    "min-w-0 resize-none bg-transparent text-text outline-none placeholder:text-text-4",
-    props.text === "body" ? "text-body leading-[1.45]" : "text-field",
-  ];
+    return [
+        "min-w-0 resize-none bg-transparent text-text outline-none placeholder:text-text-4",
+        props.text === "body" ? "text-body leading-[1.45]" : "text-field",
+    ];
 });
 const element = useTemplateRef<HTMLTextAreaElement>("element");
 
@@ -37,11 +37,5 @@ defineExpose({ focus: (): void => element.value?.focus(), element });
 </script>
 
 <template>
-  <textarea
-    ref="element"
-    v-model="value"
-    :rows="rows"
-    :aria-invalid="invalid || undefined"
-    :class="look"
-  />
+    <textarea ref="element" v-model="value" :rows="rows" :aria-invalid="invalid || undefined" :class="look" />
 </template>

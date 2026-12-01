@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Assignments;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
 use App\Assignments\AutoAssignmentOutcome;
@@ -18,6 +17,7 @@ use App\Assignments\Exceptions\AssignmentConflict;
 use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Enums\CommandEntry;
 use App\Engine\EngineAccess;
 use App\Engine\Exceptions\EngineAccessRefused;
 use App\Models\Records\AssignmentRecord;

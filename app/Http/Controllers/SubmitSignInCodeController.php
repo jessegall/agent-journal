@@ -24,7 +24,7 @@ final readonly class SubmitSignInCodeController
         CommandBus $commands,
         Redirector $redirect,
     ): RedirectResponse {
-        $commands->run(new SubmitSignInCodeCommand($request->attemptId(), $request->code(), $request->submissionKey()));
+        $commands->run(new SubmitSignInCodeCommand($request->attemptId(), $request->code()));
 
         return $redirect->back(303);
     }

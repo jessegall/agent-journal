@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Assignments;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
 use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
@@ -12,6 +11,7 @@ use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
 use App\Assignments\Commands\UnassignRecord\UnassignRecordCommand;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\RequestKey;
 use App\Engine\EngineAccess;

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import type { TextCommentLocation } from '@generated/types/comments';
+import { computed } from "vue";
+import type { TextCommentLocation } from "@generated/types/comments";
 
 /**
  * The source lines a text comment points at, from the version it was left on, numbered as in the whole text, with
@@ -22,10 +22,10 @@ const decoder = new TextDecoder();
  */
 const lines = computed<SourceLine[]>(() => {
     const anchor = props.location.anchor;
-    const isQuote = anchor.quote !== '';
+    const isQuote = anchor.quote !== "";
     let windowByte = 0;
 
-    return props.location.part.text.split('\n').map((line, index): SourceLine => {
+    return props.location.part.text.split("\n").map((line, index): SourceLine => {
         const number = props.location.part.firstLine + index;
         const lineBytes = encoder.encode(line);
         const inWindow = number >= anchor.firstLine && number <= anchor.lastLine;
@@ -58,8 +58,14 @@ const lines = computed<SourceLine[]>(() => {
 
 <template>
     <section class="flex flex-col gap-2">
-        <p class="text-small text-text-3">Version {{ location.anchor.versionLabel }}, lines {{ location.anchor.firstLine }}–{{ location.anchor.lastLine }}</p>
-        <pre class="font-mono text-small overflow-x-auto"><template v-for="line in lines" :key="line.number"><span class="text-text-3 tabular-nums">{{ String(line.number).padStart(4, ' ') }}  </span><template v-for="(piece, at) in line.pieces" :key="at"><template v-if="piece.marked"><mark>{{ piece.text }}</mark></template><template v-else>{{ piece.text }}</template></template>
+        <p class="text-small text-text-3">
+            Version {{ location.anchor.versionLabel }}, lines {{ location.anchor.firstLine }}–{{
+                location.anchor.lastLine
+            }}
+        </p>
+        <pre
+            class="font-mono text-small overflow-x-auto"
+        ><template v-for="line in lines" :key="line.number"><span class="text-text-3 tabular-nums">{{ String(line.number).padStart(4, ' ') }}  </span><template v-for="(piece, at) in line.pieces" :key="at"><template v-if="piece.marked"><mark>{{ piece.text }}</mark></template><template v-else>{{ piece.text }}</template></template>
 </template></pre>
     </section>
 </template>

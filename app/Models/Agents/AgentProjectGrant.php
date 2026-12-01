@@ -7,16 +7,21 @@ namespace App\Models\Agents;
 use App\Agents\Enums\ProjectAccess;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
+use App\Events\Sessions\AgentProjectGrantRevoked;
+use App\Models\Projects\Project;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
+use App\Sessions\Values\FrozenGrant;
+use App\Sessions\Values\FrozenWorkspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * An agent's access to one project: the workspace it works in there and whether it may write. An agent holds one
@@ -32,6 +37,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property ProjectAccess $access
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Project $project
  *
  * @mixin \Eloquent
  */
@@ -39,6 +45,13 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
+
+    /**
+     * The most projects one agent's start reaches.
+     */
+    private const int MOST_GRANTS = 200;
+
+    private const int PROJECTS_PER_AGENT_LIMIT = 100;
 
     /**
      * @return array<string, string>
@@ -80,6 +93,7 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
     public function revoke(): void
     {
         $this->delete();
+        $this->raise(new AgentProjectGrantRevoked($this->id, $this->agent_id, $this->project_id));
     }
 
     // ----------[ Accessors ]----------
@@ -100,6 +114,16 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
         ));
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
     // ----------[ Queries ]----------
 
     /**
@@ -115,6 +139,24 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
     }
 
     /**
+     * The grants of each of these agents, by agent id and then by project id.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, array<string, self>>
+     */
+    public static function findOfAgents(array $ids): array
+    {
+        $grants = [];
+        $limit = max(count($ids), 1) * self::PROJECTS_PER_AGENT_LIMIT;
+
+        foreach (self::query()->ofAgents($ids)->limit($limit)->get() as $grant) {
+            $grants[$grant->agent_id][$grant->project_id] = $grant;
+        }
+
+        return $grants;
+    }
+
+    /**
      * The agent's grants in these projects, by project id; a project with none is off for it.
      *
      * @param  list<string>  $ids
@@ -126,9 +168,38 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
             ->keyBy('project_id')->all();
     }
 
+    /**
+     * Every project the agent may reach, frozen as its next start holds them.
+     *
+     * @return list<FrozenGrant>
+     */
+    public static function resolveFrozenOfAgent(Agent $agent): array
+    {
+        return array_values(self::query()->ofAgent($agent->id)->byProject()->with('project')
+            ->limit(self::MOST_GRANTS)->get()
+            ->map(fn (self $grant) => FrozenGrant::from([
+                'workspace' => FrozenWorkspace::ofWorkspace($grant->workspace, $agent->actorId()),
+                'access' => $grant->access,
+                'folderName' => $grant->project->folder_name,
+            ]))
+            ->all());
+    }
+
     public static function findOneOfAgentIn(string $agentId, string $projectId): self|null
     {
         return self::query()->ofAgent($agentId)->inProject($projectId)->first();
+    }
+
+    /**
+     * The workspace of each grant of these ids, by grant id.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, ProjectWorkspace>
+     */
+    public static function resolveWorkspacesOf(array $ids): array
+    {
+        return self::query()->whereKey($ids)->limit(max(count($ids), 1))->get()
+            ->mapWithKeys(fn (self $grant) => [$grant->id => $grant->workspace])->all();
     }
 
     /**
@@ -148,6 +219,15 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
     protected function ofAgent(Builder $query, string $agentId): void
     {
         $query->where('agent_id', $agentId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function byProject(Builder $query): void
+    {
+        $query->orderBy('project_id');
     }
 
     /**

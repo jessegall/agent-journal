@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Accounts\Data;
 
 use App\Accounts\Enums\UsageWindowSlot;
-use App\Models\Accounts\AccountUsageWindow;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -24,16 +23,4 @@ final class AccountUsageWindowData extends Data
         public readonly string|null $resetsAt,
         public readonly string $observedAt,
     ) {}
-
-    public static function fromWindow(AccountUsageWindow $window): self
-    {
-        return new self(
-            $window->limit_id,
-            $window->slot,
-            $window->used_percent,
-            $window->duration_minutes,
-            $window->resets_at?->toIso8601String(),
-            $window->observed_at->toIso8601String(),
-        );
-    }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Concerns;
 
-use App\Hooks\ToolBudgetDecider;
+use App\Drivers\Hooks\ToolBudgetDecider;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\ShellCommandRequested;

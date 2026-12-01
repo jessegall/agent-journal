@@ -7,27 +7,23 @@ namespace App\Providers;
 use App\Access\Contracts\StackAdmission as StackAdmissionContract;
 use App\Access\StackAdmission;
 use App\Access\StateEvents\StateEventScope;
-use App\Accounts\ProtectedAccounts;
 use App\Actors\ActorGuidance;
 use App\Actors\Contracts\ActorGuidance as ActorGuidanceContract;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorVisibility;
-use App\Agents\Drivers\Contracts\DriverAdapters as DriverAdaptersContract;
-use App\Agents\Drivers\Contracts\DriverCompatibilities as DriverCompatibilitiesContract;
-use App\Agents\Drivers\Contracts\PinnedBuilds as PinnedBuildsContract;
-use App\Agents\Drivers\Hooks\DriverAdapters;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Contracts\StatePushes;
 use App\Concerns\LoadsCoreRoutes;
 use App\Console\Commands\PruneHookHistoryCommand;
 use App\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Contracts\Work\StackTransactionRunner;
-use App\Hooks\ContextBudget;
-use App\Hooks\HookRetryWindow;
-use App\Hooks\RetentionPeriods;
+use App\Drivers\Contracts\DriverAdapters as DriverAdaptersContract;
+use App\Drivers\Hooks\ContextBudget;
+use App\Drivers\Hooks\DriverAdapters;
+use App\Drivers\Hooks\HookRetryWindow;
+use App\Drivers\Hooks\RetentionPeriods;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStackRow;
-use App\Models\Drivers\FailureReceipt;
 use App\Models\Drivers\HookCall;
 use App\Models\Sessions\StopCheck;
 use App\Models\Support\AgentSessionScope;
@@ -35,7 +31,6 @@ use App\Processes\Contracts\StopEvidence as StopEvidenceContract;
 use App\Processes\Contracts\StopPreparer;
 use App\Processes\Readers\Contracts\Work\WorkProgress as WorkProgressContract;
 use App\Processes\Readers\WorkProgress;
-use App\Resolvers\DriverCompatibilities;
 use App\Resolvers\StopEvidence;
 use App\Scripts\NoStopPreparation;
 use App\Sessions\Contracts\StartTransaction;
@@ -56,15 +51,12 @@ use App\States\Declarations\StateMethods;
 use App\States\Exceptions\InvalidBaseState;
 use App\States\FrameFactory;
 use App\States\IncomingWorkRegistry;
-use App\States\PendingAgentMessageCounter;
-use App\States\PendingWorkSources;
 use App\States\StackStatePushes;
 use App\States\StartPayloads\SessionStart;
 use App\States\States;
 use App\States\StateTypes;
 use App\States\UserStack;
 use App\Support\AgentContext;
-use App\Support\Compatibility\PinnedBuilds;
 use App\Support\Delivery\StateDeliveryFactStaging;
 use App\Support\Delivery\StateEventDispatcher;
 use App\Support\Inspection\Contracts\StackInspectionQuery as StackInspectionQueryContract;
@@ -124,17 +116,11 @@ final class HooksServiceProvider extends ServiceProvider
         $this->app->bind(FactStaging::class, StateDeliveryFactStaging::class);
         $this->app->bind(WorkProgressContract::class, WorkProgress::class);
 
-        $this->app->singleton(ProtectedAccounts::class, fn ($app) => new ProtectedAccounts([
-            $app->make(Repository::class)->string('journal.accounts.root'),
-        ]));
-
-        $this->app->bind(DriverCompatibilitiesContract::class, DriverCompatibilities::class);
         $this->app->bind(DriverAdaptersContract::class, DriverAdapters::class);
         $this->app->scoped(StackAdmissionContract::class, StackAdmission::class);
         $this->app->scoped(StopEvidenceContract::class, StopEvidence::class);
         $this->app->bindIf(StopPreparer::class, NoStopPreparation::class);
         $this->app->bind(ActorGuidanceContract::class, ActorGuidance::class);
-        $this->app->bind(PinnedBuildsContract::class, PinnedBuilds::class);
 
         $this->app->singleton(RetentionPeriods::class, fn () => new RetentionPeriods(
             $this->app->make('config')->integer('journal.hooks.hook_call_days'),
@@ -164,9 +150,7 @@ final class HooksServiceProvider extends ServiceProvider
     public function boot(
         Dispatcher $events,
         ActorProviderRegistration $actors,
-        PendingWorkSources $pendingWork,
     ): void {
-        $pendingWork->register(PendingAgentMessageCounter::class);
         $actors->registerStackSessions(Agent::class, ActorStackSessionProvider::class);
         $this->loadCoreRoutes('hooks/hooks.php');
 
@@ -185,7 +169,6 @@ final class HooksServiceProvider extends ServiceProvider
         foreach ([
             AgentStackRow::class,
             HookCall::class,
-            FailureReceipt::class,
             StopCheck::class,
         ] as $model) {
             $events->listen("eloquent.booted: {$model}", fn () => $model::addGlobalScope($scope));

@@ -6,6 +6,7 @@ namespace Tests\Middleware;
 
 use App\Bus\CommandMiddleware\LogCommand;
 use App\Bus\Contracts\CommandBus;
+use App\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsCommand;
 use Illuminate\Support\Facades\Log;
 use Mockery;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
@@ -43,6 +44,16 @@ final class LogCommandTest extends TestCase
                 && $context['owner'] === 'Notes'
                 && $context['actor'] === 'user:'.TestIds::of(1)
                 && ! str_contains((string) json_encode($context), 'private text'));
+    }
+
+    public function test_a_command_the_journal_itself_finished_is_a_debug_line(): void
+    {
+        $log = Log::spy();
+
+        $this->journal->asSystem(new ReconcileLostRunsCommand());
+
+        $log->shouldHaveReceived('debug')->with('Command ReconcileLostRuns done', Mockery::type('array'))->once();
+        $log->shouldNotHaveReceived('info', ['Command ReconcileLostRuns done', Mockery::any()]);
     }
 
     public function test_the_command_log_line_counts_queries_and_models_and_no_time(): void

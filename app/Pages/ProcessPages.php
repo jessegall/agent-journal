@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\CommandRules\Enums\AdmissionRefusalCode;
 use App\CommandRules\Enums\AnalysisLimit;
 use App\CommandRules\Enums\BindingType;
@@ -40,43 +39,8 @@ use App\CommandRules\Enums\UnsupportedKeyword;
 use App\CommandRules\Enums\WordPlace;
 use App\CommandRules\Enums\WordSegmentType;
 use App\Data\Pages\RequestWindowData;
-use App\Declarations\Page;
-use App\Declarations\PageActions;
-use App\Http\Components\Component\Component;
-use App\Http\Controllers\ApproveBundlePageController;
-use App\Http\Controllers\ApproveProposalPageController;
-use App\Http\Controllers\ApproveSamplePageController;
-use App\Http\Controllers\CleanRunPageController;
-use App\Http\Controllers\RefuseProposalPageController;
-use App\Http\Controllers\RestoreRulePageController;
-use App\Http\Controllers\RetireRulePageController;
-use App\Http\Controllers\StopRunPageController;
-use App\Http\Controllers\VerifyRestoredOutputPageController;
-use App\Http\Pages\ProcessRuns\Index as RunListPageData;
-use App\Http\Pages\ProcessRuns\IndexBuilder as RunListPageBuilder;
-use App\Http\Pages\ProcessRuns\Outcome as RunOutcomePageData;
-use App\Http\Pages\ProcessRuns\OutcomeBuilder as RunOutcomePageBuilder;
-use App\Http\Pages\ProcessRuns\Partials\RunView;
-use App\Http\Pages\ProcessRuns\Show as RunPageData;
-use App\Http\Pages\ProcessRuns\ShowBuilder as RunPageBuilder;
-use App\Http\Pages\Requests\Enums\RequestSort;
-use App\Http\Pages\Requests\Index;
-use App\Http\Pages\Requests\IndexBuilder;
-use App\Http\Pages\Requests\Partials\BundleApprovals;
-use App\Http\Pages\Requests\Partials\RequestTable;
-use App\Http\Pages\Requests\Partials\RequestTableViewData;
-use App\Http\Pages\Requests\Partials\RequestWindow;
-use App\Http\Pages\Requests\Partials\Rules;
-use App\Http\Pages\Requests\Partials\TableKeys;
-use App\Http\Pages\Requests\Resolvers\BundleApprovalsReader;
-use App\Http\Pages\Requests\Resolvers\RequestTableInput;
-use App\Http\Pages\Requests\Resolvers\RequestTableSlotReader;
-use App\Http\Pages\Requests\Resolvers\RulesReader;
-use App\Http\Pages\Requests\Show as RequestPageData;
-use App\Http\Pages\Requests\ShowBuilder as RequestPageBuilder;
-use App\Navigation\Contracts\PageProvider;
+use App\Http\View\Processes\RequestList;
 use App\Navigation\Declarations\DomainClient;
-use App\Navigation\Enums\Icon;
 use App\Processes\Data\BundleListPartData;
 use App\Processes\Data\BundleRowData;
 use App\Processes\Data\ClassificationRuleRowData;
@@ -106,6 +70,7 @@ use App\Processes\Enums\PartJoin;
 use App\Processes\Enums\PartResultType;
 use App\Processes\Enums\PositionPurpose;
 use App\Processes\Enums\ProblemCode;
+use App\Processes\Enums\RequestSort;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Enums\ReviewLimit;
 use App\Processes\Enums\RunEventType;
@@ -118,41 +83,14 @@ use App\Profiles\Data\Pages\DeclarationData;
 use App\Profiles\Data\ProposalData;
 use App\Records\Contracts\TypeProvider;
 use App\Records\Enums\RecordRole;
-use App\Web\Declarations\ComponentSlot;
-use App\Web\Declarations\TableSlot;
 
 /**
  * The project owner's review of command classification: the requests by
  * state, the active and retired rules and the module bundles waiting, and one request with everything its approval
  * binds.
  */
-final class ProcessPages implements NativePartProvider, PageProvider, TypeProvider
+final class ProcessPages implements TypeProvider
 {
-    /**
-     * The native parts the process layouts mount: the bundle activations of the review list, one request's review and
-     * one run's live cards with their streamed output.
-     *
-     * @return list<class-string<Component>>
-     */
-    public function nativeParts(): array
-    {
-        return [
-            RequestWindow::class,
-            RunView::class,
-        ];
-    }
-
-    public function pages(): array
-    {
-        return [
-            $this->listPage(),
-            $this->requestPage(),
-            $this->runsPage(),
-            $this->runPage(),
-            $this->runOutcomePage(),
-        ];
-    }
-
     /**
      * The data classes and enums these pages own, generated in the processes module.
      */
@@ -174,9 +112,7 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ProposalData::class,
             ReaderProofData::class,
             RequestRowData::class,
-            RequestTableViewData::class,
-            RequestTableInput::class,
-            TableKeys::class,
+            RequestList::class,
             RequestSort::class,
             RequestWindowData::class,
             RunOutcomeSummaryData::class,
@@ -247,94 +183,5 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
     public function declarations(): DomainClient
     {
         return DomainClient::ofCore($this, 'Processes', 'processes');
-    }
-
-    private function listPage(): Page
-    {
-        return Page::build()
-            ->key('command-requests')
-            ->title('Command review')
-            ->icon(Icon::Rules)
-            ->pageType(Index::class)
-            ->pageBuilder(IndexBuilder::class)
-            ->declaredLayout()
-            ->finish()
-            ->withComponentSlots(
-                new ComponentSlot(
-                    'requests',
-                    'review_requests',
-                    RequestTable::class,
-                    RequestTableSlotReader::class,
-                    new TableSlot(25, 10_000, 'requests_search', 'requests_status', 'requests_sort', 'requests_page'),
-                ),
-                new ComponentSlot('rules', 'review_rules', Rules::class, RulesReader::class),
-                new ComponentSlot('bundles', 'review_bundles', BundleApprovals::class, BundleApprovalsReader::class),
-            )
-            ->actions(fn (PageActions $actions) => $actions
-                ->post('bundles/approval', ApproveBundlePageController::class, 'approve-rule-bundle'));
-    }
-
-    private function requestPage(): Page
-    {
-        return Page::build()
-            ->key('command-request')
-            ->title('Command request')
-            ->icon(Icon::Rules)
-            ->pageType(RequestPageData::class)
-            ->pageBuilder(RequestPageBuilder::class)
-            ->declaredLayout()
-            ->finish()
-            ->at('requests/{request}')
-            ->actions(fn (PageActions $actions) => $actions
-                ->post('requests/{request}/sample-approval', ApproveSamplePageController::class, 'approve-sample')
-                ->post('proposals/{proposal}/approval', ApproveProposalPageController::class, 'approve-proposal')
-                ->post('proposals/{proposal}/rejection', RefuseProposalPageController::class, 'reject-proposal')
-                ->post('rules/{rule}/retirement', RetireRulePageController::class, 'retire-rule')
-                ->post('rules/{rule}/restoration', RestoreRulePageController::class, 'restore-rule'));
-    }
-
-    private function runsPage(): Page
-    {
-        return Page::build()
-            ->key('runs')
-            ->title('Runs')
-            ->icon(Icon::Rules)
-            ->pageType(RunListPageData::class)
-            ->pageBuilder(RunListPageBuilder::class)
-            ->declaredLayout()
-            ->finish()->at('runs');
-    }
-
-    private function runOutcomePage(): Page
-    {
-        return Page::build()
-            ->key('run-outcome')
-            ->title('Run outcome')
-            ->icon(Icon::Rules)
-            ->pageType(RunOutcomePageData::class)
-            ->pageBuilder(RunOutcomePageBuilder::class)
-            ->declaredLayout()
-            ->finish()->at('runs/{run}/outcome');
-    }
-
-    private function runPage(): Page
-    {
-        return Page::build()
-            ->key('run')
-            ->title('Run')
-            ->icon(Icon::Rules)
-            ->pageType(RunPageData::class)
-            ->pageBuilder(RunPageBuilder::class)
-            ->declaredLayout()
-            ->finish()
-            ->at('runs/{run}')
-            ->actions(fn (PageActions $actions) => $actions
-                ->post('runs/{run}/stop', StopRunPageController::class, 'stop-run')
-                ->post('runs/{run}/clean', CleanRunPageController::class, 'clean-run')
-                ->post(
-                    'runs/{run}/restored-output-check',
-                    VerifyRestoredOutputPageController::class,
-                    'verify-restored-output',
-                ));
     }
 }

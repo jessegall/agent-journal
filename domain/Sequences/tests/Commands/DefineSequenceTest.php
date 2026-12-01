@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Commands;
 
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
-use Domain\Sequences\Database\Seeders\SequencesSeeder;
 use Domain\Sequences\Events\SequenceDefined;
 use Domain\Sequences\Models\Sequence;
 use Domain\Sequences\Tests\TestCase;
@@ -57,20 +56,6 @@ final class DefineSequenceTest extends TestCase
         $this->assertFalse($sequence);
         $this->journal->selectProject('A');
         $this->assertSame($projectA->id, Sequence::query()->findOrFail($sequenceId)->project_id);
-    }
-
-    public function test_the_seeded_sequence_is_global_and_shows_under_every_project(): void
-    {
-        $this->journal->owner()->project('A')->project('B');
-        $this->seed(SequencesSeeder::class);
-
-        $this->journal->selectProject('A');
-        $seeded = Sequence::query()->sole();
-        $this->journal->selectProject('B');
-
-        $this->assertTrue($seeded->projectOwner()->isGlobal());
-        $sequence = Sequence::query()->whereKey($seeded->id)->exists();
-        $this->assertTrue($sequence);
     }
 
     private static function step(string $id): SequenceStep

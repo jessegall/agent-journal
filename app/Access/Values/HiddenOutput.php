@@ -22,8 +22,7 @@ final readonly class HiddenOutput
     public function reason(): string
     {
         return sprintf(
-            '%s hides the %s of a part whose full output is needed: run %s and read its stored output afterwards with '
-            .'the %s tool.',
+            '%s hides the %s of a part whose full output is needed: run %s and read its stored output afterwards with the %s tool.',
             $this->operator,
             $this->lost,
             $this->correction,

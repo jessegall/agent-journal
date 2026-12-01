@@ -1,0 +1,9 @@
+# Shell scripts
+
+- A script reads as a list of named steps: a header of at most three lines, a `main` that calls plainly named step functions in order, and `main "$@"` on the last line.
+- Each step is small, with at most one line of why above it. No comment block longer than three lines.
+- Code two scripts need lives once in the shared shell library and is sourced, never copied.
+- No script body inside `compose.yaml`: it is a file of its own.
+- A shell script holds shell only: no Python, PHP or JSON pasted into it. Each such piece is a small file of its own with a plain name that the script calls; JSON a script writes comes from a template file.
+- `main` declares every value the script works with and takes each from the step that produces it (`newest=$(find_newest_commit)`); a step prints its result or does its work, and every variable it assigns is `local`. Function names are short verb_noun words with no articles: `fetch_commit`, never `fetch_the_commit`.
+- The whole standard, the shared library and the mocks are described in `docs/shell-scripts.md`.

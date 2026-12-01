@@ -1,33 +1,63 @@
-import type { LiveChannel, LiveEventHandler, LiveTransport } from '@inertiajs/core';
-import type { UserConnection } from '@/echo';
-import { traceLive } from '@/composables/liveTrace';
+import type { LiveChannel, LiveEventHandler, LiveTransport } from "@inertiajs/core";
+import type { UserConnection } from "@/echo";
+import { traceLive } from "@/composables/liveTrace";
+
+const AGENT_ACTIVITY_EVENT = "agent.activity-changed";
+const ACTIVITY_REFRESH_INTERVAL_MS = 500;
+
+function isOwnChannel(channel: LiveChannel, own: UserConnection): boolean {
+    return channel.type === "private" && channel.name === own.channelName();
+}
 
 /**
  * A listener a live prop asked for: its event on its channel, bound while the tab's connection is that channel's.
  */
-type WantedListener = { channel: LiveChannel; event: string; handler: LiveEventHandler; stop: (() => void) | null };
+class WantedListener {
+    private stop: (() => void) | null = null;
+
+    constructor(
+        private readonly channel: LiveChannel,
+        private readonly event: string,
+        private readonly handler: LiveEventHandler,
+    ) {}
+
+    bindTo(own: UserConnection | null): void {
+        if (own === null || this.stop !== null || !isOwnChannel(this.channel, own)) {
+            return;
+        }
+
+        // A leading dot, as broadcastAs names need; only the listener is removed later, the channel is never left.
+        this.stop =
+            this.event === AGENT_ACTIVITY_EVENT
+                ? listenForAgentActivity(own, this.handler)
+                : own.listen(`.${this.event}`, this.handler);
+    }
+
+    unbind(): void {
+        this.stop?.();
+        this.stop = null;
+    }
+}
 
 const wanted = new Set<WantedListener>();
 const statusListeners = new Set<(connected: boolean) => void>();
-let connection: UserConnection | null = null;
-let stopStatus: (() => void) | null = null;
 
-function isOwnChannel(channel: LiveChannel, own: UserConnection): boolean {
-    return channel.type === 'private' && channel.name === own.channelName();
-}
+function listenForAgentActivity(own: UserConnection, handler: LiveEventHandler): () => void {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let latest: unknown;
 
-function bind(listener: WantedListener): void {
-    if (connection === null || listener.stop !== null || !isOwnChannel(listener.channel, connection)) {
-        return;
-    }
+    const stop = own.listen(`.${AGENT_ACTIVITY_EVENT}`, (payload) => {
+        latest = payload;
+        timer ??= setTimeout(() => {
+            timer = undefined;
+            handler(latest);
+        }, ACTIVITY_REFRESH_INTERVAL_MS);
+    });
 
-    // A leading dot, as broadcastAs names need; only the listener is removed later, the channel is never left here.
-    listener.stop = connection.listen(`.${listener.event}`, listener.handler);
-}
-
-function unbind(listener: WantedListener): void {
-    listener.stop?.();
-    listener.stop = null;
+    return () => {
+        clearTimeout(timer);
+        stop();
+    };
 }
 
 function report(connected: boolean): void {
@@ -35,11 +65,41 @@ function report(connected: boolean): void {
 }
 
 /**
+ * The tab's one connection and the stop of its status reports: attaching another moves every wanted listener over.
+ */
+class LiveAttachment {
+    private attached: UserConnection | null = null;
+
+    private stopStatus: (() => void) | null = null;
+
+    get connection(): UserConnection | null {
+        return this.attached;
+    }
+
+    attach(next: UserConnection | null): void {
+        wanted.forEach((listener) => listener.unbind());
+        this.stopStatus?.();
+        this.stopStatus = null;
+        this.attached = next;
+        report(false);
+
+        if (next === null) {
+            return;
+        }
+
+        this.stopStatus = next.onStatus(report);
+        wanted.forEach((listener) => listener.bindTo(next));
+    }
+}
+
+const attachment = new LiveAttachment();
+
+/**
  * A channel that is not the viewer's own private channel is never listened on; the refusal is traced, never thrown,
  * because it runs during a page swap.
  */
 function refuseForeignChannel(): () => void {
-    traceLive('foreign channel refused');
+    traceLive("foreign channel refused");
 
     return () => undefined;
 }
@@ -50,20 +110,22 @@ function refuseForeignChannel(): () => void {
  */
 export const liveTransport: LiveTransport = {
     subscribe(channel, event, handler) {
-        if (channel.type !== 'private' || (connection !== null && !isOwnChannel(channel, connection))) {
+        const own = attachment.connection;
+
+        if (channel.type !== "private" || (own !== null && !isOwnChannel(channel, own))) {
             return refuseForeignChannel();
         }
 
-        const listener: WantedListener = { channel, event, handler, stop: null };
+        const listener = new WantedListener(channel, event, handler);
         wanted.add(listener);
-        bind(listener);
+        listener.bindTo(own);
 
         return () => {
-            unbind(listener);
+            listener.unbind();
             wanted.delete(listener);
         };
     },
-    socketId: () => connection?.socketId() ?? null,
+    socketId: () => attachment.connection?.socketId() ?? null,
     onStatusChange(callback) {
         statusListeners.add(callback);
 
@@ -76,16 +138,5 @@ export const liveTransport: LiveTransport = {
  * to the new one when it is that listener's channel, and the status reads lost until the new channel is signed in to.
  */
 export function attachLiveConnection(next: UserConnection | null): void {
-    wanted.forEach(unbind);
-    stopStatus?.();
-    stopStatus = null;
-    connection = next;
-    report(false);
-
-    if (next === null) {
-        return;
-    }
-
-    stopStatus = next.onStatus(report);
-    wanted.forEach(bind);
+    attachment.attach(next);
 }

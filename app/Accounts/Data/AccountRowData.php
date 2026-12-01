@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Accounts\Data;
 
 use App\Accounts\Enums\AccountStatus;
-use App\Accounts\Enums\CleanupProblem;
-use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -20,11 +18,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AccountRowData extends Data
 {
-    /** @use Buildable<AccountRowDataFields> */
-    use Buildable;
-
-    protected const string FIELDS = AccountRowDataFields::class;
-
     /**
      * @param  list<AccountStartData>  $recentStarts
      */
@@ -44,10 +37,6 @@ final class AccountRowData extends Data
         public readonly int $runningCount,
         public readonly string|null $checkedAt,
         public readonly string|null $expiresAt,
-        public readonly CleanupProblem|null $cleanupProblem,
-        public readonly bool $awaitsCleanupRetry,
-        public readonly bool $isHeldForCheck,
-        public readonly bool $isCheckInconclusive,
         #[DataCollectionOf(AccountStartData::class)]
         public readonly array $recentStarts,
         public readonly AccountUsageData|Optional $usage,

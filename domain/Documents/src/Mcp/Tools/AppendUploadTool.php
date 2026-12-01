@@ -22,7 +22,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[Name('uploads_append')]
 #[Dispatches(AppendUploadCommand::class)]
 #[Description('Append one UTF-8 chunk at the next zero-based index.')]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
 final class AppendUploadTool extends JournalWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array

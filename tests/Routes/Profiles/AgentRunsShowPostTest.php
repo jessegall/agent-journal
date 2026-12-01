@@ -25,7 +25,7 @@ final class AgentRunsShowPostTest extends GuardedRouteEntryTestCase
         $run = ProfileRun::create(
             ActorReference::of($start->agent),
             WorkReference::free('ask'),
-            'main-agent',
+            'agent',
             1,
             str_repeat('a', 64),
             'trigger-1',

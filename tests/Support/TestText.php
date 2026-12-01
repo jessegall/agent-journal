@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\Drivers\Hooks\OutageReply;
+use App\Drivers\Hooks\OutageReply;
 use App\Values\AgentText;
 use Illuminate\Container\Container;
 

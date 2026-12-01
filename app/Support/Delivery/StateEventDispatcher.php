@@ -6,9 +6,9 @@ namespace App\Support\Delivery;
 
 use App\Access\StateEvents\StateEventDispatch;
 use App\Access\StateEvents\StateEventScope;
-use App\Asks\Contracts\AnsweredAtOnce;
 use App\Bus\AvailableListener;
 use App\Bus\IsolatedListener;
+use App\Contracts\Events\AnsweredAtOnce;
 use App\Contracts\Events\Event;
 use App\Support\Reflector;
 use App\Support\StateEvents\StateEventPayload;

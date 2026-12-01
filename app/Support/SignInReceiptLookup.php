@@ -31,34 +31,16 @@ final readonly class SignInReceiptLookup
         $state = $receipt->isExpired ? ReceiptStatus::Expired : $receipt->status;
 
         return match ($state) {
-            ReceiptStatus::Completed => $this->startedFrom($receipt->fields),
+            ReceiptStatus::Completed => $this->started($receipt->result),
             ReceiptStatus::Refused => SignInReceiptData::without(SignInReceiptStatus::Refused, $receipt->refusalMessage),
             ReceiptStatus::Taken => SignInReceiptData::without(SignInReceiptStatus::Pending),
             ReceiptStatus::Expired => SignInReceiptData::without(SignInReceiptStatus::Expired),
         };
     }
 
-    /**
-     * The attempt a completed receipt names; a receipt that names none is unknown.
-     *
-     * @param  array<string, mixed>  $fields
-     */
-    private function startedFrom(array $fields): SignInReceiptData
-    {
-        $attemptId = $fields['attemptId'] ?? null;
-
-        if (is_string($attemptId)) {
-            return $this->started($attemptId);
-        }
-
-        return SignInReceiptData::without(
-            SignInReceiptStatus::Unknown,
-        );
-    }
-
     private function started(string $attemptId): SignInReceiptData
     {
-        $attempt = SignInAttempt::findReadableByOwner($attemptId);
+        $attempt = SignInAttempt::query()->whereKey($attemptId)->first();
 
         if ($attempt === null) {
             return SignInReceiptData::without(SignInReceiptStatus::Unknown);
@@ -68,7 +50,7 @@ final readonly class SignInReceiptLookup
             SignInReceiptStatus::Started,
             $attempt->id,
             $attempt->type,
-            $attempt->resultAccount?->id,
+            $attempt->result_account_id,
             $attempt->method,
             $attempt->status,
             null,

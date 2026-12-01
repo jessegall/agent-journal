@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\StartSequence;
 
-use App\Sessions\Contracts\SessionResolver;
+use App\Exceptions\StackTargetRefused;
+use App\Models\Agents\AgentSession;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Models\SequenceRun;
 
@@ -13,13 +14,18 @@ use Domain\Sequences\Models\SequenceRun;
  */
 final readonly class StartSequenceHandler extends SequenceCommandHandler
 {
-    public function __construct(
-        private SessionResolver $sessions,
-    ) {}
-
+    /**
+     * @throws StackTargetRefused
+     */
     public function handle(StartSequenceCommand $command): void
     {
-        $target = $this->sessions->requireActive($command->sessionId);
+        $session = AgentSession::query()->find($command->sessionId);
+
+        if ($session === null || ! $session->isActive()) {
+            throw StackTargetRefused::forTarget("session {$command->sessionId}");
+        }
+
+        $target = $session->target;
 
         $sequenceRun = SequenceRun::findLockedById($command->sequenceRunId);
         $sequenceRun->startFor($target->actorReference(), $target->sessionId);

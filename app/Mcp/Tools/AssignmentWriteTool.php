@@ -18,7 +18,7 @@ use Illuminate\JsonSchema\Types\Type;
 /**
  * Maps single-record assignment arguments and outcomes for MCP.
  */
-#[VisibleToProfiles(DiscoveryProfile::MainAgent)]
+#[VisibleToProfiles(DiscoveryProfile::Agent)]
 abstract class AssignmentWriteTool extends JournalWriteTool
 {
     use ReadsAssignmentArguments;

@@ -7,15 +7,13 @@ namespace Tests\Support;
 use App\Actors\Contracts\AgentTexts;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\PersonalInboxProvisioner;
-use App\Agents\Drivers\Capabilities\DriverCapabilities;
-use App\Agents\Drivers\Enums\DriverType;
-use App\Agents\Drivers\Enums\RewriteSupport;
-use App\Agents\Drivers\Hooks\DriverReplies;
 use App\Agents\Enums\ProjectAccess;
 use App\Agents\Inputs\Values\StopDetails;
-use App\Agents\Values\RuntimeIntent;
 use App\Api\Hooks\AgentStateMachine;
 use App\Api\SignedCall;
+use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverReplies;
+use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentSession;
@@ -23,7 +21,6 @@ use App\Models\Agents\AgentStackRow;
 use App\Models\Inboxes\Inbox;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
-use App\Sessions\AgentRuntimes;
 use App\Sessions\Enums\TransportProfileType;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Support\ActorReference;
@@ -35,7 +32,6 @@ use App\Support\StackTransaction;
 use App\Support\Storage\FrameRecord;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
-use Tests\Fixtures\Agents\TestSelections;
 use Tests\Fixtures\Hooks\InMemoryTasks;
 use Tests\Fixtures\Hooks\InMemoryTaskState;
 use Tests\Fixtures\Hooks\ListedCommandParser;
@@ -69,7 +65,6 @@ trait CommittedHookStack
         $this->emptyTables(...self::committedTables());
         config(['journal.processes.runner' => true]);
         $this->target = $this->startedTarget();
-        $this->openRuntime();
         $this->tasks = new InMemoryTasks([42, 43]);
         $this->app->instance(InMemoryTasks::class, $this->tasks);
         $this->app->scoped(ShellCommandParser::class, fn () => new ListedCommandParser());
@@ -93,7 +88,7 @@ trait CommittedHookStack
         $workspace = TestProjects::localWorkspace();
         $agent = Agent::query()->find(TestIds::of(1)) ?? new Agent()->forceFill([
             'name' => 'Hook agent',
-            'profile_key' => 'main-agent',
+            'profile_key' => 'agent',
             'project_id' => $workspace->projectId,
         ]);
         $agent->id = TestIds::of(1);
@@ -107,7 +102,14 @@ trait CommittedHookStack
         }
 
         $session = AgentSession::query()->find(TestIds::of(10))
-            ?? new AgentSession()->forceFill(TestSelections::sessionColumns());
+            ?? new AgentSession()->forceFill([
+                'driver_key' => 'claude',
+                'account_id' => TestIds::of(20),
+                'model' => 'haiku',
+                'effort' => 'low',
+                'profile_key' => 'agent',
+                'profile_revision' => 1,
+            ]);
         $session->id = TestIds::of(10);
         $session->agent_id = $agent->id;
         $session->save();
@@ -124,26 +126,6 @@ trait CommittedHookStack
             'composer test' => 'git status',
             'make docs' => 'acme publish --docs',
         ]);
-    }
-
-    /**
-     * The started session's runtime, working in the project folder, so an admitted line has a runner to run in.
-     */
-    private function openRuntime(): void
-    {
-        $session = AgentSession::query()->findOrFail($this->target->sessionId);
-        $intent = new RuntimeIntent(
-            TestIds::of(30),
-            base_path(),
-            'claude-code',
-            '1.0.0',
-            'default',
-            DriverType::Headless,
-            null,
-            null,
-            null,
-        );
-        $this->app->make(AgentRuntimes::class)->open($session, $intent, 'start-token');
     }
 
     protected function tearDownCommittedHookStack(): void
@@ -249,13 +231,9 @@ trait CommittedHookStack
             'session_policies',
             'session_tokens',
             'command_aliases',
-            'driver_conversations',
-            'conversation_visits',
-            'agent_runtimes',
             'process_runs',
             'part_runs',
             'command_requests',
-            'driver_requests',
             'pending_agent_messages',
         ];
     }

@@ -35,7 +35,7 @@ final class LoaderDeclarationsTest extends TestCase
 
         $this->assertSame(
             ['library.shelf-rows', 'load_library_shelf_rows', ShelfRowsInput::class, ShelfRowsData::class, null],
-            [$loader->key, $loader->prop, $loader->inputClass, $loader->answerClass, $loader->guardKey],
+            [$loader->key, $loader->prop, $loader->inputClass, $loader->answerClass, $loader->visibility],
         );
         $this->assertTrue($declarations->loader('library.unknown')->isEmpty());
     }

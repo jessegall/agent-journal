@@ -7,10 +7,7 @@ defineProps<{ agent: string }>();
 </script>
 
 <template>
-  <p
-    role="status"
-    class="rounded-card border border-line bg-sel px-3 py-2 text-small text-text-2"
-  >
-    Drafted by {{ agent }}. Nothing is saved until you submit.
-  </p>
+    <p role="status" class="rounded-card border border-line bg-sel px-3 py-2 text-small text-text-2">
+        Drafted by {{ agent }}. Nothing is saved until you submit.
+    </p>
 </template>

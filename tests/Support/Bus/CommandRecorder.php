@@ -13,6 +13,7 @@ use App\Support\DeclaredType;
 use App\Support\Reflector;
 use Closure;
 use Generator;
+use Illuminate\Contracts\Container\Container;
 use PhpOption\Option;
 use Stringable;
 use Tests\Support\Bus\Exceptions\RecordedReplyRefused;
@@ -36,14 +37,20 @@ final class CommandRecorder implements CommandEnd
 
     public function __construct(
         private readonly CommandSubjects $subjects,
-        private readonly RequestKey $requestKey,
         private readonly CommandRegistry $registry,
+        // The request key is scoped to each request, so the one of the request running now is read when it records.
+        private readonly Container $container,
     ) {}
 
     public function finish(CommandCall $call, Closure $handler): mixed
     {
         $this->subjects->authorized($call);
-        $this->recorded[] = new RecordedCommand($call->command(), $call->passedMiddleware(), $call->actorText(), $this->requestKey->key());
+        $this->recorded[] = new RecordedCommand(
+            $call->command(),
+            $call->passedMiddleware(),
+            $call->actorText(),
+            $this->container->make(RequestKey::class)->key(),
+        );
 
         if (array_key_exists($call->name(), $this->replies)) {
             return $this->replies[$call->name()];

@@ -1,7 +1,6 @@
 // Extend ImportMeta interface for Vite...
-declare module 'vite/client' {
+declare module "vite/client" {
     interface ImportMetaEnv {
-        readonly VITE_APP_NAME: string;
         readonly VITE_REVERB_APP_KEY: string;
         readonly VITE_REVERB_HOST: string;
         readonly VITE_REVERB_PORT: string;
@@ -15,10 +14,10 @@ declare module 'vite/client' {
     }
 }
 
-import type { LiveTraceEntry } from '@/composables/liveTrace';
-import type { AppContextData, DriverLookData, InstallationData, ViewerData } from './generated';
+import type { LiveTraceEntry } from "@/composables/liveTrace";
+import type { AppContextData, DriverLookData, InstallationData, ViewerData } from "./generated";
 
-declare module '@inertiajs/core' {
+declare module "@inertiajs/core" {
     export interface InertiaConfig {
         // The generator prints a lazy field as optional, while the server sends the installation and the driver looks on
         // every full visit and the viewer on every response, and a partial reload keeps them.

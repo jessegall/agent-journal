@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use App\Agents\AgentCreation;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\Models\Agents\AgentSession;
 use App\Models\Records\AssignmentRecord;
 use App\Processes\Contracts\RunClaims;
-use App\Sessions\StartSessions;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
@@ -23,7 +21,6 @@ use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Agents\TestSelections;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
@@ -132,13 +129,7 @@ final class ResumeTaskRunTest extends TestCase
 
     private function started(string $name): AgentSession
     {
-        return $this->app->make(StartSessions::class)
-            ->start(
-                AgentCreation::create($name, 'main-agent', $this->localWorkspace()),
-                TestSelections::of('claude-code'),
-                TestSelections::requestId(),
-            )
-            ->session;
+        return $this->journal->idleAgent($name)->startSession($name, $name)->sessionCalled($name);
     }
 
     private function tasks(): TaskFixtures

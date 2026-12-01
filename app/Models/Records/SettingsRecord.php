@@ -76,6 +76,16 @@ final class SettingsRecord extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
+     * Whether the settings table exists yet, which it does not while a fresh journal still migrates.
+     */
+    public static function isStorageReady(): bool
+    {
+        $model = self::query()->getModel();
+
+        return $model->getConnection()->getSchemaBuilder()->hasTable($model->getTable());
+    }
+
+    /**
      * The owner's record, read for the runtime of the whole installation and not for any one actor; none while the
      * owner has never stored an override.
      *

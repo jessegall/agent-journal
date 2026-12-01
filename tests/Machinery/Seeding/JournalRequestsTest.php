@@ -48,9 +48,9 @@ final class JournalRequestsTest extends TestCase
         $this->journal->owner()->agent('Ada');
 
         $this->journal->relayAgentCommands('Ada');
-        $this->artisan('ask:list')->assertSuccessful();
+        $this->artisan('command-type:list')->assertSuccessful();
 
         $this->journal->relayAgentCommands('Ada', 'a-token-nobody-was-issued');
-        $this->artisan('ask:list')->assertFailed();
+        $this->artisan('command-type:list')->assertFailed();
     }
 }

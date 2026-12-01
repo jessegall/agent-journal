@@ -65,13 +65,17 @@ final readonly class CommandRuleRegistry
     }
 
     /**
-     * This registry with more rules, checked as every rule is: a rule that overlaps an active one fails.
+     * This registry with more rules, checked as every rule is: a rule that overlaps an active one fails, while a
+     * rule that is another revision of an active one takes its place, as a proposal for it does.
      *
      * @throws CommandRuleConflict
      */
     public function withRules(CommandRule ...$rules): self
     {
-        $active = $this->activeRules();
+        $active = array_values(array_filter(
+            $this->activeRules(),
+            fn (CommandRule $kept) => ! array_any($rules, fn (CommandRule $rule) => $rule->isSameRuleAs($kept)),
+        ));
 
         return self::from([...$active, ...$this->held, ...array_values($rules)], $active);
     }
@@ -173,6 +177,17 @@ final readonly class CommandRuleRegistry
         }
 
         return $closest;
+    }
+
+    /**
+     * Whether a declared rule of the operation is a test, check or build whose output a reader reads.
+     */
+    public function needsReader(string $operation): bool
+    {
+        return array_any(
+            $this->declaredRules(),
+            fn (CommandRule $rule) => $rule->operation() === $operation && $rule->hasContract(),
+        );
     }
 
     /**

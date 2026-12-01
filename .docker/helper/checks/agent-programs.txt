@@ -1,7 +1,0 @@
-/opt/journal/bin/journal-hook
-/opt/journal/bin/journal-mcp
-/opt/journal/bin/journal-check
-/opt/journal/bin/journal-init
-/opt/journal/bin/journal-exec
-/opt/journal/bin/journal-shell
-/opt/journal/shell/bash

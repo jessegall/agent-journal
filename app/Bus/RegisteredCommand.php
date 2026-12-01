@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Attributes\Commands\Authorize;
 use App\Bus\Attributes\ReceiptPartition;
+use App\Bus\Enums\CommandEntry;
 use App\Engine\Enums\CommandEffectType;
 use App\Support\ReceiptRetention;
 

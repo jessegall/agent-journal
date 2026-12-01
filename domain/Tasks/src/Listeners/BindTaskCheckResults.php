@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Listeners;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Contracts\ResultReceipts;
+use App\Bus\Enums\CommandEntry;
 use App\Contracts\Events\Listener;
 use App\Events\Processes\RunChanged;
 use App\Processes\Values\PartProjection;

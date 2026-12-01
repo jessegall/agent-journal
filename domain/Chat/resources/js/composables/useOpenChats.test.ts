@@ -3,28 +3,28 @@ import { describe, expect, it } from "vitest";
 import { useOpenChats } from "./useOpenChats";
 
 describe("useOpenChats", () => {
-  it("brings back the tabs kept in the browser but opens one chat at a time, whatever was shown last", () => {
-    localStorage.setItem(
-      "journal.open-chats.user-kept",
-      JSON.stringify({ agentIds: ["agent-2", "agent-3"], recent: ["agent-3", "agent-2"], mode: "side" }),
-    );
+    it("brings back the tabs kept in the browser, the most recently used first", () => {
+        localStorage.setItem(
+            "journal.open-chats.user-kept",
+            JSON.stringify({ agentIds: ["agent-2", "agent-3"], recent: ["agent-3", "agent-2"] }),
+        );
 
-    const chats = useOpenChats("user-kept");
+        const chats = useOpenChats("user-kept");
 
-    expect([chats.chats.agentIds, chats.chats.columns, chats.besideOf("agent-2")]).toEqual([
-      ["agent-2", "agent-3"],
-      1,
-      [],
-    ]);
-  });
+        expect([chats.chats.agentIds, chats.chats.recent]).toEqual([
+            ["agent-2", "agent-3"],
+            ["agent-3", "agent-2"],
+        ]);
+    });
 
-  it("shows side by side only once the user picks it, and keeps only the tabs", () => {
-    const chats = useOpenChats("user-picks");
-    chats.open("agent-2");
-    chats.open("agent-3");
+    it("puts a newly opened chat last among the tabs and first among the recent ones", () => {
+        const chats = useOpenChats("user-opens");
+        chats.open("agent-2");
+        chats.open("agent-3");
 
-    chats.showColumns(2);
-
-    expect(chats.besideOf("agent-3")).toEqual(["agent-2"]);
-  });
+        expect([chats.chats.agentIds, chats.chats.recent]).toEqual([
+            ["agent-2", "agent-3"],
+            ["agent-3", "agent-2"],
+        ]);
+    });
 });

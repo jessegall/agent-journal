@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Inputs\Values;
 
-use App\Hooks\Enums\ToolOutcome;
+use App\Drivers\Hooks\Enums\ToolOutcome;
 
 final readonly class ToolResult
 {

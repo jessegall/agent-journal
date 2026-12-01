@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Routes;
 
+use Domain\Plans\Http\Controllers\PlansController;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -22,6 +24,22 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'plans.plan-task')]
 final class PlanTaskGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_a_task_of_the_plan_opens_beside_the_plans_with_the_way_back_and_its_own_page(): void
+    {
+        $call = $this->arrangedCall();
+        $this->journal->installProfiles();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route($this->entry()->name, $call->parameters))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component(PlansController::PAGE)
+                ->where('planTask.title', 'Ship the dock')
+                ->where('planTask.planUrl', route('plans.plan', ['plan' => $call->parameters['plan']], false))
+                ->where('planTask.taskUrl', route('tasks.task', ['task' => $call->parameters['task']], false))
+                ->where('reader', null)
+                ->etc());
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(PlansDomain::class);

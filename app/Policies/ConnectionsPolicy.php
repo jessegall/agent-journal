@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Access\Contracts\OwnerPolicy;
-use App\Models\Projects\ProjectInvitation;
+use App\Models\Projects\Project;
 
 /**
- * Who may connect projects from other machines: the owner alone issues and revokes install lines.
+ * Who may manage the journal's projects: the owner alone.
  */
 final readonly class ConnectionsPolicy implements OwnerPolicy
 {
     public static function model(): string
     {
-        return ProjectInvitation::class;
+        return Project::class;
     }
 }

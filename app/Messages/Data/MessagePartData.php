@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages\Data;
 
-use App\Agents\Drivers\Contracts\MessagePart;
+use App\Messages\Contracts\MessagePart;
 use App\Messages\Enums\MessagePartType;
 use Spatie\LaravelData\Attributes\PropertyForMorph;
 use Spatie\LaravelData\Contracts\PropertyMorphableData;

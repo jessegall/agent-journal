@@ -1,70 +1,82 @@
 // @vitest-environment happy-dom
-import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
-import { reactive } from 'vue';
-import type { PlanCardData, PlanReaderData } from '@generated/types/plans';
-import { progressText } from './planLooks';
+import { mount } from "@vue/test-utils";
+import { describe, expect, it, vi } from "vitest";
+import { reactive } from "vue";
+import type { PlanCardData, PlanReaderData } from "@generated/types/plans";
+import { progressText } from "./planLooks";
 
-vi.mock('@inertiajs/vue3', () => ({
+vi.mock("@inertiajs/vue3", () => ({
     router: { on: vi.fn(), reload: vi.fn() },
-    usePage: () => ({ url: '/plans/12' }),
+    usePage: () => ({ url: "/plans/12" }),
     useForm: () => reactive({ errors: {}, processing: false, submit: vi.fn() }),
-    Link: { template: '<a><slot /></a>' },
+    Link: { template: "<a><slot /></a>" },
 }));
-vi.mock('@library/usePageChanges', () => ({ formSendingHooks: () => ({}) }));
-vi.mock('@generated/routes/plans', () => ({
-    start: ({ plan }: { plan: string }) => ({ url: `/plans/${plan}/start`, method: 'post' }),
+vi.mock("@library/usePageChanges", () => ({ formSendingHooks: () => ({}) }));
+vi.mock("@generated/routes/plans", () => ({
+    start: ({ plan }: { plan: string }) => ({ url: `/plans/${plan}/start`, method: "post" }),
     plan: { url: ({ plan }: { plan: string }) => `/plans/${plan}` },
 }));
 
-const { default: PlanCard } = await import('./components/plans/PlanCard.vue');
-const { default: PlanReader } = await import('./pages/plans/partials/PlanReader.vue');
+const { default: PlanReader } = await import("./pages/plans/partials/PlanReader.vue");
 
 const counts = { finishedTasks: 1, cancelledTasks: 1, totalTasks: 2 };
 const card = {
-    id: '40',
-    number: '12',
-    title: 'Build the release page',
-    type: 'build',
-    status: 'started',
+    id: "40",
+    number: "12",
+    title: "Build the release page",
+    type: "build",
+    status: "started",
     isFocused: false,
     isReadyToFinish: true,
-    phase: '1',
+    phase: "1",
     ...counts,
 } as PlanCardData;
 
-describe('counted progress', () => {
-    it('words the counts once for every place', () => {
-        expect(progressText(counts)).toBe('1 of 2 finished · 1 cancelled · 0 unfinished');
+describe("counted progress", () => {
+    it("words the counts once for every place", () => {
+        expect(progressText(counts)).toBe("1 of 2 finished · 1 cancelled · 0 unfinished");
         expect(progressText({ finishedTasks: 0, cancelledTasks: 1, totalTasks: 1 })).toBe(
-            '0 of 1 finished · 1 cancelled · 0 unfinished',
+            "0 of 1 finished · 1 cancelled · 0 unfinished",
         );
-        expect(progressText({ finishedTasks: 2, cancelledTasks: 0, totalTasks: 2 })).toBe('2 of 2 finished');
-        expect(progressText({ finishedTasks: 0, cancelledTasks: 0, totalTasks: 0 })).toBe('No tasks');
+        expect(progressText({ finishedTasks: 2, cancelledTasks: 0, totalTasks: 2 })).toBe("2 of 2 finished");
+        expect(progressText({ finishedTasks: 0, cancelledTasks: 0, totalTasks: 0 })).toBe("No tasks");
     });
 
-    it('shows the same words and a half bar on the card and the plan', () => {
+    it("shows the words and a half bar on the plan", () => {
         const places = [
-            mount(PlanCard, { props: { card, href: '/plans?plan=12' } }),
             mount(PlanReader, {
-                props: { reader: { card, isInsideResults: true, brief: '', outline: { phases: [], phasesAfter: '0' } } as PlanReaderData, selectionMissing: false },
+                props: {
+                    reader: {
+                        card,
+                        isInsideResults: true,
+                        brief: "",
+                        outline: { phases: [], phasesAfter: "0" },
+                    } as PlanReaderData,
+                },
             }),
         ];
 
         for (const place of places) {
             const bar = place.get('[role="progressbar"]');
 
-            expect(place.text()).toContain('1 of 2 finished · 1 cancelled · 0 unfinished');
-            expect(bar.attributes('aria-valuetext')).toBe('1 of 2 finished · 1 cancelled · 0 unfinished');
-            expect(bar.get('span').attributes('style')).toContain('width: 50%');
+            expect(place.text()).toContain("1 of 2 finished · 1 cancelled · 0 unfinished");
+            expect(bar.attributes("aria-valuetext")).toBe("1 of 2 finished · 1 cancelled · 0 unfinished");
+            expect(bar.get("span").attributes("style")).toContain("width: 50%");
         }
     });
 
-    it('names a started plan with nothing unfinished as ready to finish', () => {
+    it("names a started plan with nothing unfinished as ready to finish", () => {
         const reader = mount(PlanReader, {
-            props: { reader: { card, isInsideResults: true, brief: '', outline: { phases: [], phasesAfter: '0' } } as PlanReaderData, selectionMissing: false },
+            props: {
+                reader: {
+                    card,
+                    isInsideResults: true,
+                    brief: "",
+                    outline: { phases: [], phasesAfter: "0" },
+                } as PlanReaderData,
+            },
         });
 
-        expect(reader.text()).toContain('Ready to finish');
+        expect(reader.text()).toContain("Ready to finish");
     });
 });

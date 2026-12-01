@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Bus\CommandMiddleware;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\CommandCall;
 use App\Bus\CommandEntrance;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandMiddleware;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Support\CommandRegistry;
 use Closure;

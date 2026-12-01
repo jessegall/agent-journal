@@ -168,7 +168,7 @@ final class AssignPlanWorkTest extends TestCase
     public function test_the_commands_say_they_covered_the_whole_plan(): void
     {
         $owner = $this->journal->ownerUser();
-        $this->main = $this->journal->signedStart('Main agent', 'main-agent');
+        $this->main = $this->journal->signedStart('Main agent', 'agent');
         $this->helper = $this->journal->signedStart('Reader', 'read-only-helper');
 
         $plan = Plan::factory()->create(['title' => 'Release', 'type' => PlanType::Build]);

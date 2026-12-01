@@ -475,7 +475,7 @@
     ],
     [
         "Agents",
-        "WakeAgent",
+        "RequestTurn",
         "App\\Agents\\Commands\\RequestTurn\\RequestTurnCommand",
         "App\\Agents\\Commands\\RequestTurn\\RequestTurnHandler"
     ],
@@ -487,7 +487,7 @@
     ],
     [
         "Assignments",
-        "AssignRecordForMaintenance",
+        "AssignRecordForCleanup",
         "App\\Assignments\\Commands\\AssignRecordForCleanup\\AssignRecordForCleanupCommand",
         "App\\Assignments\\Commands\\AssignRecordForCleanup\\AssignRecordForCleanupHandler"
     ],
@@ -1074,60 +1074,6 @@
         "App\\Engine\\Commands\\SettleFrameTimes\\SettleFrameTimesHandler"
     ],
     [
-        "Helpers",
-        "CancelHelperJob",
-        "Domain\\Helpers\\Commands\\CancelHelperJob\\CancelHelperJobCommand",
-        "Domain\\Helpers\\Commands\\CancelHelperJob\\CancelHelperJobHandler"
-    ],
-    [
-        "Helpers",
-        "CancelLaunchedHelperJob",
-        "Domain\\Helpers\\Commands\\CancelLaunchedHelperJob\\CancelLaunchedHelperJobCommand",
-        "Domain\\Helpers\\Commands\\CancelLaunchedHelperJob\\CancelLaunchedHelperJobHandler"
-    ],
-    [
-        "Helpers",
-        "ContinueHelper",
-        "Domain\\Helpers\\Commands\\ContinueHelper\\ContinueHelperCommand",
-        "Domain\\Helpers\\Commands\\ContinueHelper\\ContinueHelperHandler"
-    ],
-    [
-        "Helpers",
-        "FinishHelperJob",
-        "Domain\\Helpers\\Commands\\FinishHelperJob\\FinishHelperJobCommand",
-        "Domain\\Helpers\\Commands\\FinishHelperJob\\FinishHelperJobHandler"
-    ],
-    [
-        "Helpers",
-        "HoldHelperJob",
-        "Domain\\Helpers\\Commands\\HoldHelperJob\\HoldHelperJobCommand",
-        "Domain\\Helpers\\Commands\\HoldHelperJob\\HoldHelperJobHandler"
-    ],
-    [
-        "Helpers",
-        "MarkHelperJobUnfinished",
-        "Domain\\Helpers\\Commands\\MarkHelperJobUnfinished\\MarkHelperJobUnfinishedCommand",
-        "Domain\\Helpers\\Commands\\MarkHelperJobUnfinished\\MarkHelperJobUnfinishedHandler"
-    ],
-    [
-        "Helpers",
-        "SendHelper",
-        "Domain\\Helpers\\Commands\\SendHelper\\SendHelperCommand",
-        "Domain\\Helpers\\Commands\\SendHelper\\SendHelperHandler"
-    ],
-    [
-        "Helpers",
-        "StartHelper",
-        "Domain\\Helpers\\Commands\\StartHelper\\StartHelperCommand",
-        "Domain\\Helpers\\Commands\\StartHelper\\StartHelperHandler"
-    ],
-    [
-        "Helpers",
-        "SteerHelper",
-        "Domain\\Helpers\\Commands\\SteerHelper\\SteerHelperCommand",
-        "Domain\\Helpers\\Commands\\SteerHelper\\SteerHelperHandler"
-    ],
-    [
         "Hooks",
         "CertifyPassedStops",
         "App\\Hooks\\Commands\\CertifyPassedStops\\CertifyPassedStopsCommand",
@@ -1363,7 +1309,7 @@
     ],
     [
         "Processes",
-        "ReplayAssessment",
+        "ReplayResult",
         "App\\Processes\\Commands\\ReplayResult\\ReplayResultCommand",
         "App\\Processes\\Commands\\ReplayResult\\ReplayResultHandler"
     ],
@@ -1429,7 +1375,7 @@
     ],
     [
         "Processes",
-        "StopSurvivors",
+        "StopLeftoverProcesses",
         "App\\Processes\\Commands\\StopSurvivors\\StopLeftoverProcessesCommand",
         "App\\Processes\\Commands\\StopSurvivors\\StopLeftoverProcessesHandler"
     ],

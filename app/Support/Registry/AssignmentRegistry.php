@@ -17,7 +17,6 @@ use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Contracts\AutoAssigner;
 use App\Assignments\Contracts\AutoAssignmentActivity;
-use App\Assignments\Contracts\JournalAssignableProvider;
 use App\Assignments\Enums\AssignmentPurpose;
 use App\Assignments\Exceptions\AssigneeTypeRepeated;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
@@ -149,11 +148,6 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
             throw AssignmentProviderInvalid::forRecords($type, $providerClass);
         }
 
-        if ($purpose === AssignmentPurpose::JournalAssigned
-            && ! Reflector::factory()->isSubclassOf($providerClass, JournalAssignableProvider::class)) {
-            throw AssignmentProviderInvalid::forRecords($type, $providerClass);
-        }
-
         $this->recordProviders->put($type, $providerClass);
         $this->recordOwners->put($type, $owner);
         $this->recordPurposes->put($type, $purpose);
@@ -249,15 +243,6 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
         if (! $this->purposeOf($type)->isResponsibility()) {
             throw AssignmentTypeUnavailable::forType($type);
         }
-    }
-
-    public function journalProvider(string $type): JournalAssignableProvider
-    {
-        if ($this->purposeOf($type) !== AssignmentPurpose::JournalAssigned) {
-            throw AssignmentTypeUnavailable::forType($type);
-        }
-
-        return $this->build($this->recordProviders->get($type), JournalAssignableProvider::class);
     }
 
     public function hasRecordProvider(string $type): bool

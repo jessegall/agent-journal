@@ -65,11 +65,6 @@ final readonly class EntryTestFiles
             ...array_map(fn (string $parameter) => "{{$parameter}}", array_values($method->route->parameterNames())),
             ...($method->method === 'GET' ? [] : ['the payload']),
             ...(DeclaredCommands::ofRoute($method->route) === [] ? [] : ['the expected commands']),
-            ...match ($caller) {
-                Caller::RelayHost => ['the relay that signs'],
-                Caller::DeviceGrant => ['the device grant token'],
-                default => [],
-            },
             ...(array_key_exists($method->entryName(), $recordings)
                 ? ["the ids of the recorded page request {$recordings[$method->entryName()]}"]
                 : []),
@@ -195,7 +190,6 @@ final readonly class EntryTestFiles
     {
         return match ($caller) {
             Caller::Agent => "        return RouteCall::as(Caller::Agent, \$journal->owner()->signedStart('Agent'));",
-            Caller::SharedHost => '        return RouteCall::as(Caller::SharedHost, $journal->owner()->enrolledHost());',
             Caller::Guest, Caller::Public => "        return RouteCall::as(Caller::{$caller->name});",
             default => "        \$journal->owner();\n\n        return RouteCall::as(Caller::{$caller->name});",
         };

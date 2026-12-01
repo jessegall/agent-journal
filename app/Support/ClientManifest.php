@@ -4,14 +4,10 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\CorePages;
 use App\Exceptions\ClientManifestInvalid;
 use App\Files\Contracts\Files;
 use App\Support\Types\LoaderTypes;
-use App\Support\Types\PagePropTypes;
-use App\Support\Types\TypeOwners;
 use App\Values\FilePath;
-use App\Web\Declarations\RegisteredPage;
 use Illuminate\Contracts\View\Factory;
 use Throwable;
 
@@ -35,10 +31,8 @@ final readonly class ClientManifest
     public function __construct(
         private ClientDeclarations $declarations,
         private Factory $views,
-        private PagePropTypes $propTypes,
         private LoaderTypes $loaderTypes,
         private Files $files,
-        private TypeOwners $typeOwners,
     ) {}
 
     /**
@@ -48,23 +42,10 @@ final readonly class ClientManifest
     {
         $base = $this->files->filePathOf($projectRoot);
         $root = $this->files->realPath($base);
-        $components = $this->components($root);
         $folders = $this->domainFolders($root);
-        $renderers = $this->renderers($root);
-
-        $digest = substr(sha1((string) json_encode([$components, $folders, $renderers])), 0, 12);
-
-        $checks = $this->propChecks($root);
+        $digest = substr(sha1((string) json_encode($folders)), 0, 12);
 
         $artifacts = [
-            'resources/js/generated/ui-manifest.ts' => $this->render('ui-manifest.ts', [
-                'hash' => $digest,
-                'components' => array_map(fn (string $path) => '../../../'.$path, $components),
-                'declaredPages' => array_values(array_unique(array_map(
-                    fn (RegisteredPage $page) => $page->componentName(),
-                    $this->declarations->pages(),
-                ))),
-            ]),
             'tsconfig.domains.json' => $this->typeScriptConfig($digest, $folders),
             'vite.domains.ts' => $this->render('vite.domains.ts', [
                 'hash' => $digest,
@@ -80,44 +61,19 @@ final readonly class ClientManifest
                     array_values($folders),
                 ),
             ]),
-            'resources/js/generated/types/page-props.ts' => $this->render('page-props.ts', [
-                'hash' => $digest,
-                'imports' => $this->propTypes->imports(),
-                'pages' => $this->propTypes->pageProps(),
-                'windows' => $this->propTypes->windowProps(),
-            ]),
-            'resources/js/generated/types/component-nodes.ts' => $this->render('component-nodes.ts', [
-                'hash' => $digest,
-                'renderers' => $renderers,
-            ]),
             'resources/js/generated/loaders.ts' => $this->render('loaders.ts', [
                 'hash' => $digest,
                 'imports' => $this->loaderTypes->imports(),
                 'loaders' => $this->loaderTypes->descriptors(),
             ]),
-            'resources/js/generated/ui-prop-checks.ts' => $this->render(
-                'ui-prop-checks.ts',
-                [
-                    'hash' => $digest,
-                    'checks' => $checks,
-                    'dataTypes' => array_values(array_unique(array_column($checks, 'dataType'))),
-                ],
-            ),
             'resources/js/generated/domain-roots.json' => json_encode(
                 ['hash' => $digest, 'owners' => $folders],
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
             )."\n",
-            'bootstrap/cache/ui-components.php' => <<<'TEXT'
-            <?php
-
-            return 
-            TEXT.var_export($components, true).";\n",
         ];
 
         foreach ($artifacts as $path => $content) {
-            if (trim($content) === ''
-                || ! str_contains($content, $digest)
-                && $path !== 'bootstrap/cache/ui-components.php') {
+            if (trim($content) === '' || ! str_contains($content, $digest)) {
                 throw ClientManifestInvalid::emptyOrUnmarked($path);
             }
         }
@@ -125,88 +81,6 @@ final readonly class ClientManifest
         $this->replaceTogether($base, $artifacts, $digest);
 
         return $digest;
-    }
-
-    /** @return array<string, array{path: string, types: list<string>, native: bool}> */
-    private function renderers(string $root): array
-    {
-        $renderers = [];
-
-        foreach ($this->declarations->renderers()->bindings as $class => $binding) {
-            $key = $binding->wireKey();
-            $owner = $this->typeOwners->ownerOf($class);
-            $symbol = TypeOwners::symbolOf($class);
-
-            $renderers[$key]['path'] = '../../../../'.$this->fromRoot($root, $binding->file);
-            $renderers[$key]['types'][] = "import('./{$owner}').{$symbol}";
-            $renderers[$key]['native'] = $binding->isNative;
-        }
-
-        ksort($renderers);
-
-        return $renderers;
-    }
-
-    /**
-     * Every component by its unique name, as a path from the project root: the guest layout the sign-in page is drawn
-     * by, and each declared page and section by its domain and path.
-     *
-     * @return array<string, string>
-     */
-    private function components(string $root): array
-    {
-        $login = CorePages::login();
-        $guest = CorePages::loginOwner();
-
-        $components = [
-            $guest->presentationName($login->component, true) => $this->fromRoot(
-                $root,
-                $guest->presentationFile('login', $login->component, true),
-            ),
-        ];
-
-        foreach ($this->declarations->pages() as $page) {
-            $components[$page->componentName()] = $this->fromRoot($root, $page->componentFile);
-            $window = $page->windowComponentName();
-
-            if ($window !== null && $page->windowFile !== null) {
-                $components[$window] = $this->fromRoot($root, $page->windowFile);
-            }
-        }
-
-        foreach ($this->declarations->sections() as $section) {
-            $components[$section->componentName()] = $this->fromRoot($root, $section->componentFile);
-        }
-
-        ksort($components);
-
-        return $components;
-    }
-
-    /**
-     * One check per page component: the props its page gives it, and the component file.
-     *
-     * @return array<string, array{type: string, path: string, dataType: string}>
-     */
-    private function propChecks(string $root): array
-    {
-        $checks = [];
-
-        foreach ($this->declarations->pages() as $page) {
-            $name = str_replace(['.', '-'], '_', $page->key);
-            $dataType = $this->propTypes->dataTypeOf($page);
-
-            $checks["accepts_{$name}"] = [
-                'type' => "{ data: {$dataType} }",
-                'path' => '../../../'.$this->fromRoot($root, $page->componentFile),
-                'dataType' => $dataType,
-            ];
-
-        }
-
-        ksort($checks);
-
-        return $checks;
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Tests\Support\Settings;
 
 use App\Access\AccessSettings;
 use App\Bootstrap\DomainSwitches;
+use App\Files\Contracts\Files;
 use App\Reflection\CatalogueReflectorFactory;
 use App\Settings\Contracts\SettingCommands as SettingCommandsContract;
 use App\Settings\CoreSettings;
@@ -51,7 +52,7 @@ trait UsesReviewsSettings
             LedgerDomain::class,
             NotesDomain::class,
         ]);
-        $switches = $domains->domainSwitches();
+        $switches = $domains->domainSwitches($this->app->make(Files::class));
         $this->app->instance(DomainSwitches::class, $switches);
         $this->holdSettings($domains->settingDeclarations(new CoreSettings($switches->groups())));
     }
