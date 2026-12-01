@@ -13,7 +13,6 @@ use App\Problems\Enums\ProblemType;
 use App\Problems\ProblemScanContext;
 use App\Problems\Values\InstallationFailure;
 use App\Problems\Values\InstallationService;
-use App\Problems\Values\LockedProblemSource;
 use App\Problems\Values\ProblemCheck;
 use App\Problems\Values\ProblemObservation;
 use App\Problems\Values\ProblemSubject;
@@ -45,9 +44,9 @@ final readonly class InstallationProblems implements ProblemSource
         }
     }
 
-    public function lockSubject(ProblemSubject $subject, ProblemScanContext $scan): LockedProblemSource
+    public function lockSubject(ProblemSubject $subject, ProblemScanContext $scan): ProblemCheck
     {
-        return new LockedProblemSource($this->check($subject, $scan), null);
+        return $this->check($subject, $scan);
     }
 
     private function check(ProblemSubject $subject, ProblemScanContext $scan): ProblemCheck

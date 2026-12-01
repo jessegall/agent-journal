@@ -17,7 +17,6 @@ use App\Engine\LoopTimeout;
 use App\Engine\TickCandidates;
 use App\Engine\TickDelivery;
 use App\Engine\TickOrigins;
-use App\Navigation\ExpireNavigationRequestsOnTick;
 use App\Processes\Contracts\LoopTimeout as LoopTimeoutContract;
 use App\Processes\Contracts\StopTimes as StopTimesContract;
 use App\Reads\SelfMeasuredCommands;
@@ -64,7 +63,6 @@ final class EngineServiceProvider extends ServiceProvider
     ): void {
         $listeners->add(MarkSilentSessionsOnTick::class);
         $listeners->add(PassedStopCertifier::class);
-        $listeners->add(ExpireNavigationRequestsOnTick::class);
         $selfMeasured->add('engine:tick');
         $this->commands([TickCommand::class]);
     }

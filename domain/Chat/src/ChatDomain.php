@@ -20,11 +20,9 @@ use App\Support\SearchSource;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Events\DockChanged;
-use Domain\Chat\Http\Loaders\AgentLogLoader;
 use Domain\Chat\Http\Loaders\AgentPageLoader;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
 use Domain\Chat\Http\Loaders\ChatRowsLoader;
-use Domain\Chat\Http\Loaders\StartDriversLoader;
 use Domain\Chat\Policies\DockPlacementPolicy;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Support\Skills\ChatSkill;
@@ -86,8 +84,6 @@ final class ChatDomain extends Domain implements
         return [
             Loader::make('rows', ChatRowsLoader::class),
             Loader::make('candidates', ChatCandidatesLoader::class),
-            Loader::make('start-drivers', StartDriversLoader::class),
-            Loader::make('agent-log', AgentLogLoader::class),
             Loader::make('agent-page', AgentPageLoader::class),
         ];
     }

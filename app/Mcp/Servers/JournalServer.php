@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Servers;
 
-use App\Mcp\Methods\ListToolsAndRecordDiscovery;
 use App\Mcp\Support\McpCatalogue;
 use App\Support\AgentContext;
 use App\Support\Reflector;
@@ -56,6 +55,5 @@ final class JournalServer extends Server
         $offer = $this->catalogue->forTransport($this->agent->transport);
         $this->tools = $offer->tools;
         $this->resources = $offer->resources;
-        $this->addMethod('tools/list', ListToolsAndRecordDiscovery::class);
     }
 }

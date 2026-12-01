@@ -19,9 +19,6 @@ use App\Access\Values\PolicyDefinition;
 use App\Access\Values\ReadEntitlement;
 use App\Accounts\AccountDraftProducer;
 use App\Accounts\Contracts\ActiveAccountReader;
-use App\Accounts\Contracts\StartAccounts as StartAccountsContract;
-use App\Accounts\SignInProtocols;
-use App\Accounts\StartAccounts;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Agents\SignInEgress;
@@ -41,7 +38,6 @@ use App\Policies\AccountPolicy;
 use App\Policies\ProfileAdministrationPolicy;
 use App\Policies\ProfileDraftPolicy;
 use App\Profiles\BuiltInAuthorizations;
-use App\Profiles\BuiltInStartProfiles;
 use App\Profiles\CommandPermissionResolver;
 use App\Profiles\OperationNames;
 use App\Profiles\OperationPolicy;
@@ -50,12 +46,9 @@ use App\Profiles\StartProfileAdmission;
 use App\Profiles\UnreadProfileRules;
 use App\Resolvers\ActiveAccountRecords;
 use App\Resolvers\ProfileRecords;
-use App\Resolvers\ProfileSelections;
 use App\Scripts\Contracts\ProfileScripts;
-use App\Sessions\Contracts\BuiltInStartProfiles as BuiltInStartProfilesContract;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Sessions\Contracts\ProfileRules;
-use App\Sessions\Contracts\ProfileSelections as ProfileSelectionsContract;
 use App\Support\AgentImage;
 use App\Support\DraftProducers;
 use Illuminate\Console\Scheduling\Schedule;
@@ -80,13 +73,9 @@ final class ProfilesServiceProvider extends ServiceProvider
         $this->app->bind(OperationNamesContract::class, OperationNames::class);
         $this->app->bind(ProfileResolver::class, ProfileRecords::class);
         $this->app->bind(ProfileRules::class, UnreadProfileRules::class);
-        $this->app->bind(StartAccountsContract::class, StartAccounts::class);
         $this->app->bind(ProfileScripts::class, ProfileRecords::class);
-        $this->app->bind(ProfileSelectionsContract::class, ProfileSelections::class);
         $this->app->bind(StartProfileAdmissionContract::class, StartProfileAdmission::class);
-        $this->app->bind(BuiltInStartProfilesContract::class, BuiltInStartProfiles::class);
         $this->app->bind(ActiveAccountReader::class, ActiveAccountRecords::class);
-        $this->app->scoped(SignInProtocols::class);
 
         $this->app->singleton(AgentImage::class, fn () => AgentImage::fromConfig(
             $this->app->make('config')->string('journal.agents.agent_image'),

@@ -49,7 +49,6 @@ final class ChangeProblemRequest extends FormRequest
         $action = $this->enum('action', ProblemAction::class);
 
         $change = match ($action) {
-            ProblemAction::FixAll => ProblemBulkAction::FixAll,
             ProblemAction::ShowAll => ProblemBulkAction::ShowAll,
             default => new ProblemRowAction(ProblemRowActionType::from((string) $action?->value), $this->version()),
         };

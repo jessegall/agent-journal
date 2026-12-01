@@ -26,7 +26,6 @@ final readonly class ProblemScan
         private ProblemSources $sources,
         private ProblemScanContexts $contexts,
         private JournalCommands $commands,
-        private ProblemRepairQueue $repairs,
         private ExceptionHandler $exceptions,
     ) {}
 
@@ -44,7 +43,6 @@ final readonly class ProblemScan
             $this->reconcile($subject, $scan);
         }
 
-        $this->repairs->claimQueued();
     }
 
     private function reconcile(ProblemSubject $subject, ProblemScanContext $scan): void

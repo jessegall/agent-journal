@@ -6,7 +6,6 @@ namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Values\PolicyDefinition;
-use App\Agents\Drivers\Contracts\InstalledVersion as InstalledVersionContract;
 use App\Agents\Enums\AccessType;
 use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Bus\Contracts\CommandRefusal;
@@ -43,6 +42,7 @@ use App\Support\ViewInvalidation;
 use App\Values\FilePath;
 use App\Web\Contracts\AgentConversationAddress;
 use App\Web\Contracts\HomeDestination;
+use App\Web\Contracts\InstalledVersion as InstalledVersionContract;
 use App\Web\Contracts\ProtectedViews as ProtectedViewsContract;
 use App\Web\InstallationFaults;
 use App\Web\NoAgentConversationAddress;

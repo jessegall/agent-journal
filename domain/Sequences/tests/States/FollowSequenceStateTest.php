@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\States;
 
-use App\Hooks\Enums\AnswerType;
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\AgentState;
 use App\States\States;
 use App\Support\ActorReference;

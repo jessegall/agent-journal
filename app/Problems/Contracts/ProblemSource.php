@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Problems\Contracts;
 
 use App\Problems\ProblemScanContext;
-use App\Problems\Values\LockedProblemSource;
+use App\Problems\Values\ProblemCheck;
 use App\Problems\Values\ProblemSubject;
 
 /**
@@ -25,5 +25,5 @@ interface ProblemSource
     /**
      * Locks the subject for the command transaction and checks it by the same conditions as the candidates.
      */
-    public function lockSubject(ProblemSubject $subject, ProblemScanContext $scan): LockedProblemSource;
+    public function lockSubject(ProblemSubject $subject, ProblemScanContext $scan): ProblemCheck;
 }

@@ -12,9 +12,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 enum ProblemAction: string
 {
-    case Fix = 'fix';
-    case FixAll = 'fix-all';
-    case AutoFix = 'auto-fix';
     case Ignore = 'ignore';
     case Show = 'show';
     case ShowAll = 'show-all';

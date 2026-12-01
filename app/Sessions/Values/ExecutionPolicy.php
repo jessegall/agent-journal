@@ -6,7 +6,6 @@ namespace App\Sessions\Values;
 
 use App\Agents\Enums\ExecutionModeType;
 use App\Sessions\Exceptions\ExecutionPolicyInvalid;
-use App\Support\HelperMounts;
 use App\Values\ExecutionBudgets;
 use PhpOption\None;
 use PhpOption\Option;
@@ -24,6 +23,11 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapName(SnakeCaseMapper::class)]
 final class ExecutionPolicy extends Data
 {
+    /**
+     * The folder a session works in when none of its grants holds the project.
+     */
+    public const string SCRATCH_FOLDER = '/projects/scratch';
+
     /**
      * A container always names its verified image.
      *
@@ -106,7 +110,7 @@ final class ExecutionPolicy extends Data
             }
         }
 
-        return HelperMounts::SCRATCH_FOLDER;
+        return self::SCRATCH_FOLDER;
     }
 
     /**

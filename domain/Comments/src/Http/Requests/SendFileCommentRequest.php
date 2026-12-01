@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Requests;
 
-use App\Models\Projects\ProjectRead;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -13,6 +12,11 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class SendFileCommentRequest extends FormRequest
 {
+    /**
+     * The most characters a commented file's path holds.
+     */
+    public const int PATH_CHARACTER_LIMIT = 1024;
+
     /**
      * @return array<string, list<string>>
      */
@@ -27,7 +31,7 @@ final class SendFileCommentRequest extends FormRequest
             'path' => [
                 'required',
                 'string',
-                'max:'.ProjectRead::PATH_CHARACTER_LIMIT,
+                'max:'.self::PATH_CHARACTER_LIMIT,
             ],
             'first_line' => [
                 'required',

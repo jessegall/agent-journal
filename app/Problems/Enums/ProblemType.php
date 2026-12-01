@@ -10,8 +10,5 @@ namespace App\Problems\Enums;
  */
 enum ProblemType: string
 {
-    case HostLink = 'host-link';
-    case HostQuiet = 'host-quiet';
-    case HostRelease = 'host-release';
     case InstallationService = 'installation-service';
 }

@@ -10,8 +10,8 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One problem as a console row shows it: its safe words, its remedy when the journal has one, its repair, its
- * close, and where it was handed for help; every link is a verified internal route.
+ * One problem as a console row shows it: its safe words, its repair, its close, and where it was handed for help;
+ * every link is a verified internal route.
  */
 #[TypeScript]
 final class ProblemRowData extends Data
@@ -27,8 +27,6 @@ final class ProblemRowData extends Data
         public readonly string $reason,
         public readonly string $advice,
         public readonly string|null $command,
-        public readonly string|null $remedy,
-        public readonly string|null $unavailableReason,
         public readonly string|null $repairFailure,
         public readonly string|null $closedAt,
         public readonly string|null $closedReason,

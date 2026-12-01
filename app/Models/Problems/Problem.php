@@ -7,7 +7,6 @@ namespace App\Models\Problems;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Problems\ProblemChanged;
-use App\Hosts\Enums\HostProcessStatus;
 use App\Models\Support\JournalModel;
 use App\Problems\Enums\ProblemRepairTrigger;
 use App\Problems\Enums\ProblemSeverity;
@@ -24,7 +23,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * One occurrence of a problem: open while its subject's active key is set, then fixed by the journal or cleared by
@@ -524,32 +522,6 @@ final class Problem extends JournalModel implements ReadableModel
         $query->whereIn('status', [ProblemStatus::Queued->value, ProblemStatus::Fixing->value]);
     }
 
-    /**
-     * The release problems whose host can take an upgrade now: reachable, unrevoked, awaiting none and running no
-     * process; the host's release and the publication are checked again when the repair is placed.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function onIdleHost(Builder $query): void
-    {
-        $query->whereExists(fn (QueryBuilder $hosts) => $hosts
-            ->selectRaw('1')
-            ->from('hosts')
-            ->whereRaw('problems.active_key = ? || hosts.id', [ProblemType::HostRelease->value.':'])
-            ->whereNull('hosts.revoked_at')
-            ->whereNull('hosts.link_failure')
-            ->whereNull('hosts.failing_since')
-            ->whereNull('hosts.upgrade_release')
-            ->whereNotExists(fn (QueryBuilder $processes) => $processes
-                ->selectRaw('1')
-                ->from('host_processes')
-                ->whereColumn('host_processes.host_id', 'hosts.id')
-                ->whereIn('host_processes.status', [
-                    HostProcessStatus::Ordered->value,
-                    HostProcessStatus::Running->value,
-                ])));
-    }
 
     /**
      * The occurrences closed at or after the time, or before it.

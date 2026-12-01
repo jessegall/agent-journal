@@ -7,7 +7,6 @@ namespace App\Problems\Commands\ChangeProblem;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
 use App\Problems\ProblemPreferences;
-use App\Problems\ProblemRepairs;
 use Generator;
 
 /**
@@ -18,7 +17,6 @@ final readonly class ChangeProblemHandler implements CommandHandler
 {
     public function __construct(
         private ProblemPreferences $preferences,
-        private ProblemRepairs $repairs,
         private RequestKey $keys,
     ) {}
 
@@ -27,6 +25,6 @@ final readonly class ChangeProblemHandler implements CommandHandler
         $owner = $command->dispatchedBy();
         $key = $this->keys->requireFor(ChangeProblemCommand::class);
 
-        yield from $command->change->apply($this->repairs, $this->preferences, $owner, $key);
+        yield from $command->change->apply($this->preferences, $owner, $key);
     }
 }

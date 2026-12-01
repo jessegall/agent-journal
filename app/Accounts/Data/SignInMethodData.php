@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Accounts\Data;
 
-use App\Accounts\Contracts\SignInProtocol;
 use App\Accounts\Enums\SignInMethod;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -26,21 +25,6 @@ final class SignInMethodData extends Data
         public readonly string $billingLabel,
         public readonly string|null $secretSource,
     ) {}
-
-    public static function fromProtocol(SignInMethod $method, SignInProtocol $protocol): self
-    {
-        $card = $protocol->card();
-
-        return SignInMethodData::from([
-            'method' => $method,
-            'isSecret' => $method->isSecret(),
-            'billingNote' => $card->billingNote,
-            'title' => $card->title,
-            'description' => $card->description,
-            'billingLabel' => $method->billingLabel(),
-            'secretSource' => $card->secretSource,
-        ]);
-    }
 
     /**
      * What kind of account this method makes for a driver, such as Claude Code subscription.

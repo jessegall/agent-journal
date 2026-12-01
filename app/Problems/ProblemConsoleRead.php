@@ -18,7 +18,6 @@ use App\Problems\Data\ProblemTransitionsData;
 use App\Problems\Enums\ProblemSection;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemStatus;
-use App\Problems\Enums\ProblemType;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Values\ProblemCursor;
 use App\Problems\Values\ProblemHistoryView;
@@ -38,9 +37,6 @@ use Illuminate\Support\Collection;
  */
 final readonly class ProblemConsoleRead
 {
-    private const string UNAVAILABLE_FIX = 'Fix is unavailable while the host runs work, waits on an upgrade or cannot '
-        .'reach the journal.';
-
     public function __construct(
         private ProblemAccess $access,
         private SettingsResolver $settings,
@@ -61,7 +57,6 @@ final readonly class ProblemConsoleRead
         $counts = [
             'errors' => $open()->ofSeverity(ProblemSeverity::Error)->count(),
             'warnings' => $open()->ofSeverity(ProblemSeverity::Warning)->count(),
-            'fixable' => $open()->openOfType(ProblemType::HostRelease)->onIdleHost()->count(),
             'fixing' => Problem::query()->active()->inRepair()->count(),
             'cleared' => Problem::query()->closedAs(ProblemStatus::Cleared)->count(),
             'fixed' => Problem::query()->closedAs(ProblemStatus::Fixed)->count(),
@@ -194,8 +189,6 @@ final readonly class ProblemConsoleRead
      */
     private function rowsOf(Collection $problems): array
     {
-        $ids = $problems->pluck('id')->all();
-        $fixable = $ids === [] ? [] : Problem::query()->whereKey($ids)->onIdleHost()->pluck('id')->all();
         $recipients = array_values($problems->map(fn (Problem $problem) => $problem->recipient())->filter()->all());
         $names = $this->labels->labelsFor($recipients);
         $messages = $problems->pluck('message_id')->filter()->values()->all();
@@ -208,10 +201,8 @@ final readonly class ProblemConsoleRead
 
         $isHelpAvailable = $this->conversation->isAvailable();
 
-        $row = function (Problem $problem) use ($fixable, $names, $read, $isHelpAvailable): ProblemRowData {
+        $row = function (Problem $problem) use ($names, $read, $isHelpAvailable): ProblemRowData {
             $observation = $problem->observation;
-            $isRelease = $observation->subject->type === ProblemType::HostRelease && $problem->isOpen();
-            $canFix = $isRelease && in_array($problem->id, $fixable, true) && $observation->targetRelease !== null;
             $recipient = $problem->recipient();
             $inbox = $problem->inbox_id;
 
@@ -226,8 +217,6 @@ final readonly class ProblemConsoleRead
                 'reason' => $observation->reason,
                 'advice' => $observation->advice,
                 'command' => $observation->command,
-                'remedy' => $canFix ? "Upgrade the host to release {$observation->targetRelease}" : null,
-                'unavailableReason' => $isRelease && ! $canFix ? self::UNAVAILABLE_FIX : null,
                 'repairFailure' => $problem->repair_failure,
                 'closedAt' => $problem->closed_at?->utc()->toIso8601ZuluString(),
                 'closedReason' => $problem->closed_reason,

@@ -17,7 +17,6 @@ final class ProblemSummaryData extends Data
     public function __construct(
         public readonly int $errors,
         public readonly int $warnings,
-        public readonly int $fixable,
         public readonly int $fixing,
         public readonly int $cleared,
         public readonly int $fixed,

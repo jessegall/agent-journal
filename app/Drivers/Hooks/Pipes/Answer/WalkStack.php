@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Pipes\Answer;
 
-use App\Access\HookShellAdmission;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\RestoredCall;
@@ -14,14 +13,12 @@ use App\States\HookRewrite;
 use App\Support\Inputs\ShellCommandRequested;
 
 /**
- * Walks the restored stack and settles what the driver accepts. A shell line walks with its rewrite, and whatever
- * the frames answered, Core's mandatory admission then decides whether it runs.
+ * Walks the restored stack and settles what the driver accepts; a shell line walks with its rewrite.
  */
 final readonly class WalkStack implements Pipe
 {
     public function __construct(
         private HookRewrite $rewrite,
-        private HookShellAdmission $admission,
         private AgentTexts $texts,
     ) {}
 
@@ -40,9 +37,6 @@ final readonly class WalkStack implements Pipe
             return $capabilities->finalAnswer($stack->answer($input, $this->texts), $stack);
         }
 
-        $rewritten = $this->rewrite->answer($stack, $input);
-        $answer = $capabilities->finalAnswer($rewritten, $stack);
-
-        return $this->admission->admit($input, $answer, $stack, $capabilities);
+        return $capabilities->finalAnswer($this->rewrite->answer($stack, $input), $stack);
     }
 }

@@ -13,7 +13,6 @@ use App\Actors\Contracts\ActorGuidance as ActorGuidanceContract;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorVisibility;
 use App\Drivers\Contracts\DriverAdapters as DriverAdaptersContract;
-use App\Agents\Drivers\Contracts\PinnedBuilds as PinnedBuildsContract;
 use App\Drivers\Hooks\DriverAdapters;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Contracts\StatePushes;
@@ -26,7 +25,6 @@ use App\Drivers\Hooks\HookRetryWindow;
 use App\Drivers\Hooks\RetentionPeriods;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStackRow;
-use App\Models\Drivers\FailureReceipt;
 use App\Models\Drivers\HookCall;
 use App\Models\Sessions\StopCheck;
 use App\Models\Support\AgentSessionScope;
@@ -62,7 +60,6 @@ use App\States\States;
 use App\States\StateTypes;
 use App\States\UserStack;
 use App\Support\AgentContext;
-use App\Support\Compatibility\PinnedBuilds;
 use App\Support\Delivery\StateDeliveryFactStaging;
 use App\Support\Delivery\StateEventDispatcher;
 use App\Support\Inspection\Contracts\StackInspectionQuery as StackInspectionQueryContract;
@@ -131,7 +128,6 @@ final class HooksServiceProvider extends ServiceProvider
         $this->app->scoped(StopEvidenceContract::class, StopEvidence::class);
         $this->app->bindIf(StopPreparer::class, NoStopPreparation::class);
         $this->app->bind(ActorGuidanceContract::class, ActorGuidance::class);
-        $this->app->bind(PinnedBuildsContract::class, PinnedBuilds::class);
 
         $this->app->singleton(RetentionPeriods::class, fn () => new RetentionPeriods(
             $this->app->make('config')->integer('journal.hooks.hook_call_days'),
@@ -182,7 +178,6 @@ final class HooksServiceProvider extends ServiceProvider
         foreach ([
             AgentStackRow::class,
             HookCall::class,
-            FailureReceipt::class,
             StopCheck::class,
         ] as $model) {
             $events->listen("eloquent.booted: {$model}", fn () => $model::addGlobalScope($scope));

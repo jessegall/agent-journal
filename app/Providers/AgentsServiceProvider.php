@@ -28,14 +28,10 @@ use App\Agents\Contracts\AgentConversations;
 use App\Agents\Contracts\AgentDrivers as AgentDriversContract;
 use App\Agents\Contracts\RunningTools as RunningToolsContract;
 use App\Agents\DriverBudgets;
-use App\Agents\Drivers\Contracts\AttachmentReferences;
-use App\Agents\Drivers\Contracts\DriverConversationResolver as DriverConversationResolverContract;
 use App\Agents\Enums\AccessType;
 use App\Agents\RequestSession;
-use App\Agents\Resolvers\Support\PendingStartSecrets;
 use App\Agents\RunningTools;
 use App\Agents\UnavailableAgentConversations;
-use App\Agents\UnavailableAttachments;
 use App\Api\ApiSender;
 use App\Api\Contracts\Domains\ApiSender as ApiSenderContract;
 use App\Assignments\ActivityDefinition;
@@ -51,9 +47,6 @@ use App\Files\Contracts\WorkspaceReader as WorkspaceReaderContract;
 use App\Inboxes\Contracts\InboxParticipationEnding;
 use App\Inboxes\KeptInboxParticipation;
 use App\Models\Agents\Agent;
-use App\Navigation\Contracts\NavigationExpiry as NavigationExpiryContract;
-use App\Navigation\NavigationExpiry;
-use App\Navigation\PendingNavigationWork;
 use App\Policies\ActivityPolicy;
 use App\Policies\AgentCleanupPolicy;
 use App\Policies\AgentPolicy;
@@ -62,8 +55,6 @@ use App\Projects\WorkspaceReader;
 use App\Reads\ReadGrant;
 use App\Resolvers\AgentAuthority;
 use App\Resolvers\AgentLabels;
-use App\Resolvers\DriverConversationResolver;
-use App\Resolvers\SessionRequestResolver;
 use App\Resolvers\SessionResolver;
 use App\Resolvers\UnconfiguredAccounts;
 use App\Sessions\AgentClientSettings;
@@ -72,10 +63,8 @@ use App\Sessions\Contracts\AgentResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionPolicyReader as SessionPolicyReaderContract;
 use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;
-use App\Sessions\Contracts\SessionRequestResolver as SessionRequestResolverContract;
 use App\Sessions\Contracts\SessionResolver as SessionResolverContract;
 use App\Sessions\Contracts\SessionTokenSource as SessionTokenSourceContract;
-use App\Sessions\Contracts\StartPreflight as StartPreflightContract;
 use App\Sessions\Contracts\StartTransaction;
 use App\Sessions\DatabaseStartTransaction;
 use App\Sessions\Exceptions\AgentContextMissing;
@@ -83,7 +72,6 @@ use App\Sessions\SessionPolicyReader;
 use App\Sessions\SessionProvenance;
 use App\Sessions\SessionTokenSource;
 use App\Sessions\StartEnvironment;
-use App\Sessions\StartPreflight;
 use App\Settings\Contracts\SettingsResolver;
 use App\Settings\CoreSettings;
 use App\States\PendingWorkSources;
@@ -133,12 +121,10 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->alias(RequestSession::class, CurrentSession::class);
         $this->app->alias(RequestSession::class, AgentCallContext::class);
         $this->app->bind(WorkspaceReaderContract::class, WorkspaceReader::class);
-        $this->app->bindIf(AttachmentReferences::class, UnavailableAttachments::class);
         $this->app->bindIf(AgentConversations::class, UnavailableAgentConversations::class);
         $this->app->bindIf(InboxParticipationEnding::class, KeptInboxParticipation::class);
 
         $this->app->bind(SessionResolverContract::class, SessionResolver::class);
-        $this->app->bind(NavigationExpiryContract::class, NavigationExpiry::class);
         $this->app->scoped(CurrentAgentRuntimesContract::class, CurrentAgentRuntimes::class);
         $this->app->scoped(ActorAttentionContract::class, ActorAttention::class);
         $this->app->scoped(AgentContext::class, AgentContextMissing::throwing()->forRequest());
@@ -146,8 +132,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bind(AgentAuthorityContract::class, AgentAuthority::class);
         $this->app->bind(ApiSenderContract::class, ApiSender::class);
         $this->app->bind(ApiRegistrarContract::class, ApiRegistrar::class);
-        $this->app->bind(SessionRequestResolverContract::class, SessionRequestResolver::class);
-        $this->app->bind(DriverConversationResolverContract::class, DriverConversationResolver::class);
 
 
         $this->app->bind(SessionPolicyReaderContract::class, SessionPolicyReader::class);
@@ -178,14 +162,12 @@ final class AgentsServiceProvider extends ServiceProvider
             $this->app->isLocal(),
         ));
 
-        $this->app->scoped(PendingStartSecrets::class);
 
 
         $this->app->bindIf(StartTransaction::class, DatabaseStartTransaction::class);
         $this->app->bind(StartEnvironment::class, StartEnvironment::ofThisProcess(...));
         $this->app->bind(SessionTokenSourceContract::class, SessionTokenSource::class);
         $this->app->bindIf(ActiveAccountReader::class, UnconfiguredAccounts::class);
-        $this->app->bind(StartPreflightContract::class, StartPreflight::class);
 
         $this->app->bind(
             AgentClientSettings::class,
@@ -240,7 +222,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $assignments->registerOwner(self::OWNER, []);
 
 
-        $pendingWork->register(PendingNavigationWork::class);
         $assignments->registerActivity(new ActivityDefinition(Agent::storedType(), AgentActivity::class));
         $presentActors->register(AgentSessionCounter::class);
     }

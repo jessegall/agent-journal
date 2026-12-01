@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Accounts\Enums;
 
-use App\Agents\Drivers\Enums\DriverFailure;
 use App\Sessions\Enums\StartUnavailableReason;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -30,19 +29,6 @@ enum AccountNoticeReason: string
             StartUnavailableReason::NeedsSignIn => self::NeedsSignIn,
             StartUnavailableReason::Maintenance => self::Maintenance,
             StartUnavailableReason::ChosenAccountMissing, StartUnavailableReason::ChosenAccountChanged => null,
-        };
-    }
-
-    /**
-     * The notice a driver failure leaves, or none for a failure the owner need not act on.
-     */
-    public static function forFailure(DriverFailure $failure): self|null
-    {
-        return match ($failure) {
-            DriverFailure::AuthenticationFailed => self::NeedsSignIn,
-            DriverFailure::RateLimit, DriverFailure::AccountOnHold, DriverFailure::BillingError,
-            DriverFailure::OrganizationNotAllowed => self::AccountLimited,
-            DriverFailure::ServerError, DriverFailure::Unknown => null,
         };
     }
 }

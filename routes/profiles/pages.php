@@ -13,7 +13,6 @@ use App\Http\Controllers\RemoveAccountController;
 use App\Http\Controllers\RenameAccountController;
 use App\Http\Controllers\RetryAccountCleanupController;
 use App\Http\Controllers\RetryAttemptCleanupController;
-use App\Http\Controllers\SetStartDefaultsController;
 use App\Http\Controllers\SignInAgainController;
 use App\Http\Controllers\SignInChallengeController;
 use App\Http\Controllers\Skills\SetSkillAccessController;
@@ -67,9 +66,6 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->whereUlid('account')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
-    Route::post('accounts/{account}/start-defaults', SetStartDefaultsController::class)
-        ->name('accounts.start-defaults')
-        ->middleware('journal.check:'.AccountOwnerCheck::class);
     Route::patch('accounts/{account}', RenameAccountController::class)
         ->name('accounts.rename')
         ->middleware('journal.check:'.AccountOwnerCheck::class);

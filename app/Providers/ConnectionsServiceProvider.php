@@ -6,7 +6,6 @@ namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Values\PolicyDefinition;
-use App\Agents\Drivers\Work\WorkerLease;
 use App\Agents\Enums\AccessType;
 use App\Bus\JournalCommands;
 use App\Bus\JournalRoutes;
@@ -74,7 +73,6 @@ final class ConnectionsServiceProvider extends ServiceProvider
             $app->make(IntegrationProvider::class),
         ));
 
-        $this->app->singleton(WorkerLease::class);
         $this->app->bindIf(FileComments::class, NoFileComments::class);
         $this->app->bindIf(HeldFileVersions::class, NoHeldFileVersions::class);
         $this->app->bind(CurrentProjectContract::class, CurrentProject::class);
