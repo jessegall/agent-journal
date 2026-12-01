@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
+import { panelContentOf } from "@/components/library/panelContents";
+import { useSidePanels } from "@/composables/sidePanels";
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
 import Dialog from "@/components/library/Dialog.vue";
 import Icon from "@/components/library/Icon.vue";
@@ -35,6 +37,7 @@ const { isPaletteOpen, isHelpOpen } = useShellOverlays();
 const { navigation } = useAppContext();
 const { toggle: toggleSidebar } = useSidebar();
 const { update } = useAppearance();
+const { open: openPanel } = useSidePanels();
 
 const query = ref("");
 const search = useSearchPalette();
@@ -122,6 +125,19 @@ const pages = computed<Entry[]>(() =>
     }),
 );
 
+/**
+ * A record whose kind shows in a side panel opens there, over the page; any other opens its own page.
+ */
+function openHit(hit: PaletteHitData): void {
+    if (panelContentOf(hit.recordType) === null) {
+        router.visit(hit.href as string);
+
+        return;
+    }
+
+    openPanel(hit.recordType, hit.recordId, hit.title);
+}
+
 // The records the search found for the words, each opening its own page; a hit with no page of its own is left out.
 const records = computed<Entry[]>(() =>
     query.value.trim().length < MINIMUM_CHARACTERS
@@ -135,7 +151,7 @@ const records = computed<Entry[]>(() =>
                             group: "Records" as const,
                             label: hit.title,
                             icon: "arrow" as const,
-                            run: () => router.visit(hit.href as string),
+                            run: () => openHit(hit),
                         },
                     ],
           ),

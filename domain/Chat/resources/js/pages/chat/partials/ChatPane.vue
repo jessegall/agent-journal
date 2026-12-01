@@ -8,6 +8,8 @@ import { useChatTimeline } from "../../../composables/useChatTimeline";
 import { openedRecordOf, recordKey } from "../../../recordPanel";
 import { useChosenAgent, useOpenSessionDialog } from "../../../composables/useChosenAgent";
 import { useConversationIntents } from "../../../composables/useConversationIntents";
+import { panelContentOf } from "@library/panelContents";
+import { useChatSplit } from "../../../composables/useChatSplit";
 import { useHandOver } from "../../../composables/useHandOver";
 import { draftKey } from "../../../composables/useMessageDrafts";
 import type { AgentOptionData, ChatData } from "@generated/types/chat";
@@ -255,7 +257,19 @@ const panelCards = computed(() =>
 );
 const openedRecord = computed(() => openedRecordOf(panelCards.value, chosenRecord.value, closedRecords.value));
 
+const split = useChatSplit();
+
+/**
+ * A record whose type shows in a side panel, such as a document, opens beside the chat; any other opens in the
+ * chat's record panel.
+ */
 function openRecord(card: DockCardEnvelope): void {
+    if (panelContentOf(card.source.type) !== null) {
+        split.open({ recordType: card.source.type, recordKey: card.source.id, label: card.accessibleName });
+
+        return;
+    }
+
     chosenRecord.value = recordKey(card);
 }
 

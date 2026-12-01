@@ -9,6 +9,7 @@ import AppSidebar from "@/components/shell/AppSidebar.vue";
 import AppTopbar from "@/components/shell/AppTopbar.vue";
 import ProblemConsole from "@/components/Problems/ProblemConsole.vue";
 import ToastRegion from "@/components/shell/ToastRegion.vue";
+import SidePanelStack from "@/components/shell/SidePanelStack.vue";
 import AccountNotices from "@/profiles/pages/accounts/AccountNotices.vue";
 import { liveStage, retryLiveConnection, useLiveConnection } from "@/composables/useLiveConnection";
 import { useDocumentTitle } from "@/framework/documentTitle";
@@ -66,6 +67,7 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
                 <AccountNotices v-bind="page.props.accountNotices" />
             </template>
             <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
+            <SidePanelStack />
             <template v-if="canOpenProblems">
                 <ProblemConsole />
             </template>

@@ -12,8 +12,10 @@ use App\Mcp\Contracts\McpToolProvider;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalTool;
 use App\Navigation\Contracts\DraftProducerProvider;
+use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\MenuProvider;
 use App\Navigation\Contracts\NavigationProvider;
+use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\Menu;
 use App\Navigation\Declarations\MenuItem;
 use App\Navigation\Declarations\NavigationItem;
@@ -78,6 +80,7 @@ use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Exceptions\StaleRead;
+use Domain\Documents\Http\Loaders\DocumentPanelLoader;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Policies\DocumentAdministrationPolicy;
@@ -105,6 +108,7 @@ use Domain\Documents\Values\RetainedDraftView;
 final class DocumentsDomain extends Domain implements
     DraftProducerProvider,
     LinkRecordProvider,
+    LoaderProvider,
     McpToolProvider,
     MenuProvider,
     NavigationProvider,
@@ -313,6 +317,13 @@ final class DocumentsDomain extends Domain implements
                 ->inGroup('open', 20),
             MenuItem::sends('document-edit', 'Edit', self::DOCUMENT_ACTIONS, 'documents.open-document')
                 ->inGroup('edit', 30),
+        ];
+    }
+
+    public function loaders(): array
+    {
+        return [
+            Loader::make('document-panel', DocumentPanelLoader::class),
         ];
     }
 
