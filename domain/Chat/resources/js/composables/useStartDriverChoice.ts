@@ -24,10 +24,8 @@ export type StartAccount = {
 };
 
 /**
- * Choosing what a new chat starts on: one choice per signed-in account, which sets the driver, then the model and the
- * effort. On the machine every driver is a choice of its own, signed in with the machine's own login and no account.
- * It opens on the defaults (the account new agents start on, with its model and effort) unless a draft is given; the
- * start itself is the caller's.
+ * Choosing what a new chat starts on: a signed-in account (on the machine, any driver with no account), then the model
+ * and effort. It opens on the defaults unless a draft is given; the start itself is the caller's.
  */
 export function useStartDriverChoice(draft: () => Partial<NewChatChoice> | null, isOnMachine: () => boolean) {
     const { drivers: looks, startAccounts } = useAppContext();
