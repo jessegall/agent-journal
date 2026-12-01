@@ -20,6 +20,7 @@ const props = defineProps<{
     sort: CommandRequestsPage["sort"];
 }>();
 const page = usePage<{ errors: Record<string, string> }>();
+const errors = computed(() => page.props.errors);
 const { visit } = useListQuery();
 const words = ref(props.search ?? "");
 
@@ -44,14 +45,9 @@ function sortBy(sort: RequestSort): void {
         <form class="flex flex-wrap items-end gap-2" @submit.prevent="visit({ search: words, page: null })">
             <label class="flex flex-col gap-1">
                 Exact operation
-                <Input
-                    v-model="words"
-                    type="search"
-                    maxlength="120"
-                    :invalid="page.props.errors.search !== undefined"
-                />
-                <template v-if="page.props.errors.search">
-                    <span role="alert">{{ page.props.errors.search }}</span>
+                <Input v-model="words" type="search" maxlength="120" :invalid="errors.search !== undefined" />
+                <template v-if="errors.search">
+                    <span role="alert">{{ errors.search }}</span>
                 </template>
             </label>
             <label class="flex flex-col gap-1">
@@ -103,8 +99,8 @@ function sortBy(sort: RequestSort): void {
         </template>
         <p class="text-small text-text-3">{{ list.total }} requests</p>
         <ListPager :page="list.page" :last-page="list.lastPage" />
-        <template v-if="page.props.errors.page">
-            <p role="alert">{{ page.props.errors.page }}</p>
+        <template v-if="errors.page">
+            <p role="alert">{{ errors.page }}</p>
         </template>
     </section>
 </template>

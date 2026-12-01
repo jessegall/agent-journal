@@ -14,11 +14,6 @@ import { purge, trackProtectedRead } from "./protectedView";
 export type PageReadStatus = "idle" | "reading" | "retrying" | "failed";
 
 /**
- * Why the page is to be read again: a live event, a catch-up after the channel was first signed in to, the window
- * regaining focus, or a caller that knows its change.
- */
-
-/**
  * How one read ended: its answer was applied, it failed, or a navigation cancelled it.
  */
 export type PageReadEnd = "applied" | "failed" | "cancelled";

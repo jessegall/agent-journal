@@ -36,15 +36,15 @@ const PULSE_MS = 4000;
 const PING_MS = 900;
 
 /**
+ * The answer of a write whose flash nothing reads.
+ */
+function ignoreFlash(): void {}
+
+/**
  * The owner's Problems console: the shared summary, and the console, history, picker and changes read only while
  * shown, through the shell's live reads. A stale or foreign read is dropped, a sign-out forgets everything, and new
  * problems are announced once, in order.
  */
-
-/**
- * The answer of a write whose flash nothing reads.
- */
-function ignoreFlash(): void {}
 export function useProblems() {
     const page = usePage<Answers & { viewer: ViewerData; problemSummary?: ProblemSummaryData }>();
     const { isProblemsOpen: opened } = useShellOverlays();

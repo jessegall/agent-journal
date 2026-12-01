@@ -34,6 +34,25 @@ class NotificationFollowing {
 
     private presentArrivals: (arrivals: NotificationItem[]) => void = () => undefined;
 
+    /**
+     * A tab shown again checks its lease before it paints anything, then reads again.
+     */
+    private readonly followVisibility = (): void => {
+        if (document.visibilityState !== "visible") {
+            this.stopTimers();
+
+            return;
+        }
+
+        this.snapshot.checkLease();
+        this.startTimers();
+        void this.snapshot.refresh();
+    };
+
+    private readonly refreshOnFocus = (): void => {
+        void this.snapshot.refresh();
+    };
+
     constructor(private readonly snapshot: NotificationStore) {}
 
     presentWith(present: (arrivals: NotificationItem[]) => void): void {
@@ -76,25 +95,6 @@ class NotificationFollowing {
         window.removeEventListener("focus", this.refreshOnFocus);
         this.stopTimers();
     }
-
-    /**
-     * A tab shown again checks its lease before it paints anything, then reads again.
-     */
-    private readonly followVisibility = (): void => {
-        if (document.visibilityState !== "visible") {
-            this.stopTimers();
-
-            return;
-        }
-
-        this.snapshot.checkLease();
-        this.startTimers();
-        void this.snapshot.refresh();
-    };
-
-    private readonly refreshOnFocus = (): void => {
-        void this.snapshot.refresh();
-    };
 
     private stopTimers(): void {
         clearInterval(this.refreshTimer);

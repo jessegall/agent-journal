@@ -8,6 +8,7 @@ import Toggle from "@/components/library/Toggle.vue";
 import type { ProblemRowData, ProblemSeverity } from "@/types/generated";
 import ProblemHelpPicker from "./ProblemHelpPicker.vue";
 import ProblemPill from "./ProblemPill.vue";
+import ProblemHistoryList from "./ProblemHistoryList.vue";
 import ProblemRow from "./ProblemRow.vue";
 import type { ProblemHelpChoice, ProblemHistory } from "./problemTypes";
 import { useProblems } from "./useProblems";
@@ -41,6 +42,10 @@ const groups = computed<{ value: ProblemHistory["section"]; label: string; count
     { value: "fixed", label: "Fixed for you", count: summary.value?.fixed ?? 0 },
     { value: "ignored", label: "Ignored", count: summary.value?.ignored ?? 0 },
 ]);
+
+// The history the console shows opened, and its section; none while every group is closed.
+const openHistory = computed(() => problems.historyView.value);
+const openSection = computed(() => openHistory.value?.section);
 
 function select(severity?: ProblemSeverity): void {
     problems.read({ severity });
@@ -196,74 +201,26 @@ function ask(choice: ProblemHelpChoice, note: string): void {
                                     <Button
                                         variant="bare"
                                         class="flex w-full justify-start border-t border-border py-2.5 text-left text-group font-semibold uppercase tracking-wide text-text-4"
-                                        :aria-expanded="problems.historyView.value?.section === group.value"
+                                        :aria-expanded="openSection === group.value"
                                         :data-problem-group="group.value"
                                         @click="toggle(group.value)"
                                     >
                                         {{ group.label }} · {{ group.count }}
                                     </Button>
-                                    <template v-if="problems.historyView.value?.section === group.value">
+                                    <template v-if="openHistory && openSection === group.value">
                                         <template v-if="!history">
                                             <p role="status" class="m-0 flex items-center gap-2 text-small text-text-3">
                                                 <Spinner /> Reading {{ group.label }}
                                             </p>
                                         </template>
                                         <template v-else>
-                                            <template v-if="group.value === 'fixed'">
-                                                <p class="m-0 text-meta text-text-3">
-                                                    {{ problems.historyView.value?.older ? "Earlier" : "Today" }}
-                                                </p>
-                                            </template>
-                                            <template v-for="problem in history.rows" :key="problem.id">
-                                                <div :data-problem-id="problem.id">
-                                                    <ProblemRow
-                                                        :problem="problem"
-                                                        :section="history.section"
-                                                        :busy="busy"
-                                                        @act="problems.act($event, problem)"
-                                                    />
-                                                </div>
-                                            </template>
-                                            <div class="flex gap-2 pb-3">
-                                                <template v-if="history.previous">
-                                                    <Button
-                                                        size="sm"
-                                                        @click="
-                                                            problems.readHistory({
-                                                                ...problems.historyView.value!,
-                                                                cursor: history.previous,
-                                                            })
-                                                        "
-                                                        >Back</Button
-                                                    >
-                                                </template>
-                                                <template v-if="history.next">
-                                                    <Button
-                                                        size="sm"
-                                                        @click="
-                                                            problems.readHistory({
-                                                                ...problems.historyView.value!,
-                                                                cursor: history.next,
-                                                            })
-                                                        "
-                                                        >More</Button
-                                                    >
-                                                </template>
-                                                <template
-                                                    v-if="group.value === 'fixed' && !problems.historyView.value?.older"
-                                                >
-                                                    <Button
-                                                        size="sm"
-                                                        @click="problems.readHistory({ section: 'fixed', older: true })"
-                                                        >Earlier fixes</Button
-                                                    >
-                                                </template>
-                                                <template v-if="group.value === 'ignored'">
-                                                    <Button size="sm" :disabled="busy" @click="problems.act('show-all')"
-                                                        >Show them again</Button
-                                                    >
-                                                </template>
-                                            </div>
+                                            <ProblemHistoryList
+                                                :history="history"
+                                                :view="openHistory"
+                                                :busy="busy"
+                                                @act="problems.act"
+                                                @read="problems.readHistory"
+                                            />
                                         </template>
                                     </template>
                                 </template>

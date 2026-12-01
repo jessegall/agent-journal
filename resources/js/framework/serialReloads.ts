@@ -61,5 +61,5 @@ export function serializeReloads(): void {
     const reloading = router as unknown as ReloadingRouter;
     const reload = reloading.doReload.bind(router);
 
-    reloading.doReload = (options: ReloadOptions = {}): void => queue.add(reload, options);
+    reloading.doReload = (options: ReloadOptions = {}) => queue.add(reload, options);
 }
