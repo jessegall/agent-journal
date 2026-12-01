@@ -37,6 +37,11 @@ final readonly class ConnectPolicies
      */
     public function currentPolicyOf(IntegrationApplication $application): IntegrationPolicy
     {
+        // An application of the GitHub CLI has no authorization return.
+        if ($application->isFromGithubCli()) {
+            return $this->policyOf($application, '');
+        }
+
         $origin = CallbackAddress::at($application->callback_origin);
         $callback = $origin->returnFor($application->provider, 'authorization');
 

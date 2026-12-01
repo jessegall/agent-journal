@@ -181,6 +181,19 @@ final class HostInstruction extends JournalModel implements ReadableModel
     }
 
     /**
+     * The answer's facts are let go once read, such as a credential a run printed: its status stays, nothing it said.
+     */
+    public function forgetAnswerFacts(): void
+    {
+        if ($this->answer === null) {
+            return;
+        }
+
+        $this->answer = HostAnswerPayload::from([...$this->answer->toArray(), 'facts' => []]);
+        $this->saveAndAssert();
+    }
+
+    /**
      * The facts of the host's answer, done or refused: a reply, or what a refusal names; none before an answer.
      *
      * @return array<string, mixed>

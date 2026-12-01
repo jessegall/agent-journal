@@ -79,6 +79,7 @@ write_contained_settings() {
     set_setting AGENTS_WORKSPACES_FOLDER "$HOME/.agent-journal-6/workspaces"
     set_setting AGENTS_WORKSPACES '{"main":{"folder":"main","git_repository":true}}'
     set_setting AGENTS_SESSION_JOURNAL_URL "http://host.docker.internal:${APP_PORT:-54700}"
+    keep_random_key JOURNAL_INTEGRATION_SECRETS_KEY
     set_setting AGENT_IMAGE "$(read_image_pin agent "$1")"
     set_setting RUNNER_IMAGE "$(read_image_pin runner "$1")"
 }

@@ -124,7 +124,7 @@ final class IntegrationRefreshTest extends TestCase
     public function test_a_grant_that_cannot_renew_asks_the_owner_to_connect_again_and_is_no_longer_lent(): void
     {
         $now = CarbonImmutable::now();
-        $this->stageGrant('grant-1', 1, 'old-token', $now->addSeconds(30), '');
+        $this->stageGrant('grant-1', 1, 'old-token', $now->addSeconds(30), null);
         $tokens = $this->app->make(IntegrationTokens::class);
         $borrow = fn () => $tokens->forUse($this->connectOwner(), $this->account->id, 'repository.read', fn (string $token, $policy) => $token, $now);
 
@@ -156,7 +156,7 @@ final class IntegrationRefreshTest extends TestCase
         return $application;
     }
 
-    private function stageGrant(string $reference, int $generation, string $token, CarbonImmutable $expiresAt, string $refreshToken = 'refresh-1'): void
+    private function stageGrant(string $reference, int $generation, string $token, CarbonImmutable $expiresAt, string|null $refreshToken = 'refresh-1'): void
     {
         $grant = new GrantBundle($token, $refreshToken, $expiresAt->getTimestamp(), ['read_api']);
         $this->app->make(IntegrationSecrets::class)->stage($reference, $this->application->id, $generation, $grant);

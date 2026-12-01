@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Connections;
 
+use App\Connections\Exceptions\GithubCliRefused;
 use App\Connections\Integrations\Commands\ReconnectIntegration\ReconnectIntegrationCommand;
 use App\Models\Connections\ConnectAttempt;
 use Tests\Support\Connections\ArrangesOwnersConnects;
@@ -43,5 +44,14 @@ final class ReconnectIntegrationTest extends TestCase
 
         $this->assertStringStartsWith(self::ORIGIN, $handoff);
         $this->assertSame($account->id, ConnectAttempt::query()->sole()->reconnect_account_id);
+    }
+
+    public function test_an_account_of_the_github_cli_is_refused_a_connect_through_the_provider(): void
+    {
+        $account = $this->ownersCliAccount();
+
+        $this->expectExceptionObject(GithubCliRefused::reconnectThroughCli());
+
+        $this->journal->asOwner(new ReconnectIntegrationCommand($account->id, '01jrequest0000000000000003'));
     }
 }

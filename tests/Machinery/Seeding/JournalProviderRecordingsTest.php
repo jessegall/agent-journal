@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 /**
  * A provider's git reads play its recording: its resolver answers the recorded addresses, a discovery the recorded
- * advertisement and a negotiation the recorded result.
+ * advertisement and a negotiation the recorded result; its identity read answers the recorded account.
  */
 #[TestsMachinery(TestJournal::class)]
 final class JournalProviderRecordingsTest extends TestCase
@@ -44,6 +44,22 @@ final class JournalProviderRecordingsTest extends TestCase
                 $discovery->body(),
                 $discovery->header('Content-Type'),
                 $negotiation->body(),
+            ],
+        );
+    }
+
+    public function test_a_played_identity_answers_its_recorded_addresses_and_account(): void
+    {
+        $this->journal->playIdentityOf('github');
+
+        $account = Http::withToken('gho_recorded')->get('https://api.github.com/user');
+
+        $this->assertSame(
+            [['140.82.121.6'], 'octo-tester', 4200001],
+            [
+                $this->app->make(HostAddresses::class)->of('api.github.com'),
+                $account->json('login'),
+                $account->json('id'),
             ],
         );
     }

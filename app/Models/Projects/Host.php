@@ -806,8 +806,24 @@ final class Host extends JournalModel implements ReadableModel
      */
     public static function hasMachineHost(): bool
     {
-        return array_any(self::findServingEnrolled(), fn (self $host) => ! $host->arrangement->isContained()
-            && ! $host->isConnectedFolderRelay());
+        return self::findMachineHost()->isDefined();
+    }
+
+    /**
+     * The serving host that runs on the machine itself, outside containers and relaying no connected folder; none
+     * while the journal has no such host.
+     *
+     * @return Option<self>
+     */
+    public static function findMachineHost(): Option
+    {
+        foreach (self::findServingEnrolled() as $host) {
+            if (! $host->arrangement->isContained() && ! $host->isConnectedFolderRelay()) {
+                return new Some($host);
+            }
+        }
+
+        return None::create();
     }
 
     /**

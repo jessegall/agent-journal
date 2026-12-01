@@ -10,7 +10,8 @@ use Carbon\CarbonImmutable;
 use SensitiveParameter;
 
 /**
- * The credentials one authorization returned: the access token, the refresh token where the provider gives one, when
+ * The credentials one authorization returned: the access token, the refresh token where the provider gives one (none
+ * otherwise), when
  * the access token expires and the scopes it carries. It is sealed before anything else sees it, is never serialized
  * into a job, session or log, and shows no value when dumped.
  */
@@ -23,10 +24,19 @@ final readonly class GrantBundle
         #[SensitiveParameter]
         public string $accessToken,
         #[SensitiveParameter]
-        public string $refreshToken,
+        public string|null $refreshToken,
         public int $expiresAt,
         public array $scopes,
     ) {}
+
+    /**
+     * A token handed over whole, such as the GitHub CLI's: nothing refreshes it, it sets no expiry and its scopes are the
+     * sign-in's own.
+     */
+    public static function ofToken(#[SensitiveParameter] string $accessToken): self
+    {
+        return new self($accessToken, refreshToken: null, expiresAt: 0, scopes: []);
+    }
 
     public static function fromSealed(#[SensitiveParameter] SealedGrantData $sealed): self
     {

@@ -8,6 +8,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Connections\Integrations\Enums\ApplicationStatus;
+use App\Connections\Integrations\Enums\CredentialSource;
 use App\Connections\Integrations\IntegrationPolicy;
 use App\Events\Connections\IntegrationApplicationRegistered;
 use App\Models\Support\JournalModel;
@@ -38,6 +39,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string|null $secret_ref
  * @property int $configuration_version
  * @property ApplicationStatus $status
+ * @property CredentialSource $credential_source
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
@@ -55,6 +57,7 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
     protected function casts(): array
     {
         return [
+            'credential_source' => CredentialSource::class,
             'status' => ApplicationStatus::class,
             'configuration_version' => 'integer',
         ];
@@ -70,6 +73,7 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
         IntegrationPolicy $policy,
         string $callbackOrigin,
         string $approvedDigest,
+        CredentialSource $source = CredentialSource::OAuth,
     ): self {
         $parts = [
             $owner->type,
@@ -89,7 +93,11 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
         $application->issuer = $policy->issuer;
         $application->callback_origin = $callbackOrigin;
         $application->approved_policy_digest = $approvedDigest;
-        $application->status = ApplicationStatus::Pending;
+        $application->credential_source = $source;
+        // An application of the GitHub CLI has nothing to register: the machine's gh holds its credential.
+        $application->status = $source === CredentialSource::GithubCli
+            ? ApplicationStatus::Registered
+            : ApplicationStatus::Pending;
         $application->setAttribute($application->getKeyName(), $application->newUniqueId());
         $application->insertIfAbsent();
 
@@ -118,6 +126,14 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
         $this->status = ApplicationStatus::Registered;
         $this->saveAndAssert();
         $this->raise(new IntegrationApplicationRegistered($this->id));
+    }
+
+    /**
+     * Whether the application's accounts hold a token of the GitHub CLI on the owner's machine, which is never revoked.
+     */
+    public function isFromGithubCli(): bool
+    {
+        return $this->credential_source === CredentialSource::GithubCli;
     }
 
     /**

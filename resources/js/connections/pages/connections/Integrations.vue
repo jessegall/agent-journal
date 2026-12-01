@@ -8,9 +8,11 @@ import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
 import ServiceMark from "@library/ServiceMark";
 import StateBadge from "@library/StateBadge";
+import { useAppContext } from "@library/appContext";
 import { useListQuery } from "@library/useListQuery";
 import type { AttemptPhase, IntegrationAccountData, IntegrationsPage } from "@library/CoreTypes";
 import IntegrationAccount from "./partials/IntegrationAccount.vue";
+import IntegrationCliConnect from "./partials/IntegrationCliConnect.vue";
 import IntegrationConnect from "./partials/IntegrationConnect.vue";
 
 /**
@@ -23,6 +25,7 @@ const props = defineProps<{
     catalogue: NonNullable<IntegrationsPage["catalogue"]>;
 }>();
 const { visit } = useListQuery();
+const { installation } = useAppContext();
 
 setLayoutProps({ title: "Integrations" });
 
@@ -136,6 +139,9 @@ const reconnectId = computed(() =>
                             </p>
                         </template>
                         <template v-if="connectedOf(chosen.key) === null">
+                            <template v-if="chosen.key === 'github' && installation.canRunOnMachine">
+                                <IntegrationCliConnect />
+                            </template>
                             <template v-if="chosen.isCallbackReady">
                                 <IntegrationConnect
                                     :service="chosen"

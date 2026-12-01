@@ -26,6 +26,7 @@ use App\CommandMiddleware\AskRawBytes;
 use App\CommandMiddleware\CommitHeldStartRefusals;
 use App\CommandMiddleware\GuardTickOrigin;
 use App\CommandMiddleware\SaveStartReceipt;
+use App\Connections\Integrations\Commands\StartGithubCliConnect\StartGithubCliConnectHandler;
 use App\Hosts\Commands\AllowHostImages\AllowHostImagesCommand;
 use App\Hosts\Commands\BuildHostDriverImage\BuildHostDriverImageCommand;
 use App\Hosts\Commands\ClaimHostInstructions\ClaimHostInstructionsHandler;
@@ -125,6 +126,11 @@ final class CoreCommands
                 new TrustedChild(CommandEntry::HostControl, 'host upgrades'),
             ),
             self::edge(RunStopConditionsHandler::class, RunLimitedCommand::class, $stopConditions),
+            self::edge(
+                StartGithubCliConnectHandler::class,
+                RunLimitedCommand::class,
+                new TrustedChild(CommandEntry::HostControl, 'the GitHub CLI connection'),
+            ),
             self::edge(OpenHeadlessTurnHandler::class, OpenHostProcessCommand::class, $headlessStarts),
             self::edge(
                 RecordDriverImageAnswerHandler::class,

@@ -1,0 +1,7 @@
+{
+    "source": "dig api.github.com A and AAAA on 1 Dec 2026",
+    "host": "api.github.com",
+    "addresses": [
+        "140.82.121.6"
+    ]
+}

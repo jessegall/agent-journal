@@ -53,7 +53,14 @@ function retryCleanup(): void {
             <StateBadge :label="STATUS_WORDS[account.status]" :tone="account.status === 'active' ? 'good' : 'quiet'" />
         </SettingRow>
         <template v-if="account.actions.includes('disconnect')">
-            <SettingRow title="Disconnect" hint="New uses stop at once; the service is told afterwards.">
+            <SettingRow
+                title="Disconnect"
+                :hint="
+                    account.isFromGithubCli
+                        ? 'New uses stop at once; the GitHub CLI on this machine stays signed in.'
+                        : 'New uses stop at once; the service is told afterwards.'
+                "
+            >
                 <ConfirmAction
                     label="Disconnect"
                     :question="`Disconnect ${account.label}? New uses stop at once.`"

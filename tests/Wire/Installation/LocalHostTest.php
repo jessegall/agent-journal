@@ -45,6 +45,8 @@ final class LocalHostTest extends TestCase
         $this->assertMatchesRegularExpression('/^sha256:[0-9a-f]{64}$/', $this->checkout->setting('AGENT_IMAGE'));
         $this->assertMatchesRegularExpression('/^sha256:[0-9a-f]{64}$/', $this->checkout->setting('RUNNER_IMAGE'));
         $this->assertSame('01mockhost', $this->checkout->setting('AGENTS_HOST_ID'));
+        $key = base64_decode($this->checkout->setting('JOURNAL_INTEGRATION_SECRETS_KEY'), true);
+        $this->assertSame(32, strlen((string) $key));
         $this->assertSame('mock-secret', $this->checkout->hostSecret());
         $this->assertStringContainsString('./cmd/journal-runner', $this->checkout->goBuilds()[0]);
     }
@@ -52,9 +54,11 @@ final class LocalHostTest extends TestCase
     public function test_a_run_with_nothing_changed_builds_nothing_and_enrolls_nothing(): void
     {
         $this->setUpLocalHost();
+        $key = $this->checkout->setting('JOURNAL_INTEGRATION_SECRETS_KEY');
 
         $this->setUpLocalHost();
 
+        $this->assertSame($key, $this->checkout->setting('JOURNAL_INTEGRATION_SECRETS_KEY'));
         $this->assertFalse($this->checkout->docker->hasBuilt('agent'));
         $this->assertFalse($this->checkout->docker->hasBuilt('runner'));
         $this->assertFalse($this->checkout->docker->wasAsked('agents:host-enroll'));

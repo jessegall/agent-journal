@@ -6,6 +6,7 @@ namespace Tests\Commands\Connections;
 
 use App\Connections\Integrations\Commands\DisconnectIntegration\DisconnectIntegrationCommand;
 use App\Connections\Integrations\Enums\IntegrationAccountStatus;
+use App\Connections\Integrations\IntegrationSecrets;
 use App\Models\Connections\IntegrationRevocation;
 use Tests\Support\Connections\ArrangesOwnersConnects;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -44,5 +45,17 @@ final class DisconnectIntegrationTest extends TestCase
 
         $this->assertSame([IntegrationAccountStatus::Disconnecting, IntegrationAccountStatus::Disconnecting], [$first, $again]);
         $this->assertSame(1, IntegrationRevocation::query()->count());
+    }
+
+    public function test_an_account_of_the_github_cli_is_let_go_at_once_and_never_revoked(): void
+    {
+        $account = $this->ownersCliAccount();
+
+        $this->journal->asOwner(new DisconnectIntegrationCommand($account->id, 1));
+
+        $this->assertSame(
+            [0, false],
+            [IntegrationRevocation::query()->count(), $this->app->make(IntegrationSecrets::class)->has('grant-cli')],
+        );
     }
 }

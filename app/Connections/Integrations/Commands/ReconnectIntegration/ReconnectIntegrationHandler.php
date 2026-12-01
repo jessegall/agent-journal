@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Connections\Integrations\Commands\ReconnectIntegration;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Connections\Exceptions\GithubCliRefused;
 use App\Connections\Integrations\BrowserHandoff;
 use App\Connections\Integrations\ConnectStarts;
 use App\Connections\Integrations\Values\InstanceBase;
@@ -25,6 +26,12 @@ final readonly class ReconnectIntegrationHandler implements CommandHandler
         $now = CarbonImmutable::now();
         $account = IntegrationAccount::findOfOwner($command->accountId, $owner);
         $application = IntegrationApplication::query()->findOrFail($account->application_id);
+
+        // An account of the GitHub CLI is connected again through the CLI, which holds its credential.
+        if ($application->isFromGithubCli()) {
+            throw GithubCliRefused::reconnectThroughCli();
+        }
+
         $base = InstanceBase::fromHttps($application->canonical_base);
         $attempt = $this->starts->start($owner, $application->provider, $base, $command->requestId, $now);
         $attempt->renew($account);

@@ -10,6 +10,10 @@ vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: { get: () => undefined, delete: () => undefined, post: () => undefined, on: () => () => undefined },
 }));
+const installation = vi.hoisted(() => ({ canRunOnMachine: false }));
+const appContext = vi.hoisted(() => ({ useAppContext: () => ({ installation }) }));
+vi.mock("@library/appContext", () => appContext);
+vi.mock("@/framework/appContext", () => appContext);
 
 const github: IntegrationServiceData = {
     key: "github",
@@ -36,6 +40,18 @@ describe("the Integrations page", () => {
 
         expect(view.get("[data-integration-reader]").text()).toContain("Not connected");
         expect(view.find("[data-no-tunnel]").exists()).toBe(true);
+        expect(view.find("[data-integration-cli]").exists()).toBe(false);
+    });
+
+    it("offers the GitHub CLI beside the tunnel while a machine host serves", () => {
+        installation.canRunOnMachine = true;
+        const view = mount(Integrations, {
+            props: { service: "github", tunnelSettingsUrl: "/settings?section=tunnel", catalogue: catalogueWith([]) },
+        });
+        installation.canRunOnMachine = false;
+
+        expect(view.find("[data-integration-cli-connect]").exists()).toBe(true);
+        expect(view.find("[data-no-tunnel]").exists()).toBe(true);
     });
 
     it("shows the connected account with its status and no Connect", () => {
@@ -49,6 +65,7 @@ describe("the Integrations page", () => {
             reason: "",
             isCleanupPending: false,
             actions: ["disconnect" as const],
+            isFromGithubCli: false,
         };
         const view = mount(Integrations, {
             props: {

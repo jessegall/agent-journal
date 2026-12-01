@@ -39,7 +39,7 @@ final readonly class IntegrationRefresh
         GrantBundle $current,
         CarbonImmutable $now,
     ): GrantBundle {
-        if ($current->refreshToken === '') {
+        if ($current->refreshToken === null) {
             $account->requireReconnect('The provider gave no way to renew this grant; connect the account again.');
 
             throw IntegrationRefreshPending::reconnect();

@@ -70,7 +70,7 @@ final readonly class AuthorizationExchange
     ): void {
         $revoke = $policy->recipient(RecipientPurpose::Revoke, 'revoke');
         $request = $this->transport->pinned($revoke)->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-        $token = $grant->refreshToken !== '' ? $grant->refreshToken : $grant->accessToken;
+        $token = $grant->refreshToken ?? $grant->accessToken;
 
         $response = match ($profile) {
             RevokeProfile::GithubGrant => $request
@@ -116,7 +116,7 @@ final readonly class AuthorizationExchange
 
         return new GrantBundle(
             $accessToken,
-            is_string($refreshToken) ? $refreshToken : '',
+            is_string($refreshToken) && $refreshToken !== '' ? $refreshToken : null,
             is_int($expiresIn) ? time() + $expiresIn : 0,
             is_string($scope) ? array_values(array_filter(preg_split('/[ ,]+/', $scope) ?: [])) : [],
         );

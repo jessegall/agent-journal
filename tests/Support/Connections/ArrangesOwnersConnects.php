@@ -10,6 +10,8 @@ use App\Connections\Integrations\Commands\PassIntegrationHandoff\PassIntegration
 use App\Connections\Integrations\Commands\SaveIntegrationApplication\SaveIntegrationApplicationCommand;
 use App\Connections\Integrations\Commands\StartIntegration\StartIntegrationCommand;
 use App\Connections\Integrations\ConnectPolicies;
+use App\Connections\Integrations\Enums\CredentialSource;
+use App\Connections\Integrations\GrantBundle;
 use App\Connections\Integrations\IntegrationApprovals;
 use App\Connections\Integrations\IntegrationSecrets;
 use App\Connections\Integrations\Values\ChallengeStep;
@@ -78,6 +80,25 @@ trait ArrangesOwnersConnects
         $authorization = ExternalAuthorization::create($this->owner(), 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
 
         return IntegrationAccount::create($this->owner(), $this->ownersApplication(), $authorization, 'ada', ['read_api'], 'grant-1');
+    }
+
+    /**
+     * The owner's GitHub account connected through the GitHub CLI on the machine, its token sealed as gh gave it.
+     */
+    protected function ownersCliAccount(): IntegrationAccount
+    {
+        $policy = $this->app->make(ConnectPolicies::class)
+            ->policyFor('github', InstanceBase::fromHttps('https://github.com'), '', '');
+        $approved = $this->app->make(IntegrationApprovals::class)->approve($policy);
+        $source = CredentialSource::GithubCli;
+        $application = IntegrationApplication::create($this->owner(), $policy, '', $approved, $source);
+        $tenant = ExternalAuthorization::NO_TENANT;
+        $authorization = ExternalAuthorization::create($this->owner(), $application->issuer, 'github-cli', '4200001', $tenant);
+        $account = IntegrationAccount::create($this->owner(), $application, $authorization, 'octo-tester', [], 'grant-cli');
+        $this->app->make(IntegrationSecrets::class)
+            ->stage('grant-cli', $application->id, $account->generation, GrantBundle::ofToken('gho_RecordedFakeToken'));
+
+        return $account;
     }
 
     /**

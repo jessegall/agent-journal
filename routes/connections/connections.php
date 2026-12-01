@@ -14,6 +14,7 @@ use App\Http\Controllers\BindingStatusController;
 use App\Http\Controllers\Connections\Integrations\CancelIntegrationController;
 use App\Http\Controllers\Connections\Integrations\ChallengeController;
 use App\Http\Controllers\Connections\Integrations\ConfirmIntegrationController;
+use App\Http\Controllers\Connections\Integrations\ConnectGithubCliController;
 use App\Http\Controllers\Connections\Integrations\ContinueIntegrationController;
 use App\Http\Controllers\Connections\Integrations\DisconnectIntegrationController;
 use App\Http\Controllers\Connections\Integrations\ReconnectIntegrationController;
@@ -104,6 +105,7 @@ Route::middleware(['web', 'auth', 'journal.user', 'throttle:20,1'])
         Route::post('/imports', ImportProjectController::class)->name('imports.store');
         Route::post('/imports/private', ImportPrivateProjectController::class)->name('imports.private');
 
+        Route::post('/integrations/github/cli', ConnectGithubCliController::class)->name('integrations.github-cli');
         Route::post('/integrations/{provider}/connect', StartIntegrationController::class)
             ->where('provider', '[a-z]+(-[a-z]+)*')
             ->name('integrations.start');

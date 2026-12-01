@@ -33,6 +33,8 @@ final class IntegrationAccountData extends Data
         public readonly string $reason,
         public readonly bool $isCleanupPending,
         public readonly array $actions,
+        // Whether it holds the token of the GitHub CLI on the owner's machine, which disconnecting never signs out.
+        public readonly bool $isFromGithubCli = false,
     ) {}
 
     public static function fromAccount(IntegrationAccount $account, IntegrationApplication $application): self
@@ -49,6 +51,7 @@ final class IntegrationAccountData extends Data
             (string) $account->reason,
             $isCleanupPending,
             $account->status->actions($isCleanupPending),
+            $application->isFromGithubCli(),
         );
     }
 }

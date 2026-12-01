@@ -87,15 +87,21 @@ final readonly class IntegrationRevocations
     }
 
     /**
-     * Fences the account at once and queues the revocation of its current bundle; the remote call follows later.
+     * Fences the account at once and queues the revocation of its current bundle; the remote call follows later. An
+     * account of the GitHub CLI holds the owner's own gh sign-in, which is never revoked: its sealed copy goes at once.
      */
     public function disconnect(IntegrationAccount $account, int $generation, CarbonImmutable $now): void
     {
         $wasUsable = $account->status->isUsable();
+        $application = IntegrationApplication::query()->findOrFail($account->application_id);
         $account->disconnect($generation);
 
-        if ($wasUsable && $account->secret_ref !== null) {
-            $digest = IntegrationApplication::query()->findOrFail($account->application_id)->approved_policy_digest;
+        $heldGrant = $wasUsable && $account->secret_ref !== null;
+
+        if ($heldGrant && $application->isFromGithubCli()) {
+            $this->secrets->retire($account->secret_ref);
+        } elseif ($heldGrant) {
+            $digest = $application->approved_policy_digest;
             IntegrationRevocation::create($account, $account->secret_ref, $generation, $digest, $now);
         }
 
