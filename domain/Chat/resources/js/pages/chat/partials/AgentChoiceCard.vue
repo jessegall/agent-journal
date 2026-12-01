@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import Avatar from "@library/Avatar";
+import AccountOption from "./AccountOption.vue";
+import MachineDriverOption from "./MachineDriverOption.vue";
 import Button from "@library/Button";
 import Icon from "@library/Icon";
 import ListBox from "@library/ListBox";
@@ -30,9 +32,11 @@ const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
 
 const { driverLabel } = useAppContext();
 const entry = computed(() => props.choice.chosenAccount.value);
+// The driver shown: the chosen account's, or on the machine the chosen driver itself, which needs no account.
+const driver = computed(() => (props.isOnMachine ? props.choice.chosenDriver.value : entry.value?.driver));
 const settings = computed(() => `${props.choice.model.value ?? ""} · ${props.choice.effort.value ?? ""}`);
-const models = computed(() => (entry.value?.driver.models ?? []).map((model) => ({ value: model, label: model })));
-const efforts = computed(() => (entry.value?.driver.efforts ?? []).map((effort) => ({ value: effort, label: effort })));
+const models = computed(() => (driver.value?.models ?? []).map((model) => ({ value: model, label: model })));
+const efforts = computed(() => (driver.value?.efforts ?? []).map((effort) => ({ value: effort, label: effort })));
 const model = computed({
     get: () => props.choice.model.value ?? "",
     set: (value: string) => (props.choice.model.value = value),
@@ -46,12 +50,25 @@ function optionId(account: StartAccount): string {
     return `${LIST_ID}-${account.account.id}`;
 }
 
+function driverOptionId(family: string): string {
+    return `${LIST_ID}-driver-${family}`;
+}
+
+// The list's option of what is chosen now: the driver on the machine, else the account; none before a choice.
+const chosenOptionId = computed<string | null>(() => {
+    if (props.isOnMachine) {
+        return driver.value === undefined ? null : driverOptionId(driver.value.family);
+    }
+
+    return entry.value === undefined ? null : optionId(entry.value);
+});
+
 async function open(): Promise<void> {
     if (props.disabled) {
         return;
     }
 
-    activeId.value = entry.value === undefined ? null : optionId(entry.value);
+    activeId.value = chosenOptionId.value;
     isOpen.value = true;
     await nextTick();
     choices.value?.focus();
@@ -122,15 +139,15 @@ function changeDefaults(): void {
             @click="toggle"
             @keydown.down.prevent="open"
         >
-            <template v-if="entry !== undefined">
-                <Avatar :participant="{ kind: 'agent', driver: entry.driver.family }" />
+            <template v-if="driver !== undefined">
+                <Avatar :participant="{ kind: 'agent', driver: driver.family }" />
                 <span class="min-w-0 flex-1 truncate">
                     <span class="text-small text-text" data-agent-runs-as>{{
-                        isOnMachine ? `${driverLabel(entry.driver.family)} · this machine's own login` : entry.account.label
+                        isOnMachine ? `${driverLabel(driver.family)} · this machine's own login` : entry?.account.label
                     }}</span>
                     <span class="ml-1.5 text-meta text-text-3" data-agent-settings>{{ settings }}</span>
                 </span>
-                <template v-if="choice.isDefault.value">
+                <template v-if="!isOnMachine && choice.isDefault.value">
                     <span class="text-meta text-text-3" data-agent-default>Default</span>
                 </template>
             </template>
@@ -146,26 +163,26 @@ function changeDefaults(): void {
                     label="Accounts"
                     class="py-1"
                 >
-                    <template v-for="account in choice.accounts.value" :key="account.account.id">
-                        <MenuItem
+                    <template v-if="isOnMachine">
+                        <template v-for="each in choice.allDrivers.value" :key="each.family">
+                            <MachineDriverOption
+                                :id="driverOptionId(each.family)"
+                                :driver="each"
+                                :checked="each.family === driver?.family"
+                                @choose="choice.chooseDriver(each)"
+                            />
+                        </template>
+                    </template>
+                    <template v-for="account in isOnMachine ? [] : choice.accounts.value" :key="account.account.id">
+                        <AccountOption
                             :id="optionId(account)"
-                            option
+                            :entry="account"
                             :checked="account.account.id === choice.accountId.value"
-                            :data-agent-account="account.account.id"
-                            @click="choice.chooseAccount(account)"
-                        >
-                            <template #leading>
-                                <Avatar :participant="{ kind: 'agent', driver: account.driver.family }" />
-                            </template>
-                            <span class="text-text">{{ account.account.label }}</span>
-                            <span class="text-meta text-text-3"
-                                >{{ account.driver.label
-                                }}{{ account.account.isStartDefault ? " · default" : "" }}</span
-                            >
-                        </MenuItem>
+                            @choose="choice.chooseAccount(account)"
+                        />
                     </template>
                     <MenuItem
-                        v-if="choice.notSignedIn.value.length > 0"
+                        v-if="!isOnMachine && choice.notSignedIn.value.length > 0"
                         :id="ADD_ACCOUNT_ID"
                         :href="accountsPage.url()"
                         option
@@ -174,7 +191,7 @@ function changeDefaults(): void {
                         Add an account
                     </MenuItem>
                 </ListBox>
-                <template v-if="entry !== undefined">
+                <template v-if="driver !== undefined">
                     <div class="space-y-2 border-t border-line px-3 py-2.5">
                         <div class="flex items-start gap-2">
                             <span class="w-12 flex-none pt-1.5 text-meta text-text-3">Model</span>
@@ -192,12 +209,14 @@ function changeDefaults(): void {
                         </div>
                     </div>
                 </template>
-                <div class="border-t border-line py-1">
-                    <template v-if="!choice.isDefault.value">
-                        <MenuItem data-use-defaults @click="choice.useDefaults()">Use the defaults</MenuItem>
-                    </template>
-                    <MenuItem data-change-defaults @click="changeDefaults">Change the defaults</MenuItem>
-                </div>
+                <template v-if="!isOnMachine">
+                    <div class="border-t border-line py-1">
+                        <template v-if="!choice.isDefault.value">
+                            <MenuItem data-use-defaults @click="choice.useDefaults()">Use the defaults</MenuItem>
+                        </template>
+                        <MenuItem data-change-defaults @click="changeDefaults">Change the defaults</MenuItem>
+                    </div>
+                </template>
             </div>
         </Popover>
     </div>

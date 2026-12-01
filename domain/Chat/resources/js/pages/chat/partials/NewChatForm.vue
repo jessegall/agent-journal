@@ -9,7 +9,7 @@ import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
 import { accountsPage, startNewAgent } from "@library/sessionStarts";
 import { newChat } from "@generated/routes/chat";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useStartDriverChoice } from "../../../composables/useStartDriverChoice";
 import { keepNewChatDraft, takeNewChatDraft } from "../../../newChatChoice";
 import AgentChoiceCard from "./AgentChoiceCard.vue";
@@ -27,13 +27,16 @@ const TITLE_MAXIMUM = 120;
 
 const { viewer, startAccounts, installation } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
-const choice = useStartDriverChoice(() => takeNewChatDraft(viewerId));
+// Whether the agent runs on the machine itself, with its command line and logins, in no project.
+const onMachine = ref(false);
+const choice = useStartDriverChoice(
+    () => takeNewChatDraft(viewerId),
+    () => onMachine.value,
+);
 const title = ref("");
 const location = ref<ProjectLocationData | null>(null);
 const workspaceMode = ref<"direct" | "worktree" | null>(null);
 const writesDirectly = ref(false);
-// Whether the agent runs on the machine itself, with its command line and logins, in no project.
-const onMachine = ref(false);
 const isStarting = ref(false);
 const refusal = ref<string | null>(null);
 let requestId = newRequestId();
@@ -43,7 +46,9 @@ let requestId = newRequestId();
  */
 const notReady = computed<string | null>(() => {
     if (startAccounts.value.length === 0) return "The host is still setting up the agent profile.";
-    if (choice.choice() === null) return "Choose a signed-in account, a model and an effort.";
+    if (choice.choice() === null) {
+        return onMachine.value ? "Choose a driver, a model and an effort." : "Choose a signed-in account, a model and an effort.";
+    }
     if (onMachine.value || location.value === null) return null;
     if (location.value.refusal !== null) return location.value.refusal;
     if (workspaceMode.value === null) return "Choose how the agent works in the project's files.";
@@ -55,6 +60,17 @@ const startLabel = computed(() => {
     if (refusal.value) return "Start again";
 
     return "Start";
+});
+
+// On the machine the chosen driver stays, else its first; back in a container the defaults return when no account is chosen.
+watch(onMachine, (isOn) => {
+    if (isOn && choice.chosenDriver.value === undefined && choice.allDrivers.value[0] !== undefined) {
+        choice.chooseDriver(choice.allDrivers.value[0]);
+    }
+
+    if (!isOn && choice.choice() === null) {
+        choice.useDefaults();
+    }
 });
 
 function refuse(reason: string): void {
@@ -156,7 +172,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
                                 The host is still setting up the agent profile.
                             </p>
                         </template>
-                        <template v-else-if="choice.startable.value.length === 0">
+                        <template v-else-if="!onMachine && choice.startable.value.length === 0">
                             <div class="flex items-center gap-2.5" data-no-account>
                                 <Icon name="users" :size="14" />
                                 <b class="text-title font-medium text-text">No account is signed in</b>

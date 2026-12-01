@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Contracts;
 
 use App\Accounts\Exceptions\AccountUnavailable;
+use App\Values\ChosenAccount;
 use App\Values\SelectedAccount;
 
 /**
@@ -23,5 +24,5 @@ interface ActiveAccountReader
      *
      * @throws AccountUnavailable
      */
-    public function chosenForStart(string $driver, string $accountId, int $reviewedSignIn): SelectedAccount;
+    public function chosenForStart(string $driver, ChosenAccount $chosen): SelectedAccount;
 }

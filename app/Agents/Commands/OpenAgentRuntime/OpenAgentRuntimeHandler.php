@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\OpenAgentRuntime;
 
-use App\Accounts\Contracts\ActiveAccountReader;
-use App\Accounts\ExclusiveAccountStart;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Enums\DriverCapability;
 use App\Agents\Enums\ExecutionModeType;
@@ -29,6 +27,7 @@ use App\Sessions\Contracts\BuiltInStartProfiles;
 use App\Sessions\Contracts\ProfileSelections;
 use App\Sessions\OpenedRuntime;
 use App\Sessions\PendingStartRegistration;
+use App\Sessions\StartLogins;
 use App\Sessions\StartSessions;
 use App\Sessions\Values\FrozenWorkspace;
 use App\Support\ContainerAdmission;
@@ -42,14 +41,13 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
         private ActorStackSessions $stackSessions,
         private StartSessions $starts,
         private AgentSessions $sessions,
-        private ActiveAccountReader $accounts,
+        private StartLogins $logins,
         private PendingStartRegistration $pendingStarts,
         private ArrangementSetting $arrangement,
         private BuiltInStartProfiles $builtInProfiles,
         private ContainerAdmission $containers,
         private DriverCatalogue $drivers,
         private ProfileSelections $profiles,
-        private ExclusiveAccountStart $accountSharing,
     ) {}
 
     public function handle(OpenAgentRuntimeCommand $command): OpenedRuntime
@@ -120,8 +118,7 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
             $this->containers->admit($selection->driver, $policy->execution);
         }
 
-        $account = $this->accounts->forStart($selection->driver);
-        $this->accountSharing->assertCanStart($pinned, $account);
+        $login = $this->logins->forStart($agent->machineLoginOn($host), $pinned, $selection->driver, null);
 
         $started = $this->starts->start(
             $agent,
@@ -131,7 +128,7 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
             $intent,
         );
 
-        $this->pendingStarts->register($started->session, $account);
+        $this->pendingStarts->register($started->session, $login);
         SessionPolicy::create(
             $started->session,
             $workspace,

@@ -22,7 +22,10 @@ final readonly class NotifyStoppedHandler implements CommandHandler
         $start = SessionProcess::findClaimedBy($command->hostId, $command->startKey);
 
         if ($start->stopWithProof()) {
-            yield new AfterCommit(new AccountUseChanged($start->accountIdentity));
+            // A start on a machine's own login holds no saved account whose use changed.
+            if ($start->accountIdentity !== null) {
+                yield new AfterCommit(new AccountUseChanged($start->accountIdentity));
+            }
 
             yield new AfterCommit(new SessionStateChanged($start->session_id));
             $stoppingSwitch = DriverSwitch::findStoppingOf($start->session_id);

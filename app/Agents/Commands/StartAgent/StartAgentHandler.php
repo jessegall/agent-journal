@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartAgent;
 
-use App\Accounts\Contracts\ActiveAccountReader;
-use App\Accounts\ExclusiveAccountStart;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Contracts\PinnedBuilds;
 use App\Agents\Drivers\Exceptions\ResumeRefused;
@@ -37,6 +35,7 @@ use App\Sessions\Enums\StartOriginType;
 use App\Sessions\InitialTurnRequestSettlement;
 use App\Sessions\PendingStartRegistration;
 use App\Sessions\StartedAgent;
+use App\Sessions\StartLogins;
 use App\Sessions\StartReceipt;
 use App\Sessions\StartSessions;
 use App\Sessions\Values\FrozenWorkspace;
@@ -57,14 +56,13 @@ final readonly class StartAgentHandler implements CommandHandler
     public function __construct(
         private StartSessions $starts,
         private AgentSessions $sessions,
-        private ActiveAccountReader $accounts,
+        private StartLogins $logins,
         private PendingStartRegistration $pendingStarts,
         private PendingStartSecrets $pendingSecrets,
         private ContainerAdmission $containers,
         private AgentTurnRequests $turnRequests,
         private PinnedBuilds $builds,
         private DriverCatalogue $drivers,
-        private ExclusiveAccountStart $accountSharing,
     ) {}
 
     /**
@@ -121,15 +119,12 @@ final readonly class StartAgentHandler implements CommandHandler
             $this->containers->admit($request->selection->driver, $request->execution());
         }
 
-        $account = $request->chosenAccount === null
-            ? $this->accounts->forStart($request->selection->driver)
-            : $this->accounts->chosenForStart(
-                $request->selection->driver,
-                $request->chosenAccount->accountId,
-                $request->chosenAccount->reviewedSignIn,
-            );
-
-        $this->accountSharing->assertCanStart($pinned, $account);
+        $login = $this->logins->forStart(
+            $runtime === null ? null : $agent->machineLoginOn(Host::query()->findOrFail($runtime->hostId)),
+            $pinned,
+            $request->selection->driver,
+            $request->chosenAccount,
+        );
 
         $parent = $request->parentSessionId === null
             ? null
@@ -145,7 +140,7 @@ final readonly class StartAgentHandler implements CommandHandler
         );
 
         $started->session->keepDriverLabel($record->driver_label);
-        $this->pendingStarts->register($started->session, $account);
+        $this->pendingStarts->register($started->session, $login);
         $this->requestTurnOnHost($started);
         SessionPolicy::create(
             $started->session,

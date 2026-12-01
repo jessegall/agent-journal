@@ -54,11 +54,8 @@ final readonly class StartClaims
             return null;
         }
 
-        $session = AgentSession::query()->findOrFail($start->session_id);
-        $driver = $session->selection->driver;
-
         try {
-            $settings = $this->settingsOf($start, $session, $start->directory);
+            $this->assertStartable($start);
         } catch (UnstartableDriver $refusal) {
             // The driver's build cannot start here at all: the start ends with the reason, and its session and
             // runtime end as a reported exit ends them, so the agent can start again.
@@ -70,10 +67,6 @@ final readonly class StartClaims
         return new ClaimedStart(
             $start->start_key,
             $start->session_id,
-            $start->directory,
-            $start->account_generation,
-            $settings->signInMethod($driver),
-            $settings->recipeFor($driver, $start->transport_profile),
             SessionRequest::resolveConversationTargetOf($start->session_id),
             SessionRequest::isConversationRequired($start->session_id),
         );
@@ -103,6 +96,21 @@ final readonly class StartClaims
 
         $binding = ProjectBinding::findLockedById($grant->source_id);
         $grant->assertPlaces(PlacementTuple::current($binding, $agentSession->agent()->firstOrFail()));
+    }
+
+    /**
+     * Refuses a start on a saved account whose driver build cannot start here; a start on a machine's own login runs
+     * the machine's own driver, which the journal does not install.
+     *
+     * @throws UnstartableDriver
+     */
+    private function assertStartable(SessionProcess $start): void
+    {
+        if ($start->directory === null) {
+            return;
+        }
+
+        $this->settingsOf($start, AgentSession::query()->findOrFail($start->session_id), $start->directory);
     }
 
     /**

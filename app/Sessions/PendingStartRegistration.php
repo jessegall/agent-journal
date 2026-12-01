@@ -10,6 +10,7 @@ use App\Events\Sessions\AccountUseChanged;
 use App\Models\Agents\AgentSession;
 use App\Models\Sessions\SessionProcess;
 use App\Sessions\Enums\TransportProfileType;
+use App\Values\MachineLogin;
 use App\Values\SelectedAccount;
 use Illuminate\Container\Attributes\Config;
 
@@ -26,12 +27,21 @@ final readonly class PendingStartRegistration
         private AnswerFrames $answers,
     ) {}
 
-    public function register(AgentSession $session, SelectedAccount $account): SessionProcess
+    /**
+     * Registers the session's start on its login: a saved account is linked and its use announced; a machine's own
+     * login keeps no account.
+     */
+    public function register(AgentSession $session, SelectedAccount|MachineLogin $login): SessionProcess
     {
-        $this->links->link($session, $account->record);
         $transport = TransportProfileType::from($this->transportProfile);
-        $start = SessionProcess::create($session, $account, $transport);
-        $this->answers->afterCommit(new AccountUseChanged($account->record));
+
+        if ($login instanceof MachineLogin) {
+            return SessionProcess::createOnMachine($session, $login, $transport);
+        }
+
+        $this->links->link($session, $login->record);
+        $start = SessionProcess::create($session, $login, $transport);
+        $this->answers->afterCommit(new AccountUseChanged($login->record));
 
         return $start;
     }

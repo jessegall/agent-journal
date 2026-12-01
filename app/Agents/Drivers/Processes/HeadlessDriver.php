@@ -97,8 +97,17 @@ final class HeadlessDriver implements ProcessDriver
         }
 
         $usage = $this->result->read($entry->printed(), $this->clock->now());
+        $session = $this->process->sessionProcess()->sole();
+        $generation = $session->account_generation;
 
-        return DriverActions::of(...array_map($this->usageCommand(...), $usage));
+        // Usage belongs to a saved account; a start on a machine's own login has none to count it against.
+        if ($generation === null) {
+            return DriverActions::none();
+        }
+
+        $start = new ReportedStart($this->process->host_id, $session->start_key, $generation);
+
+        return DriverActions::of(...array_map(fn ($reading) => $this->usageCommand($reading, $start), $usage));
     }
 
     public function onRequest(ClaimedRequest $request): DriverActions
@@ -243,9 +252,8 @@ final class HeadlessDriver implements ProcessDriver
 
     private function usageCommand(
         UsageWindowReading|UsageCost|ThreadTokens $usage,
+        ReportedStart $start,
     ): AddUsageCostCommand|RecordUsageWindowCommand|RecordThreadTokensCommand {
-        $session = $this->process->sessionProcess()->sole();
-        $start = new ReportedStart($this->process->host_id, $session->start_key, $session->account_generation);
 
         return match (true) {
             $usage instanceof UsageCost => new AddUsageCostCommand($start, $usage),

@@ -6,6 +6,7 @@ namespace App\Models\Agents;
 
 use App\Actors\Contracts\RecipientActor;
 use App\Agents\Drivers\Enums\DriverType;
+use App\Agents\Drivers\Enums\ExecutablePlace;
 use App\Agents\Enums\AgentPlace;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Values\RunningRuntime;
@@ -28,6 +29,7 @@ use App\Exceptions\ModelMissing;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Models\Inboxes\InboxMember;
+use App\Models\Projects\Host;
 use App\Models\Projects\Project;
 use App\Models\Support\HasProjectColumn;
 use App\Models\Support\JournalModel;
@@ -39,6 +41,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Sessions\Values\StartPolicy;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
+use App\Values\MachineLogin;
 use App\Values\ProjectOwner;
 use App\Values\ProjectSelection;
 use App\Values\StackTarget;
@@ -137,6 +140,24 @@ final class Agent extends JournalModel implements
     public function placedPolicy(StartPolicy $policy): StartPolicy
     {
         return $this->place === AgentPlace::Machine ? $policy->onMachine() : $policy;
+    }
+
+    /**
+     * Where a driver of the agent runs from on the host: from the machine itself for an agent placed there, else as
+     * the host arranges.
+     */
+    public function executablePlaceOn(Host $host): ExecutablePlace
+    {
+        return $this->place === AgentPlace::Machine ? ExecutablePlace::Machine : $host->executablePlace();
+    }
+
+    /**
+     * The machine's own login a start of the agent on the host signs in with, when its driver runs from the machine
+     * itself; none when it runs on a saved account.
+     */
+    public function machineLoginOn(Host $host): MachineLogin|null
+    {
+        return $this->executablePlaceOn($host) === ExecutablePlace::Machine ? new MachineLogin($host->id) : null;
     }
 
     // ----------[ Mutations ]----------

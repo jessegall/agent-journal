@@ -231,6 +231,23 @@ final class StartAgentTest extends TestCase
         $this->assertSame(0, AgentSession::query()->where('agent_id', $this->researcher->id)->count());
     }
 
+    public function test_an_agent_on_the_machine_starts_on_the_machine_s_own_login_with_no_saved_account(): void
+    {
+        ActiveAccount::query()->withoutGlobalScopes()->where('account_protocol', 'claude-code')->sole()->clear();
+        $agentId = $this->journal->idleAgentOnMachine('Local')->agentCalled('Local')->id;
+
+        $receipt = $this->start($this->mainStartOf($agentId));
+
+        $start = SessionProcess::query()->withoutGlobalScopes()->sole();
+        $session = AgentSession::query()->findOrFail($receipt->sessionId);
+        $this->assertSame(
+            [null, null, Host::query()->sole()->id, 'machine:'.Host::query()->sole()->id],
+            [$start->account_id, $start->account_identity, $start->host_id, $start->settings_identity],
+        );
+        $saved = Account::query()->withoutGlobalScopes()->where('account_protocol', 'claude-code')->sole();
+        $this->assertFalse($session->isLinkedTo($saved));
+    }
+
     public function test_a_main_start_opens_its_runtime_on_the_host_that_runs_it_and_asks_for_a_turn_it_there(): void
     {
         $host = Host::query()->sole();

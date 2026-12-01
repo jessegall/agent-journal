@@ -7,6 +7,7 @@ namespace App\Resolvers;
 use App\Accounts\Contracts\ActiveAccountReader;
 use App\Models\Accounts\Account;
 use App\Models\Accounts\ActiveAccount;
+use App\Values\ChosenAccount;
 use App\Values\SelectedAccount;
 
 /**
@@ -20,8 +21,9 @@ final readonly class ActiveAccountRecords implements ActiveAccountReader
         return ActiveAccount::resolveLockedAccountForStart($driver)->selectedForStart;
     }
 
-    public function chosenForStart(string $driver, string $accountId, int $reviewedSignIn): SelectedAccount
+    public function chosenForStart(string $driver, ChosenAccount $chosen): SelectedAccount
     {
-        return Account::findLockedChosenForStart($driver, $accountId, $reviewedSignIn)->selectedForStart;
+        return Account::findLockedChosenForStart($driver, $chosen->accountId, $chosen->reviewedSignIn)
+            ->selectedForStart;
     }
 }

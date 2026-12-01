@@ -30,7 +30,9 @@ final readonly class MapSessionOutputs
         $start->advanceOutputGeneration();
         $granted = SessionOutputGrant::resolveHeldBy($session->id) ?: $this->continuedFrom($session);
 
-        if ($transcriptPath !== null) {
+        // A transcript is verified against the start's account folder; a start on a machine's own login has none, so
+        // its transcript is not granted.
+        if ($transcriptPath !== null && $start->directory !== null) {
             $paths = SessionOutputPaths::verified(
                 $this->adapters->for((string) $session->driver_key),
                 $start->directory,

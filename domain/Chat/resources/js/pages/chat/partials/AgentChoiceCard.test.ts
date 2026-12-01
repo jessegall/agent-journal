@@ -65,7 +65,7 @@ function card() {
     const view = mount(
         defineComponent({
             setup() {
-                const made = useStartDriverChoice(() => null);
+                const made = useStartDriverChoice(() => null, () => false);
                 choice.value = made;
 
                 return () => h(AgentChoiceCard, { choice: made, disabled: false });

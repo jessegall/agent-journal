@@ -28,12 +28,20 @@ vi.mock("@inertiajs/vue3", () => ({
                 drivers: [
                     {
                         family: "claude-code",
+                        aliases: [],
                         label: "Claude Code",
                         models: ["sonnet", "opus"],
                         efforts: ["low", "medium"],
                         defaultEffort: "medium",
                     },
-                    { family: "codex", label: "Codex", models: ["gpt"], efforts: ["medium"], defaultEffort: "medium" },
+                    {
+                        family: "codex",
+                        aliases: [],
+                        label: "Codex",
+                        models: ["gpt"],
+                        efforts: ["medium"],
+                        defaultEffort: "medium",
+                    },
                 ],
                 startAccounts: profileReady
                     ? [
@@ -269,8 +277,24 @@ describe("the New chat form", () => {
         expect(view.get("[data-agent-runs-as]").text()).toContain("this machine's own login");
 
         await view.get("[data-new-chat-start]").trigger("click");
-        expect(posts[0].body).toMatchObject({ place: "machine" });
+        expect(posts[0].body).toMatchObject({ place: "machine", accountId: null, accountRevision: null });
         expect(posts[0].body).not.toHaveProperty("sourceType");
+    });
+
+    it("offers every driver on the machine, one with no signed-in account too, and starts it with no account", async () => {
+        machineHost = true;
+        const view = form();
+        await flushPromises();
+
+        await view.get("[data-new-chat-machine]").trigger("click");
+        await flushPromises();
+        await view.get("[data-agent-card]").trigger("click");
+        await flushPromises();
+        await view.get('[data-agent-driver="codex"]').trigger("click");
+        await flushPromises();
+        await view.get("[data-new-chat-start]").trigger("click");
+
+        expect(posts[0].body).toMatchObject({ place: "machine", driver: "codex", model: "gpt", accountId: null });
     });
 
     it("offers no machine switch while no machine host serves", async () => {

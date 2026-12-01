@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
+use App\Agents\Enums\AgentPlace;
 use App\Hooks\Enums\ContextStartType;
 use App\Models\Agents\Agent;
 use App\Sessions\Enums\SessionStatus;
@@ -92,6 +93,13 @@ final class JournalAgentsTest extends TestCase
                 )),
             );
         }
+    }
+
+    public function test_an_agent_seeded_on_the_machine_is_placed_there(): void
+    {
+        $agent = $this->journal->owner()->idleAgentOnMachine('Local')->agentCalled('Local');
+
+        $this->assertSame(AgentPlace::Machine, $agent->place);
     }
 
     public function test_an_agent_the_test_did_not_seed_is_refused_by_its_name(): void

@@ -10,6 +10,7 @@ use App\Accounts\Enums\CommandEntry;
 use App\Agents\AgentCreation;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Drivers\Contracts\DriverCompatibilities;
+use App\Agents\Enums\AgentPlace;
 use App\Bus\EventUnitLifecycle;
 use App\Hosts\ProcessFeed;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
@@ -332,6 +333,21 @@ final class TestJournal
         $name = trim($name);
         $this->assertNameFree($name);
         $agent = AgentCreation::create($name, $profile, $this->workspaceIn($project));
+        $this->inboxes->personal(ActorReference::of($agent));
+        $this->agents[$name] = $agent;
+        $this->startNames[$name] = [];
+
+        return $this;
+    }
+
+    /**
+     * An idle agent placed on the machine, whose driver runs from the machine itself with the machine's own login.
+     */
+    public function idleAgentOnMachine(string $name, string $profile = 'agent'): self
+    {
+        $name = trim($name);
+        $this->assertNameFree($name);
+        $agent = AgentCreation::create($name, $profile, new NoProject(), place: AgentPlace::Machine);
         $this->inboxes->personal(ActorReference::of($agent));
         $this->agents[$name] = $agent;
         $this->startNames[$name] = [];

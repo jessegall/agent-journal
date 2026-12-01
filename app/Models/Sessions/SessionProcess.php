@@ -27,6 +27,7 @@ use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TransportProfileType;
 use App\Sessions\Exceptions\SessionProcessUnknown;
 use App\Support\RecordIdentity;
+use App\Values\MachineLogin;
 use App\Values\SelectedAccount;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -41,10 +42,10 @@ use Illuminate\Support\Str;
  * @property string $session_id
  * @property string|null $host_id
  * @property string $start_key
- * @property string $account_type
- * @property string $account_id
- * @property int $account_generation
- * @property string $directory
+ * @property string|null $account_type
+ * @property string|null $account_id
+ * @property int|null $account_generation
+ * @property string|null $directory
  * @property SessionProcessStatus $status
  * @property TransportProfileType $transport_profile
  * @property AccountProcessRole $role
@@ -55,7 +56,7 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property string|null $refusal
- * @property-read RecordIdentity $account_identity
+ * @property-read RecordIdentity|null $account_identity
  * @property-read mixed $settings_identity
  *
  * @mixin \Eloquent
@@ -107,6 +108,29 @@ final class SessionProcess extends JournalModel implements ReadableModel
         $start->account_id = $account->record->id;
         $start->account_generation = $account->generation;
         $start->directory = $account->directory;
+        $start->status = SessionProcessStatus::Pending;
+        $start->transport_profile = $transport;
+        $start->role = AccountProcessRole::Execution;
+        $start->save();
+        $start->raise(new SessionProcessRegistered($start->id, $start->session_id));
+
+        return $start;
+    }
+
+    /**
+     * A new start of the session's start on the machine's own login, waiting for that machine's host; it keeps no
+     * saved account.
+     */
+    public static function createOnMachine(
+        AgentSession $session,
+        MachineLogin $login,
+        TransportProfileType $transport = TransportProfileType::Mcp,
+    ): self {
+        $start = new self();
+        $start->agent_id = $session->agent_id;
+        $start->session_id = $session->id;
+        $start->host_id = $login->hostId;
+        $start->start_key = (string) Str::ulid();
         $start->status = SessionProcessStatus::Pending;
         $start->transport_profile = $transport;
         $start->role = AccountProcessRole::Execution;
@@ -238,21 +262,28 @@ final class SessionProcess extends JournalModel implements ReadableModel
     // ----------[ Accessors ]----------
 
     /**
-     * @return Attribute<RecordIdentity, never>
+     * The saved account the start runs on; none for a start on a machine's own login.
+     *
+     * @return Attribute<RecordIdentity|null, never>
      */
     protected function accountIdentity(): Attribute
     {
-        return Accessor::get(fn () => new RecordIdentity($this->account_type, $this->account_id));
+        return Accessor::get(fn () => $this->account_type === null || $this->account_id === null
+            ? null
+            : new RecordIdentity($this->account_type, $this->account_id));
     }
 
     /**
-     * The settings store the start's driver keeps its conversations in: its account's folder, named by identity.
+     * The settings store the start's driver keeps its conversations in: its account's folder, named by identity, or
+     * the machine's own, named by its host.
      *
      * @return Attribute<non-falsy-string, never>
      */
     protected function settingsIdentity(): Attribute
     {
-        return Accessor::get(fn () => $this->account_type.':'.$this->account_id);
+        return Accessor::get(fn () => $this->account_id === null
+            ? 'machine:'.$this->host_id
+            : $this->account_type.':'.$this->account_id);
     }
 
     // ----------[ Queries ]----------

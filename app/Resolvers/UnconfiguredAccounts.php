@@ -7,6 +7,7 @@ namespace App\Resolvers;
 use App\Accounts\Contracts\ActiveAccountReader;
 use App\Accounts\Exceptions\AccountUnavailable;
 use App\Sessions\Enums\StartUnavailableReason;
+use App\Values\ChosenAccount;
 use App\Values\SelectedAccount;
 
 /**
@@ -19,7 +20,7 @@ final readonly class UnconfiguredAccounts implements ActiveAccountReader
         throw AccountUnavailable::forStart($driver, StartUnavailableReason::NoAccount);
     }
 
-    public function chosenForStart(string $driver, string $accountId, int $reviewedSignIn): SelectedAccount
+    public function chosenForStart(string $driver, ChosenAccount $chosen): SelectedAccount
     {
         throw AccountUnavailable::forStart($driver, StartUnavailableReason::ChosenAccountMissing);
     }
