@@ -6,10 +6,11 @@ import EmptyState from "@library/EmptyState";
 import ReaderStart from "@library/ReaderStart";
 import ListReaderLayout from "@library/ListReaderLayout";
 import ListRow from "@library/ListRow";
-import ListSearch from "@library/ListSearch";
+import Input from "@library/Input";
 import PageHeader from "@library/PageHeader";
-import SegmentedControl from "@library/SegmentedControl";
 import StateBadge from "@library/StateBadge";
+import Tab from "@library/Tab";
+import Tabs from "@library/Tabs";
 import { skill as skillRoute, skills as skillsRoute } from "@generated/routes/accounts";
 import type { SkillRow, SkillsPage } from "@library/CoreTypes";
 import SkillReader from "./partials/SkillReader.vue";
@@ -56,15 +57,30 @@ function countOf(row: SkillRow): string {
 <template>
     <ListReaderLayout :narrow-shows="shown ? 'reader' : 'list'" :back="{ href: skillsRoute.url(), label: 'Skills' }">
         <template #top>
-            <PageHeader title="Skills" :count="skills.length" />
-            <template v-if="skills.length > 0">
-                <div class="flex items-center gap-2 px-3 pb-2">
-                    <SegmentedControl v-model="filter" label="Show skills" :items="FILTERS" />
-                    <ListSearch label="Search skills" :words="words" @search="(searched) => (words = searched)" />
-                </div>
-            </template>
+            <PageHeader title="Skills" :count="skills.length">
+                <template v-if="skills.length > 0" #actions>
+                    <Input
+                        v-model="words"
+                        type="search"
+                        aria-label="Search skills"
+                        placeholder="Search skills"
+                        autocomplete="off"
+                        class="w-50"
+                        data-skill-search
+                    />
+                </template>
+            </PageHeader>
         </template>
         <template #list>
+            <template v-if="skills.length > 0">
+                <Tabs v-model="filter" label="Show skills" variant="filters">
+                    <template #tabs>
+                        <template v-for="item in FILTERS" :key="item.value">
+                            <Tab :value="item.value" :label="item.label" />
+                        </template>
+                    </template>
+                </Tabs>
+            </template>
             <template v-if="skills.length === 0">
                 <EmptyState
                     title="No skills yet"

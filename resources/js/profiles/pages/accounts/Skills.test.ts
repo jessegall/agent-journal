@@ -42,8 +42,7 @@ describe("the Skills page", () => {
     it("offers to clear a search that matches nothing", async () => {
         const view = mount(Skills, { props: { skills: [shell, memory], shown: undefined } });
 
-        view.findComponent({ name: "ListSearch" }).vm.$emit("search", "nothing like it");
-        await view.vm.$nextTick();
+        await view.get("[data-skill-search]").setValue("nothing like it");
 
         expect(view.find("[data-skills]").exists()).toBe(false);
         expect(view.find("[data-clear-search]").exists()).toBe(true);
