@@ -13,20 +13,20 @@ use App\Values\FilePath;
 use SensitiveParameter;
 
 /**
- * An account's login on the accounts volume: one folder per account, holding the file its driver's program reads,
+ * An account's login on the accounts volume: one folder per account, holding the file its driver reads,
  * owned by the user agents run as and readable by it alone.
  */
 final readonly class AccountLoginService
 {
     /**
-     * The user agents' programs run as in their containers.
+     * The user agents' drivers run as in their containers.
      */
     private const int AGENT_USER = 10001;
 
     public function __construct(private Files $files) {}
 
     /**
-     * Writes the pasted login into the account's folder as the file the driver's program reads, owned by the agents'
+     * Writes the pasted login into the account's folder as the file the driver reads, owned by the agents'
      * user and readable by it alone.
      */
     public function write(string $accountId, AgentDriver $driver, #[SensitiveParameter] string $login): void

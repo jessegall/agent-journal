@@ -13,7 +13,7 @@ use App\Sessions\SessionTokens;
 use Illuminate\Support\Str;
 
 /**
- * Runs an agent's program on one prompt, in a new container of its session's driver: the first run of a session
+ * Runs an agent's driver on one prompt, in a new container of its session's driver: the first run of a session
  * starts its conversation and issues its token; every later run continues the conversation with a fresh token, so
  * only the current run's hooks reach the journal.
  */

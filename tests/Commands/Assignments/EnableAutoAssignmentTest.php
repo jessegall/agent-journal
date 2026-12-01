@@ -103,7 +103,6 @@ final class EnableAutoAssignmentTest extends TestCase
     {
         $owner = $this->journal->ownerUser();
         $this->main = $this->journal->signedStart('Main');
-        $this->worker = $this->journal->signedStart('Worker', 'writing-helper');
         $this->journal->relayAgentCommands($this->main);
 
         $tasks = array_map(fn () => Task::factory()->create(), range(1, 3));

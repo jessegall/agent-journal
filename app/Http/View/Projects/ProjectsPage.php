@@ -9,8 +9,6 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
-use App\Projects\Data\ProjectLocationData;
-use App\Projects\Values\WorkspacePlace;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -59,22 +57,15 @@ final class ProjectsPage extends Data
         }
 
         $assigned = Agent::findListedInProject($project->id, $this->request->assignedPage());
-        $others = Agent::findListedOutsideProject($project->id, $this->request->otherPage());
-
         $changes = AgentProjectChange::findLatestOfAgents(array_map(
             fn (Agent $agent) => $agent->id,
-            [...$assigned->items(), ...$others->items()],
+            $assigned->items(),
         ));
 
-        $places = $this->directory->locationsOfProject($project->id);
-
-        return new ProjectReader(
-            $project,
-            ProjectAgentList::inProject($assigned, $changes, $project->id),
-            ProjectAgentList::fromPage($others, $changes),
-            $this->placeChoices($places->locations),
-            $places->nextCursor !== null,
-        );
+        return ProjectReader::from([
+            'project' => $project,
+            'assigned' => ProjectAgentList::inProject($assigned, $changes, $project->id),
+        ]);
     }
 
     /**
@@ -85,27 +76,4 @@ final class ProjectsPage extends Data
         return $this->listed ??= $this->directory->listed();
     }
 
-    /**
-     * @param  list<ProjectLocationData>  $locations
-     * @return list<PlaceChoice>
-     */
-    private function placeChoices(array $locations): array
-    {
-        $choices = [];
-
-        foreach ($locations as $location) {
-            if (! $location->isUsable()) {
-                continue;
-            }
-
-            foreach ($location->modes as $mode) {
-                $choices[] = new PlaceChoice(
-                    WorkspacePlace::ofLocation($location, $mode)->key(),
-                    $location->labelFor($mode),
-                );
-            }
-        }
-
-        return $choices;
-    }
 }

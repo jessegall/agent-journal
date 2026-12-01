@@ -15,8 +15,8 @@ use SensitiveParameter;
 
 /**
  * Starts a run of an agent in a container of its driver's image: the driver's command, the agent's home volume, its
- * account's login mounted read-only where the program reads it, and the journal's address and the agent's token, with which its hooks and MCP calls
- * reach the journal.
+ * account's login mounted read-only where the driver reads it, and the journal's address and the agent's token, with
+ * which its hooks and MCP calls reach the journal.
  */
 final readonly class AgentContainerService
 {
@@ -73,7 +73,7 @@ final readonly class AgentContainerService
     }
 
     /**
-     * The account's login file, named as the program names it, mounted read-only where the program reads it.
+     * The account's login file, named as the driver names it, mounted read-only where the driver reads it.
      */
     private function credentialsOf(AgentDriver $driver, AgentRun $run): Mount
     {

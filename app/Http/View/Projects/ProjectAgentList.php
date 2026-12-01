@@ -51,20 +51,4 @@ final class ProjectAgentList extends Data
             $page->lastPage(),
         );
     }
-
-    /**
-     * @param  LengthAwarePaginator<int, Agent>  $page
-     * @param  array<string, AgentProjectChange>  $changes
-     */
-    public static function fromPage(LengthAwarePaginator $page, array $changes): self
-    {
-        return new self(
-            array_map(
-                fn (Agent $agent) => ProjectAgentRow::fromAgent($agent, $changes[$agent->id] ?? null),
-                array_values($page->items()),
-            ),
-            $page->currentPage(),
-            $page->lastPage(),
-        );
-    }
 }

@@ -9,7 +9,7 @@ use App\Drivers\DriverService;
 use App\Support\Inputs\NamedReadPaths;
 
 /**
- * Checks a session's native file and shell tools against the account login mounted into its container: the program
+ * Checks a session's native file and shell tools against the account login mounted into its container: the driver
  * reads it itself, but the agent's tools never read, change or name it.
  */
 final readonly class CheckProtectedResources

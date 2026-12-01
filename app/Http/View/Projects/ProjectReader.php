@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\View\Projects;
 
 use App\Projects\Data\ProjectData;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,15 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProjectReader extends Data
 {
-    /**
-     * @param  list<PlaceChoice>  $places
-     */
     public function __construct(
         public readonly ProjectData $project,
         public readonly ProjectAgentList $assigned,
-        public readonly ProjectAgentList $others,
-        #[DataCollectionOf(PlaceChoice::class)]
-        public readonly array $places,
-        public readonly bool $hasMorePlaces,
     ) {}
 }

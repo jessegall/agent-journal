@@ -12,7 +12,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner renames an account, at the name revision the page showed.
+ * The owner gives an account another label.
  */
 #[TestsRoute('PATCH', 'accounts.rename')]
 final class RenamePatchTest extends GuardedRouteEntryTestCase
@@ -28,7 +28,6 @@ final class RenamePatchTest extends GuardedRouteEntryTestCase
             ->expects(RenameAccountCommand::class, [
                 'accountId' => $accountId,
                 'label' => 'Home',
-                'seenRevision' => 1,
             ])
             ->hiddenFrom('Member');
     }

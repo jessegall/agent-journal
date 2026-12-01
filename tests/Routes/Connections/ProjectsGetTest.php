@@ -27,8 +27,6 @@ final class ProjectsGetTest extends GuardedRouteEntryTestCase
                 ->where('shown.project.id', $shop->id)
                 ->where('shown.assigned.agents.0.name', 'Reader')
                 ->where('shown.assigned.agents.0.line', ProjectAccess::Writable->label())
-                ->where('shown.others.agents.0.name', 'Writer')
-                ->has('shown.places')
                 ->etc(),
         );
     }

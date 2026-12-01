@@ -6,6 +6,7 @@ namespace Tests\Machinery\Seeding;
 
 use App\Models\Access\EnvironmentUserGrant;
 use App\Models\Agents\AgentSession;
+use App\Models\Agents\AgentStackRow;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
@@ -32,6 +33,19 @@ final class JournalSessionsTest extends TestCase
         );
         $this->expectExceptionObject(FixtureRefused::notOneStart('Writer', 2));
         $this->journal->sessionOf('Writer');
+    }
+
+    public function test_an_opened_session_has_no_stack_and_a_started_one_has_its_stack(): void
+    {
+        $this->journal->owner()->idleAgent('Writer')->openSession('Writer', 'Opened')->startSession('Writer', 'Started');
+
+        $this->assertSame(
+            [false, true],
+            [
+                AgentStackRow::query()->withoutGlobalScopes()->where('session_id', $this->journal->sessionCalled('Opened')->id)->exists(),
+                AgentStackRow::query()->withoutGlobalScopes()->where('session_id', $this->journal->sessionCalled('Started')->id)->exists(),
+            ],
+        );
     }
 
     public function test_an_idle_agent_has_no_session(): void

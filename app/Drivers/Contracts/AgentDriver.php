@@ -9,9 +9,9 @@ use App\Drivers\Enums\MarkTone;
 use App\Drivers\Values\AgentRun;
 
 /**
- * A program an agent runs as: its Dockerfile holds only the driver's own steps, which go into the base agent
- * Dockerfile at its driver marker; it says how its program runs one message with a model and an effort, and where
- * the program reads its login.
+ * What an agent runs as, its driver: its Dockerfile holds only the driver's own steps, which go into the base agent
+ * Dockerfile at its driver marker; it says how it runs one message with a model and an effort, and where
+ * it reads its login.
  */
 interface AgentDriver extends DockerImage
 {
@@ -41,19 +41,19 @@ interface AgentDriver extends DockerImage
     public function loginLabel(): string;
 
     /**
-     * The contents of the program's login file for the pasted login.
+     * The contents of the driver's login file for the pasted login.
      */
     public function loginFileOf(string $login): string;
 
     /**
-     * The command line that runs the program on the run's message, with its model and effort.
+     * The command line that runs the driver on the run's message, with its model and effort.
      *
      * @return list<string>
      */
     public function command(AgentRun $run): array;
 
     /**
-     * Where in the container the program reads its account's login, which the account's own file is mounted over.
+     * Where in the container the driver reads its account's login, which the account's own file is mounted over.
      */
     public function credentialsFile(): string;
 }

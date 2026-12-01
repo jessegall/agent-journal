@@ -64,7 +64,7 @@ final class ChatHomeGetTest extends GuardedRouteEntryTestCase
 
     public function test_the_home_offers_no_account_wizard_once_an_account_is_signed_in(): void
     {
-        $this->journal->owner()->chooseActiveAccounts();
+        $this->journal->owner()->account('Work');
 
         $this->actingAs($this->journal->ownerUser())->get(route('chat.home'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ChatController::PAGE)

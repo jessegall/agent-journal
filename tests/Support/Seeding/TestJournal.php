@@ -362,9 +362,21 @@ final class TestJournal
 
     /**
      * One more session of the agent, opened as a start opens one, on a test account of the driver, with the token its
-     * runs sign their calls with.
+     * runs sign their calls with, and its stack.
      */
     public function startSession(string $agent, string $start, string $driver = self::TEST_DRIVER): self
+    {
+        $this->openSession($agent, $start, $driver);
+        // A start's stack opens in its command's transaction, which a fixture start has none of.
+        $this->testStartCalled($start)->openStack($this->app);
+
+        return $this;
+    }
+
+    /**
+     * One more session of the agent, as startSession opens one but with no stack yet, for a test that builds its own.
+     */
+    public function openSession(string $agent, string $start, string $driver = self::TEST_DRIVER): self
     {
         if (array_key_exists($start, $this->starts)) {
             throw FixtureRefused::occupiedAlias($start, 'start');
@@ -381,8 +393,6 @@ final class TestJournal
         $this->starts[$start] = $started;
         $this->startNames[$agent][] = $start;
         $this->startAgents[$start] = $agent;
-        // A start's stack opens in its command's transaction, which a fixture start has none of.
-        $this->testStartCalled($start)->openStack($this->app);
 
         return $this;
     }

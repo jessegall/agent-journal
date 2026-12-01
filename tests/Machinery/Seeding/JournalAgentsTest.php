@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Drivers\Hooks\Enums\ContextStartType;
-use App\Models\Agents\Agent;
 use App\Sessions\Enums\SessionStatus;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
@@ -84,13 +83,4 @@ final class JournalAgentsTest extends TestCase
         );
     }
 
-    public function test_the_owner_delivers_a_message_to_an_agent(): void
-    {
-        $this->journal->owner()->agent('Writer')->withAgent(
-            'Writer',
-            fn (TestAgent $writer) => $writer->deliver('first', 'Run: ls.'),
-        );
-
-        $this->journal->assertJournal(fn (Assert $journal) => $journal->has('agents.Writer.runtime'));
-    }
 }

@@ -33,7 +33,7 @@ trait BuildsTickingStacks
         string $subjectValue = 'subject',
     ): AgentStackRow {
         $session = $this->journal->idleAgent('Ticking agent')
-            ->startSession('Ticking agent', 'Ticking agent')
+            ->openSession('Ticking agent', 'Ticking agent')
             ->sessionCalled('Ticking agent');
         $agent = $this->journal->agentCalled('Ticking agent');
         $records = [

@@ -9,7 +9,7 @@ use App\Drivers\Enums\MarkTone;
 use App\Drivers\Values\AgentRun;
 
 /**
- * Codex as an agent's program: its image is the base agent image with Codex and its settings, and it answers one
+ * Codex as an agent's driver: its image is the base agent image with Codex and its settings, and it answers one
  * message with exec, with the chosen model and reasoning effort, resuming the agent's latest conversation; the
  * container is its sandbox.
  */

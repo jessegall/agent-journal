@@ -9,7 +9,7 @@ use App\Drivers\Enums\MarkTone;
 use App\Drivers\Values\AgentRun;
 
 /**
- * Claude Code as an agent's program: its image is the base agent image with Claude Code and its settings, and it
+ * Claude Code as an agent's driver: its image is the base agent image with Claude Code and its settings, and it
  * answers one message in print mode with the chosen model and effort, continuing the agent's latest conversation.
  */
 final readonly class ClaudeDriver implements AgentDriver

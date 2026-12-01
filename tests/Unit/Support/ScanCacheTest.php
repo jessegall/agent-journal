@@ -52,7 +52,7 @@ final class ScanCacheTest extends TestCase
 
     public function test_a_generated_file_is_never_judged(): void
     {
-        $path = base_path('app/Hosts/Protocol/HostRefusal.php');
+        $path = base_path('app/Api/Records/RecordApi.php');
 
         $this->assertSame([], ScanCache::findings($this->scan(), [$path]));
     }
