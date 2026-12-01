@@ -78,7 +78,7 @@ describe("DebugLines", () => {
     it("colors a final start failure and offers a separate disclosure for each completed turn", async () => {
         const [failed] = chatRuns([lineOf("start-refused", "Start refused", true)], "refused");
         const lines = shown(failed);
-        expect(lines.get("[data-debug-toggle]").text()).toBe("The agent did not start");
+        expect(lines.get("[data-debug-toggle]").text()).toMatch(/^The agent did not start: /);
         expect(lines.get("[data-debug-toggle]").classes()).toContain("text-danger");
         expect(lines.find(".chat-working-dots").exists()).toBe(false);
         await lines.get("[data-debug-toggle]").trigger("click");

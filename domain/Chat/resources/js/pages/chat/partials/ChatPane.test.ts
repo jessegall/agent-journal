@@ -128,6 +128,7 @@ function chatWith(inboxId: string, runningCommand: RunningCommandData | null = n
                               id: messageId,
                               number: 1,
                               body: "Ready",
+                              bodyHtml: "<p>Ready</p>",
                               targetMessageId: null,
                               targetNumber: null,
                               isReadByViewer: false,

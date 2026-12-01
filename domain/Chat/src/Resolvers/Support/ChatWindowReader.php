@@ -20,6 +20,7 @@ use App\Models\Messages\Message;
 use App\Models\Messages\MessageReadEntry;
 use App\Support\ActorReference;
 use App\Support\HomeAgent;
+use App\Support\MarkdownText;
 use App\Web\Data\RunningCommandData;
 use Domain\Chat\Data\ChatCapabilitiesData;
 use Domain\Chat\Data\ChatEntryData;
@@ -228,6 +229,7 @@ final readonly class ChatWindowReader
             'id' => $message->id,
             'number' => $message->number,
             'body' => $message->body,
+            'bodyHtml' => MarkdownText::safeHtmlOf($message->body),
             'targetMessageId' => $message->target_message_id,
             'targetNumber' => $message->target?->number,
             'isReadByViewer' => in_array($message->id, $ids, true),

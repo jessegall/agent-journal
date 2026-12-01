@@ -41,6 +41,7 @@ function message(
         delivery?: "sent" | "arrived" | "read" | "failed";
         deliveryFailure?: string;
         isReadByViewer?: boolean;
+        bodyHtml?: string;
     } = {},
 ): ChatEntryData {
     const targetNumber = options.targetNumber ?? null;
@@ -56,6 +57,7 @@ function message(
             id: `m${number}`,
             number,
             body: options.body ?? `message ${number}`,
+            bodyHtml: options.bodyHtml ?? `<p>${options.body ?? `message ${number}`}</p>`,
             targetMessageId: targetNumber === null ? null : `m${targetNumber}`,
             targetNumber,
             isReadByViewer: options.isReadByViewer ?? true,
@@ -158,7 +160,8 @@ describe("MessageList", () => {
     });
 
     it("shows a body as text, never as HTML", () => {
-        const list = listOf({ entries: [message(1, "user:ada", "Ada", { body: "<b>bold</b>" })], viewer: "user:cy" });
+        const escaped = { body: "<b>bold</b>", bodyHtml: "<p>&lt;b&gt;bold&lt;/b&gt;</p>" };
+        const list = listOf({ entries: [message(1, "user:ada", "Ada", escaped)], viewer: "user:cy" });
 
         expect(list.find("b").exists()).toBe(false);
         expect(list.text()).toContain("<b>bold</b>");
@@ -261,5 +264,16 @@ describe("MessageList", () => {
 
         expect(list.findAll("[data-debug-lines]").map((log) => log.text())).toEqual([stopped.label, ended.label]);
         expect(list.get("[data-debug-lines]").element.previousElementSibling?.hasAttribute("data-turn")).toBe(true);
+    });
+    it("draws an agent's Markdown and keeps your own text as typed", () => {
+        const reply = message(1, "agent:a3", "Agent 3", {
+            body: "Run `ls`",
+            bodyHtml: "<p>Run <code>ls</code></p>",
+        });
+        const mine = message(2, "user:user-1", "You", { body: "Use `ls`" });
+        const articles = listOf({ entries: [reply, mine] }).findAll("article");
+
+        expect(articles[0]?.get("code").text()).toBe("ls");
+        expect(articles[1]?.text()).toContain("Use `ls`");
     });
 });

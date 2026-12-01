@@ -62,17 +62,26 @@ final class DeliveryStatusesTest extends TestCase
         ]);
     }
 
+    public function test_a_message_carries_its_markdown_as_safe_html(): void
+    {
+        [$chat] = $this->sent('Run `ls` <b>now</b>');
+
+        $html = $this->shown($chat)->bodyHtml;
+
+        $this->assertSame([true, false], [str_contains($html, '<code>ls</code>'), str_contains($html, '<b>')]);
+    }
+
     /**
      * @return array{Inbox, Message}
      */
-    private function sent(): array
+    private function sent(string $text = 'Run the checks.'): array
     {
         $this->journal->owner()->idleAgent('Planner');
 
         $chat = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner')
             ->pairChatOf('Owner', 'Planner');
 
-        $id = $this->journal->runAs('Owner', new SendMessageCommand($chat->id, 'Run the checks.'));
+        $id = $this->journal->runAs('Owner', new SendMessageCommand($chat->id, $text));
         $this->journal->actAs('Owner');
 
         return [

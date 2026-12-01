@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ChatEntryData, MessageEntryData } from "@generated/types/chat";
+import RichText from "@library/RichText";
 import type { ReactionCount } from "../../../chatEntries";
 import { sendReaction } from "../../../reactions";
 import MessageActions from "./MessageActions.vue";
@@ -80,9 +81,15 @@ function react(emoji: string): void {
                 :viewer="viewer"
             />
         </template>
-        <p class="text-body whitespace-pre-wrap text-text">
-            {{ message.body }}
-        </p>
+        <!-- An agent writes Markdown and its reply is drawn so; your own text stays as you typed it. Long words break. -->
+        <template v-if="isOwn">
+            <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">
+                {{ message.body }}
+            </p>
+        </template>
+        <template v-else>
+            <RichText class="text-body" :html="message.bodyHtml" />
+        </template>
         <MessageReactions
             :reactions="reactions"
             :message-id="message.id"

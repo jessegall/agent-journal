@@ -19,6 +19,8 @@ final class MessageEntryData extends Data
         public readonly string $id,
         public readonly int $number,
         public readonly string $body,
+        // The text as safe HTML, as an agent's reply is drawn: its Markdown rendered, nothing in it run.
+        public readonly string $bodyHtml,
         public readonly string|null $targetMessageId,
         public readonly int|null $targetNumber,
         public readonly bool $isReadByViewer,
