@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Values;
 
-
 /**
  * One file a process plan hands its process, such as a driver's settings: a plain name in the process's own files
  * folder, and its whole content.

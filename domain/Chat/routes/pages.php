@@ -15,6 +15,8 @@ use Domain\Chat\Http\Controllers\Membership\StartPairChatController;
 use Domain\Chat\Http\Controllers\Membership\TransferChatController;
 use Domain\Chat\Http\Controllers\ReactController;
 use Domain\Chat\Http\Controllers\ReadShownController;
+use Domain\Chat\Http\Controllers\SendMessageController;
+use Domain\Chat\Http\Controllers\StartAgentChatController;
 use Domain\Chat\Http\Controllers\UndockController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +34,12 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
         ->defaults(DeclaredPages::PAGE_MARK, true);
 
 
+
+    Route::post('chat/messages', SendMessageController::class)
+        ->name('chat.send');
+
+    Route::post('chat/agents', StartAgentChatController::class)
+        ->name('chat.start-agent');
 
     Route::post('chat/messages/read', ReadShownController::class)
         ->name('chat.read');

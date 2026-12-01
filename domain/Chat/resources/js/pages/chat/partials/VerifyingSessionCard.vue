@@ -2,7 +2,6 @@
 import Card from "@library/Card";
 import { computed } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
-import AgentSessionActions from "./AgentSessionActions.vue";
 
 /**
  * The card above the composer while the agent's start has not proved which conversation it runs: its state, why, that
@@ -26,7 +25,6 @@ const isShown = computed(
                 <p class="text-small text-text-3">
                     Messages you send now wait and go out once the session is verified.
                 </p>
-                <AgentSessionActions :agent="agent" />
             </div>
         </Card>
     </template>

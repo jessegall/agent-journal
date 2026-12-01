@@ -10,12 +10,10 @@ import MenuItem from "@library/MenuItem";
 import { useComposerHeight } from "../../../composables/useComposerHeight";
 import { useConversationIntents, type ReplyTarget } from "../../../composables/useConversationIntents";
 import { useMessageDrafts } from "../../../composables/useMessageDrafts";
-import { useTurnInterrupt } from "../../../composables/useTurnInterrupt";
-import type { AgentOptionData } from "@generated/types/chat";
 
 /**
  * Writes and sends the user's message to the chosen agent, keeping a draft per chat across chats and reloads, and sends it
- * only to the session the user saw. While the agent works, Stop beside Send, or Esc, ends only its current turn.
+ * only to the session the user saw.
  */
 const props = defineProps<{
     draftKey: string;
@@ -26,7 +24,6 @@ const props = defineProps<{
     replyingTo: ReplyTarget | null;
     conversationProp: string;
     // The agent whose turn Stop ends, while its status offers that; none while nothing works.
-    workingAgent: AgentOptionData | null;
 }>();
 
 const emit = defineEmits<{ replied: []; cancelReply: [] }>();
@@ -39,15 +36,8 @@ const hasText = computed(() => body.value.trim() !== "");
 // The field names whom the message goes to, as the design's composer does: Message Ada, or the whole chat.
 const placeholder = computed(() => `Message ${props.addresseeName ?? "everyone in this chat"}`);
 useComposerHeight(textarea, body);
-const turn = useTurnInterrupt();
 // Why the last send from this composer was refused, such as an agent that needs a driver before it can start.
 const sendRefusal = computed(() => useConversationIntents(props.draftKey).lastRefusal.value);
-
-function stopTurn(): void {
-    if (props.workingAgent !== null) {
-        turn.interrupt(props.workingAgent);
-    }
-}
 
 // The stored draft is read in the browser only, after the server-rendered page has been taken over; the composer is
 // mounted only once its conversation is revealed. A denial or sign-out empties it, which removes the stored draft.
@@ -131,7 +121,6 @@ function sendOnEnter(event: KeyboardEvent): void {
             :aria-label="placeholder"
             class="block w-full border-0 p-0.5 transition-[height] duration-160"
             @keydown.enter="sendOnEnter"
-            @keydown.esc="stopTurn"
         />
         <div class="mt-2 flex items-center gap-1.5">
             <IconButton icon="attach" label="Attaching files is not available yet" size="sm" disabled />
@@ -141,22 +130,6 @@ function sendOnEnter(event: KeyboardEvent): void {
             </Menu>
             <template v-if="sendRefusal">
                 <span role="alert" class="text-small text-danger" data-send-refusal>Not sent: {{ sendRefusal }}</span>
-            </template>
-            <template v-if="turn.refusal.value">
-                <span class="text-small text-danger">{{ turn.refusal.value }}</span>
-            </template>
-            <template v-if="workingAgent">
-                <Button
-                    type="button"
-                    size="small"
-                    variant="bordered"
-                    data-stop-turn
-                    :pending="turn.isPending.value"
-                    @click="stopTurn"
-                >
-                    <Icon name="stop" :size="14" />
-                    Stop
-                </Button>
             </template>
             <Button type="submit" size="small" variant="quiet-to-primary" :filled="hasText">
                 <Icon name="arrow" :size="14" />

@@ -2,6 +2,7 @@ import { usePage } from "@inertiajs/vue3";
 import type { ComputedRef } from "vue";
 import { computed } from "vue";
 import type {
+    AccountItemData,
     DriverChoiceData,
     InstallationData,
     NavigationCountsData,
@@ -23,6 +24,8 @@ export type AppContext = {
     navigation: ComputedRef<NavigationData | undefined>;
     navigationCounts: ComputedRef<NavigationCountsData | undefined>;
     refusalCode: ComputedRef<string | undefined>;
+    /** For the owner, the accounts a new agent may start on, each with its driver. */
+    startAccounts: ComputedRef<AccountItemData[]>;
 };
 
 /**
@@ -43,6 +46,7 @@ export function useAppContext(): AppContext {
         navigation: computed(() => page.props.navigation),
         navigationCounts: computed(() => page.props.navigationCounts),
         refusalCode: computed(() => page.props.refusalCode),
+        startAccounts: computed(() => page.props.startAccounts ?? []),
     };
 }
 

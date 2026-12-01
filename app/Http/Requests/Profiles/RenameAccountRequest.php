@@ -40,7 +40,6 @@ final class RenameAccountRequest extends FormRequest
         return (string) $this->route('account');
     }
 
-
     public function label(): string
     {
         return $this->string('label')->toString();

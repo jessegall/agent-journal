@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Storage;
 
-use App\Support\Storage\StoredJson;
 use App\Support\Storage\FrameRecords;
+use App\Support\Storage\StoredJson;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 

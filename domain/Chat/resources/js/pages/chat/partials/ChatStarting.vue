@@ -6,7 +6,6 @@ import Icon from "@library/Icon";
 import { computed, ref } from "vue";
 import type { AgentLogLineData, AgentOptionData } from "@generated/types/chat";
 import AgentLogLines from "./AgentLogLines.vue";
-import AgentSessionActions from "./AgentSessionActions.vue";
 import WorkingLabel from "./WorkingLabel.vue";
 
 const props = defineProps<{ agent: AgentOptionData; lines: AgentLogLineData[] }>();
@@ -88,6 +87,5 @@ function toggle(index: number): void {
         <p v-if="failed" class="mt-3 text-small text-danger" role="alert">
             {{ agent.status.reason || agent.status.label }}
         </p>
-        <AgentSessionActions class="mt-2" :agent="agent" />
     </section>
 </template>

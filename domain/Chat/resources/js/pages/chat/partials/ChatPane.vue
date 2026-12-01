@@ -19,19 +19,16 @@ import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import { isRevealed } from "@library/protectedView";
 import { liveStage, retryLiveConnection } from "@library/liveConnection";
-import { read as readRoute, retryDelivery as retryDeliveryRoute, newChat as newChatPage } from "@generated/routes/chat";
+import { read as readRoute, newChat as newChatPage } from "@generated/routes/chat";
 import { keyedPost } from "@library/keyedPost";
-import { newRequestId } from "@library/requestId";
 import Composer from "./Composer.vue";
 import AgentRow from "./AgentRow.vue";
-import AgentLogPanel from "./AgentLogPanel.vue";
 import ChatStarting from "./ChatStarting.vue";
 import { chatRuns } from "../../../chatRuns";
 import VerifyingSessionCard from "./VerifyingSessionCard.vue";
 import RecordPanel from "./RecordPanel.vue";
 import DockStack from "./DockStack.vue";
 import MessageList from "./MessageList.vue";
-import SessionForm from "./SessionForm.vue";
 
 /**
  * The chat: the chosen agent's conversation, what other domains suggest in the dock slot, the sources docked in the
@@ -91,38 +88,10 @@ const selected = computed(() => {
     return props.chat.agents.find((agent) => agent.id === wanted);
 });
 // The chosen agent while its status offers to stop its turn: the composer then shows Stop beside Send.
-const workingAgent = computed(() =>
-    selected.value?.status.actions.some((action) => action.type === "interrupt") === true ? selected.value : null,
-);
 // While the chosen agent starts, the user's last messages wait under their bubble for it.
 const startWait = computed(() =>
     selected.value?.status.sessionState === "starting" ? `Waiting for ${selected.value.name} to start` : null,
 );
-/**
- * Queues one of the user's messages that was not delivered again, once under a new request id; a stopped agent is
- * started for it, and its ticks walk again as the chat reads it.
- */
-const retryRefusal = ref<string | null>(null);
-
-function retryDelivery(messageId: string): void {
-    const requestId = newRequestId();
-    retryRefusal.value = null;
-    keyedPost(
-        retryDeliveryRoute().url,
-        {
-            messageId,
-            agent: selected.value?.id ?? null,
-            expectedSessionId: conversation.value?.sessionId ?? null,
-        },
-        requestId,
-        {
-            onAccepted: () => undefined,
-            onRefused: (reason) => (retryRefusal.value = reason ?? "The message could not be queued again."),
-            onUncertain: () => (retryRefusal.value = "We could not confirm the retry; the chat shows where it stands."),
-        },
-        [props.protectedProp],
-    );
-}
 const key = computed(() => {
     const userId = viewer.value.id;
 
@@ -138,7 +107,6 @@ const switchDialog = computed(() =>
         : useOpenSessionDialog(viewer.value.id, selected.value.id),
 );
 // Technical details, open at a line or at its top; the panel reads the agent's log only once it opens.
-const agentLogAt = ref<{ lineId: string | null } | null>(null);
 const isSwitchOpen = ref(switchDialog.value?.read() === "switch");
 
 function openSwitch(): void {
@@ -424,9 +392,6 @@ watch(isShown, readOnOpen);
         class="@container flex h-full min-h-0 flex-col gap-2 px-[clamp(16px,4%,24px)]"
         aria-label="Chat"
     >
-        <template v-if="isSwitchOpen && selected">
-            <SessionForm :key="selected.id" :agent="selected" @close="closeSwitch" />
-        </template>
         <template v-if="chat.addAccountAddress">
             <section class="relative flex-1" aria-label="No accounts yet">
                 <EmptyState
@@ -447,7 +412,6 @@ watch(isShown, readOnOpen);
                         :key="conversation.inboxId"
                         :agent="selected"
                         :lines="conversation.debugLines"
-                        @open="(lineId) => (agentLogAt = { lineId })"
                     />
                     <div
                         v-else
@@ -470,18 +434,13 @@ watch(isShown, readOnOpen);
                             :inbox-id="conversation.inboxId"
                             :start-wait="startWait"
                             :addressee-name="selected?.name ?? 'the chat'"
-                            @retry-delivery="retryDelivery"
                             @reply="(target) => (replyingTo = target)"
                             @older="timeline.loadOlder"
                             @check-again="(intent) => owner?.retry(intent, protectedProp)"
                             @restore="(intentKey) => owner?.restore(intentKey)"
                             @discard="(intentKey) => owner?.discardRecovery(intentKey)"
                             @open-record="openRecord"
-                            @open-log="(lineId) => (agentLogAt = { lineId })"
                         />
-                        <template v-if="retryRefusal">
-                            <p class="text-small text-danger" role="alert">{{ retryRefusal }}</p>
-                        </template>
                         <template v-if="openedRecord !== null">
                             <RecordPanel :card="openedRecord" @close="closeRecord" />
                         </template>
@@ -521,19 +480,9 @@ watch(isShown, readOnOpen);
                     :inbox-id="conversation.inboxId"
                     :replying-to="replyingTo"
                     :conversation-prop="protectedProp"
-                    :working-agent="workingAgent"
                     @replied="replyingTo = null"
                     @cancel-reply="replyingTo = null"
                 />
-                <template v-if="agentLogAt !== null && selected">
-                    <AgentLogPanel
-                        :key="selected.id"
-                        :agent-id="selected.id"
-                        :agent-name="selected.name"
-                        :opened-at="agentLogAt.lineId"
-                        @close="agentLogAt = null"
-                    />
-                </template>
                 <template v-if="liveStage === 'refused'">
                     <p role="status" class="flex items-center gap-2 text-small text-text-3">
                         Disconnected. The messages, your place and your draft are kept.

@@ -21,6 +21,16 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
      */
     use ThrowsLater;
 
+    public static function accountOfOtherDriver(string $account, string $driver): self
+    {
+        return new self("The account {$account} is not an account of {$driver}.");
+    }
+
+    public static function notRunning(string $agent): self
+    {
+        return new self("{$agent} runs no session: start it first.");
+    }
+
     public static function projectNotServed(string $label): self
     {
         return new self("No folder of {$label} is connected right now.");

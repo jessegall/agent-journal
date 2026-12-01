@@ -98,5 +98,4 @@ final readonly class RetireAgentHandler implements CommandHandler
             }
         }
     }
-
 }

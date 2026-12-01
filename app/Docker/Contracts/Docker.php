@@ -23,7 +23,12 @@ interface Docker
     public function startContainer(ContainerStart $start): Container;
 
     /**
-     * Stops the container; a container that is already stopped stays stopped.
+     * Whether the container of the id still runs.
      */
-    public function stopContainer(Container $container): void;
+    public function isRunning(string $containerId): bool;
+
+    /**
+     * Stops the container of the id; a container that is already stopped stays stopped.
+     */
+    public function stopContainer(string $containerId): void;
 }

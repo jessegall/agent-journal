@@ -5,7 +5,6 @@ import { computed, ref, watch } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import type { RunningCommandData } from "@library/runningCommands";
 import AgentMenu from "./AgentMenu.vue";
-import AgentSessionActions from "./AgentSessionActions.vue";
 import RunningCommand from "./RunningCommand.vue";
 
 /**
@@ -59,7 +58,6 @@ const settings = computed(() =>
             </template>
         </div>
         <template v-if="!isMenuOnly">
-            <AgentSessionActions :key="`${agent.id}-${agent.sessionGeneration}`" :agent="agent" />
         </template>
         <AgentMenu
             :agent="shown"

@@ -50,11 +50,13 @@ final class AccountsPage extends Data
      */
     private function resolveAccounts(): array
     {
-        return array_map(fn (Account $account) => AccountItemData::from([
-            'id' => $account->id,
-            'label' => $account->label,
-            'driver' => $this->driverService->get($account->driver)->label(),
-        ]), Account::findListed());
+        return array_map(
+            fn (Account $account) => AccountItemData::fromAccount(
+                $account,
+                $this->driverService->get($account->driver),
+            ),
+            Account::findListed(),
+        );
     }
 
     /**

@@ -47,7 +47,7 @@ function removeAccount(id: string): void {
         <template v-for="account in accounts" :key="account.id">
             <div class="flex items-center gap-3 rounded border border-border px-3 py-2">
                 <span class="font-medium text-text">{{ account.label }}</span>
-                <span class="text-text-3">{{ account.driver }}</span>
+                <span class="text-text-3">{{ account.driverLabel }}</span>
                 <Button class="ml-auto" variant="danger" size="sm" @click="removeAccount(account.id)">Remove</Button>
             </div>
         </template>

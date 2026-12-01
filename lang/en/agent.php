@@ -138,6 +138,8 @@ return [
     ],
 
     'messages' => [
+        'attention' => 'Something new waits for you in the journal: read your new messages with messages_read_unread '
+            .'and answer them with messages_send',
         'unread' => 'You have {count} new message(s): read them with messages_read_unread within {left} tool uses',
         'read_now' => 'You have {count} new message(s) and your tool uses are spent: read them now with '
             .'messages_read_unread, then go on',

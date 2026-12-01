@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Web\Data;
 
 use App\Access\Contracts\SharePolicy;
+use App\Accounts\Data\AccountItemData;
 use App\Accounts\Data\DriverChoiceData;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Contracts\CurrentUserResolver;
 use App\Actors\CurrentUser;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverService;
+use App\Models\Accounts\Account;
 use App\Models\Projects\Host;
 use App\Navigation\Contracts\NavigationRecords;
 use App\Navigation\Data\NavigationCountsData;
@@ -69,6 +71,13 @@ final class AppContextData extends Data
      * @var Lazy|list<DriverChoiceData>
      */
     public readonly Lazy|array $drivers;
+
+    /**
+     * For the owner, the accounts a new agent may start on, each with its driver.
+     *
+     * @var Lazy|list<AccountItemData>|Optional
+     */
+    public readonly Lazy|array|Optional $startAccounts;
 
     // The stable code of the refusal the last form was answered with, when it was refused.
     public readonly string|Optional $refusalCode;
@@ -173,6 +182,8 @@ final class AppContextData extends Data
             $this->isStale,
             "drivers.{$this->viewerKey}",
         );
+
+        $this->startAccounts = $this->resolveStartAccounts();
 
         $this->refusalCode = $this->resolveRefusalCode();
         $this->navigation = $this->resolveNavigation();
@@ -336,6 +347,22 @@ final class AppContextData extends Data
      *
      * @return Option<CurrentUser>
      */
+    private function resolveStartAccounts(): Lazy|Optional
+    {
+        return $this->ownerUser()
+            ->map(fn (CurrentUser $signedIn) => ContextLazy::live(
+                fn () => array_map(
+                    fn (Account $account) => AccountItemData::fromAccount(
+                        $account,
+                        $this->driverService->get($account->driver),
+                    ),
+                    Account::findListed(),
+                ),
+                LiveListeners::pageChanges($signedIn->id),
+            ))
+            ->getOrElse(Optional::create());
+    }
+
     private function ownerUser(): Option
     {
         return $this->user->filter(fn () => $this->type === ViewerType::Owner);

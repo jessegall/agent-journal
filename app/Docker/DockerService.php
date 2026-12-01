@@ -25,6 +25,7 @@ final readonly class DockerService implements Docker
      */
     private const int BUILD_SECONDS_LIMIT = 900;
 
+
     public function __construct(
         private Factory $http,
         #[Config('journal.docker.socket')]
@@ -72,9 +73,14 @@ final readonly class DockerService implements Docker
         return $container;
     }
 
-    public function stopContainer(Container $container): void
+    public function isRunning(string $containerId): bool
     {
-        $this->engine()->post("/containers/{$container->id}/stop")->throw();
+        return $this->engine()->get("/containers/{$containerId}/json")->throw()->json('State.Running') === true;
+    }
+
+    public function stopContainer(string $containerId): void
+    {
+        $this->engine()->post("/containers/{$containerId}/stop")->throw();
     }
 
     /**

@@ -7,6 +7,7 @@ namespace App\Agents;
 use App\Access\Contracts\StartProfileAdmission;
 use App\Api\SignedCall;
 use App\Exceptions\CredentialRefused;
+use App\Models\Agents\AgentSession;
 use App\Profiles\StartProfilePin;
 use App\Support\AgentContext;
 use Carbon\CarbonImmutable;
@@ -30,13 +31,18 @@ final readonly class AgentContextFactory
     public function admit(Request $request): AdmittedAgent
     {
         $token = $request->bearerToken() ?? throw CredentialRefused::missing();
-        $session = $this->credentials->sessionFor($token);
+
+        return $this->admitSession($this->credentials->sessionFor($token), $request->getContent());
+    }
+
+    /**
+     * The context of the session acting as its agent, with the call's body and the admitted profile revision its
+     * start was pinned to.
+     */
+    public function admitSession(AgentSession $session, string $body): AdmittedAgent
+    {
         $pin = new StartProfilePin((string) $session->profile_key, (int) $session->profile_revision);
-        $call = new SignedCall(
-            (string) Str::ulid(),
-            CarbonImmutable::now(),
-            SignedCall::digestOf($request->getContent()),
-        );
+        $call = new SignedCall((string) Str::ulid(), CarbonImmutable::now(), SignedCall::digestOf($body));
 
         return new AdmittedAgent(
             AgentContext::ofSession($session, $call),

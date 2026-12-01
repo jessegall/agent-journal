@@ -30,7 +30,7 @@ final class DockerServiceTest extends DockerTestCase
     {
         $container = $this->start(self::IMAGE, self::COMMAND);
 
-        $this->docker()->stopContainer($container);
+        $this->docker()->stopContainer($container->id);
 
         $this->assertFalse($this->inspect($container)['State']['Running']);
     }
@@ -39,9 +39,9 @@ final class DockerServiceTest extends DockerTestCase
     public function stopping_a_stopped_container_leaves_it_stopped(): void
     {
         $container = $this->start(self::IMAGE, self::COMMAND);
-        $this->docker()->stopContainer($container);
+        $this->docker()->stopContainer($container->id);
 
-        $this->docker()->stopContainer($container);
+        $this->docker()->stopContainer($container->id);
 
         $this->assertFalse($this->inspect($container)['State']['Running']);
     }

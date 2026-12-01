@@ -1,17 +1,13 @@
-import { reloadChat } from "../chatReload";
-import { useHostProp } from "@library/hostProp";
+import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
-import { keyedPost } from "@library/keyedPost";
-import { newRequestId } from "@library/requestId";
-import { stopSession } from "@library/sessionStarts";
+import { stopAgent } from "@library/sessionStarts";
 
 /**
- * Ends the agent's session at the generation the page shows, once under a new request id, after the user confirmed
- * it; the bar then follows the stop from the page, and the next message starts the agent again.
+ * Ends the agent's session after the user confirmed it: its current run stops, and the agent starts again only when
+ * it is started anew.
  */
 export function useSessionEnd() {
-    const hostProp = useHostProp();
     const isPending = ref(false);
     const refusal = ref<string | null>(null);
 
@@ -22,26 +18,14 @@ export function useSessionEnd() {
 
         isPending.value = true;
         refusal.value = null;
-        const requestId = newRequestId();
-        keyedPost(
-            stopSession.url(agent.id),
-            {
-                requestId,
-                sessionId: agent.sessionId,
-                generation: agent.sessionGeneration,
+        router.visit(stopAgent(agent.id), {
+            preserveScroll: true,
+            onError: (errors) => (refusal.value = Object.values(errors)[0] ?? null),
+            onFinish: () => {
+                isPending.value = false;
+                onFinish();
             },
-            requestId,
-            {
-                onAccepted: () => undefined,
-                onRefused: (reason) => (refusal.value = reason),
-                onUncertain: () => reloadChat(),
-                onFinish: () => {
-                    isPending.value = false;
-                    onFinish();
-                },
-            },
-            [hostProp],
-        );
+        });
     }
 
     return { isPending, refusal, end };
