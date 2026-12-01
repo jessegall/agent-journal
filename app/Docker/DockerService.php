@@ -24,8 +24,13 @@ final readonly class DockerService implements Docker
 
     public function startContainer(ContainerStart $start): Container
     {
+        // Docker's init runs first in the container, so a stop reaches the command and its finished children are reaped.
         $created = $this->engine()
-            ->post('/containers/create?name='.rawurlencode($start->name), ['Image' => $start->image])
+            ->post('/containers/create?name='.rawurlencode($start->name), [
+                'Image' => $start->image,
+                'Cmd' => $start->command,
+                'HostConfig' => ['Init' => true],
+            ])
             ->throw();
         $container = new Container($created->json('Id'), $start->name);
 

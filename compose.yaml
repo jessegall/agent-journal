@@ -53,6 +53,8 @@ services:
             - ./docs/accounts:/app/docs/accounts:ro
             # The version the updater installed (storage/installation/installed-version), which no image holds.
             - ./storage/installation:/app/storage/installation:ro
+            # The agent daemon's socket: the journal starts and stops agents' containers on it (journal.docker.socket).
+            - agent-docker-socket:/run/agent-docker
         depends_on:
             postgres:
                 condition: service_healthy
@@ -106,6 +108,7 @@ services:
         volumes:
             - ./docs/accounts:/app/docs/accounts:ro
             - ./storage/installation:/app/storage/installation:ro
+            - agent-docker-socket:/run/agent-docker
         # A worker listens on no port; the image's web server check does not apply.
         healthcheck:
             disable: true

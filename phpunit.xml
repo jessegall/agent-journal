@@ -40,6 +40,10 @@
         <testsuite name="Wire">
             <directory>tests/Wire</directory>
         </testsuite>
+        <!-- The journal's Docker against the real agent daemon: run with test:docker. -->
+        <testsuite name="Docker">
+            <directory>tests/Docker</directory>
+        </testsuite>
     </testsuites>
     <!-- Tests that play recordings or start a host run only when asked for: composer test:wire. -->
     <groups>

@@ -165,6 +165,15 @@
             "@php artisan test --testsuite=Wire",
             "@php artisan test --group=end-to-end"
         ],
+        "test:docker": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tests/bin/in-docker.php test:docker-inside"
+        ],
+        "test:docker-inside": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan config:clear --ansi",
+            "@php artisan test --testsuite=Docker"
+        ],
         "test:run": [
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/in-docker.php test:run-inside"
