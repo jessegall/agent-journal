@@ -13,6 +13,7 @@ ${option.description} ${option.billingNote}
 = range.from && line
 A GitHub repository the journal keeps, or a project folder on a computer, linked to this journal.
 A new agent for it
+A new one per job
 A note for it (optional)
 A private repository needs a connected account:
 A sample run: it shows what the command does and gives no result.
@@ -339,6 +340,7 @@ Offline
 Offline: start the sharing service.
 Older entries
 On
+One at a time
 One piece of text, without spaces.
 Only one new {{ driverLabel(shownDriver) }} account signs in at a time. Resume this one, or cancel it and choose again.
 Only the first 100 places are shown. Use the agent’s Project menu to search all places.
@@ -458,6 +460,7 @@ Retry cleanup
 Retry revoke
 Retry stop
 Return to Settings
+Reusable
 Reveal address
 Review this proposal
 Revision {{ revision.revision }}: {{ revision.operation }} ({{ revision.owner }})

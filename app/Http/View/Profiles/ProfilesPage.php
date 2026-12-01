@@ -111,7 +111,7 @@ final class ProfilesPage extends Data
             tier: $snapshot->preferredTier->label(),
             tierDescription: $snapshot->preferredTier->description(),
             preferredDriver: $snapshot->start->preferredDriver,
-            instances: str_replace('_', ' ', $snapshot->instances->value),
+            instances: $snapshot->instances->label(),
             rules: $this->rules->of($key),
             script: $script->isEmpty() ? null : $script->text,
         );

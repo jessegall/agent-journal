@@ -13,4 +13,16 @@ enum InstancePolicy: string
     case Single = 'single';
     case PerJob = 'per_job';
     case Reusable = 'reusable';
+
+    /**
+     * How a profile's page names it.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Single => 'One at a time',
+            self::PerJob => 'A new one per job',
+            self::Reusable => 'Reusable',
+        };
+    }
 }

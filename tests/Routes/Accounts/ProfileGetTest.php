@@ -13,6 +13,7 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
+use App\Profiles\Enums\InstancePolicy;
 
 /**
  * The owner opens one profile.
@@ -28,6 +29,7 @@ final class ProfileGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(ProfilesController::PAGE)
                 ->where('shown.key', 'agent')
                 ->where('shown.isRetired', false)
+                ->where('shown.instances', InstancePolicy::Reusable->label())
                 ->has('shown.tier')
                 ->has('shown.rules.groups')
                 ->where('skills.given.0.access', 'access')
