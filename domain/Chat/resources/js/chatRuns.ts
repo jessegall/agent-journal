@@ -86,9 +86,12 @@ export function chatRuns(lines: AgentLogLineData[], session: SessionActivityStat
             return [];
         }
 
-        const state = stateOf(type, last, index === groups.length - 1 ? session : "idle");
+        const refused = type === "start" ? lines.find((line) => line.type === "start-refused") : undefined;
+        const lastSession = index === groups.length - 1 ? session : "idle";
+        const state = refused ? "failed" : stateOf(type, last, lastSession);
+        const label = refused?.reason ? `${labels.start.failed}: ${refused.reason}` : labels[type][state];
 
-        return [{ id: first.id, at: first.at, type, state, label: labels[type][state], lines }];
+        return [{ id: first.id, at: first.at, type, state, label, lines }];
     });
 }
 
@@ -100,7 +103,9 @@ export function turnLog(runs: ChatRun[], hasReplied: boolean): ChatRun {
     const first = runs[0];
     const last = runs[runs.length - 1];
     const lines = runs.flatMap((run) => run.lines);
-    const failed = runs.find((run) => run.state === "failed");
+    // A start that failed is why the rest failed, so its words are the ones shown.
+    const failedRuns = runs.filter((run) => run.state === "failed");
+    const failed = failedRuns.find((run) => run.type === "start") ?? failedRuns[0];
     const steps = `${lines.length} ${lines.length === 1 ? "step" : "steps"}`;
 
     if (!hasReplied && last.state === "active") {
