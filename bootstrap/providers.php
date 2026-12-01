@@ -13,6 +13,7 @@ use App\Providers\CommunicationServiceProvider;
 use App\Providers\ConnectionsServiceProvider;
 use App\Providers\CoreServiceProvider;
 use App\Providers\DomainEventServiceProvider;
+use App\Providers\DockerServiceProvider;
 use App\Providers\DomainServiceProvider;
 use App\Providers\DriversServiceProvider;
 use App\Providers\EngineServiceProvider;
@@ -47,6 +48,7 @@ return [
     AgentsServiceProvider::class,
     AssignmentsServiceProvider::class,
     RecordsServiceProvider::class,
+    DockerServiceProvider::class,
     DriversServiceProvider::class,
     ConnectionsServiceProvider::class,
     CommunicationServiceProvider::class,

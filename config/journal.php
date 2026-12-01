@@ -511,6 +511,19 @@ return [
         'largest_cached_file' => 1024 * 1024,
     ],
 
+    'docker' => [
+        /*
+        |--------------------------------------------------------------------------
+        | Docker
+        |--------------------------------------------------------------------------
+        |
+        | The socket of the Docker daemon the journal starts agents' containers on.
+        |
+        */
+
+        'socket' => env('JOURNAL_DOCKER_SOCKET', '/run/agent-docker/docker.sock'),
+    ],
+
     'hooks' => [
         /*
         |--------------------------------------------------------------------------
