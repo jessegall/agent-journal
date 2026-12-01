@@ -11,7 +11,7 @@ use App\Values\ProjectOwner;
 /**
  * The project owner of each agent, read from the agent's own row.
  */
-final readonly class AgentProjectOwners implements AgentProjects
+final readonly class AgentProjectService implements AgentProjects
 {
     public function projectOf(string $agentId): ProjectOwner
     {

@@ -522,6 +522,19 @@ return [
         */
 
         'socket' => env('JOURNAL_DOCKER_SOCKET', '/run/agent-docker/docker.sock'),
+
+        /*
+        |--------------------------------------------------------------------------
+        | Agent images
+        |--------------------------------------------------------------------------
+        |
+        | The base Dockerfile of every agent image, with its driver marker line, and
+        | the folder each agent image's build folder is written to.
+        |
+        */
+
+        'agent_base' => base_path('.docker/agent/Dockerfile'),
+        'agent_builds' => storage_path('app/agent-images'),
     ],
 
     'hooks' => [

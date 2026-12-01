@@ -17,7 +17,7 @@ use App\Search\Exceptions\SearchWordsInvalid;
 use App\Search\Values\DeclaredSearchable;
 use App\Search\Values\EmittedHit;
 use App\Search\Values\SearchAnswer;
-use App\Search\SearchOwners;
+use App\Search\SearchOwnerService;
 use App\Search\Values\SearchOwner;
 use App\Search\Values\SearchReader;
 use App\Search\Values\SearchRequest;
@@ -38,7 +38,7 @@ final readonly class SearchLoader
         private SearchSources $eligibility,
         private RecordResolver $records,
         private CurrentActor $actors,
-        private SearchOwners $owners,
+        private SearchOwnerService $owners,
         private Session $session,
     ) {}
 

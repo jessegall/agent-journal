@@ -8,10 +8,15 @@ use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
 
 /**
- * The journal's way to Docker: it starts and stops the containers agents run in.
+ * The journal's way to Docker: it builds the images agents run on, and starts and stops their containers.
  */
 interface Docker
 {
+    /**
+     * Builds the image from its Dockerfile, with the Dockerfile's folder as the build's context.
+     */
+    public function buildImage(DockerImage $image): void;
+
     /**
      * Starts a container from the image under the name, and returns the running container.
      */

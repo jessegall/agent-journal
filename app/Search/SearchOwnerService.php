@@ -13,7 +13,7 @@ use App\Support\ActorReference;
 /**
  * The owner of a search: who asks, from which session and surface, in the environment and project the request serves.
  */
-final readonly class SearchOwners
+final readonly class SearchOwnerService
 {
     public function __construct(private ServedEnvironment $environment, private CurrentProject $projects) {}
 

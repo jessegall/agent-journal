@@ -21,7 +21,7 @@ use App\Links\ProjectFileLinkRecords;
 use App\Models\Projects\ProjectFile;
 use App\Policies\ConnectionsPolicy;
 use App\Policies\ProjectFilesPolicy;
-use App\Projects\AgentProjectOwners;
+use App\Projects\AgentProjectService;
 use App\Projects\Contracts\AgentProjects;
 use App\Projects\CommandRunEvidence;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
@@ -78,7 +78,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
         $this->app->bindIf(FileComments::class, NoFileComments::class);
         $this->app->bindIf(HeldFileVersions::class, NoHeldFileVersions::class);
         $this->app->bind(CurrentProjectContract::class, CurrentProject::class);
-        $this->app->bind(AgentProjects::class, AgentProjectOwners::class);
+        $this->app->bind(AgentProjects::class, AgentProjectService::class);
         $this->app->bind(ProjectDestinationContract::class, ProjectDestination::class);
         $this->app->bind(HostAddressesContract::class, HostAddresses::class);
 

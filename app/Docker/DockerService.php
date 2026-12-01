@@ -5,22 +5,49 @@ declare(strict_types=1);
 namespace App\Docker;
 
 use App\Docker\Contracts\Docker;
+use App\Docker\Contracts\DockerImage;
+use App\Docker\Exceptions\ImageBuildFailed;
 use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
+use PharData;
 
 /**
  * Docker through its Engine API, on the socket of the agent daemon.
  */
 final readonly class DockerService implements Docker
 {
+    /**
+     * The longest a build may take: a first build downloads its base image and packages.
+     */
+    private const int BUILD_SECONDS_LIMIT = 900;
+
     public function __construct(
         private Factory $http,
         #[Config('journal.docker.socket')]
         private string $socket,
     ) {}
+
+    public function buildImage(DockerImage $image): void
+    {
+        $query = http_build_query(['t' => $image->name(), 'dockerfile' => basename($image->dockerfile())]);
+        $answer = $this->engine()
+            ->timeout(self::BUILD_SECONDS_LIMIT)
+            ->withBody($this->contextOf(dirname($image->dockerfile())), 'application/x-tar')
+            ->post("/build?{$query}")
+            ->throw();
+
+        // The build answers with one JSON line per step; a failed step says so in its error field.
+        foreach (explode("\n", trim($answer->body())) as $line) {
+            $error = json_decode($line, true, flags: JSON_THROW_ON_ERROR)['error'] ?? null;
+
+            if ($error !== null) {
+                throw ImageBuildFailed::of($image->name(), $error);
+            }
+        }
+    }
 
     public function startContainer(ContainerStart $start): Container
     {
@@ -42,6 +69,19 @@ final readonly class DockerService implements Docker
     public function stopContainer(Container $container): void
     {
         $this->engine()->post("/containers/{$container->id}/stop")->throw();
+    }
+
+    /**
+     * The folder as the tar archive Docker takes for a build's context.
+     */
+    private function contextOf(string $folder): string
+    {
+        $archive = tempnam(sys_get_temp_dir(), 'docker-context').'.tar';
+        (new PharData($archive))->buildFromDirectory($folder);
+        $context = file_get_contents($archive);
+        unlink($archive);
+
+        return $context;
     }
 
     private function engine(): PendingRequest

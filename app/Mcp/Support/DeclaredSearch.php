@@ -14,7 +14,7 @@ use App\Search\Values\DeclaredSearchable;
 use App\Search\Values\EmittedHit;
 use App\Search\Values\ScopeResolution;
 use App\Search\Values\SearchAnswer;
-use App\Search\SearchOwners;
+use App\Search\SearchOwnerService;
 use App\Search\Values\SearchOwner;
 use App\Search\Values\SearchReader;
 use App\Search\Values\SearchRequest;
@@ -36,7 +36,7 @@ final readonly class DeclaredSearch
         private SearchSources $eligibility,
         private ContinuationsContract $continuations,
         private AgentContext $agent,
-        private SearchOwners $owners,
+        private SearchOwnerService $owners,
     ) {}
 
     public function search(ToolArguments $arguments): ToolResult
