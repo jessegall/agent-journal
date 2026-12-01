@@ -53,7 +53,7 @@ final readonly class ReadRequestKey
             self::requireDeclaredFields($request, $declaration);
 
             if ($declaration->endpoint->effect === ApiEffect::Read) {
-                $this->reads->assertAllowed(self::readRequest($declaration, $request));
+                $this->reads->assertAllowed(self::readRequest($declaration));
             }
         }
 
@@ -92,21 +92,9 @@ final readonly class ReadRequestKey
         return ApiDeclaration::of($call);
     }
 
-    private static function readRequest(ApiDeclaration $declaration, Request $request): ReadRequest
+    private static function readRequest(ApiDeclaration $declaration): ReadRequest
     {
-        $path = $declaration->endpoint->path;
-
-        $name = match ($path) {
-            'communication/show' => 'messages_read',
-            'communication/history' => 'inbox_history',
-            'communication/counts' => 'inbox_counts',
-            default => Str::replace(['/', '-'], '_', $path),
-        };
-
-        $messageId = $request->string('message_id')->value();
-        $arguments = $name === 'messages_read' && $messageId !== '' ? ['message_id' => $messageId] : [];
-
-        return new ReadRequest($name, arguments: $arguments);
+        return new ReadRequest(Str::replace(['/', '-'], '_', $declaration->endpoint->path));
     }
 
     /**

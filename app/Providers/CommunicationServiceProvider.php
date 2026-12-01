@@ -109,10 +109,7 @@ final class CommunicationServiceProvider extends ServiceProvider
         $reads->declare('messages_read', $readGrant);
         $reads->declare('messages_read_unread', $readGrant);
         $reads->declare('questions_read', $readGrant);
-        $reads->declare('messages_list', $readGrant);
-        $reads->declare('messages_context', $readGrant);
         $reads->declare('inbox_history', $readGrant);
-        $reads->declare('inbox_counts', $readGrant);
         $reads->declare('attachments_read', $readGrant);
 
         $policies->register('Core', new PolicyDefinition(

@@ -235,6 +235,30 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         return self::query()->whereKey($messages->modelKeys())->inIdOrder()->lockForUpdate()->get(['id']);
     }
 
+    /**
+     * The newest messages of the inbox the reader saw from when it joined, newest first.
+     *
+     * @return Collection<int, self>
+     */
+    public static function findNewestOf(MessageParticipant $reader, string $inboxId, int $limit): Collection
+    {
+        return self::query()->historyOf($reader, $inboxId)->limit($limit)->get();
+    }
+
+    /**
+     * The messages of the inbox the reader saw from when it joined that are numbered below the number, newest first.
+     *
+     * @return Collection<int, self>
+     */
+    public static function findBeforeOf(
+        MessageParticipant $reader,
+        string $inboxId,
+        int $beforeNumber,
+        int $limit,
+    ): Collection {
+        return self::query()->historyOf($reader, $inboxId)->numberedBelow($beforeNumber)->limit($limit)->get();
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -417,6 +441,39 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     protected function withNumber(Builder $query, int $number): void
     {
         $query->where('number', $number);
+    }
+
+    /**
+     * The messages of the inbox the reader saw from when it joined, highest number first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function historyOf(Builder $query, MessageParticipant $reader, string $inboxId): void
+    {
+        $query->inInbox($inboxId)->sinceJoinedBy($reader)->newestNumberFirst();
+    }
+
+    /**
+     * The rows numbered below the number in their inbox.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function numberedBelow(Builder $query, int $number): void
+    {
+        $query->where('number', '<', $number);
+    }
+
+    /**
+     * The rows from the highest number in their inbox down.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestNumberFirst(Builder $query): void
+    {
+        $query->orderByDesc('number');
     }
 
     /** @param  Builder<self>  $query */
