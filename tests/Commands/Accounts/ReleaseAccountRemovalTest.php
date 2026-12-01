@@ -10,7 +10,7 @@ use App\Accounts\Commands\EndOverdueAccounts\EndOverdueAccountsCommand;
 use App\Accounts\Commands\ReleaseAccountRemoval\ReleaseAccountRemovalCommand;
 use App\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
 use App\Accounts\Enums\AccountProcessRole;
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Accounts\Enums\UsageWindowSlot;
 use App\Accounts\UsageReadings;
 use App\Accounts\Values\CleanupProgress;

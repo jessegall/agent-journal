@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsCommand;
 use Illuminate\Console\Command;

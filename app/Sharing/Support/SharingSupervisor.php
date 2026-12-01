@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Contracts\Command;
 use App\Bus\JournalCommands;
 use App\Bus\Transaction;

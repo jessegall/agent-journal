@@ -4,22 +4,10 @@ declare(strict_types=1);
 
 namespace App\Events\Accounts;
 
-use App\Accounts\Contracts\ShownOnAccounts;
-
 /**
- * The owner renamed a saved account.
+ * The owner renamed an account.
  */
-final readonly class AccountRenamed implements AccountEvent, ShownOnAccounts
+final readonly class AccountRenamed implements AccountEvent
 {
-    public function __construct(public string $driver, public string $accountId) {}
-
-    public function driver(): string
-    {
-        return $this->driver;
-    }
-
-    public function subjectId(): string
-    {
-        return $this->accountId;
-    }
+    public function __construct(public string $accountId, public string $driver) {}
 }

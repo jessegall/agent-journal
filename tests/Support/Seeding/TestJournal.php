@@ -6,7 +6,7 @@ namespace Tests\Support\Seeding;
 
 use App\Access\AccessSettings;
 use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Agents\AgentCreation;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Drivers\Contracts\DriverCompatibilities;

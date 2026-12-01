@@ -24,7 +24,7 @@ final readonly class RenameAccountController
         CommandBus $commands,
         Redirector $redirect,
     ): RedirectResponse {
-        $commands->run(new RenameAccountCommand($request->accountId(), $request->label(), $request->seenRevision()));
+        $commands->run(new RenameAccountCommand($request->accountId(), $request->label()));
 
         return $redirect->back(303);
     }

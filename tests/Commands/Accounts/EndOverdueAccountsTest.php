@@ -6,7 +6,7 @@ namespace Tests\Commands\Accounts;
 
 use App\Accounts\Commands\BeginSignInAgain\BeginSignInAgainCommand;
 use App\Accounts\Commands\EndOverdueAccounts\EndOverdueAccountsCommand;
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Accounts\Enums\SignInStatus;
 use App\Bus\JournalCommands;
 use App\Jobs\SignInDeadline;

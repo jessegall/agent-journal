@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Api\Connections\ProjectCommandFrame;
 use App\Api\Connections\RunProjectCommandPayload;
 use App\Bus\JournalCommands;

@@ -8,13 +8,19 @@ use Symfony\Component\Finder\Finder;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Only the drivers know which drivers exist: no code outside app/Drivers and the tests names the Claude or Codex
- * driver, its namespace or any class of it. Everything else talks to an AgentDriver.
+ * Only the drivers know which drivers exist: no code outside app/Drivers, the tests and the drivers list of the
+ * journal's config names the Claude or Codex driver, its namespace or any class of it. Everything else talks to an
+ * AgentDriver.
  */
 #[TimeLimit(seconds: 10, reason: 'It reads every PHP file of the application, the domains, the routes and the config.')]
 final class DriverImplementationsTest extends TestCase
 {
     private const string DRIVERS = 'app/Drivers/';
+
+    /**
+     * Where the drivers are registered: the journal's config lists them.
+     */
+    private const string REGISTRATION = 'config/journal.php';
 
     /**
      * The folders of the drivers whose classes no other code may name.
@@ -35,7 +41,9 @@ final class DriverImplementationsTest extends TestCase
         foreach (Finder::create()->files()->name('*.php')->in(array_map(base_path(...), self::SEARCHED)) as $file) {
             $path = substr($file->getPathname(), strlen(base_path()) + 1);
 
-            if (! str_starts_with($path, self::DRIVERS) && preg_match($pattern, $file->getContents()) === 1) {
+            $isAllowed = str_starts_with($path, self::DRIVERS) || $path === self::REGISTRATION;
+
+            if (! $isAllowed && preg_match($pattern, $file->getContents()) === 1) {
                 $found[] = $path;
             }
         }

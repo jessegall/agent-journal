@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Connections;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Connections\Integrations\Commands\PassIntegrationChallenge\PassIntegrationChallengeCommand;
 use App\Connections\Integrations\Commands\PassIntegrationHandoff\PassIntegrationHandoffCommand;
 use App\Connections\Integrations\Commands\SaveIntegrationApplication\SaveIntegrationApplicationCommand;

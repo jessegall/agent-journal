@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Connections;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Connections\Integrations\Commands\PassIntegrationContinue\PassIntegrationContinueCommand;
 use App\Connections\Integrations\Values\AttemptCookie;

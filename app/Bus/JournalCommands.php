@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Actors\ActorStore;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;

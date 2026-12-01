@@ -13,6 +13,26 @@ use App\Drivers\Values\AgentRun;
  */
 final readonly class CodexDriver implements AgentDriver
 {
+    public function key(): string
+    {
+        return 'codex';
+    }
+
+    public function label(): string
+    {
+        return 'Codex';
+    }
+
+    public function loginLabel(): string
+    {
+        return 'OpenAI API key';
+    }
+
+    public function loginFileOf(string $login): string
+    {
+        return json_encode(['OPENAI_API_KEY' => $login], JSON_THROW_ON_ERROR);
+    }
+
     public function name(): string
     {
         return 'journal-agent-codex';

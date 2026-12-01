@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\CommandEntrance;
 use App\Engine\EngineAccess;
 use App\Engine\EnginePass;

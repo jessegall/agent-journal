@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Commands\ProvisionActorInbox;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Attributes\Commands\Entry;
 use App\Support\ActorReference;
 use App\Support\Command;

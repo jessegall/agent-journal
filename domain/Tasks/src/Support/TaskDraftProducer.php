@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Accounts\DraftAnswers;
 use App\Data\Pages\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
 use App\Navigation\Contracts\DraftProducer;
+use App\Web\Drafts\DraftAnswers;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -42,7 +42,7 @@ final readonly class TaskDraftProducer implements DraftProducer
 
         return DraftedRecordData::from([
             'fields' => [
-                'title' => $draft->cutTo(1, Task::TITLE_CHARACTER_LIMIT),
+                'title' => $draft->firstAnswerCutTo(Task::TITLE_CHARACTER_LIMIT),
                 'brief' => rtrim($draft->to(2), '.')."; it must not touch: {$draft->to(3)}",
             ],
             'agent' => self::AGENT,

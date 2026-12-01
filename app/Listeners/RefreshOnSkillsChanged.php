@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Listeners;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Contracts\Events\Listener;
 use App\Events\Skills\SkillsChanged;

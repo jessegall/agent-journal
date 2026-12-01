@@ -17,8 +17,6 @@ use App\Access\ReadAdmission;
 use App\Access\SystemEntryPolicies;
 use App\Access\Values\PolicyDefinition;
 use App\Access\Values\ReadEntitlement;
-use App\Accounts\AccountDraftProducer;
-use App\Accounts\Contracts\ActiveAccountReader;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Agents\SignInEgress;
@@ -26,12 +24,6 @@ use App\Bus\Contracts\CommandAdmission as CommandAdmissionContract;
 use App\Bus\Contracts\CommandPermissionResolver as CommandPermissionResolverContract;
 use App\Concerns\LoadsCoreRoutes;
 use App\Models\Accounts\Account;
-use App\Models\Accounts\AccountNotice;
-use App\Models\Accounts\AccountUsageCost;
-use App\Models\Accounts\AccountUsageTokens;
-use App\Models\Accounts\AccountUsageWindow;
-use App\Models\Accounts\ActiveAccount;
-use App\Models\Accounts\SignInAttempt;
 use App\Models\Agents\Agent;
 use App\Models\Support\AccountOwnerScope;
 use App\Policies\AccountPolicy;
@@ -44,13 +36,11 @@ use App\Profiles\OperationPolicy;
 use App\Profiles\ProfileAuthorizerProvider;
 use App\Profiles\StartProfileAdmission;
 use App\Profiles\UnreadProfileRules;
-use App\Resolvers\ActiveAccountRecords;
 use App\Resolvers\ProfileRecords;
 use App\Scripts\Contracts\ProfileScripts;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Sessions\Contracts\ProfileRules;
 use App\Support\AgentImage;
-use App\Support\DraftProducers;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -75,7 +65,6 @@ final class ProfilesServiceProvider extends ServiceProvider
         $this->app->bind(ProfileRules::class, UnreadProfileRules::class);
         $this->app->bind(ProfileScripts::class, ProfileRecords::class);
         $this->app->bind(StartProfileAdmissionContract::class, StartProfileAdmission::class);
-        $this->app->bind(ActiveAccountReader::class, ActiveAccountRecords::class);
 
         $this->app->singleton(AgentImage::class, fn () => AgentImage::fromConfig(
             $this->app->make('config')->string('journal.agents.agent_image'),
@@ -86,10 +75,6 @@ final class ProfilesServiceProvider extends ServiceProvider
             $this->app->make('config')->string('journal.accounts.egress_proxy'),
         ));
 
-        $this->callAfterResolving(
-            DraftProducers::class,
-            fn (DraftProducers $producers) => $producers->register('account', AccountDraftProducer::class),
-        );
     }
 
     public function boot(
@@ -148,18 +133,6 @@ final class ProfilesServiceProvider extends ServiceProvider
             static fn () => Container::getInstance()->make(CurrentAuthorizer::class),
         );
 
-        $models = [
-            Account::class,
-            ActiveAccount::class,
-            SignInAttempt::class,
-            AccountNotice::class,
-            AccountUsageWindow::class,
-            AccountUsageCost::class,
-            AccountUsageTokens::class,
-        ];
-
-        foreach ($models as $model) {
-            $events->listen("eloquent.booted: {$model}", fn () => $model::addGlobalScope($scope));
-        }
+        $events->listen('eloquent.booted: '.Account::class, fn () => Account::addGlobalScope($scope));
     }
 }

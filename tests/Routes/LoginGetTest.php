@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes;
 
-use App\Accounts\Data\LoginInput;
+use App\Web\Data\LoginInput;
 use App\Http\Controllers\Web\LoginController;
 use Inertia\Support\SessionKey;
 use Inertia\Testing\AssertableInertia;

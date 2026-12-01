@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations\Commands\ReceiveIntegrationReturn;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Attributes\Commands\Entry;
 use App\Connections\Integrations\Enums\AttemptPhase;
 use App\Connections\Integrations\Values\AttemptCookie;

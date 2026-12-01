@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignUlid('profile_id')->constrained('profiles')->cascadeOnDelete();
             $table->unsignedInteger('revision');
             $table->string('base', 32);
-            $table->text('instructions');
+            $table->text('instructions')->nullable();
             $table->unsignedTinyInteger('preferred_tier');
             $table->json('skill_allowlist')->nullable();
             $table->json('required_skills');

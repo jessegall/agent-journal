@@ -9,7 +9,7 @@ use App\Accounts\Commands\CancelSignIn\CancelSignInCommand;
 use App\Accounts\Commands\CheckAccount\CheckAccountCommand;
 use App\Accounts\Commands\RecheckAccount\RecheckAccountCommand;
 use App\Accounts\Enums\AccountCheckResult;
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Accounts\Exceptions\AccountRecheckRefused;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\JournalCommands;

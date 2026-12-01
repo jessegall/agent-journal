@@ -11,7 +11,7 @@ use App\Accounts\Commands\ClaimCleanup\ClaimCleanupCommand;
 use App\Accounts\Commands\CleanSignInAttempt\CleanSignInAttemptCommand;
 use App\Accounts\Enums\CleanupProblem;
 use App\Accounts\Enums\CleanupTarget;
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Values\CleanupProgress;
 use App\Actors\Contracts\CurrentActorSetter;

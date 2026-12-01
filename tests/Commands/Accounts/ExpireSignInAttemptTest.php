@@ -6,7 +6,7 @@ namespace Tests\Commands\Accounts;
 
 use App\Accounts\Commands\BeginSignIn\BeginSignInCommand;
 use App\Accounts\Commands\ExpireSignInAttempt\ExpireSignInAttemptCommand;
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Bus\JournalCommands;

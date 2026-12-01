@@ -10,8 +10,7 @@ use App\Policies\AccountPolicy;
 use App\Support\Command;
 
 /**
- * The owner removes a saved account: no start uses it again, no other account replaces it as the driver's choice,
- * and the host signs it out and deletes its folder once its processes ended. Removing it again changes nothing.
+ * The owner removes an account and its login.
  *
  * @extends Command<null>
  */

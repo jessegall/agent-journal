@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Connections;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Connections\Integrations\BrowserHandoff;
 use App\Connections\Integrations\Commands\CancelIntegration\CancelIntegrationCommand;

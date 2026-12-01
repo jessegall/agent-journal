@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Commands\CreateAgent\CreateAgentCommand;
 use App\Bus\Contracts\CommandBus;

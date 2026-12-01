@@ -7,7 +7,7 @@ namespace Tests\Machinery\Bus;
 use App\Access\Values\OwnerAuthority;
 use App\Accounts\Commands\BeginSignInAgain\BeginSignInAgainCommand;
 use App\Accounts\Commands\EndOverdueSignIns\EndOverdueSignInsCommand;
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\JournalCommands;

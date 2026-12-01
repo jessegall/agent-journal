@@ -5,16 +5,12 @@ declare(strict_types=1);
 namespace App\Web\Data;
 
 use App\Access\Contracts\SharePolicy;
-use App\Accounts\Contracts\StartAccounts;
-use App\Accounts\Data\AccountNoticesData;
-use App\Accounts\Data\EligibleAccountsData;
+use App\Accounts\Data\DriverChoiceData;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Contracts\CurrentUserResolver;
 use App\Actors\CurrentUser;
-use App\Agents\Drivers\Contracts\DriverCatalogue;
-use App\Agents\Drivers\Data\DriverLookData;
 use App\Bus\Contracts\CommandRefusal;
-use App\Models\Accounts\AccountNotice;
+use App\Drivers\DriverService;
 use App\Models\Projects\Host;
 use App\Navigation\Contracts\NavigationRecords;
 use App\Navigation\Data\NavigationCountsData;
@@ -39,7 +35,6 @@ use App\Projects\Values\LocationQuery;
 use App\Settings\Contracts\SettingsResolver;
 use App\Settings\CoreSettings;
 use App\Support\ActorReference;
-use App\Values\DriverFamily;
 use App\Values\InboxMemberAuthority;
 use App\Web\AppContextFreshness;
 use App\Web\ContextLazy;
@@ -71,7 +66,7 @@ final class AppContextData extends Data
     public readonly Lazy|ViewerData $viewer;
 
     /**
-     * @var Lazy|list<DriverLookData>
+     * @var Lazy|list<DriverChoiceData>
      */
     public readonly Lazy|array $drivers;
 
@@ -90,18 +85,6 @@ final class AppContextData extends Data
 
     // The chosen project's id; null while All projects are shown.
     public readonly string|Optional|null $selectedProject;
-
-    /**
-     * For the owner, each driver family's accounts a new agent may start on and its default model.
-     *
-     * @var Lazy|list<EligibleAccountsData>|Optional
-     */
-    public readonly Lazy|array|Optional $startAccounts;
-
-    /**
-     * For the owner, the open account notices the bar shows on every page, read again on every page change.
-     */
-    public readonly Lazy|AccountNoticesData|Optional $accountNotices;
 
     /**
      * For the owner, the Problems pill's counts, read again on every page change.
@@ -154,16 +137,14 @@ final class AppContextData extends Data
         public readonly SharePolicy $sharing,
         #[Hidden, FromContainer(InstalledVersion::class)]
         public readonly InstalledVersion $version,
-        #[Hidden, FromContainer(DriverCatalogue::class)]
-        public readonly DriverCatalogue $driverCatalogue,
+        #[Hidden, FromContainer(DriverService::class)]
+        public readonly DriverService $driverService,
         #[Hidden, FromContainer(ProjectDirectory::class)]
         public readonly ProjectDirectory $projectDirectory,
         #[Hidden, FromContainer(CurrentProject::class)]
         public readonly CurrentProject $selection,
         #[Hidden, FromContainer(AppContextFreshness::class)]
         public readonly AppContextFreshness $freshness,
-        #[Hidden, FromContainer(StartAccounts::class)]
-        public readonly StartAccounts $starts,
         #[Hidden, FromContainer(ProblemAccess::class)]
         public readonly ProblemAccess $problemAccess,
         #[Hidden, FromContainer(ProblemConsoleRead::class)]
@@ -198,8 +179,6 @@ final class AppContextData extends Data
         $this->navigationCounts = $this->resolveNavigationCounts();
         $this->projects = $this->resolveProjects();
         $this->selectedProject = $this->resolveSelectedProject();
-        $this->startAccounts = $this->resolveStartAccounts();
-        $this->accountNotices = $this->resolveAccountNotices();
         $this->startLocations = $this->resolveStartLocations();
 
         $this->problemSummary = $this->ownerProblems(fn (ActorReference $owner) => ContextLazy::live(
@@ -261,9 +240,9 @@ final class AppContextData extends Data
     }
 
     /**
-     * How each registered driver family is shown; a guest is shown none.
+     * The drivers the journal has, by key and name; a guest is shown none.
      *
-     * @return list<DriverLookData>
+     * @return list<DriverChoiceData>
      */
     private function resolveDrivers(): array
     {
@@ -271,10 +250,7 @@ final class AppContextData extends Data
             return [];
         }
 
-        return array_map(
-            fn (DriverFamily $family) => DriverLookData::fromDriverFamily($family),
-            $this->driverCatalogue->families(),
-        );
+        return array_map(DriverChoiceData::fromDriver(...), $this->driverService->all());
     }
 
     private function resolveRefusalCode(): string|Optional
@@ -339,30 +315,6 @@ final class AppContextData extends Data
         }
 
         return null;
-    }
-
-    private function resolveStartAccounts(): Lazy|Optional
-    {
-        return $this->ownerUser()
-            ->map(fn (CurrentUser $signedIn) => ContextLazy::onceLive(
-                fn () => $this->starts->forMainAgentStart(),
-                $this->isStale,
-                $this->starts->isAgentStartReady()
-                    ? "startAccounts.{$this->viewerKey}"
-                    : "startAccounts.settingUp.{$this->viewerKey}",
-                LiveListeners::pageChanges($signedIn->id),
-            ))
-            ->getOrElse(Optional::create());
-    }
-
-    private function resolveAccountNotices(): Lazy|Optional
-    {
-        return $this->ownerUser()
-            ->map(fn (CurrentUser $signedIn) => ContextLazy::live(
-                fn () => AccountNoticesData::from(['notices' => AccountNotice::findOpenNotices()]),
-                LiveListeners::pageChanges($signedIn->id),
-            ))
-            ->getOrElse(Optional::create());
     }
 
     /**

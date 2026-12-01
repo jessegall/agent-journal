@@ -13,6 +13,38 @@ use App\Drivers\Values\AgentRun;
  */
 final readonly class ClaudeDriver implements AgentDriver
 {
+    /**
+     * A setup token lasts a year and is never refreshed in the file, so the file names no end.
+     */
+    private const int NEVER_EXPIRES = 4102444800000;
+
+    public function key(): string
+    {
+        return 'claude';
+    }
+
+    public function label(): string
+    {
+        return 'Claude Code';
+    }
+
+    public function loginLabel(): string
+    {
+        return 'Setup token from claude setup-token';
+    }
+
+    public function loginFileOf(string $login): string
+    {
+        return json_encode([
+            'claudeAiOauth' => [
+                'accessToken' => $login,
+                'refreshToken' => null,
+                'expiresAt' => self::NEVER_EXPIRES,
+                'scopes' => ['user:inference'],
+            ],
+        ], JSON_THROW_ON_ERROR);
+    }
+
     public function name(): string
     {
         return 'journal-agent-claude';

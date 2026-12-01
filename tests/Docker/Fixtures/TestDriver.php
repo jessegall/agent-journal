@@ -16,6 +16,26 @@ final readonly class TestDriver implements AgentDriver
 {
     public const string FILE = '/etc/test-driver/greeting.txt';
 
+    public function key(): string
+    {
+        return 'test-driver';
+    }
+
+    public function label(): string
+    {
+        return 'Test driver';
+    }
+
+    public function loginLabel(): string
+    {
+        return 'Test login';
+    }
+
+    public function loginFileOf(string $login): string
+    {
+        return $login;
+    }
+
     public function name(): string
     {
         return 'journal-agent-test-driver';

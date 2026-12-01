@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Assignments\Commands\AssignRecordForCleanup;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Attributes\Commands\Effect;
 use App\Attributes\Commands\Entry;
 use App\Attributes\Commands\RepeatableRead;

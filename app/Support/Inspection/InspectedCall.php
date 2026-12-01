@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Inspection;
 
-use App\Accounts\Data\Support\OptionalOrMissing;
+use App\Support\Data\OptionalOrMissing;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\Models\Drivers\HookCall;
 use App\Support\Storage\WalkStep;

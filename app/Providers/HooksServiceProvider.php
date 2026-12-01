@@ -7,7 +7,6 @@ namespace App\Providers;
 use App\Access\Contracts\StackAdmission as StackAdmissionContract;
 use App\Access\StackAdmission;
 use App\Access\StateEvents\StateEventScope;
-use App\Accounts\ProtectedAccounts;
 use App\Actors\ActorGuidance;
 use App\Actors\Contracts\ActorGuidance as ActorGuidanceContract;
 use App\Actors\Contracts\ActorProviderRegistration;
@@ -119,9 +118,6 @@ final class HooksServiceProvider extends ServiceProvider
         $this->app->bind(FactStaging::class, StateDeliveryFactStaging::class);
         $this->app->bind(WorkProgressContract::class, WorkProgress::class);
 
-        $this->app->singleton(ProtectedAccounts::class, fn ($app) => new ProtectedAccounts([
-            $app->make(Repository::class)->string('journal.accounts.root'),
-        ]));
 
         $this->app->bind(DriverAdaptersContract::class, DriverAdapters::class);
         $this->app->scoped(StackAdmissionContract::class, StackAdmission::class);

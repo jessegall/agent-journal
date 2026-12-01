@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine;
 
 use App\Access\Values\FrameGrant;
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Values\FrameSettlement;
 use App\Bus\CommandEntrance;

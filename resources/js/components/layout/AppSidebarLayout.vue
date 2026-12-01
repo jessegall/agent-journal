@@ -10,13 +10,12 @@ import AppTopbar from "@/components/shell/AppTopbar.vue";
 import ProblemConsole from "@/components/Problems/ProblemConsole.vue";
 import ToastRegion from "@/components/shell/ToastRegion.vue";
 import SidePanelStack from "@/components/shell/SidePanelStack.vue";
-import AccountNotices from "@/profiles/pages/accounts/AccountNotices.vue";
 import { liveStage, retryLiveConnection, useLiveConnection } from "@/composables/useLiveConnection";
 import { useDocumentTitle } from "@/framework/documentTitle";
 import { usePresenceHeartbeat } from "@/composables/usePresenceHeartbeat";
 import { isRevealed } from "@/composables/protectedView";
 import { useShellOverlays, useShellShortcuts } from "@/composables/useShellOverlays";
-import type { AccountNoticesData, ProblemSummaryData, ViewerData } from "@/types/generated";
+import type { ProblemSummaryData, ViewerData } from "@/types/generated";
 
 /**
  * The persistent shell every signed-in page sits in.
@@ -26,7 +25,6 @@ const props = defineProps<{ title?: string }>();
 const page = usePage<{
     viewer: ViewerData;
     problemSummary?: ProblemSummaryData;
-    accountNotices?: AccountNoticesData;
 }>();
 const { isProblemsOpen } = useShellOverlays();
 // Problems is the admitted owner's alone: the summary must name the viewer and still be revealed in this tab.
@@ -64,7 +62,6 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
                 </p>
             </template>
             <template v-if="page.props.accountNotices">
-                <AccountNotices v-bind="page.props.accountNotices" />
             </template>
             <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
             <SidePanelStack />

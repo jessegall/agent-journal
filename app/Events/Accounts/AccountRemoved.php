@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Events\Accounts;
 
 /**
- * An account's removal finished: its folder is gone and it signs in no more.
+ * The owner removed an account, and its login with it.
  */
 final readonly class AccountRemoved implements AccountEvent
 {
-    public function __construct(public string $driver, public string $accountId) {}
+    public function __construct(public string $accountId, public string $driver) {}
 }

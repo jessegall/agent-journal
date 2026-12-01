@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
-use App\Accounts\Data\Support\OptionalOrMissing;
+use App\Support\Data\OptionalOrMissing;
 use App\Models\Sharing\SharePreview;
 use App\Sharing\Support\ShareSelectedTarget;
 use Spatie\LaravelData\Data;

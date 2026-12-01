@@ -10,7 +10,6 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadGrant as ReadGrantContract;
 use App\Access\SystemEntryPolicies;
 use App\Access\Values\PolicyDefinition;
-use App\Accounts\Contracts\ActiveAccountReader;
 use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorAttention;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
@@ -56,7 +55,6 @@ use App\Reads\ReadGrant;
 use App\Resolvers\AgentAuthority;
 use App\Resolvers\AgentLabels;
 use App\Resolvers\SessionResolver;
-use App\Resolvers\UnconfiguredAccounts;
 use App\Sessions\AgentClientSettings;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Contracts\AgentResolver;
@@ -167,7 +165,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bindIf(StartTransaction::class, DatabaseStartTransaction::class);
         $this->app->bind(StartEnvironment::class, StartEnvironment::ofThisProcess(...));
         $this->app->bind(SessionTokenSourceContract::class, SessionTokenSource::class);
-        $this->app->bindIf(ActiveAccountReader::class, UnconfiguredAccounts::class);
 
         $this->app->bind(
             AgentClientSettings::class,

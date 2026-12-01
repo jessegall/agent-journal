@@ -11,7 +11,7 @@ use App\Accounts\Commands\EndOverdueAccounts\EndOverdueAccountsCommand;
 use App\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
 use App\Accounts\Commands\RetryAccountCleanup\RetryAccountCleanupCommand;
 use App\Accounts\Enums\CleanupProblem;
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Accounts\Values\CleanupProgress;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\JournalCommands;

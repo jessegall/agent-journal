@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations\Commands\PassIntegrationHandoff;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Attributes\Commands\Entry;
 use App\Connections\Integrations\Values\ChallengeStep;
 use App\Support\Command;

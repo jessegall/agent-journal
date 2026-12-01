@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Actors\ActorStore;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;

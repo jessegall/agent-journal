@@ -8,7 +8,7 @@ use App\Access\Contracts\EngineTargetAccess;
 use App\Access\Contracts\StackAdmission;
 use App\Access\StateEvents\StateEventAudience;
 use App\Access\StateEvents\StateEventDispatch;
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Actors\Contracts\ActorRunner;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\GuardedCommandBus;

@@ -36,7 +36,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string $profile_id
  * @property int $revision
  * @property ProfileBase $base
- * @property string $instructions
+ * @property string|null $instructions
  * @property ModelTier $preferred_tier
  * @property ProfileStartPolicy $start_policy
  * @property ProfileAuthorization $authorization

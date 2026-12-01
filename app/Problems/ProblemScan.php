@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Problems;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Contracts\JournalCommands;
 use App\Models\Problems\Problem;
 use App\Problems\Commands\ReconcileProblem\ReconcileProblemCommand;

@@ -9,7 +9,7 @@ use App\Accounts\Commands\CancelSignIn\CancelSignInCommand;
 use App\Accounts\Commands\EndOverdueAccounts\EndOverdueAccountsCommand;
 use App\Accounts\Commands\ReleaseSignInAgain\ReleaseSignInAgainCommand;
 use App\Accounts\Enums\AccountProcessRole;
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Accounts\Enums\SignInStatus;
 use App\Agents\Enums\SessionProcessStatus;
 use App\Bus\Contracts\CommandBus;

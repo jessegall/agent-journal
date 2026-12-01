@@ -511,6 +511,21 @@ return [
         'largest_cached_file' => 1024 * 1024,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Drivers
+    |--------------------------------------------------------------------------
+    |
+    | The drivers the journal has: each a class of app/Drivers implementing
+    | AgentDriver. Accounts and agents name a driver by its key.
+    |
+    */
+
+    'drivers' => [
+        App\Drivers\Claude\ClaudeDriver::class,
+        App\Drivers\Codex\CodexDriver::class,
+    ],
+
     'docker' => [
         /*
         |--------------------------------------------------------------------------

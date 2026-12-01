@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Projects\Contracts\ServedEnvironment;
 use App\Processes\Contracts\StatementDeadlines;
+use App\Projects\Contracts\ServedEnvironment;
 use App\Search\Contracts\SearchProvider;
 use App\Search\Enums\ScoreTier;
 use App\Search\Values\AdmittedConstraints;

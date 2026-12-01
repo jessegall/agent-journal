@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Accounts\Data\LoginInput;
+use App\Web\Data\LoginInput;
 use App\Data\Pages\DraftedRecordData;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
 use App\Http\Loaders\Drafts\DraftRecordLoader;

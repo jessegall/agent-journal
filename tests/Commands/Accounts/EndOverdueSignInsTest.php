@@ -7,7 +7,7 @@ namespace Tests\Commands\Accounts;
 use App\Access\Values\OwnerAuthority;
 use App\Accounts\Commands\BeginSignIn\BeginSignInCommand;
 use App\Accounts\Commands\EndOverdueSignIns\EndOverdueSignInsCommand;
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Actors\Contracts\CurrentActorSetter;

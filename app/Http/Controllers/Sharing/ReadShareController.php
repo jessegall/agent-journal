@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\JournalCommands;
 use App\Http\Requests\Sharing\ReadShareRequest;

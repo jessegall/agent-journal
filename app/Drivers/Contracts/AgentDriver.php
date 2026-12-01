@@ -15,6 +15,26 @@ use App\Drivers\Values\AgentRun;
 interface AgentDriver extends DockerImage
 {
     /**
+     * The driver's key, such as claude, which accounts and agents record it by.
+     */
+    public function key(): string;
+
+    /**
+     * The driver's name as the owner reads it.
+     */
+    public function label(): string;
+
+    /**
+     * What the owner pastes to log an account of this driver in, such as a setup token or an API key.
+     */
+    public function loginLabel(): string;
+
+    /**
+     * The contents of the program's login file for the pasted login.
+     */
+    public function loginFileOf(string $login): string;
+
+    /**
      * The command line that runs the program on the run's message, with its model and effort.
      *
      * @return list<string>
