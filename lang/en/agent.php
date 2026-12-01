@@ -119,9 +119,6 @@ return [
         'instructions' => 'Use the journal MCP tools for all journal work, starting with overview_read. Every '
             .'decision only the user makes stays theirs: ask with questions_ask',
     ],
-    'scripts' => [
-
-    ],
     'questions' => [
         'answered' => 'Your question {question} was answered: read the answer with questions_read',
     ],
@@ -142,9 +139,6 @@ return [
             .'react with messages_react when the replies already say it all',
         'answer_now' => 'Your tool uses are spent: answer message {message} of inbox {inbox} now with messages_send, '
             .'then go on',
-    ],
-    'instructions' => [
-
     ],
     'access' => [
         'refused' => 'Not allowed: {reason}',
