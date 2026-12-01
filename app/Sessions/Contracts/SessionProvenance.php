@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Contracts;
 
-use App\Support\ActorReference;
-use App\Values\Operation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -45,14 +43,4 @@ interface SessionProvenance
      * @return Builder<T>
      */
     public function fromSession(Builder $records, string $sessionId): Builder;
-
-    /**
-     * The actor that started the session the record came from; none when it had no parent.
-     */
-    public function parentOf(Model $record): ActorReference|null;
-
-    /**
-     * Whether the agent that started the record's session holds the grant for the operation.
-     */
-    public function doesParentHaveGrant(Model $record, Operation $operation): bool;
 }

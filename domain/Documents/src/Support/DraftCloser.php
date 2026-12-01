@@ -65,7 +65,7 @@ final readonly class DraftCloser
         try {
             $this->closeLocked($document, $held, CloseCause::Lifecycle, null, null);
         } catch (DraftMarkdownInvalid $invalid) {
-            $kept = RetainedDraft::create($held, $invalid->getMessage(), $this->provenance->parentOf($held));
+            $kept = RetainedDraft::create($held, $invalid->getMessage());
             $this->provenance->inherit($kept, $held);
             $held->delete();
         }

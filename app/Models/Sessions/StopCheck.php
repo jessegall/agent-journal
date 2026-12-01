@@ -8,7 +8,6 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Events\Sessions\StopCheckCertified;
-use App\Events\Sessions\StopCheckConditionsInstructed;
 use App\Events\Sessions\StopCheckOpened;
 use App\Events\Sessions\StopCheckSettled;
 use App\Models\Agents\Agent;
@@ -113,16 +112,6 @@ final class StopCheck extends JournalModel implements ReadableModel
         $this->submission_digest = $submissionDigest;
         $this->saveAndAssert();
         $this->raise(new StopCheckSettled($this->id, $this->session_id, $status, $this->outcomeOf($failureSummary)));
-    }
-
-    /**
-     * Records the run_limited order its conditions run under on the session's host, whose answer settles it.
-     */
-    public function runUnder(string $instructionId): void
-    {
-        $this->run_instruction_id = $instructionId;
-        $this->saveAndAssert();
-        $this->raise(new StopCheckConditionsInstructed($this->id, $instructionId));
     }
 
     /**

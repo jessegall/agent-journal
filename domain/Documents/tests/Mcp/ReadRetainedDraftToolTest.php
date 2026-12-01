@@ -34,10 +34,8 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
 
     protected function arrange(TestJournal $journal): ToolCall
     {
-        $parent = $journal->owner()->signedStart('Writer');
-        $session = $journal->idleAgent('Document editor', 'writing-helper')
-            ->startSession('Document editor', 'Document editor')
-            ->sessionCalled('Document editor');
+        $editor = $journal->owner()->signedStart('Document editor', 'writing-helper');
+        $session = $editor->session;
         $helper = $journal->agentCalled('Document editor');
 
         $journal->actAsAgentIds($helper->id, $session->id);
@@ -60,6 +58,6 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
             ),
         );
 
-        return ToolCall::by($parent)->arguments(['draft_id' => RetainedDraft::query()->sole()->id]);
+        return ToolCall::by($editor)->arguments(['draft_id' => RetainedDraft::query()->sole()->id]);
     }
 }

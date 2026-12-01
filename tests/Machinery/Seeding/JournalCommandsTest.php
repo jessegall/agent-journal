@@ -90,6 +90,16 @@ final class JournalCommandsTest extends TestCase
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
     }
 
+    public function test_a_command_run_as_the_system_runs_on_a_request_of_its_own_and_the_owner_acts_again_after_it(): void
+    {
+        $this->journal->owner();
+
+        $this->journal->asSystem(new InstallInboxesCommand());
+
+        $this->assertTrue(Inbox::findNamed(Inbox::MAIN)->get()->exists);
+        $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
+    }
+
     public function test_work_run_inside_an_entry_sends_that_entrys_commands(): void
     {
         $this->journal->owner();

@@ -22,11 +22,9 @@ use App\Events\Processes\ProposedRuleRefused;
 use App\Events\Processes\RuleActivated;
 use App\Events\Processes\RuleRetired;
 use App\Events\Processes\RunChanged;
-use App\Events\Sessions\AccountUseChanged;
 use App\Events\Sessions\AgentRuntimeReassigned;
 use App\Events\Sessions\SessionClosed;
 use App\Events\Sessions\SessionOpened;
-use App\Events\Sessions\StartAccepted;
 use App\Events\Sessions\StartSettingsRequested;
 use App\Events\Settings\SettingsChanged;
 use App\Events\Sharing\ShareActivated;
@@ -104,15 +102,6 @@ final class EventPayloads
                 'fields' => [
                     'agentId' => 'string',
                     'sessionId' => 'string',
-                    'conversationId' => '?string',
-                ],
-            ],
-            StartAccepted::class => [
-                'fields' => [
-                    'requestId' => 'string',
-                    'agentId' => 'string',
-                    'sessionId' => 'string',
-                    'parentAgentId' => '?string',
                 ],
             ],
             AssignmentsChanged::class => [
@@ -327,7 +316,6 @@ final class EventPayloads
                 'fields' => [
                     'draftId' => 'string',
                     'documentId' => 'string',
-                    'parent' => '?App\Support\ActorReference',
                 ],
             ],
             RecordSettled::class => [
@@ -466,7 +454,6 @@ final class EventPayloads
     public static function skipped(): array
     {
         return [
-            AccountUseChanged::class => 'projection',
             StartSettingsRequested::class => 'request',
             ContextStarted::class => 'request',
             StateTypesRequested::class => 'request',

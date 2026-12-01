@@ -8,8 +8,6 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Sessions\Contracts\SessionProvenance;
-use App\Values\Operation;
-use App\Values\ResourceRequest;
 use Domain\Documents\Contracts\Drafts\DraftReader as DraftReaderContract;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
@@ -44,20 +42,7 @@ final readonly class DraftReader implements DraftReaderContract
         $this->actors->actor();
         $draft = RetainedDraft::query()->forRecovery()->findOr($id, DraftMissing::throwing()->unavailable());
 
-        if ($this->canAdminister() || $this->provenance->isFromCurrentSession($draft)) {
-            return $draft;
-        }
-
-        $operation = new Operation(
-            'journal',
-            'docs_drafts_read',
-            [AccessType::Read],
-            [ResourceRequest::record('documents.document:'.$draft->document_id)],
-            [],
-            1,
-        );
-
-        if (! $this->provenance->doesParentHaveGrant($draft, $operation)) {
+        if (! $this->canAdminister() && ! $this->provenance->isFromCurrentSession($draft)) {
             throw DraftMissing::unavailable();
         }
 

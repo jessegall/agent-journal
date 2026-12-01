@@ -24,7 +24,7 @@ return [
         'role' => EventRole::Infrastructure,
         'migrated' => false,
         'producers' => [
-            'app/Engine/EngineTickedDelivery.php',
+            'app/Engine/EngineLoop.php',
         ],
     ],
     AgentStackStarted::class => [

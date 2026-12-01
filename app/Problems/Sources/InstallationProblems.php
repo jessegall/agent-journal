@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Problems\Sources;
 
 use App\Models\Problems\Problem;
-use App\Problems\Contracts\ProblemSource;
 use App\Problems\Enums\InstallationFaultCode;
 use App\Problems\Enums\ProblemReason;
 use App\Problems\Enums\ProblemSeverity;
@@ -22,7 +21,7 @@ use App\Problems\Values\ProblemSubject;
  * and no restart; a healthy service, or one a complete configuration no longer names, is gone; an unavailable
  * snapshot, or a service still being tried, keeps what was recorded.
  */
-final readonly class InstallationProblems implements ProblemSource
+final readonly class InstallationProblems
 {
     public function candidates(ProblemScanContext $scan): iterable
     {

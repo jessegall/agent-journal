@@ -8,7 +8,6 @@ use App\Events\Inboxes\InboxLeft;
 use App\Events\Inboxes\InboxMessageNumberTaken;
 use App\Events\Inboxes\InboxNameBound;
 use App\Events\Inboxes\InboxOpened;
-use App\Events\Messages\ClosingWordsDelivered;
 use App\Events\Messages\MessageClaimed;
 use App\Events\Messages\MessageDeliveryChanged;
 use App\Events\Messages\MessageHandlingAdvanced;
@@ -204,12 +203,5 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new InboxLeft('inbox', ActorReference::ofClass(Agent::class, 'agent')),
-    ],
-    ClosingWordsDelivered::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'DriverTurn::markClosingWordsDelivered',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new ClosingWordsDelivered('message', 'agent'),
     ],
 ];

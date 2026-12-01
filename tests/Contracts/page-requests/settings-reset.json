@@ -3,9 +3,9 @@
     "url": "/settings/reset",
     "body": {
         "owner": "Core",
-        "group": "connected_projects",
+        "group": "general",
         "revision": 0,
-        "remote_projects": "0"
+        "fix_known_problems": "0"
     },
     "headers": {}
 }

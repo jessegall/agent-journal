@@ -23,7 +23,7 @@ final class AgentImageServiceTest extends DockerTestCase
         $dockerfile = file_get_contents($image->dockerfile());
 
         $this->assertStringContainsString(trim(file_get_contents(new TestDriver()->dockerfile())), $dockerfile);
-        $this->assertDoesNotMatchRegularExpression('/^# driver$/m', $dockerfile);
+        $this->assertDoesNotMatchRegularExpression(AgentImageService::DRIVER_MARKER, $dockerfile);
     }
 
     #[Test]

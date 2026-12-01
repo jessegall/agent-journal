@@ -132,22 +132,6 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     }
 
     /**
-     * The delivery gave up for the reason, such as a start of the agent that was refused; a delivered message keeps
-     * its delivery.
-     */
-    public function failDelivery(string $reason, CarbonImmutable $at): void
-    {
-        if ($this->delivered_at !== null) {
-            return;
-        }
-
-        $this->delivery_failed_at = $at;
-        $this->delivery_failure = $reason;
-        $this->save();
-        $this->raise(new MessageDeliveryChanged($this->id, $this->inbox_id));
-    }
-
-    /**
      * A retry queues the message again: its failure and reason are cleared.
      */
     public function retryDelivery(): void
@@ -324,17 +308,6 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     protected function answering(Builder $query, array $ids): void
     {
         $query->whereIn('target_message_id', $ids);
-    }
-
-    /**
-     * Messages neither delivered to their agent nor given up on yet.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function awaitingDelivery(Builder $query): void
-    {
-        $query->whereNull('delivered_at')->whereNull('delivery_failed_at');
     }
 
     /**

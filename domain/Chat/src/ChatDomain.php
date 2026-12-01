@@ -7,7 +7,6 @@ namespace Domain\Chat;
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Contracts\Events\EngineListenerProvider;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
 use App\Navigation\Contracts\LoaderProvider;
@@ -30,7 +29,6 @@ use Domain\Questions\QuestionsDomain;
 use Domain\Sequences\SequencesDomain;
 
 final class ChatDomain extends Domain implements
-    EngineListenerProvider,
     LoaderProvider,
     McpToolProvider,
     PolicyProvider,
@@ -58,11 +56,6 @@ final class ChatDomain extends Domain implements
             ->events(DockChanged::class, ChatMessageChanged::class)
             ->commands(StartChatCommand::class)
             ->build();
-    }
-
-    public function engineListeners(): array
-    {
-        return [];
     }
 
     public function policies(): array

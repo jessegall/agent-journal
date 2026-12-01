@@ -9,7 +9,6 @@ use App\Concerns\Linkable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Events\DraftKept;
@@ -56,7 +55,7 @@ final class RetainedDraft extends JournalModel implements ReadableModel
 
     // ----------[ Constructors ]----------
 
-    public static function create(DocumentDraft $draft, string $reason, ActorReference|null $parent): self
+    public static function create(DocumentDraft $draft, string $reason): self
     {
         $kept = new self();
         $kept->document_id = $draft->document_id;
@@ -69,7 +68,7 @@ final class RetainedDraft extends JournalModel implements ReadableModel
         $kept->author_id = $draft->author_id;
 
         $kept->saveAndAssert();
-        $kept->raise(new DraftKept($kept->id, $kept->document_id, $parent));
+        $kept->raise(new DraftKept($kept->id, $kept->document_id));
 
         return $kept;
     }

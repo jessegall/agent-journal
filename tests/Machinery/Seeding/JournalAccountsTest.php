@@ -21,7 +21,7 @@ final class JournalAccountsTest extends TestCase
 
     public function test_an_account_is_found_by_its_label_on_its_driver(): void
     {
-        $account = $this->journal->owner()->account('Work', 'codex')->accountCalled('Work');
+        $account = $this->journal->owner()->createAccount('Work', 'codex');
 
         $this->assertSame(['Work', 'codex'], [$account->label, $account->driver]);
     }

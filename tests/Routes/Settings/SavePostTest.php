@@ -29,7 +29,7 @@ final class SavePostTest extends GuardedRouteEntryTestCase
             ->reply(SetBooleanSettingCommand::class, new SettingsChange('Core', 1, SettingsOutcome::Changed))
             ->expects(SetBooleanSettingCommand::class, [
                 'setting' => new SettingReference('Core', 'fix_known_problems'),
-                'isEnabled' => true,
+                'isEnabled' => false,
                 'expectedRevision' => 0,
             ]);
     }
@@ -40,7 +40,7 @@ final class SavePostTest extends GuardedRouteEntryTestCase
             'owner' => 'Core',
             'group' => 'general',
             'revision' => 0,
-            'fix_known_problems' => '0',
+            'fix_known_problems' => '1',
         ]);
         $this->journal->owner();
 

@@ -63,7 +63,6 @@ use App\Sessions\SessionPolicyReader;
 use App\Sessions\SessionProvenance;
 use App\Sessions\SessionTokenSource;
 use App\Sessions\StartEnvironment;
-use App\States\PendingWorkSources;
 use App\Support\AgentContext;
 use App\Support\ApiRegistrar;
 use Illuminate\Console\Scheduling\Schedule;
@@ -133,7 +132,6 @@ final class AgentsServiceProvider extends ServiceProvider
             fn ($app) => $app->make(SessionTokenSourceContract::class)->forThisStart(),
         );
 
-        $this->app->singleton(PendingWorkSources::class);
     }
 
     public function boot(
@@ -143,7 +141,6 @@ final class AgentsServiceProvider extends ServiceProvider
         ActiveActorCounterRegistry $presentActors,
         AuthorizerProviderRegistry $authorizers,
         PolicyCatalogue $policies,
-        PendingWorkSources $pendingWork,
         Dispatcher $events,
         // read at boot so an unknown AGENTS_ARRANGEMENT stops the journal at once, naming the value
     ): void {

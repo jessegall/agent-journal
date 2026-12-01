@@ -9,11 +9,9 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Events\Sessions\AgentSessionEnded;
-use App\Events\Sessions\SessionOpened;
 use App\Events\Sessions\AgentSessionHeartbeatRecorded;
-use App\Events\Sessions\AgentSessionSkillsGenerated;
+use App\Events\Sessions\SessionOpened;
 use App\Models\Sessions\SessionToken;
-use App\Models\Skills\SkillGeneration;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Profiles\StartProfilePin;
@@ -581,5 +579,4 @@ final class AgentSession extends JournalModel implements ReadableModel
     {
         $query->whereHas('sessionToken', fn (Builder $sessionToken) => $sessionToken->where('token_hash', $digest));
     }
-
 }

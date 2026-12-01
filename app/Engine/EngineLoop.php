@@ -11,6 +11,7 @@ use App\Time\Contracts\MonotonicClock;
 use App\Time\Contracts\Sleeper;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\DatabaseManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -42,6 +43,7 @@ final class EngineLoop
         private readonly Container $container,
         private readonly DatabaseManager $databases,
         private readonly LoggerInterface $log,
+        private readonly Dispatcher $events,
     ) {}
 
     /**
@@ -115,7 +117,7 @@ final class EngineLoop
 
         try {
             $this->loopTimeout->within($this->settings->loopTimeoutSeconds, fn () => $this->pass->run(function () use ($event, $start): void {
-                $this->container->make(EngineTickedDelivery::class)->deliver($event);
+                $this->events->dispatch($event);
                 $this->container->make(TickDelivery::class)->deliver($start);
             }));
         } catch (Throwable $failure) {

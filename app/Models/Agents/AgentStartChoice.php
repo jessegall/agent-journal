@@ -68,17 +68,6 @@ final class AgentStartChoice extends JournalModel implements ReadableModel
         $this->raise(new AgentStartChoiceMade($this->agent_id));
     }
 
-    /**
-     * Keeps the model and effort the agent's running session was changed to, so its next start runs at them too.
-     */
-    public function keepRunSettings(string $model, string|null $effort): void
-    {
-        $this->model = $model;
-        $this->effort = $effort;
-        $this->saveAndAssert();
-        $this->raise(new AgentStartChoiceMade($this->agent_id));
-    }
-
     // ----------[ Relations ]----------
 
     /**

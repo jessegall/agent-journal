@@ -10,7 +10,6 @@ use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Values\ProjectAccessEdit;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Events\Sessions\AgentProjectChangeApplied;
 use App\Events\Sessions\AgentProjectChangeCancelled;
 use App\Events\Sessions\AgentProjectChangeFailed;
 use App\Events\Sessions\AgentProjectChangeReplaced;
@@ -98,16 +97,6 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
     }
 
     // ----------[ Mutations ]----------
-
-    /**
-     * Records that the agent's grant now is what the owner asked for.
-     */
-    public function markApplied(): void
-    {
-        $this->setFinished(AgentProjectChangeStage::Applied, null);
-        $this->saveAndAssert();
-        $this->raise(new AgentProjectChangeApplied($this->id, $this->agent_id));
-    }
 
     /**
      * Records why the desired access could not be applied; it stays the owner's desired access until a newer edit.

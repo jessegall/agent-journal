@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Models\Problems\Problem;
 use App\Problems\Enums\ProblemCheckType;
 use App\Problems\Enums\ProblemStatus;
-use App\Problems\ProblemSources;
+use App\Problems\Sources\InstallationProblems;
 
 /**
  * Locks the subject at its source, then its active occurrence: a repair no fact settled is settled, evidence that
@@ -17,11 +17,11 @@ use App\Problems\ProblemSources;
  */
 final readonly class ReconcileProblemHandler implements CommandHandler
 {
-    public function __construct(private ProblemSources $sources) {}
+    public function __construct(private InstallationProblems $installation) {}
 
     public function handle(ReconcileProblemCommand $command): void
     {
-        $check = $this->sources->lockSubject($command->subject, $command->scan);
+        $check = $this->installation->lockSubject($command->subject, $command->scan);
         $problem = Problem::findLockedActive($command->subject);
 
         if ($check->type === ProblemCheckType::Unavailable) {

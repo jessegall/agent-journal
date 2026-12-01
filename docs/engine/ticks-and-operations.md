@@ -127,31 +127,28 @@ The engine's grant for a tick covers only that frame's target. In a handler:
 
 Never change a stack from `onTick` itself.
 
-## Periodic work: engine listeners
+## Periodic work: tick listeners
 
-Work that belongs to no frame, such as the start silence sweep, implements `App\Contracts\Events\EngineListener`:
+Work that belongs to no frame listens for `App\Events\Engine\EngineTicked` (`now` and `sincePrevious`), which the loop
+dispatches at the start of every pass. A listener that runs commands grants them only its own cleanup scope, which the
+commands check:
 
 ```php
-final readonly class MarkSilentSessionsOnTick implements EngineListener
+final readonly class CertifyPassedStops implements Listener
 {
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private EngineAccess $access) {}
 
-    public function maintenanceScope(): string
+    public function handle(EngineTicked $event): void
     {
-        return MarkSilentSessions::MAINTENANCE_SCOPE; // 'agents.silence'
-    }
-
-    public function __invoke(EngineTicked $event): void
-    {
-        $this->commands->run(new MarkSilentSessions);
+        $this->access->withinCleanup(
+            CertifyPassedStopsCommand::CLEANUP_SCOPE,
+            fn () => $this->commands->run(new CertifyPassedStopsCommand()),
+        );
     }
 }
 ```
 
-Add it to `App\Engine\EngineListenerSet` from a Core provider. Each pass builds the listener fresh and grants
-it only its own maintenance scope. Its commands check that scope with `EngineAccess::checkMaintenance()`. A listener
-that throws is logged and the next one still runs. `App\Events\Engine\EngineTicked` (`now` and `sincePrevious`) is also
-dispatched on the event dispatcher for plain observers that run no commands. Listeners must do small, bounded reads.
+A pass that throws is logged and the next pass runs. Tick listeners must do small, bounded reads.
 
 ## Configuration: `config/journal.php (engine)`
 

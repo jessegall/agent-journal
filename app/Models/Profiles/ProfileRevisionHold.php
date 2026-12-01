@@ -6,7 +6,6 @@ namespace App\Models\Profiles;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Events\Sessions\ProfileRevisionHoldReconciled;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
@@ -58,7 +57,6 @@ final class ProfileRevisionHold extends JournalModel implements ReadableModel
     }
 
     // ----------[ Mutations ]----------
-
 
     // ----------[ Queries ]----------
 

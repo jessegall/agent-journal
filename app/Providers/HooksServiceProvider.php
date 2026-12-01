@@ -11,15 +11,15 @@ use App\Actors\ActorGuidance;
 use App\Actors\Contracts\ActorGuidance as ActorGuidanceContract;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorVisibility;
-use App\Drivers\Contracts\DriverAdapters as DriverAdaptersContract;
-use App\Drivers\Hooks\DriverAdapters;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Contracts\StatePushes;
 use App\Concerns\LoadsCoreRoutes;
 use App\Console\Commands\PruneHookHistoryCommand;
 use App\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Contracts\Work\StackTransactionRunner;
+use App\Drivers\Contracts\DriverAdapters as DriverAdaptersContract;
 use App\Drivers\Hooks\ContextBudget;
+use App\Drivers\Hooks\DriverAdapters;
 use App\Drivers\Hooks\HookRetryWindow;
 use App\Drivers\Hooks\RetentionPeriods;
 use App\Models\Agents\Agent;
@@ -51,8 +51,6 @@ use App\States\Declarations\StateMethods;
 use App\States\Exceptions\InvalidBaseState;
 use App\States\FrameFactory;
 use App\States\IncomingWorkRegistry;
-use App\States\PendingAgentMessageCounter;
-use App\States\PendingWorkSources;
 use App\States\StackStatePushes;
 use App\States\StartPayloads\SessionStart;
 use App\States\States;
@@ -118,7 +116,6 @@ final class HooksServiceProvider extends ServiceProvider
         $this->app->bind(FactStaging::class, StateDeliveryFactStaging::class);
         $this->app->bind(WorkProgressContract::class, WorkProgress::class);
 
-
         $this->app->bind(DriverAdaptersContract::class, DriverAdapters::class);
         $this->app->scoped(StackAdmissionContract::class, StackAdmission::class);
         $this->app->scoped(StopEvidenceContract::class, StopEvidence::class);
@@ -153,9 +150,7 @@ final class HooksServiceProvider extends ServiceProvider
     public function boot(
         Dispatcher $events,
         ActorProviderRegistration $actors,
-        PendingWorkSources $pendingWork,
     ): void {
-        $pendingWork->register(PendingAgentMessageCounter::class);
         $actors->registerStackSessions(Agent::class, ActorStackSessionProvider::class);
         $this->loadCoreRoutes('hooks/hooks.php');
 

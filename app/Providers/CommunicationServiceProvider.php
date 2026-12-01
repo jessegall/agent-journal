@@ -24,7 +24,6 @@ use App\Assignments\Contracts\SharedHolders as SharedHoldersContract;
 use App\Assignments\DestinationRegistry;
 use App\Concerns\LoadsCoreRoutes;
 use App\Console\Commands\InstallInboxesCommand;
-use App\Engine\EngineListenerSet;
 use App\Inboxes\ActorInboxResolver;
 use App\Inboxes\Contracts\InboxLookup as InboxLookupContract;
 use App\Inboxes\Contracts\InboxMemberPolicies;
@@ -99,7 +98,6 @@ final class CommunicationServiceProvider extends ServiceProvider
         NotificationTargets $notificationTargets,
         InboxMemberPolicies $inboxMembers,
         InboxMemberRoutes $memberRoutes,
-        EngineListenerSet $engineListeners,
         ActorTypes $actorTypes,
         SystemEntryPolicies $systemEntries,
     ): void {

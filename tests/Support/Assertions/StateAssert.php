@@ -140,16 +140,6 @@ final class StateAssert extends Assert
     }
 
     /**
-     * @param  list<string>  $typeKeys  bottom first
-     */
-    public function stackIs(array $typeKeys): static
-    {
-        PHPUnit::assertSame($typeKeys, array_map(fn (Frame $frame) => $frame->typeKey(), $this->after->frames()));
-
-        return $this;
-    }
-
-    /**
      * What the state itself answered the last hook, before any frame under it had a say.
      */
     public function answers(AnswerType $expected): static

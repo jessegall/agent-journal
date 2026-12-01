@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Contracts\Events\EngineListener;
 use App\Support\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Support\ScanCache\ScanCache;
@@ -127,7 +126,6 @@ final readonly class RaiseCallers
         return match (true) {
             $isModel, $isTransactionListener, isset($this->reach[$path]) => null,
             str_contains($path, '/Listeners/') => 'a public listener',
-            $declaration?->implements(EngineListener::class) === true => 'an engine tick listener',
             str_contains($path, '/Jobs/') => 'a queued job',
             str_contains($path, '/Console/') => 'a console command',
             str_contains($path, '/Http/') => 'a controller',

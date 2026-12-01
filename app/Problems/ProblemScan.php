@@ -8,6 +8,7 @@ use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Models\Problems\Problem;
 use App\Problems\Commands\ReconcileProblem\ReconcileProblemCommand;
+use App\Problems\Sources\InstallationProblems;
 use App\Problems\Values\ProblemSubject;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\Eloquent\Collection;
@@ -23,7 +24,7 @@ final readonly class ProblemScan
     private const int CHUNK_LIMIT = 100;
 
     public function __construct(
-        private ProblemSources $sources,
+        private InstallationProblems $installation,
         private ProblemScanContexts $contexts,
         private JournalCommands $commands,
         private ExceptionHandler $exceptions,
@@ -39,7 +40,7 @@ final readonly class ProblemScan
             }
         });
 
-        foreach ($this->sources->candidates($scan) as $subject) {
+        foreach ($this->installation->candidates($scan) as $subject) {
             $this->reconcile($subject, $scan);
         }
 

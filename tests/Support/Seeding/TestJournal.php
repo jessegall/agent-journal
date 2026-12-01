@@ -5,20 +5,15 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Access\AccessSettings;
-use Tests\Support\Agents\TestAgent;
-use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
-use App\Models\Accounts\Account;
-use App\Sessions\AgentSessions;
-use App\Sessions\SessionTokens;
 use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
-use App\Bus\Enums\CommandEntry;
 use App\Agents\AgentCreation;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
-use App\Bus\EventUnitLifecycle;
+use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Values\InboxMembers;
 use App\Messages\Enums\InboxPermission;
 use App\Models\Access\User;
+use App\Models\Accounts\Account;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Inboxes\Inbox;
@@ -27,13 +22,13 @@ use App\Models\Messages\Message;
 use App\Models\Profiles\Profile;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
-use App\Models\Sessions\StopCheck;
+use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
-use App\Sessions\Contracts\SessionPolicyReader;
-use App\Sessions\Values\StopIdentity;
+use App\Sessions\AgentSessions;
+use App\Sessions\SessionTokens;
 use App\Support\ActorReference;
 use App\Support\Command;
 use App\Support\DomainRegistry;
@@ -46,10 +41,10 @@ use Closure;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\TestCase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Projects\LocalAgentProjects;
+use Tests\Support\Agents\TestAgent;
 use Tests\Support\Assertions\Assert;
 use Tests\Support\Assertions\Facts\JournalFacts;
 use Tests\Support\FakeServerClock;
@@ -281,24 +276,6 @@ final class TestJournal
     }
 
     /**
-     * The session's agent stopped under the stop id, opening its attempt under the session's frozen stop conditions,
-     * as the profile state's open command does.
-     */
-    public function openStopAttempt(string $sessionId, string $stopId = 'stop-1'): StopCheck
-    {
-        $session = AgentSession::query()->findOrFail($sessionId);
-        $policy = $this->app->make(SessionPolicyReader::class)->policyFor($sessionId);
-        $stop = new StopIdentity($session->agent_id, $sessionId, $stopId);
-
-        // Opened in its own unit, as the stop hook opens it, so its opening is received.
-        return $this->app->make(EventUnitLifecycle::class)->runInOpen(
-            DB::connection(),
-            'a stop attempt of the test',
-            fn () => StopCheck::create($stop, $policy),
-        );
-    }
-
-    /**
      * The agent is the member of the main inbox from now, as the main agent seated at this journal's desk.
      */
     public function seatMainAgent(Agent $agent): self
@@ -358,7 +335,6 @@ final class TestJournal
 
         return $this;
     }
-
 
     /**
      * One more session of the agent, opened as a start opens one, on a test account of the driver, with the token its
@@ -426,6 +402,14 @@ final class TestJournal
     public function accountCalled(string $label): Account
     {
         return $this->accounts[$label] ?? throw FixtureRefused::missingAlias('account', $label, self::OWNER);
+    }
+
+    /**
+     * The account the naming verb makes, given back at once instead of read back by its label.
+     */
+    public function createAccount(string $label, string $driver = self::TEST_DRIVER): Account
+    {
+        return $this->account($label, $driver)->accountCalled($label);
     }
 
     /**

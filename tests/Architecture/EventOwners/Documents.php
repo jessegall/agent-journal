@@ -63,7 +63,7 @@ return [
         'owner' => 'RetainedDraft::create',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new DraftKept('draft', 'document', null),
+        'sample' => fn () => new DraftKept('draft', 'document'),
     ],
     RecordSettled::class => [
         'role' => EventRole::RowFact,

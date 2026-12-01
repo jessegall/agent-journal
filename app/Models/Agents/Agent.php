@@ -13,9 +13,7 @@ use App\Concerns\OrdersByCreation;
 use App\Concerns\OrdersById;
 use App\Concerns\TakesPartInMessages;
 use App\Contracts\Events\EventSource;
-use App\Events\Sessions\AgentProjectAccessRevised;
 use App\Events\Sessions\AgentProjectAssigned;
-use App\Events\Sessions\AgentProjectUnassigned;
 use App\Events\Sessions\AgentRetired;
 use App\Events\Sessions\AgentRuntimeAdopted;
 use App\Events\Sessions\AgentWorkspaceSelected;
@@ -133,30 +131,6 @@ final class Agent extends JournalModel implements
             $earlier->key(),
             Project::resolveContainerFolderOf($grant->project_id),
         ));
-    }
-
-    /**
-     * Clears the workspace and advances the project revision.
-     */
-    public function unassignProject(): void
-    {
-        $earlier = $this->projectOwner()->projectId();
-        $this->project_id = null;
-        $this->current_grant_id = null;
-        $this->project_revision++;
-        $this->saveAndAssert();
-        $this->raise(new AgentProjectUnassigned($this->id, $earlier));
-    }
-
-    /**
-     * Advances the project revision once the owner saved an edit of the agent's project access, so an edit made from
-     * an older view is refused.
-     */
-    public function reviseProjectAccess(): void
-    {
-        $this->project_revision++;
-        $this->saveAndAssert();
-        $this->raise(new AgentProjectAccessRevised($this->id, $this->project_revision));
     }
 
     /**

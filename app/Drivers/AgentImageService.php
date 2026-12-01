@@ -18,7 +18,10 @@ use Illuminate\Container\Attributes\Config;
  */
 final readonly class AgentImageService
 {
-    private const string DRIVER_MARKER = '/^# driver$/m';
+    /**
+     * The line of the base Dockerfile where a driver's own steps go.
+     */
+    public const string DRIVER_MARKER = '/^# driver$/m';
 
     public function __construct(
         private Files $files,

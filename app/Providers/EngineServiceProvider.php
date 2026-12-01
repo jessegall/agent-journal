@@ -9,9 +9,7 @@ use App\Access\Contracts\EngineTargetAccess;
 use App\Console\Commands\TickCommand;
 use App\Engine\AdvisoryEngineLock;
 use App\Engine\EngineAccess;
-use App\Engine\EngineListenerSet;
 use App\Engine\EngineLoop;
-use App\Engine\EngineTickedDelivery;
 use App\Engine\FrameBaselines;
 use App\Engine\LoopTimeout;
 use App\Engine\TickCandidates;
@@ -20,7 +18,6 @@ use App\Engine\TickOrigins;
 use App\Processes\Contracts\LoopTimeout as LoopTimeoutContract;
 use App\Processes\Contracts\StopTimes as StopTimesContract;
 use App\Reads\SelfMeasuredCommands;
-use App\Support\PassedStopCertifier;
 use App\Time\Contracts\MonotonicClock as MonotonicClockContract;
 use App\Time\Contracts\Sleeper as SleeperContract;
 use App\Time\MonotonicClock;
@@ -31,8 +28,7 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * The engine's settings, read once from config/journal.php (engine), its one lock for the life of the process, and what it may
- * address in the current operation; areas add their engine listeners to EngineListenerSet, and the engine adds the
- * start silence sweep.
+ * address in the current operation.
  */
 final class EngineServiceProvider extends ServiceProvider
 {
@@ -46,8 +42,6 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->bind(CleanupAdmission::class, fn (Application $app) => $app->make(EngineAccess::class));
         $this->app->singleton(MonotonicClockContract::class, MonotonicClock::class);
         $this->app->bind(StopTimesContract::class, StopTimes::class);
-        $this->app->singleton(EngineListenerSet::class);
-        $this->app->scoped(EngineTickedDelivery::class);
         $this->app->singleton(SleeperContract::class, Sleeper::class);
         $this->app->singleton(LoopTimeoutContract::class, LoopTimeout::class);
         $this->app->singleton(EngineLoop::class);
@@ -56,11 +50,8 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->scoped(TickDelivery::class);
     }
 
-    public function boot(
-        SelfMeasuredCommands $selfMeasured,
-        EngineListenerSet $listeners,
-    ): void {
-        $listeners->add(PassedStopCertifier::class);
+    public function boot(SelfMeasuredCommands $selfMeasured): void
+    {
         $selfMeasured->add('engine:tick');
         $this->commands([TickCommand::class]);
     }
