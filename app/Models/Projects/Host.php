@@ -801,6 +801,18 @@ final class Host extends JournalModel implements ReadableModel
     }
 
     /**
+     * Whether a serving host that runs agents in containers proved its scoped Git view for a writer, so an agent of
+     * the journal's own environment can work in a worktree of its own.
+     */
+    public static function hasProvedInstallationWorktrees(): bool
+    {
+        return array_any(
+            self::findServingEnrolled(),
+            fn (self $host) => $host->arrangement->isContained() && $host->provesWritableWorktrees(),
+        );
+    }
+
+    /**
      * The enrolled hosts that are not revoked; an installation has a handful.
      *
      * @return list<self>

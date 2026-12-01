@@ -188,11 +188,13 @@ answer_run() {
         *"--entrypoint claude "*) cat "$STAND_IN/claude-version" ;;
         *"--entrypoint codex "*) cat "$STAND_IN/codex-version" ;;
         *"--entrypoint id "*journal-tools) cat "$answers/tools-user.txt" ;;
-        *"--entrypoint /opt/journal/bin/journal-init "*"-c id -u") echo 10002 ;;
+        *"--entrypoint /opt/journal/bin/journal-init "*"/run/journal-exec/exec.sock") echo 10002 ;;
         *"--entrypoint id "*) echo 10001 ;;
         *"--entrypoint test "*"-e /app/.env") exit 1 ;;
         *"--entrypoint stat "*managed-settings.json) echo "root:root 444" ;;
-        *"--entrypoint stat "*/workspace) echo "10001:10010 2770" ;;
+        *"--entrypoint stat "*/projects/scratch) echo "10001:10010 2770" ;;
+        *"--entrypoint stat "*" /projects") echo "0:0 755" ;;
+        *"--entrypoint readlink "*/workspace) echo /run/journal-selection/current ;;
         *"--entrypoint stat "*/home/journal/.account/projects) echo "10001:10001 700" ;;
         *"--entrypoint stat "*) echo "root:root 555" ;;
         *"--entrypoint /opt/journal/bin/journal-hook "*) echo "the hook reply file is missing" >&2; exit 2 ;;

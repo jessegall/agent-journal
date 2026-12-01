@@ -12,6 +12,7 @@ use App\Connections\Enums\BindingReadiness;
 use App\Hosts\ArrangementSetting;
 use App\Models\Agents\Agent;
 use App\Models\Projects\Environment;
+use App\Models\Projects\Host;
 use App\Models\Projects\Project;
 use App\Models\Projects\ProjectBinding;
 use App\Models\Projects\ProjectImport;
@@ -265,8 +266,10 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             fn (LocationRefusal $refusal) => throw ProjectLocationRefused::because($refusal),
         );
 
-        if ($mode === WorkspaceMode::Worktree && ! $this->arrangement->offersInstallationWorktree()) {
-            throw ProjectLocationRefused::because(LocationRefusal::GitUnproved);
+        if ($mode === WorkspaceMode::Worktree) {
+            $this->installationWorktreeRefusal()->forAll(
+                fn (LocationRefusal $refusal) => throw ProjectLocationRefused::because($refusal),
+            );
         }
 
         return $environment->installation_workspace->withMode($mode);
@@ -338,7 +341,8 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
     {
         return $this->installationEnvironment($this->canUseProject(...))->map(function (Environment $environment) {
             $refusal = $this->arrangement->installationRefusal();
-            $hasWorktree = $this->arrangement->offersInstallationWorktree();
+            $worktreeRefusal = $this->installationWorktreeRefusal();
+            $hasWorktree = $worktreeRefusal->isEmpty();
 
             return new ProjectLocationData(
                 ProjectSourceType::Installation,
@@ -350,10 +354,29 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
                 $hasWorktree,
                 $hasWorktree ? WorkspaceMode::cases() : [WorkspaceMode::Direct],
                 $refusal->map(fn (LocationRefusal $reason) => $reason->text())->getOrElse(null),
-                $hasWorktree ? null : LocationRefusal::GitUnproved->text(),
+                $worktreeRefusal->map(fn (LocationRefusal $reason) => $reason->text())->getOrElse(null),
                 $this->arrangement->arrangement->isContained() ? null : LocationRefusal::HostOnly->text(),
             );
         });
+    }
+
+    /**
+     * Why an agent of the journal's own environment cannot work in a worktree of its own: its source is no Git
+     * repository with a commit, or no host it runs on proved it keeps an agent to its own worktree.
+     *
+     * @return Option<LocationRefusal>
+     */
+    private function installationWorktreeRefusal(): Option
+    {
+        if (! $this->arrangement->offersInstallationWorktree()) {
+            return new Some(LocationRefusal::GitUnproved);
+        }
+
+        if (! Host::hasProvedInstallationWorktrees()) {
+            return new Some(LocationRefusal::WorktreeUnproved);
+        }
+
+        return None::create();
     }
 
     /**

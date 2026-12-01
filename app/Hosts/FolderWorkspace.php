@@ -8,6 +8,7 @@ use App\Agents\ContainerManifest;
 use App\Files\Contracts\WorkspaceSource;
 use App\Files\ManifestMount;
 use App\Files\Values\RelativeWorkspacePath;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Data;
 
 /**
@@ -18,7 +19,12 @@ final class FolderWorkspace extends Data implements WorkspaceSource
 {
     public const string ROOT = '/srv/journal/workspaces';
 
-    public function __construct(public readonly string $folder) {}
+    public function __construct(
+        public readonly string $folder,
+        // Whether the folder holds a Git repository with a commit, as the operator states, such as a clone.
+        #[MapInputName('git_repository')]
+        public readonly bool $isGitRepository = false,
+    ) {}
 
     public function mount(bool $isWritable): ManifestMount
     {
@@ -39,11 +45,11 @@ final class FolderWorkspace extends Data implements WorkspaceSource
     }
 
     /**
-     * A folder is not known to be a Git repository with a commit.
+     * A folder offers a worktree when the operator states it holds a Git repository with a commit.
      */
     public function offersWorktree(): bool
     {
-        return false;
+        return $this->isGitRepository;
     }
 
     private function root(): string

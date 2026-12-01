@@ -109,17 +109,19 @@ final class WorkspaceSourcesTest extends TestCase
         );
     }
 
-    public function test_the_installations_source_is_its_main_environments_and_only_a_git_one_offers_a_worktree(): void
+    public function test_the_installations_source_is_its_main_environments_and_a_git_source_or_a_cloned_folder_offers_a_worktree(): void
     {
         $git = ArrangementSetting::fromConfig('contained', 'acme', self::SOURCES);
         $folder = ArrangementSetting::fromConfig('contained', 'acme', '{"main":{"folder":"main"}}');
+        $clone = ArrangementSetting::fromConfig('contained', 'acme', '{"main":{"folder":"main","git_repository":true}}');
 
         $this->assertEquals(
-            [ManifestMount::volume('acme-workspace-main', '/workspace', true), true, false],
+            [ManifestMount::volume('acme-workspace-main', '/workspace', true), true, false, true],
             [
                 $git->installationSource()->mount(true),
                 $git->offersInstallationWorktree(),
                 $folder->offersInstallationWorktree(),
+                $clone->offersInstallationWorktree(),
             ],
         );
     }

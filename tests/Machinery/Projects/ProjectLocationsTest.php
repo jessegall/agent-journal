@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Projects;
 
 use App\Agents\Enums\ExecutionModeType;
+use App\Hosts\ArrangementSetting;
+use App\Hosts\Commands\NotifyHostInventory\NotifyHostInventoryCommand;
+use App\Hosts\Protocol\Payloads\HostInventoryPayload;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Host;
 use App\Models\Projects\ProjectBinding;
@@ -25,6 +28,7 @@ use App\Values\BindingDocker;
 use App\Values\PresenceReport;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Contracts\Config\Repository;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TestProjects;
@@ -191,6 +195,34 @@ final class ProjectLocationsTest extends TestCase
             LocationRefusal::Unavailable,
             fn () => $this->directory()->workspaceFor($ready->id, ProjectSourceType::Import, WorkspaceMode::Direct),
         );
+    }
+
+    public function test_the_journals_own_clone_offers_a_worktree_once_a_host_proved_it_keeps_an_agent_to_one(): void
+    {
+        $this->journal->arrangeContainedJournal()->enrollContainedHost('Server', []);
+        $this->app->make(Repository::class)
+            ->set('journal.agents.workspaces', '{"main":{"folder":"main","git_repository":true}}');
+        $this->app->forgetInstance(ArrangementSetting::class);
+        $main = Environment::findDefaultOf(TestProjects::local()->id);
+        $worktree = fn () => $this->directory()->workspaceFor(
+            $main->id,
+            ProjectSourceType::Installation,
+            WorkspaceMode::Worktree,
+        );
+
+        $this->assertRefusedWith(LocationRefusal::WorktreeUnproved, $worktree);
+
+        $this->journal->asSystem(new NotifyHostInventoryCommand(
+            $this->journal->hostCalled('Server')->hostId,
+            HostInventoryPayload::from([
+                'protocol' => 1,
+                'release' => '6.0.0',
+                'capabilities' => [Host::WRITABLE_WORKTREE_CAPABILITY],
+                'processes' => [],
+            ]),
+        ));
+
+        $this->assertSame(WorkspaceMode::Worktree, $worktree()->mode);
     }
 
     public function test_a_folder_runs_contained_starts_only_while_its_relay_reports_a_probed_docker(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Wire\Installation;
 
+use App\Hosts\ArrangementSetting;
 use Tests\Support\Entries\Attributes\OverTheWire;
 use Tests\Support\Installation\MockCheckout;
 use Tests\TestCase;
@@ -39,6 +40,8 @@ final class LocalHostTest extends TestCase
         $this->assertTrue($this->checkout->docker->hasBuilt('agent'));
         $this->assertTrue($this->checkout->docker->hasBuilt('runner'));
         $this->assertSame('contained', $this->checkout->setting('AGENTS_ARRANGEMENT'));
+        $this->assertTrue(ArrangementSetting::fromConfig('contained', 'local', $this->checkout->setting('AGENTS_WORKSPACES'))
+            ->offersInstallationWorktree());
         $this->assertMatchesRegularExpression('/^sha256:[0-9a-f]{64}$/', $this->checkout->setting('AGENT_IMAGE'));
         $this->assertMatchesRegularExpression('/^sha256:[0-9a-f]{64}$/', $this->checkout->setting('RUNNER_IMAGE'));
         $this->assertSame('01mockhost', $this->checkout->setting('AGENTS_HOST_ID'));
@@ -106,14 +109,14 @@ final class LocalHostTest extends TestCase
         $this->assertStringContainsString('/opt/journal/bin/journal-mcp', $run->getErrorOutput());
     }
 
-    public function test_an_agent_image_whose_protected_start_runs_commands_as_the_program_is_refused(): void
+    public function test_an_agent_image_whose_protected_start_runs_no_executor_as_the_tools_user_is_refused(): void
     {
-        $this->checkout->docker->failCallsHolding('/opt/journal/shell/bash -c id -u');
+        $this->checkout->docker->failCallsHolding('/run/journal-exec/exec.sock');
 
         $run = $this->checkout->runLocalHost();
 
         $this->assertNotSame(0, $run->getExitCode());
-        $this->assertMatchesRegularExpression('/protected\s+start.*model/', $run->getErrorOutput());
+        $this->assertMatchesRegularExpression('/protected\s+start\s+runs\s+no\s+executor/', $run->getErrorOutput());
     }
 
     public function test_a_go_change_builds_no_image_as_the_mac_runs_the_checkouts_builds(): void
