@@ -286,8 +286,8 @@ services:
         # Naming dockerd skips the image's default listeners, so the daemon listens on its socket alone, never on TCP.
         # The socket's group is group 1000 outside, the one its clients join: group 0 inside the rootless daemon's user
         # namespace is that group, while a rootful daemon under sysbox-runc (ID-mapped volumes) names 1000 itself.
-        # Each session has a network of its own: a /24 from the daemon's own pool leaves room for 256 at once, where
-        # Docker's default pools run out near 30.
+        # Each session has a network of its own: a /24 from the daemon's own address range leaves room for 256 at
+        # once, where Docker's default ranges run out near 30.
         command:
             - dockerd
             - --host=unix:///run/agent-docker/docker.sock

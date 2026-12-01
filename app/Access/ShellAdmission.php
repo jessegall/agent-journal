@@ -220,12 +220,16 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         foreach ($classification->parts as $part) {
             if ($part->outputRequirement() === OutputRequirement::Full
                 && $this->currentProject->selection()->isForUnassignedAgent()) {
-                return $this->needsProject(AdmissionRefusalCode::CommandRefused, $tree, $part);
+                $reason = AgentText::of('core.shell.output_needs_project');
+
+                return $this->needsProject(AdmissionRefusalCode::CommandRefused, $tree, $part, $reason);
             }
 
             if (! $part->isKnown()) {
                 if ($this->currentProject->selection()->isForUnassignedAgent()) {
-                    return $this->needsProject(AdmissionRefusalCode::CommandUnknown, $tree, $part);
+                    $reason = AgentText::of('core.shell.unknown_needs_project');
+
+                    return $this->needsProject(AdmissionRefusalCode::CommandUnknown, $tree, $part, $reason);
                 }
 
                 $unknown = $this->unknown($tree, $part);
@@ -271,18 +275,16 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         return null;
     }
 
+    /**
+     * The refusal of a part an agent with no project cannot run, with the reason the project is needed.
+     */
     private function needsProject(
         AdmissionRefusalCode $code,
         ShellTree $tree,
         PartClassification $part,
+        AgentText $reason,
     ): AdmissionRefusal {
-        return $this->partRefusal(
-            $code,
-            $tree,
-            $part,
-            AgentText::of('core.shell.needs_project'),
-            AgentText::of('core.shell.choose_project'),
-        );
+        return $this->partRefusal($code, $tree, $part, $reason, AgentText::of('core.shell.choose_project'));
     }
 
     private function unknown(ShellTree $tree, PartClassification $part): AdmissionRefusal

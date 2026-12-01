@@ -27,7 +27,9 @@ return [
             .'you when it ends.',
         'no_runtime' => 'This session has no runtime to run it in.',
         'no_project_on_host' => 'You cannot run shell commands on this host without a project.',
-        'needs_project' => 'This command needs a project.',
+        'unknown_needs_project' => 'No rule knows this command yet, and asking the owner about one needs a project; '
+            .'use a known command, or ask for a project.',
+        'output_needs_project' => 'Keeping this command\'s full output needs a project.',
         'choose_project' => 'Ask the owner to assign a project.',
         'unreadable' => 'The line could not be read whole.',
         'rewrite' => 'Rewrite the line.',

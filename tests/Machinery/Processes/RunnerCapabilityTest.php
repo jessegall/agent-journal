@@ -124,6 +124,30 @@ final class RunnerCapabilityTest extends TestCase
         $this->assertSame($run->id, $repeat->runId());
     }
 
+    public function test_a_contained_agent_with_no_project_runs_uname_and_is_told_why_an_unknown_command_waits(): void
+    {
+        config(['journal.processes.runner' => true]);
+        $start = $this->journal->signedStart('Scratch', project: new NoProject());
+        SessionPolicy::create(
+            $start->session,
+            FrozenWorkspace::ofAgent($start->agent),
+            StartPolicy::mainInContainer('scratch-image'),
+        );
+        $start->startRequest($this->app);
+        $admissions = $this->journal->service(ShellAdmission::class);
+        $context = ExecutionContext::inFolder('/workspace');
+
+        $known = $admissions->admit('uname -s && hostname && pwd', ShellDialect::Bash, $context, 'system-line');
+        $unknown = $admissions->admit('figlet hello', ShellDialect::Bash, $context, 'unknown-line')->decision;
+
+        $this->assertTrue($known->isAllowed());
+        $this->assertInstanceOf(AdmissionRefusal::class, $unknown);
+        $this->assertSame(
+            [AdmissionRefusalCode::CommandUnknown, 'core.shell.unknown_needs_project'],
+            [$unknown->code, $unknown->reason->key],
+        );
+    }
+
     private function admit(string $line): Admission
     {
         $this->start->startRequest($this->app);
