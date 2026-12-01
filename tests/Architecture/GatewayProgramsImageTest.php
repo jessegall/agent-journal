@@ -83,7 +83,8 @@ final class GatewayProgramsImageTest extends TestCase
      */
     private function stagesOf(string $dockerfile): array
     {
-        $stages = [];
+        $parents = [];
+        $lines = [];
         $current = null;
 
         foreach (explode("\n", File::get($dockerfile)) as $text) {
@@ -91,14 +92,21 @@ final class GatewayProgramsImageTest extends TestCase
 
             if (preg_match(self::STAGE, $line, $stage) === 1) {
                 $current = $stage[2];
-                $stages[$current] = ['parent' => $stage[1], 'lines' => []];
+                $parents[$current] = $stage[1];
+                $lines[$current] = [];
 
                 continue;
             }
 
             if ($current !== null && $line !== '' && ! str_starts_with($line, '#')) {
-                $stages[$current]['lines'][] = $line;
+                $lines[$current][] = $line;
             }
+        }
+
+        $stages = [];
+
+        foreach ($parents as $name => $parent) {
+            $stages[$name] = ['parent' => $parent, 'lines' => $lines[$name]];
         }
 
         return $stages;

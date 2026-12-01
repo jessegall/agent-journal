@@ -45,7 +45,7 @@ final class ProjectAgentList extends Data
                     $changes[$agent->id] ?? null,
                     $grants[$agent->id][$projectId]->access,
                 ),
-                $page->items(),
+                array_values($page->items()),
             ),
             $page->currentPage(),
             $page->lastPage(),
@@ -61,7 +61,7 @@ final class ProjectAgentList extends Data
         return new self(
             array_map(
                 fn (Agent $agent) => ProjectAgentRow::fromAgent($agent, $changes[$agent->id] ?? null),
-                $page->items(),
+                array_values($page->items()),
             ),
             $page->currentPage(),
             $page->lastPage(),

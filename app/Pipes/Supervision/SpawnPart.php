@@ -66,7 +66,7 @@ final readonly class SpawnPart implements Pipe
         $relay = getenv(self::RELAY_VARIABLE);
         $folder = $queued->context->workingFolder;
 
-        if (! $this->runsInExecutor()) {
+        if ($socket === false || $relay === false) {
             return [
                 'argv' => $queued->argv(),
                 'folder' => $folder,

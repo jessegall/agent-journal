@@ -127,9 +127,7 @@ final readonly class IntegrationTransport
     }
 
     /**
-     * Every address of the host in both families; a host written as an address is that address alone.
-     *
-     * @return list<string>
+     * The address as a URL writes it: an IPv6 address in brackets, any other as it is.
      */
     private function literal(string $address): string
     {
