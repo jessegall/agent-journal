@@ -59,4 +59,16 @@ final class MachineHostTest extends TestCase
         $this->assertSame(0, $run->getExitCode(), $run->getOutput().$run->getErrorOutput());
         $this->assertCount($calls, $this->checkout->programCalls());
     }
+
+    public function test_a_database_that_no_longer_knows_the_machine_enrolls_it_again(): void
+    {
+        $this->checkout->runMachineHost();
+        $calls = count($this->checkout->programCalls());
+        $this->checkout->forgetHosts();
+
+        $run = $this->checkout->runMachineHost();
+
+        $this->assertSame(0, $run->getExitCode(), $run->getOutput().$run->getErrorOutput());
+        $this->assertCount($calls + 1, $this->checkout->programCalls());
+    }
 }

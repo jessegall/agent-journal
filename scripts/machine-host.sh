@@ -8,10 +8,12 @@ main() {
     cd "$(dirname "$0")/.."
     . scripts/lib/settings.sh
     . scripts/lib/templates.sh
+    . scripts/lib/hosts.sh
     folder="$HOME/.agent-journal-6/machine"
     label="nl.journal.machine-host"
     journal_url="http://localhost:$(read_app_port)"
     build_programs "$folder/bin"
+    forget_unknown_machine "$folder"
     host=$(enroll_machine "$folder" "$journal_url")
     write_service "$folder" "$label"
     restart_service "$label"
@@ -28,6 +30,14 @@ read_app_port() {
 build_programs() {
     mkdir -p "$1"
     (cd programs/runner && env CGO_ENABLED=0 go build -o "$1/" ./cmd/journal-runner ./cmd/journal-hook)
+}
+
+# A database made again no longer knows the host, and would refuse its secret on every call: it is enrolled again.
+forget_unknown_machine() {
+    [ -s "$1/host-id" ] || return 0
+    is_host_known "$(cat "$1/host-id")" && return 0
+    echo "The database no longer knows host $(cat "$1/host-id"): enrolling this machine again." >&2
+    rm -rf "$1/host-id" "$1/state"
 }
 
 # The journal enrolls the host once; a host already enrolled keeps its state.

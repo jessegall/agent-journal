@@ -9,6 +9,7 @@ main() {
     . scripts/lib/settings.sh
     . scripts/lib/templates.sh
     . scripts/lib/images.sh
+    . scripts/lib/hosts.sh
     [ -f .env ] || { echo "Copy .env.example to .env first." >&2; exit 1; }
     [ "${1:-}" = --fresh ] && fresh=true
     architecture="linux/$(docker info --format '{{.Architecture}}' | sed 's/x86_64/amd64/; s/aarch64/arm64/')"
@@ -126,17 +127,10 @@ start_database() {
 
 # A database made again no longer knows the enrolled host, and would refuse its secret on every call.
 forget_unknown_host() {
-    local host answer
+    local host
     host=$(read_setting AGENTS_HOST_ID)
     [ -n "$host" ] || return 0
-    answer=$(docker compose exec -T app php -d memory_limit=512M artisan tinker --execute \
-        "$(fill_template scripts/local-host/host-known.php host="$host")")
-    case "$answer" in
-        *known*) return 0 ;;
-        *gone*) ;;
-        # An answer that is neither keeps the host and its state: forgetting it on an error would destroy them.
-        *) echo "Could not tell whether the database knows host $host: $answer" >&2; exit 1 ;;
-    esac
+    is_host_known "$host" && return 0
     echo "The database no longer knows host $host: enrolling the host again."
     docker compose rm --stop --force agent-host accounts agent-host-enroll
     docker volume rm --force "$(docker compose config | sed -n 's/^name: //p')_host-state"

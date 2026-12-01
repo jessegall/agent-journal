@@ -33,7 +33,7 @@ final class HostKnownScriptTest extends TestCase
 
     private function check(string $hostId): string
     {
-        $template = (string) file_get_contents(base_path('scripts/local-host/host-known.php'));
+        $template = (string) file_get_contents(base_path('scripts/lib/host-known.php'));
         $script = str_replace('{{host}}', $hostId, $template);
         Artisan::call('tinker', ['--execute' => $script]);
 
