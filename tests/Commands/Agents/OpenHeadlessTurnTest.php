@@ -44,6 +44,7 @@ use App\Models\Hosts\HostInstruction;
 use App\Models\Hosts\HostProcess;
 use App\Processes\Enums\RuntimeActivity;
 use App\Sessions\Commands\ResumeAgent\ResumeAgentCommand;
+use App\Sessions\Contracts\AgentDirectory;
 use App\Sessions\OpenedRuntime;
 use App\States\StartPayloads\StopHoldStart;
 use App\States\States;
@@ -137,7 +138,7 @@ final class OpenHeadlessTurnTest extends TestCase
      * A model change runs nothing on a headless runtime: the next turn's start applies it and runs at the model, and
      * the runtime keeps the model for the starts after it.
      */
-    public function test_a_model_change_is_applied_by_the_next_turn_start(): void
+    public function test_a_model_change_is_applied_by_the_next_turn_start_and_shown_as_the_sessions_model(): void
     {
         $opened = $this->runtimeOnItsFirstTurn();
         $agentId = $this->journal->agentCalled('Driven')->id;
@@ -155,12 +156,15 @@ final class OpenHeadlessTurnTest extends TestCase
 
         $argv = $this->argvOf('second');
         $this->journal->assertResult(
-            [RequestProgress::Applied, 'claude-haiku-5-5', 'claude-haiku-5-5', 'And then: pwd.'],
+            [RequestProgress::Applied, 'claude-haiku-5-5', 'claude-haiku-5-5', 'And then: pwd.', 'claude-haiku-5-5'],
             [
                 DriverRequest::query()->whereKey($change->requestId)->sole()->progress,
                 $argv[array_search('--model', $argv, true) + 1],
                 AgentRuntime::query()->whereKey($opened->runtimeId)->sole()->requested_model,
                 $this->promptOf('second'),
+                $this->journal->asOwnerReading(
+                    fn () => $this->app->make(AgentDirectory::class)->visibleAgent($agentId)->sessionModel,
+                ),
             ],
         );
     }

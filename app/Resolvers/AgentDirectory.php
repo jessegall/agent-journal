@@ -324,9 +324,10 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             ),
             $session?->driver_key,
             $session?->driver_label,
-            $session?->model,
+            // A change of model or effort holds for the runtime's next turn, so the session shows what it runs at now.
+            $runtime?->requested_model ?? $session?->model,
             $facts->hold(),
-            sessionEffort: $session?->effort,
+            sessionEffort: $runtime?->requested_effort ?? $session?->effort,
             workspace: $workspace,
             projectRevision: $agent->project_revision,
             waitingProjectLine: $projectChange?->waitingLine(),
