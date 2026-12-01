@@ -191,7 +191,7 @@ final class StartProfileMainTest extends TestCase
 
         $resumed = $this->continueLatest($latest->id, null);
         $this->endSession(AgentSession::query()->findOrFail($resumed->sessionId));
-        $begun = $this->continueLatest($latest->id, DefaultDrivers::CODEX);
+        $fresh = $this->continueLatest($latest->id, DefaultDrivers::CODEX);
 
         $this->assertSame(
             [
@@ -201,7 +201,7 @@ final class StartProfileMainTest extends TestCase
             array_map(fn (StartReceipt $receipt) => [
                 SessionRequest::query()->where('request_id', $receipt->requestId)->sole()->conversation_target,
                 SessionRequest::query()->where('request_id', $receipt->requestId)->sole()->conversation_mode,
-            ], [$resumed, $begun]),
+            ], [$resumed, $fresh]),
         );
     }
 
