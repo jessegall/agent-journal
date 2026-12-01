@@ -39,14 +39,11 @@ Approve revision {{ proposal.currentRevision }}
 Ask for help
 Attempt
 Audit
-Auto-fix
-Auto-fix from now on
 Back
 Before you share
 Breadcrumb
 Build
 Cancel
-Cancel script
 Cancel start
 Cannot load it.
 Change the last answer
@@ -123,15 +120,10 @@ Failed
 Find
 Find an agent
 First
-Fix
-Fix all {{ summary.fixable }}
-Fix known problems myself
 Fixed for you
 Fixed public address
-Fixing…
 Follow the system color scheme
 From line
-From now on the journal fixes this type of problem without asking and lists it under Fixed for you. It fixes this one now too.
 Full
 Full screen
 Gateway
@@ -149,8 +141,6 @@ In the panel
 Interrupt
 Interrupting
 Invalid settings
-It arrived
-It never arrived
 Journal operation
 Keep me signed in
 Keyboard help
@@ -225,7 +215,6 @@ One at a time
 Only when you ask for it.
 Open
 Open ${item.label}
-Open Hosts
 Open commands
 Open full run
 Open in the document reader
@@ -297,11 +286,9 @@ Reset
 Reset to defaults
 Resize panes
 Restore revision {{ revision }}
-Resume
 Retire revision {{ data.activeRevision }}
 Retired
 Retry
-Retry stop
 Reusable
 Reveal address
 Review this proposal
@@ -373,15 +360,10 @@ Status unknown
 Status: {{ part.lifecycle }}, ended by {{ part.end }}
 Still to do: {{ data.steps.join("; ") }}
 Stop
-Stop failed{{ reason ? `: ${reason}` : "" }}
-Stop the agent
-Stop this agent? Its unfinished line is not sent.
 Stopping
-Stopping…
 Stops after {{ sample.byteCap }} bytes or {{ sample.secondsCap }} seconds
 Switch
 System
-Terminal placement
 Tests and checks
 That conversation belongs to another agent.
 That conversation is not one this agent can continue.
@@ -434,6 +416,7 @@ Warnings {{ summary.warnings }}
 What
 What it says
 What the journal is and how to read and write its records.
+What to do
 When
 Where the request stands
 Whether one is reused or a new one starts for each job.
@@ -457,7 +440,6 @@ errors
 executable parts
 exit %s: %s when %s
 fixed
-fixing
 ignored
 in {{ problem.stream }} bytes {{ problem.start }} to {{ problem.end }}:
 label
@@ -465,7 +447,6 @@ ms
 no exit code checked yet: every exit counts as a failure
 no grant
 none
-now {{ setting.observed ?? "unknown" }}, next {{ setting.staged ?? "nothing" }}, asked for {{ setting.requested ?? "nothing" }}
 open its chat
 parts
 program
@@ -492,7 +473,6 @@ warnings
 {{ name }} is a Markdown file.
 {{ name }}'s chat
 {{ output.stream }}: bytes {{ output.startsAt }} to {{ output.size }} of {{ output.size }}
-{{ request.script }} step {{ request.scriptStep ?? 0 }}: {{ request.scriptEvidence ?? "" }}
 {{ revision.gatewayKey }} version {{ revision.version }}
 {{ revision.publicOrigin }} through {{ revision.providerHost }}, version {{ revision.executableVersion }}
 {{ row.entry.name }} could not be read
@@ -502,7 +482,5 @@ warnings
 {{ summary.length }} more outcomes
 {{ window.value }}% used
 · Drag onto an agent
-· {{ summary.fixing }} fixing
-· {{ summary.ruleCount }} auto-fix {{ summary.ruleCount === 1 ? "rule" : "rules" }}
 ↑ ↓ choose · Enter runs it · Esc closes
 ↑ ↓ move · Esc closes

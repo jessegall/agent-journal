@@ -7,6 +7,7 @@ namespace App\Skills;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
+use App\Files\Values\Depth;
 use App\Models\Agents\AgentSession;
 use App\Models\Skills\SkillGeneration;
 use App\Skills\Contracts\SkillResolver;
@@ -49,6 +50,14 @@ final readonly class SessionSkillService
         }
 
         return $folder;
+    }
+
+    /**
+     * Removes the session's skills folder once the session ended and its container with it.
+     */
+    public function remove(string $sessionId): void
+    {
+        $this->files->deleteFolder(FilePath::in(Place::SessionSkills, $sessionId), Depth::levels(2));
     }
 
     /**

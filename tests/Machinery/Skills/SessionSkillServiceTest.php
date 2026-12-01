@@ -19,7 +19,8 @@ use Tests\TestCase;
 
 /**
  * A session is handed its skills once, at its first run: the newest ready generation's skills its profile selects,
- * recorded on the session and written into its folder, one SKILL.md per skill; with no generation the folder is empty.
+ * recorded on the session and written into its folder, one SKILL.md per skill; with no generation the folder is empty,
+ * and an ended session's folder is removed.
  */
 #[TestsMachinery(SessionSkillService::class)]
 final class SessionSkillServiceTest extends TestCase
@@ -74,6 +75,16 @@ final class SessionSkillServiceTest extends TestCase
         $this->assertNull(AgentSession::findById($session->id)->skill_generation_id);
         $this->assertEquals(FilePath::in(Place::SessionSkills, $session->id), $folder);
         $this->assertTrue($this->app->make(Files::class)->isFolder($folder));
+    }
+
+    public function test_an_ended_sessions_folder_is_removed(): void
+    {
+        $session = $this->journal->sessionCalled('Writer');
+        $folder = $this->service()->hand($session);
+
+        $this->service()->remove($session->id);
+
+        $this->assertFalse($this->app->make(Files::class)->isFolder($folder));
     }
 
     private function service(): SessionSkillService
