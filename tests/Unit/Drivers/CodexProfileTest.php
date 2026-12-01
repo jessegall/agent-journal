@@ -138,22 +138,25 @@ final class CodexProfileTest extends TestCase
         );
     }
 
-    public function test_a_connected_machine_runs_every_plan_from_its_sealed_program(): void
+    public function test_a_connected_machine_runs_every_plan_from_its_sealed_program_with_its_own_login(): void
     {
         $profile = $this->profile();
         $start = new DriverStart(
             self::CONVERSATION,
             HostProcessType::Terminal,
             '/work',
-            account: $this->account(),
             executablePlace: ExecutablePlace::Sealed,
             model: self::MODEL,
             effort: self::EFFORT,
         );
 
         $this->journal->assertResult(
-            ['{host:CODEX_EXECUTABLE}', '{host:CODEX_EXECUTABLE}'],
-            [$profile->startPlan($start)->argv[0], $profile->versionProbe('/work', ExecutablePlace::Sealed)->argv[0]],
+            array_fill(0, 3, '{host:CODEX_EXECUTABLE}'),
+            [
+                $profile->startPlan($start)->argv[0],
+                $profile->versionProbe('/work', ExecutablePlace::Sealed)->argv[0],
+                $profile->signInProbe($start)->argv[0],
+            ],
         );
     }
 

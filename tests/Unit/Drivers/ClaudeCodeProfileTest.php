@@ -127,7 +127,7 @@ final class ClaudeCodeProfileTest extends TestCase
         );
     }
 
-    public function test_a_connected_machine_runs_every_plan_from_its_sealed_program(): void
+    public function test_a_connected_machine_runs_every_plan_from_its_sealed_program_with_its_own_login(): void
     {
         $profile = $this->profile();
         $start = new DriverStart(
@@ -135,7 +135,6 @@ final class ClaudeCodeProfileTest extends TestCase
             HostProcessType::Pipe,
             '/work',
             'Run: ls.',
-            account: $this->account(),
             executablePlace: ExecutablePlace::Sealed,
             model: self::MODEL,
             effort: self::EFFORT,

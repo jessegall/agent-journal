@@ -97,7 +97,7 @@ final readonly class RuntimeStarts
      */
     public function signInFolderOf(AgentRuntime $runtime, SessionProcess $start): SignInFolder
     {
-        if ($runtime->executablePlace() === ExecutablePlace::Machine) {
+        if ($runtime->executablePlace()->usesMachineLogin()) {
             return SignInFolder::machineOwn();
         }
 
@@ -117,7 +117,7 @@ final readonly class RuntimeStarts
             return $this->containedStartOf($runtime, $start, $prompt, $model, $effort);
         }
 
-        if ($place === ExecutablePlace::Machine) {
+        if ($place->usesMachineLogin()) {
             return $this->machineStartOf($runtime, $start, $prompt, $model, $effort);
         }
 
@@ -142,8 +142,8 @@ final readonly class RuntimeStarts
     }
 
     /**
-     * The start of an agent placed on the machine: the machine's own driver with its own login, HOME and PATH, so no
-     * account folder, and the machine host's hook adapter, which also relays the journal's MCP server when run bare.
+     * The start of an agent placed on the machine or on a connected machine: the machine's driver with its own login,
+     * HOME and PATH, so no account folder, and the machine host's hook adapter, which also relays the MCP server.
      */
     private function machineStartOf(
         AgentRuntime $runtime,
@@ -162,7 +162,7 @@ final readonly class RuntimeStarts
             effort: $effort ?? $runtime->startEffort(),
             hookCommand: self::HOOK_COMMAND,
             journalServer: new JournalServer(self::HOOK_COMMAND),
-            executablePlace: ExecutablePlace::Machine,
+            executablePlace: $runtime->executablePlace(),
             offlineReply: $this->offlineReplies->of($start->session_id),
             skillFiles: $this->skills->of($start->session_id),
         );

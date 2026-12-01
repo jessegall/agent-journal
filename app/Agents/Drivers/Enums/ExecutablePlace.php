@@ -15,4 +15,13 @@ enum ExecutablePlace: string
     case Sealed = 'sealed';
     case Image = 'image';
     case Machine = 'machine';
+
+    /**
+     * Whether the driver signs in with the machine's own login: on the machine itself, and on a connected machine,
+     * which the journal's saved accounts never reach.
+     */
+    public function usesMachineLogin(): bool
+    {
+        return $this === self::Machine || $this === self::Sealed;
+    }
 }

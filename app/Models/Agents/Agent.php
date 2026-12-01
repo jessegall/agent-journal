@@ -280,7 +280,7 @@ final class Agent extends JournalModel implements
      */
     public function machineLoginOn(Host $host): MachineLogin|null
     {
-        if ($this->executablePlaceOn($host) === ExecutablePlace::Machine) {
+        if ($this->executablePlaceOn($host)->usesMachineLogin()) {
             return new MachineLogin($host->id);
         }
 

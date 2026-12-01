@@ -156,7 +156,7 @@ final readonly class DriverProfile
      */
     public function signInProbe(DriverStart $start): HostProcessPlan
     {
-        if ($start->account === null && $start->executablePlace !== ExecutablePlace::Machine) {
+        if ($start->account === null && ! $start->executablePlace->usesMachineLogin()) {
             throw ProfileRefused::unresolvedSetting('no account to check the sign-in of');
         }
 

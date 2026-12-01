@@ -16,6 +16,7 @@ enum StartRefusalReason: string
     case IdentityMismatch = 'identity-mismatch';
     case PinnedBuildMissing = 'pinned-build-missing';
     case NotSignedIn = 'not-signed-in';
+    case NotSignedInOnMachine = 'not-signed-in-on-machine';
     case ConversationUnknown = 'conversation-unknown';
     case Unknown = 'unknown';
 
@@ -27,6 +28,8 @@ enum StartRefusalReason: string
             self::PinnedBuildMissing => 'The host no longer has the build of the driver this session was started on, '
                 .'so it started nothing rather than run the session on another build.',
             self::NotSignedIn => 'The account is not signed in by a method the journal accepts, so no turn was started.',
+            self::NotSignedInOnMachine => 'The driver is not signed in on the machine this agent runs on, so no turn was '
+                .'started.',
             self::ConversationUnknown => 'The session names no conversation for the driver to continue.',
             self::Unknown => 'The host declined this request.',
         };
@@ -50,6 +53,11 @@ enum StartRefusalReason: string
             self::NotSignedIn => StartRemedy::forOperators(
                 StartRemedyType::OperatorInstruction,
                 'Sign the account in again',
+            ),
+            self::NotSignedInOnMachine => StartRemedy::forOperators(
+                StartRemedyType::OperatorInstruction,
+                'Sign the driver in on that machine once: for a linked project, in its terminal there '
+                    .'(journal terminal open)',
             ),
             self::Unknown => StartRemedy::forEveryone(
                 StartRemedyType::OperatorInstruction,

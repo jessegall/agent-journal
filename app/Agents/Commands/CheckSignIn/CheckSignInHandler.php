@@ -34,16 +34,19 @@ final readonly class CheckSignInHandler implements CommandHandler
 
         $folder = $this->headless->signInFolderOf($runtime, $start);
         $profile = $this->profiles->of($runtime);
+        $refusal = $runtime->executablePlace()->usesMachineLogin()
+            ? StartRefusalReason::NotSignedInOnMachine
+            : StartRefusalReason::NotSignedIn;
 
         // A probe that never ran printed nothing to judge: the start is refused with why it did not run, as the
         // build probe's is, never as an account that is not signed in.
-        $step = function () use ($process, $profile, $command, $folder, $start): void {
+        $step = function () use ($process, $profile, $command, $folder, $start, $refusal): void {
             if ($process->isLost()) {
                 throw ProbeFailed::of($process, $profile->family());
             }
 
             if (! $profile->hasAcceptedSignIn($command->printed, $folder)) {
-                $this->heartbeats->refuseStart($start, StartRefusalReason::NotSignedIn->explanation());
+                $this->heartbeats->refuseStart($start, $refusal->explanation());
 
                 return;
             }

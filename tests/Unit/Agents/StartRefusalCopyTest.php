@@ -129,6 +129,14 @@ final class StartRefusalCopyTest extends TestCase
                 'Sign the account in again',
                 'Ask your host operator to sign the account in again.',
             ],
+            'not-signed-in-on-machine' => [
+                StartRefusalReason::NotSignedInOnMachine,
+                StartRefusalReason::NotSignedInOnMachine->explanation(),
+                StartRemedyType::OperatorInstruction,
+                'Sign the driver in on that machine once: for a linked project, in its terminal there (journal terminal open)',
+                'Ask your host operator to sign the driver in on that machine once: for a linked project, in its terminal '
+                    .'there (journal terminal open).',
+            ],
             'conversation-unknown' => [
                 StartRefusalReason::ConversationUnknown,
                 StartRefusalReason::ConversationUnknown->explanation(),
