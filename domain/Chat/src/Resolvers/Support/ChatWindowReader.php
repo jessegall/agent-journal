@@ -229,7 +229,7 @@ final readonly class ChatWindowReader
             'id' => $message->id,
             'number' => $message->number,
             'body' => $message->body,
-            'bodyHtml' => MarkdownText::safeHtmlOf($message->body),
+            'bodyHtml' => MarkdownText::messageHtmlOf($message->body),
             'targetMessageId' => $message->target_message_id,
             'targetNumber' => $message->target?->number,
             'isReadByViewer' => in_array($message->id, $ids, true),

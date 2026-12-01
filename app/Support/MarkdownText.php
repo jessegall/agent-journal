@@ -364,11 +364,20 @@ final readonly class MarkdownText
      */
     public static function inlineHtmlOf(string $text): string
     {
-        $environment = new Environment(['html_input' => 'escape', 'allow_unsafe_links' => false]);
+        $environment = self::safeEnvironment([]);
 
         $environment->addExtension(new InlinesOnlyExtension());
 
-        return self::withSafeLinks(rtrim((string) new MarkdownConverter($environment)->convert($text), "\n"));
+        return rtrim(self::converted($environment, $text), "\n");
+    }
+
+    /**
+     * HTML for a chat message, made safe as any body, where each line break the writer made stays a line break, as a
+     * chat is written line by line.
+     */
+    public static function messageHtmlOf(string $text): string
+    {
+        return self::converted(self::coreEnvironment(['renderer' => ['soft_break' => "<br />\n"]]), $text);
     }
 
     /**
@@ -390,9 +399,7 @@ final readonly class MarkdownText
      */
     private static function rendered(string $text, int|null $firstLine): string
     {
-        $environment = new Environment(['html_input' => 'escape', 'allow_unsafe_links' => false]);
-
-        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment = self::coreEnvironment([]);
 
         if ($firstLine !== null) {
             $environment->addEventListener(
@@ -401,7 +408,38 @@ final readonly class MarkdownText
             );
         }
 
+        return self::converted($environment, $text);
+    }
+
+    /**
+     * The text converted in the environment, with each image shown as a link and every link opened safely.
+     */
+    private static function converted(Environment $environment, string $text): string
+    {
         return self::withSafeLinks((string) new MarkdownConverter($environment)->convert($text));
+    }
+
+    /**
+     * A safe environment that reads the whole of CommonMark: blocks as well as inline text.
+     *
+     * @param  array<string, mixed>  $settings
+     */
+    private static function coreEnvironment(array $settings): Environment
+    {
+        $environment = self::safeEnvironment($settings);
+        $environment->addExtension(new CommonMarkCoreExtension());
+
+        return $environment;
+    }
+
+    /**
+     * An environment that escapes raw HTML and drops unsafe links, with the given settings beside them.
+     *
+     * @param  array<string, mixed>  $settings
+     */
+    private static function safeEnvironment(array $settings): Environment
+    {
+        return new Environment(['html_input' => 'escape', 'allow_unsafe_links' => false, ...$settings]);
     }
 
     /**

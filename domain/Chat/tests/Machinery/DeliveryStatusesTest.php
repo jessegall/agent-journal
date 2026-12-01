@@ -71,6 +71,13 @@ final class DeliveryStatusesTest extends TestCase
         $this->assertSame([true, false], [str_contains($html, '<code>ls</code>'), str_contains($html, '<b>')]);
     }
 
+    public function test_a_message_keeps_each_line_its_writer_made(): void
+    {
+        [$chat] = $this->sent("ok\nThe sea is vast.");
+
+        $this->assertStringContainsString('<br />', $this->shown($chat)->bodyHtml);
+    }
+
     /**
      * @return array{Inbox, Message}
      */
