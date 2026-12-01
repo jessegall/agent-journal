@@ -20,6 +20,11 @@ final class RunSession implements ShouldQueueAfterCommit
 {
     use Queueable;
 
+    /**
+     * A run is tried once: a retry would send the agent its prompt again, after its messages were given up on.
+     */
+    public int $tries = 1;
+
     public function __construct(public readonly string $agentId, public readonly string $prompt) {}
 
     /**
