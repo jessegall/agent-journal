@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use App\Agents\Jobs\SessionRun;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailures;
 use App\Bus\Contracts\GuardedCommandBus;
@@ -27,6 +28,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\WithCachedConfig;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -78,6 +80,8 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         Http::preventStrayRequests();
+        // A message's session run starts a container on the queue; the normal suite records it instead.
+        Bus::fake([SessionRun::class]);
         $this->withoutVite();
         $this->app->make(Translator::class)->addNamespace('tests', base_path('tests/Fixtures/AgentTexts/lang'));
         $this->beforeApplicationDestroyed(fn () => $this->closeConnections());
@@ -181,9 +185,8 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * The alarm stops before the cleanup, so a slow test still empties the rows it committed, and so does a test host
-     * the test ran, so nothing writes while the rows are emptied; the morph map is static and outlives the
-     * application, so a test's fixture types leave with it.
+     * The alarm stops before the cleanup, so a slow test still empties the rows it committed; the morph map is static
+     * and outlives the application, so a test's fixture types leave with it.
      */
     protected function tearDown(): void
     {
@@ -191,14 +194,10 @@ abstract class TestCase extends BaseTestCase
             TestAlarm::disarm();
         }
 
-        try {
-            $this->journal->stopRunningHost();
-        } finally {
-            Relation::morphMap($this->applicationMorphMap, false);
+        Relation::morphMap($this->applicationMorphMap, false);
 
-            parent::tearDown();
-            DomainLoadGuard::release();
-        }
+        parent::tearDown();
+        DomainLoadGuard::release();
     }
 
     /**

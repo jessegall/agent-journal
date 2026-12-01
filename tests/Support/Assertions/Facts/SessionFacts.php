@@ -21,7 +21,6 @@ final readonly class SessionFacts implements Facts
         return [
             'status' => $session->status,
             'lastHeartbeat' => $session->last_heartbeat_at,
-            'silentSince' => $session->silent_since,
             'endedAt' => $session->ended_at,
         ];
     }

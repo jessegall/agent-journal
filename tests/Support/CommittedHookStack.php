@@ -8,12 +8,10 @@ use App\Actors\Contracts\AgentTexts;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\PersonalInboxProvisioner;
 use App\Drivers\Hooks\DriverCapabilities;
-use App\Agents\Drivers\Enums\DriverType;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\DriverReplies;
 use App\Agents\Enums\ProjectAccess;
 use App\Agents\Inputs\Values\StopDetails;
-use App\Agents\Values\RuntimeIntent;
 use App\Api\Hooks\AgentStateMachine;
 use App\Api\SignedCall;
 use App\Models\Agents\Agent;
@@ -23,7 +21,6 @@ use App\Models\Agents\AgentStackRow;
 use App\Models\Inboxes\Inbox;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
-use App\Sessions\AgentRuntimes;
 use App\Sessions\Enums\TransportProfileType;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Support\ActorReference;
@@ -68,7 +65,6 @@ trait CommittedHookStack
         $this->emptyTables(...self::committedTables());
         config(['journal.processes.runner' => true]);
         $this->target = $this->startedTarget();
-        $this->openRuntime();
         $this->tasks = new InMemoryTasks([42, 43]);
         $this->app->instance(InMemoryTasks::class, $this->tasks);
         $this->app->scoped(ShellCommandParser::class, fn () => new ListedCommandParser());
@@ -130,26 +126,6 @@ trait CommittedHookStack
             'composer test' => 'git status',
             'make docs' => 'acme publish --docs',
         ]);
-    }
-
-    /**
-     * The started session's runtime, working in the project folder, so an admitted line has a runner to run in.
-     */
-    private function openRuntime(): void
-    {
-        $session = AgentSession::query()->findOrFail($this->target->sessionId);
-        $intent = new RuntimeIntent(
-            TestIds::of(30),
-            base_path(),
-            'claude-code',
-            '1.0.0',
-            'default',
-            DriverType::Headless,
-            null,
-            null,
-            null,
-        );
-        $this->app->make(AgentRuntimes::class)->open($session, $intent, 'start-token');
     }
 
     protected function tearDownCommittedHookStack(): void

@@ -5,17 +5,12 @@ declare(strict_types=1);
 namespace Tests\Machinery\Bus;
 
 use App\Access\Values\OwnerAuthority;
-use App\Accounts\Commands\BeginSignInAgain\BeginSignInAgainCommand;
-use App\Accounts\Commands\EndOverdueSignIns\EndOverdueSignInsCommand;
 use App\Bus\Enums\CommandEntry;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\JournalCommands;
 use App\Events\Accounts\AccountsChanged;
 use App\Events\Assignments\AssignmentsChanged;
-use App\Jobs\SignInDeadline;
-use App\Models\Accounts\Account;
-use App\Models\Accounts\SignInAttempt;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentStackRow;
@@ -47,7 +42,6 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Settings\SwitchesDomainsOff;
 use Tests\Support\TestIds;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Support\WithActiveAccount;
 use Tests\TestCase;
 
 /**
@@ -60,7 +54,6 @@ final class BaselineTimelinesTest extends TestCase
 {
     use CommitsHookRows;
     use SwitchesDomainsOff;
-    use WithActiveAccount;
 
     private const array TABLES = [
         'users',
@@ -80,10 +73,7 @@ final class BaselineTimelinesTest extends TestCase
         'command_receipts',
         'settings_records',
         'accounts',
-        'active_accounts',
-        'sign_in_attempts',
         'session_processes',
-        'account_notices',
     ];
 
     /**
@@ -102,8 +92,6 @@ final class BaselineTimelinesTest extends TestCase
         TaskRun::class,
         Plan::class,
         AgentStackRow::class,
-        SignInAttempt::class,
-        Account::class,
     ];
 
     /**
@@ -131,7 +119,6 @@ final class BaselineTimelinesTest extends TestCase
 
         $this->journal->owner();
 
-        Bus::fake([SignInDeadline::class]);
         $events = $this->app->make(Dispatcher::class);
 
         foreach (self::MODELS as $model) {
@@ -380,38 +367,6 @@ final class BaselineTimelinesTest extends TestCase
      * Profiles reconciliation: each lost attempt ends and releases its account's writer before
      * the next attempt, and their AccountsChanged follow the commit in the same order.
      */
-    public function test_reconciling_two_lost_attempts_ends_and_releases_each_in_turn(): void
-    {
-        $accounts = $this->chooseActiveAccounts();
-        $first = $this->signInAgain($accounts['claude-code']);
-        $second = $this->signInAgain($accounts['codex']);
-        $this->claimSignIn('host-a', CarbonImmutable::now());
-        $this->claimSignIn('host-a', CarbonImmutable::now());
-        $events = $this->app->make(Dispatcher::class);
-        $events->listen(
-            AccountsChanged::class,
-            fn (AccountsChanged $changed) => $this->timeline[] = "for {$changed->accountId}",
-        );
-        $this->timeline = [];
-
-        $this->app->make(JournalCommands::class)->runAsJournal(
-            CommandEntry::HostControl,
-            'test host',
-            new EndOverdueSignInsCommand('host-a', []),
-        );
-
-        $this->assertSame([
-            'saved SignInAttempt',
-            'saved Account',
-            'saved SignInAttempt',
-            'saved Account',
-            'commit',
-            'AccountsChanged',
-            "for {$first->account_id}",
-            'AccountsChanged',
-            "for {$second->account_id}",
-        ], $this->timeline);
-    }
 
     private function taskInPhase(): Task
     {
@@ -473,28 +428,9 @@ final class BaselineTimelinesTest extends TestCase
         return $this->journal->idleAgent('Worker')->startSession('Worker', 'Worker')->sessionCalled('Worker');
     }
 
-    private function signInAgain(Account $account): SignInAttempt
-    {
-        $this->app->make(CurrentActorSetter::class)->set(
-            ActorReference::forUser(TestIds::of(1)),
-            new OwnerAuthority('test'),
-        );
-        $begin = new BeginSignInAgainCommand($account->id);
-        $attemptId = $this->journal->run($begin, "again-{$account->id}")->attemptId;
-
-        return SignInAttempt::query()->withoutGlobalScopes()->findOrFail($attemptId);
-    }
-
     private function planStructure(): PlanStructureEditor
     {
         return $this->app->make(PlanStructureEditor::class);
     }
 
-    private function claimSignIn(string $hostId, CarbonImmutable $now): SignInAttempt|null
-    {
-        $attempt = SignInAttempt::findOldestWaitingAt($now);
-        $attempt?->claimOn($hostId);
-
-        return $attempt;
-    }
 }

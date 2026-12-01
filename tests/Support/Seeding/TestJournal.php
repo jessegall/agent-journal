@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Access\AccessSettings;
+use Tests\Support\Agents\TestAgent;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Models\Accounts\Account;
 use App\Sessions\AgentSessions;
@@ -15,7 +16,6 @@ use App\Agents\AgentCreation;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Enums\AgentPlace;
 use App\Bus\EventUnitLifecycle;
-use App\Hosts\ProcessFeed;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Values\InboxMembers;
 use App\Messages\Enums\InboxPermission;
@@ -64,26 +64,21 @@ use Tests\Support\TestProjects;
  */
 final class TestJournal
 {
-    use ArrangesHostProcesses;
     use ArrangesProcessRuns;
     use ArrangesProfiles;
     use ArrangesSettings;
     use ArrangesShares;
-    use ArrangesSignIns;
     use ArrangesSkills;
     use AssertsLinks;
     use AssertsMessages;
     use AssertsReceipts;
     use AssertsResults;
     use ObservesEvents;
-    use OpensRuntimes;
     use PlaysProviderRecordings;
-    use PlaysScenarios;
     use PushesStates;
     use RecordsCommands;
     use RunsCommands;
     use SendsRequests;
-    use StartsScenarios;
 
     private const string OWNER = 'The journal';
 
@@ -118,6 +113,11 @@ final class TestJournal
     private array $testAccounts = [];
 
     private bool $hasBuiltInProfiles = false;
+
+    /**
+     * @var array<string, TestAgent> each agent's scope, kept so what it did carries on
+     */
+    private array $agentScopes = [];
 
     /**
      * @var array<string, list<string>> the names of each agent's starts, in the order they were made
@@ -184,22 +184,28 @@ final class TestJournal
     }
 
     /**
-     * The scope asserts the journal's facts, as Inertia's assertInertia asserts a page: its hosts, host processes,
-     * agents, accounts, sign-ins and the running test host, each by its name; a fact it does not touch passes.
+     * The agent of this name, handed to the scope to keep its start choice, retire or reach its session; the same agent
+     * scope carries on from one call to the next.
+     *
+     * @param  Closure(TestAgent): mixed  $scope
+     */
+    public function withAgent(string $name, Closure $scope): self
+    {
+        $this->agentCalled($name);
+        $scope($this->agentScopes[$name] ??= new TestAgent($this, $name));
+
+        return $this;
+    }
+
+    /**
+     * The scope asserts the journal's facts, as Inertia's assertInertia asserts a page: its agents by their names and
+     * its accounts; a fact it does not touch passes.
      *
      * @param  Closure(Assert): mixed  $scope
      */
     public function assertJournal(Closure $scope): self
     {
-        $scope(Assert::root(new JournalFacts(
-            $this->hosts,
-            $this->hostProcesses,
-            $this->agents,
-            $this->signIns,
-            $this->signInChallenges,
-            $this->testHost,
-            $this->app->make(ProcessFeed::class),
-        )));
+        $scope(Assert::root(new JournalFacts($this->agents)));
 
         return $this;
     }
@@ -385,6 +391,8 @@ final class TestJournal
         $this->starts[$start] = $started;
         $this->startNames[$agent][] = $start;
         $this->startAgents[$start] = $agent;
+        // A start's stack opens in its command's transaction, which a fixture start has none of.
+        $this->testStartCalled($start)->openStack($this->app);
 
         return $this;
     }
