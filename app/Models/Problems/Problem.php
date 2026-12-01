@@ -128,77 +128,11 @@ final class Problem extends JournalModel implements ReadableModel
         $this->saveChange(ProblemTransitionType::Changed);
     }
 
-    /**
-     * Queues the owner's repair of the problem as it is now, under the request's key, for the scan to claim.
-     */
-    public function queueOwnerRepair(string $key): void
-    {
-        $this->queueRepair(new ProblemRepairIntent($key, $this->fingerprint, ProblemRepairTrigger::Owner));
-    }
 
-    /**
-     * Queues the journal's own repair of the problem as it is now, for the scan to claim.
-     */
-    public function queueAutomaticRepair(string $key): void
-    {
-        $this->queueRepair(new ProblemRepairIntent($key, $this->fingerprint, ProblemRepairTrigger::Automatic));
-    }
 
-    /**
-     * The queued repair no longer applies, as its fingerprint changed or the owner's choices refuse it: the problem
-     * opens again with its guidance.
-     */
-    public function releaseQueue(): void
-    {
-        $this->forgetQueue();
-        $this->status = ProblemStatus::Open;
-        $this->saveChange(ProblemTransitionType::Changed);
-    }
 
-    /**
-     * The queued repair could not be placed: the problem opens with the safe reason, and the journal does not try
-     * this fingerprint again by itself.
-     */
-    public function releaseQueueWithReason(string $reason): void
-    {
-        $this->attempted_fingerprint = $this->queued_fingerprint;
-        $this->forgetQueue();
-        $this->repair_failure = $reason;
-        $this->status = ProblemStatus::Open;
-        $this->saveChange(ProblemTransitionType::Failed);
-    }
 
-    /**
-     * The signed upgrade was accepted for this occurrence: it shows Fixing until the host's inventory settles it.
-     */
-    public function beginRepair(
-        string $attemptId,
-        string $instructionId,
-        string $release,
-        ProblemRepairTrigger $trigger,
-        CarbonImmutable $acceptedAt,
-    ): void {
-        $this->forgetQueue();
-        $this->repair_instruction_id = $instructionId;
-        $this->repair_release = $release;
-        $this->attempt_id = $attemptId;
-        $this->attempted_fingerprint = $this->fingerprint;
-        $this->repair_trigger = $trigger;
-        $this->repair_started_at = $acceptedAt;
-        $this->repair_failure = null;
-        $this->status = ProblemStatus::Fixing;
-        $this->saveChange(ProblemTransitionType::Fixing);
-    }
 
-    /**
-     * The repair failed: the occurrence opens again with the safe reason.
-     */
-    public function failRepair(string $reason): void
-    {
-        $this->repair_failure = $reason;
-        $this->status = ProblemStatus::Open;
-        $this->saveChange(ProblemTransitionType::Failed);
-    }
 
     /**
      * Ends the occurrence as fixed or cleared; its subject may open a new one later.
@@ -238,15 +172,6 @@ final class Problem extends JournalModel implements ReadableModel
 
     // ----------[ Predicates ]----------
 
-    /**
-     * Whether this occurrence waits on the upgrade of that host to that release.
-     */
-    public function matchesRepair(string $hostId, string $release): bool
-    {
-        return $this->status === ProblemStatus::Fixing
-            && $this->observation->subject->id === $hostId
-            && $this->repair_release === $release;
-    }
 
     public function isFixing(): bool
     {
@@ -258,13 +183,6 @@ final class Problem extends JournalModel implements ReadableModel
         return $this->status === ProblemStatus::Open;
     }
 
-    /**
-     * Whether the journal may try this fingerprint on its own: an open occurrence it has not tried in this state.
-     */
-    public function canFixAutomatically(): bool
-    {
-        return $this->status === ProblemStatus::Open && $this->attempted_fingerprint !== $this->fingerprint;
-    }
 
     // ----------[ Transformers ]----------
 
@@ -379,13 +297,6 @@ final class Problem extends JournalModel implements ReadableModel
         return self::query()->activeFor($subject)->lockForUpdate()->first();
     }
 
-    /**
-     * The occurrence a signed host instruction repairs, locked for update; none when no repair placed it.
-     */
-    public static function findLockedByInstruction(string $instructionId): self|null
-    {
-        return self::query()->forRepairInstruction($instructionId)->lockForUpdate()->first();
-    }
 
     // ----------[ Scopes ]----------
 
@@ -521,7 +432,6 @@ final class Problem extends JournalModel implements ReadableModel
     {
         $query->whereIn('status', [ProblemStatus::Queued->value, ProblemStatus::Fixing->value]);
     }
-
 
     /**
      * The occurrences closed at or after the time, or before it.

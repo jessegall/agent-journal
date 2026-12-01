@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Accounts;
 
 use App\Drivers\Contracts\AgentDriver;
-use Illuminate\Container\Attributes\Config;
-use Illuminate\Filesystem\Filesystem;
+use App\Files\Contracts\Files;
+use App\Files\Enums\Permissions;
+use App\Files\Enums\Place;
+use App\Files\Values\Depth;
+use App\Values\FilePath;
 use SensitiveParameter;
 
 /**
@@ -20,25 +23,21 @@ final readonly class AccountLoginService
      */
     private const int AGENT_USER = 10001;
 
-    public function __construct(
-        private Filesystem $files,
-        #[Config('journal.docker.accounts_root')]
-        private string $accounts,
-    ) {}
+    public function __construct(private Files $files) {}
 
     /**
-     * Writes the pasted login into the account's folder as the file the driver's program reads.
+     * Writes the pasted login into the account's folder as the file the driver's program reads, owned by the agents'
+     * user and readable by it alone.
      */
     public function write(string $accountId, AgentDriver $driver, #[SensitiveParameter] string $login): void
     {
-        $folder = $this->folderOf($accountId);
-        $file = $folder.'/'.basename($driver->credentialsFile());
+        $folder = FilePath::in(Place::Accounts, $accountId);
+        $file = $folder->child(basename($driver->credentialsFile()));
 
-        $this->files->ensureDirectoryExists($folder, 0700);
-        $this->files->put($file, $driver->loginFileOf($login));
-        chmod($file, 0600);
-        chown($folder, self::AGENT_USER);
-        chown($file, self::AGENT_USER);
+        $this->files->makeFolder($folder, Permissions::OwnerOnly);
+        $this->files->write($file, $driver->loginFileOf($login), Permissions::OwnerOnly);
+        $this->files->changeOwner($folder, self::AGENT_USER);
+        $this->files->changeOwner($file, self::AGENT_USER);
     }
 
     /**
@@ -46,11 +45,6 @@ final readonly class AccountLoginService
      */
     public function remove(string $accountId): void
     {
-        $this->files->deleteDirectory($this->folderOf($accountId));
-    }
-
-    private function folderOf(string $accountId): string
-    {
-        return "{$this->accounts}/{$accountId}";
+        $this->files->deleteFolder(FilePath::in(Place::Accounts, $accountId), Depth::one());
     }
 }

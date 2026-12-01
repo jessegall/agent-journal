@@ -6,10 +6,13 @@ namespace App\Docker;
 
 use App\Docker\Contracts\Docker;
 use App\Docker\Contracts\DockerImage;
+use App\Docker\Data\BuildStepData;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
 use App\Docker\Values\Mount;
+use App\Files\Contracts\Files;
+use App\Values\FilePath;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
@@ -25,9 +28,9 @@ final readonly class DockerService implements Docker
      */
     private const int BUILD_SECONDS_LIMIT = 900;
 
-
     public function __construct(
         private Factory $http,
+        private Files $files,
         #[Config('journal.docker.socket')]
         private string $socket,
     ) {}
@@ -42,11 +45,14 @@ final readonly class DockerService implements Docker
             ->throw();
 
         // The build answers with one JSON line per step; a failed step says so in its error field.
-        foreach (explode("\n", trim($answer->body())) as $line) {
-            $error = json_decode($line, true, flags: JSON_THROW_ON_ERROR)['error'] ?? null;
+        $steps = BuildStepData::collect(array_map(
+            fn (string $line) => json_decode($line, true, flags: JSON_THROW_ON_ERROR),
+            explode("\n", trim($answer->body())),
+        ));
 
-            if ($error !== null) {
-                throw ImageBuildFailed::of($image->name(), $error);
+        foreach ($steps as $step) {
+            if ($step->error !== null) {
+                throw ImageBuildFailed::of($image->name(), $step->error);
             }
         }
     }
@@ -99,12 +105,12 @@ final readonly class DockerService implements Docker
      */
     private function contextOf(string $folder): string
     {
-        $archive = tempnam(sys_get_temp_dir(), 'docker-context').'.tar';
-        new PharData($archive)->buildFromDirectory($folder);
-        $context = file_get_contents($archive);
-        unlink($archive);
+        return $this->files->scratchFolder(function (FilePath $scratch) use ($folder): string {
+            $archive = $scratch->child('context.tar');
+            new PharData($this->files->realPath($scratch).'/context.tar')->buildFromDirectory($folder);
 
-        return $context;
+            return $this->files->read($archive);
+        });
     }
 
     private function engine(): PendingRequest

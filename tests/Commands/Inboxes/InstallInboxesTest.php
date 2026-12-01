@@ -30,19 +30,19 @@ final class InstallInboxesTest extends TestCase
         $installed = $this->namedInboxIds();
         $this->install();
 
-        $this->assertTrue(Inbox::findMain()->forwards_members);
+        $this->assertTrue(Inbox::findNamed(Inbox::MAIN)->get()->forwards_members);
         $this->assertSame($installed, $this->namedInboxIds());
     }
 
     public function test_the_main_name_still_finds_its_inbox_after_a_member_joins(): void
     {
         $this->install();
-        $main = Inbox::findMain()->id;
+        $main = Inbox::findNamed(Inbox::MAIN)->get()->id;
         $this->journal->owner()->agent('Planner');
 
         $this->journal->run(new JoinInboxCommand($main, $this->journal->actorCalled('Planner')));
 
-        $this->assertSame($main, Inbox::findMain()->id);
+        $this->assertSame($main, Inbox::findNamed(Inbox::MAIN)->get()->id);
     }
 
     private function install(): void

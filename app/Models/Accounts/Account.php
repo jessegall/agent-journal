@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Models\Accounts;
 
+use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
 use App\Contracts\Events\EventSource;
 use App\Events\Accounts\AccountAdded;
 use App\Events\Accounts\AccountRemoved;
 use App\Events\Accounts\AccountRenamed;
 use App\Models\Support\JournalModel;
+use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * An account of one driver that agents run on: its login is a file in the account's folder on the accounts volume,
@@ -23,9 +28,33 @@ use Carbon\CarbonImmutable;
  *
  * @mixin \Eloquent
  */
-final class Account extends JournalModel implements EventSource
+final class Account extends JournalModel implements EventSource, ReadableModel
 {
-    // ----------[ Constructors ]----------
+    use BoundedReads;
+    use Linkable;
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * The owner gives the account another label.
+     */
+    public function rename(string $label): void
+    {
+        $this->label = $label;
+        $this->saveAndAssert();
+        $this->raise(new AccountRenamed($this->id, $this->driver));
+    }
+
+    /**
+     * The owner removes the account; its login file goes with it.
+     */
+    public function remove(): void
+    {
+        $this->delete();
+        $this->raise(new AccountRemoved($this->id, $this->driver));
+    }
+
+    // ----------[ Queries ]----------
 
     /**
      * A new account of the driver, under the label the owner gave it.
@@ -41,23 +70,6 @@ final class Account extends JournalModel implements EventSource
         return $account;
     }
 
-    // ----------[ Mutations ]----------
-
-    public function rename(string $label): void
-    {
-        $this->label = $label;
-        $this->saveAndAssert();
-        $this->raise(new AccountRenamed($this->id, $this->driver));
-    }
-
-    public function remove(): void
-    {
-        $this->delete();
-        $this->raise(new AccountRemoved($this->id, $this->driver));
-    }
-
-    // ----------[ Reads ]----------
-
     /**
      * Every account, by label.
      *
@@ -65,7 +77,7 @@ final class Account extends JournalModel implements EventSource
      */
     public static function findListed(): array
     {
-        return self::query()->orderBy('label')->get()->all();
+        return self::query()->byLabel()->get()->all();
     }
 
     /**
@@ -74,5 +86,18 @@ final class Account extends JournalModel implements EventSource
     public static function hasAny(): bool
     {
         return self::query()->exists();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The accounts in the order of their labels.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function byLabel(Builder $query): void
+    {
+        $query->orderBy('label');
     }
 }

@@ -59,41 +59,16 @@ return [
     'accounts' => [
         /*
         |--------------------------------------------------------------------------
-        | Sign in Minutes
+        | Root
         |--------------------------------------------------------------------------
         |
-        | How long a sign-in may wait for its user; polling never prolongs it.
+        | The folder of the accounts volume, the same path in the app and in the
+        | agent daemon: one folder per account, holding the login file its
+        | driver's program reads, mounted read-only into the account's agents.
         |
         */
 
-        'sign_in_minutes' => (int) env('ACCOUNTS_SIGN_IN_MINUTES', 15),
-
-        /*
-        |--------------------------------------------------------------------------
-        | Claude Program
-        |--------------------------------------------------------------------------
-        |
-        | The journal-owned folder on the host that holds each account's private
-        | program folder. The Claude Code program the host's sign-in runner
-        | starts, as installed on the host.
-        |
-        */
-
-        'claude_program' => env('ACCOUNTS_CLAUDE_PROGRAM', 'claude'),
-
-        /*
-        |--------------------------------------------------------------------------
-        | Codex Program
-        |--------------------------------------------------------------------------
-        |
-        | The Codex program the host's sign-in runner starts, as installed on the
-        | host.
-        |
-        */
-
-        'codex_program' => env('ACCOUNTS_CODEX_PROGRAM', 'codex'),
-
-        'root' => env('ACCOUNTS_ROOT', storage_path('app/private/accounts')),
+        'root' => env('ACCOUNTS_ROOT', '/srv/journal/accounts'),
 
         /*
         |--------------------------------------------------------------------------
@@ -430,13 +405,12 @@ return [
         | Agent images
         |--------------------------------------------------------------------------
         |
-        | The base Dockerfile of every agent image, with its driver marker line, and
-        | the folder each agent image's build folder is written to.
+        | The base Dockerfile of every agent image, with its driver marker line;
+        | each image's build folder is written to the temporary place.
         |
         */
 
         'agent_base' => base_path('app/Drivers/resources/Dockerfile'),
-        'agent_builds' => storage_path('app/agent-images'),
 
         /*
         |--------------------------------------------------------------------------
@@ -450,18 +424,6 @@ return [
 
         'journal_address' => env('JOURNAL_DOCKER_JOURNAL_ADDRESS', '172.30.209.10'),
 
-        /*
-        |--------------------------------------------------------------------------
-        | Accounts
-        |--------------------------------------------------------------------------
-        |
-        | The folder of the accounts volume, the same path in the app and in the
-        | agent daemon: one folder per account, holding the login files its
-        | program reads, mounted read-only into the account's agents.
-        |
-        */
-
-        'accounts_root' => env('JOURNAL_DOCKER_ACCOUNTS_ROOT', '/srv/journal/accounts'),
     ],
 
     'hooks' => [

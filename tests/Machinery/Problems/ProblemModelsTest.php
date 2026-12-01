@@ -99,22 +99,6 @@ final class ProblemModelsTest extends TestCase
         $problem->assertCurrent(1);
     }
 
-    public function test_a_repair_is_found_by_its_instruction_and_matches_only_its_host_and_release(): void
-    {
-        $problem = Problem::create($this->observation(type: ProblemType::InstallationService, release: '6.2.0'));
-        $instruction = '01JINSTRUCTION000000000001';
-
-        $problem->beginRepair('key-1', $instruction, '6.2.0', ProblemRepairTrigger::Owner, CarbonImmutable::now());
-
-        $found = DB::transaction(fn () => Problem::findLockedByInstruction($instruction));
-        $this->assertSame($problem->id, $found?->id);
-        $this->assertTrue($found->matchesRepair(self::HOST, '6.2.0'));
-        $this->assertFalse($found->matchesRepair(self::HOST, '6.3.0'));
-        $this->assertFalse($found->canFixAutomatically());
-
-        $found->failRepair('The host refused the upgrade.');
-        $this->assertFalse($found->canFixAutomatically());
-    }
 
     public function test_the_lock_helpers_read_the_row_under_a_lock(): void
     {

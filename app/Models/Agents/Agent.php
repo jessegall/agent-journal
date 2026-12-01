@@ -280,7 +280,6 @@ final class Agent extends JournalModel implements
         return self::query()->whereKey($id)->value('project_id');
     }
 
-
     #[Override]
     public static function storedType(): string
     {

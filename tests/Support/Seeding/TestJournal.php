@@ -303,7 +303,7 @@ final class TestJournal
      */
     public function seatMainAgent(Agent $agent): self
     {
-        InboxMember::create(Inbox::findMain()->id, ActorReference::of($agent), CarbonImmutable::now());
+        InboxMember::create(Inbox::findNamed(Inbox::MAIN)->get()->id, ActorReference::of($agent), CarbonImmutable::now());
 
         return $this;
     }

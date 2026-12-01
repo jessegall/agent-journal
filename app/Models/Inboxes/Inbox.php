@@ -161,13 +161,6 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
         return Option::fromValue($inbox);
     }
 
-    /**
-     * @throws InboxUnavailable
-     */
-    public static function findMain(): self
-    {
-        return self::findNamed(self::MAIN)->getOrThrow(InboxUnavailable::forName(self::MAIN));
-    }
 
     /**
      * The actor's personal inbox, which every admitted actor has.

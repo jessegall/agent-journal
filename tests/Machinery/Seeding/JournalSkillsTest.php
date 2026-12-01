@@ -58,18 +58,6 @@ final class JournalSkillsTest extends TestCase
         $this->assertSame(1, $this->journal->skillRevisionOf('user-review-notes')->revision);
     }
 
-    public function test_a_refresh_builds_one_ready_generation_the_session_row_can_be_checked_against(): void
-    {
-        $this->journal->refreshSkills();
-
-        $generation = SkillGeneration::findLatestReady();
-        $this->assertNotNull($generation);
-
-        $session = $this->journal->sessionOf('Writer');
-        $session->recordSkills($generation, ['journal']);
-
-        $this->journal->assertSkillsHanded($session, $generation, ['journal']);
-    }
 
     public function test_a_context_start_answers_the_reminders_its_boundary_added(): void
     {

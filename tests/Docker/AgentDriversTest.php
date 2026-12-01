@@ -46,7 +46,7 @@ final class AgentDriversTest extends DockerTestCase
     #[DataProvider('drivers')]
     public function the_driver_answers_a_message(AgentDriver $driver, string $model, string $account): void
     {
-        $login = config('journal.docker.accounts_root')."/{$account}/".basename($driver->credentialsFile());
+        $login = config('journal.accounts.root')."/{$account}/".basename($driver->credentialsFile());
 
         if (! is_file($login)) {
             $this->markTestSkipped("The test account {$account} holds no login file.");

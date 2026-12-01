@@ -88,33 +88,6 @@ final class AgentSession extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * A new session of the agent on the driver and account, with the model and effort chosen and its profile pinned;
-     * its stack opens on the base states once it is saved.
-     */
-    public static function open(
-        Agent $agent,
-        string $driver,
-        string $accountId,
-        string $model,
-        string $effort,
-        StartProfilePin $pin,
-    ): self {
-        $session = new self();
-        $session->agent_id = $agent->id;
-        $session->driver_key = $driver;
-        $session->account_id = $accountId;
-        $session->model = $model;
-        $session->effort = $effort;
-        $session->profile_key = $pin->key;
-        $session->profile_revision = $pin->revision;
-        $session->status = SessionStatus::Active;
-        $session->saveAndAssert();
-        $session->raise(new SessionOpened($agent->id, $session->id));
-
-        return $session;
-    }
-
-    /**
      * Keeps the container of the session's current run, so it can be stopped.
      */
     public function runIn(string $containerId): void
@@ -125,18 +98,6 @@ final class AgentSession extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
-    /**
-     * Records the skill generation the session's driver was spawned with and the keys the start handed it.
-     *
-     * @param  list<string>  $keys
-     */
-    public function recordSkills(SkillGeneration $generation, array $keys): void
-    {
-        $this->skill_generation_id = $generation->id;
-        $this->skill_keys = $keys;
-        $this->saveAndAssert();
-        $this->raise(new AgentSessionSkillsGenerated($this->id, $generation->id, $keys));
-    }
 
     /**
      * Ends the session at the given time; no run of it starts any more.
@@ -191,8 +152,6 @@ final class AgentSession extends JournalModel implements ReadableModel
         return array_values(array_filter($profile->requiredSkills(), $this->hasSkill(...)));
     }
 
-    // ----------[ Answers ]----------
-
     // ----------[ Accessors ]----------
 
     /**
@@ -221,9 +180,34 @@ final class AgentSession extends JournalModel implements ReadableModel
         return $this->belongsTo(Agent::class);
     }
 
-    // ----------[ Asserts ]----------
-
     // ----------[ Queries ]----------
+
+    /**
+     * A new session of the agent on the driver and account, with the model and effort chosen and its profile pinned;
+     * its stack opens on the base states once it is saved.
+     */
+    public static function open(
+        Agent $agent,
+        string $driver,
+        string $accountId,
+        string $model,
+        string $effort,
+        StartProfilePin $pin,
+    ): self {
+        $session = new self();
+        $session->agent_id = $agent->id;
+        $session->driver_key = $driver;
+        $session->account_id = $accountId;
+        $session->model = $model;
+        $session->effort = $effort;
+        $session->profile_key = $pin->key;
+        $session->profile_revision = $pin->revision;
+        $session->status = SessionStatus::Active;
+        $session->saveAndAssert();
+        $session->raise(new SessionOpened($agent->id, $session->id));
+
+        return $session;
+    }
 
     /**
      * Whether the session of this id has ended.
@@ -427,7 +411,6 @@ final class AgentSession extends JournalModel implements ReadableModel
         $query->where(fn (Builder $session) => $session->where('agent_id', $agentId)
             ->orWhereIn('parent_session_id', $agentSessions));
     }
-
 
     /**
      * The sessions started from that revision of the profile.

@@ -37,7 +37,7 @@ final readonly class AgentContainerService
         private AgentImageService $images,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
-        #[Config('journal.docker.accounts_root')]
+        #[Config('journal.accounts.root')]
         private string $accounts,
     ) {}
 

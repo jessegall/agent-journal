@@ -8,8 +8,6 @@ declare(strict_types=1);
  */
 return [
     'Problem::create',
-    'Problem::beginRepair',
-    'Problem::failRepair',
     'Problem::close',
     'Problem::handOff',
     'Problem::linkHandoffMessage',

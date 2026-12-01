@@ -7,8 +7,11 @@ namespace App\Drivers;
 use App\Docker\Contracts\DockerImage;
 use App\Docker\Values\DockerfileImage;
 use App\Drivers\Contracts\AgentDriver;
+use App\Files\Contracts\Files;
+use App\Files\Enums\Place;
+use App\Files\Values\Depth;
+use App\Values\FilePath;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Filesystem\Filesystem;
 
 /**
  * The image an agent runs on: the base agent Dockerfile with the driver's own steps put in at its driver marker line.
@@ -18,11 +21,9 @@ final readonly class AgentImageService
     private const string DRIVER_MARKER = '/^# driver$/m';
 
     public function __construct(
-        private Filesystem $files,
+        private Files $files,
         #[Config('journal.docker.agent_base')]
         private string $base,
-        #[Config('journal.docker.agent_builds')]
-        private string $builds,
     ) {}
 
     /**
@@ -31,19 +32,34 @@ final readonly class AgentImageService
      */
     public function prepare(AgentDriver $driver): DockerImage
     {
-        $folder = "{$this->builds}/{$driver->name()}";
-        $this->files->deleteDirectory($folder);
-        $this->files->copyDirectory(dirname($this->base), $folder);
-        $this->files->copyDirectory(dirname($driver->dockerfile()), $folder);
-        $this->files->put("{$folder}/Dockerfile", $this->dockerfileOf($driver));
+        $folder = FilePath::in(Place::Temporary, "agent-images/{$driver->name()}");
+        $this->files->deleteFolder($folder, Depth::one());
+        $this->copyFolderOf($this->base, $folder);
+        $this->copyFolderOf($driver->dockerfile(), $folder);
 
-        return new DockerfileImage($driver->name(), "{$folder}/Dockerfile");
+        $dockerfile = $folder->child('Dockerfile');
+        $this->files->write($dockerfile, $this->dockerfileOf($driver));
+
+        return new DockerfileImage($driver->name(), $this->files->realPath($dockerfile));
+    }
+
+    /**
+     * Copies each file of the Dockerfile's code folder into the build folder.
+     */
+    private function copyFolderOf(string $dockerfile, FilePath $target): void
+    {
+        $source = dirname($dockerfile);
+
+        foreach ($this->files->codeFolder($this->files->filePathOf("{$source}/*"))->paths() as $file) {
+            $this->files->write($target->child($file->name()), $this->files->codeFile($file));
+        }
     }
 
     private function dockerfileOf(AgentDriver $driver): string
     {
-        $driverSteps = trim($this->files->get($driver->dockerfile()));
+        $driverSteps = trim($this->files->codeFile($this->files->filePathOf($driver->dockerfile())));
+        $base = $this->files->codeFile($this->files->filePathOf($this->base));
 
-        return preg_replace_callback(self::DRIVER_MARKER, fn () => $driverSteps, $this->files->get($this->base));
+        return preg_replace_callback(self::DRIVER_MARKER, fn () => $driverSteps, $base);
     }
 }

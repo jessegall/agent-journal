@@ -15,8 +15,6 @@ return [
     'SessionToken::rotateTo',
     'SessionToken::revokeAt',
     'ProfileRevisionHold::markReconciledAt',
-    'DriverApproval::approveBuilds',
-    'AgentSession::recordSkills',
     'AgentSession::endAt',
     'AgentSession::recordHeartbeatAt',
     'StopCheck::settle',

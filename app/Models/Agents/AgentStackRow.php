@@ -227,7 +227,6 @@ final class AgentStackRow extends JournalModel implements ReadableModel
         return None::create();
     }
 
-
     /**
      * The active stack of the target, locked for this transaction.
      */
@@ -286,7 +285,6 @@ final class AgentStackRow extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
-
 
     /**
      * @param  Builder<self>  $query

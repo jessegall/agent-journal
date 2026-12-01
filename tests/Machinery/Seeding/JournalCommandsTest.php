@@ -76,7 +76,7 @@ final class JournalCommandsTest extends TestCase
 
         $this->journal->runAsJournal(CommandEntry::HostControl, 'inbox install', new InstallInboxesCommand());
 
-        $this->assertTrue(Inbox::findMain()->exists);
+        $this->assertTrue(Inbox::findNamed(Inbox::MAIN)->get()->exists);
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
     }
 
@@ -86,7 +86,7 @@ final class JournalCommandsTest extends TestCase
 
         $this->journal->throughEntry(new InstallInboxesCommand());
 
-        $this->assertTrue(Inbox::findMain()->exists);
+        $this->assertTrue(Inbox::findNamed(Inbox::MAIN)->get()->exists);
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
     }
 
@@ -98,7 +98,7 @@ final class JournalCommandsTest extends TestCase
 
         $this->journal->runInside($entry, fn () => $this->app->make(CommandBus::class)->run($install));
 
-        $this->assertTrue(Inbox::findMain()->exists);
+        $this->assertTrue(Inbox::findNamed(Inbox::MAIN)->get()->exists);
     }
 
     public function test_a_journal_command_from_the_wrong_entry_is_refused(): void
