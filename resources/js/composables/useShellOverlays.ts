@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from "vue";
 
 const isPaletteOpen = ref(false);
 const isHelpOpen = ref(false);
@@ -22,7 +22,7 @@ export function useShellOverlays() {
  */
 export function useShellShortcuts(canToggleProblems: () => boolean): void {
     function press(event: KeyboardEvent): void {
-        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
             event.preventDefault();
 
             if (!isSearchOpen.value && !isHelpOpen.value) {
@@ -32,9 +32,9 @@ export function useShellShortcuts(canToggleProblems: () => boolean): void {
             return;
         }
 
-        const asksForHelp = event.key === '?' && !event.ctrlKey && !event.metaKey;
+        const asksForHelp = event.key === "?" && !event.ctrlKey && !event.metaKey;
         const isTypingInField = event.target instanceof Element && event.target.closest(FIELD) !== null;
-        const togglesProblems = event.altKey && event.shiftKey && event.code === 'KeyI';
+        const togglesProblems = event.altKey && event.shiftKey && event.code === "KeyI";
 
         if (togglesProblems && !isTypingInField && canToggleProblems()) {
             event.preventDefault();
@@ -49,6 +49,6 @@ export function useShellShortcuts(canToggleProblems: () => boolean): void {
         }
     }
 
-    onMounted(() => window.addEventListener('keydown', press));
-    onBeforeUnmount(() => window.removeEventListener('keydown', press));
+    onMounted(() => window.addEventListener("keydown", press));
+    onBeforeUnmount(() => window.removeEventListener("keydown", press));
 }

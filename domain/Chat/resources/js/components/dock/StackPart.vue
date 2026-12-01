@@ -9,9 +9,9 @@ defineProps<{ node: StackNode; path: string }>();
 </script>
 
 <template>
-  <div class="flex flex-col gap-1">
-    <template v-for="child in node.children" :key="child.key">
-      <DockPart :node="child" :path="`${path}/${child.key}`" />
-    </template>
-  </div>
+    <div class="flex flex-col gap-1">
+        <template v-for="child in node.children" :key="child.key">
+            <DockPart :node="child" :path="`${path}/${child.key}`" />
+        </template>
+    </div>
 </template>

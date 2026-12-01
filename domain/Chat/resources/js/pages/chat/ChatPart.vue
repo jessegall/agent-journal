@@ -13,6 +13,6 @@ const hostProp = useHostProp();
 </script>
 
 <template>
-  <ChatPane :chat="chat" :load-more="loadMoreOfDock" :protected-prop="hostProp" />
-  <TerminalModal :agents="chat.agents" />
+    <ChatPane :chat="chat" :load-more="loadMoreOfDock" :protected-prop="hostProp" />
+    <TerminalModal :agents="chat.agents" />
 </template>

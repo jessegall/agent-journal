@@ -8,5 +8,5 @@ defineProps<{ node: SubtitleNode }>();
 </script>
 
 <template>
-  <p class="truncate text-small text-text-3">{{ node.text }}</p>
+    <p class="truncate text-small text-text-3">{{ node.text }}</p>
 </template>

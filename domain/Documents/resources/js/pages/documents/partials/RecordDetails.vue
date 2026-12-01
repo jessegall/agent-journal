@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import Button from '@library/Button';
-import FactItem from '@library/FactItem';
-import FactList from '@library/FactList';
-import Input from '@library/Input';
-import { keyedPost } from '@library/keyedPost';
-import { newRequestId } from '@library/requestId';
-import type { AttentionStatus, SettlementCard } from '@generated/types/documents';
-import RecordShare from '../RecordShare.vue';
+import { ref } from "vue";
+import Button from "@library/Button";
+import FactItem from "@library/FactItem";
+import FactList from "@library/FactList";
+import Input from "@library/Input";
+import { keyedPost } from "@library/keyedPost";
+import { newRequestId } from "@library/requestId";
+import type { AttentionStatus, SettlementCard } from "@generated/types/documents";
+import RecordShare from "../RecordShare.vue";
 
 /**
  * A document's or report's Details tab: who edits it and whether it asks for attention, its settlements, Settle with a
@@ -22,7 +22,7 @@ const props = defineProps<{
     revision: number;
 }>();
 
-const reason = ref('');
+const reason = ref("");
 const pending = ref(false);
 const refusal = ref<string | null>(null);
 
@@ -30,7 +30,7 @@ function settle(): void {
     pending.value = true;
     refusal.value = null;
     keyedPost(props.settleUrl, { revision: props.revision, reason: reason.value }, newRequestId(), {
-        onAccepted: () => (reason.value = ''),
+        onAccepted: () => (reason.value = ""),
         onRefused: (words) => (refusal.value = words),
         onUncertain: () => undefined,
         onFinish: () => (pending.value = false),
@@ -48,7 +48,10 @@ function settle(): void {
             <ul class="flex flex-col gap-1 text-small" aria-label="Settlements">
                 <template v-for="settlement in settlements" :key="settlement.settledAt">
                     <li>
-                        <span class="text-text-3">Settled {{ settlement.settledAt }} by {{ settlement.actorType }} {{ settlement.actorId }}</span>
+                        <span class="text-text-3"
+                            >Settled {{ settlement.settledAt }} by {{ settlement.actorType }}
+                            {{ settlement.actorId }}</span
+                        >
                         · {{ settlement.reason }}
                     </li>
                 </template>
@@ -59,7 +62,9 @@ function settle(): void {
                 <Input v-model="reason" aria-label="Why it needs no action" placeholder="Reason" />
                 <Button type="submit" size="small" :pending="pending">Settle</Button>
             </form>
-            <template v-if="refusal"><p role="alert" class="text-small text-danger">{{ refusal }}</p></template>
+            <template v-if="refusal"
+                ><p role="alert" class="text-small text-danger">{{ refusal }}</p></template
+            >
         </template>
         <RecordShare :reference="label" />
     </div>

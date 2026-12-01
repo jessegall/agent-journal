@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import Button from '@library/Button';
-import CountedProgress from '@library/CountedProgress';
-import FactItem from '@library/FactItem';
-import FactList from '@library/FactList';
-import Reader from '@library/Reader';
-import TextLink from '@library/TextLink';
-import { dateTime } from '@library/format';
-import { plan as planRoute } from '@generated/routes/plans';
-import type { PhaseReaderData } from '@generated/types/plans';
-import { currentPhaseRule, progressText } from '../../../planLooks';
-import PhaseTasks from './PhaseTasks.vue';
+import Button from "@library/Button";
+import CountedProgress from "@library/CountedProgress";
+import FactItem from "@library/FactItem";
+import FactList from "@library/FactList";
+import Reader from "@library/Reader";
+import TextLink from "@library/TextLink";
+import { dateTime } from "@library/format";
+import { plan as planRoute } from "@generated/routes/plans";
+import type { PhaseReaderData } from "@generated/types/plans";
+import { currentPhaseRule, progressText } from "../../../planLooks";
+import PhaseTasks from "./PhaseTasks.vue";
 
 /**
  * One phase beside the plans: where it sits in its plan, whether it is current, whether checks may run, its progress,
@@ -24,20 +24,28 @@ const planUrl = planRoute.url(props.phase.planNumber);
         <template #meta>Plan {{ phase.planNumber }}, phase {{ phase.number }}</template>
         <TextLink :href="planUrl">{{ phase.planTitle }}</TextLink>
         <FactList class="mt-3">
-            <FactItem term="Can run checks">{{ phase.canRunChecks ? 'Yes' : 'Not yet: open or started tasks hold them' }}</FactItem>
+            <FactItem term="Can run checks">{{
+                phase.canRunChecks ? "Yes" : "Not yet: open or started tasks hold them"
+            }}</FactItem>
         </FactList>
         <template v-if="phase.isCurrent">
             <p class="mt-3 text-small font-medium text-text-2">Current phase</p>
             <p class="text-small text-text-4">{{ currentPhaseRule }}</p>
         </template>
         <div class="mt-3">
-            <CountedProgress :owner="`phase ${phase.number}`" :finished="phase.finishedTasks" :total="phase.totalTasks" :text="progressText(phase)" />
+            <CountedProgress
+                :owner="`phase ${phase.number}`"
+                :finished="phase.finishedTasks"
+                :total="phase.totalTasks"
+                :text="progressText(phase)"
+            />
         </div>
         <p class="mt-3 text-small text-text-3" data-phase-receipt>
             <template v-if="phase.checkReceipt">
                 Check receipt: {{ phase.checkReceipt.operation }}, {{ phase.checkReceipt.outcome }},
-                {{ phase.checkReceipt.isAfterLastChange ? 'after the last task change' : 'before a later task change' }}
-                (<time :datetime="phase.checkReceipt.recordedAt">{{ dateTime(phase.checkReceipt.recordedAt) }}</time>)
+                {{ phase.checkReceipt.isAfterLastChange ? "after the last task change" : "before a later task change" }}
+                (<time :datetime="phase.checkReceipt.recordedAt">{{ dateTime(phase.checkReceipt.recordedAt) }}</time
+                >)
             </template>
             <template v-else>Check receipt: None yet</template>
         </p>

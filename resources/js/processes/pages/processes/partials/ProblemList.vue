@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ProblemData } from '@generated/types/processes';
+import type { ProblemData } from "@generated/types/processes";
 
 /**
  * Every problem of a part's output: its stable code, where in which stream, the reader revision, what it means and

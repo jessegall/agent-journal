@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import Button from '@library/Button';
-import type { DriverRequestStatus } from '@/types/generated';
-import { router } from '@inertiajs/vue3';
-import { recover } from '../../../runtimeRecovery';
+import Button from "@library/Button";
+import type { DriverRequestStatus } from "@/types/generated";
+import { router } from "@inertiajs/vue3";
+import { recover } from "../../../runtimeRecovery";
 
 /**
  * One driver request of a runtime: its place, operation, progress, expected timing and the key script it runs, with
@@ -10,11 +10,7 @@ import { recover } from '../../../runtimeRecovery';
  */
 const props = defineProps<{ request: DriverRequestStatus }>();
 
-function run(
-    action: string,
-    question: string,
-    extra: Record<string, unknown> = {},
-): void {
+function run(action: string, question: string, extra: Record<string, unknown> = {}): void {
     const body = { rowVersion: props.request.rowVersion, ...extra };
 
     recover(`requests/${props.request.requestId}/${action}`, body, question);
@@ -25,56 +21,31 @@ function run(
     <tr>
         <td class="font-mono">{{ request.sequence }}</td>
         <td>{{ request.operation }}</td>
-        <td>
-            {{ request.progress
-            }}{{ request.outcome ? ` (${request.outcome})` : '' }}
-        </td>
+        <td>{{ request.progress }}{{ request.outcome ? ` (${request.outcome})` : "" }}</td>
         <td>{{ request.expectedTiming }}</td>
         <td>
             <template v-if="request.script">
                 {{ request.script }} step {{ request.scriptStep ?? 0 }}:
-                {{ request.scriptEvidence ?? '' }}
+                {{ request.scriptEvidence ?? "" }}
             </template>
         </td>
         <td class="flex gap-2">
             <template v-if="request.canRetry">
-                <Button
-                    variant="bordered"
-                    @click="run('retry', 'Why send this request again?')"
-                >
-                    Retry
-                </Button>
+                <Button variant="bordered" @click="run('retry', 'Why send this request again?')"> Retry </Button>
             </template>
             <template v-if="request.canCancel">
-                <Button
-                    variant="bordered"
-                    @click="run('cancel', 'Why cancel this request?')"
-                >
-                    Cancel
-                </Button>
+                <Button variant="bordered" @click="run('cancel', 'Why cancel this request?')"> Cancel </Button>
             </template>
             <template v-if="request.canResolve">
                 <Button
                     variant="bordered"
-                    @click="
-                        run(
-                            'resolve',
-                            'What evidence shows the delivery arrived?',
-                            { applied: true },
-                        )
-                    "
+                    @click="run('resolve', 'What evidence shows the delivery arrived?', { applied: true })"
                 >
                     It arrived
                 </Button>
                 <Button
                     variant="bordered"
-                    @click="
-                        run(
-                            'resolve',
-                            'What evidence shows the delivery never arrived?',
-                            { applied: false },
-                        )
-                    "
+                    @click="run('resolve', 'What evidence shows the delivery never arrived?', { applied: false })"
                 >
                     It never arrived
                 </Button>
@@ -95,18 +66,12 @@ function run(
                 </Button>
             </template>
             <template v-if="request.canResumeScript">
-                <Button
-                    variant="bordered"
-                    @click="run('resume-script', 'Why resume this key script?')"
-                >
+                <Button variant="bordered" @click="run('resume-script', 'Why resume this key script?')">
                     Resume
                 </Button>
             </template>
             <template v-if="request.canCancelScript">
-                <Button
-                    variant="bordered"
-                    @click="run('cancel-script', 'Why cancel this key script?')"
-                >
+                <Button variant="bordered" @click="run('cancel-script', 'Why cancel this key script?')">
                     Cancel script
                 </Button>
             </template>

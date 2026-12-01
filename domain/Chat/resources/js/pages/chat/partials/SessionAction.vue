@@ -7,20 +7,15 @@ import type { StatusActionData } from "@generated/types/chat";
  * draws the agent bar's actions.
  */
 defineProps<{
-  action: StatusActionData;
-  isPending: boolean;
+    action: StatusActionData;
+    isPending: boolean;
 }>();
 
 const emit = defineEmits<{ activate: [] }>();
 </script>
 
 <template>
-  <Button
-    variant="bordered"
-    size="small"
-    :pending="isPending"
-    @click="emit('activate')"
-  >
-    {{ action.label }}
-  </Button>
+    <Button variant="bordered" size="small" :pending="isPending" @click="emit('activate')">
+        {{ action.label }}
+    </Button>
 </template>

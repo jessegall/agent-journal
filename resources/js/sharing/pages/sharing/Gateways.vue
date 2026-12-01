@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { setLayoutProps } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import Button from '@library/Button';
-import ConfirmAction from '@library/ConfirmAction';
-import EmptyState from '@library/EmptyState';
-import PageHeader from '@library/PageHeader';
-import StateBadge from '@library/StateBadge';
-import { keyedPost } from '@library/keyedPost';
-import { newRequestId } from '@library/requestId';
-import { router } from '@inertiajs/vue3';
-import { disableShareGateway, makeShareGatewayDefault } from '@generated/routes/sharing';
-import type { GatewaysPage } from '@library/CoreTypes';
-import type { GatewayRevisionData } from '@generated/types/sharing';
-import GatewayConfigureForm from './GatewayConfigureForm.vue';
+import { setLayoutProps } from "@inertiajs/vue3";
+import { ref } from "vue";
+import Button from "@library/Button";
+import ConfirmAction from "@library/ConfirmAction";
+import EmptyState from "@library/EmptyState";
+import PageHeader from "@library/PageHeader";
+import StateBadge from "@library/StateBadge";
+import { keyedPost } from "@library/keyedPost";
+import { newRequestId } from "@library/requestId";
+import { router } from "@inertiajs/vue3";
+import { disableShareGateway, makeShareGatewayDefault } from "@generated/routes/sharing";
+import type { GatewaysPage } from "@library/CoreTypes";
+import type { GatewayRevisionData } from "@generated/types/sharing";
+import GatewayConfigureForm from "./GatewayConfigureForm.vue";
 
 /**
  * The owner's share gateways: Offline while sharing is not running, then each revision with its endpoint, secrets by
@@ -20,12 +20,12 @@ import GatewayConfigureForm from './GatewayConfigureForm.vue';
  * gateway.
  */
 defineProps<{
-    isSharingRunning: NonNullable<GatewaysPage['isSharingRunning']>;
-    revisions: NonNullable<GatewaysPage['revisions']>;
-    configure: NonNullable<GatewaysPage['configure']>;
+    isSharingRunning: NonNullable<GatewaysPage["isSharingRunning"]>;
+    revisions: NonNullable<GatewaysPage["revisions"]>;
+    configure: NonNullable<GatewaysPage["configure"]>;
 }>();
 
-setLayoutProps({ title: 'Share gateways' });
+setLayoutProps({ title: "Share gateways" });
 
 const pending = ref<string | null>(null);
 
@@ -43,7 +43,7 @@ function disable(revision: GatewayRevisionData): void {
     pending.value = revision.id;
     router.delete(disableShareGateway.url(revision.id), {
         preserveScroll: true,
-        headers: { 'Idempotency-Key': newRequestId() },
+        headers: { "Idempotency-Key": newRequestId() },
         onFinish: () => (pending.value = null),
     });
 }
@@ -51,7 +51,9 @@ function disable(revision: GatewayRevisionData): void {
 function disableQuestion(revision: GatewayRevisionData): string {
     const revoked = revision.dependentShares.length;
 
-    return revoked === 0 ? 'Disable this gateway? No share uses it.' : `Disable this gateway and revoke the ${revoked} shares that use it?`;
+    return revoked === 0
+        ? "Disable this gateway? No share uses it."
+        : `Disable this gateway and revoke the ${revoked} shares that use it?`;
 }
 </script>
 
@@ -76,28 +78,51 @@ function disableQuestion(revision: GatewayRevisionData): string {
                         <template v-if="revision.isDefault"><StateBadge label="Default" tone="good" /></template>
                         <template v-if="revision.isDisabled"><StateBadge label="Disabled" tone="quiet" /></template>
                     </header>
-                    <p class="text-text-3">{{ revision.publicOrigin }} through {{ revision.providerHost }}, version {{ revision.executableVersion }}</p>
+                    <p class="text-text-3">
+                        {{ revision.publicOrigin }} through {{ revision.providerHost }}, version
+                        {{ revision.executableVersion }}
+                    </p>
                     <template v-if="revision.secretReferences.length > 0">
-                        <p class="text-text-3">Secrets: {{ revision.secretReferences.join(', ') }}</p>
+                        <p class="text-text-3">Secrets: {{ revision.secretReferences.join(", ") }}</p>
                     </template>
                     <template v-if="revision.setupProblems.length > 0">
-                        <ul class="list-disc pl-5"><template v-for="problem in revision.setupProblems" :key="problem"><li>{{ problem }}</li></template></ul>
+                        <ul class="list-disc pl-5">
+                            <template v-for="problem in revision.setupProblems" :key="problem"
+                                ><li>{{ problem }}</li></template
+                            >
+                        </ul>
                     </template>
-                    <template v-else><p>{{ revision.isDisabled ? 'Disabled.' : 'Ready.' }}</p></template>
-                    <template v-if="revision.isHealthy !== null"><p>{{ revision.isHealthy ? 'Answering.' : 'Not answering health checks.' }}</p></template>
+                    <template v-else
+                        ><p>{{ revision.isDisabled ? "Disabled." : "Ready." }}</p></template
+                    >
+                    <template v-if="revision.isHealthy !== null"
+                        ><p>{{ revision.isHealthy ? "Answering." : "Not answering health checks." }}</p></template
+                    >
                     <template v-if="revision.dependentShares.length === 0">
                         <p class="text-text-3">No share uses this gateway.</p>
                     </template>
                     <template v-else>
                         <p class="text-text-3">Disabling revokes these shares:</p>
-                        <ul><template v-for="share in revision.dependentShares" :key="share.id"><li>Share {{ share.number }} · {{ share.status }}</li></template></ul>
+                        <ul>
+                            <template v-for="share in revision.dependentShares" :key="share.id"
+                                ><li>Share {{ share.number }} · {{ share.status }}</li></template
+                            >
+                        </ul>
                     </template>
                     <template v-if="!revision.isDisabled">
                         <div class="flex gap-2">
                             <template v-if="!revision.isDefault">
-                                <Button size="small" :pending="pending === revision.id" @click="makeDefault(revision)">Make default</Button>
+                                <Button size="small" :pending="pending === revision.id" @click="makeDefault(revision)"
+                                    >Make default</Button
+                                >
                             </template>
-                            <ConfirmAction label="Disable" :question="disableQuestion(revision)" confirm-label="Disable" :pending="pending === revision.id" @confirm="disable(revision)" />
+                            <ConfirmAction
+                                label="Disable"
+                                :question="disableQuestion(revision)"
+                                confirm-label="Disable"
+                                :pending="pending === revision.id"
+                                @confirm="disable(revision)"
+                            />
                         </div>
                     </template>
                 </article>

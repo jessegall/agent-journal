@@ -7,42 +7,42 @@ import type { RuleList, RuleView } from "@generated/types/rules";
 const visits: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-  setLayoutProps: () => undefined,
-  Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
-  Form: { template: "<form><slot :processing='false' /></form>" },
-  router: { get: (url: string) => visits.push(url) },
+    setLayoutProps: () => undefined,
+    Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
+    Form: { template: "<form><slot :processing='false' /></form>" },
+    router: { get: (url: string) => visits.push(url) },
 }));
 
 const proposed: RuleView = { id: "r1", number: 4, text: "Keep the desk tidy", status: "proposed", canReview: true };
 
 function listOf(rules: RuleView[], selected: RuleView | null = null): RuleList {
-  return { rules, page: 1, lastPage: 1, total: rules.length, selected, isSelectionMissing: false };
+    return { rules, page: 1, lastPage: 1, total: rules.length, selected, isSelectionMissing: false };
 }
 
 describe("the Rules page", () => {
-  beforeEach(() => (visits.length = 0));
+    beforeEach(() => (visits.length = 0));
 
-  it("lists the rules and opens the one clicked", async () => {
-    const view = mount(Index, { props: { filters: { q: "", page: 1 }, rules: listOf([proposed]) } });
+    it("lists the rules and opens the one clicked", async () => {
+        const view = mount(Index, { props: { filters: { q: "", page: 1 }, rules: listOf([proposed]) } });
 
-    expect(view.get("[data-rules]").text()).toContain("Keep the desk tidy");
-    expect(view.text()).toContain("Choose a rule to read it.");
-    await view.get("[data-rules] li > *").trigger("click");
+        expect(view.get("[data-rules]").text()).toContain("Keep the desk tidy");
+        expect(view.text()).toContain("Choose a rule to read it.");
+        await view.get("[data-rules] li > *").trigger("click");
 
-    expect(new URL(visits[0], "http://journal.local").searchParams.get("rule")).toBe("r1");
-  });
+        expect(new URL(visits[0], "http://journal.local").searchParams.get("rule")).toBe("r1");
+    });
 
-  it("reads the chosen rule with Deny and Approve while it waits for review", () => {
-    const view = mount(Index, { props: { filters: { q: "", page: 1 }, rules: listOf([proposed], proposed) } });
+    it("reads the chosen rule with Deny and Approve while it waits for review", () => {
+        const view = mount(Index, { props: { filters: { q: "", page: 1 }, rules: listOf([proposed], proposed) } });
 
-    expect(view.get("[data-rule-reader]").text()).toContain("Rule 4");
-    expect(view.get("[data-rule-review]").text()).toContain("Approve");
-  });
+        expect(view.get("[data-rule-reader]").text()).toContain("Rule 4");
+        expect(view.get("[data-rule-review]").text()).toContain("Approve");
+    });
 
-  it("offers to clear a search that matches nothing", () => {
-    const view = mount(Index, { props: { filters: { q: "zebra", page: 1 }, rules: listOf([]) } });
+    it("offers to clear a search that matches nothing", () => {
+        const view = mount(Index, { props: { filters: { q: "zebra", page: 1 }, rules: listOf([]) } });
 
-    expect(view.text()).toContain('No rules match "zebra".');
-    expect(view.text()).toContain("Clear search");
-  });
+        expect(view.text()).toContain('No rules match "zebra".');
+        expect(view.text()).toContain("Clear search");
+    });
 });

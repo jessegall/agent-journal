@@ -6,5 +6,5 @@
 </script>
 
 <template>
-  <div role="separator" class="mx-0.5 my-1 h-px bg-line" />
+    <div role="separator" class="mx-0.5 my-1 h-px bg-line" />
 </template>

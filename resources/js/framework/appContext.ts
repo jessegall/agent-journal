@@ -1,6 +1,6 @@
-import { usePage } from '@inertiajs/vue3';
-import type { ComputedRef } from 'vue';
-import { computed } from 'vue';
+import { usePage } from "@inertiajs/vue3";
+import type { ComputedRef } from "vue";
+import { computed } from "vue";
 import type {
     DriverLookData,
     EligibleAccountsData,
@@ -8,7 +8,7 @@ import type {
     NavigationCountsData,
     NavigationData,
     ViewerData,
-} from '@/types/generated';
+} from "@/types/generated";
 
 /**
  * The app context every page receives, read from the page props as AppContextData types it: the installation, the
@@ -32,7 +32,7 @@ export type AppContext = {
  * How a recorded driver is shown: the look its family declares, or, for a driver no family declares now, such as one
  * removed since, its recorded name with a neutral mark.
  */
-export type DriverLook = { type: 'declared'; look: DriverLookData } | { type: 'unknown'; label: string };
+export type DriverLook = { type: "declared"; look: DriverLookData } | { type: "unknown"; label: string };
 
 export function useAppContext(): AppContext {
     const page = usePage();
@@ -55,17 +55,17 @@ export function useAppContext(): AppContext {
  * (vendor/<family>).
  */
 function lookOf(drivers: DriverLookData[], driver: string): DriverLook {
-    const family = driver.slice(driver.indexOf('/') + 1);
+    const family = driver.slice(driver.indexOf("/") + 1);
     const look = drivers.find(
         (candidate) => [driver, family].includes(candidate.family) || candidate.aliases.includes(driver),
     );
 
-    return look === undefined ? { type: 'unknown', label: driver } : { type: 'declared', look };
+    return look === undefined ? { type: "unknown", label: driver } : { type: "declared", look };
 }
 
 /**
  * The name a driver goes by on the page: its family's label, or the recorded name of a driver no family declares.
  */
 function labelOf(shown: DriverLook): string {
-    return shown.type === 'declared' ? shown.look.label : shown.label;
+    return shown.type === "declared" ? shown.look.label : shown.label;
 }

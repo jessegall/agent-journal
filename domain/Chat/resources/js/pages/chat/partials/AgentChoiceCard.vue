@@ -32,155 +32,169 @@ const settings = computed(() => `${props.choice.model.value ?? ""} · ${props.ch
 const models = computed(() => (entry.value?.driver.models ?? []).map((model) => ({ value: model, label: model })));
 const efforts = computed(() => (entry.value?.driver.efforts ?? []).map((effort) => ({ value: effort, label: effort })));
 const model = computed({
-  get: () => props.choice.model.value ?? "",
-  set: (value: string) => (props.choice.model.value = value),
+    get: () => props.choice.model.value ?? "",
+    set: (value: string) => (props.choice.model.value = value),
 });
 const effort = computed({
-  get: () => props.choice.effort.value ?? "",
-  set: (value: string) => (props.choice.effort.value = value),
+    get: () => props.choice.effort.value ?? "",
+    set: (value: string) => (props.choice.effort.value = value),
 });
 
 function optionId(account: StartAccount): string {
-  return `${LIST_ID}-${account.account.id}`;
+    return `${LIST_ID}-${account.account.id}`;
 }
 
 async function open(): Promise<void> {
-  if (props.disabled) {
-    return;
-  }
+    if (props.disabled) {
+        return;
+    }
 
-  activeId.value = entry.value === undefined ? null : optionId(entry.value);
-  isOpen.value = true;
-  await nextTick();
-  choices.value?.focus();
+    activeId.value = entry.value === undefined ? null : optionId(entry.value);
+    isOpen.value = true;
+    await nextTick();
+    choices.value?.focus();
 }
 
 function toggle(): void {
-  if (isOpen.value) {
-    isOpen.value = false;
+    if (isOpen.value) {
+        isOpen.value = false;
 
-    return;
-  }
+        return;
+    }
 
-  void open();
+    void open();
 }
 
 /** Closes the list and gives the focus back to the card. */
 async function close(): Promise<void> {
-  isOpen.value = false;
-  await nextTick();
-  anchor.value?.focus();
+    isOpen.value = false;
+    await nextTick();
+    anchor.value?.focus();
 }
 
 // Up, Down and Enter drive the accounts, except inside Model and Effort, whose arrows are their own; Enter closes the
 // list on a choice and Tab leaves it for the card.
 function press(event: KeyboardEvent): void {
-  if (event.key === "Tab") {
-    event.preventDefault();
-    void close();
+    if (event.key === "Tab") {
+        event.preventDefault();
+        void close();
 
-    return;
-  }
+        return;
+    }
 
-  const target = event.target as HTMLElement;
+    const target = event.target as HTMLElement;
 
-  if (target.closest("a") !== null) {
-    return;
-  }
+    if (target.closest("a") !== null) {
+        return;
+    }
 
-  if (target.closest('[role="radiogroup"]') !== null && event.key !== "Enter") {
-    return;
-  }
+    if (target.closest('[role="radiogroup"]') !== null && event.key !== "Enter") {
+        return;
+    }
 
-  list.value?.controlKeys(event);
+    list.value?.controlKeys(event);
 
-  if (event.key === "Enter") {
-    event.preventDefault();
-    void close();
-  }
+    if (event.key === "Enter") {
+        event.preventDefault();
+        void close();
+    }
 }
 
 function changeDefaults(): void {
-  isOpen.value = false;
-  emit("changeDefaults");
+    isOpen.value = false;
+    emit("changeDefaults");
 }
 </script>
 
 <template>
-  <div class="space-y-1.5" data-agent-choice>
-    <Button
-      ref="trigger"
-      variant="bare"
-      type="button"
-      aria-haspopup="dialog"
-      :aria-expanded="isOpen"
-      :disabled="disabled"
-      class="flex w-full items-center gap-2.5 rounded-field border border-border-2 px-2.5 py-1.5 text-left hover:border-border-3 hover:bg-hover"
-      data-agent-card
-      @click="toggle"
-      @keydown.down.prevent="open"
-    >
-      <template v-if="entry !== undefined">
-        <Avatar :participant="{ kind: 'agent', driver: entry.driver.family }" />
-        <span class="min-w-0 flex-1 truncate">
-          <span class="text-small text-text">{{ entry.account.label }}</span>
-          <span class="ml-1.5 text-meta text-text-3" data-agent-settings>{{ settings }}</span>
-        </span>
-        <template v-if="choice.isDefault.value">
-          <span class="text-meta text-text-3" data-agent-default>Default</span>
-        </template>
-      </template>
-      <Icon name="caret" :size="13" class="flex-none text-text-3" />
-    </Button>
-    <Popover v-model:open="isOpen" label="Agent" :anchor="anchor" :width="360">
-      <div ref="choices" tabindex="-1" class="outline-none" @keydown="press">
-        <ListBox :id="LIST_ID" ref="list" v-model:active-id="activeId" size="bare" label="Accounts" class="py-1">
-          <template v-for="account in choice.accounts.value" :key="account.account.id">
-            <MenuItem
-              :id="optionId(account)"
-              option
-              :checked="account.account.id === choice.accountId.value"
-              :data-agent-account="account.account.id"
-              @click="choice.chooseAccount(account)"
-            >
-              <template #leading>
-                <Avatar :participant="{ kind: 'agent', driver: account.driver.family }" />
-              </template>
-              <span class="text-text">{{ account.account.label }}</span>
-              <span class="text-meta text-text-3"
-                >{{ account.driver.label }}{{ account.account.isStartDefault ? " · default" : "" }}</span
-              >
-            </MenuItem>
-          </template>
-          <MenuItem
-            v-if="choice.notSignedIn.value.length > 0"
-            :id="ADD_ACCOUNT_ID"
-            :href="accountsPage.url()"
-            option
-            data-add-account
-          >
-            Add an account
-          </MenuItem>
-        </ListBox>
-        <template v-if="entry !== undefined">
-          <div class="space-y-2 border-t border-line px-3 py-2.5">
-            <div class="flex items-start gap-2">
-              <span class="w-12 flex-none pt-1.5 text-meta text-text-3">Model</span>
-              <SegmentedControl v-model="model" label="Model" :items="models" class="min-w-0 flex-wrap" data-agent-model />
+    <div class="space-y-1.5" data-agent-choice>
+        <Button
+            ref="trigger"
+            variant="bare"
+            type="button"
+            aria-haspopup="dialog"
+            :aria-expanded="isOpen"
+            :disabled="disabled"
+            class="flex w-full items-center gap-2.5 rounded-field border border-border-2 px-2.5 py-1.5 text-left hover:border-border-3 hover:bg-hover"
+            data-agent-card
+            @click="toggle"
+            @keydown.down.prevent="open"
+        >
+            <template v-if="entry !== undefined">
+                <Avatar :participant="{ kind: 'agent', driver: entry.driver.family }" />
+                <span class="min-w-0 flex-1 truncate">
+                    <span class="text-small text-text">{{ entry.account.label }}</span>
+                    <span class="ml-1.5 text-meta text-text-3" data-agent-settings>{{ settings }}</span>
+                </span>
+                <template v-if="choice.isDefault.value">
+                    <span class="text-meta text-text-3" data-agent-default>Default</span>
+                </template>
+            </template>
+            <Icon name="caret" :size="13" class="flex-none text-text-3" />
+        </Button>
+        <Popover v-model:open="isOpen" label="Agent" :anchor="anchor" :width="360">
+            <div ref="choices" tabindex="-1" class="outline-none" @keydown="press">
+                <ListBox
+                    :id="LIST_ID"
+                    ref="list"
+                    v-model:active-id="activeId"
+                    size="bare"
+                    label="Accounts"
+                    class="py-1"
+                >
+                    <template v-for="account in choice.accounts.value" :key="account.account.id">
+                        <MenuItem
+                            :id="optionId(account)"
+                            option
+                            :checked="account.account.id === choice.accountId.value"
+                            :data-agent-account="account.account.id"
+                            @click="choice.chooseAccount(account)"
+                        >
+                            <template #leading>
+                                <Avatar :participant="{ kind: 'agent', driver: account.driver.family }" />
+                            </template>
+                            <span class="text-text">{{ account.account.label }}</span>
+                            <span class="text-meta text-text-3"
+                                >{{ account.driver.label
+                                }}{{ account.account.isStartDefault ? " · default" : "" }}</span
+                            >
+                        </MenuItem>
+                    </template>
+                    <MenuItem
+                        v-if="choice.notSignedIn.value.length > 0"
+                        :id="ADD_ACCOUNT_ID"
+                        :href="accountsPage.url()"
+                        option
+                        data-add-account
+                    >
+                        Add an account
+                    </MenuItem>
+                </ListBox>
+                <template v-if="entry !== undefined">
+                    <div class="space-y-2 border-t border-line px-3 py-2.5">
+                        <div class="flex items-start gap-2">
+                            <span class="w-12 flex-none pt-1.5 text-meta text-text-3">Model</span>
+                            <SegmentedControl
+                                v-model="model"
+                                label="Model"
+                                :items="models"
+                                class="min-w-0 flex-wrap"
+                                data-agent-model
+                            />
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-12 text-meta text-text-3">Effort</span>
+                            <SegmentedControl v-model="effort" label="Effort" :items="efforts" data-agent-effort />
+                        </div>
+                    </div>
+                </template>
+                <div class="border-t border-line py-1">
+                    <template v-if="!choice.isDefault.value">
+                        <MenuItem data-use-defaults @click="choice.useDefaults()">Use the defaults</MenuItem>
+                    </template>
+                    <MenuItem data-change-defaults @click="changeDefaults">Change the defaults</MenuItem>
+                </div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="w-12 text-meta text-text-3">Effort</span>
-              <SegmentedControl v-model="effort" label="Effort" :items="efforts" data-agent-effort />
-            </div>
-          </div>
-        </template>
-        <div class="border-t border-line py-1">
-          <template v-if="!choice.isDefault.value">
-            <MenuItem data-use-defaults @click="choice.useDefaults()">Use the defaults</MenuItem>
-          </template>
-          <MenuItem data-change-defaults @click="changeDefaults">Change the defaults</MenuItem>
-        </div>
-      </div>
-    </Popover>
-  </div>
+        </Popover>
+    </div>
 </template>

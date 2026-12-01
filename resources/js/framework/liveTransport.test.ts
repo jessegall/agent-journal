@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { UserConnection } from '@/echo';
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { UserConnection } from "@/echo";
 
-vi.mock('@/composables/liveTrace', () => ({ traceLive: vi.fn() }));
+vi.mock("@/composables/liveTrace", () => ({ traceLive: vi.fn() }));
 
 type FakeConnection = UserConnection & {
     listened: Array<{ event: string; handler: (payload: unknown) => void; stop: ReturnType<typeof vi.fn> }>;
@@ -10,7 +10,7 @@ type FakeConnection = UserConnection & {
 
 function connectionFor(userId: string): FakeConnection {
     const statuses = new Set<(connected: boolean) => void>();
-    const listened: FakeConnection['listened'] = [];
+    const listened: FakeConnection["listened"] = [];
 
     return {
         userId,
@@ -33,30 +33,30 @@ function connectionFor(userId: string): FakeConnection {
     };
 }
 
-const own = { name: 'journal.user.u1', type: 'private' };
+const own = { name: "journal.user.u1", type: "private" };
 
 async function transport() {
     vi.resetModules();
 
-    return import('./liveTransport');
+    return import("./liveTransport");
 }
 
-describe('liveTransport', () => {
+describe("liveTransport", () => {
     beforeEach(() => vi.clearAllMocks());
     afterEach(() => vi.useRealTimers());
 
-    it('batches activity while page and access changes still reach their listeners immediately', async () => {
+    it("batches activity while page and access changes still reach their listeners immediately", async () => {
         vi.useFakeTimers();
         const { attachLiveConnection, liveTransport } = await transport();
-        const connection = connectionFor('u1');
+        const connection = connectionFor("u1");
         attachLiveConnection(connection);
 
         const activity = vi.fn();
         const page = vi.fn();
         const access = vi.fn();
-        const stop = liveTransport.subscribe(own, 'agent.activity-changed', activity);
-        liveTransport.subscribe(own, 'page.changed', page);
-        liveTransport.subscribe(own, 'inbox.access-ended', access);
+        const stop = liveTransport.subscribe(own, "agent.activity-changed", activity);
+        liveTransport.subscribe(own, "page.changed", page);
+        liveTransport.subscribe(own, "inbox.access-ended", access);
         const [agentChanged, pageChanged, accessEnded] = connection.listened;
 
         for (let change = 0; change < 40; change++) {
@@ -82,45 +82,45 @@ describe('liveTransport', () => {
         expect(activity).toHaveBeenCalledTimes(2);
     });
 
-    it('refuses a channel that is not the viewers own private channel, by name and by type', async () => {
+    it("refuses a channel that is not the viewers own private channel, by name and by type", async () => {
         const { attachLiveConnection, liveTransport } = await transport();
-        const connection = connectionFor('u1');
+        const connection = connectionFor("u1");
         attachLiveConnection(connection);
 
-        liveTransport.subscribe({ name: 'journal.user.u2', type: 'private' }, 'page.changed', vi.fn());
-        liveTransport.subscribe({ name: 'journal.user.u1', type: 'public' }, 'page.changed', vi.fn());
-        liveTransport.subscribe({ name: 'journal.user.u1', type: 'presence' }, 'page.changed', vi.fn());
+        liveTransport.subscribe({ name: "journal.user.u2", type: "private" }, "page.changed", vi.fn());
+        liveTransport.subscribe({ name: "journal.user.u1", type: "public" }, "page.changed", vi.fn());
+        liveTransport.subscribe({ name: "journal.user.u1", type: "presence" }, "page.changed", vi.fn());
 
         expect(connection.listened).toEqual([]);
     });
 
-    it('listens with a leading dot and only removes its listener, never leaving the channel', async () => {
+    it("listens with a leading dot and only removes its listener, never leaving the channel", async () => {
         const { attachLiveConnection, liveTransport } = await transport();
-        const connection = connectionFor('u1');
+        const connection = connectionFor("u1");
         attachLiveConnection(connection);
 
-        const stop = liveTransport.subscribe(own, 'page.changed', vi.fn());
+        const stop = liveTransport.subscribe(own, "page.changed", vi.fn());
         stop();
 
-        expect(connection.listened.map((listened) => listened.event)).toEqual(['.page.changed']);
+        expect(connection.listened.map((listened) => listened.event)).toEqual([".page.changed"]);
         expect(connection.listened[0].stop).toHaveBeenCalledOnce();
         expect(connection.leave).not.toHaveBeenCalled();
     });
 
-    it('answers the socket id of the attached connection', async () => {
+    it("answers the socket id of the attached connection", async () => {
         const { attachLiveConnection, liveTransport } = await transport();
 
         expect(liveTransport.socketId?.()).toBeNull();
-        attachLiveConnection(connectionFor('u1'));
+        attachLiveConnection(connectionFor("u1"));
 
-        expect(liveTransport.socketId?.()).toBe('socket-u1');
+        expect(liveTransport.socketId?.()).toBe("socket-u1");
     });
 
-    it('reports connected only once the channel is signed in to, and lost when the transport drops', async () => {
+    it("reports connected only once the channel is signed in to, and lost when the transport drops", async () => {
         const { attachLiveConnection, liveTransport } = await transport();
         const statuses: boolean[] = [];
         liveTransport.onStatusChange?.((connected) => statuses.push(connected));
-        const connection = connectionFor('u1');
+        const connection = connectionFor("u1");
 
         attachLiveConnection(connection);
         connection.report(true);
@@ -129,19 +129,19 @@ describe('liveTransport', () => {
         expect(statuses).toEqual([false, true, false]);
     });
 
-    it('binds the wanted listeners when a connection attaches, and again after a user change', async () => {
+    it("binds the wanted listeners when a connection attaches, and again after a user change", async () => {
         const { attachLiveConnection, liveTransport } = await transport();
-        liveTransport.subscribe(own, 'page.changed', vi.fn());
-        const first = connectionFor('u1');
+        liveTransport.subscribe(own, "page.changed", vi.fn());
+        const first = connectionFor("u1");
 
         attachLiveConnection(first);
-        expect(first.listened.map((listened) => listened.event)).toEqual(['.page.changed']);
+        expect(first.listened.map((listened) => listened.event)).toEqual([".page.changed"]);
 
-        const second = connectionFor('u2');
+        const second = connectionFor("u2");
         attachLiveConnection(second);
-        liveTransport.subscribe({ name: 'journal.user.u2', type: 'private' }, 'page.changed', vi.fn());
+        liveTransport.subscribe({ name: "journal.user.u2", type: "private" }, "page.changed", vi.fn());
 
         expect(first.listened[0].stop).toHaveBeenCalledOnce();
-        expect(second.listened.map((listened) => listened.event)).toEqual(['.page.changed']);
+        expect(second.listened.map((listened) => listened.event)).toEqual([".page.changed"]);
     });
 });

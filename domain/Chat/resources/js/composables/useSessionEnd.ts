@@ -11,38 +11,38 @@ import { stopSession } from "@library/sessionStarts";
  * it; the bar then follows the stop from the page, and the next message starts the agent again.
  */
 export function useSessionEnd() {
-  const hostProp = useHostProp();
-  const isPending = ref(false);
-  const refusal = ref<string | null>(null);
+    const hostProp = useHostProp();
+    const isPending = ref(false);
+    const refusal = ref<string | null>(null);
 
-  function end(agent: AgentOptionData, onFinish: () => void): void {
-    if (agent.sessionId === null) {
-      return;
+    function end(agent: AgentOptionData, onFinish: () => void): void {
+        if (agent.sessionId === null) {
+            return;
+        }
+
+        isPending.value = true;
+        refusal.value = null;
+        const requestId = newRequestId();
+        keyedPost(
+            stopSession.url(agent.id),
+            {
+                requestId,
+                sessionId: agent.sessionId,
+                generation: agent.sessionGeneration,
+            },
+            requestId,
+            {
+                onAccepted: () => undefined,
+                onRefused: (reason) => (refusal.value = reason),
+                onUncertain: () => reloadChat(),
+                onFinish: () => {
+                    isPending.value = false;
+                    onFinish();
+                },
+            },
+            [hostProp],
+        );
     }
 
-    isPending.value = true;
-    refusal.value = null;
-    const requestId = newRequestId();
-    keyedPost(
-      stopSession.url(agent.id),
-      {
-        requestId,
-        sessionId: agent.sessionId,
-        generation: agent.sessionGeneration,
-      },
-      requestId,
-      {
-        onAccepted: () => undefined,
-        onRefused: (reason) => (refusal.value = reason),
-        onUncertain: () => reloadChat(),
-        onFinish: () => {
-          isPending.value = false;
-          onFinish();
-        },
-      },
-      [hostProp],
-    );
-  }
-
-  return { isPending, refusal, end };
+    return { isPending, refusal, end };
 }

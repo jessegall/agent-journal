@@ -14,41 +14,30 @@ const props = defineProps<{ canOpenProblems?: boolean }>();
 
 const { isHelpOpen } = useShellOverlays();
 const shortcuts = computed(() => {
-  const listed = shortcutGroups.flatMap((group) => group.shortcuts);
+    const listed = shortcutGroups.flatMap((group) => group.shortcuts);
 
-  if (props.canOpenProblems) {
-    listed.push(problemsShortcut);
-  }
+    if (props.canOpenProblems) {
+        listed.push(problemsShortcut);
+    }
 
-  return listed;
+    return listed;
 });
 </script>
 
 <template>
-  <Dialog
-    :open="isHelpOpen"
-    title="Keyboard shortcuts"
-    size="md"
-    :header="false"
-    @close="isHelpOpen = false"
-  >
-    <div class="flex max-h-[70dvh] flex-col gap-3 overflow-y-auto">
-      <h2 class="m-0 text-body font-semibold text-text">Keyboard shortcuts</h2>
-      <dl
-        class="m-0 grid grid-cols-[minmax(0,auto)_1fr] items-baseline gap-x-4 gap-y-2 text-small"
-      >
-        <template
-          v-for="shortcut in shortcuts"
-          :key="`${shortcut.keys.join('+')} ${shortcut.does}`"
-        >
-          <dt class="flex flex-wrap justify-end gap-1">
-            <template v-for="key in shortcut.keys" :key="key">
-              <Kbd>{{ key }}</Kbd>
-            </template>
-          </dt>
-          <dd class="m-0 text-text-2">{{ shortcut.does }}</dd>
-        </template>
-      </dl>
-    </div>
-  </Dialog>
+    <Dialog :open="isHelpOpen" title="Keyboard shortcuts" size="md" :header="false" @close="isHelpOpen = false">
+        <div class="flex max-h-[70dvh] flex-col gap-3 overflow-y-auto">
+            <h2 class="m-0 text-body font-semibold text-text">Keyboard shortcuts</h2>
+            <dl class="m-0 grid grid-cols-[minmax(0,auto)_1fr] items-baseline gap-x-4 gap-y-2 text-small">
+                <template v-for="shortcut in shortcuts" :key="`${shortcut.keys.join('+')} ${shortcut.does}`">
+                    <dt class="flex flex-wrap justify-end gap-1">
+                        <template v-for="key in shortcut.keys" :key="key">
+                            <Kbd>{{ key }}</Kbd>
+                        </template>
+                    </dt>
+                    <dd class="m-0 text-text-2">{{ shortcut.does }}</dd>
+                </template>
+            </dl>
+        </div>
+    </Dialog>
 </template>

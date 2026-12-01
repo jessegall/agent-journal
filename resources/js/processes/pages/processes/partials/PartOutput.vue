@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PartOutputData } from '@generated/types/processes';
+import type { PartOutputData } from "@generated/types/processes";
 
 /**
  * The tail of one stream of a part, as escaped text: control bytes and invalid text arrive as escapes, so nothing in

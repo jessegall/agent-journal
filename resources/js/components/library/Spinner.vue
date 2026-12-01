@@ -8,9 +8,9 @@ withDefaults(defineProps<{ large?: boolean }>(), { large: false });
 </script>
 
 <template>
-  <span
-    aria-hidden="true"
-    class="spinner inline-block shrink-0 rounded-full border-current/30 border-t-current"
-    :class="large ? 'size-7 border-[2.5px]' : 'size-2.75 border-[1.5px]'"
-  />
+    <span
+        aria-hidden="true"
+        class="spinner inline-block shrink-0 rounded-full border-current/30 border-t-current"
+        :class="large ? 'size-7 border-[2.5px]' : 'size-2.75 border-[1.5px]'"
+    />
 </template>

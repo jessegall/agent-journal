@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import Button from '@library/Button';
-import Input from '@library/Input';
-import { keyedPost } from '@library/keyedPost';
-import { newRequestId } from '@library/requestId';
-import { block, cancel, start } from '@generated/routes/tasks';
-import type { TaskReaderData } from '@generated/types/tasks';
+import { ref } from "vue";
+import Button from "@library/Button";
+import Input from "@library/Input";
+import { keyedPost } from "@library/keyedPost";
+import { newRequestId } from "@library/requestId";
+import { block, cancel, start } from "@generated/routes/tasks";
+import type { TaskReaderData } from "@generated/types/tasks";
 
 /**
  * What the reader may do with the task: Start, or why it cannot, and Block and Cancel with their reason when allowed.
@@ -18,17 +18,21 @@ type Change = keyof typeof ROUTES;
 
 const pending = ref<Change | null>(null);
 const asking = ref<Change | null>(null);
-const reason = ref('');
+const reason = ref("");
 const refusal = ref<string | null>(null);
 
 function send(change: Change): void {
     pending.value = change;
     refusal.value = null;
-    const data = { revision: props.task.revision, run: props.task.actions.runNumber, ...(change === 'start' ? {} : { reason: reason.value }) };
+    const data = {
+        revision: props.task.revision,
+        run: props.task.actions.runNumber,
+        ...(change === "start" ? {} : { reason: reason.value }),
+    };
     keyedPost(ROUTES[change].url(props.task.number), data, newRequestId(), {
         onAccepted: () => {
             asking.value = null;
-            reason.value = '';
+            reason.value = "";
         },
         onRefused: (words) => (refusal.value = words),
         onUncertain: () => undefined,
@@ -41,7 +45,14 @@ function send(change: Change): void {
     <div class="flex flex-col items-end gap-2" data-task-actions>
         <div class="flex items-center gap-2">
             <template v-if="task.actions.canStart">
-                <Button variant="primary" size="small" :pending="pending === 'start'" data-task-start @click="send('start')">Start</Button>
+                <Button
+                    variant="primary"
+                    size="small"
+                    :pending="pending === 'start'"
+                    data-task-start
+                    @click="send('start')"
+                    >Start</Button
+                >
             </template>
             <template v-else>
                 <Button size="small" disabled :title="task.actions.startReason" data-task-start>Start</Button>
@@ -58,10 +69,18 @@ function send(change: Change): void {
         </template>
         <template v-if="asking">
             <form class="flex items-center gap-2" @submit.prevent="send(asking)">
-                <Input v-model="reason" :aria-label="asking === 'block' ? 'Why it is blocked' : 'Why it is cancelled'" placeholder="Reason" />
-                <Button type="submit" size="small" :pending="pending === asking">{{ asking === 'block' ? 'Block' : 'Cancel task' }}</Button>
+                <Input
+                    v-model="reason"
+                    :aria-label="asking === 'block' ? 'Why it is blocked' : 'Why it is cancelled'"
+                    placeholder="Reason"
+                />
+                <Button type="submit" size="small" :pending="pending === asking">{{
+                    asking === "block" ? "Block" : "Cancel task"
+                }}</Button>
             </form>
         </template>
-        <template v-if="refusal"><p role="alert" class="text-small text-danger">{{ refusal }}</p></template>
+        <template v-if="refusal"
+            ><p role="alert" class="text-small text-danger">{{ refusal }}</p></template
+        >
     </div>
 </template>

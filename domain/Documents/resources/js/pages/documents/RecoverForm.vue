@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import Input from '@library/Input';
-import { useForm } from '@inertiajs/vue3';
-import type { RecoverDraftPartData } from '@generated/types/documents';
-import Button from '@library/Button';
-import FormErrors from '@library/FormErrors';
-import { formSendingHooks } from '@library/usePageChanges';
+import Input from "@library/Input";
+import { useForm } from "@inertiajs/vue3";
+import type { RecoverDraftPartData } from "@generated/types/documents";
+import Button from "@library/Button";
+import FormErrors from "@library/FormErrors";
+import { formSendingHooks } from "@library/usePageChanges";
 
 /**
  * A user recovers someone else's held draft, as a native part of the document's layout: it shows who holds it, when
@@ -15,7 +15,7 @@ const props = defineProps<RecoverDraftPartData>();
 const form = useForm({
     token: props.held.token,
     version: props.held.version,
-    reason: '',
+    reason: "",
 });
 
 function recover(): void {
@@ -29,17 +29,11 @@ function recover(): void {
 <template>
     <form class="flex flex-col gap-2" @submit.prevent="recover">
         <p class="text-text-3">
-            {{ holder }} holds a draft at version {{ held.version }}, last saved
-            {{ held.savedAt }}. Recovering keeps this text:
+            {{ holder }} holds a draft at version {{ held.version }}, last saved {{ held.savedAt }}. Recovering keeps
+            this text:
         </p>
         <pre class="input font-mono whitespace-pre-wrap">{{ held.body }}</pre>
-        <Input
-            v-model="form.reason"
-           
-            required
-            maxlength="2000"
-            placeholder="Why you close this draft"
-        />
+        <Input v-model="form.reason" required maxlength="2000" placeholder="Why you close this draft" />
         <Button
             type="submit"
             variant="primary"

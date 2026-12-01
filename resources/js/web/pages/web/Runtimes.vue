@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { setLayoutProps } from '@inertiajs/vue3';
-import Button from '@library/Button';
-import EmptyState from '@library/EmptyState';
-import PageHeader from '@library/PageHeader';
-import StateBadge from '@library/StateBadge';
-import { terminal } from '@generated/routes/web';
-import type { RuntimesPage } from '@library/CoreTypes';
-import RuntimeCard from './RuntimeCard.vue';
-import RuntimeRefusal from './RuntimeRefusal.vue';
+import { setLayoutProps } from "@inertiajs/vue3";
+import Button from "@library/Button";
+import EmptyState from "@library/EmptyState";
+import PageHeader from "@library/PageHeader";
+import StateBadge from "@library/StateBadge";
+import { terminal } from "@generated/routes/web";
+import type { RuntimesPage } from "@library/CoreTypes";
+import RuntimeCard from "./RuntimeCard.vue";
+import RuntimeRefusal from "./RuntimeRefusal.vue";
 
 /**
  * Every runtime the journal runs, each with where it stands, how long ago it was seen, and its driver requests.
  */
-defineProps<{ runtimes: NonNullable<RuntimesPage['runtimes']> }>();
+defineProps<{ runtimes: NonNullable<RuntimesPage["runtimes"]> }>();
 
-setLayoutProps({ title: 'Runtimes' });
+setLayoutProps({ title: "Runtimes" });
 </script>
 
 <template>
@@ -32,13 +32,22 @@ setLayoutProps({ title: 'Runtimes' });
                         <span>{{ entry.status.activity }}</span>
                         <span class="text-text-3">hold: {{ entry.status.hold }}</span>
                         <template v-if="entry.status.isStale">
-                            <StateBadge :label="`${entry.status.observationAgeSeconds === null ? 'never observed' : `observed ${entry.status.observationAgeSeconds}s ago`}, stale`" tone="warn" />
+                            <StateBadge
+                                :label="`${entry.status.observationAgeSeconds === null ? 'never observed' : `observed ${entry.status.observationAgeSeconds}s ago`}, stale`"
+                                tone="warn"
+                            />
                         </template>
                         <template v-else>
-                            <span class="text-text-3">{{ entry.status.observationAgeSeconds === null ? 'never observed' : `observed ${entry.status.observationAgeSeconds}s ago` }}</span>
+                            <span class="text-text-3">{{
+                                entry.status.observationAgeSeconds === null
+                                    ? "never observed"
+                                    : `observed ${entry.status.observationAgeSeconds}s ago`
+                            }}</span>
                         </template>
                         <template v-if="entry.status.hasScreen">
-                            <Button :href="terminal.url(entry.status.agentId)" variant="ghost" size="small">Watch terminal</Button>
+                            <Button :href="terminal.url(entry.status.agentId)" variant="ghost" size="small"
+                                >Watch terminal</Button
+                            >
                         </template>
                         <template v-if="entry.status.watchers > 0">
                             <span class="text-text-3">{{ entry.status.watchers }} watching</span>

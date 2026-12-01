@@ -1,13 +1,13 @@
-import { router } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { router } from "@inertiajs/vue3";
+import { computed, ref } from "vue";
 
 /**
  * The reads of a filtered list: each visits its URL, and one that gets no answer keeps the rows on screen, marks them
  * stale and remembers its URL, so Retry repeats that same read; nothing retries by itself.
  */
 export function useFilteredReads() {
-    const failedUrl = ref('');
-    const isStale = computed(() => failedUrl.value !== '');
+    const failedUrl = ref("");
+    const isStale = computed(() => failedUrl.value !== "");
 
     function markFailed(url: string): boolean {
         failedUrl.value = url;
@@ -22,7 +22,7 @@ export function useFilteredReads() {
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    failedUrl.value = '';
+                    failedUrl.value = "";
                 },
                 onNetworkError: () => markFailed(url),
                 onHttpException: () => markFailed(url),

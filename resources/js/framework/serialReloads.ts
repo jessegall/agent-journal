@@ -1,6 +1,5 @@
-import type { ReloadOptions } from '@inertiajs/core';
-import { router } from '@inertiajs/vue3';
-
+import type { ReloadOptions } from "@inertiajs/core";
+import { router } from "@inertiajs/vue3";
 
 // Inertia's own reload and its deferred props both go through this internal method, so the queue sits on it.
 type ReloadingRouter = { doReload: (options?: ReloadOptions) => void };
@@ -53,7 +52,7 @@ class ReloadQueue {
 export function serializeReloads(): void {
     const queue = new ReloadQueue(
         new Promise((committed) => {
-            const stop = router.on('navigate', () => {
+            const stop = router.on("navigate", () => {
                 stop();
                 committed();
             });

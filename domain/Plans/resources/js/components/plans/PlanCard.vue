@@ -1,19 +1,12 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
-import CountedProgress from '@library/CountedProgress';
-import Icon from '@library/Icon';
-import StateBadge from '@library/StateBadge';
-import type { PlanCardData } from '@generated/types/plans';
-import {
-    currentPhaseRule,
-    planHeading,
-    planName,
-    progressText,
-    stateLook,
-    typeIcon,
-} from '../../planLooks';
-import PlanCardMenu from './PlanCardMenu.vue';
+import { Link } from "@inertiajs/vue3";
+import { computed } from "vue";
+import CountedProgress from "@library/CountedProgress";
+import Icon from "@library/Icon";
+import StateBadge from "@library/StateBadge";
+import type { PlanCardData } from "@generated/types/plans";
+import { currentPhaseRule, planHeading, planName, progressText, stateLook, typeIcon } from "../../planLooks";
+import PlanCardMenu from "./PlanCardMenu.vue";
 
 /**
  * One plan row: its record link with number and type, its title and holder, its state and progress, and an actions
@@ -33,23 +26,19 @@ const linkName = computed(() =>
     [
         `${name.value.charAt(0).toUpperCase()}${name.value.slice(1)}: ${props.card.title}`,
         state.value.label,
-        props.card.holder ? `held by ${props.card.holder.name}` : '',
-        props.card.isFocused ? 'Focused plan' : '',
-        props.selected ? 'Selected plan' : '',
+        props.card.holder ? `held by ${props.card.holder.name}` : "",
+        props.card.isFocused ? "Focused plan" : "",
+        props.selected ? "Selected plan" : "",
     ]
-        .filter((part) => part !== '')
-        .join(', '),
+        .filter((part) => part !== "")
+        .join(", "),
 );
 </script>
 
 <template>
     <div
         class="flex flex-wrap items-start gap-2 rounded-menu border px-3 py-2.5 text-text transition-colors duration-(--duration-hover)"
-        :class="
-            selected
-                ? 'border-brand bg-sel'
-                : 'border-border bg-raised hover:border-border-2 hover:bg-hover'
-        "
+        :class="selected ? 'border-brand bg-sel' : 'border-border bg-raised hover:border-border-2 hover:bg-hover'"
     >
         <Link
             :href="href"
@@ -62,28 +51,17 @@ const linkName = computed(() =>
                 <Icon :name="typeIcon[card.type]" :size="12" />
                 <span class="tabular-nums">{{ planHeading(card) }}</span>
             </span>
-            <span class="text-body font-medium [overflow-wrap:anywhere]">{{
-                card.title
-            }}</span>
+            <span class="text-body font-medium [overflow-wrap:anywhere]">{{ card.title }}</span>
             <template v-if="holder">
-                <span
-                    class="inline-flex min-w-0 items-center gap-1 text-small text-text-3"
-                >
-                    <Icon
-                        :name="holder.type === 'user' ? 'users' : 'agents'"
-                        :size="12"
-                    />
-                    <span class="[overflow-wrap:anywhere]">{{
-                        holder.name
-                    }}</span>
+                <span class="inline-flex min-w-0 items-center gap-1 text-small text-text-3">
+                    <Icon :name="holder.type === 'user' ? 'users' : 'agents'" :size="12" />
+                    <span class="[overflow-wrap:anywhere]">{{ holder.name }}</span>
                 </span>
             </template>
             <span class="flex flex-wrap items-center gap-1.5">
                 <StateBadge v-bind="state" outlined />
                 <template v-if="card.isFocused">
-                    <span
-                        class="inline-flex items-center gap-1 text-small font-medium text-text-2"
-                    >
+                    <span class="inline-flex items-center gap-1 text-small font-medium text-text-2">
                         <Icon name="star-filled" :size="12" />
                         <span>Focused plan</span>
                     </span>
@@ -96,9 +74,7 @@ const linkName = computed(() =>
                 :text="progressText(card)"
             />
             <template v-if="card.phase !== undefined">
-                <span
-                    class="text-small text-text-3 tabular-nums"
-                    :title="currentPhaseRule"
+                <span class="text-small text-text-3 tabular-nums" :title="currentPhaseRule"
                     >Current phase {{ card.phase }}</span
                 >
             </template>

@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-  nextTick,
-  onMounted,
-  onUpdated,
-  provide,
-  useTemplateRef,
-  watch,
-} from "vue";
+import { nextTick, onMounted, onUpdated, provide, useTemplateRef, watch } from "vue";
 import { listBoxActiveKey } from "./listBoxActive";
 
 /**
@@ -14,10 +7,7 @@ import { listBoxActiveKey } from "./listBoxActive";
  * where Down, Up, Home and End move and wrap and Enter chooses, and names the list and the active option (the activeId
  * model) in its aria attributes. Measures: docs/designs/kit-components.md.
  */
-withDefaults(
-  defineProps<{ label: string; size?: "popover" | "palette" | "bare" }>(),
-  { size: "popover" },
-);
+withDefaults(defineProps<{ label: string; size?: "popover" | "palette" | "bare" }>(), { size: "popover" });
 
 const activeId = defineModel<string | null>("activeId", { default: null });
 const list = useTemplateRef<HTMLElement>("list");
@@ -25,85 +15,83 @@ const list = useTemplateRef<HTMLElement>("list");
 provide(listBoxActiveKey, activeId);
 
 function options(): HTMLElement[] {
-  if (list.value === null) {
-    return [];
-  }
+    if (list.value === null) {
+        return [];
+    }
 
-  return Array.from(
-    list.value.querySelectorAll<HTMLElement>(
-      '[role="option"]:not(:disabled):not([aria-disabled="true"])',
-    ),
-  );
+    return Array.from(
+        list.value.querySelectorAll<HTMLElement>('[role="option"]:not(:disabled):not([aria-disabled="true"])'),
+    );
 }
 
 function controlKeys(event: KeyboardEvent): void {
-  const shown = options();
+    const shown = options();
 
-  if (shown.length === 0) {
-    return;
-  }
+    if (shown.length === 0) {
+        return;
+    }
 
-  const current = shown.findIndex((option) => option.id === activeId.value);
+    const current = shown.findIndex((option) => option.id === activeId.value);
 
-  if (event.key === "Enter") {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        shown[current]?.click();
+
+        return;
+    }
+
+    const targets: Record<string, number> = {
+        ArrowDown: current + 1,
+        ArrowUp: current < 0 ? shown.length - 1 : current - 1,
+        Home: 0,
+        End: shown.length - 1,
+    };
+
+    if (!(event.key in targets)) {
+        return;
+    }
+
     event.preventDefault();
-    shown[current]?.click();
-
-    return;
-  }
-
-  const targets: Record<string, number> = {
-    ArrowDown: current + 1,
-    ArrowUp: current < 0 ? shown.length - 1 : current - 1,
-    Home: 0,
-    End: shown.length - 1,
-  };
-
-  if (!(event.key in targets)) {
-    return;
-  }
-
-  event.preventDefault();
-  activeId.value = shown[(targets[event.key] + shown.length) % shown.length].id;
+    activeId.value = shown[(targets[event.key] + shown.length) % shown.length].id;
 }
 
 function keepAnActiveOption(): void {
-  const shown = options();
+    const shown = options();
 
-  if (shown.some((option) => option.id === activeId.value)) {
-    return;
-  }
+    if (shown.some((option) => option.id === activeId.value)) {
+        return;
+    }
 
-  activeId.value = shown[0]?.id ?? null;
+    activeId.value = shown[0]?.id ?? null;
 }
 
 onMounted(keepAnActiveOption);
 onUpdated(keepAnActiveOption);
 
 watch(activeId, async (id) => {
-  await nextTick();
+    await nextTick();
 
-  options()
-    .find((option) => option.id === id)
-    ?.scrollIntoView({ block: "nearest" });
+    options()
+        .find((option) => option.id === id)
+        ?.scrollIntoView({ block: "nearest" });
 });
 
 defineExpose({ controlKeys });
 </script>
 
 <template>
-  <div
-    ref="list"
-    role="listbox"
-    :aria-label="label"
-    :class="
-      {
-        popover: 'overflow-y-auto p-1.5 max-h-85',
-        palette: 'overflow-y-auto p-1.5 max-h-105',
-        bare: '',
-      }[size]
-    "
-  >
-    <slot />
-  </div>
+    <div
+        ref="list"
+        role="listbox"
+        :aria-label="label"
+        :class="
+            {
+                popover: 'overflow-y-auto p-1.5 max-h-85',
+                palette: 'overflow-y-auto p-1.5 max-h-105',
+                bare: '',
+            }[size]
+        "
+    >
+        <slot />
+    </div>
 </template>

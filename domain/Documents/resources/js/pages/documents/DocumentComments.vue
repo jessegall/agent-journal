@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { useRecordProps } from '@library/useRecordQuery';
-import { router } from '@inertiajs/vue3';
-import { computed, nextTick, ref, useTemplateRef } from 'vue';
-import Block from '@library/Block';
-import CommentBar from '@library/CommentBar';
-import CommentThread from '@library/CommentThread';
-import LineCommentable from '@library/LineCommentable';
-import MenuItem from '@library/MenuItem';
-import MenuTrigger from '@library/MenuTrigger';
-import Button from '@library/Button';
-import type { DocumentCommentsPartData } from '@generated/types/documents';
-import { draftFor, sendLineComment } from '@library/lineComments';
+import { useRecordProps } from "@library/useRecordQuery";
+import { router } from "@inertiajs/vue3";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
+import Block from "@library/Block";
+import CommentBar from "@library/CommentBar";
+import CommentThread from "@library/CommentThread";
+import LineCommentable from "@library/LineCommentable";
+import MenuItem from "@library/MenuItem";
+import MenuTrigger from "@library/MenuTrigger";
+import Button from "@library/Button";
+import type { DocumentCommentsPartData } from "@generated/types/documents";
+import { draftFor, sendLineComment } from "@library/lineComments";
 
 /**
  * A document's text drawn as its Markdown blocks for a reader to comment on: select text or press Comment (C) on a
@@ -20,8 +20,8 @@ import { draftFor, sendLineComment } from '@library/lineComments';
 const props = defineProps<DocumentCommentsPartData>();
 const recordProps = useRecordProps();
 
-const state = ref<'idle' | 'sending' | 'failed'>('idle');
-const feedback = useTemplateRef<HTMLElement>('feedback');
+const state = ref<"idle" | "sending" | "failed">("idle");
+const feedback = useTemplateRef<HTMLElement>("feedback");
 const hasFeedback = computed(() => props.feedbackAddress !== undefined && props.recipients.length > 0);
 
 /** The place, from one, of the block that holds a line of the revision. */
@@ -40,7 +40,7 @@ function textOf(from: number, to: number): string {
     return props.blocks
         .slice(from - 1, to)
         .map((block) => block.text)
-        .join(' ');
+        .join(" ");
 }
 
 /** A block's text cut where `code` starts and ends, so the code reads in mono. */
@@ -58,14 +58,14 @@ function rangeWords(first: number, last: number): string {
 
 function send(from: number, to: number, close: () => void): void {
     const { first, last } = linesOf(from, to);
-    state.value = 'sending';
+    state.value = "sending";
     sendLineComment(props.commentAddress, props.target, props.revision, first, last, {
         only: recordProps,
         onSent: () => {
-            state.value = 'idle';
+            state.value = "idle";
             close();
         },
-        onFailed: () => (state.value = 'failed'),
+        onFailed: () => (state.value = "failed"),
     });
 }
 
@@ -80,7 +80,7 @@ function sendFeedback(recipientId: string, from: number, to: number): void {
         { agent: recipientId, first_line: first, last_line: last },
         {
             preserveScroll: true,
-            onSuccess: () => void nextTick(() => feedback.value?.querySelector<HTMLElement>('button')?.focus()),
+            onSuccess: () => void nextTick(() => feedback.value?.querySelector<HTMLElement>("button")?.focus()),
         },
     );
 }

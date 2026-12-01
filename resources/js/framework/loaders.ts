@@ -1,11 +1,11 @@
-import type { Page, VisitOptions } from '@inertiajs/core';
-import { router, usePage } from '@inertiajs/vue3';
-import { newRequestId } from '@/library/requestId';
+import type { Page, VisitOptions } from "@inertiajs/core";
+import { router, usePage } from "@inertiajs/vue3";
+import { newRequestId } from "@/library/requestId";
 
 /**
  * The header that names the loader a call reads; a visit that carries it is a loader call, never a page read.
  */
-export const LOADER_HEADER = 'X-Journal-Loader';
+export const LOADER_HEADER = "X-Journal-Loader";
 
 /**
  * A loader the server declares: its key, which the call names in its header, and the prop its answer comes back
@@ -18,16 +18,16 @@ export type Loader<I, O> = { readonly key: string; readonly prop: string; readon
  * reason.
  */
 export type LoaderAnswer<O> =
-    | { status: 'ok'; value: O }
-    | { status: 'invalid'; errors: Record<string, string> }
-    | { status: 'unavailable' };
+    | { status: "ok"; value: O }
+    | { status: "invalid"; errors: Record<string, string> }
+    | { status: "unavailable" };
 
 /**
  * A loader call that got no answer: the server answered with this status, or with null the answer never arrived.
  */
 export class LoaderFailed extends Error {
     constructor(public readonly status: number | null) {
-        super(status === null ? 'The loader answer did not arrive.' : `The loader was answered with ${status}.`);
+        super(status === null ? "The loader answer did not arrive." : `The loader was answered with ${status}.`);
     }
 }
 
@@ -36,19 +36,18 @@ export class LoaderFailed extends Error {
  */
 export class LoaderCancelled extends Error {
     constructor() {
-        super('The loader call was cancelled.');
+        super("The loader call was cancelled.");
     }
 }
 
-const FAILURE = 'loaderFailure';
+const FAILURE = "loaderFailure";
 
 type Reply = {
     token: string;
-    status: 'ok' | 'invalid' | 'unavailable';
+    status: "ok" | "invalid" | "unavailable";
     value?: unknown;
     errors?: Record<string, string>;
 };
-
 
 /**
  * One loader call by a same-page partial reload of the loader's prop alone: nothing else on the page is held up,
@@ -71,7 +70,7 @@ export function loadAfter<I, O>(
 
     return new Promise((resolve, reject) => {
         let isSettled = false;
-        const settle = (props: Page['props']) => {
+        const settle = (props: Page["props"]) => {
             const answer = answerFor<O>(loader, token, props);
             router.replaceProp(loader.prop, undefined);
             router.replaceProp(FAILURE, undefined);
@@ -95,7 +94,7 @@ export function loadAfter<I, O>(
             preserveScroll: true,
             preserveUrl: true,
             preserveErrors: true,
-            headers: { [LOADER_HEADER]: loader.key, 'X-Journal-Loader-Input': encodedCall(token, input) },
+            headers: { [LOADER_HEADER]: loader.key, "X-Journal-Loader-Input": encodedCall(token, input) },
             onSuccess: (page) => settle(page.props),
             // The page's own form errors come back with the answer; the answer is read all the same.
             onError: () => settle(usePage().props),
@@ -124,19 +123,19 @@ export function loadAfter<I, O>(
  * The answer a page carries for this call alone: under the loader's prop when it answered, under loaderFailure when it
  * did not; another call's answer, by its token, is none of this call's.
  */
-function answerFor<O>(loader: Loader<unknown, O>, token: string, props: Page['props']): LoaderAnswer<O> | undefined {
+function answerFor<O>(loader: Loader<unknown, O>, token: string, props: Page["props"]): LoaderAnswer<O> | undefined {
     const answered = props[loader.prop] as Reply | undefined;
     const failed = props[FAILURE] as Reply | undefined;
 
     if (answered?.token === token) {
-        return { status: 'ok', value: answered.value as O };
+        return { status: "ok", value: answered.value as O };
     }
 
     if (failed?.token !== token) {
         return undefined;
     }
 
-    return failed.status === 'invalid' ? { status: 'invalid', errors: failed.errors ?? {} } : { status: 'unavailable' };
+    return failed.status === "invalid" ? { status: "invalid", errors: failed.errors ?? {} } : { status: "unavailable" };
 }
 
 function nextToken(): string {
@@ -148,7 +147,7 @@ function nextToken(): string {
  */
 function encodedCall(token: string, input: unknown): string {
     const bytes = new TextEncoder().encode(JSON.stringify({ token, input }));
-    const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');
+    const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join("");
 
-    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }

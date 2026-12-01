@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import ListRow from '@library/ListRow';
-import ListPageLayout from '@library/ListPageLayout';
-import { dateTime } from '@library/format';
-import type { RemindersPage } from '@generated/types/reminders';
+import ListRow from "@library/ListRow";
+import ListPageLayout from "@library/ListPageLayout";
+import { dateTime } from "@library/format";
+import type { RemindersPage } from "@generated/types/reminders";
 
 /**
  * The calling actor's reminders, open ones first by due time, a page at a time.
  */
-defineProps<{ reminders: NonNullable<RemindersPage['reminders']> }>();
+defineProps<{ reminders: NonNullable<RemindersPage["reminders"]> }>();
 
 function statusWord(status: string): string {
     return status.charAt(0).toUpperCase() + status.slice(1);

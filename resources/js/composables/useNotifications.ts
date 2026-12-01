@@ -1,9 +1,9 @@
-import type { NotificationItem } from '@/generated/types/core';
-import { onBeforeUnmount, onMounted } from 'vue';
-import { LEASE_MILLISECONDS, notificationStore } from './notificationStore';
-import type { NotificationStore } from './notificationStore';
-import { notificationVisits } from './notificationVisits';
-import { onPurge } from './protectedView';
+import type { NotificationItem } from "@/generated/types/core";
+import { onBeforeUnmount, onMounted } from "vue";
+import { LEASE_MILLISECONDS, notificationStore } from "./notificationStore";
+import type { NotificationStore } from "./notificationStore";
+import { notificationVisits } from "./notificationVisits";
+import { onPurge } from "./protectedView";
 
 /**
  * How often a visible tab reads its snapshot again, even while the live connection is healthy.
@@ -57,8 +57,8 @@ class NotificationFollowing {
             return;
         }
 
-        document.addEventListener('visibilitychange', this.followVisibility);
-        window.addEventListener('focus', this.refreshOnFocus);
+        document.addEventListener("visibilitychange", this.followVisibility);
+        window.addEventListener("focus", this.refreshOnFocus);
         this.followVisibility();
     }
 
@@ -72,8 +72,8 @@ class NotificationFollowing {
             return;
         }
 
-        document.removeEventListener('visibilitychange', this.followVisibility);
-        window.removeEventListener('focus', this.refreshOnFocus);
+        document.removeEventListener("visibilitychange", this.followVisibility);
+        window.removeEventListener("focus", this.refreshOnFocus);
         this.stopTimers();
     }
 
@@ -81,7 +81,7 @@ class NotificationFollowing {
      * A tab shown again checks its lease before it paints anything, then reads again.
      */
     private readonly followVisibility = (): void => {
-        if (document.visibilityState !== 'visible') {
+        if (document.visibilityState !== "visible") {
             this.stopTimers();
 
             return;

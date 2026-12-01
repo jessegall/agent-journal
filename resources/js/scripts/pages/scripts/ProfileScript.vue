@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { setLayoutProps } from '@inertiajs/vue3';
-import PageHeader from '@library/PageHeader';
-import type { ProfileScriptPage } from '@library/CoreTypes';
-import ScriptEditorPart from './ScriptEditorPart.vue';
+import { setLayoutProps } from "@inertiajs/vue3";
+import PageHeader from "@library/PageHeader";
+import type { ProfileScriptPage } from "@library/CoreTypes";
+import ScriptEditorPart from "./ScriptEditorPart.vue";
 
 /**
  * One profile's script: the editor that highlights, completes, checks and saves its draft.
  */
-const props = defineProps<{ profile: ProfileScriptPage['profile']; script: NonNullable<ProfileScriptPage['script']> }>();
+const props = defineProps<{
+    profile: ProfileScriptPage["profile"];
+    script: NonNullable<ProfileScriptPage["script"]>;
+}>();
 
 setLayoutProps({ title: `Script of ${props.profile}` });
 </script>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { nextTick, ref, useTemplateRef, watch } from 'vue';
-import Button from '@library/Button';
-import StateBadge from '@library/StateBadge';
-import type { PhasePages } from '../../../usePhasePages';
+import { Link } from "@inertiajs/vue3";
+import { nextTick, ref, useTemplateRef, watch } from "vue";
+import Button from "@library/Button";
+import StateBadge from "@library/StateBadge";
+import type { PhasePages } from "../../../usePhasePages";
 
 /**
  * A phase's tasks in order, a page at a time, each link opening its task on the task's own page; a waiting task also
@@ -12,29 +12,26 @@ import type { PhasePages } from '../../../usePhasePages';
 const props = defineProps<{ pages: PhasePages; phaseName: string }>();
 const emit = defineEmits<{ loadMore: []; retry: []; ended: [] }>();
 
-const items = useTemplateRef<HTMLElement[]>('items');
+const items = useTemplateRef<HTMLElement[]>("items");
 const isWaitingForMore = ref(false);
 function askMore(): void {
     isWaitingForMore.value = true;
-    emit('loadMore');
+    emit("loadMore");
 }
 
 watch(
     () => [props.pages.status, props.pages.rows.length] as const,
     async ([status]) => {
-        if (!isWaitingForMore.value || status !== 'shown') {
+        if (!isWaitingForMore.value || status !== "shown") {
             return;
         }
 
         isWaitingForMore.value = false;
         await nextTick();
-        const first =
-            items.value?.[props.pages.firstNewRow]?.querySelector<HTMLElement>(
-                'a',
-            ) ?? null;
+        const first = items.value?.[props.pages.firstNewRow]?.querySelector<HTMLElement>("a") ?? null;
 
         if (first === null) {
-            emit('ended');
+            emit("ended");
 
             return;
         }
@@ -55,10 +52,8 @@ watch(
                     <Link
                         :href="task.url"
                         class="min-w-0 rounded-control text-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text [overflow-wrap:anywhere]"
-                        ><span class="font-mono text-small tabular-nums text-text-3"
-                            >Task {{ task.number }}</span
-                        >
-                        · {{ task.title }}</Link
+                        ><span class="font-mono text-small tabular-nums text-text-3">Task {{ task.number }}</span> ·
+                        {{ task.title }}</Link
                     >
                     <StateBadge :label="task.stateLabel" outlined />
                     <template v-if="task.hasWaits">
@@ -74,18 +69,12 @@ watch(
         <template v-if="pages.status === 'failed'">
             <p role="alert" class="flex items-center gap-2 text-small text-text-2">
                 <span>These tasks could not be read.</span>
-                <Button size="small" variant="bordered" @click="emit('retry')"
-                    >Retry</Button
-                >
+                <Button size="small" variant="bordered" @click="emit('retry')">Retry</Button>
             </p>
         </template>
         <template v-else-if="pages.nextAfter !== undefined">
             <div>
-                <Button
-                    size="small"
-                    variant="bordered"
-                    :pending="pages.status === 'loading'"
-                    @click="askMore"
+                <Button size="small" variant="bordered" :pending="pages.status === 'loading'" @click="askMore"
                     >Load more</Button
                 >
             </div>

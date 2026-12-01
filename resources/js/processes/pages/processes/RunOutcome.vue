@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { setLayoutProps } from '@inertiajs/vue3';
-import Button from '@library/Button';
-import PageHeader from '@library/PageHeader';
-import ReadReceipt from '@library/ReadReceipt';
-import { dateTime } from '@library/format';
-import { run as runRoute } from '@generated/routes/processes';
-import type { RunOutcomePage } from '@library/CoreTypes';
+import { setLayoutProps } from "@inertiajs/vue3";
+import Button from "@library/Button";
+import PageHeader from "@library/PageHeader";
+import ReadReceipt from "@library/ReadReceipt";
+import { dateTime } from "@library/format";
+import { run as runRoute } from "@generated/routes/processes";
+import type { RunOutcomePage } from "@library/CoreTypes";
 
 /**
  * A run's outcome as its notification shows it: its label, attempt and time, Open full run for a reader who may read
  * the run, and the receipt that marks the notification read.
  */
-defineProps<{ runId: RunOutcomePage['runId']; summary: RunOutcomePage['summary'] }>();
+defineProps<{ runId: RunOutcomePage["runId"]; summary: RunOutcomePage["summary"] }>();
 
-setLayoutProps({ title: 'Run outcome' });
+setLayoutProps({ title: "Run outcome" });
 </script>
 
 <template>
@@ -25,7 +25,9 @@ setLayoutProps({ title: 'Run outcome' });
         </PageHeader>
         <div class="space-y-3 px-4 pb-4" data-run-outcome>
             <template v-if="summary">
-                <p class="text-small text-text-3">Recorded <time :datetime="summary.completedAt">{{ dateTime(summary.completedAt) }}</time></p>
+                <p class="text-small text-text-3">
+                    Recorded <time :datetime="summary.completedAt">{{ dateTime(summary.completedAt) }}</time>
+                </p>
                 <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
                     <dt class="text-text-3">Outcome</dt>
                     <dd>{{ summary.label }}</dd>

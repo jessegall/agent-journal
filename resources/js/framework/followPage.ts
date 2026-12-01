@@ -9,33 +9,33 @@ const FOLLOW_PAUSE_MS = 2000;
  * ends it for good.
  */
 export function followPage(isOver: () => boolean): { stop: () => void } {
-  let isFollowing = true;
-  let awaitedRead = markDirty();
-  let pause: ReturnType<typeof setTimeout> | undefined;
+    let isFollowing = true;
+    let awaitedRead = markDirty();
+    let pause: ReturnType<typeof setTimeout> | undefined;
 
-  const stopWatching = watch(appliedReadGeneration, (applied) => {
-    if (!isFollowing || applied < awaitedRead) {
-      return;
+    const stopWatching = watch(appliedReadGeneration, (applied) => {
+        if (!isFollowing || applied < awaitedRead) {
+            return;
+        }
+
+        if (isOver()) {
+            stop();
+
+            return;
+        }
+
+        pause = setTimeout(() => {
+            if (isFollowing) {
+                awaitedRead = markDirty();
+            }
+        }, FOLLOW_PAUSE_MS);
+    });
+
+    function stop(): void {
+        isFollowing = false;
+        clearTimeout(pause);
+        stopWatching();
     }
 
-    if (isOver()) {
-      stop();
-
-      return;
-    }
-
-    pause = setTimeout(() => {
-      if (isFollowing) {
-        awaitedRead = markDirty();
-      }
-    }, FOLLOW_PAUSE_MS);
-  });
-
-  function stop(): void {
-    isFollowing = false;
-    clearTimeout(pause);
-    stopWatching();
-  }
-
-  return { stop };
+    return { stop };
 }

@@ -1,4 +1,4 @@
-import type { AccountListPageData } from '@library/CoreTypes';
+import type { AccountListPageData } from "@library/CoreTypes";
 
 /**
  * The account list with the account's row reading Removing, when the page lists accounts; any other page is left as
@@ -15,7 +15,7 @@ export function markedRemoving(
     return {
         accounts: {
             ...accounts,
-            rows: accounts.rows.map((row) => (row.id === id ? { ...row, state: 'removing' as const } : row)),
+            rows: accounts.rows.map((row) => (row.id === id ? { ...row, state: "removing" as const } : row)),
         },
     };
 }

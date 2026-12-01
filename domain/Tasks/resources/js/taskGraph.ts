@@ -1,4 +1,4 @@
-import type { TaskGraphEdge, TaskGraphNode } from '@generated/types/tasks';
+import type { TaskGraphEdge, TaskGraphNode } from "@generated/types/tasks";
 
 /**
  * Where the graph puts its nodes: a column for each depth of waiting, so a task always stands to the right of every
@@ -93,8 +93,8 @@ export function layoutOf(
 /**
  * The tasks reached from a task along the waits in one direction, the task itself not counted.
  */
-function reachedFrom(id: string, edges: TaskGraphEdge[], from: 'prerequisiteId' | 'dependentId'): Set<string> {
-    const to = from === 'prerequisiteId' ? 'dependentId' : 'prerequisiteId';
+function reachedFrom(id: string, edges: TaskGraphEdge[], from: "prerequisiteId" | "dependentId"): Set<string> {
+    const to = from === "prerequisiteId" ? "dependentId" : "prerequisiteId";
     const reached = new Set<string>();
     const pending = [id];
 
@@ -118,7 +118,7 @@ function reachedFrom(id: string, edges: TaskGraphEdge[], from: 'prerequisiteId' 
  * The task and everything it needs finished before it, and everything that needs it, followed both ways.
  */
 export function chainOf(id: string, edges: TaskGraphEdge[]): Set<string> {
-    return new Set([id, ...reachedFrom(id, edges, 'dependentId'), ...reachedFrom(id, edges, 'prerequisiteId')]);
+    return new Set([id, ...reachedFrom(id, edges, "dependentId"), ...reachedFrom(id, edges, "prerequisiteId")]);
 }
 
 /**
@@ -127,7 +127,7 @@ export function chainOf(id: string, edges: TaskGraphEdge[]): Set<string> {
 export function bottlenecksOf(nodes: TaskGraphNode[], edges: TaskGraphEdge[]): Set<string> {
     const waitingOnIt = nodes.map((node) => ({
         id: node.id,
-        count: reachedFrom(node.id, edges, 'prerequisiteId').size,
+        count: reachedFrom(node.id, edges, "prerequisiteId").size,
     }));
     const most = Math.max(0, ...waitingOnIt.map((entry) => entry.count));
 

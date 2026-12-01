@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Button from '@library/Button';
+import Button from "@library/Button";
 
 /**
  * A line saying what did not go through, with the button that tries it again.

@@ -18,7 +18,7 @@ export type LineKeyAnswers = {
  * Answers a key pressed on a line of a text view: an arrow steps, c comments, any other key is left alone.
  */
 export function answerLineKey(event: KeyboardEvent, answers: LineKeyAnswers): void {
-    const direction = ({ ArrowUp: -1, ArrowDown: 1 } as const)[event.key as 'ArrowUp' | 'ArrowDown'];
+    const direction = ({ ArrowUp: -1, ArrowDown: 1 } as const)[event.key as "ArrowUp" | "ArrowDown"];
 
     if (direction !== undefined) {
         event.preventDefault();
@@ -27,7 +27,7 @@ export function answerLineKey(event: KeyboardEvent, answers: LineKeyAnswers): vo
         return;
     }
 
-    if (isPlainKey(event, 'c')) {
+    if (isPlainKey(event, "c")) {
         event.preventDefault();
         answers.comment();
     }

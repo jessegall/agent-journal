@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { useAppContext } from '@library/appContext';
-import SwitchCase from '@library/SwitchCase';
-import type {
-    SignInAttemptData,
-    SignInMethodData,
-} from '@generated/types/accounts';
-import Spinner from '@library/Spinner';
-import ChosenSignIn from './ChosenSignIn.vue';
-import { completedTitle, endedMessage } from '../../../signIn';
+import { useAppContext } from "@library/appContext";
+import SwitchCase from "@library/SwitchCase";
+import type { SignInAttemptData, SignInMethodData } from "@generated/types/accounts";
+import Spinner from "@library/Spinner";
+import ChosenSignIn from "./ChosenSignIn.vue";
+import { completedTitle, endedMessage } from "../../../signIn";
 
 const { driverLabel } = useAppContext();
 
@@ -26,10 +23,7 @@ defineProps<{
 
 <template>
     <ChosenSignIn :driver="driver" :method="method" />
-    <div
-        class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center"
-        role="status"
-    >
+    <div class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center" role="status">
         <SwitchCase :value="attempt.status">
             <template #checking>
                 <Spinner large class="text-brand" />
@@ -37,8 +31,8 @@ defineProps<{
                     Checking the sign-in with {{ driverLabel(driver) }}…
                 </h4>
                 <p class="max-w-[340px] text-field leading-relaxed text-text-2">
-                    This usually takes a few seconds. You can close this window: the
-                    account appears in the list when it is ready.
+                    This usually takes a few seconds. You can close this window: the account appears in the list when it
+                    is ready.
                 </p>
             </template>
             <template #complete>
@@ -56,14 +50,8 @@ defineProps<{
                     }}</b>
                     is saved as a {{ driverLabel(driver) }} account.
                 </p>
-                <template
-                    v-if="
-                        accountIdentity !== null && accountIdentity !== accountName
-                    "
-                >
-                    <p class="text-small text-text-3">
-                        Signed in as {{ accountIdentity }}.
-                    </p>
+                <template v-if="accountIdentity !== null && accountIdentity !== accountName">
+                    <p class="text-small text-text-3">Signed in as {{ accountIdentity }}.</p>
                 </template>
             </template>
             <template #already_added>
@@ -78,9 +66,7 @@ defineProps<{
                 <p class="max-w-[340px] text-field leading-relaxed text-text-2">
                     <template v-if="accountName !== null">
                         It is
-                        <b class="font-medium [overflow-wrap:anywhere] text-text">{{
-                            accountName
-                        }}</b>
+                        <b class="font-medium [overflow-wrap:anywhere] text-text">{{ accountName }}</b>
                         in the list.
                     </template>
                     To renew it, choose Sign in again on the account.
@@ -99,7 +85,7 @@ defineProps<{
                     {{
                         method.isSecret
                             ? `Nothing was saved. Start again with another ${method.title.toLowerCase()}, or choose another way to sign in.`
-                            : 'Nothing was saved. Start again for a new sign-in page, or choose another way to sign in.'
+                            : "Nothing was saved. Start again for a new sign-in page, or choose another way to sign in."
                     }}
                 </p>
             </template>

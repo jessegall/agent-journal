@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { presenceHeartbeat } from './presenceHeartbeat';
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { presenceHeartbeat } from "./presenceHeartbeat";
 
 /**
  * A sender whose requests stay pending until the test answers them with a status, or fails them.
@@ -24,13 +24,13 @@ function heldSender() {
         },
         async fail(): Promise<void> {
             answers.shift();
-            failures.shift()?.(new Error('offline'));
+            failures.shift()?.(new Error("offline"));
             await vi.advanceTimersByTimeAsync(0);
         },
     };
 }
 
-describe('the presence heartbeat', () => {
+describe("the presence heartbeat", () => {
     beforeEach(() => {
         vi.useFakeTimers();
     });
@@ -39,7 +39,7 @@ describe('the presence heartbeat', () => {
         vi.useRealTimers();
     });
 
-    it('beats at once on start and once every interval', async () => {
+    it("beats at once on start and once every interval", async () => {
         const sender = heldSender();
         const heartbeat = presenceHeartbeat(sender.send, 30_000);
 
@@ -56,7 +56,7 @@ describe('the presence heartbeat', () => {
         heartbeat.stop();
     });
 
-    it('never has two beats in flight and does not replay skipped ticks', async () => {
+    it("never has two beats in flight and does not replay skipped ticks", async () => {
         const sender = heldSender();
         const heartbeat = presenceHeartbeat(sender.send, 30_000);
 
@@ -72,7 +72,7 @@ describe('the presence heartbeat', () => {
         heartbeat.stop();
     });
 
-    it('stops when the sign-in is refused', async () => {
+    it("stops when the sign-in is refused", async () => {
         for (const status of [401, 419]) {
             const sender = heldSender();
             const heartbeat = presenceHeartbeat(sender.send, 30_000);
@@ -86,7 +86,7 @@ describe('the presence heartbeat', () => {
         }
     });
 
-    it('keeps beating after a transient failure', async () => {
+    it("keeps beating after a transient failure", async () => {
         const sender = heldSender();
         const heartbeat = presenceHeartbeat(sender.send, 30_000);
 
@@ -101,7 +101,7 @@ describe('the presence heartbeat', () => {
         heartbeat.stop();
     });
 
-    it('beats at once when asked, and not after it stopped', async () => {
+    it("beats at once when asked, and not after it stopped", async () => {
         const sender = heldSender();
         const heartbeat = presenceHeartbeat(sender.send, 30_000);
 
@@ -117,7 +117,7 @@ describe('the presence heartbeat', () => {
         expect(sender.send).toHaveBeenCalledTimes(2);
     });
 
-    it('starting twice keeps one timer', async () => {
+    it("starting twice keeps one timer", async () => {
         const sender = heldSender();
         const heartbeat = presenceHeartbeat(sender.send, 30_000);
 

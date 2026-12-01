@@ -6,42 +6,42 @@ import RefusedSend from "./pages/chat/partials/RefusedSend.vue";
 import type { ConversationIntent } from "./composables/useConversationIntents";
 
 vi.mock("@generated/routes/chat", () => ({
-  history: () => ({ url: "/chat/history" }),
+    history: () => ({ url: "/chat/history" }),
 }));
 
 describe("the states of a send", () => {
-  it("shows a spinner while a message is sending", () => {
-    const intent = {
-      key: "a",
-      text: "Hello",
-      status: "sending",
-    } as ConversationIntent;
-    const view = mount(PendingMessage, { props: { intent } });
+    it("shows a spinner while a message is sending", () => {
+        const intent = {
+            key: "a",
+            text: "Hello",
+            status: "sending",
+        } as ConversationIntent;
+        const view = mount(PendingMessage, { props: { intent } });
 
-    expect(view.find('[aria-hidden="true"]').exists()).toBe(true);
-    expect(view.text()).toContain("Sending");
-  });
-
-  it("keeps a refused message with Retry, which restores its text, and Discard", async () => {
-    const view = mount(RefusedSend, {
-      props: {
-        entry: { intentKey: "a", text: "Hello" } as never,
-        reason: "Not delivered",
-      },
+        expect(view.find('[aria-hidden="true"]').exists()).toBe(true);
+        expect(view.text()).toContain("Sending");
     });
 
-    expect(view.text()).toContain("Hello");
+    it("keeps a refused message with Retry, which restores its text, and Discard", async () => {
+        const view = mount(RefusedSend, {
+            props: {
+                entry: { intentKey: "a", text: "Hello" } as never,
+                reason: "Not delivered",
+            },
+        });
 
-    await view
-      .findAll("button")
-      .find((button) => button.text() === "Retry")
-      ?.trigger("click");
-    await view
-      .findAll("button")
-      .find((button) => button.text() === "Discard")
-      ?.trigger("click");
+        expect(view.text()).toContain("Hello");
 
-    expect(view.emitted("restore")).toEqual([["a"]]);
-    expect(view.emitted("discard")).toEqual([["a"]]);
-  });
+        await view
+            .findAll("button")
+            .find((button) => button.text() === "Retry")
+            ?.trigger("click");
+        await view
+            .findAll("button")
+            .find((button) => button.text() === "Discard")
+            ?.trigger("click");
+
+        expect(view.emitted("restore")).toEqual([["a"]]);
+        expect(view.emitted("discard")).toEqual([["a"]]);
+    });
 });

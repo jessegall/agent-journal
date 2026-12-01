@@ -1,34 +1,34 @@
 // @vitest-environment happy-dom
-import { flushPromises, mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
-import { ref } from 'vue';
-import type { ChatData } from '@generated/types/chat';
-import { holdsContract, RECORDED } from '@library/testing/pageRequests';
-import type { SentRequest } from '@library/testing/pageRequests';
+import { flushPromises, mount } from "@vue/test-utils";
+import { describe, expect, it, vi } from "vitest";
+import { ref } from "vue";
+import type { ChatData } from "@generated/types/chat";
+import { holdsContract, RECORDED } from "@library/testing/pageRequests";
+import type { SentRequest } from "@library/testing/pageRequests";
 
 const sent: SentRequest[] = vi.hoisted(() => []);
 const revealedProps = ref(new Set<string>());
 
-vi.mock('@inertiajs/vue3', async () => (await import('@library/testing/pageRequests')).recordingInertia(sent));
-vi.mock('@library/notifications', () => ({
+vi.mock("@inertiajs/vue3", async () => (await import("@library/testing/pageRequests")).recordingInertia(sent));
+vi.mock("@library/notifications", () => ({
     LEASE_MILLISECONDS: 30_000,
     useNotifications: () => ({}),
 }));
-vi.mock('@library/protectedView', () => ({
+vi.mock("@library/protectedView", () => ({
     isRevealed: (prop: string) => revealedProps.value.has(prop),
     onPurge: () => () => undefined,
 }));
-vi.mock('../../../composables/useConversationIntents', () => ({
+vi.mock("../../../composables/useConversationIntents", () => ({
     useConversationIntents: () => ({
-        rows: (entries: unknown[]) => entries.map((entry) => ({ kind: 'entry', entry })),
+        rows: (entries: unknown[]) => entries.map((entry) => ({ kind: "entry", entry })),
         settle: () => undefined,
         recoveryEntries: () => [],
-        refusalOf: () => '',
-        announcement: { value: '' },
+        refusalOf: () => "",
+        announcement: { value: "" },
     }),
 }));
-vi.mock('../../../composables/useChatTimeline', async () => {
-    const { computed, ref } = await import('vue');
+vi.mock("../../../composables/useChatTimeline", async () => {
+    const { computed, ref } = await import("vue");
 
     return {
         useChatTimeline: (conversation: {
@@ -46,17 +46,17 @@ vi.mock('../../../composables/useChatTimeline', async () => {
         }),
     };
 });
-vi.mock('./MessageList.vue', () => ({ default: { name: 'MessageList', template: '<ol aria-label="Messages" />' } }));
-vi.mock('./DockStack.vue', () => ({ default: { template: '<div />' } }));
-vi.mock('./Composer.vue', () => ({ default: { template: '<form aria-label="Composer" />' } }));
-vi.mock('./ConversationMenu.vue', () => ({ default: { template: '<div />' } }));
-vi.mock('./ChatRoster.vue', () => ({ default: { template: '<div />' } }));
-vi.mock('./AgentSessionActions.vue', () => ({ default: { template: '<div />' } }));
-vi.mock('./VerifyingSessionCard.vue', () => ({ default: { template: '<div />' } }));
+vi.mock("./MessageList.vue", () => ({ default: { name: "MessageList", template: '<ol aria-label="Messages" />' } }));
+vi.mock("./DockStack.vue", () => ({ default: { template: "<div />" } }));
+vi.mock("./Composer.vue", () => ({ default: { template: '<form aria-label="Composer" />' } }));
+vi.mock("./ConversationMenu.vue", () => ({ default: { template: "<div />" } }));
+vi.mock("./ChatRoster.vue", () => ({ default: { template: "<div />" } }));
+vi.mock("./AgentSessionActions.vue", () => ({ default: { template: "<div />" } }));
+vi.mock("./VerifyingSessionCard.vue", () => ({ default: { template: "<div />" } }));
 
-const { default: ChatPane } = await import('./ChatPane.vue');
+const { default: ChatPane } = await import("./ChatPane.vue");
 
-const PROP = 'window_chat_conversation';
+const PROP = "window_chat_conversation";
 
 // The owner's group chat with one message the owner has not read yet.
 const chat = {
@@ -69,7 +69,7 @@ const chat = {
     conversation: {
         inboxId: RECORDED.inbox,
         agentId: null,
-        viewer: 'user:owner',
+        viewer: "user:owner",
         participants: [],
         capabilities: { canAdd: false, canRemove: false, canTransfer: false, canLeave: false, canClose: false },
         sessionId: null,
@@ -79,9 +79,9 @@ const chat = {
         entries: [
             {
                 id: RECORDED.message,
-                type: 'message',
+                type: "message",
                 author: `user:${RECORDED.member}`,
-                authorLabel: 'Bea',
+                authorLabel: "Bea",
                 message: { id: RECORDED.message, isReadByViewer: false },
             },
         ],
@@ -92,38 +92,38 @@ function pane() {
     return mount(ChatPane, {
         props: {
             chat,
-            agentUrl: () => '/chat',
-            questionUrl: () => '/chat?question=1',
+            agentUrl: () => "/chat",
+            questionUrl: () => "/chat?question=1",
             loadMore: () => undefined,
             protectedProp: PROP,
         },
     });
 }
 
-describe('the Inertia posts of the chat pane, as the page sends them', () => {
-    it('marks the rows it shows as read, and refuses a question asked of the viewer', async () => {
+describe("the Inertia posts of the chat pane, as the page sends them", () => {
+    it("marks the rows it shows as read, and refuses a question asked of the viewer", async () => {
         const shown = pane();
         revealedProps.value = new Set([PROP]);
         await flushPromises();
-        holdsContract('chat-read', sent.at(-1));
+        holdsContract("chat-read", sent.at(-1));
 
-        shown.findComponent({ name: 'MessageList' }).vm.$emit('decline', { id: RECORDED.question });
+        shown.findComponent({ name: "MessageList" }).vm.$emit("decline", { id: RECORDED.question });
         await flushPromises();
-        holdsContract('chat-refuse', sent.at(-1));
+        holdsContract("chat-refuse", sent.at(-1));
         shown.unmount();
     });
 
-    it('marks what it shows as read again when the user comes back to the page, with no link to press', async () => {
+    it("marks what it shows as read again when the user comes back to the page, with no link to press", async () => {
         const shown = pane();
         revealedProps.value = new Set([PROP]);
         await flushPromises();
         const before = sent.length;
-        vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+        vi.spyOn(document, "hasFocus").mockReturnValue(true);
 
-        window.dispatchEvent(new Event('focus'));
+        window.dispatchEvent(new Event("focus"));
         await flushPromises();
 
-        holdsContract('chat-read', sent.at(-1));
-        expect([sent.length - before, shown.text().includes('Read shown messages')]).toEqual([1, false]);
+        holdsContract("chat-read", sent.at(-1));
+        expect([sent.length - before, shown.text().includes("Read shown messages")]).toEqual([1, false]);
     });
 });

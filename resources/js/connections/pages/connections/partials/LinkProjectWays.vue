@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import Button from '@library/Button';
+import { computed, ref } from "vue";
+import Button from "@library/Button";
 
 /**
  * The ways to link a project: clone a Git repository (a public address needs no account or tunnel), choose its folder
@@ -8,12 +8,12 @@ import Button from '@library/Button';
  */
 const props = defineProps<{ canIssueLine: boolean }>();
 
-type Way = 'repository' | 'folder' | 'terminal';
+type Way = "repository" | "folder" | "terminal";
 
-const way = ref<Way>(props.canIssueLine ? 'terminal' : 'repository');
-const pickedFolder = ref('');
+const way = ref<Way>(props.canIssueLine ? "terminal" : "repository");
+const pickedFolder = ref("");
 const notice = ref<string | null>(null);
-const canPickFolders = computed(() => typeof window !== 'undefined' && 'showDirectoryPicker' in window);
+const canPickFolders = computed(() => typeof window !== "undefined" && "showDirectoryPicker" in window);
 
 function clearNotice(): void {
     notice.value = null;
@@ -23,19 +23,20 @@ async function chooseFolder(): Promise<void> {
     clearNotice();
 
     try {
-        const picker = (window as unknown as { showDirectoryPicker: (options: { mode: 'read' }) => Promise<{ name: string }> })
-            .showDirectoryPicker;
-        const folder = await picker({ mode: 'read' });
+        const picker = (
+            window as unknown as { showDirectoryPicker: (options: { mode: "read" }) => Promise<{ name: string }> }
+        ).showDirectoryPicker;
+        const folder = await picker({ mode: "read" });
         pickedFolder.value = folder.name;
-        way.value = 'folder';
+        way.value = "folder";
     } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') {
-            notice.value = 'No folder was chosen, so no line was made.';
+        if (error instanceof DOMException && error.name === "AbortError") {
+            notice.value = "No folder was chosen, so no line was made.";
 
             return;
         }
 
-        notice.value = 'This browser could not open the folder picker: use the terminal instead.';
+        notice.value = "This browser could not open the folder picker: use the terminal instead.";
     }
 }
 </script>

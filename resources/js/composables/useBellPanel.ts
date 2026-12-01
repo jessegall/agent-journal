@@ -1,4 +1,4 @@
-import { ref, shallowRef } from 'vue';
+import { ref, shallowRef } from "vue";
 
 /**
  * Whether the bell's list is open, shared by the bell and the controls that open it or return focus to it, such as

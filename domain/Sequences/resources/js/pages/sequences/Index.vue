@@ -1,40 +1,43 @@
 <script setup lang="ts">
-import { Link, setLayoutProps } from '@inertiajs/vue3';
-import Button from '@library/Button';
-import CreationButton from '@library/CreationButton';
-import EmptyState from '@library/EmptyState';
-import ListReaderLayout from '@library/ListReaderLayout';
-import ListRow from '@library/ListRow';
-import PageHeader from '@library/PageHeader';
-import { edit, index, newMethod as newSequence, sequence as sequenceRoute } from '@generated/routes/sequences';
-import type { SequencesPage } from '@generated/types/sequences';
-import SequenceEditor from './SequenceEditor.vue';
-import SequenceViews from './partials/SequenceViews.vue';
+import { Link, setLayoutProps } from "@inertiajs/vue3";
+import Button from "@library/Button";
+import CreationButton from "@library/CreationButton";
+import EmptyState from "@library/EmptyState";
+import ListReaderLayout from "@library/ListReaderLayout";
+import ListRow from "@library/ListRow";
+import PageHeader from "@library/PageHeader";
+import { edit, index, newMethod as newSequence, sequence as sequenceRoute } from "@generated/routes/sequences";
+import type { SequencesPage } from "@generated/types/sequences";
+import SequenceEditor from "./SequenceEditor.vue";
+import SequenceViews from "./partials/SequenceViews.vue";
 
 /**
  * The sequences, newest first, and beside them the one chosen with its steps, or the editor of a new sequence or of
  * the chosen one's steps.
  */
 defineProps<{
-    sequences: NonNullable<SequencesPage['sequences']>;
-    chosen: SequencesPage['chosen'];
-    editor: SequencesPage['editor'];
-    sequenceId: SequencesPage['sequenceId'];
-    canDraft: SequencesPage['canDraft'];
-    canReadRuns: SequencesPage['canReadRuns'];
+    sequences: NonNullable<SequencesPage["sequences"]>;
+    chosen: SequencesPage["chosen"];
+    editor: SequencesPage["editor"];
+    sequenceId: SequencesPage["sequenceId"];
+    canDraft: SequencesPage["canDraft"];
+    canReadRuns: SequencesPage["canReadRuns"];
 }>();
 
-setLayoutProps({ title: 'Sequences' });
+setLayoutProps({ title: "Sequences" });
 
 function detailOf(row: { stepCount: number; summary: string }): string {
-    const steps = row.stepCount === 1 ? '1 step' : `${row.stepCount} steps`;
+    const steps = row.stepCount === 1 ? "1 step" : `${row.stepCount} steps`;
 
-    return row.summary === '' ? steps : `${steps} · ${row.summary}`;
+    return row.summary === "" ? steps : `${steps} · ${row.summary}`;
 }
 </script>
 
 <template>
-    <ListReaderLayout :narrow-shows="chosen || editor ? 'reader' : 'list'" :back="{ href: index.url(), label: 'Sequences' }">
+    <ListReaderLayout
+        :narrow-shows="chosen || editor ? 'reader' : 'list'"
+        :back="{ href: index.url(), label: 'Sequences' }"
+    >
         <template #top>
             <PageHeader title="Sequences" :count="sequences.length">
                 <template #actions>
@@ -95,7 +98,9 @@ function detailOf(row: { stepCount: number; summary: string }): string {
                                 <span class="text-text-3">{{ place + 1 }}</span>
                                 <div>
                                     <p>{{ step.title }}</p>
-                                    <p class="text-small text-text-3">Runs when {{ step.runsWhen }} · done when {{ step.doneWhen }}</p>
+                                    <p class="text-small text-text-3">
+                                        Runs when {{ step.runsWhen }} · done when {{ step.doneWhen }}
+                                    </p>
                                 </div>
                             </li>
                         </template>

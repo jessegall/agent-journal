@@ -1,16 +1,13 @@
 <script setup lang="ts">
-import Input from '@library/Input';
-import Textarea from '@library/Textarea';
-import Button from '@library/Button';
-import type {
-    ProposalData,
-    RequestWindowData,
-} from '@generated/types/processes';
-import type { RequestPayload } from '@inertiajs/core';
-import { computed, nextTick, ref, useTemplateRef } from 'vue';
-import { approveProposal, approveSample as approveSampleRoute, rejectProposal } from '@generated/routes/processes';
-import { useHostProp } from '@library/hostProp';
-import { keyedPost } from '@library/keyedPost';
+import Input from "@library/Input";
+import Textarea from "@library/Textarea";
+import Button from "@library/Button";
+import type { ProposalData, RequestWindowData } from "@generated/types/processes";
+import type { RequestPayload } from "@inertiajs/core";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
+import { approveProposal, approveSample as approveSampleRoute, rejectProposal } from "@generated/routes/processes";
+import { useHostProp } from "@library/hostProp";
+import { keyedPost } from "@library/keyedPost";
 
 /**
  * The owner's actions on one request: approve one evidence sample, approve the proposal with its proven reader, or
@@ -22,22 +19,18 @@ const props = defineProps<{
     digest: string;
 }>();
 
-const reason = ref('');
-const readerRevision = ref('');
-const proof = ref('');
+const reason = ref("");
+const readerRevision = ref("");
+const proof = ref("");
 const host = useHostProp();
 const pending = ref(false);
 const failure = ref<string | null>(null);
-const alert = useTemplateRef<HTMLElement>('alert');
+const alert = useTemplateRef<HTMLElement>("alert");
 let lastRequest: { fingerprint: string; id: string } | undefined;
 const state = computed(() => props.data.request.state);
-const isCheck = computed(
-    () => props.proposal.revisions[0]?.contract.length > 0,
-);
+const isCheck = computed(() => props.proposal.revisions[0]?.contract.length > 0);
 const canApprove = computed(
-    () =>
-        props.proposal.state === 'pending' &&
-        (state.value === 'awaiting_approval' || !isCheck.value),
+    () => props.proposal.state === "pending" && (state.value === "awaiting_approval" || !isCheck.value),
 );
 
 function post(path: string, body: RequestPayload): void {
@@ -52,19 +45,27 @@ function post(path: string, body: RequestPayload): void {
     }
 
     pending.value = true;
-    keyedPost(path, body, lastRequest.id, {
-        onAccepted: () => {
-            lastRequest = undefined;
-            failure.value = null;
+    keyedPost(
+        path,
+        body,
+        lastRequest.id,
+        {
+            onAccepted: () => {
+                lastRequest = undefined;
+                failure.value = null;
+            },
+            onRefused: (reason) => {
+                lastRequest = undefined;
+                failure.value = reason;
+                void nextTick(() => alert.value?.focus());
+            },
+            onUncertain: () => {},
+            onFinish: () => {
+                pending.value = false;
+            },
         },
-        onRefused: (reason) => {
-            lastRequest = undefined;
-            failure.value = reason;
-            void nextTick(() => alert.value?.focus());
-        },
-        onUncertain: () => {},
-        onFinish: () => { pending.value = false; },
-    }, [host]);
+        [host],
+    );
 }
 
 function approveSample(): void {
@@ -78,9 +79,8 @@ function approve(): void {
     post(approveProposal.url({ proposal: props.proposal.id }), {
         expected_revision: props.proposal.currentRevision,
         expected_active_revision: props.data.activeRevision,
-        reader_revision:
-            readerRevision.value === '' ? null : readerRevision.value,
-        proof: proof.value === '' ? null : proof.value,
+        reader_revision: readerRevision.value === "" ? null : readerRevision.value,
+        proof: proof.value === "" ? null : proof.value,
         reason: reason.value,
     });
 }
@@ -93,23 +93,12 @@ function refuse(): void {
 </script>
 
 <template>
-    <form
-        class="flex flex-col gap-2"
-        aria-label="Review this proposal"
-        @submit.prevent="approve"
-    >
+    <form class="flex flex-col gap-2" aria-label="Review this proposal" @submit.prevent="approve">
         <template v-if="failure !== null">
-          <p ref="alert" tabindex="-1" role="alert">{{ failure }}</p>
+            <p ref="alert" tabindex="-1" role="alert">{{ failure }}</p>
         </template>
-        <template
-            v-if="
-                state === 'awaiting_sample_approval' ||
-                state === 'awaiting_proof'
-            "
-        >
-            <Button variant="bordered" @click="approveSample">
-                Allow one sample run of this exact line
-            </Button>
+        <template v-if="state === 'awaiting_sample_approval' || state === 'awaiting_proof'">
+            <Button variant="bordered" @click="approveSample"> Allow one sample run of this exact line </Button>
         </template>
         <template v-if="isCheck">
             <label class="flex flex-col">
@@ -132,10 +121,7 @@ function refuse(): void {
             <Button variant="bordered" @click="refuse">Reject</Button>
         </div>
         <template v-if="!canApprove">
-            <p>
-                You can approve once the request is ready for review; a check
-                first needs a checked reader.
-            </p>
+            <p>You can approve once the request is ready for review; a check first needs a checked reader.</p>
         </template>
     </form>
 </template>

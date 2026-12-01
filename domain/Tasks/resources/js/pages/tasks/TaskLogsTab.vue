@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
-import Button from '@library/Button';
-import SwitchCase from '@library/SwitchCase';
-import type { TaskLogsData, TaskStreamEntryData } from '@generated/types/tasks';
-import TaskLogFoundLine from './partials/TaskLogFoundLine.vue';
-import { taskStateLook } from '../../taskLooks';
-import { useTaskLogs } from '../../useTaskLogs';
+import { computed, onMounted } from "vue";
+import Button from "@library/Button";
+import SwitchCase from "@library/SwitchCase";
+import type { TaskLogsData, TaskStreamEntryData } from "@generated/types/tasks";
+import TaskLogFoundLine from "./partials/TaskLogFoundLine.vue";
+import { taskStateLook } from "../../taskLooks";
+import { useTaskLogs } from "../../useTaskLogs";
 
 /**
  * A task's Logs tab: its changes and its run's log lines in order, each with its time, author and run, the text as
@@ -15,19 +15,17 @@ import { useTaskLogs } from '../../useTaskLogs';
 const props = defineProps<{ logs: TaskLogsData | undefined }>();
 const found = computed(() => props.logs?.selected);
 
-const { logs, open, showOlder, revealWaiting, retry } = useTaskLogs(
-    () => props.logs,
-);
+const { logs, open, showOlder, revealWaiting, retry } = useTaskLogs(() => props.logs);
 
 onMounted(open);
 
 function runText(entry: TaskStreamEntryData): string {
-    return entry.runNumber === undefined ? 'Run unknown' : `Run ${entry.runNumber}`;
+    return entry.runNumber === undefined ? "Run unknown" : `Run ${entry.runNumber}`;
 }
 
 function changeText(entry: TaskStreamEntryData): string {
     if (entry.fromState === undefined || entry.toState === undefined) {
-        return '';
+        return "";
     }
 
     return `${taskStateLook[entry.fromState].label} to ${taskStateLook[entry.toState].label}`;
@@ -37,16 +35,10 @@ function changeText(entry: TaskStreamEntryData): string {
 <template>
     <div class="flex flex-col gap-2">
         <p role="status" class="sr-only">
-            {{
-                logs.waiting.length > 0
-                    ? `${logs.waiting.length} new log entries`
-                    : ''
-            }}
+            {{ logs.waiting.length > 0 ? `${logs.waiting.length} new log entries` : "" }}
         </p>
         <template v-if="props.logs?.isSelectedGone === true">
-            <p role="status" class="text-small text-text-3">
-                That log line is no longer available.
-            </p>
+            <p role="status" class="text-small text-text-3">That log line is no longer available.</p>
         </template>
         <template v-if="found !== undefined">
             <TaskLogFoundLine :run="runText(found)" :entry="found" />
@@ -59,12 +51,10 @@ function changeText(entry: TaskStreamEntryData): string {
                 <p role="alert" class="flex items-center gap-2 text-small text-text-2">
                     <span>{{
                         logs.entries.length > 0
-                            ? 'Showing the entries read before the connection was lost.'
-                            : 'The logs could not be read.'
+                            ? "Showing the entries read before the connection was lost."
+                            : "The logs could not be read."
                     }}</span>
-                    <Button size="small" variant="bordered" @click="retry"
-                        >Retry</Button
-                    >
+                    <Button size="small" variant="bordered" @click="retry">Retry</Button>
                 </p>
             </template>
         </SwitchCase>
@@ -77,11 +67,7 @@ function changeText(entry: TaskStreamEntryData): string {
         <template v-if="logs.entries.length > 0">
             <template v-if="logs.olderBefore !== undefined">
                 <div>
-                    <Button
-                        size="small"
-                        variant="bordered"
-                        :pending="logs.status === 'loading'"
-                        @click="showOlder"
+                    <Button size="small" variant="bordered" :pending="logs.status === 'loading'" @click="showOlder"
                         >Show older</Button
                     >
                 </div>
@@ -93,16 +79,12 @@ function changeText(entry: TaskStreamEntryData): string {
                 <template v-for="entry in logs.entries" :key="entry.id">
                     <li class="flex flex-col gap-0.5 border-l-2 border-border pl-2">
                         <span class="flex flex-wrap gap-x-2 text-small text-text-3">
-                            <time :datetime="entry.at">{{
-                                new Date(entry.at).toLocaleString()
-                            }}</time>
+                            <time :datetime="entry.at">{{ new Date(entry.at).toLocaleString() }}</time>
                             <span>{{ entry.actorType }} {{ entry.actorId }}</span>
                             <span class="tabular-nums">{{ runText(entry) }}</span>
                         </span>
                         <template v-if="entry.type === 'change'">
-                            <span class="text-small font-medium text-text-2">{{
-                                changeText(entry)
-                            }}</span>
+                            <span class="text-small font-medium text-text-2">{{ changeText(entry) }}</span>
                         </template>
                         <template v-if="entry.text !== undefined">
                             <p

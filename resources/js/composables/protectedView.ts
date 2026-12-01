@@ -1,9 +1,9 @@
-import { router, usePage } from '@inertiajs/vue3';
-import { useAppContext } from '@/framework/appContext';
-import { LOADER_HEADER } from '@/framework/loaders';
-import type { ActiveVisit, PendingVisit } from '@inertiajs/core';
-import { HttpCancelledError, interceptors } from '@inertiajs/core';
-import { ref } from 'vue';
+import { router, usePage } from "@inertiajs/vue3";
+import { useAppContext } from "@/framework/appContext";
+import { LOADER_HEADER } from "@/framework/loaders";
+import type { ActiveVisit, PendingVisit } from "@inertiajs/core";
+import { HttpCancelledError, interceptors } from "@inertiajs/core";
+import { ref } from "vue";
 
 /**
  * The generation of what the browser may show from protected sources. It moves on at once when a grant may have been
@@ -28,7 +28,7 @@ type VisitScope = {
  */
 const revealed = ref(new Map<string, VisitScope>());
 
-const EVERY_PROP = '*';
+const EVERY_PROP = "*";
 
 const started = new Map<string, VisitScope>();
 const discarded = new Set<string>();
@@ -41,8 +41,11 @@ export function protectVisitResponses(): void {
         // for the same loaderFailure prop, never makes it stale.
         const isLoaderCall = LOADER_HEADER in visit.headers;
         const rejectStale = () => {
-            if (scope !== undefined && !scope.props.includes(EVERY_PROP)
-                && (!hasSameScope(scope) || (!isLoaderCall && !isLatest(scope)))) {
+            if (
+                scope !== undefined &&
+                !scope.props.includes(EVERY_PROP) &&
+                (!hasSameScope(scope) || (!isLoaderCall && !isLatest(scope)))
+            ) {
                 discarded.add(visit.id);
                 throw new HttpCancelledError();
             }
@@ -84,7 +87,7 @@ function currentScope(props: string[]): VisitScope {
  * The page an address shows: its path and query.
  */
 function pageAddressOf(url: string): string {
-    const address = new URL(url, 'http://journal.local');
+    const address = new URL(url, "http://journal.local");
 
     return `${address.pathname}${address.search}`;
 }
@@ -99,23 +102,29 @@ function isLatest(scope: VisitScope): boolean {
     return scope.visitId === undefined || scope.props.every((prop) => latestVisit.get(prop) === scope.visitId);
 }
 
-router.on('before', () => {
+router.on("before", () => {
     inFlightReads.forEach((read) => read.cancel());
     inFlightReads.clear();
 });
-router.on('start', (event: CustomEvent<{ visit: PendingVisit }>) => {
+router.on("start", (event: CustomEvent<{ visit: PendingVisit }>) => {
     const visit = event.detail.visit;
     const props = visit.only.length === 0 ? [EVERY_PROP] : visit.only;
     props.forEach((prop) => latestVisit.set(prop, visit.id));
     started.set(visit.id, { ...currentScope(props), visitId: visit.id });
 });
-router.on('finish', (event: CustomEvent<{ visit: ActiveVisit }>) => {
+router.on("finish", (event: CustomEvent<{ visit: ActiveVisit }>) => {
     const visit = event.detail.visit;
     const scope = started.get(visit.id);
     started.delete(visit.id);
 
-    if (discarded.delete(visit.id) || scope === undefined || !visit.completed
-        || visit.cancelled || visit.interrupted || !isLatest(scope)) {
+    if (
+        discarded.delete(visit.id) ||
+        scope === undefined ||
+        !visit.completed ||
+        visit.cancelled ||
+        visit.interrupted ||
+        !isLatest(scope)
+    ) {
         return;
     }
 

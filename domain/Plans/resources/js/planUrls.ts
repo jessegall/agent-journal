@@ -1,4 +1,4 @@
-import type { PlanFiltersData } from '@generated/types/plans';
+import type { PlanFiltersData } from "@generated/types/plans";
 
 /**
  * The plans window's filters as the page's query string reads them.

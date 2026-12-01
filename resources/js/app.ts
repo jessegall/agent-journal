@@ -1,27 +1,27 @@
-import { createInertiaApp } from '@inertiajs/vue3';
-import type { DefineComponent } from 'vue';
-import { liveTransport } from '@/framework/liveTransport';
-import { pressedButtons } from '@/framework/pressedButtons';
-import { serializeReloads } from '@/framework/serialReloads';
-import AppSidebarLayout from '@/components/layout/AppSidebarLayout.vue';
-import { followProjectChoice } from '@/composables/useProject';
-import { protectVisitResponses } from '@/composables/protectedView';
+import { createInertiaApp } from "@inertiajs/vue3";
+import type { DefineComponent } from "vue";
+import { liveTransport } from "@/framework/liveTransport";
+import { pressedButtons } from "@/framework/pressedButtons";
+import { serializeReloads } from "@/framework/serialReloads";
+import AppSidebarLayout from "@/components/layout/AppSidebarLayout.vue";
+import { followProjectChoice } from "@/composables/useProject";
+import { protectVisitResponses } from "@/composables/protectedView";
 
-const appName = import.meta.env.VITE_APP_NAME || 'Journal';
+const appName = import.meta.env.VITE_APP_NAME || "Journal";
 
 /**
  * The pages that sit outside the app shell: signing in.
  */
-const pagesWithoutShell = new Set(['login/Index']);
+const pagesWithoutShell = new Set(["login/Index"]);
 
 // Every page is a controller's page object drawn by a Vue file under a pages folder, core's or a domain's, found by
 // its path under that folder.
 const pages = Object.fromEntries(
     Object.entries({
-        ...import.meta.glob<{ default: DefineComponent }>('./pages/**/*.vue'),
-        ...import.meta.glob<{ default: DefineComponent }>('./*/pages/**/*.vue'),
-        ...import.meta.glob<{ default: DefineComponent }>('../../domain/*/resources/js/pages/**/*.vue'),
-    }).map(([file, load]) => [file.replace(/^.*?\/pages\//, '').replace(/\.vue$/, ''), load]),
+        ...import.meta.glob<{ default: DefineComponent }>("./pages/**/*.vue"),
+        ...import.meta.glob<{ default: DefineComponent }>("./*/pages/**/*.vue"),
+        ...import.meta.glob<{ default: DefineComponent }>("../../domain/*/resources/js/pages/**/*.vue"),
+    }).map(([file, load]) => [file.replace(/^.*?\/pages\//, "").replace(/\.vue$/, ""), load]),
 );
 
 pressedButtons.watch();
@@ -35,7 +35,7 @@ void createInertiaApp({
     layout: (name) => (pagesWithoutShell.has(name) ? null : AppSidebarLayout),
     // The thin progress bar shows at once on every navigation, so a pressed link answers within a frame.
     progress: {
-        color: '#5e64c9',
+        color: "#5e64c9",
         delay: 0,
     },
     // Live props listen on the tab's one connection; a hidden tab pauses them and reads them again when shown.

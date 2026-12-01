@@ -10,13 +10,10 @@ const props = defineProps<{ card: DockCardEnvelope }>();
 </script>
 
 <template>
-  <template v-if="props.card.root">
-    <DockPart
-      :node="props.card.root"
-      :path="`${props.card.placementId}/${props.card.root.key}`"
-    />
-  </template>
-  <template v-else>
-    <p class="truncate text-small text-text-2">{{ props.card.safeSummary }}</p>
-  </template>
+    <template v-if="props.card.root">
+        <DockPart :node="props.card.root" :path="`${props.card.placementId}/${props.card.root.key}`" />
+    </template>
+    <template v-else>
+        <p class="truncate text-small text-text-2">{{ props.card.safeSummary }}</p>
+    </template>
 </template>

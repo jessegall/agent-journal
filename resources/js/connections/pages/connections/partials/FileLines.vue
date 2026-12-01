@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { useHostProp } from '@library/hostProp';
-import type { FileThreadData } from '@generated/types/connections';
-import CodeLine from '@library/CodeLine';
-import CommentBar from '@library/CommentBar';
-import CommentThread from '@library/CommentThread';
-import LineCommentable from '@library/LineCommentable';
-import Toggle from '@library/Toggle';
-import { keyedPost } from '@library/keyedPost';
-import { draftFor, sendLineComment } from '@library/lineComments';
-import { computed, ref } from 'vue';
-import RetryLine from './RetryLine.vue';
+import { useHostProp } from "@library/hostProp";
+import type { FileThreadData } from "@generated/types/connections";
+import CodeLine from "@library/CodeLine";
+import CommentBar from "@library/CommentBar";
+import CommentThread from "@library/CommentThread";
+import LineCommentable from "@library/LineCommentable";
+import Toggle from "@library/Toggle";
+import { keyedPost } from "@library/keyedPost";
+import { draftFor, sendLineComment } from "@library/lineComments";
+import { computed, ref } from "vue";
+import RetryLine from "./RetryLine.vue";
 
 /**
  * A file's lines a reader comments on: select lines, then Comment, and the bar opens under the last one; the draft is
@@ -29,10 +29,13 @@ const props = defineProps<{
 }>();
 const hostProp = useHostProp();
 
-const state = ref<'idle' | 'sending' | 'failed'>('idle');
+const state = ref<"idle" | "sending" | "failed">("idle");
 const isForRecipient = ref(props.recipientId !== null);
 // The message telling the agent about a saved comment that could not be sent, kept so Send again sends that one.
-const untold = ref<{ key: string; message: { agent: string; path: string; first_line: number; last_line: number; comment: string } } | null>(null);
+const untold = ref<{
+    key: string;
+    message: { agent: string; path: string; first_line: number; last_line: number; comment: string };
+} | null>(null);
 
 function message(): void {
     if (untold.value === null) {
@@ -58,11 +61,11 @@ function rangeWords(from: number, to: number): string {
 function send(from: number, to: number, close: () => void): void {
     const comment = draftFor(props.target, props.version, from, to).text;
 
-    state.value = 'sending';
+    state.value = "sending";
     sendLineComment(props.commentAddress, props.target, props.version, from, to, {
         only: [hostProp],
         onSent: () => {
-            state.value = 'idle';
+            state.value = "idle";
             close();
 
             if (isForRecipient.value && props.recipientId !== null) {
@@ -73,7 +76,7 @@ function send(from: number, to: number, close: () => void): void {
                 message();
             }
         },
-        onFailed: () => (state.value = 'failed'),
+        onFailed: () => (state.value = "failed"),
     });
 }
 </script>
@@ -103,7 +106,11 @@ function send(from: number, to: number, close: () => void): void {
                     :lines="rangeWords(thread.firstLine, thread.lastLine)"
                     :text="thread.comments[0]?.body ?? ''"
                     :is-sent="true"
-                    :replies="thread.comments.slice(1).map((reply, index) => ({ id: index, author: reply.author, text: reply.body }))"
+                    :replies="
+                        thread.comments
+                            .slice(1)
+                            .map((reply, index) => ({ id: index, author: reply.author, text: reply.body }))
+                    "
                     :has-receipt="false"
                     :can-reply="false"
                     :can-open-chat="false"

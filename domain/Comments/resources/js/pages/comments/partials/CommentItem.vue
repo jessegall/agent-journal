@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { RecordCommentView, TextCommentView } from '@generated/types/comments';
-import SwitchItem from '@library/SwitchItem';
-import TextLink from '@library/TextLink';
+import type { RecordCommentView, TextCommentView } from "@generated/types/comments";
+import SwitchItem from "@library/SwitchItem";
+import TextLink from "@library/TextLink";
 
 /**
  * One comment in a list: who left it and when, what it is about, and its text. A whole-record comment offers to open
@@ -31,14 +31,8 @@ const comment = props.item.comment;
             </template>
             <template #text="{ item: text }">
                 <TextLink class="self-start text-small" @click="$emit('open', comment.id)">
-                    On {{ text.anchor.versionLabel }}, lines
-                    {{ text.anchor.firstLine }}–{{ text.anchor.lastLine }}
-                    <template
-                        v-if="
-                            currentVersion !== undefined &&
-                            text.anchor.versionId !== currentVersion
-                        "
-                    >
+                    On {{ text.anchor.versionLabel }}, lines {{ text.anchor.firstLine }}–{{ text.anchor.lastLine }}
+                    <template v-if="currentVersion !== undefined && text.anchor.versionId !== currentVersion">
                         (on an older version): open where it was</template
                     >
                 </TextLink>

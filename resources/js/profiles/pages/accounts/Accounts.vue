@@ -23,10 +23,10 @@ import { accountTypeOf, measuredWindowsOf, stateToneOf, stateWordOf, windowLabel
  * sign-in beside the list, and choosing an account reads it there.
  */
 defineProps<{
-  chosen: AccountsPage["chosen"];
-  back: AccountsPage["back"];
-  accounts: NonNullable<AccountsPage["accounts"]>;
-  reader: AccountsPage["reader"];
+    chosen: AccountsPage["chosen"];
+    back: AccountsPage["back"];
+    accounts: NonNullable<AccountsPage["accounts"]>;
+    reader: AccountsPage["reader"];
 }>();
 const { visit } = useListQuery();
 const { driverLabel } = useAppContext();
@@ -34,82 +34,92 @@ const { driverLabel } = useAppContext();
 setLayoutProps({ title: "Accounts" });
 
 function detailOf(row: AccountRowData): string {
-  const type = accountTypeOf(row.signIn.method, driverLabel(row.driver));
+    const type = accountTypeOf(row.signIn.method, driverLabel(row.driver));
 
-  return row.isStartDefault ? `${type} · default for new starts` : type;
+    return row.isStartDefault ? `${type} · default for new starts` : type;
 }
 
 function usageOf(row: AccountRowData): { value: number; tip: string } | null {
-  const windows = measuredWindowsOf(row);
-  if (windows.length === 0) return null;
+    const windows = measuredWindowsOf(row);
+    if (windows.length === 0) return null;
 
-  return {
-    value: Math.max(...windows.map((window) => window.usedPercent ?? 0)),
-    tip: windows.map((window) => `${windowLabelOf(window)} ${Math.round(window.usedPercent ?? 0)}% used`).join(" · "),
-  };
+    return {
+        value: Math.max(...windows.map((window) => window.usedPercent ?? 0)),
+        tip: windows
+            .map((window) => `${windowLabelOf(window)} ${Math.round(window.usedPercent ?? 0)}% used`)
+            .join(" · "),
+    };
 }
 
 const adding = () => visit({ add: "1", account: null });
 </script>
 
 <template>
-  <ListReaderLayout
-    :narrow-shows="accounts.addForm || reader ? 'reader' : 'list'"
-    :back="{ href: accountsRoute.url(), label: 'Accounts' }"
-  >
-    <template #top>
-      <PageHeader title="Accounts" :count="accounts.total">
-        <template #actions>
-          <template v-if="back">
-            <Button :href="back" size="small">Back</Button>
-          </template>
-          <Button variant="primary" size="small" data-add-account @click="adding">Add account</Button>
-        </template>
-      </PageHeader>
-    </template>
-    <template #list>
-      <template v-if="accounts.rows.length === 0">
-        <EmptyState title="No accounts yet" text="Agents run on an account. Add a Claude Code or Codex account so they can start work." icon="account">
-          <Button size="small" @click="adding">Add account</Button>
-        </EmptyState>
-      </template>
-      <template v-else>
-        <ul role="list" data-accounts>
-          <template v-for="row in accounts.rows" :key="row.id">
-            <li>
-              <ListRow
-                variant="two"
-                opens
-                :selected="row.id === chosen"
-                :data-account-row="row.id"
-                @click="visit({ account: row.id, add: null, usage_page: null })"
-              >
-                <template #lead><DriverMark :driver="row.driver" /></template>
-                <template #title>{{ row.label }}</template>
-                <template #subline>{{ detailOf(row) }}</template>
-                <template #trail>
-                  <template v-if="usageOf(row)">
-                    <UsageMeter variant="row" :value="usageOf(row)?.value" :tip="usageOf(row)?.tip" />
-                  </template>
-                  <StateBadge :label="stateWordOf(row)" :tone="stateToneOf(row)" />
+    <ListReaderLayout
+        :narrow-shows="accounts.addForm || reader ? 'reader' : 'list'"
+        :back="{ href: accountsRoute.url(), label: 'Accounts' }"
+    >
+        <template #top>
+            <PageHeader title="Accounts" :count="accounts.total">
+                <template #actions>
+                    <template v-if="back">
+                        <Button :href="back" size="small">Back</Button>
+                    </template>
+                    <Button variant="primary" size="small" data-add-account @click="adding">Add account</Button>
                 </template>
-              </ListRow>
-            </li>
-          </template>
-        </ul>
-        <ListPager :page="accounts.page" :last-page="accounts.lastPage" />
-      </template>
-    </template>
-    <template #reader>
-      <template v-if="accounts.addForm">
-        <AddAccountPart v-bind="accounts.addForm" />
-      </template>
-      <template v-else-if="reader">
-        <AccountReader :reader="reader" />
-      </template>
-      <template v-else>
-        <EmptyState title="No account selected." />
-      </template>
-    </template>
-  </ListReaderLayout>
+            </PageHeader>
+        </template>
+        <template #list>
+            <template v-if="accounts.rows.length === 0">
+                <EmptyState
+                    title="No accounts yet"
+                    text="Agents run on an account. Add a Claude Code or Codex account so they can start work."
+                    icon="account"
+                >
+                    <Button size="small" @click="adding">Add account</Button>
+                </EmptyState>
+            </template>
+            <template v-else>
+                <ul role="list" data-accounts>
+                    <template v-for="row in accounts.rows" :key="row.id">
+                        <li>
+                            <ListRow
+                                variant="two"
+                                opens
+                                :selected="row.id === chosen"
+                                :data-account-row="row.id"
+                                @click="visit({ account: row.id, add: null, usage_page: null })"
+                            >
+                                <template #lead><DriverMark :driver="row.driver" /></template>
+                                <template #title>{{ row.label }}</template>
+                                <template #subline>{{ detailOf(row) }}</template>
+                                <template #trail>
+                                    <template v-if="usageOf(row)">
+                                        <UsageMeter
+                                            variant="row"
+                                            :value="usageOf(row)?.value"
+                                            :tip="usageOf(row)?.tip"
+                                        />
+                                    </template>
+                                    <StateBadge :label="stateWordOf(row)" :tone="stateToneOf(row)" />
+                                </template>
+                            </ListRow>
+                        </li>
+                    </template>
+                </ul>
+                <ListPager :page="accounts.page" :last-page="accounts.lastPage" />
+            </template>
+        </template>
+        <template #reader>
+            <template v-if="accounts.addForm">
+                <AddAccountPart v-bind="accounts.addForm" />
+            </template>
+            <template v-else-if="reader">
+                <AccountReader :reader="reader" />
+            </template>
+            <template v-else>
+                <EmptyState title="No account selected." />
+            </template>
+        </template>
+    </ListReaderLayout>
 </template>

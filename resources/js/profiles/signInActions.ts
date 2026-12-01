@@ -1,27 +1,18 @@
-import type {
-    SignInAttemptData,
-    SignInMethod,
-    SignInReceiptData,
-} from '@generated/types/accounts';
-import {
-    cancelSignIn,
-    signInAgain,
-    startSignIn,
-    submitCode,
-} from '@generated/routes/accounts';
-import { router, useForm } from '@inertiajs/vue3';
-import { formSendingHooks } from '@library/usePageChanges';
-import type { Ref } from 'vue';
-import { onBeforeUnmount, ref, watch } from 'vue';
-import { readChallenge, readReceipt } from './signIn';
-import type { ReceiptTarget } from './signIn';
-import type { SignInChallenge } from './signIn';
+import type { SignInAttemptData, SignInMethod, SignInReceiptData } from "@generated/types/accounts";
+import { cancelSignIn, signInAgain, startSignIn, submitCode } from "@generated/routes/accounts";
+import { router, useForm } from "@inertiajs/vue3";
+import { formSendingHooks } from "@library/usePageChanges";
+import type { Ref } from "vue";
+import { onBeforeUnmount, ref, watch } from "vue";
+import { readChallenge, readReceipt } from "./signIn";
+import type { ReceiptTarget } from "./signIn";
+import type { SignInChallenge } from "./signIn";
 
 /**
  * How each wizard request reloads after it: only the page's own data, keeping the page and the open wizard as they are.
  */
 const KEEP_THE_WIZARD = {
-    only: ['page'],
+    only: ["page"],
     preserveScroll: true,
     preserveState: true,
 };
@@ -32,10 +23,10 @@ const KEEP_THE_WIZARD = {
  * cancelled or left.
  */
 export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
-    const start = useForm({ method: '' });
+    const start = useForm({ method: "" });
     const again = useForm({});
     const cancelling = useForm({});
-    const answer = useForm({ code: '' });
+    const answer = useForm({ code: "" });
     const challenge = ref<SignInChallenge>({ address: null, code: null });
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -49,9 +40,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
      * How the last challenge read went: still reading, read, failed to reach the journal (Retry), or refused because
      * the reader may no longer see the sign-in, which clears every private field and challenge at once.
      */
-    const challengeRead = ref<'reading' | 'read' | 'failed' | 'denied'>(
-        'reading',
-    );
+    const challengeRead = ref<"reading" | "read" | "failed" | "denied">("reading");
 
     /**
      * A start whose reply was lost, of a new account or of an account again: its request key is read back until the
@@ -68,17 +57,14 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
     } | null = null;
     let receiptTimer: ReturnType<typeof setTimeout> | undefined;
 
-    async function reconnect(
-        key: string,
-        target: ReceiptTarget,
-    ): Promise<void> {
+    async function reconnect(key: string, target: ReceiptTarget): Promise<void> {
         const receipt = await readReceipt(key, target);
 
         if (lastStart?.key !== key) {
             return;
         }
 
-        if (receipt === null || receipt.status === 'pending') {
+        if (receipt === null || receipt.status === "pending") {
             receiptTimer = setTimeout(() => void reconnect(key, target), 2000);
 
             return;
@@ -86,26 +72,20 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
 
         isReconnecting.value = false;
 
-        if (receipt.status === 'started') {
+        if (receipt.status === "started") {
             reconnected.value = receipt;
 
             return;
         }
 
-        if (receipt.status === 'refused') {
-            start.setError(
-                'method',
-                receipt.refusal ?? 'The sign-in could not start.',
-            );
+        if (receipt.status === "refused") {
+            start.setError("method", receipt.refusal ?? "The sign-in could not start.");
 
             return;
         }
 
         lastStart.isAbsent = true;
-        start.setError(
-            'method',
-            'The sign-in did not start. Continue to try again.',
-        );
+        start.setError("method", "The sign-in did not start. Continue to try again.");
     }
 
     /**
@@ -114,37 +94,31 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
      */
     let generation = 0;
 
-    async function pollChallenge(
-        attemptId: string,
-        asked = generation,
-    ): Promise<void> {
+    async function pollChallenge(attemptId: string, asked = generation): Promise<void> {
         const read = await readChallenge(attemptId);
 
         if (asked !== generation || followed.value?.id !== attemptId) {
             return;
         }
 
-        if (read.status === 'denied') {
+        if (read.status === "denied") {
             forget();
-            challengeRead.value = 'denied';
+            challengeRead.value = "denied";
 
             return;
         }
 
-        if (read.status === 'failed') {
-            challengeRead.value = 'failed';
+        if (read.status === "failed") {
+            challengeRead.value = "failed";
 
             return;
         }
 
-        challengeRead.value = 'read';
+        challengeRead.value = "read";
         challenge.value = read.challenge;
 
         if (read.challenge.address === null) {
-            timer = setTimeout(
-                () => void pollChallenge(attemptId, asked),
-                2000,
-            );
+            timer = setTimeout(() => void pollChallenge(attemptId, asked), 2000);
         }
     }
 
@@ -154,7 +128,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
      */
     function retryChallenge(): void {
         if (followed.value !== undefined) {
-            challengeRead.value = 'reading';
+            challengeRead.value = "reading";
             void pollChallenge(followed.value.id);
         }
     }
@@ -164,7 +138,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
         clearTimeout(timer);
         challenge.value = { address: null, code: null };
         isAnswerLost.value = false;
-        challengeRead.value = 'reading';
+        challengeRead.value = "reading";
         answer.reset();
         answer.clearErrors();
     }
@@ -172,10 +146,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
     watch(
         () => followed.value?.status,
         (state) => {
-            if (
-                state !== undefined &&
-                !['starting', 'waiting', 'checking'].includes(state)
-            ) {
+            if (state !== undefined && !["starting", "waiting", "checking"].includes(state)) {
                 clearTimeout(timer);
                 challenge.value = { address: null, code: null };
             }
@@ -203,16 +174,12 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
     /**
      * The request key a start goes under: the key of the same start the receipt shows never happened, else a new one.
      */
-    function keyFor(
-        target: ReceiptTarget,
-        method: SignInMethod | null,
-    ): string {
+    function keyFor(target: ReceiptTarget, method: SignInMethod | null): string {
         const isRetry =
             lastStart?.isAbsent === true &&
             JSON.stringify(lastStart.target) === JSON.stringify(target) &&
             lastStart.method === method;
-        const key =
-            isRetry && lastStart !== null ? lastStart.key : crypto.randomUUID();
+        const key = isRetry && lastStart !== null ? lastStart.key : crypto.randomUUID();
         lastStart = { key, target, method, isAbsent: false };
 
         return key;
@@ -227,7 +194,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
 
         return {
             ...KEEP_THE_WIZARD,
-            headers: { 'Idempotency-Key': key },
+            headers: { "Idempotency-Key": key },
             ...sending,
             onSuccess: () => (isAnswered = true),
             onError: () => (isAnswered = true),
@@ -253,9 +220,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
         const target = { driver };
         const key = keyFor(target, method);
 
-        start
-            .transform(() => ({ driver, method }))
-            .submit(startSignIn(), startOptions(key, target));
+        start.transform(() => ({ driver, method })).submit(startSignIn(), startOptions(key, target));
     }
 
     /**
@@ -267,10 +232,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
         reconnected.value = null;
         const target = { account: accountId };
 
-        again.submit(
-            signInAgain({ account: accountId }),
-            startOptions(keyFor(target, null), target),
-        );
+        again.submit(signInAgain({ account: accountId }), startOptions(keyFor(target, null), target));
     }
 
     /**
@@ -284,7 +246,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
         // A sent code or secret is never kept: it clears on success, on a refusal and on a lost reply alike.
         answer.submit(submitCode({ attempt: attemptId }), {
             ...KEEP_THE_WIZARD,
-            headers: { 'Idempotency-Key': crypto.randomUUID() },
+            headers: { "Idempotency-Key": crypto.randomUUID() },
             ...sending,
             onSuccess: () => {
                 isAnswered = true;
@@ -292,13 +254,13 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
             },
             onError: () => {
                 isAnswered = true;
-                answer.reset('code');
+                answer.reset("code");
             },
             onFinish: () => {
                 sending.onFinish();
 
                 if (!isAnswered) {
-                    answer.reset('code');
+                    answer.reset("code");
                     isAnswerLost.value = true;
                     router.reload(KEEP_THE_WIZARD);
                 }
@@ -310,10 +272,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
      * Asks the host to cancel the attempt and says once whether it was: its challenge goes only when the cancel is
      * acknowledged, and a refused or lost reply keeps the attempt as it was.
      */
-    function cancel(
-        attemptId: string,
-        settled: (isCancelled: boolean) => void = () => {},
-    ): void {
+    function cancel(attemptId: string, settled: (isCancelled: boolean) => void = () => {}): void {
         const sending = formSendingHooks();
         let isCancelled = false;
 

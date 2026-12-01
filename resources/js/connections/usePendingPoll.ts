@@ -1,5 +1,5 @@
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import type { ComputedRef } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import type { ComputedRef } from "vue";
 
 const POLL_MILLISECONDS = 700;
 const POLL_LIMIT = 10;

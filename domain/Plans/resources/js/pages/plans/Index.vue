@@ -1,45 +1,45 @@
 <script setup lang="ts">
-import { Link, setLayoutProps } from '@inertiajs/vue3';
-import Button from '@library/Button';
-import ProgressMeter from '@library/ProgressMeter';
-import CreationDialog from '@library/CreationDialog';
-import EmptyState from '@library/EmptyState';
-import ListPager from '@library/ListPager';
-import ListReaderLayout from '@library/ListReaderLayout';
-import ListRow from '@library/ListRow';
-import ListSearch from '@library/ListSearch';
-import PageHeader from '@library/PageHeader';
-import StateBadge from '@library/StateBadge';
-import { useListQuery } from '@library/useListQuery';
-import { provideRecordQuery } from '@library/useRecordQuery';
-import { createPlan, list, plan as planRoute } from '@generated/routes/plans';
-import type { PlanFiltersData, PlansPage } from '@generated/types/plans';
-import PhaseDetail from './partials/PhaseDetail.vue';
-import PlanDetail from './partials/PlanDetail.vue';
-import PlanTaskDetail from './partials/PlanTaskDetail.vue';
+import { Link, setLayoutProps } from "@inertiajs/vue3";
+import Button from "@library/Button";
+import ProgressMeter from "@library/ProgressMeter";
+import CreationDialog from "@library/CreationDialog";
+import EmptyState from "@library/EmptyState";
+import ListPager from "@library/ListPager";
+import ListReaderLayout from "@library/ListReaderLayout";
+import ListRow from "@library/ListRow";
+import ListSearch from "@library/ListSearch";
+import PageHeader from "@library/PageHeader";
+import StateBadge from "@library/StateBadge";
+import { useListQuery } from "@library/useListQuery";
+import { provideRecordQuery } from "@library/useRecordQuery";
+import { createPlan, list, plan as planRoute } from "@generated/routes/plans";
+import type { PlanFiltersData, PlansPage } from "@generated/types/plans";
+import PhaseDetail from "./partials/PhaseDetail.vue";
+import PlanDetail from "./partials/PlanDetail.vue";
+import PlanTaskDetail from "./partials/PlanTaskDetail.vue";
 
 /**
  * The plans a page at a time, by search and state; a plan opens in the reader beside the list, on its own address.
  */
 const props = defineProps<{
-    filters: PlansPage['filters'];
-    plans: NonNullable<PlansPage['plans']>;
-    canDraft: PlansPage['canDraft'];
-    types: PlansPage['types'];
-    reader: PlansPage['reader'];
-    phase: PlansPage['phase'];
-    planTask: PlansPage['planTask'];
+    filters: PlansPage["filters"];
+    plans: NonNullable<PlansPage["plans"]>;
+    canDraft: PlansPage["canDraft"];
+    types: PlansPage["types"];
+    reader: PlansPage["reader"];
+    phase: PlansPage["phase"];
+    planTask: PlansPage["planTask"];
 }>();
 const isOpen = () => Boolean(props.reader || props.phase || props.planTask);
 const { visit } = useListQuery();
-provideRecordQuery(['reader']);
+provideRecordQuery(["reader"]);
 
-setLayoutProps({ title: 'Plans' });
+setLayoutProps({ title: "Plans" });
 
 const fields = [
-    { name: 'title', label: 'Title' },
-    { name: 'brief', label: 'Goal' },
-    { name: 'type', label: 'Type', options: props.types.map((type) => ({ value: type, label: type })) },
+    { name: "title", label: "Title" },
+    { name: "brief", label: "Goal" },
+    { name: "type", label: "Type", options: props.types.map((type) => ({ value: type, label: type })) },
 ];
 
 function queryOf(filters: PlanFiltersData): Record<string, string | number> {
@@ -51,7 +51,7 @@ function queryOf(filters: PlanFiltersData): Record<string, string | number> {
     return query;
 }
 
-const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?? '') !== '';
+const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?? "") !== "";
 </script>
 
 <template>
@@ -75,7 +75,11 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
                     />
                 </template>
             </PageHeader>
-            <ListSearch label="Search plans" :words="filters.q ?? ''" @search="(words) => visit({ q: words, page: null })" />
+            <ListSearch
+                label="Search plans"
+                :words="filters.q ?? ''"
+                @search="(words) => visit({ q: words, page: null })"
+            />
         </template>
         <template #list>
             <template v-if="plans.rows.length === 0 && isFiltered()">
@@ -94,13 +98,30 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
                 <ul role="list" data-plans>
                     <template v-for="row in plans.rows" :key="row.card.id">
                         <li>
-                            <Link :href="planRoute.url(row.card.number, { query: queryOf(filters) })" class="block" preserve-scroll>
-                                <ListRow opens :selected="row.card.number === (reader?.card.number ?? phase?.planNumber ?? planTask?.planNumber)" :data-plan-row="row.card.number">
-                                    <template #lead><span class="text-text-3">{{ row.card.number }}</span></template>
+                            <Link
+                                :href="planRoute.url(row.card.number, { query: queryOf(filters) })"
+                                class="block"
+                                preserve-scroll
+                            >
+                                <ListRow
+                                    opens
+                                    :selected="
+                                        row.card.number ===
+                                        (reader?.card.number ?? phase?.planNumber ?? planTask?.planNumber)
+                                    "
+                                    :data-plan-row="row.card.number"
+                                >
+                                    <template #lead
+                                        ><span class="text-text-3">{{ row.card.number }}</span></template
+                                    >
                                     <template #title>{{ row.card.title }}</template>
                                     <template #trail>
-                                        <template v-if="row.project"><StateBadge :label="row.project" tone="quiet" outlined /></template>
-                                        <template v-if="row.card.status === 'cancelled'"><StateBadge label="Cancelled" tone="quiet" /></template>
+                                        <template v-if="row.project"
+                                            ><StateBadge :label="row.project" tone="quiet" outlined
+                                        /></template>
+                                        <template v-if="row.card.status === 'cancelled'"
+                                            ><StateBadge label="Cancelled" tone="quiet"
+                                        /></template>
                                         <template v-if="row.card.totalTasks === 0">
                                             <span class="text-small text-text-3">No tasks</span>
                                         </template>
@@ -122,7 +143,9 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
         </template>
         <template #reader>
             <template v-if="reader"><PlanDetail :key="reader.card.number" :view="reader" /></template>
-            <template v-else-if="phase"><PhaseDetail :key="`${phase.planNumber}-${phase.number}`" :phase="phase" /></template>
+            <template v-else-if="phase"
+                ><PhaseDetail :key="`${phase.planNumber}-${phase.number}`" :phase="phase"
+            /></template>
             <template v-else-if="planTask"><PlanTaskDetail :task="planTask" /></template>
             <template v-else><EmptyState title="Nothing selected" /></template>
         </template>

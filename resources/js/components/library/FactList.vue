@@ -6,7 +6,7 @@
 </script>
 
 <template>
-  <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-field">
-    <slot />
-  </dl>
+    <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-field">
+        <slot />
+    </dl>
 </template>

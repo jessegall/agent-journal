@@ -1,5 +1,5 @@
-import type { Ref } from 'vue';
-import { nextTick, ref } from 'vue';
+import type { Ref } from "vue";
+import { nextTick, ref } from "vue";
 
 /**
  * Takes the focus back to a sensible place when what held it disappears after a read: the item now at the place the
@@ -7,7 +7,7 @@ import { nextTick, ref } from 'vue';
  * happened. Every window of a pane uses this one helper, so removal behaves the same everywhere.
  */
 export function useFocusRecovery(pane: Ref<HTMLElement | null>, itemSelector: string) {
-    const announcement = ref('');
+    const announcement = ref("");
 
     async function afterRemoval(position: number, message: string): Promise<void> {
         announcement.value = message;

@@ -1,34 +1,38 @@
 <script setup lang="ts">
-import { setLayoutProps } from '@inertiajs/vue3';
-import Button from '@library/Button';
-import EmptyState from '@library/EmptyState';
-import ListPager from '@library/ListPager';
-import ListReaderLayout from '@library/ListReaderLayout';
-import ListRow from '@library/ListRow';
-import ListSearch from '@library/ListSearch';
-import PageHeader from '@library/PageHeader';
-import { computed } from 'vue';
-import { useListQuery } from '@library/useListQuery';
-import type { RulesPage } from '@generated/types/rules';
-import RuleReader from './partials/RuleReader.vue';
-import { RULE_STATUS } from './partials/ruleStatus';
+import { setLayoutProps } from "@inertiajs/vue3";
+import Button from "@library/Button";
+import EmptyState from "@library/EmptyState";
+import ListPager from "@library/ListPager";
+import ListReaderLayout from "@library/ListReaderLayout";
+import ListRow from "@library/ListRow";
+import ListSearch from "@library/ListSearch";
+import PageHeader from "@library/PageHeader";
+import { computed } from "vue";
+import { useListQuery } from "@library/useListQuery";
+import type { RulesPage } from "@generated/types/rules";
+import RuleReader from "./partials/RuleReader.vue";
+import { RULE_STATUS } from "./partials/ruleStatus";
 
 /**
  * The rules: search them, page through them newest first, and read the one chosen beside the list.
  */
-const props = defineProps<{ filters: RulesPage['filters']; rules: NonNullable<RulesPage['rules']> }>();
+const props = defineProps<{ filters: RulesPage["filters"]; rules: NonNullable<RulesPage["rules"]> }>();
 const { visit } = useListQuery();
 
-setLayoutProps({ title: 'Rules' });
+setLayoutProps({ title: "Rules" });
 
-const isAwaitingReview = computed(() => props.rules.rules.some((rule) => rule.status === 'proposed'));
+const isAwaitingReview = computed(() => props.rules.rules.some((rule) => rule.status === "proposed"));
 </script>
 
 <template>
     <ListReaderLayout :narrow-shows="rules.selected ? 'reader' : 'list'" :back="{ href: '?', label: 'Rules' }">
         <template #top>
             <PageHeader title="Rules" :count="rules.total" />
-            <ListSearch label="Search rules" :words="filters.q" @search="(words) => visit({ q: words, page: null, rule: null })" />
+            <ListSearch
+                label="Search rules"
+                :words="filters.q"
+                @search="(words) => visit({ q: words, page: null, rule: null })"
+            />
         </template>
         <template #list>
             <template v-if="rules.rules.length === 0 && filters.q.trim() === ''">
@@ -49,7 +53,9 @@ const isAwaitingReview = computed(() => props.rules.rules.some((rule) => rule.st
                             <ListRow opens :selected="rule.id === rules.selected?.id" @click="visit({ rule: rule.id })">
                                 <template #title>{{ rule.text }}</template>
                                 <template #trail>
-                                    <span class="text-text-3">{{ rule.number }} · {{ RULE_STATUS[rule.status].label }}</span>
+                                    <span class="text-text-3"
+                                        >{{ rule.number }} · {{ RULE_STATUS[rule.status].label }}</span
+                                    >
                                 </template>
                             </ListRow>
                         </li>

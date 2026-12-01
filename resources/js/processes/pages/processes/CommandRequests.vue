@@ -1,23 +1,23 @@
 <script setup lang="ts">
-import { setLayoutProps } from '@inertiajs/vue3';
-import type { CommandRequestsPage } from '@library/CoreTypes';
-import BundleApprovals from './BundleApprovals.vue';
-import RequestTable from './partials/RequestTable.vue';
+import { setLayoutProps } from "@inertiajs/vue3";
+import type { CommandRequestsPage } from "@library/CoreTypes";
+import BundleApprovals from "./BundleApprovals.vue";
+import RequestTable from "./partials/RequestTable.vue";
 
 /**
  * The project owner's review of command classification: the requests by state, the project's own rules and the module
  * bundles waiting for approval. Classifying a command does not allow it to run.
  */
 defineProps<{
-    search: CommandRequestsPage['search'];
-    status: CommandRequestsPage['status'];
-    sort: CommandRequestsPage['sort'];
-    requests: NonNullable<CommandRequestsPage['requests']>;
-    rules: NonNullable<CommandRequestsPage['rules']>;
-    bundles: NonNullable<CommandRequestsPage['bundles']>;
+    search: CommandRequestsPage["search"];
+    status: CommandRequestsPage["status"];
+    sort: CommandRequestsPage["sort"];
+    requests: NonNullable<CommandRequestsPage["requests"]>;
+    rules: NonNullable<CommandRequestsPage["rules"]>;
+    bundles: NonNullable<CommandRequestsPage["bundles"]>;
 }>();
 
-setLayoutProps({ title: 'Command review' });
+setLayoutProps({ title: "Command review" });
 </script>
 
 <template>
@@ -26,21 +26,21 @@ setLayoutProps({ title: 'Command review' });
         <p class="text-text-3">Classifying a command does not allow it to run.</p>
         <RequestTable :list="requests" :search="search" :status="status" :sort="sort" />
         <section class="flex flex-col gap-2" aria-label="Rules" data-command-rules>
-                <h2 class="text-heading">Rules</h2>
-                <template v-if="rules.length === 0">
-                  <p class="text-text-3">The project has no rule of its own yet.</p>
-                </template>
-                <template v-else>
-                  <ul class="flex flex-col gap-2">
+            <h2 class="text-heading">Rules</h2>
+            <template v-if="rules.length === 0">
+                <p class="text-text-3">The project has no rule of its own yet.</p>
+            </template>
+            <template v-else>
+                <ul class="flex flex-col gap-2">
                     <template v-for="row in rules" :key="row.id">
-                      <li>
-                        <strong>{{ row.ruleId }} ({{ row.owner }}) revision {{ row.revision }}</strong>
-                        <p>{{ row.state }} · {{ row.reason }}</p>
-                    </li>
+                        <li>
+                            <strong>{{ row.ruleId }} ({{ row.owner }}) revision {{ row.revision }}</strong>
+                            <p>{{ row.state }} · {{ row.reason }}</p>
+                        </li>
                     </template>
                 </ul>
-                </template>
-            </section>
+            </template>
+        </section>
         <BundleApprovals v-bind="bundles" />
     </main>
 </template>

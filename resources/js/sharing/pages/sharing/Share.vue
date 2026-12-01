@@ -1,45 +1,45 @@
 <script setup lang="ts">
-import { router, setLayoutProps } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import PageHeader from '@library/PageHeader';
-import StateBadge from '@library/StateBadge';
-import Tabs from '@library/Tabs';
-import { provideRecordQuery } from '@library/useRecordQuery';
-import type { SharePage } from '@library/CoreTypes';
-import AuditSection from './AuditSection.vue';
-import RuntimeSection from './RuntimeSection.vue';
-import ShareControls from './ShareControls.vue';
-import ShareDetails from './partials/ShareDetails.vue';
+import { router, setLayoutProps } from "@inertiajs/vue3";
+import { ref } from "vue";
+import PageHeader from "@library/PageHeader";
+import StateBadge from "@library/StateBadge";
+import Tabs from "@library/Tabs";
+import { provideRecordQuery } from "@library/useRecordQuery";
+import type { SharePage } from "@library/CoreTypes";
+import AuditSection from "./AuditSection.vue";
+import RuntimeSection from "./RuntimeSection.vue";
+import ShareControls from "./ShareControls.vue";
+import ShareDetails from "./partials/ShareDetails.vue";
 
 /**
  * One share or proposal: its number, state and record type, what the viewer may do with it, how its tunnel runs, and
  * its Share and Audit tabs, each read when it is chosen.
  */
 const props = defineProps<{
-    isProposal: SharePage['isProposal'];
-    number: SharePage['number'];
-    status: SharePage['status'];
-    recordType: SharePage['recordType'];
-    tab: SharePage['tab'];
-    controls: NonNullable<SharePage['controls']>;
-    runtime: NonNullable<SharePage['runtime']>;
-    details: SharePage['details'];
-    audit: SharePage['audit'];
+    isProposal: SharePage["isProposal"];
+    number: SharePage["number"];
+    status: SharePage["status"];
+    recordType: SharePage["recordType"];
+    tab: SharePage["tab"];
+    controls: NonNullable<SharePage["controls"]>;
+    runtime: NonNullable<SharePage["runtime"]>;
+    details: SharePage["details"];
+    audit: SharePage["audit"];
 }>();
-const title = `${props.isProposal ? 'Proposal' : 'Share'} ${props.number}`;
+const title = `${props.isProposal ? "Proposal" : "Share"} ${props.number}`;
 const chosen = ref(props.tab);
-provideRecordQuery(['audit']);
+provideRecordQuery(["audit"]);
 
 setLayoutProps({ title });
 
 const TABS = [
-    { key: 'share', label: 'Share' },
-    { key: 'audit', label: 'Audit' },
+    { key: "share", label: "Share" },
+    { key: "audit", label: "Audit" },
 ];
 
 function choose(tab: string): void {
     chosen.value = tab;
-    router.reload({ data: { tab }, only: ['tab', 'details', 'audit'], preserveErrors: true });
+    router.reload({ data: { tab }, only: ["tab", "details", "audit"], preserveErrors: true });
 }
 </script>
 
@@ -53,8 +53,12 @@ function choose(tab: string): void {
             <ShareControls v-bind="controls" />
             <RuntimeSection v-bind="runtime" />
             <Tabs :model-value="chosen" :tabs="TABS" label="Share" @update:model-value="choose">
-                <template #share><template v-if="details"><ShareDetails :details="details" /></template></template>
-                <template #audit><template v-if="audit"><AuditSection v-bind="audit" /></template></template>
+                <template #share
+                    ><template v-if="details"><ShareDetails :details="details" /></template
+                ></template>
+                <template #audit
+                    ><template v-if="audit"><AuditSection v-bind="audit" /></template
+                ></template>
             </Tabs>
         </div>
     </div>

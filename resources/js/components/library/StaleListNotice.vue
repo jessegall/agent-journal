@@ -10,13 +10,8 @@ defineEmits<{ retry: [] }>();
 </script>
 
 <template>
-  <div
-    role="alert"
-    class="flex items-center gap-3 border-b border-border px-3 py-2 text-small text-text-2"
-  >
-    <span class="flex-1">Showing earlier results. {{ reason }}</span>
-    <Button variant="bordered" size="small" @click="$emit('retry')"
-      >Retry</Button
-    >
-  </div>
+    <div role="alert" class="flex items-center gap-3 border-b border-border px-3 py-2 text-small text-text-2">
+        <span class="flex-1">Showing earlier results. {{ reason }}</span>
+        <Button variant="bordered" size="small" @click="$emit('retry')">Retry</Button>
+    </div>
 </template>

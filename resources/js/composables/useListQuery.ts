@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/vue3';
+import { router } from "@inertiajs/vue3";
 
 /**
  * Changes a list page's query (search words, page, the row chosen) and reads the page again with it, keeping the
@@ -9,7 +9,7 @@ export function useListQuery() {
         const url = new URL(window.location.href);
 
         for (const [name, value] of Object.entries(changes)) {
-            if (value === null || value === '') {
+            if (value === null || value === "") {
                 url.searchParams.delete(name);
             } else {
                 url.searchParams.set(name, String(value));

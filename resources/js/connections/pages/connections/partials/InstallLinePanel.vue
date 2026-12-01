@@ -1,20 +1,14 @@
 <script setup lang="ts">
-import type {
-    InstallAttemptRowData,
-    JoinTargetData,
-} from '@generated/types/connections';
-import {
-    issue,
-    revoke as cancelLine,
-} from '@generated/routes/connections/invitations';
-import Button from '@library/Button';
-import Field from '@library/Field';
-import Select from '@library/Select';
-import SegmentedControl from '@library/SegmentedControl';
-import { keyedPost } from '@library/keyedPost';
-import { router } from '@inertiajs/vue3';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import InstallLineField from './InstallLineField.vue';
+import type { InstallAttemptRowData, JoinTargetData } from "@generated/types/connections";
+import { issue, revoke as cancelLine } from "@generated/routes/connections/invitations";
+import Button from "@library/Button";
+import Field from "@library/Field";
+import Select from "@library/Select";
+import SegmentedControl from "@library/SegmentedControl";
+import { keyedPost } from "@library/keyedPost";
+import { router } from "@inertiajs/vue3";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import InstallLineField from "./InstallLineField.vue";
 
 /**
  * The owner's one install attempt in this window: a new project, or an environment of a connected one to join,
@@ -37,12 +31,12 @@ type IssuedLine = {
     attemptVersion: number;
 };
 
-type Target = 'new' | 'join';
+type Target = "new" | "join";
 
 const issuanceKey = crypto.randomUUID();
-const target = ref<Target>('new');
-const projectId = ref(props.projects[0]?.id ?? '');
-const environmentId = ref('');
+const target = ref<Target>("new");
+const projectId = ref(props.projects[0]?.id ?? "");
+const environmentId = ref("");
 const issued = ref<IssuedLine | null>(null);
 const pending = ref(false);
 const refusal = ref<string | null>(null);
@@ -50,26 +44,18 @@ const notice = ref<string | null>(null);
 let expiry: ReturnType<typeof setTimeout> | undefined;
 
 const environments = computed(
-    () =>
-        props.projects.find((project) => project.id === projectId.value)
-            ?.environments ?? [],
+    () => props.projects.find((project) => project.id === projectId.value)?.environments ?? [],
 );
-const canGenerate = computed(
-    () => target.value === 'new' || environmentId.value !== '',
-);
+const canGenerate = computed(() => target.value === "new" || environmentId.value !== "");
 
-watch(
-    projectId,
-    () => (environmentId.value = environments.value[0]?.id ?? ''),
-    { immediate: true },
-);
+watch(projectId, () => (environmentId.value = environments.value[0]?.id ?? ""), { immediate: true });
 
 watch(issued, (line) => {
     clearTimeout(expiry);
 
     if (line !== null) {
         expiry = setTimeout(
-            () => drop('This install line expired. Make a new one.'),
+            () => drop("This install line expired. Make a new one."),
             Date.parse(line.expiresAt) - Date.now(),
         );
     }
@@ -83,19 +69,17 @@ watch(
     () => props.attempts,
     (rows) => {
         const line = issued.value;
-        const row = rows.find(
-            (each) => each.reference === line?.attemptReference,
-        );
+        const row = rows.find((each) => each.reference === line?.attemptReference);
 
         if (line === null || row === undefined) {
             return;
         }
 
-        if (row.state !== 'open' || row.version !== line.attemptVersion) {
+        if (row.state !== "open" || row.version !== line.attemptVersion) {
             drop(
-                row.state === 'spent'
-                    ? 'This line was used: its folder is connected now.'
-                    : 'This line no longer works.',
+                row.state === "spent"
+                    ? "This line was used: its folder is connected now."
+                    : "This line no longer works.",
             );
         }
     },
@@ -107,9 +91,7 @@ function drop(message: string): void {
 }
 
 function targetBody(): Record<string, string> {
-    return target.value === 'new'
-        ? {}
-        : { projectId: projectId.value, environmentId: environmentId.value };
+    return target.value === "new" ? {} : { projectId: projectId.value, environmentId: environmentId.value };
 }
 
 /**
@@ -127,25 +109,18 @@ function generate(): void {
     pending.value = true;
     refusal.value = null;
     notice.value = null;
-    keyedPost(
-        issue().url,
-        { issuanceKey, ...targetBody(), ...replacing },
-        crypto.randomUUID(),
-        {
-            onAccepted: (flash) => {
-                issued.value = (flash.issuedLine as IssuedLine | undefined) ?? null;
+    keyedPost(issue().url, { issuanceKey, ...targetBody(), ...replacing }, crypto.randomUUID(), {
+        onAccepted: (flash) => {
+            issued.value = (flash.issuedLine as IssuedLine | undefined) ?? null;
 
-                if (issued.value !== null) {
-                    emit('issued');
-                }
-            },
-            onRefused: (reason) => (refusal.value = reason),
-            onUncertain: () =>
-                (refusal.value =
-                    'The journal did not answer. Generate the line again.'),
-            onFinish: () => (pending.value = false),
+            if (issued.value !== null) {
+                emit("issued");
+            }
         },
-    );
+        onRefused: (reason) => (refusal.value = reason),
+        onUncertain: () => (refusal.value = "The journal did not answer. Generate the line again."),
+        onFinish: () => (pending.value = false),
+    });
 }
 
 function cancel(): void {
@@ -157,12 +132,9 @@ function cancel(): void {
     pending.value = true;
     router.delete(cancelLine({ invitation: line.invitationId }).url, {
         data: { seenVersion: line.attemptVersion },
-        only: ['page'],
+        only: ["page"],
         preserveState: true,
-        onSuccess: () =>
-            drop(
-                'Cancelled. The line no longer works, and no project was made.',
-            ),
+        onSuccess: () => drop("Cancelled. The line no longer works, and no project was made."),
         onError: (errors) => (refusal.value = Object.values(errors)[0] ?? null),
         onFinish: () => (pending.value = false),
     });
@@ -183,8 +155,7 @@ function cancel(): void {
             <template v-if="target === 'join'">
                 <template v-if="projects.length === 0">
                     <p class="text-small text-muted-foreground">
-                        No project is connected yet, so there is nothing to
-                        join.
+                        No project is connected yet, so there is nothing to join.
                     </p>
                 </template>
                 <template v-else>
@@ -202,43 +173,29 @@ function cancel(): void {
                             <Select
                                 :id="id"
                                 v-model="environmentId"
-                                :options="environments.map((environment) => ({ value: environment.id, label: environment.label }))"
+                                :options="
+                                    environments.map((environment) => ({
+                                        value: environment.id,
+                                        label: environment.label,
+                                    }))
+                                "
                             />
                         </template>
                     </Field>
                 </template>
             </template>
             <div>
-                <Button
-                    variant="primary"
-                    :disabled="pending || !canGenerate"
-                    @click="generate"
+                <Button variant="primary" :disabled="pending || !canGenerate" @click="generate"
                     >Generate install line</Button
                 >
             </div>
         </template>
         <template v-else>
             <p class="text-small text-muted-foreground">In a terminal in the project's folder, run:</p>
-            <InstallLineField
-                :line="issued.installLine"
-                :expires-at="issued.expiresAt"
-                :is-fresh="fresh"
-            />
+            <InstallLineField :line="issued.installLine" :expires-at="issued.expiresAt" :is-fresh="fresh" />
             <div class="flex gap-2">
-                <Button
-                    variant="bordered"
-                    size="small"
-                    :disabled="pending"
-                    @click="generate"
-                    >Replace</Button
-                >
-                <Button
-                    variant="ghost"
-                    size="small"
-                    :disabled="pending"
-                    @click="cancel"
-                    >Cancel</Button
-                >
+                <Button variant="bordered" size="small" :disabled="pending" @click="generate">Replace</Button>
+                <Button variant="ghost" size="small" :disabled="pending" @click="cancel">Cancel</Button>
             </div>
         </template>
         <template v-if="notice !== null">

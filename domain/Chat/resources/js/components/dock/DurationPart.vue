@@ -10,5 +10,5 @@ defineProps<{ node: DurationNode }>();
 </script>
 
 <template>
-  <ElapsedTime :started-at="node.startedAt" :finished-at="node.finishedAt" />
+    <ElapsedTime :started-at="node.startedAt" :finished-at="node.finishedAt" />
 </template>

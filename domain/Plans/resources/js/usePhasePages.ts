@@ -1,7 +1,7 @@
-import { reactive, watch } from 'vue';
-import type { PhaseTaskData, PhaseTaskPageData } from '@generated/types/plans';
-import { onReconnected } from '@library/retainedPages';
-import { useRecordQuery } from '@library/useRecordQuery';
+import { reactive, watch } from "vue";
+import type { PhaseTaskData, PhaseTaskPageData } from "@generated/types/plans";
+import { onReconnected } from "@library/retainedPages";
+import { useRecordQuery } from "@library/useRecordQuery";
 
 /**
  * What one phase has shown so far: its rows in order, the cursor of its next page while more follow, the revision
@@ -11,7 +11,7 @@ export type PhasePages = {
     rows: PhaseTaskData[];
     nextAfter: string | undefined;
     revision: number;
-    status: 'shown' | 'loading' | 'failed';
+    status: "shown" | "loading" | "failed";
     askedAfter: string;
     firstNewRow: number;
     pageStarts: { after: string; count: number }[];
@@ -22,13 +22,10 @@ export type PhasePages = {
  * prop. A page appends once, a changed phase starts over, a failed page keeps its rows and retries, and after a
  * reconnect every opened phase reads its first page again.
  */
-export function usePhasePages(
-    incoming: () => PhaseTaskPageData | undefined,
-    namesPhase: boolean,
-) {
+export function usePhasePages(incoming: () => PhaseTaskPageData | undefined, namesPhase: boolean) {
     const reload = useRecordQuery();
     const phases = reactive(new Map<string, PhasePages>());
-    const announcement = reactive({ text: '' });
+    const announcement = reactive({ text: "" });
 
     function ask(phase: string, after: string, revision: number): void {
         const pages = phases.get(phase);
@@ -38,13 +35,13 @@ export function usePhasePages(
                 rows: [],
                 nextAfter: undefined,
                 revision,
-                status: 'loading',
+                status: "loading",
                 askedAfter: after,
                 firstNewRow: 0,
                 pageStarts: [],
             });
         } else {
-            pages.status = 'loading';
+            pages.status = "loading";
             pages.askedAfter = after;
         }
 
@@ -67,7 +64,7 @@ export function usePhasePages(
         const pages = phases.get(phase);
 
         if (pages !== undefined) {
-            pages.status = 'failed';
+            pages.status = "failed";
         }
 
         return false;
@@ -81,7 +78,7 @@ export function usePhasePages(
                 rows: [...page.rows],
                 nextAfter: page.nextAfter,
                 revision: page.revision,
-                status: 'shown',
+                status: "shown",
                 askedAfter: page.after,
                 firstNewRow: 0,
                 pageStarts: [{ after: page.after, count: page.rows.length }],
@@ -90,7 +87,7 @@ export function usePhasePages(
             return;
         }
 
-        const isAsked = pages.status === 'loading' && pages.askedAfter === page.after;
+        const isAsked = pages.status === "loading" && pages.askedAfter === page.after;
 
         if (!page.isRevisionChanged && !isAsked) {
             refreshShown(pages, page);
@@ -102,14 +99,14 @@ export function usePhasePages(
             announcement.text = `The tasks of phase ${page.phase} were reloaded.`;
         }
 
-        const isFresh = page.isRevisionChanged || page.after === '0';
+        const isFresh = page.isRevisionChanged || page.after === "0";
         pages.firstNewRow = isFresh ? 0 : pages.rows.length;
         pages.rows = isFresh ? [...page.rows] : [...pages.rows, ...page.rows];
         const start = { after: page.after, count: page.rows.length };
         pages.pageStarts = isFresh ? [start] : [...pages.pageStarts, start];
         pages.nextAfter = page.nextAfter;
         pages.revision = page.revision;
-        pages.status = 'shown';
+        pages.status = "shown";
     }
 
     function refreshShown(pages: PhasePages, page: PhaseTaskPageData): void {
@@ -119,9 +116,7 @@ export function usePhasePages(
             return;
         }
 
-        const offset = pages.pageStarts
-            .slice(0, index)
-            .reduce((rows, start) => rows + start.count, 0);
+        const offset = pages.pageStarts.slice(0, index).reduce((rows, start) => rows + start.count, 0);
         const rows = [...pages.rows];
         rows.splice(offset, pages.pageStarts[index].count, ...page.rows);
         pages.rows = rows;
@@ -141,7 +136,7 @@ export function usePhasePages(
             return;
         }
 
-        ask(phase, '0', revision);
+        ask(phase, "0", revision);
     }
 
     function loadMore(phase: string): void {
@@ -168,7 +163,7 @@ export function usePhasePages(
         for (const [phase, pages] of phases) {
             pages.rows = [];
             pages.pageStarts = [];
-            ask(phase, '0', pages.revision);
+            ask(phase, "0", pages.revision);
         }
     });
 

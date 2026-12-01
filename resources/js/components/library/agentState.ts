@@ -3,8 +3,8 @@ export type AgentState = "idle" | "working" | "waiting" | "failed";
 
 /** The word each agent state reads as: the mark's accessible label and the dot's word. */
 export const agentStateWords: Record<AgentState, string> = {
-  idle: "Idle",
-  working: "Working",
-  waiting: "Waiting on you",
-  failed: "Failed",
+    idle: "Idle",
+    working: "Working",
+    waiting: "Waiting on you",
+    failed: "Failed",
 };

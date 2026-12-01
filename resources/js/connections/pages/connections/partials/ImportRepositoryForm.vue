@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { newRequestId } from '@library/requestId';
-import type { ProjectImportRowData } from '@library/CoreTypes';
-import type { IntegrationAccountData, IntegrationRepositoryData } from '@library/CoreTypes';
-import { privateMethod as importPrivate, retry, store } from '@generated/routes/connections/imports';
-import { integrations } from '@generated/routes/connections';
-import Button from '@library/Button';
-import Field from '@library/Field';
-import Select from '@library/Select';
-import { keyedPost } from '@library/keyedPost';
-import { computed, nextTick, ref, watch } from 'vue';
-import RepositoryPicker from './RepositoryPicker.vue';
+import { Link } from "@inertiajs/vue3";
+import { newRequestId } from "@library/requestId";
+import type { ProjectImportRowData } from "@library/CoreTypes";
+import type { IntegrationAccountData, IntegrationRepositoryData } from "@library/CoreTypes";
+import { privateMethod as importPrivate, retry, store } from "@generated/routes/connections/imports";
+import { integrations } from "@generated/routes/connections";
+import Button from "@library/Button";
+import Field from "@library/Field";
+import Select from "@library/Select";
+import { keyedPost } from "@library/keyedPost";
+import { computed, nextTick, ref, watch } from "vue";
+import RepositoryPicker from "./RepositoryPicker.vue";
 
 /**
  * New project from Git: a public https address, or a repository a connected account can read, found as you type;
@@ -23,13 +23,13 @@ const props = defineProps<{
     repositories: IntegrationRepositoryData[];
 }>();
 
-const ANONYMOUS = '';
+const ANONYMOUS = "";
 const accountId = ref(props.accounts.length === 1 ? props.accounts[0].id : ANONYMOUS);
 watch(accountId, () => (requestId = newRequestId()));
 
-const address = ref('');
+const address = ref("");
 const problem = ref<string | null>(null);
-const status = ref('');
+const status = ref("");
 const isSending = ref(false);
 let requestId = newRequestId();
 let sentAddress: string | null = null;
@@ -40,31 +40,31 @@ const rows = computed(() => props.imports);
 function problemOf(value: string): string | null {
     const trimmed = value.trim();
 
-    if (trimmed === '') return 'Give the address of a Git repository.';
+    if (trimmed === "") return "Give the address of a Git repository.";
 
     let url: URL;
     try {
         url = new URL(trimmed);
     } catch {
-        return 'Give a full https address, such as https://github.com/owner/project.git.';
+        return "Give a full https address, such as https://github.com/owner/project.git.";
     }
 
-    if (url.protocol !== 'https:') return 'Only an https address can be cloned.';
-    if (url.username || url.password || url.search) return 'Remove the sign-in or token from the address.';
+    if (url.protocol !== "https:") return "Only an https address can be cloned.";
+    if (url.username || url.password || url.search) return "Remove the sign-in or token from the address.";
 
     return null;
 }
 
 function statusOf(row: ProjectImportRowData): string {
     switch (row.status) {
-        case 'pending':
-            return 'Waiting for the journal host…';
-        case 'cloning':
-            return 'Cloning on the journal server…';
-        case 'ready':
-            return 'Ready · default environment · in New chat’s projects';
+        case "pending":
+            return "Waiting for the journal host…";
+        case "cloning":
+            return "Cloning on the journal server…";
+        case "ready":
+            return "Ready · default environment · in New chat’s projects";
         default:
-            return row.failure ?? 'The clone failed.';
+            return row.failure ?? "The clone failed.";
     }
 }
 
@@ -84,22 +84,26 @@ function clone(): void {
 
     sentAddress = sent;
     isSending.value = true;
-    status.value = 'Sending the address…';
-    const through = accountId.value === ANONYMOUS
-        ? { url: store().url, payload: { requestId, repository: trimmed } }
-        : { url: importPrivate().url, payload: { requestId, repository: trimmed, integrationAccountId: accountId.value } };
+    status.value = "Sending the address…";
+    const through =
+        accountId.value === ANONYMOUS
+            ? { url: store().url, payload: { requestId, repository: trimmed } }
+            : {
+                  url: importPrivate().url,
+                  payload: { requestId, repository: trimmed, integrationAccountId: accountId.value },
+              };
 
     keyedPost(through.url, through.payload, requestId, {
         onAccepted: async (flash) => {
-            status.value = 'The journal took the address.';
+            status.value = "The journal took the address.";
             await nextTick();
             document.querySelector<HTMLElement>(`[data-import-row="${String(flash.projectImportId)}"]`)?.focus();
         },
         onRefused: (reason) => {
-            problem.value = reason ?? 'The address was refused.';
-            status.value = '';
+            problem.value = reason ?? "The address was refused.";
+            status.value = "";
         },
-        onUncertain: () => (status.value = 'The journal did not answer: Clone again finds it if it took the address.'),
+        onUncertain: () => (status.value = "The journal did not answer: Clone again finds it if it took the address."),
         onFinish: () => (isSending.value = false),
     });
 }
@@ -108,13 +112,13 @@ function tryAgain(row: ProjectImportRowData): void {
     const key = newRequestId();
     keyedPost(retry(row.id).url, {}, key, {
         onAccepted: () => (status.value = `Trying ${row.label} again.`),
-        onRefused: (reason) => (status.value = reason ?? 'It could not be tried again.'),
-        onUncertain: () => (status.value = 'The journal did not answer.'),
+        onRefused: (reason) => (status.value = reason ?? "It could not be tried again."),
+        onUncertain: () => (status.value = "The journal did not answer."),
         onFinish: () => undefined,
     });
 }
 const accountOptions = computed(() => [
-    { value: ANONYMOUS, label: 'No account: a public repository' },
+    { value: ANONYMOUS, label: "No account: a public repository" },
     ...props.accounts.map((account) => ({ value: account.id, label: `${account.label} · ${account.instance}` })),
 ]);
 </script>
@@ -129,12 +133,12 @@ const accountOptions = computed(() => [
         </template>
         <template v-else>
             <p class="m-0 text-small text-text-3">
-                A private repository needs a connected account: <Link :href="integrations().url">connect one in Integrations</Link>.
+                A private repository needs a connected account:
+                <Link :href="integrations().url">connect one in Integrations</Link>.
             </p>
         </template>
         <template v-if="accountId !== ANONYMOUS">
             <RepositoryPicker
-               
                 :account-id="accountId"
                 :repositories="repositories"
                 @choose="(chosen) => (address = chosen)"
@@ -153,17 +157,13 @@ const accountOptions = computed(() => [
         <p class="sr-only" role="status" data-import-status>{{ status }}</p>
         <ul class="m-0 flex list-none flex-col gap-1 p-0" data-import-rows>
             <template v-for="row in rows" :key="row.id">
-                <li
-                   
-                   
-                    tabindex="-1"
-                    class="flex items-center gap-2 rounded px-2 py-1"
-                    :data-import-row="row.id"
-                >
+                <li tabindex="-1" class="flex items-center gap-2 rounded px-2 py-1" :data-import-row="row.id">
                     <span class="font-medium">{{ row.label }}</span>
-                    <span class="text-small text-muted-foreground" :class="{ 'text-danger': row.status === 'failed' }">{{
-                        statusOf(row)
-                    }}</span>
+                    <span
+                        class="text-small text-muted-foreground"
+                        :class="{ 'text-danger': row.status === 'failed' }"
+                        >{{ statusOf(row) }}</span
+                    >
                     <span class="flex-1"></span>
                     <template v-if="row.status === 'failed'">
                         <Button size="small" data-import-retry @click="tryAgain(row)">Try again</Button>

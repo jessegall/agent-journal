@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { setLayoutProps } from '@inertiajs/vue3';
-import type { TerminalPage } from '@library/CoreTypes';
-import AgentTerminalPart from './AgentTerminalPart.vue';
+import { setLayoutProps } from "@inertiajs/vue3";
+import type { TerminalPage } from "@library/CoreTypes";
+import AgentTerminalPart from "./AgentTerminalPart.vue";
 
 /**
  * An agent's terminal, the whole page.
  */
-defineProps<{ terminal: TerminalPage['terminal']; chatUrl: TerminalPage['chatUrl'] }>();
+defineProps<{ terminal: TerminalPage["terminal"]; chatUrl: TerminalPage["chatUrl"] }>();
 
-setLayoutProps({ title: 'Terminal' });
+setLayoutProps({ title: "Terminal" });
 </script>
 
 <template>

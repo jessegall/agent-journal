@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { setLayoutProps } from '@inertiajs/vue3';
-import EmptyState from '@library/EmptyState';
+import { setLayoutProps } from "@inertiajs/vue3";
+import EmptyState from "@library/EmptyState";
 
 /**
  * Home while no domain makes a page the journal's front, such as with the chat switched off.
  */
-setLayoutProps({ title: 'Home' });
+setLayoutProps({ title: "Home" });
 </script>
 
 <template>

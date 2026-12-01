@@ -6,94 +6,92 @@ import { defineComponent, h, reactive } from "vue";
 const props = reactive<Record<string, unknown>>({});
 
 vi.mock("@inertiajs/vue3", () => ({
-  usePage: () => ({ props, component: "Home" }),
-  Head: defineComponent({
-    props: { title: { type: String, required: true } },
-    setup: (head) => () => h("title", { "data-head": "" }, head.title),
-  }),
+    usePage: () => ({ props, component: "Home" }),
+    Head: defineComponent({
+        props: { title: { type: String, required: true } },
+        setup: (head) => () => h("title", { "data-head": "" }, head.title),
+    }),
 }));
 vi.mock("@/composables/protectedView", () => ({ isRevealed: () => true }));
 vi.mock("@/composables/useLiveConnection", () => ({
-  liveStage: "subscribed",
-  retryLiveConnection: vi.fn(),
-  useLiveConnection: vi.fn(),
+    liveStage: "subscribed",
+    retryLiveConnection: vi.fn(),
+    useLiveConnection: vi.fn(),
 }));
 vi.mock("@/composables/usePresenceHeartbeat", () => ({
-  usePresenceHeartbeat: vi.fn(),
+    usePresenceHeartbeat: vi.fn(),
 }));
 
 function stub(name: string) {
-  return defineComponent({
-    name,
-    setup:
-      (_, { attrs }) =>
-      () =>
-        h("div", { "data-stub": name, ...attrs }),
-  });
+    return defineComponent({
+        name,
+        setup:
+            (_, { attrs }) =>
+            () =>
+                h("div", { "data-stub": name, ...attrs }),
+    });
 }
 
 vi.mock("@/components/creation/GuidedChatDialog.vue", () => ({
-  default: stub("GuidedChatDialog"),
+    default: stub("GuidedChatDialog"),
 }));
 vi.mock("@/components/shell/CommandPalette.vue", () => ({
-  default: stub("CommandPalette"),
+    default: stub("CommandPalette"),
 }));
 vi.mock("@/components/shell/KeyboardHelp.vue", () => ({
-  default: stub("KeyboardHelp"),
+    default: stub("KeyboardHelp"),
 }));
 vi.mock("@/components/shell/AppSidebar.vue", () => ({
-  default: stub("AppSidebar"),
+    default: stub("AppSidebar"),
 }));
 vi.mock("@/components/shell/AppTopbar.vue", () => ({
-  default: stub("AppTopbar"),
+    default: stub("AppTopbar"),
 }));
 vi.mock("@/components/shell/ToastRegion.vue", () => ({
-  default: stub("ToastRegion"),
+    default: stub("ToastRegion"),
 }));
 vi.mock("@/components/Problems/ProblemConsole.vue", () => ({
-  default: stub("ProblemConsole"),
+    default: stub("ProblemConsole"),
 }));
 
 const { default: AppSidebarLayout } = await import("./AppSidebarLayout.vue");
 
 describe("the shell layout", () => {
-  it("gives the owner the Problems console in the content column and no alert lines", () => {
-    Object.assign(props, {
-      viewer: { type: "owner", id: "owner" },
-      problemSummary: { ownerId: "owner" },
+    it("gives the owner the Problems console in the content column and no alert lines", () => {
+        Object.assign(props, {
+            viewer: { type: "owner", id: "owner" },
+            problemSummary: { ownerId: "owner" },
+        });
+
+        const view = mount(AppSidebarLayout);
+
+        expect(view.find('[data-stub="ProblemConsole"]').exists()).toBe(true);
+        expect(view.find('[role="alert"]').exists()).toBe(false);
     });
 
-    const view = mount(AppSidebarLayout);
+    it("gives an inbox member no Problems console", () => {
+        Object.assign(props, {
+            viewer: { type: "inbox-member", id: "sam" },
+            problemSummary: undefined,
+        });
 
-    expect(view.find('[data-stub="ProblemConsole"]').exists()).toBe(true);
-    expect(view.find('[role="alert"]').exists()).toBe(false);
-  });
-
-  it("gives an inbox member no Problems console", () => {
-    Object.assign(props, {
-      viewer: { type: "inbox-member", id: "sam" },
-      problemSummary: undefined,
+        expect(mount(AppSidebarLayout).find('[data-stub="ProblemConsole"]').exists()).toBe(false);
     });
 
-    expect(
-      mount(AppSidebarLayout).find('[data-stub="ProblemConsole"]').exists(),
-    ).toBe(false);
-  });
+    it("gives the browser tab the registered page title, and follows it to the next page", async () => {
+        Object.assign(props, { viewer: { type: "owner", id: "owner" }, title: "Accounts" });
+        const view = mount(AppSidebarLayout);
 
-  it("gives the browser tab the registered page title, and follows it to the next page", async () => {
-    Object.assign(props, { viewer: { type: "owner", id: "owner" }, title: "Accounts" });
-    const view = mount(AppSidebarLayout);
+        expect(view.get("[data-head]").text()).toBe("Accounts");
 
-    expect(view.get("[data-head]").text()).toBe("Accounts");
+        props.title = "Profiles";
+        await view.vm.$nextTick();
+        expect(view.get("[data-head]").text()).toBe("Profiles");
+    });
 
-    props.title = "Profiles";
-    await view.vm.$nextTick();
-    expect(view.get("[data-head]").text()).toBe("Profiles");
-  });
+    it("gives the tab no component name when the page has no registered title", () => {
+        Object.assign(props, { viewer: { type: "owner", id: "owner" }, title: undefined });
 
-  it("gives the tab no component name when the page has no registered title", () => {
-    Object.assign(props, { viewer: { type: "owner", id: "owner" }, title: undefined });
-
-    expect(mount(AppSidebarLayout).find("[data-head]").exists()).toBe(false);
-  });
+        expect(mount(AppSidebarLayout).find("[data-head]").exists()).toBe(false);
+    });
 });

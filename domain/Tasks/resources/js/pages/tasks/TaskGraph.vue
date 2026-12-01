@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { router, usePage } from '@inertiajs/vue3';
-import { computed, nextTick, ref, useTemplateRef } from 'vue';
-import Button from '@library/Button';
-import EmptyState from '@library/EmptyState';
-import FactItem from '@library/FactItem';
-import FactList from '@library/FactList';
-import StateBadge from '@library/StateBadge';
-import TextLink from '@library/TextLink';
-import Toggle from '@library/Toggle';
-import { useRecordProps } from '@library/useRecordQuery';
-import type { TaskGraph } from '@generated/types/tasks';
-import Toast from '@library/Toast';
-import { overlayTarget } from '@library/overlayLayer';
-import TaskGraphCanvas from './partials/TaskGraphCanvas.vue';
-import { bottlenecksOf, chainOf, diffOf, longestChainOf, maxConcurrencyOf } from '../../taskGraph';
-import { taskStateLook } from '../../taskLooks';
+import { router, usePage } from "@inertiajs/vue3";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
+import Button from "@library/Button";
+import EmptyState from "@library/EmptyState";
+import FactItem from "@library/FactItem";
+import FactList from "@library/FactList";
+import StateBadge from "@library/StateBadge";
+import TextLink from "@library/TextLink";
+import Toggle from "@library/Toggle";
+import { useRecordProps } from "@library/useRecordQuery";
+import type { TaskGraph } from "@generated/types/tasks";
+import Toast from "@library/Toast";
+import { overlayTarget } from "@library/overlayLayer";
+import TaskGraphCanvas from "./partials/TaskGraphCanvas.vue";
+import { bottlenecksOf, chainOf, diffOf, longestChainOf, maxConcurrencyOf } from "../../taskGraph";
+import { taskStateLook } from "../../taskLooks";
 
 /**
  * A plan's tasks as a graph with an inspector: selecting a node lights its whole chain, Show bottlenecks marks the most
@@ -26,21 +26,23 @@ const props = defineProps<TaskGraph>();
 const recordProps = useRecordProps();
 const selectedId = ref<string | null>(props.selectedId ?? null);
 const showsBottlenecks = ref(false);
-const root = useTemplateRef<HTMLElement>('root');
-const step = ref<'plain' | 'asking' | 'failed' | 'comparing' | 'conflict' | 'applying' | 'failedApply'>(
-    props.suggestion === undefined ? 'plain' : 'comparing',
+const root = useTemplateRef<HTMLElement>("root");
+const step = ref<"plain" | "asking" | "failed" | "comparing" | "conflict" | "applying" | "failedApply">(
+    props.suggestion === undefined ? "plain" : "comparing",
 );
 const isApplied = ref(false);
 
 const lit = computed(() => (selectedId.value === null ? new Set<string>() : chainOf(selectedId.value, props.edges)));
-const bottlenecks = computed(() => (showsBottlenecks.value ? bottlenecksOf(props.nodes, props.edges) : new Set<string>()));
+const bottlenecks = computed(() =>
+    showsBottlenecks.value ? bottlenecksOf(props.nodes, props.edges) : new Set<string>(),
+);
 const selected = computed(() => props.nodes.find((node) => node.id === selectedId.value));
 const hasWaits = computed(() => props.edges.length > 0);
 const page = usePage<{ refusalCode?: string }>();
 const canSuggest = computed(() => props.destinations?.suggest !== undefined);
 const canApply = computed(() => props.destinations?.apply !== undefined && props.suggestion?.baseVersion !== undefined);
 const isComparing = computed(
-    () => props.suggestion !== undefined && ['comparing', 'conflict', 'applying', 'failedApply'].includes(step.value),
+    () => props.suggestion !== undefined && ["comparing", "conflict", "applying", "failedApply"].includes(step.value),
 );
 const diff = computed(() => diffOf(props.edges, props.suggestion?.edges ?? []));
 const figures = computed(() => ({
@@ -74,7 +76,7 @@ const holdsUp = computed(() =>
 );
 
 function openHref(address: string, id: string): string {
-    const separator = props.returnAddress.includes('?') ? '&' : '?';
+    const separator = props.returnAddress.includes("?") ? "&" : "?";
     const back = `${props.returnAddress}${separator}node=${id}`;
 
     return `${address}?return=${encodeURIComponent(back)}`;
@@ -103,7 +105,7 @@ function suggest(): void {
         return;
     }
 
-    step.value = 'asking';
+    step.value = "asking";
     router.post(
         address,
         { planId: props.planId, version: props.version },
@@ -111,15 +113,15 @@ function suggest(): void {
             only: recordProps,
             preserveState: true,
             preserveScroll: true,
-            onSuccess: () => (step.value = 'comparing'),
-            onError: () => (step.value = 'failed'),
+            onSuccess: () => (step.value = "comparing"),
+            onError: () => (step.value = "failed"),
             onNetworkError: () => {
-                step.value = 'failed';
+                step.value = "failed";
 
                 return false;
             },
             onHttpException: () => {
-                step.value = 'failed';
+                step.value = "failed";
 
                 return false;
             },
@@ -134,29 +136,29 @@ function apply(): void {
         return;
     }
 
-    step.value = 'applying';
+    step.value = "applying";
     router.post(
         address,
         { planId: props.planId, baseVersion: props.suggestion.baseVersion },
         {
-            only: [...recordProps, 'refusalCode'],
+            only: [...recordProps, "refusalCode"],
             preserveState: true,
             preserveScroll: true,
             onSuccess: () => {
-                step.value = 'plain';
+                step.value = "plain";
                 isApplied.value = true;
             },
             // A refused apply comes back as a form error with its refusal's code: a changed graph is the conflict.
             onError: () => {
-                step.value = page.props.refusalCode === 'task-graph-changed' ? 'conflict' : 'failedApply';
+                step.value = page.props.refusalCode === "task-graph-changed" ? "conflict" : "failedApply";
             },
             onNetworkError: () => {
-                step.value = 'failedApply';
+                step.value = "failedApply";
 
                 return false;
             },
             onHttpException: (response) => {
-                step.value = response.status === 409 ? 'conflict' : 'failedApply';
+                step.value = response.status === 409 ? "conflict" : "failedApply";
 
                 return false;
             },
@@ -175,7 +177,11 @@ function undo(): void {
     const address = props.destinations?.undo;
 
     if (address !== undefined) {
-        router.post(address, { planId: props.planId, version: props.version }, { only: recordProps, preserveScroll: true });
+        router.post(
+            address,
+            { planId: props.planId, version: props.version },
+            { only: recordProps, preserveScroll: true },
+        );
     }
 }
 </script>
@@ -183,7 +189,10 @@ function undo(): void {
 <template>
     <section ref="root" class="flex flex-col gap-3" aria-label="Task graph" @keydown.escape="clear">
         <template v-if="nodes.length === 0">
-            <EmptyState title="This plan has no tasks" text="Add a task to the plan to see how its tasks wait for each other." />
+            <EmptyState
+                title="This plan has no tasks"
+                text="Add a task to the plan to see how its tasks wait for each other."
+            />
         </template>
         <template v-else>
             <div class="flex flex-wrap items-center gap-3 text-small text-text-2">
@@ -205,7 +214,9 @@ function undo(): void {
                             >Suggest</Button
                         >
                         <template v-if="!canSuggest">
-                            <span id="graph-suggest-reason" class="text-text-3">You may not change the waits of this plan.</span>
+                            <span id="graph-suggest-reason" class="text-text-3"
+                                >You may not change the waits of this plan.</span
+                            >
                         </template>
                     </span>
                 </template>
@@ -263,7 +274,10 @@ function undo(): void {
                 <template v-if="step === 'failedApply'">
                     <p role="alert" class="text-text">The suggestion could not be applied. Nothing changed.</p>
                 </template>
-                <div class="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-line bg-bg py-2" data-action-bar>
+                <div
+                    class="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-line bg-bg py-2"
+                    data-action-bar
+                >
                     <template v-if="canApply">
                         <Button variant="primary" :pending="step === 'applying'" @click="apply">Apply</Button>
                     </template>
@@ -295,25 +309,35 @@ function undo(): void {
                                     <template v-if="waitsFor.length === 0">nothing</template>
                                     <template v-for="(other, index) in waitsFor" :key="other.id">
                                         <template v-if="index > 0">, </template>
-                                        <TextLink :href="openHref(other.address, other.id)">{{ other.number }}</TextLink>
+                                        <TextLink :href="openHref(other.address, other.id)">{{
+                                            other.number
+                                        }}</TextLink>
                                     </template>
                                 </FactItem>
                                 <FactItem term="Holds up">
                                     <template v-if="holdsUp.length === 0">nothing</template>
                                     <template v-for="(other, index) in holdsUp" :key="other.id">
                                         <template v-if="index > 0">, </template>
-                                        <TextLink :href="openHref(other.address, other.id)">{{ other.number }}</TextLink>
+                                        <TextLink :href="openHref(other.address, other.id)">{{
+                                            other.number
+                                        }}</TextLink>
                                     </template>
                                 </FactItem>
                             </FactList>
                             <div class="flex flex-wrap items-center gap-2">
-                                <Button variant="bordered" :href="openHref(selected.address, selected.id)">Open task</Button>
+                                <Button variant="bordered" :href="openHref(selected.address, selected.id)"
+                                    >Open task</Button
+                                >
                                 <Button variant="ghost" @click="clear">Close</Button>
                             </div>
                             <template v-if="!selected.canEditWaits">
                                 <span class="flex flex-col gap-1">
-                                    <Button variant="bordered" disabled aria-describedby="graph-change-reason">Change waits</Button>
-                                    <span id="graph-change-reason" class="text-small text-text-3">{{ selected.reason }}</span>
+                                    <Button variant="bordered" disabled aria-describedby="graph-change-reason"
+                                        >Change waits</Button
+                                    >
+                                    <span id="graph-change-reason" class="text-small text-text-3">{{
+                                        selected.reason
+                                    }}</span>
                                 </span>
                             </template>
                         </aside>

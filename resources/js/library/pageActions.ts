@@ -1,21 +1,20 @@
-import type { RequestPayload, VisitOptions } from '@inertiajs/core';
-import { router } from '@inertiajs/vue3';
-import type { RouteDefinition } from '@/wayfinder';
-import { formSendingHooks } from '@library/usePageChanges';
+import type { RequestPayload, VisitOptions } from "@inertiajs/core";
+import { router } from "@inertiajs/vue3";
+import type { RouteDefinition } from "@/wayfinder";
+import { formSendingHooks } from "@library/usePageChanges";
 
 /**
  * The methods a page action changes something with.
  */
-export type PageActionMethod = 'post' | 'put' | 'patch' | 'delete';
+export type PageActionMethod = "post" | "put" | "patch" | "delete";
 
 /**
  * What a page action may add to its visit: the props it changes, which reload alone (none reads the whole page
  * again), and its own hooks.
  */
-export type PageActionOptions = Omit<
-    VisitOptions,
-    'method' | 'data' | 'preserveScroll' | 'preserveState' | 'only'
-> & { only: string[] };
+export type PageActionOptions = Omit<VisitOptions, "method" | "data" | "preserveScroll" | "preserveState" | "only"> & {
+    only: string[];
+};
 
 /**
  * Sends a change from a page and stays on it: the controller answers with a redirect back and its flash (a notice the

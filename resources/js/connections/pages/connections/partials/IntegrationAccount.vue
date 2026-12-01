@@ -18,55 +18,55 @@ import type { IntegrationAccountData, IntegrationAccountStatus } from "@library/
 const props = defineProps<{ account: IntegrationAccountData }>();
 
 const STATUS_WORDS: Record<IntegrationAccountStatus, string> = {
-  active: "Connected",
-  "reconnect-required": "Needs connecting again",
-  disconnecting: "Disconnected here; the service is still being told",
-  disconnected: "Disconnected",
+    active: "Connected",
+    "reconnect-required": "Needs connecting again",
+    disconnecting: "Disconnected here; the service is still being told",
+    disconnected: "Disconnected",
 };
 
 const pending = ref(false);
 
 function disconnectAccount(): void {
-  router.delete(disconnect.url(props.account.id), {
-    data: { generation: String(props.account.generation) },
-    preserveScroll: true,
-    onStart: () => (pending.value = true),
-    onFinish: () => (pending.value = false),
-  });
+    router.delete(disconnect.url(props.account.id), {
+        data: { generation: String(props.account.generation) },
+        preserveScroll: true,
+        onStart: () => (pending.value = true),
+        onFinish: () => (pending.value = false),
+    });
 }
 
 function retryCleanup(): void {
-  pending.value = true;
-  keyedPost(retry.url(props.account.id), {}, newRequestId(), {
-    onAccepted: () => undefined,
-    onRefused: () => undefined,
-    onUncertain: () => undefined,
-    onFinish: () => (pending.value = false),
-  });
+    pending.value = true;
+    keyedPost(retry.url(props.account.id), {}, newRequestId(), {
+        onAccepted: () => undefined,
+        onRefused: () => undefined,
+        onUncertain: () => undefined,
+        onFinish: () => (pending.value = false),
+    });
 }
 </script>
 
 <template>
-  <SettingGroup :label="`Connected as ${account.label}`" :data-integration-account="account.id">
-    <SettingRow title="Instance">{{ account.instance }}</SettingRow>
-    <SettingRow title="Status" :hint="account.reason || undefined">
-      <StateBadge :label="STATUS_WORDS[account.status]" :tone="account.status === 'active' ? 'good' : 'quiet'" />
-    </SettingRow>
-    <template v-if="account.actions.includes('disconnect')">
-      <SettingRow title="Disconnect" hint="New uses stop at once; the service is told afterwards.">
-        <ConfirmAction
-          label="Disconnect"
-          :question="`Disconnect ${account.label}? New uses stop at once.`"
-          confirm-label="Disconnect"
-          :pending="pending"
-          @confirm="disconnectAccount"
-        />
-      </SettingRow>
-    </template>
-    <template v-if="account.actions.includes('retry-cleanup')">
-      <SettingRow title="Cleanup at the service" hint="The service has not confirmed the disconnect yet.">
-        <Button size="small" :pending="pending" @click="retryCleanup">Try the cleanup again</Button>
-      </SettingRow>
-    </template>
-  </SettingGroup>
+    <SettingGroup :label="`Connected as ${account.label}`" :data-integration-account="account.id">
+        <SettingRow title="Instance">{{ account.instance }}</SettingRow>
+        <SettingRow title="Status" :hint="account.reason || undefined">
+            <StateBadge :label="STATUS_WORDS[account.status]" :tone="account.status === 'active' ? 'good' : 'quiet'" />
+        </SettingRow>
+        <template v-if="account.actions.includes('disconnect')">
+            <SettingRow title="Disconnect" hint="New uses stop at once; the service is told afterwards.">
+                <ConfirmAction
+                    label="Disconnect"
+                    :question="`Disconnect ${account.label}? New uses stop at once.`"
+                    confirm-label="Disconnect"
+                    :pending="pending"
+                    @confirm="disconnectAccount"
+                />
+            </SettingRow>
+        </template>
+        <template v-if="account.actions.includes('retry-cleanup')">
+            <SettingRow title="Cleanup at the service" hint="The service has not confirmed the disconnect yet.">
+                <Button size="small" :pending="pending" @click="retryCleanup">Try the cleanup again</Button>
+            </SettingRow>
+        </template>
+    </SettingGroup>
 </template>

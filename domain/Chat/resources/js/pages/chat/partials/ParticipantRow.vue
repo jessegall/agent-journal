@@ -9,13 +9,13 @@ defineProps<{ participant: ParticipantData }>();
 </script>
 
 <template>
-  <li class="flex items-center gap-2 text-body">
-    <span>{{ participant.label }}</span>
-    <template v-if="participant.driver !== null">
-      <span class="text-small text-text-3">{{ participant.driver }}</span>
-    </template>
-    <span class="ml-auto flex gap-2">
-      <slot />
-    </span>
-  </li>
+    <li class="flex items-center gap-2 text-body">
+        <span>{{ participant.label }}</span>
+        <template v-if="participant.driver !== null">
+            <span class="text-small text-text-3">{{ participant.driver }}</span>
+        </template>
+        <span class="ml-auto flex gap-2">
+            <slot />
+        </span>
+    </li>
 </template>

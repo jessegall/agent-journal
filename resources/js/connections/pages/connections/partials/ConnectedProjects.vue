@@ -1,23 +1,20 @@
 <script setup lang="ts">
-import type { ConnectProjectWindowData } from '@generated/types/connections';
-import {
-    revoke,
-    revokeChosen as revokeChosenBindings,
-} from '@generated/routes/connections/bindings';
-import Button from '@library/Button';
-import EmptyState from '@library/EmptyState';
-import { dateTimeWithZone } from '@library/format';
-import StaleListNotice from '@library/StaleListNotice';
-import { router } from '@inertiajs/vue3';
-import { withChoice } from '@library/choices';
-import { keyedPost } from '@library/keyedPost';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import BindingRow from './BindingRow.vue';
-import InstallAttemptList from './InstallAttemptList.vue';
-import ImportRepositoryForm from './ImportRepositoryForm.vue';
-import InstallLinePanel from './InstallLinePanel.vue';
-import LinkProjectWays from './LinkProjectWays.vue';
-import ReleasePlatforms from './ReleasePlatforms.vue';
+import type { ConnectProjectWindowData } from "@generated/types/connections";
+import { revoke, revokeChosen as revokeChosenBindings } from "@generated/routes/connections/bindings";
+import Button from "@library/Button";
+import EmptyState from "@library/EmptyState";
+import { dateTimeWithZone } from "@library/format";
+import StaleListNotice from "@library/StaleListNotice";
+import { router } from "@inertiajs/vue3";
+import { withChoice } from "@library/choices";
+import { keyedPost } from "@library/keyedPost";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import BindingRow from "./BindingRow.vue";
+import InstallAttemptList from "./InstallAttemptList.vue";
+import ImportRepositoryForm from "./ImportRepositoryForm.vue";
+import InstallLinePanel from "./InstallLinePanel.vue";
+import LinkProjectWays from "./LinkProjectWays.vue";
+import ReleasePlatforms from "./ReleasePlatforms.vue";
 
 /**
  * The owner connects a project on another machine: the install line panel issues, replaces and cancels one line, and
@@ -36,7 +33,7 @@ let refreshing: ReturnType<typeof setInterval> | undefined;
 // The one reread due when a shown folder's presence expires, so a row turns Offline at its deadline.
 let deadline: ReturnType<typeof setTimeout> | undefined;
 // Announced once to a screen reader when a retry reached the journal again.
-const recovery = ref('');
+const recovery = ref("");
 // The row whose Revoke had focus when the journal became unreachable, to return to once it answers again.
 let revokeRowBeforeOutage: string | null = null;
 const retryButton = ref<{ $el: HTMLElement } | null>(null);
@@ -47,7 +44,7 @@ const list = ref<HTMLElement | null>(null);
  * hidden tab skips the timed reads, never an asked-for retry.
  */
 function refresh(): void {
-    if (document.visibilityState !== 'visible') {
+    if (document.visibilityState !== "visible") {
         return;
     }
 
@@ -57,7 +54,7 @@ function refresh(): void {
 function reread(): void {
     let answered = false;
     router.reload({
-        only: ['page'],
+        only: ["page"],
         onSuccess: () => (answered = true),
         onNetworkError: () => false,
         onFinish: () => settle(answered),
@@ -73,10 +70,10 @@ function settle(answered: boolean): void {
     if (!answered && fresh.value) {
         revokeRowBeforeOutage = rowOfFocusedRevoke();
         fresh.value = false;
-        recovery.value = '';
+        recovery.value = "";
         void nextTick(() => {
             if (revokeRowBeforeOutage !== null) {
-                retryButton.value?.$el.querySelector('button')?.focus();
+                retryButton.value?.$el.querySelector("button")?.focus();
             }
         });
 
@@ -85,7 +82,7 @@ function settle(answered: boolean): void {
 
     if (answered && !fresh.value) {
         fresh.value = true;
-        recovery.value = 'The journal answered again; the list is up to date.';
+        recovery.value = "The journal answered again; the list is up to date.";
         void nextTick(focusAfterRecovery);
     }
 }
@@ -97,7 +94,7 @@ function rowOfFocusedRevoke(): string | null {
         return null;
     }
 
-    return focused.closest('li[id^="binding-"]')?.id.slice('binding-'.length) ?? null;
+    return focused.closest('li[id^="binding-"]')?.id.slice("binding-".length) ?? null;
 }
 
 function focusAfterRecovery(): void {
@@ -119,7 +116,10 @@ watch(
         clearTimeout(deadline);
 
         if (refreshAt !== null) {
-            deadline = setTimeout(refresh, Math.max(Date.parse(refreshAt) - Date.parse(props.data.bindings.serverTime), 0) + 500);
+            deadline = setTimeout(
+                refresh,
+                Math.max(Date.parse(refreshAt) - Date.parse(props.data.bindings.serverTime), 0) + 500,
+            );
         }
     },
     { immediate: true },
@@ -127,15 +127,15 @@ watch(
 
 onMounted(() => {
     refreshing = setInterval(refresh, 5_000);
-    window.addEventListener('focus', refresh);
-    window.addEventListener('online', refresh);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
 });
 
 onBeforeUnmount(() => {
     clearInterval(refreshing);
     clearTimeout(deadline);
-    window.removeEventListener('focus', refresh);
-    window.removeEventListener('online', refresh);
+    window.removeEventListener("focus", refresh);
+    window.removeEventListener("online", refresh);
 });
 // The folders chosen to revoke together, and what came of each the last time.
 const chosen = ref<Set<string>>(new Set());
@@ -144,7 +144,7 @@ const outcomes = ref<Record<string, string>>({});
 const machines = computed(() => [
     ...new Set(
         props.data.bindings.rows
-            .filter((binding) => binding.state !== 'revoked')
+            .filter((binding) => binding.state !== "revoked")
             .map((binding) => binding.machineLabel),
     ),
 ]);
@@ -159,11 +159,7 @@ function choose(bindingId: string, isChosen: boolean): void {
 function chooseMachine(machine: string): void {
     chosen.value = new Set(
         props.data.bindings.rows
-            .filter(
-                (binding) =>
-                    binding.machineLabel === machine &&
-                    binding.state !== 'revoked',
-            )
+            .filter((binding) => binding.machineLabel === machine && binding.state !== "revoked")
             .map((binding) => binding.id),
     );
 }
@@ -178,18 +174,14 @@ function revokeChosen(): void {
         crypto.randomUUID(),
         {
             onAccepted: (flash) => {
-                outcomes.value =
-                    (flash.revokedBindings as
-                        | Record<string, string>
-                        | undefined) ?? {};
+                outcomes.value = (flash.revokedBindings as Record<string, string> | undefined) ?? {};
                 chosen.value = new Set();
             },
             onRefused: (reason) => (refusal.value = reason),
             onUncertain: () =>
-                (refusal.value =
-                    'The journal did not answer; look at each folder before revoking again.'),
+                (refusal.value = "The journal did not answer; look at each folder before revoking again."),
         },
-        ['page'],
+        ["page"],
     );
 }
 
@@ -197,7 +189,7 @@ function revokeChosen(): void {
  * Reads the next page of connected folders, in the same order.
  */
 function nextBindings(): void {
-    router.reload({ only: ['page'], data: { bindings: props.data.bindings.nextCursor } });
+    router.reload({ only: ["page"], data: { bindings: props.data.bindings.nextCursor } });
 }
 
 // The folders whose revoke was sent but whose answer was lost, so their row offers Retry while still connected.
@@ -215,7 +207,7 @@ function revokeBinding(bindingId: string, deviceName: string): void {
     unconfirmedRevokes.value = unconfirmed;
 
     router.delete(revoke({ binding: bindingId }).url, {
-        only: ['page'],
+        only: ["page"],
         preserveState: true,
         onSuccess: () => {
             answered = true;
@@ -223,7 +215,7 @@ function revokeBinding(bindingId: string, deviceName: string): void {
         },
         onError: (errors) => {
             answered = true;
-            const reason = Object.values(errors)[0] ?? 'the journal refused the revoke';
+            const reason = Object.values(errors)[0] ?? "the journal refused the revoke";
             outcomes.value = {
                 ...outcomes.value,
                 [bindingId]: `${deviceName}: ${reason}. Read the folder's state above, then revoke it again.`,
@@ -235,7 +227,7 @@ function revokeBinding(bindingId: string, deviceName: string): void {
                 return;
             }
 
-            outcomes.value = { ...outcomes.value, [bindingId]: 'Revoke not confirmed: the journal did not answer.' };
+            outcomes.value = { ...outcomes.value, [bindingId]: "Revoke not confirmed: the journal did not answer." };
             unconfirmedRevokes.value = new Set([...unconfirmedRevokes.value, bindingId]);
             reread();
         },
@@ -295,20 +287,12 @@ function revokeBinding(bindingId: string, deviceName: string): void {
         <template v-else>
             <div class="flex flex-wrap items-center gap-2 px-4 sm:px-0">
                 <template v-for="machine in machines" :key="machine">
-                    <Button
-                        variant="ghost"
-                        size="small"
-                        :disabled="!fresh"
-                        @click="chooseMachine(machine)"
+                    <Button variant="ghost" size="small" :disabled="!fresh" @click="chooseMachine(machine)"
                         >Choose all on {{ machine }}</Button
                     >
                 </template>
                 <span class="flex-1"></span>
-                <Button
-                    variant="danger"
-                    size="small"
-                    :disabled="chosen.size === 0 || !fresh"
-                    @click="revokeChosen"
+                <Button variant="danger" size="small" :disabled="chosen.size === 0 || !fresh" @click="revokeChosen"
                     >Revoke chosen ({{ chosen.size }})</Button
                 >
             </div>

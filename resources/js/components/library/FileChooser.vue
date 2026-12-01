@@ -14,28 +14,21 @@ const emit = defineEmits<{ chosen: [file: File] }>();
 const input = useTemplateRef<HTMLInputElement>("input");
 
 function handOn(): void {
-  const file = input.value?.files?.[0];
+    const file = input.value?.files?.[0];
 
-  if (file !== undefined) {
-    emit("chosen", file);
-  }
+    if (file !== undefined) {
+        emit("chosen", file);
+    }
 
-  if (input.value !== null) {
-    input.value.value = "";
-  }
+    if (input.value !== null) {
+        input.value.value = "";
+    }
 }
 </script>
 
 <template>
-  <Button @click="input?.click()"
-    ><template v-if="icon"><Icon :name="icon" :size="12" /></template><slot
-  /></Button>
-  <input
-    ref="input"
-    type="file"
-    :accept="accept"
-    class="hidden"
-    :aria-label="label"
-    @change="handOn"
-  />
+    <Button @click="input?.click()"
+        ><template v-if="icon"><Icon :name="icon" :size="12" /></template><slot
+    /></Button>
+    <input ref="input" type="file" :accept="accept" class="hidden" :aria-label="label" @change="handOn" />
 </template>

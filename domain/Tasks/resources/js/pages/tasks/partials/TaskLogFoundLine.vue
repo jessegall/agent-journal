@@ -2,7 +2,7 @@
 /**
  * The log line a search opened the Logs tab at, marked apart above the entries: its run and line, then its text.
  */
-import type { TaskStreamEntryData } from '@generated/types/tasks';
+import type { TaskStreamEntryData } from "@generated/types/tasks";
 
 defineProps<{ run: string; entry: TaskStreamEntryData }>();
 </script>

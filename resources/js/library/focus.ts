@@ -1,5 +1,5 @@
-import { nextTick } from 'vue';
-import type { ComponentPublicInstance, Ref } from 'vue';
+import { nextTick } from "vue";
+import type { ComponentPublicInstance, Ref } from "vue";
 
 /**
  * Whether the focus moved out of the element the event's listener sits on, to somewhere outside it.

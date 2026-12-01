@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { ConnectProjectWindowData } from '@generated/types/connections';
-import { computed } from 'vue';
-import ConnectedProjects from './partials/ConnectedProjects.vue';
+import type { ConnectProjectWindowData } from "@generated/types/connections";
+import { computed } from "vue";
+import ConnectedProjects from "./partials/ConnectedProjects.vue";
 
 /**
  * Connected projects, on its own page and in its Settings group: the connect line with its token, the waiting

@@ -4,14 +4,8 @@ import type {
     AccountUsageData,
     AccountUsageWindowData,
     UsageWindowSlot,
-} from '@generated/types/accounts';
-import {
-    count,
-    dateTimeWithZone,
-    dollars,
-    monthInUtc,
-    weekday,
-} from '@library/format';
+} from "@generated/types/accounts";
+import { count, dateTimeWithZone, dollars, monthInUtc, weekday } from "@library/format";
 
 /**
  * What an account's usage shows: the one line of its row and the details of its settings, chosen from the readings
@@ -22,10 +16,10 @@ const minutesOfWeek = 10080;
 const minutesOfFiveHours = 300;
 
 const slotLabel: Record<UsageWindowSlot, string> = {
-    five_hour: '5-hour',
-    seven_day: 'Week',
-    primary: 'Primary',
-    secondary: 'Secondary',
+    five_hour: "5-hour",
+    seven_day: "Week",
+    primary: "Primary",
+    secondary: "Secondary",
 };
 
 /**
@@ -51,11 +45,11 @@ export function windowLabel(window: AccountUsageWindowData): string {
     }
 
     if (minutes === minutesOfWeek) {
-        return 'Week';
+        return "Week";
     }
 
     if (minutes === minutesOfFiveHours) {
-        return '5-hour';
+        return "5-hour";
     }
 
     return lengthInWords(minutes);
@@ -75,7 +69,7 @@ function lengthInWords(minutes: number): string {
 
 function isWeek(window: AccountUsageWindowData): boolean {
     if (window.windowMinutes === null) {
-        return window.slot === 'seven_day';
+        return window.slot === "seven_day";
     }
 
     return window.windowMinutes === minutesOfWeek;
@@ -100,13 +94,8 @@ export function isCurrent(window: AccountUsageWindowData, now: Date): boolean {
 /**
  * The window a row shows: the week when it holds, else the other windows in their order; never one past its reset.
  */
-export function rowWindow(
-    usage: AccountUsageData,
-    now: Date,
-): MeasuredWindow | null {
-    const current = usage.windows
-        .filter(isMeasured)
-        .filter((window) => isCurrent(window, now));
+export function rowWindow(usage: AccountUsageData, now: Date): MeasuredWindow | null {
+    const current = usage.windows.filter(isMeasured).filter((window) => isCurrent(window, now));
     const ranked = [...current].sort((one, other) => rank(one) - rank(other));
 
     return ranked[0] ?? null;
@@ -153,10 +142,7 @@ export function threadLine(thread: AccountThreadTokensData): string {
  * The readings that hold at this instant, which the row and its settings both read: a month's estimate only for
  * the current UTC month, so the rollover hides last month's at once, even while a refresh fails.
  */
-export function currentReadings(
-    usage: AccountUsageData,
-    now: Date,
-): AccountUsageData {
+export function currentReadings(usage: AccountUsageData, now: Date): AccountUsageData {
     const monthStart = usage.monthCost?.monthStart;
     const isThisMonth =
         monthStart !== undefined &&
@@ -176,10 +162,7 @@ export function currentReadings(
  * The one usage line of a row: the current month's estimate, else its current measured window, else its latest
  * thread; none for an account without a current reading.
  */
-export function usageLine(
-    reported: AccountUsageData | undefined,
-    now: Date,
-): string | null {
+export function usageLine(reported: AccountUsageData | undefined, now: Date): string | null {
     if (reported === undefined) {
         return null;
     }
@@ -217,9 +200,7 @@ export function windowFacts(usage: AccountUsageData, now: Date): UsageFact[] {
         .filter((window) => isMeasured(window) || window.resetsAt !== null)
         .map((window) => ({
             term: windowLabel(window),
-            value: isMeasured(window)
-                ? windowValue(window, now)
-                : resetOnlyValue(window),
+            value: isMeasured(window) ? windowValue(window, now) : resetOnlyValue(window),
         }));
 }
 
@@ -246,9 +227,9 @@ function windowValue(window: MeasuredWindow, now: Date): string {
  */
 export function costFacts(cost: AccountMonthCostData): UsageFact[] {
     return [
-        { term: 'Estimated cost', value: costInDollars(cost) },
-        { term: 'Month', value: `${monthInUtc(cost.monthStart)}, UTC` },
-        { term: 'Last observed', value: dateTimeWithZone(cost.lastObservedAt) },
+        { term: "Estimated cost", value: costInDollars(cost) },
+        { term: "Month", value: `${monthInUtc(cost.monthStart)}, UTC` },
+        { term: "Last observed", value: dateTimeWithZone(cost.lastObservedAt) },
     ];
 }
 
@@ -257,19 +238,19 @@ export function costFacts(cost: AccountMonthCostData): UsageFact[] {
  */
 export function threadFacts(thread: AccountThreadTokensData): UsageFact[] {
     const parts: [string, number | null][] = [
-        ['Input', thread.input],
-        ['Cached input', thread.cachedInput],
-        ['Output', thread.output],
-        ['Reasoning output', thread.reasoningOutput],
-        ['Last turn', thread.lastTurnTotal],
+        ["Input", thread.input],
+        ["Cached input", thread.cachedInput],
+        ["Output", thread.output],
+        ["Reasoning output", thread.reasoningOutput],
+        ["Last turn", thread.lastTurnTotal],
     ];
     const reported = parts
         .filter((part): part is [string, number] => part[1] !== null)
         .map(([term, count]) => ({ term, value: tokens(count) }));
 
     return [
-        { term: 'Latest thread', value: tokens(thread.total) },
+        { term: "Latest thread", value: tokens(thread.total) },
         ...reported,
-        { term: 'Observed', value: dateTimeWithZone(thread.observedAt) },
+        { term: "Observed", value: dateTimeWithZone(thread.observedAt) },
     ];
 }

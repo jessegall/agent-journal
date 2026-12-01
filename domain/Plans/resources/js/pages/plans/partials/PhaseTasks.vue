@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import type { PhaseTaskPageData } from '@generated/types/plans';
-import PhaseTaskList from './PhaseTaskList.vue';
-import { usePhasePages } from '../../../usePhasePages';
+import { computed } from "vue";
+import type { PhaseTaskPageData } from "@generated/types/plans";
+import PhaseTaskList from "./PhaseTaskList.vue";
+import { usePhasePages } from "../../../usePhasePages";
 
 /**
  * A phase's tasks a page at a time: Load more appends the next page and keeps the rows shown, and Retry reads a failed

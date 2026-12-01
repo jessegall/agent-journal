@@ -1,22 +1,22 @@
 <script setup lang="ts">
-import { useAppContext } from '@library/appContext';
-import type { AccountRowData } from '@generated/types/accounts';
-import type { AccountListPageData } from '@library/CoreTypes';
-import { markedRemoving } from '../../../accountRemoval';
-import { accountStart, remove, startDefaults } from '@generated/routes/accounts';
-import { Link, useForm } from '@inertiajs/vue3';
-import Button from '@library/Button';
-import Dialog from '@library/Dialog';
-import Field from '@library/Field';
-import Select from '@library/Select';
-import Toggle from '@library/Toggle';
-import { formSendingHooks } from '@library/usePageChanges';
-import { computed, ref, useId, watch } from 'vue';
-import AccountFactList from './AccountFactList.vue';
-import AccountUsageDetails from './AccountUsageDetails.vue';
-import { useAccountNaming } from '../../../accountNaming';
-import { rowStateLook, signInAgainLabel } from '../../../accountLooks';
-import { focusAfterRender } from '@library/focus';
+import { useAppContext } from "@library/appContext";
+import type { AccountRowData } from "@generated/types/accounts";
+import type { AccountListPageData } from "@library/CoreTypes";
+import { markedRemoving } from "../../../accountRemoval";
+import { accountStart, remove, startDefaults } from "@generated/routes/accounts";
+import { Link, useForm } from "@inertiajs/vue3";
+import Button from "@library/Button";
+import Dialog from "@library/Dialog";
+import Field from "@library/Field";
+import Select from "@library/Select";
+import Toggle from "@library/Toggle";
+import { formSendingHooks } from "@library/usePageChanges";
+import { computed, ref, useId, watch } from "vue";
+import AccountFactList from "./AccountFactList.vue";
+import AccountUsageDetails from "./AccountUsageDetails.vue";
+import { useAccountNaming } from "../../../accountNaming";
+import { rowStateLook, signInAgainLabel } from "../../../accountLooks";
+import { focusAfterRender } from "@library/focus";
 
 const { driverLabel, drivers } = useAppContext();
 
@@ -40,30 +40,18 @@ const isAskingToRemove = ref(false);
 const back = ref<InstanceType<typeof Button> | null>(null);
 // The name field's id per mount, so the same account open in two windows keeps two fields.
 const fieldId = `account-name-${useId()}`;
-const { naming, refusal, canSave, saved, revert, save } = useAccountNaming(
-    () => props.account,
-);
+const { naming, refusal, canSave, saved, revert, save } = useAccountNaming(() => props.account);
 const choosing = useForm({});
 
 /** Why the journal refused a default, such as a model its driver no longer offers. */
-const choiceRefusal = computed(
-    () =>
-        (choosing.errors as Record<string, string | undefined>).command ?? null,
-);
+const choiceRefusal = computed(() => (choosing.errors as Record<string, string | undefined>).command ?? null);
 const removing = useForm({});
 
-const needsSignIn = computed(() => props.account.status === 'unauthenticated');
-const isLeaving = computed(
-    () =>
-        props.account.status === 'removing' || props.account.status === 'removed',
-);
-const canBeDefault = computed(() => props.account.status === 'authenticated');
-const look = computed(() =>
-    drivers.value.find((driver) => driver.family === props.account.driver),
-);
-const modelOptions = computed(() =>
-    (look.value?.models ?? []).map((model) => ({ value: model, label: model })),
-);
+const needsSignIn = computed(() => props.account.status === "unauthenticated");
+const isLeaving = computed(() => props.account.status === "removing" || props.account.status === "removed");
+const canBeDefault = computed(() => props.account.status === "authenticated");
+const look = computed(() => drivers.value.find((driver) => driver.family === props.account.driver));
+const modelOptions = computed(() => (look.value?.models ?? []).map((model) => ({ value: model, label: model })));
 const effortOptions = computed(() =>
     (look.value?.efforts ?? []).map((effort) => ({
         value: effort,
@@ -72,70 +60,65 @@ const effortOptions = computed(() =>
 );
 const defaultLine = computed(() => {
     if (props.account.isStartDefault) {
-        return 'New starts run on this account.';
+        return "New starts run on this account.";
     }
 
-    return canBeDefault.value
-        ? 'New starts run on another account.'
-        : 'Sign in first.';
+    return canBeDefault.value ? "New starts run on another account." : "Sign in first.";
 });
 
 // Dates read as day, month, year and hours:minutes: 21 Nov 2026, 13:52.
 const shortDate = new Intl.DateTimeFormat(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
 });
 
 function dateOf(moment: string | null): string {
-    return moment === null ? 'Not yet' : shortDate.format(new Date(moment));
+    return moment === null ? "Not yet" : shortDate.format(new Date(moment));
 }
 
 const running = computed(() => {
     const count = props.account.runningCount;
 
     if (count === 0) {
-        return 'None';
+        return "None";
     }
 
-    return count === 1 ? '1 agent' : `${count} agents`;
+    return count === 1 ? "1 agent" : `${count} agents`;
 });
 
-const recentStartsTerm = 'Recent starts';
-const defaultTerm = 'Default for new starts';
-const modelTerm = 'Model for new starts';
-const effortTerm = 'Effort for new starts';
+const recentStartsTerm = "Recent starts";
+const defaultTerm = "Default for new starts";
+const modelTerm = "Model for new starts";
+const effortTerm = "Effort for new starts";
 const useFacts = computed(() => {
     const facts = [
-        { term: defaultTerm, value: '' },
-        { term: modelTerm, value: '' },
-        { term: effortTerm, value: '' },
-        { term: 'Running now', value: running.value },
+        { term: defaultTerm, value: "" },
+        { term: modelTerm, value: "" },
+        { term: effortTerm, value: "" },
+        { term: "Running now", value: running.value },
     ];
 
     if (props.account.recentStarts.length > 0) {
-        facts.push({ term: recentStartsTerm, value: '' });
+        facts.push({ term: recentStartsTerm, value: "" });
     }
 
     return facts;
 });
 
 const signInFacts = computed(() => [
-    { term: 'State', value: rowStateLook(props.account).label },
-    { term: 'Driver', value: driverLabel(props.account.driver) },
-    { term: 'Method', value: props.account.signIn.title },
-    { term: 'Billing', value: props.account.signIn.billingLabel },
-    { term: 'Signed in as', value: props.account.identity ?? 'Not known' },
-    { term: 'Workspace', value: props.account.workspace ?? 'Not known' },
-    { term: 'Last checked', value: dateOf(props.account.checkedAt) },
+    { term: "State", value: rowStateLook(props.account).label },
+    { term: "Driver", value: driverLabel(props.account.driver) },
+    { term: "Method", value: props.account.signIn.title },
+    { term: "Billing", value: props.account.signIn.billingLabel },
+    { term: "Signed in as", value: props.account.identity ?? "Not known" },
+    { term: "Workspace", value: props.account.workspace ?? "Not known" },
+    { term: "Last checked", value: dateOf(props.account.checkedAt) },
     {
-        term: 'Expires',
-        value:
-            props.account.expiresAt === null
-                ? 'Never'
-                : dateOf(props.account.expiresAt),
+        term: "Expires",
+        value: props.account.expiresAt === null ? "Never" : dateOf(props.account.expiresAt),
     },
 ]);
 
@@ -148,7 +131,7 @@ const consequence = computed(() => {
         return "This signs it out. Agents can't use it anymore, and its files are deleted.";
     }
 
-    const agents = running === 1 ? '1 agent is' : `${running} agents are`;
+    const agents = running === 1 ? "1 agent is" : `${running} agents are`;
 
     return `This signs it out and deletes its files. ${agents} still using it; it goes away when they finish.`;
 });
@@ -181,11 +164,7 @@ function escapeName(event: KeyboardEvent): void {
  * Sets what new chats start with on this account: whether it is the account they start on, and its model and effort;
  * turning it on moves the default here from another account.
  */
-function setStartDefaults(change: {
-    isDefault?: boolean;
-    model?: string | null;
-    effort?: string | null;
-}): void {
+function setStartDefaults(change: { isDefault?: boolean; model?: string | null; effort?: string | null }): void {
     const { isStartDefault, startModel, startEffort } = props.account;
 
     choosing
@@ -216,19 +195,15 @@ function confirmRemove(): void {
         .optimistic<{ accounts?: AccountListPageData }>((shown) => markedRemoving(shown.accounts, id))
         .submit(remove({ account: id }), {
             preserveScroll: true,
-            onSuccess: () => emit('close'),
-            onError: (errors) =>
-                emit(
-                    'removalRefused',
-                    Object.values(errors)[0] ?? 'The account was not removed.',
-                ),
+            onSuccess: () => emit("close"),
+            onError: (errors) => emit("removalRefused", Object.values(errors)[0] ?? "The account was not removed."),
             ...formSendingHooks(),
         });
 }
 
 function signInAgain(): void {
-    emit('close');
-    emit('signInAgain');
+    emit("close");
+    emit("signInAgain");
 }
 </script>
 
@@ -242,30 +217,19 @@ function signInAgain(): void {
         <template v-if="isAskingToRemove">
             <div class="flex flex-col gap-3">
                 <div class="rounded border border-line px-3 py-2">
-                    <span class="block truncate text-card text-text">{{
-                        account.label
-                    }}</span>
-                    <span class="text-small text-text-3">{{
-                        driverLabel(account.driver)
-                    }}</span>
+                    <span class="block truncate text-card text-text">{{ account.label }}</span>
+                    <span class="text-small text-text-3">{{ driverLabel(account.driver) }}</span>
                 </div>
                 <p class="text-text-2">{{ consequence }}</p>
             </div>
         </template>
         <template v-else>
             <template v-if="needsSignIn">
-                <div
-                    class="flex items-center justify-between gap-3 rounded border border-line px-3 py-2"
-                >
-                    <span class="text-text-2"
-                        >This account must sign in again.</span
-                    >
-                    <Button
-                        variant="bordered"
-                        size="small"
-                        @click="signInAgain"
-                        >{{ signInAgainLabel(account) }}</Button
-                    >
+                <div class="flex items-center justify-between gap-3 rounded border border-line px-3 py-2">
+                    <span class="text-text-2">This account must sign in again.</span>
+                    <Button variant="bordered" size="small" @click="signInAgain">{{
+                        signInAgainLabel(account)
+                    }}</Button>
                 </div>
             </template>
             <form @submit.prevent="canSave && save(() => undefined)">
@@ -275,39 +239,21 @@ function signInAgain(): void {
                     label="Name"
                     :maxlength="80"
                     :error="refusal"
-                    :hint="
-                        naming.label.trim() === ''
-                            ? 'A name is needed.'
-                            : undefined
-                    "
+                    :hint="naming.label.trim() === '' ? 'A name is needed.' : undefined"
                     @keydown.esc="escapeName"
                 >
                     <template #end>
                         <template v-if="canSave">
-                            <Button
-                                type="submit"
-                                size="small"
-                                :pending="naming.processing"
-                                >Save</Button
-                            >
+                            <Button type="submit" size="small" :pending="naming.processing">Save</Button>
                         </template>
                         <template v-else-if="saved">
-                            <span
-                                class="px-2 text-small text-tone-good"
-                                aria-live="polite"
-                                >✓ Saved</span
-                            >
+                            <span class="px-2 text-small text-tone-good" aria-live="polite">✓ Saved</span>
                         </template>
                     </template>
                 </Field>
             </form>
             <section class="flex flex-col gap-2" aria-labelledby="account-use">
-                <h4
-                    id="account-use"
-                    class="m-0 text-small font-semibold text-text-3"
-                >
-                    Use
-                </h4>
+                <h4 id="account-use" class="m-0 text-small font-semibold text-text-3">Use</h4>
                 <AccountFactList :facts="useFacts">
                     <template #[defaultTerm]>
                         <span class="flex flex-wrap items-center gap-2">
@@ -318,15 +264,9 @@ function signInAgain(): void {
                                 data-start-default
                                 @update:model-value="setStartDefaults({ isDefault: true })"
                             />
-                            <span class="text-small text-text-2" data-start-default-line>{{
-                                defaultLine
-                            }}</span>
+                            <span class="text-small text-text-2" data-start-default-line>{{ defaultLine }}</span>
                             <template v-if="choiceRefusal !== null">
-                                <span
-                                    class="basis-full text-small text-danger"
-                                    role="alert"
-                                    >{{ choiceRefusal }}</span
-                                >
+                                <span class="basis-full text-small text-danger" role="alert">{{ choiceRefusal }}</span>
                             </template>
                         </span>
                     </template>
@@ -352,10 +292,7 @@ function signInAgain(): void {
                     </template>
                     <template #[recentStartsTerm]>
                         <ul class="m-0 flex list-none flex-col gap-1 p-0">
-                            <template
-                                v-for="start in account.recentStarts"
-                                :key="start.sessionId"
-                            >
+                            <template v-for="start in account.recentStarts" :key="start.sessionId">
                                 <li>
                                     <Link
                                         :href="
@@ -364,11 +301,7 @@ function signInAgain(): void {
                                             }).url
                                         "
                                         class="text-brand-text underline"
-                                        >{{
-                                            start.isRunning
-                                                ? 'Running since'
-                                                : 'Started'
-                                        }}
+                                        >{{ start.isRunning ? "Running since" : "Started" }}
                                         {{ dateOf(start.startedAt) }}</Link
                                     >
                                 </li>
@@ -377,16 +310,8 @@ function signInAgain(): void {
                     </template>
                 </AccountFactList>
             </section>
-            <section
-                class="flex flex-col gap-2"
-                aria-labelledby="account-sign-in"
-            >
-                <h4
-                    id="account-sign-in"
-                    class="m-0 text-small font-semibold text-text-3"
-                >
-                    Sign-in
-                </h4>
+            <section class="flex flex-col gap-2" aria-labelledby="account-sign-in">
+                <h4 id="account-sign-in" class="m-0 text-small font-semibold text-text-3">Sign-in</h4>
                 <AccountFactList :facts="signInFacts" />
             </section>
             <template v-if="account.usage !== undefined">
@@ -396,21 +321,12 @@ function signInAgain(): void {
         <template #footer>
             <template v-if="isAskingToRemove">
                 <span class="flex-1" />
-                <Button ref="back" @click="isAskingToRemove = false"
-                    >Back</Button
-                >
-                <Button
-                    variant="danger"
-                    :pending="removing.processing"
-                    @click="confirmRemove"
-                    >Remove account</Button
-                >
+                <Button ref="back" @click="isAskingToRemove = false">Back</Button>
+                <Button variant="danger" :pending="removing.processing" @click="confirmRemove">Remove account</Button>
             </template>
             <template v-else>
                 <template v-if="!isLeaving">
-                    <Button size="small" @click="askToRemove"
-                        >Remove account</Button
-                    >
+                    <Button size="small" @click="askToRemove">Remove account</Button>
                 </template>
                 <span class="flex-1" />
                 <Button @click="emit('close')">Close</Button>

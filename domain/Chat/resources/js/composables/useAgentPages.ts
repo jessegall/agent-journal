@@ -7,47 +7,47 @@ import { computed, ref } from "vue";
  * its end, appended after the first page, an agent the first page holds listed once.
  */
 export function useAgentPages(firstPage: () => AgentOptionData[], firstNext: () => AgentPageCursorData | null) {
-  const later = ref<AgentOptionData[]>([]);
-  const hasReadLater = ref(false);
-  const laterNext = ref<AgentPageCursorData | null>(null);
-  const isLoading = ref(false);
+    const later = ref<AgentOptionData[]>([]);
+    const hasReadLater = ref(false);
+    const laterNext = ref<AgentPageCursorData | null>(null);
+    const isLoading = ref(false);
 
-  const next = computed(() => (hasReadLater.value ? laterNext.value : firstNext()));
-  const hasMore = computed(() => next.value !== null);
-  const listed = computed(() => {
-    const first = firstPage();
-    const onFirst = new Set(first.map((agent) => agent.id));
+    const next = computed(() => (hasReadLater.value ? laterNext.value : firstNext()));
+    const hasMore = computed(() => next.value !== null);
+    const listed = computed(() => {
+        const first = firstPage();
+        const onFirst = new Set(first.map((agent) => agent.id));
 
-    return [...first, ...later.value.filter((agent) => !onFirst.has(agent.id))];
-  });
+        return [...first, ...later.value.filter((agent) => !onFirst.has(agent.id))];
+    });
 
-  function loadMore(): void {
-    const cursor = next.value;
+    function loadMore(): void {
+        const cursor = next.value;
 
-    if (cursor === null || isLoading.value) {
-      return;
+        if (cursor === null || isLoading.value) {
+            return;
+        }
+
+        isLoading.value = true;
+        load(chatAgentPage, cursor).then(
+            (answer) => {
+                isLoading.value = false;
+
+                if (answer.status === "ok") {
+                    later.value = [...later.value, ...answer.value.agents];
+                    laterNext.value = answer.value.next;
+                    hasReadLater.value = true;
+                }
+            },
+            (error: Error) => {
+                isLoading.value = false;
+
+                if (!(error instanceof LoaderCancelled)) {
+                    throw error;
+                }
+            },
+        );
     }
 
-    isLoading.value = true;
-    load(chatAgentPage, cursor).then(
-      (answer) => {
-        isLoading.value = false;
-
-        if (answer.status === "ok") {
-          later.value = [...later.value, ...answer.value.agents];
-          laterNext.value = answer.value.next;
-          hasReadLater.value = true;
-        }
-      },
-      (error: Error) => {
-        isLoading.value = false;
-
-        if (!(error instanceof LoaderCancelled)) {
-          throw error;
-        }
-      },
-    );
-  }
-
-  return { listed, hasMore, isLoading, loadMore };
+    return { listed, hasMore, isLoading, loadMore };
 }

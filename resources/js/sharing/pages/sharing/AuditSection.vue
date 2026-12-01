@@ -1,23 +1,23 @@
 <script setup lang="ts">
-import Button from '@library/Button';
-import { dateTime } from '@library/format';
-import type { ShareAuditData } from '@generated/types/sharing';
-import { useRecordQuery } from '@library/useRecordQuery';
+import Button from "@library/Button";
+import { dateTime } from "@library/format";
+import type { ShareAuditData } from "@generated/types/sharing";
+import { useRecordQuery } from "@library/useRecordQuery";
 
 /**
  * A share's audit as a native part of its page, a page at a time: public reads set apart from the steps of its life,
  * each moment in the viewer's zone, and what pruning removed. Older entries are read into this window alone.
  */
 const actorNames = {
-    owner: 'Owner',
-    agent: 'Requesting agent',
-    system: 'System',
-    visitor: 'Unknown visitor',
+    owner: "Owner",
+    agent: "Requesting agent",
+    system: "System",
+    visitor: "Unknown visitor",
 } as const;
 const audit = defineProps<ShareAuditData>();
 const reload = useRecordQuery();
 
-type AuditEntry = ShareAuditData['entries'][number];
+type AuditEntry = ShareAuditData["entries"][number];
 
 /** What happened: a public read says whether it was allowed, every other step is named by its type. */
 function whatHappened(entry: AuditEntry): string {
@@ -25,7 +25,7 @@ function whatHappened(entry: AuditEntry): string {
         return entry.type;
     }
 
-    return `Public read: ${entry.type === 'read_allowed' ? 'allowed' : 'denied'}`;
+    return `Public read: ${entry.type === "read_allowed" ? "allowed" : "denied"}`;
 }
 
 function older(): void {
@@ -33,10 +33,7 @@ function older(): void {
         return;
     }
 
-    reload(
-        { tab: 'audit', auditAfter: audit.nextAfter },
-        { onNetworkError: () => true, onHttpException: () => true },
-    );
+    reload({ tab: "audit", auditAfter: audit.nextAfter }, { onNetworkError: () => true, onHttpException: () => true });
 }
 </script>
 
@@ -59,7 +56,7 @@ function older(): void {
                             {{ whatHappened(entry) }}
                         </td>
                         <td>{{ actorNames[entry.actor] }}</td>
-                        <td>{{ entry.reasonCode ?? '' }}</td>
+                        <td>{{ entry.reasonCode ?? "" }}</td>
                     </tr>
                 </template>
             </tbody>
@@ -69,10 +66,8 @@ function older(): void {
         </template>
         <template v-if="audit.lastPrunedAt">
             <p>
-                Cleared old entries on {{ audit.lastPrunedAt }}:
-                {{ audit.prunedAllowedReads }} allowed and
-                {{ audit.prunedRefusedReads }} refused reads, and
-                {{ audit.prunedLifecycleRows }} others.
+                Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and
+                {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
             </p>
         </template>
     </section>

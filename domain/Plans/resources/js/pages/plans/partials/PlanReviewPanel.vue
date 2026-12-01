@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import Textarea from '@library/Textarea';
-import { computed, nextTick, ref, useTemplateRef } from 'vue';
-import Button from '@library/Button';
-import { keyedPost } from '@library/keyedPost';
-import { approveReview, requestChanges, requestReview, withdrawReview } from '@generated/routes/plans';
-import type { PlanReviewData, PlanStatus } from '@generated/types/plans';
-import PlanEndDialog from './PlanEndDialog.vue';
-import PlanWorkDialog from './PlanWorkDialog.vue';
-import { useHostProp } from '@library/hostProp';
+import Textarea from "@library/Textarea";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
+import Button from "@library/Button";
+import { keyedPost } from "@library/keyedPost";
+import { approveReview, requestChanges, requestReview, withdrawReview } from "@generated/routes/plans";
+import type { PlanReviewData, PlanStatus } from "@generated/types/plans";
+import PlanEndDialog from "./PlanEndDialog.vue";
+import PlanWorkDialog from "./PlanWorkDialog.vue";
+import { useHostProp } from "@library/hostProp";
 
 /**
  * A plan's review in its reader: Request or Withdraw review, which review is open, Approve or Request changes with a
@@ -26,13 +26,13 @@ const changesRequested = computed(() => props.review.changesRequested);
 
 const isAssigning = ref(false);
 
-const ending = ref<'cancel' | 'finish' | null>(null);
-const notice = ref('');
+const ending = ref<"cancel" | "finish" | null>(null);
+const notice = ref("");
 
 const pane = useHostProp();
-const reasonField = useTemplateRef<InstanceType<typeof Textarea>>('reasonField');
-const reason = ref('');
-const refusal = ref('');
+const reasonField = useTemplateRef<InstanceType<typeof Textarea>>("reasonField");
+const reason = ref("");
+const refusal = ref("");
 const pending = ref(false);
 const lost = ref<{ url: string; data: Record<string, string>; key: string } | null>(null);
 
@@ -42,7 +42,7 @@ function post(url: string, data: Record<string, string>, key: string = crypto.ra
     }
 
     pending.value = true;
-    refusal.value = '';
+    refusal.value = "";
     keyedPost(
         url,
         data,
@@ -50,11 +50,11 @@ function post(url: string, data: Record<string, string>, key: string = crypto.ra
         {
             onAccepted: () => {
                 lost.value = null;
-                reason.value = '';
+                reason.value = "";
             },
             onRefused: (message) => {
                 lost.value = null;
-                refusal.value = message ?? 'This was refused.';
+                refusal.value = message ?? "This was refused.";
             },
             onUncertain: () => {
                 lost.value = { url, data, key };
@@ -68,8 +68,8 @@ function post(url: string, data: Record<string, string>, key: string = crypto.ra
 }
 
 async function askForChanges(reviewNumber: number): Promise<void> {
-    if (reason.value.trim() === '') {
-        refusal.value = 'Say what has to change.';
+    if (reason.value.trim() === "") {
+        refusal.value = "Say what has to change.";
         await nextTick();
         reasonField.value?.focus();
 
@@ -127,7 +127,7 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
         <div class="flex flex-wrap gap-2">
             <template v-if="review.work.canAssign">
                 <Button size="small" variant="bordered" @click="isAssigning = true">{{
-                    holder === undefined ? 'Assign' : 'Reassign'
+                    holder === undefined ? "Assign" : "Reassign"
                 }}</Button>
             </template>
             <template v-if="review.canFinish">
@@ -137,7 +137,11 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
                 <Button size="small" variant="danger" @click="ending = 'cancel'">Cancel plan</Button>
             </template>
             <template v-if="review.canRequest">
-                <Button size="small" variant="bordered" :pending="pending" @click="post(requestReview.url({ plan: number }), {})"
+                <Button
+                    size="small"
+                    variant="bordered"
+                    :pending="pending"
+                    @click="post(requestReview.url({ plan: number }), {})"
                     >Request review</Button
                 >
             </template>
@@ -162,7 +166,9 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
                 <Textarea ref="reasonField" v-model="reason" :rows="2" />
             </label>
             <div>
-                <Button size="small" :pending="pending" @click="askForChanges(review.reviewNumber)">Request changes</Button>
+                <Button size="small" :pending="pending" @click="askForChanges(review.reviewNumber)"
+                    >Request changes</Button
+                >
             </div>
         </template>
         <template v-if="isAssigning">
@@ -175,7 +181,12 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
                 :revision="review.revision"
                 :state="state"
                 @close="ending = null"
-                @refused="(message) => { notice = message; ending = null; }"
+                @refused="
+                    (message) => {
+                        notice = message;
+                        ending = null;
+                    }
+                "
             />
         </template>
     </section>

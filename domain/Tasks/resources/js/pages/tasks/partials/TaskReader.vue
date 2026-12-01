@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
-import FactItem from '@library/FactItem';
-import FactList from '@library/FactList';
-import Reader from '@library/Reader';
-import StateBadge from '@library/StateBadge';
-import Tabs from '@library/Tabs';
-import RecordComments from '@domain/comments/exports/RecordComments';
-import { task as taskRoute } from '@generated/routes/tasks';
-import type { TaskReaderView, TaskWaitItemData } from '@generated/types/tasks';
-import TaskLogsTab from '../TaskLogsTab.vue';
-import TaskProofsTab from '../TaskProofsTab.vue';
-import TaskWaitsTab from '../TaskWaitsTab.vue';
-import TaskActions from './TaskActions.vue';
-import { TASK_STATUS } from './taskStatus';
+import { Link } from "@inertiajs/vue3";
+import { computed, ref } from "vue";
+import FactItem from "@library/FactItem";
+import FactList from "@library/FactList";
+import Reader from "@library/Reader";
+import StateBadge from "@library/StateBadge";
+import Tabs from "@library/Tabs";
+import RecordComments from "@domain/comments/exports/RecordComments";
+import { task as taskRoute } from "@generated/routes/tasks";
+import type { TaskReaderView, TaskWaitItemData } from "@generated/types/tasks";
+import TaskLogsTab from "../TaskLogsTab.vue";
+import TaskProofsTab from "../TaskProofsTab.vue";
+import TaskWaitsTab from "../TaskWaitsTab.vue";
+import TaskActions from "./TaskActions.vue";
+import { TASK_STATUS } from "./taskStatus";
 
 /**
  * One task in the reader: its number and title, Start, Block and Cancel, its facts, and its waits, logs, proofs,
@@ -24,18 +24,20 @@ const task = computed(() => props.view.task);
 const tab = ref(props.view.tab);
 
 const TABS = [
-    { key: 'waits', label: 'Waits' },
-    { key: 'logs', label: 'Logs' },
-    { key: 'proofs', label: 'Proofs' },
-    { key: 'comments', label: 'Comments' },
-    { key: 'brief', label: 'Brief' },
+    { key: "waits", label: "Waits" },
+    { key: "logs", label: "Logs" },
+    { key: "proofs", label: "Proofs" },
+    { key: "comments", label: "Comments" },
+    { key: "brief", label: "Brief" },
 ];
 
-const ENDINGS = computed(() => [
-    { key: 'block', term: 'Blocked because', text: task.value.blockReason },
-    { key: 'result', term: 'Result', text: task.value.resultNote },
-    { key: 'cancel', term: 'Cancelled because', text: task.value.cancelReason },
-].filter((ending) => (ending.text ?? '') !== ''));
+const ENDINGS = computed(() =>
+    [
+        { key: "block", term: "Blocked because", text: task.value.blockReason },
+        { key: "result", term: "Result", text: task.value.resultNote },
+        { key: "cancel", term: "Cancelled because", text: task.value.cancelReason },
+    ].filter((ending) => (ending.text ?? "") !== ""),
+);
 
 function numbersOf(items: TaskWaitItemData[]): string[] {
     return items.flatMap((item) => (item.number === undefined ? [] : [item.number]));
@@ -44,13 +46,22 @@ function numbersOf(items: TaskWaitItemData[]): string[] {
 
 <template>
     <Reader :title="task.title" data-task-reader>
-        <template #meta><span class="font-mono tabular-nums">Task {{ task.number }}</span><template v-if="task.planLabel"> · {{ task.planLabel }}</template></template>
+        <template #meta
+            ><span class="font-mono tabular-nums">Task {{ task.number }}</span
+            ><template v-if="task.planLabel"> · {{ task.planLabel }}</template></template
+        >
         <template #actions><TaskActions :task="task" /></template>
         <FactList class="mt-3">
             <FactItem term="State"><StateBadge v-bind="TASK_STATUS[task.status]" /></FactItem>
-            <FactItem term="Holder">{{ task.holder?.name ?? 'Nobody yet' }}</FactItem>
+            <FactItem term="Holder">{{ task.holder?.name ?? "Nobody yet" }}</FactItem>
             <template v-if="task.waits">
-                <template v-for="side in [{ term: 'Waits for', items: task.waits.waitsFor }, { term: 'Holds up', items: task.waits.holdsUp }]" :key="side.term">
+                <template
+                    v-for="side in [
+                        { term: 'Waits for', items: task.waits.waitsFor },
+                        { term: 'Holds up', items: task.waits.holdsUp },
+                    ]"
+                    :key="side.term"
+                >
                     <FactItem :term="side.term">
                         <template v-if="numbersOf(side.items).length === 0">None</template>
                         <template v-for="(number, index) in numbersOf(side.items)" :key="number">
@@ -60,13 +71,21 @@ function numbersOf(items: TaskWaitItemData[]): string[] {
                     </FactItem>
                 </template>
             </template>
-            <template v-if="task.latestRun !== undefined"><FactItem term="Latest run">{{ task.latestRun }}</FactItem></template>
-            <template v-if="task.focusedBy"><FactItem term="In focus of">{{ task.focusedBy }}</FactItem></template>
-            <template v-for="ending in ENDINGS" :key="ending.key"><FactItem :term="ending.term">{{ ending.text }}</FactItem></template>
+            <template v-if="task.latestRun !== undefined"
+                ><FactItem term="Latest run">{{ task.latestRun }}</FactItem></template
+            >
+            <template v-if="task.focusedBy"
+                ><FactItem term="In focus of">{{ task.focusedBy }}</FactItem></template
+            >
+            <template v-for="ending in ENDINGS" :key="ending.key"
+                ><FactItem :term="ending.term">{{ ending.text }}</FactItem></template
+            >
         </FactList>
         <Tabs v-model="tab" :tabs="TABS" label="Task">
             <template #waits>
-                <template v-if="tab === 'waits'"><TaskWaitsTab :waits="task.waits" :actions="task.waitActions" :number="task.number" /></template>
+                <template v-if="tab === 'waits'"
+                    ><TaskWaitsTab :waits="task.waits" :actions="task.waitActions" :number="task.number"
+                /></template>
             </template>
             <template #logs>
                 <template v-if="tab === 'logs'"><TaskLogsTab :logs="task.logs" /></template>
@@ -75,14 +94,20 @@ function numbersOf(items: TaskWaitItemData[]): string[] {
                 <template v-if="tab === 'proofs'"><TaskProofsTab :proofs="task.proofs" /></template>
             </template>
             <template #comments>
-                <template v-if="tab === 'comments'"><RecordComments :comments="task.comments" :target="task.label" /></template>
+                <template v-if="tab === 'comments'"
+                    ><RecordComments :comments="task.comments" :target="task.label"
+                /></template>
             </template>
             <template #brief>
                 <template v-if="view.excerpt?.isGone">
-                    <p class="text-body text-text-3" data-task-excerpt-gone>That part of the brief is no longer there; search again.</p>
+                    <p class="text-body text-text-3" data-task-excerpt-gone>
+                        That part of the brief is no longer there; search again.
+                    </p>
                 </template>
                 <template v-else>
-                    <p class="text-body whitespace-pre-wrap text-text-2 [overflow-wrap:anywhere]" data-task-brief>{{ view.excerpt?.text ?? task.brief }}</p>
+                    <p class="text-body whitespace-pre-wrap text-text-2 [overflow-wrap:anywhere]" data-task-brief>
+                        {{ view.excerpt?.text ?? task.brief }}
+                    </p>
                 </template>
             </template>
         </Tabs>

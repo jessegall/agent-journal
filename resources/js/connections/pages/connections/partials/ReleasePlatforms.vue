@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { ReleaseOfferData } from '@generated/types/connections';
-import { size } from '@library/format';
+import type { ReleaseOfferData } from "@generated/types/connections";
+import { size } from "@library/format";
 
 /**
  * Beside Copy, what the current release installs: each supported platform with its measured size and what the
@@ -14,27 +14,21 @@ defineProps<{ release: ReleaseOfferData }>();
         <template v-for="target in release.targets" :key="target.name">
             <template v-if="target.isSupported">
                 <li>
-                    {{ target.name }}: {{ size(target.bytes) }} to download and
-                    install. Needs {{ target.prerequisites.join(', ') }}.
+                    {{ target.name }}: {{ size(target.bytes) }} to download and install. Needs
+                    {{ target.prerequisites.join(", ") }}.
                 </li>
             </template>
             <template v-else-if="!target.isMeasured">
-                <li>
-                    {{ target.name }} is not offered yet: its size was not
-                    measured.
-                </li>
+                <li>{{ target.name }} is not offered yet: its size was not measured.</li>
             </template>
             <template v-else>
-                <li>
-                    {{ target.name }} is not offered yet: the release does not
-                    say what it needs installed first.
-                </li>
+                <li>{{ target.name }} is not offered yet: the release does not say what it needs installed first.</li>
             </template>
         </template>
         <template v-if="release.missingCapabilities.length > 0">
             <li>
                 This release cannot do
-                {{ release.missingCapabilities.join(', ') }} yet.
+                {{ release.missingCapabilities.join(", ") }} yet.
             </li>
         </template>
     </ul>

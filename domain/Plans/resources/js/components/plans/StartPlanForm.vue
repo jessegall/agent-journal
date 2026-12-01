@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { router, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import Button from '@library/Button';
-import FormErrors from '@library/FormErrors';
-import { useHostProp } from '@library/hostProp';
-import { formSendingHooks } from '@library/usePageChanges';
-import { start as startRoute } from '@generated/routes/plans';
-import type { StartPlanData } from '@generated/types/plans';
+import { router, useForm } from "@inertiajs/vue3";
+import { ref } from "vue";
+import Button from "@library/Button";
+import FormErrors from "@library/FormErrors";
+import { useHostProp } from "@library/hostProp";
+import { formSendingHooks } from "@library/usePageChanges";
+import { start as startRoute } from "@generated/routes/plans";
+import type { StartPlanData } from "@generated/types/plans";
 
 /**
  * Starts a plan the server offers to start, one start at a time, reloading only its window's prop. When no answer comes
@@ -57,19 +57,12 @@ function checkPlan(): void {
                 <p role="status" class="text-small text-text-2">
                     Outcome unknown. Check the plan to see whether it started.
                 </p>
-                <Button type="button" variant="bordered" @click="checkPlan"
-                    >Check plan</Button
-                >
+                <Button type="button" variant="bordered" @click="checkPlan">Check plan</Button>
             </slot>
         </template>
         <template v-else>
             <slot :pending="form.processing">
-                <Button
-                    type="submit"
-                    variant="primary"
-                    :pending="form.processing"
-                    >Start plan</Button
-                >
+                <Button type="submit" variant="primary" :pending="form.processing">Start plan</Button>
             </slot>
         </template>
         <FormErrors :errors="form.errors" />

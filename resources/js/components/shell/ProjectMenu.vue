@@ -10,26 +10,19 @@ import { projectLabel, useProject } from "@/composables/useProject";
  */
 const { projects, isOffered, selected, choose } = useProject();
 const buttonLabel = computed(() =>
-  selected.value === null
-    ? "All projects"
-    : projectLabel(selected.value, projects.value),
+    selected.value === null ? "All projects" : projectLabel(selected.value, projects.value),
 );
 </script>
 
 <template>
-  <template v-if="isOffered">
-    <MenuTrigger variant="field" :label="buttonLabel">
-      <MenuItem radio :checked="selected === null" @click="choose(null)"
-        >All projects</MenuItem
-      >
-      <template v-for="project in projects" :key="project.id">
-        <MenuItem
-          radio
-          :checked="selected?.id === project.id"
-          @click="choose(project.id)"
-          >{{ projectLabel(project, projects) }}</MenuItem
-        >
-      </template>
-    </MenuTrigger>
-  </template>
+    <template v-if="isOffered">
+        <MenuTrigger variant="field" :label="buttonLabel">
+            <MenuItem radio :checked="selected === null" @click="choose(null)">All projects</MenuItem>
+            <template v-for="project in projects" :key="project.id">
+                <MenuItem radio :checked="selected?.id === project.id" @click="choose(project.id)">{{
+                    projectLabel(project, projects)
+                }}</MenuItem>
+            </template>
+        </MenuTrigger>
+    </template>
 </template>

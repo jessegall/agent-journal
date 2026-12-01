@@ -4,9 +4,5 @@ defineEmits<{ close: [] }>();
 </script>
 
 <template>
-  <div
-    aria-hidden="true"
-    class="absolute inset-0 z-(--z-scrim) bg-scrim"
-    @click="$emit('close')"
-  />
+    <div aria-hidden="true" class="absolute inset-0 z-(--z-scrim) bg-scrim" @click="$emit('close')" />
 </template>

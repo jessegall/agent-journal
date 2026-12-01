@@ -12,12 +12,12 @@ type ChatReloadOptions = Omit<ReloadOptions, "only" | "headers">;
  * Reads the chat page's chat prop again, and nothing else.
  */
 export function reloadChat(options: ChatReloadOptions = {}): void {
-  router.reload({ only: ["chat"], ...options });
+    router.reload({ only: ["chat"], ...options });
 }
 
 /**
  * Reads the chat again with the dock's next page, starting at the token the last page ended on.
  */
 export function loadMoreOfDock(token: string): void {
-  router.reload({ only: ["chat"], headers: { [CHAT_DOCK_HEADER]: token } });
+    router.reload({ only: ["chat"], headers: { [CHAT_DOCK_HEADER]: token } });
 }

@@ -14,21 +14,28 @@ const value = ref(props.words);
 let timer: number | undefined;
 
 watch(
-  () => props.words,
-  (words) => (value.value = words),
+    () => props.words,
+    (words) => (value.value = words),
 );
 watch(value, (words) => {
-  window.clearTimeout(timer);
-  timer = window.setTimeout(() => {
-    if (words !== props.words) emit("search", words);
-  }, 300);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+        if (words !== props.words) emit("search", words);
+    }, 300);
 });
 onBeforeUnmount(() => window.clearTimeout(timer));
 </script>
 
 <template>
-  <div class="flex items-center gap-2 px-4 pb-3 text-text-3" data-list-search>
-    <Icon name="search" size="md" />
-    <Input v-model="value" type="search" :aria-label="label" :placeholder="label" autocomplete="off" class="flex-1" />
-  </div>
+    <div class="flex items-center gap-2 px-4 pb-3 text-text-3" data-list-search>
+        <Icon name="search" size="md" />
+        <Input
+            v-model="value"
+            type="search"
+            :aria-label="label"
+            :placeholder="label"
+            autocomplete="off"
+            class="flex-1"
+        />
+    </div>
 </template>

@@ -1,6 +1,6 @@
-import { router } from '@inertiajs/vue3';
-import { ref, shallowRef } from 'vue';
-import type { ProjectLocationData, ProjectLocationPageData } from '@generated/types/core';
+import { router } from "@inertiajs/vue3";
+import { ref, shallowRef } from "vue";
+import type { ProjectLocationData, ProjectLocationPageData } from "@generated/types/core";
 
 /**
  * The places a new agent may start in, read a page at a time by a partial reload of startLocations alone, so only
@@ -11,8 +11,8 @@ export function useStartLocations({ everyProject = false } = {}) {
     const locations = shallowRef<ProjectLocationData[]>([]);
     const nextCursor = ref<string | null>(null);
     const isLoading = ref(false);
-    const search = ref('');
-    const scratchFolderDescription = ref('');
+    const search = ref("");
+    const scratchFolderDescription = ref("");
     let latest = 0;
 
     function read(cursor: string | null): void {
@@ -20,9 +20,9 @@ export function useStartLocations({ everyProject = false } = {}) {
         const query = search.value;
         isLoading.value = true;
 
-        const data = { locationQuery: query, locationCursor: cursor ?? '', locationEveryProject: everyProject };
+        const data = { locationQuery: query, locationCursor: cursor ?? "", locationEveryProject: everyProject };
         router.reload({
-            only: ['startLocations'],
+            only: ["startLocations"],
             async: true,
             preserveUrl: true,
             preserveErrors: true,

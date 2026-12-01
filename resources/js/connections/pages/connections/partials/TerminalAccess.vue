@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { TerminalSignInRowData } from '@generated/types/connections';
-import { revoke as revokeSignIn } from '@generated/routes/connections/devices';
-import ConfirmAction from '@library/ConfirmAction';
-import { dateTime } from '@library/format';
-import { router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import type { TerminalSignInRowData } from "@generated/types/connections";
+import { revoke as revokeSignIn } from "@generated/routes/connections/devices";
+import ConfirmAction from "@library/ConfirmAction";
+import { dateTime } from "@library/format";
+import { router } from "@inertiajs/vue3";
+import { ref } from "vue";
 
 /**
  * A connected folder's terminal sign-ins, each by its reference, the account that approved it, when it was handed out
@@ -14,11 +14,11 @@ import { ref } from 'vue';
 defineProps<{ signIns: TerminalSignInRowData[] }>();
 
 const STATES: Record<string, string> = {
-    pending: 'Waiting for approval',
-    approved: 'Approved, not collected yet',
-    issued: 'Signed in',
-    expired: 'Expired',
-    revoked: 'Revoked',
+    pending: "Waiting for approval",
+    approved: "Approved, not collected yet",
+    issued: "Signed in",
+    expired: "Expired",
+    revoked: "Revoked",
 };
 
 const pending = ref<string | null>(null);
@@ -29,7 +29,7 @@ function revoke(signIn: TerminalSignInRowData): void {
     pending.value = signIn.id;
     refusal.value = null;
     router.delete(revokeSignIn({ grant: signIn.id }).url, {
-        only: ['page'],
+        only: ["page"],
         preserveState: true,
         onSuccess: () =>
             (result.value = `Terminal sign-in ${signIn.reference} lost command access. The folder and its other terminals keep working.`),

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import ShareButton from '@library/ShareButton';
-import Tabs from '@library/Tabs';
-import { useRecordQuery } from '@library/useRecordQuery';
-import TaskGraph from '@domain/tasks/exports/TaskGraph';
-import type { PlanReaderView } from '@generated/types/plans';
-import PlanReader from './PlanReader.vue';
+import { ref } from "vue";
+import ShareButton from "@library/ShareButton";
+import Tabs from "@library/Tabs";
+import { useRecordQuery } from "@library/useRecordQuery";
+import TaskGraph from "@domain/tasks/exports/TaskGraph";
+import type { PlanReaderView } from "@generated/types/plans";
+import PlanReader from "./PlanReader.vue";
 
 /**
  * The plan open beside the list: Share, then its Tasks tab with the plan's reader and outline, and its Graph tab with
@@ -16,8 +16,8 @@ const tab = ref(props.view.tab);
 const ask = useRecordQuery();
 
 const TABS = [
-    { key: 'tasks', label: 'Tasks' },
-    { key: 'graph', label: 'Graph' },
+    { key: "tasks", label: "Tasks" },
+    { key: "graph", label: "Graph" },
 ];
 
 function choose(chosen: string): void {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ShareRuntimeData } from '@generated/types/sharing';
+import type { ShareRuntimeData } from "@generated/types/sharing";
 
 /**
  * The state of the gateway serving a share: offline, without an endpoint, or its endpoint's last health.
@@ -18,12 +18,8 @@ const runtime = defineProps<ShareRuntimeData>();
         </template>
         <template v-else>
             <p>
-                {{
-                    runtime.isHealthy
-                        ? 'Running'
-                        : 'Not answering: no sign of life in the last 45 seconds'
-                }}. Version {{ runtime.endpointVersion }}, last seen
-                {{ runtime.lastHealthAt ?? 'never' }}.
+                {{ runtime.isHealthy ? "Running" : "Not answering: no sign of life in the last 45 seconds" }}. Version
+                {{ runtime.endpointVersion }}, last seen {{ runtime.lastHealthAt ?? "never" }}.
             </p>
         </template>
     </section>

@@ -9,12 +9,7 @@ defineProps<{ label?: string }>();
 </script>
 
 <template>
-  <Card
-    tone="plain"
-    role="group"
-    :aria-label="label"
-    class="mb-4.5 p-0!"
-  >
-    <slot />
-  </Card>
+    <Card tone="plain" role="group" :aria-label="label" class="mb-4.5 p-0!">
+        <slot />
+    </Card>
 </template>

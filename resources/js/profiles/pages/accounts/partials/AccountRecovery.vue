@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { useAppContext } from '@library/appContext';
-import type { PendingAttemptCleanupData } from '@generated/types/accounts';
-import { retrySignInCleanup } from '@generated/routes/accounts';
-import { useForm } from '@inertiajs/vue3';
-import Button from '@library/Button';
-import { formSendingHooks } from '@library/usePageChanges';
-import { cleanupProblemText } from '../../../accountLooks';
+import { useAppContext } from "@library/appContext";
+import type { PendingAttemptCleanupData } from "@generated/types/accounts";
+import { retrySignInCleanup } from "@generated/routes/accounts";
+import { useForm } from "@inertiajs/vue3";
+import Button from "@library/Button";
+import { formSendingHooks } from "@library/usePageChanges";
+import { cleanupProblemText } from "../../../accountLooks";
 
 const { driverLabel } = useAppContext();
 
@@ -29,21 +29,13 @@ function retry(attemptId: string): void {
 <template>
     <template v-if="cleanups.length > 0">
         <section aria-label="Unfinished sign-ins" class="flex flex-col">
-            <h2 class="px-4 pt-4 pb-1 text-small text-text-3">
-                Unfinished sign-ins
-            </h2>
+            <h2 class="px-4 pt-4 pb-1 text-small text-text-3">Unfinished sign-ins</h2>
             <ul>
                 <template v-for="cleanup in cleanups" :key="cleanup.attemptId">
-                    <li
-                        class="flex items-center gap-3 border-b border-border px-4 py-3"
-                    >
-                        <span class="text-card text-text">{{
-                            driverLabel(cleanup.driver)
-                        }}</span>
+                    <li class="flex items-center gap-3 border-b border-border px-4 py-3">
+                        <span class="text-card text-text">{{ driverLabel(cleanup.driver) }}</span>
                         <span class="text-small text-text-3">{{
-                            cleanup.problem === null
-                                ? 'Cleaning up…'
-                                : cleanupProblemText[cleanup.problem]
+                            cleanup.problem === null ? "Cleaning up…" : cleanupProblemText[cleanup.problem]
                         }}</span>
                         <template v-if="cleanup.awaitsRetry">
                             <Button

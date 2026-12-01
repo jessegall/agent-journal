@@ -6,5 +6,5 @@ defineProps<{ html: string }>();
 </script>
 
 <template>
-  <div class="prose max-w-none [overflow-wrap:anywhere]" v-html="html" />
+    <div class="prose max-w-none [overflow-wrap:anywhere]" v-html="html" />
 </template>

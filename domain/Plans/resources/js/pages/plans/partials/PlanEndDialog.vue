@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import Textarea from '@library/Textarea';
-import { nextTick, ref, useTemplateRef } from 'vue';
-import Button from '@library/Button';
-import { keyedPost } from '@library/keyedPost';
-import Dialog from '@library/Dialog';
-import SendNotices from '@library/SendNotices';
-import UnknownOutcomeActions from '@library/UnknownOutcomeActions';
-import { useRecordQuery } from '@library/useRecordQuery';
-import { cancelPlan as cancelRoute, finishPlan as finishRoute } from '@generated/routes/plans';
-import type { PlanStatus } from '@generated/types/plans';
-import { useHostProp } from '@library/hostProp';
+import Textarea from "@library/Textarea";
+import { nextTick, ref, useTemplateRef } from "vue";
+import Button from "@library/Button";
+import { keyedPost } from "@library/keyedPost";
+import Dialog from "@library/Dialog";
+import SendNotices from "@library/SendNotices";
+import UnknownOutcomeActions from "@library/UnknownOutcomeActions";
+import { useRecordQuery } from "@library/useRecordQuery";
+import { cancelPlan as cancelRoute, finishPlan as finishRoute } from "@generated/routes/plans";
+import type { PlanStatus } from "@generated/types/plans";
+import { useHostProp } from "@library/hostProp";
 
 /**
  * Cancels a plan with a reason or finishes it with a note, in a dialog that names it, posting the revision and state
@@ -17,7 +17,7 @@ import { useHostProp } from '@library/hostProp';
  * Outcome unknown and Check plan.
  */
 const props = defineProps<{
-    change: 'cancel' | 'finish';
+    change: "cancel" | "finish";
     number: string;
     revision: number;
     state: PlanStatus;
@@ -26,34 +26,34 @@ const emit = defineEmits<{ close: []; refused: [message: string] }>();
 
 const pane = useHostProp();
 const reload = useRecordQuery();
-const textField = useTemplateRef<InstanceType<typeof Textarea>>('textField');
-const text = ref('');
-const refusal = ref('');
-const status = ref<'editing' | 'sending' | 'unknown'>('editing');
+const textField = useTemplateRef<InstanceType<typeof Textarea>>("textField");
+const text = ref("");
+const refusal = ref("");
+const status = ref<"editing" | "sending" | "unknown">("editing");
 const key = crypto.randomUUID();
 
 async function send(): Promise<void> {
-    if (text.value.trim() === '') {
-        refusal.value = props.change === 'cancel' ? 'Give the reason.' : 'Say what the plan achieved.';
+    if (text.value.trim() === "") {
+        refusal.value = props.change === "cancel" ? "Give the reason." : "Say what the plan achieved.";
         await nextTick();
         textField.value?.focus();
 
         return;
     }
 
-    status.value = 'sending';
+    status.value = "sending";
     keyedPost(
-        (props.change === 'cancel' ? cancelRoute : finishRoute).url({ plan: props.number }),
+        (props.change === "cancel" ? cancelRoute : finishRoute).url({ plan: props.number }),
         { revision: String(props.revision), state: props.state, text: text.value },
         key,
         {
-            onAccepted: () => emit('close'),
+            onAccepted: () => emit("close"),
             onRefused: (message) => {
-                emit('refused', message ?? 'This was refused.');
+                emit("refused", message ?? "This was refused.");
                 reload({}, { onNetworkError: () => false, onHttpException: () => false });
             },
             onUncertain: () => {
-                status.value = 'unknown';
+                status.value = "unknown";
             },
         },
         [pane],
@@ -70,16 +70,20 @@ async function send(): Promise<void> {
         <div class="flex flex-col gap-3">
             <p class="text-body text-text-2">
                 {{
-                    change === 'cancel'
+                    change === "cancel"
                         ? `Plan ${number} will end as cancelled. Its tasks and assignments keep their state.`
                         : `Plan ${number} will end as done; every task in it is finished or cancelled.`
                 }}
             </p>
             <label class="flex flex-col gap-1 text-small text-text-2">
-                <span>{{ change === 'cancel' ? 'Reason' : 'What the plan achieved' }}</span>
+                <span>{{ change === "cancel" ? "Reason" : "What the plan achieved" }}</span>
                 <Textarea ref="textField" v-model="text" :rows="3" />
             </label>
-            <SendNotices :refusal="refusal" :is-unknown="status === 'unknown'" unknown="the plan may or may not have changed." />
+            <SendNotices
+                :refusal="refusal"
+                :is-unknown="status === 'unknown'"
+                unknown="the plan may or may not have changed."
+            />
         </div>
         <template #footer>
             <Button @click="emit('close')">Keep the plan as it is</Button>
@@ -95,7 +99,7 @@ async function send(): Promise<void> {
                     :variant="change === 'cancel' ? 'danger' : 'primary'"
                     :pending="status === 'sending'"
                     @click="send"
-                    >{{ change === 'cancel' ? 'Cancel plan' : 'Finish plan' }}</Button
+                    >{{ change === "cancel" ? "Cancel plan" : "Finish plan" }}</Button
                 >
             </template>
         </template>

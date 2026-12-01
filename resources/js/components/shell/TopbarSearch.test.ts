@@ -7,24 +7,24 @@ const asked: Record<string, unknown>[] = [];
 vi.mock("@inertiajs/vue3", () => ({ router: { visit: vi.fn() } }));
 
 vi.mock("@/composables/protectedView", () => ({
-  onPurge: () => () => undefined,
+    onPurge: () => () => undefined,
 }));
 
 vi.mock("@/library/loaders", () => ({
-  LoaderCancelled: class extends Error {},
-  LoaderFailed: class extends Error {},
-  shellSearch: { key: "shell.search", prop: "load_shell_search" },
-  shellSearchSources: {
-    key: "shell.search-sources",
-    prop: "load_shell_search_sources",
-  },
-  load: (loader: { key: string }, input: Record<string, unknown>) => {
-    if (loader.key === "shell.search") {
-      asked.push(input);
-    }
+    LoaderCancelled: class extends Error {},
+    LoaderFailed: class extends Error {},
+    shellSearch: { key: "shell.search", prop: "load_shell_search" },
+    shellSearchSources: {
+        key: "shell.search-sources",
+        prop: "load_shell_search_sources",
+    },
+    load: (loader: { key: string }, input: Record<string, unknown>) => {
+        if (loader.key === "shell.search") {
+            asked.push(input);
+        }
 
-    return new Promise(() => undefined);
-  },
+        return new Promise(() => undefined);
+    },
 }));
 
 const { default: TopbarSearch } = await import("./TopbarSearch.vue");
@@ -34,49 +34,47 @@ const { useShellOverlays } = await import("@/composables/useShellOverlays");
 const views: VueWrapper[] = [];
 
 function mounted(): VueWrapper {
-  const view = mount(TopbarSearch, { attachTo: document.body });
-  views.push(view);
+    const view = mount(TopbarSearch, { attachTo: document.body });
+    views.push(view);
 
-  return view;
+    return view;
 }
 
 describe("the topbar search box", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    asked.length = 0;
-  });
+    beforeEach(() => {
+        vi.useFakeTimers();
+        asked.length = 0;
+    });
 
-  afterEach(() => {
-    views.splice(0).forEach((view) => view.unmount());
-    useShellOverlays().isSearchOpen.value = false;
-    vi.useRealTimers();
-  });
+    afterEach(() => {
+        views.splice(0).forEach((view) => view.unmount());
+        useShellOverlays().isSearchOpen.value = false;
+        vi.useRealTimers();
+    });
 
-  it("takes the words typed into it and searches them, with no dialog of its own", async () => {
-    const view = mounted();
-    const box = view.get('input[aria-label="Search"]');
+    it("takes the words typed into it and searches them, with no dialog of its own", async () => {
+        const view = mounted();
+        const box = view.get('input[aria-label="Search"]');
 
-    expect(box.attributes("readonly")).toBeUndefined();
+        expect(box.attributes("readonly")).toBeUndefined();
 
-    await box.setValue("drivers");
-    vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+        await box.setValue("drivers");
+        vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 
-    expect(asked).toEqual([
-      { query: "drivers", within: null, limit: null, continuation: null },
-    ]);
-    expect(box.attributes("aria-expanded")).toBe("true");
-    expect(view.find('[role="dialog"]').exists()).toBe(false);
-    expect(view.get('[role="region"]').isVisible()).toBe(true);
-  });
+        expect(asked).toEqual([{ query: "drivers", within: null, limit: null, continuation: null }]);
+        expect(box.attributes("aria-expanded")).toBe("true");
+        expect(view.find('[role="dialog"]').exists()).toBe(false);
+        expect(view.get('[role="region"]').isVisible()).toBe(true);
+    });
 
-  it("closes its results on Escape and keeps the words in the box", async () => {
-    const view = mounted();
-    const box = view.get('input[aria-label="Search"]');
-    await box.setValue("drivers");
+    it("closes its results on Escape and keeps the words in the box", async () => {
+        const view = mounted();
+        const box = view.get('input[aria-label="Search"]');
+        await box.setValue("drivers");
 
-    await box.trigger("keydown", { key: "Escape" });
+        await box.trigger("keydown", { key: "Escape" });
 
-    expect(box.attributes("aria-expanded")).toBe("false");
-    expect((box.element as HTMLInputElement).value).toBe("drivers");
-  });
+        expect(box.attributes("aria-expanded")).toBe("false");
+        expect((box.element as HTMLInputElement).value).toBe("drivers");
+    });
 });

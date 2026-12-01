@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import Button from '@library/Button';
-import type { DriverRequestStatus, RuntimeStatus } from '@/types/generated';
-import { recover } from '../../runtimeRecovery';
-import RuntimeSettingDetail from './partials/RuntimeSettingDetail.vue';
-import RuntimeRequestRow from './partials/RuntimeRequestRow.vue';
+import Button from "@library/Button";
+import type { DriverRequestStatus, RuntimeStatus } from "@/types/generated";
+import { recover } from "../../runtimeRecovery";
+import RuntimeSettingDetail from "./partials/RuntimeSettingDetail.vue";
+import RuntimeRequestRow from "./partials/RuntimeRequestRow.vue";
 
 /**
  * The live controls of one agent runtime, a native part under its summary card: a button that releases a hold the
@@ -18,7 +18,7 @@ function releaseHold(): void {
     recover(
         `${props.status.sessionId}/release-hold`,
         { agentId: props.status.agentId, hold: props.status.hold },
-        'Why release this hold?',
+        "Why release this hold?",
     );
 }
 </script>
@@ -26,9 +26,7 @@ function releaseHold(): void {
 <template>
     <section class="flex flex-col gap-2">
         <template v-if="status.canReleaseHold">
-            <Button variant="bordered" class="self-start" @click="releaseHold">
-                Release hold
-            </Button>
+            <Button variant="bordered" class="self-start" @click="releaseHold"> Release hold </Button>
         </template>
         <dl class="grid grid-cols-[auto_1fr] gap-x-4 text-sm">
             <dt class="text-text-3">model</dt>

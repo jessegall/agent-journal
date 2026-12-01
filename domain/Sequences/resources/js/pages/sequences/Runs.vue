@@ -1,35 +1,35 @@
 <script setup lang="ts">
-import { Link, setLayoutProps } from '@inertiajs/vue3';
-import ChipButton from '@library/ChipButton';
-import EmptyState from '@library/EmptyState';
-import ListPager from '@library/ListPager';
-import ListReaderLayout from '@library/ListReaderLayout';
-import ListRow from '@library/ListRow';
-import PageHeader from '@library/PageHeader';
-import StateBadge from '@library/StateBadge';
-import { useListQuery } from '@library/useListQuery';
-import { run as runRoute, runs as runsRoute } from '@generated/routes/sequences';
-import type { SequenceRunRow, SequenceRunsPage } from '@generated/types/sequences';
-import SequenceViews from './partials/SequenceViews.vue';
+import { Link, setLayoutProps } from "@inertiajs/vue3";
+import ChipButton from "@library/ChipButton";
+import EmptyState from "@library/EmptyState";
+import ListPager from "@library/ListPager";
+import ListReaderLayout from "@library/ListReaderLayout";
+import ListRow from "@library/ListRow";
+import PageHeader from "@library/PageHeader";
+import StateBadge from "@library/StateBadge";
+import { useListQuery } from "@library/useListQuery";
+import { run as runRoute, runs as runsRoute } from "@generated/routes/sequences";
+import type { SequenceRunRow, SequenceRunsPage } from "@generated/types/sequences";
+import SequenceViews from "./partials/SequenceViews.vue";
 
 /**
  * The sequence runs: a page of the chosen actor's runs beside the run asked for, or that run alone for a caller who
  * reads only its own runs.
  */
-defineProps<{ list: SequenceRunsPage['list']; run: SequenceRunsPage['run'] }>();
+defineProps<{ list: SequenceRunsPage["list"]; run: SequenceRunsPage["run"] }>();
 const { visit } = useListQuery();
 
-setLayoutProps({ title: 'Runs' });
+setLayoutProps({ title: "Runs" });
 
 function stateWord(row: SequenceRunRow): string {
     return row.status.charAt(0).toUpperCase() + row.status.slice(1);
 }
 
 function markOf(row: SequenceRunRow, position: number): string {
-    if (row.status !== 'running') return row.status === 'finished' ? 'Done' : 'Not done';
-    if (position === row.currentStep) return 'Current';
+    if (row.status !== "running") return row.status === "finished" ? "Done" : "Not done";
+    if (position === row.currentStep) return "Current";
 
-    return position < row.currentStep ? 'Done' : 'Waiting';
+    return position < row.currentStep ? "Done" : "Waiting";
 }
 
 function stepLine(row: SequenceRunRow): string {
@@ -44,7 +44,10 @@ function runHref(row: SequenceRunRow, follower: string | null, page: number): st
 <template>
     <ListReaderLayout
         :narrow-shows="run ? 'reader' : 'list'"
-        :back="{ href: runsRoute.url({ query: { actor: list?.follower ?? undefined, page: list?.page } }), label: 'Runs' }"
+        :back="{
+            href: runsRoute.url({ query: { actor: list?.follower ?? undefined, page: list?.page } }),
+            label: 'Runs',
+        }"
     >
         <template #top>
             <PageHeader title="Runs" :count="list?.total" />
@@ -52,7 +55,11 @@ function runHref(row: SequenceRunRow, follower: string | null, page: number): st
             <template v-if="list && list.followers.length > 1">
                 <div class="flex flex-wrap gap-2 px-4 pb-2" data-run-followers>
                     <template v-for="follower in list.followers" :key="follower.actor">
-                        <ChipButton shape="pill" :pressed="follower.actor === list.follower" @click="visit({ actor: follower.actor, page: null })">
+                        <ChipButton
+                            shape="pill"
+                            :pressed="follower.actor === list.follower"
+                            @click="visit({ actor: follower.actor, page: null })"
+                        >
                             {{ follower.name }}
                         </ChipButton>
                     </template>
@@ -93,7 +100,10 @@ function runHref(row: SequenceRunRow, follower: string | null, page: number): st
                     <p class="text-text-2">State: {{ stateWord(run) }}</p>
                     <ol class="divide-y divide-border" data-run-steps>
                         <template v-for="(title, index) in run.steps" :key="index">
-                            <li class="flex items-center gap-3 py-2" :aria-current="markOf(run, index + 1) === 'Current' ? 'step' : undefined">
+                            <li
+                                class="flex items-center gap-3 py-2"
+                                :aria-current="markOf(run, index + 1) === 'Current' ? 'step' : undefined"
+                            >
                                 <span class="text-text-3">{{ index + 1 }}</span>
                                 <span class="flex-1">{{ title }}</span>
                                 <span class="text-small text-text-3">{{ markOf(run, index + 1) }}</span>

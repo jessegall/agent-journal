@@ -21,49 +21,55 @@ const changed = ref<string | null>(null);
 const refusal = ref<string | null>(null);
 
 function change(setting: "model" | "effort", value: string | null): void {
-  const sessionId = props.agent.sessionId;
+    const sessionId = props.agent.sessionId;
 
-  if (sessionId === null || value === null) {
-    return;
-  }
+    if (sessionId === null || value === null) {
+        return;
+    }
 
-  const key = newRequestId();
-  const route = setting === "model" ? changeAgentModel : changeAgentEffort;
-  refusal.value = null;
-  keyedPost(route.url(props.agent.id), { requestId: key, sessionId, [setting]: value }, key, {
-    onAccepted: () => {
-      changed.value = `You changed ${props.agent.name} to ${setting === "effort" ? `${value} effort` : value}`;
-    },
-    onRefused: (reason) => (refusal.value = reason ?? `The ${setting} was not changed.`),
-    onUncertain: () => (refusal.value = `We could not confirm the ${setting} changed.`),
-    onFinish: () => undefined,
-  });
+    const key = newRequestId();
+    const route = setting === "model" ? changeAgentModel : changeAgentEffort;
+    refusal.value = null;
+    keyedPost(route.url(props.agent.id), { requestId: key, sessionId, [setting]: value }, key, {
+        onAccepted: () => {
+            changed.value = `You changed ${props.agent.name} to ${setting === "effort" ? `${value} effort` : value}`;
+        },
+        onRefused: (reason) => (refusal.value = reason ?? `The ${setting} was not changed.`),
+        onUncertain: () => (refusal.value = `We could not confirm the ${setting} changed.`),
+        onFinish: () => undefined,
+    });
 }
 </script>
 
 <template>
-  <div v-if="agent.sessionId !== null && look" class="flex flex-col gap-1.5 border-b border-line px-3 py-2" data-agent-run-settings>
-    <div class="flex items-center justify-between gap-1.5 text-small text-text-3">
-      <span aria-hidden="true">Model</span>
-      <Select
-        :model-value="agent.sessionModel"
-        :options="models"
-        aria-label="Model"
-        data-agent-model
-        @update:model-value="(chosen: string | null) => change('model', chosen)"
-      />
+    <div
+        v-if="agent.sessionId !== null && look"
+        class="flex flex-col gap-1.5 border-b border-line px-3 py-2"
+        data-agent-run-settings
+    >
+        <div class="flex items-center justify-between gap-1.5 text-small text-text-3">
+            <span aria-hidden="true">Model</span>
+            <Select
+                :model-value="agent.sessionModel"
+                :options="models"
+                aria-label="Model"
+                data-agent-model
+                @update:model-value="(chosen: string | null) => change('model', chosen)"
+            />
+        </div>
+        <div class="flex items-center justify-between gap-1.5 text-small text-text-3">
+            <span aria-hidden="true">Effort</span>
+            <Select
+                :model-value="agent.sessionEffort"
+                :options="efforts"
+                aria-label="Effort"
+                data-agent-effort
+                @update:model-value="(chosen: string | null) => change('effort', chosen)"
+            />
+        </div>
+        <p v-if="changed" class="m-0 w-full text-small text-text-3" role="status" data-agent-run-change>
+            {{ changed }}
+        </p>
+        <p v-if="refusal" class="m-0 w-full text-small text-danger" role="alert">{{ refusal }}</p>
     </div>
-    <div class="flex items-center justify-between gap-1.5 text-small text-text-3">
-      <span aria-hidden="true">Effort</span>
-      <Select
-        :model-value="agent.sessionEffort"
-        :options="efforts"
-        aria-label="Effort"
-        data-agent-effort
-        @update:model-value="(chosen: string | null) => change('effort', chosen)"
-      />
-    </div>
-    <p v-if="changed" class="m-0 w-full text-small text-text-3" role="status" data-agent-run-change>{{ changed }}</p>
-    <p v-if="refusal" class="m-0 w-full text-small text-danger" role="alert">{{ refusal }}</p>
-  </div>
 </template>

@@ -32,7 +32,7 @@ services:
         # Healthy once the journal itself answers, not only its web server: an install switches to a new app container
         # only then.
         healthcheck:
-            test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://127.0.0.1:8000/up']
+            test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/up"]
             interval: 3s
             timeout: 5s
             retries: 3
@@ -68,9 +68,9 @@ services:
             context: .
             dockerfile: .docker/web/Dockerfile
         ports:
-            - '127.0.0.1:${APP_PORT:-54700}:8000'
+            - "127.0.0.1:${APP_PORT:-54700}:8000"
             # Only the integration callback addresses; a public deployment points its callback host here.
-            - '127.0.0.1:${INTEGRATION_CALLBACK_PORT:-54706}:8001'
+            - "127.0.0.1:${INTEGRATION_CALLBACK_PORT:-54706}:8001"
         depends_on:
             - app
 
@@ -83,9 +83,9 @@ services:
         environment: *journal-environment
         image: ${COMPOSE_PROJECT_NAME}-app
         pull_policy: never
-        command: ['php', 'artisan', 'reverb:start', '--host=0.0.0.0', '--port=8080']
+        command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
         healthcheck:
-            test: ['CMD', 'php', '-r', 'exit(@fsockopen("127.0.0.1", 8080) ? 0 : 1);']
+            test: ["CMD", "php", "-r", 'exit(@fsockopen("127.0.0.1", 8080) ? 0 : 1);']
             interval: 5s
             timeout: 5s
             retries: 10
@@ -102,7 +102,7 @@ services:
         environment: *journal-environment
         image: ${COMPOSE_PROJECT_NAME}-app
         pull_policy: never
-        command: ['php', 'artisan', 'queue:work', '--tries=3', '--backoff=5']
+        command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5"]
         volumes:
             - ./docs/accounts:/app/docs/accounts:ro
             - ./storage/installation:/app/storage/installation:ro
@@ -125,7 +125,7 @@ services:
         environment: *journal-environment
         image: ${COMPOSE_PROJECT_NAME}-app
         pull_policy: never
-        command: ['php', 'artisan', 'drivers:supervise']
+        command: ["php", "artisan", "drivers:supervise"]
         volumes:
             - ./docs/accounts:/app/docs/accounts:ro
             - ./storage/installation:/app/storage/installation:ro
@@ -147,7 +147,7 @@ services:
         environment: *journal-environment
         image: ${COMPOSE_PROJECT_NAME}-app
         pull_policy: never
-        command: ['php', 'artisan', 'schedule:work']
+        command: ["php", "artisan", "schedule:work"]
         volumes:
             - ./docs/accounts:/app/docs/accounts:ro
             - ./storage/installation:/app/storage/installation:ro
@@ -169,7 +169,7 @@ services:
         environment: *journal-environment
         image: ${COMPOSE_PROJECT_NAME}-app
         pull_policy: never
-        command: ['php', 'artisan', 'engine:tick']
+        command: ["php", "artisan", "engine:tick"]
         volumes:
             - ./docs/accounts:/app/docs/accounts:ro
             - ./storage/installation:/app/storage/installation:ro
@@ -197,7 +197,7 @@ services:
         volumes:
             - sharing-data:/app/storage/sharing
         healthcheck:
-            test: ['CMD', 'php', 'artisan', 'sharing:health']
+            test: ["CMD", "php", "artisan", "sharing:health"]
             interval: 15s
             timeout: 10s
             retries: 3
@@ -215,7 +215,7 @@ services:
         # at the default of 4 the planner prefers a full scan over the trigram indexes the library search needs.
         # Rebuilding a test database drops every table in one transaction, one lock each, and the parallel suite
         # rebuilds six at once; the default of 64 locks per transaction runs out of shared memory there.
-        command: ['postgres', '-c', 'random_page_cost=1.1', '-c', 'max_locks_per_transaction=512']
+        command: ["postgres", "-c", "random_page_cost=1.1", "-c", "max_locks_per_transaction=512"]
         environment:
             POSTGRES_DB: ${DB_DATABASE}
             POSTGRES_USER: ${DB_USERNAME}
@@ -223,8 +223,7 @@ services:
         volumes:
             - postgres-data:/var/lib/postgresql
         healthcheck:
-            test:
-                ['CMD-SHELL', 'pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}']
+            test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
             interval: 5s
             timeout: 5s
             retries: 10
@@ -235,7 +234,7 @@ services:
         volumes:
             - redis-data:/data
         healthcheck:
-            test: ['CMD', 'redis-cli', 'ping']
+            test: ["CMD", "redis-cli", "ping"]
             interval: 5s
             timeout: 5s
             retries: 10
@@ -254,10 +253,10 @@ services:
     # revision 2, Startup and ownership). This also settles a volume an earlier version made as the program's user.
     accounts-volume:
         profiles: [contained]
-        restart: 'no'
+        restart: "no"
         image: ${RUNNER_IMAGE:-journal-runner:unset}
-        user: '0:0'
-        command: ['sh', '/settle-root.sh']
+        user: "0:0"
+        command: ["sh", "/settle-root.sh"]
         volumes:
             - accounts-data:/srv/journal/accounts
             - ./.docker/accounts-volume/settle-root.sh:/settle-root.sh:ro
@@ -287,7 +286,7 @@ services:
         # Naming dockerd skips the image's default listeners, so the daemon listens on its socket alone, never on TCP.
         # The socket's group is group 1000 outside, the one its clients join: group 0 inside the rootless daemon's user
         # namespace is that group, while a rootful daemon under sysbox-runc (ID-mapped volumes) names 1000 itself.
-        command: ['dockerd', '--host=unix:///run/agent-docker/docker.sock', '--group=${AGENT_DAEMON_SOCKET_GROUP:-0}']
+        command: ["dockerd", "--host=unix:///run/agent-docker/docker.sock", "--group=${AGENT_DAEMON_SOCKET_GROUP:-0}"]
         volumes:
             # The daemon's own data: the rootless image keeps it under its user's home, a rootful one in /var/lib/docker.
             - agent-docker-data:${AGENT_DAEMON_DATA:-/home/rootless/.local/share/docker}
@@ -301,7 +300,7 @@ services:
         networks:
             - agent-egress
         healthcheck:
-            test: ['CMD', 'docker', '--host=unix:///run/agent-docker/docker.sock', 'info']
+            test: ["CMD", "docker", "--host=unix:///run/agent-docker/docker.sock", "info"]
             interval: 5s
             timeout: 5s
             retries: 30
@@ -311,7 +310,7 @@ services:
     # running agent never pulls an image.
     agent-images:
         profiles: [contained]
-        restart: 'no'
+        restart: "no"
         image: ${AGENT_DAEMON_IMAGE:-docker:28-dind-rootless}
         depends_on:
             agent-docker:
@@ -320,7 +319,7 @@ services:
             DOCKER_HOST: unix:///run/agent-docker/docker.sock
             AGENT_IMAGE: ${AGENT_IMAGE:-}
             RUNNER_IMAGE: ${RUNNER_IMAGE:-}
-        command: ['sh', '/load.sh']
+        command: ["sh", "/load.sh"]
         volumes:
             - agent-docker-socket:/run/agent-docker
             - ./images:/images:ro
@@ -332,9 +331,9 @@ services:
     # never from the environment, and does nothing when host-state already holds the same enrollment.
     agent-host-enroll:
         profiles: [contained]
-        restart: 'no'
+        restart: "no"
         image: ${RUNNER_IMAGE:-journal-runner:unset}
-        user: '10001:10001'
+        user: "10001:10001"
         command:
             - journal-runner
             - enroll
@@ -359,8 +358,8 @@ services:
         profiles: [contained]
         restart: unless-stopped
         image: ${RUNNER_IMAGE:-journal-runner:unset}
-        user: '10001:10001'
-        group_add: ['1000']
+        user: "10001:10001"
+        group_add: ["1000"]
         healthcheck:
             disable: true
         command:
@@ -399,8 +398,8 @@ services:
         profiles: [contained]
         restart: unless-stopped
         image: ${RUNNER_IMAGE:-journal-runner:unset}
-        user: '10001:10001'
-        command: ['php', '/app/artisan', 'accounts:run-sign-ins']
+        user: "10001:10001"
+        command: ["php", "/app/artisan", "accounts:run-sign-ins"]
         environment:
             # One path for the accounts volume everywhere: the journal names an attempt's folder under this root, and
             # the agent daemon mounts the same volume at the same path. The journal's .env sets ACCOUNTS_ROOT to it.
@@ -424,7 +423,7 @@ services:
                 condition: service_healthy
         healthcheck:
             # The runner image has no pgrep: the process is looked for by its command line.
-            test: ['CMD-SHELL', 'grep -qs accounts:run-sign-ins /proc/[0-9]*/cmdline']
+            test: ["CMD-SHELL", "grep -qs accounts:run-sign-ins /proc/[0-9]*/cmdline"]
             interval: 10s
             timeout: 5s
             retries: 6
@@ -442,7 +441,11 @@ services:
             - egress-internal
             - default
         healthcheck:
-            test: ['CMD-SHELL', 'squidclient -h 127.0.0.1 -p 3128 mgr:info >/dev/null 2>&1 || bash -c "exec 3<>/dev/tcp/127.0.0.1/3128"']
+            test:
+                [
+                    "CMD-SHELL",
+                    'squidclient -h 127.0.0.1 -p 3128 mgr:info >/dev/null 2>&1 || bash -c "exec 3<>/dev/tcp/127.0.0.1/3128"',
+                ]
             interval: 10s
             timeout: 5s
             retries: 6
@@ -478,7 +481,7 @@ volumes:
         driver_opts:
             type: tmpfs
             device: tmpfs
-            o: 'uid=1000,gid=1000,mode=0750'
+            o: "uid=1000,gid=1000,mode=0750"
     accounts-data:
     session-files:
     # The contained agent host's enrollment and start records, kept across restarts so it reconciles from them.

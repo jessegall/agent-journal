@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import Input from '@library/Input';
-import Textarea from '@library/Textarea';
-import { router, useForm } from '@inertiajs/vue3';
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import type { DraftEditorPartData } from '@generated/types/documents';
-import { useRecordProps } from '@library/useRecordQuery';
-import Button from '@library/Button';
-import FormErrors from '@library/FormErrors';
-import { formSendingHooks } from '@library/usePageChanges';
+import Input from "@library/Input";
+import Textarea from "@library/Textarea";
+import { router, useForm } from "@inertiajs/vue3";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import type { DraftEditorPartData } from "@generated/types/documents";
+import { useRecordProps } from "@library/useRecordQuery";
+import Button from "@library/Button";
+import FormErrors from "@library/FormErrors";
+import { formSendingHooks } from "@library/usePageChanges";
 
 /**
  * The editor of the viewer's own draft, mounted across the document's tabs. A refused save keeps the unsent text and
@@ -77,7 +77,7 @@ function copy(): void {
 }
 
 function disposesThisEditor(visit: { method: string; url: URL; only: string[] }): boolean {
-    if (visit.method !== 'get') {
+    if (visit.method !== "get") {
         return false;
     }
 
@@ -97,20 +97,18 @@ function warnBeforeUnload(event: BeforeUnloadEvent): void {
 let stopListening: () => void = () => {};
 
 onMounted(() => {
-    window.addEventListener('beforeunload', warnBeforeUnload);
-    stopListening = router.on('before', (event) => {
+    window.addEventListener("beforeunload", warnBeforeUnload);
+    stopListening = router.on("before", (event) => {
         if (!form.isDirty || !disposesThisEditor(event.detail.visit)) {
             return true;
         }
 
-        return window.confirm(
-            'Your draft has unsaved text. Leave and discard it?',
-        );
+        return window.confirm("Your draft has unsaved text. Leave and discard it?");
     });
 });
 
 onBeforeUnmount(() => {
-    window.removeEventListener('beforeunload', warnBeforeUnload);
+    window.removeEventListener("beforeunload", warnBeforeUnload);
     stopListening();
 });
 </script>
@@ -118,33 +116,17 @@ onBeforeUnmount(() => {
 <template>
     <form class="flex flex-col gap-2" @submit.prevent="save">
         <p class="text-text-3">
-            Your draft, version {{ draft.version }}, from revision
-            {{ draft.baseRevisionNumber }}.
+            Your draft, version {{ draft.version }}, from revision {{ draft.baseRevisionNumber }}.
         </p>
         <template v-if="isConflicted">
             <p role="alert" class="text-warn">
-                A newer version of this draft was saved elsewhere. Your text
-                here is kept: copy it, then refresh to see the newer one.
+                A newer version of this draft was saved elsewhere. Your text here is kept: copy it, then refresh to see
+                the newer one.
             </p>
         </template>
-        <Input
-            v-model="form.title"
-           
-            aria-label="Title"
-            placeholder="Title"
-        />
-        <Input
-            v-model="form.abstract"
-           
-            aria-label="Abstract"
-            placeholder="One line saying what it is"
-        />
-        <Textarea
-            v-model="form.body"
-            class="font-mono"
-            aria-label="Text"
-            :rows="16"
-        />
+        <Input v-model="form.title" aria-label="Title" placeholder="Title" />
+        <Input v-model="form.abstract" aria-label="Abstract" placeholder="One line saying what it is" />
+        <Textarea v-model="form.body" class="font-mono" aria-label="Text" :rows="16" />
         <div class="flex gap-2">
             <Button
                 type="submit"
@@ -153,9 +135,7 @@ onBeforeUnmount(() => {
                 :disabled="form.processing || isConflicted"
                 >Save</Button
             >
-            <Button :disabled="form.processing || form.isDirty" @click="close"
-                >Close</Button
-            >
+            <Button :disabled="form.processing || form.isDirty" @click="close">Close</Button>
         </div>
         <template v-if="form.hasErrors || isConflicted">
             <div class="flex gap-2">

@@ -10,17 +10,10 @@ import AppTopbar from "@/components/shell/AppTopbar.vue";
 import ProblemConsole from "@/components/Problems/ProblemConsole.vue";
 import ToastRegion from "@/components/shell/ToastRegion.vue";
 import AccountNotices from "@/profiles/pages/accounts/AccountNotices.vue";
-import {
-  liveStage,
-  retryLiveConnection,
-  useLiveConnection,
-} from "@/composables/useLiveConnection";
+import { liveStage, retryLiveConnection, useLiveConnection } from "@/composables/useLiveConnection";
 import { usePresenceHeartbeat } from "@/composables/usePresenceHeartbeat";
 import { isRevealed } from "@/composables/protectedView";
-import {
-  useShellOverlays,
-  useShellShortcuts,
-} from "@/composables/useShellOverlays";
+import { useShellOverlays, useShellShortcuts } from "@/composables/useShellOverlays";
 import type { AccountNoticesData, ProblemSummaryData, ViewerData } from "@/types/generated";
 
 /**
@@ -29,61 +22,56 @@ import type { AccountNoticesData, ProblemSummaryData, ViewerData } from "@/types
 // A page rendered by its own controller names its title with setLayoutProps; a declared page sends it as a prop.
 const props = defineProps<{ title?: string }>();
 const page = usePage<{
-  viewer: ViewerData;
-  problemSummary?: ProblemSummaryData;
-  accountNotices?: AccountNoticesData;
+    viewer: ViewerData;
+    problemSummary?: ProblemSummaryData;
+    accountNotices?: AccountNoticesData;
 }>();
 const { isProblemsOpen } = useShellOverlays();
 // Problems is the admitted owner's alone: the summary must name the viewer and still be revealed in this tab.
 const canOpenProblems = computed(
-  () =>
-    page.props.viewer.type === "owner" &&
-    page.props.problemSummary?.ownerId === page.props.viewer.id &&
-    isRevealed("problemSummary"),
+    () =>
+        page.props.viewer.type === "owner" &&
+        page.props.problemSummary?.ownerId === page.props.viewer.id &&
+        isRevealed("problemSummary"),
 );
 
 useLiveConnection();
 usePresenceHeartbeat();
 useShellShortcuts(() => canOpenProblems.value);
 // The page's own title, such as Documents; a page that names none shows its component.
-const tabTitle = computed(() =>
-  props.title ?? (typeof page.props.title === "string" ? page.props.title : null),
-);
+const tabTitle = computed(() => props.title ?? (typeof page.props.title === "string" ? page.props.title : null));
 const title = computed(() => tabTitle.value ?? page.component);
 </script>
 
 <template>
-  <template v-if="tabTitle !== null">
-    <Head :title="tabTitle" />
-  </template>
-  <div class="flex h-dvh w-full overflow-hidden bg-bg text-text">
-    <AppSidebar />
-    <div class="relative flex min-w-0 flex-1 flex-col">
-      <AppTopbar :title="title" />
-      <template v-if="liveStage === 'refused'">
-        <p
-          role="status"
-          class="flex items-center gap-2 border-b border-border px-4 py-1 text-small text-text-3"
-        >
-          Reconnecting…
-          <TextLink @click="retryLiveConnection()">Retry</TextLink>
-        </p>
-      </template>
-      <template v-if="page.props.accountNotices">
-        <AccountNotices v-bind="page.props.accountNotices" />
-      </template>
-      <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
-      <template v-if="canOpenProblems">
-        <ProblemConsole />
-      </template>
+    <template v-if="tabTitle !== null">
+        <Head :title="tabTitle" />
+    </template>
+    <div class="flex h-dvh w-full overflow-hidden bg-bg text-text">
+        <AppSidebar />
+        <div class="relative flex min-w-0 flex-1 flex-col">
+            <AppTopbar :title="title" />
+            <template v-if="liveStage === 'refused'">
+                <p
+                    role="status"
+                    class="flex items-center gap-2 border-b border-border px-4 py-1 text-small text-text-3"
+                >
+                    Reconnecting…
+                    <TextLink @click="retryLiveConnection()">Retry</TextLink>
+                </p>
+            </template>
+            <template v-if="page.props.accountNotices">
+                <AccountNotices v-bind="page.props.accountNotices" />
+            </template>
+            <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
+            <template v-if="canOpenProblems">
+                <ProblemConsole />
+            </template>
+        </div>
+        <ToastRegion />
+        <GuidedChatDialog />
+        <CommandPalette :can-open-problems="canOpenProblems" @show-problems="isProblemsOpen = true" />
+        <KeyboardHelp :can-open-problems="canOpenProblems" />
+        <div id="overlay-layer" class="contents"></div>
     </div>
-    <ToastRegion />
-    <GuidedChatDialog />
-    <CommandPalette
-      :can-open-problems="canOpenProblems"
-      @show-problems="isProblemsOpen = true"
-    />
-    <KeyboardHelp :can-open-problems="canOpenProblems" />
-    <div id="overlay-layer" class="contents"></div>
-  </div>
 </template>

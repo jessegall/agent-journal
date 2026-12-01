@@ -1,28 +1,24 @@
-import type {
-    SignInAttemptData,
-    SignInMethod,
-    SignInReceiptData,
-} from '@generated/types/accounts';
-import { challenge } from '@generated/routes/accounts';
-import type { DriverLook } from '@library/appContext';
-import { accountsSignInReceipt, load } from '@library/loaders';
-import { xsrfToken } from '@library/xsrfToken';
+import type { SignInAttemptData, SignInMethod, SignInReceiptData } from "@generated/types/accounts";
+import { challenge } from "@generated/routes/accounts";
+import type { DriverLook } from "@library/appContext";
+import { accountsSignInReceipt, load } from "@library/loaders";
+import { xsrfToken } from "@library/xsrfToken";
 
 export type SignInChallenge = { address: string | null; code: string | null };
 
-type SignInCodeDirection = Extract<DriverLook, { type: 'declared' }>['look']['signInCode'];
+type SignInCodeDirection = Extract<DriverLook, { type: "declared" }>["look"]["signInCode"];
 
 /**
  * What the wizard is opened for: a new account, a running sign-in it rejoins, or a saved account signed in again.
  */
 export type WizardRequest =
-    | { kind: 'new' }
-    | { kind: 'resume'; attemptId: string }
-    | { kind: 'again'; driver: string; accountId: string }
+    | { kind: "new" }
+    | { kind: "resume"; attemptId: string }
+    | { kind: "again"; driver: string; accountId: string }
     // An agent's draft: the driver and the way to sign in chosen, and the name the new account takes.
-    | { kind: 'drafted'; driver: string; method: SignInMethod; name: string };
+    | { kind: "drafted"; driver: string; method: SignInMethod; name: string };
 
-const SIGN_IN_METHODS: readonly SignInMethod[] = ['oauth', 'provider_token', 'api_key'];
+const SIGN_IN_METHODS: readonly SignInMethod[] = ["oauth", "provider_token", "api_key"];
 
 /**
  * A draft named a sign-in method the journal does not have.
@@ -51,10 +47,10 @@ export function signInMethodOf(word: string): SignInMethod {
  * back, or a code the user enters on the provider's page; a driver no family declares has neither.
  */
 export function codeDirection(shown: DriverLook): SignInCodeDirection | undefined {
-    return shown.type === 'declared' ? shown.look.signInCode : undefined;
+    return shown.type === "declared" ? shown.look.signInCode : undefined;
 }
 
-const liveStates = ['starting', 'waiting', 'checking'];
+const liveStates = ["starting", "waiting", "checking"];
 
 export function isLive(attempt: SignInAttemptData): boolean {
     return liveStates.includes(attempt.status);
@@ -68,12 +64,7 @@ export function rejoinableAttempt(
     driver: string,
     accountId: string | null,
 ): SignInAttemptData | undefined {
-    return attempts.find(
-        (attempt) =>
-            isLive(attempt) &&
-            attempt.driver === driver &&
-            attempt.accountId === accountId,
-    );
+    return attempts.find((attempt) => isLive(attempt) && attempt.driver === driver && attempt.accountId === accountId);
 }
 
 /**
@@ -85,28 +76,19 @@ export function lastEndedAttempt(
     accountId: string | null,
 ): SignInAttemptData | undefined {
     return attempts
-        .filter(
-            (attempt) =>
-                !isLive(attempt) &&
-                attempt.driver === driver &&
-                attempt.accountId === accountId,
-        )
-        .sort((first, second) =>
-            second.expiresAt.localeCompare(first.expiresAt),
-        )[0];
+        .filter((attempt) => !isLive(attempt) && attempt.driver === driver && attempt.accountId === accountId)
+        .sort((first, second) => second.expiresAt.localeCompare(first.expiresAt))[0];
 }
 
 const endedMessages: Record<string, string> = {
-    already_added: 'This account is already added.',
-    unverified:
-        'Could not verify this account. The saved login is unchanged; you can add it as a separate account.',
+    already_added: "This account is already added.",
+    unverified: "Could not verify this account. The saved login is unchanged; you can add it as a separate account.",
     different_account:
-        'That sign-in was for a different account. The saved login is unchanged; you can add it as a new account.',
-    failed: 'The sign-in did not finish.',
-    expired: 'The sign-in took too long and was stopped.',
-    interrupted:
-        'The sign-in stopped before your answer reached it, so it was not used. Start a fresh sign-in.',
-    cancelled: 'The sign-in was cancelled.',
+        "That sign-in was for a different account. The saved login is unchanged; you can add it as a new account.",
+    failed: "The sign-in did not finish.",
+    expired: "The sign-in took too long and was stopped.",
+    interrupted: "The sign-in stopped before your answer reached it, so it was not used. Start a fresh sign-in.",
+    cancelled: "The sign-in was cancelled.",
 };
 
 /**
@@ -114,10 +96,7 @@ const endedMessages: Record<string, string> = {
  * when it refused the proof; nothing for one that did.
  */
 export function endedMessage(attempt: SignInAttemptData): string | null {
-    if (
-        (attempt.status === 'failed' || attempt.status === 'interrupted') &&
-        attempt.refusal !== null
-    ) {
+    if ((attempt.status === "failed" || attempt.status === "interrupted") && attempt.refusal !== null) {
         return attempt.refusal;
     }
 
@@ -129,9 +108,9 @@ export function endedMessage(attempt: SignInAttemptData): string | null {
  * failure to reach the journal at all.
  */
 export type ChallengeRead =
-    | { status: 'read'; challenge: SignInChallenge }
-    | { status: 'denied' }
-    | { status: 'failed' };
+    | { status: "read"; challenge: SignInChallenge }
+    | { status: "denied" }
+    | { status: "failed" };
 
 /**
  * Reads the sign-in's challenge over its own no-store request; it is never part of the page, so no page prop and no
@@ -139,30 +118,30 @@ export type ChallengeRead =
  */
 export async function readChallenge(attemptId: string): Promise<ChallengeRead> {
     const response = await fetch(challenge({ attempt: attemptId }).url, {
-        method: 'POST',
-        credentials: 'same-origin',
-        cache: 'no-store',
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
         headers: {
-            Accept: 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-XSRF-TOKEN': xsrfToken(),
+            Accept: "application/json",
+            "X-Requested-With": "XMLHttpRequest",
+            "X-XSRF-TOKEN": xsrfToken(),
         },
     }).catch(() => null);
 
     if (response === null) {
-        return { status: 'failed' };
+        return { status: "failed" };
     }
 
     if ([401, 403, 404, 419].includes(response.status)) {
-        return { status: 'denied' };
+        return { status: "denied" };
     }
 
     if (!response.ok) {
-        return { status: 'failed' };
+        return { status: "failed" };
     }
 
     return {
-        status: 'read',
+        status: "read",
         challenge: (await response.json()) as SignInChallenge,
     };
 }
@@ -179,33 +158,31 @@ export type ReceiptTarget = { driver: string } | { account: string };
 export async function readReceipt(key: string, target: ReceiptTarget): Promise<SignInReceiptData | null> {
     const answer = await load(accountsSignInReceipt, { key, ...target }).catch(() => null);
 
-    return answer?.status === 'ok' ? answer.value : null;
+    return answer?.status === "ok" ? answer.value : null;
 }
 
 /**
  * The words a finished sign-in ends with: a new account is added, a renewal says what it renewed by its method.
  */
 export function completedTitle(attempt: SignInAttemptData): string {
-    if (attempt.type === 'new_account') {
-        return 'Account added';
+    if (attempt.type === "new_account") {
+        return "Account added";
     }
 
     return {
-        oauth: 'Account reconnected',
-        provider_token: 'Token replaced',
-        api_key: 'Key replaced',
+        oauth: "Account reconnected",
+        provider_token: "Token replaced",
+        api_key: "Key replaced",
     }[attempt.method];
 }
 
 /**
  * The button that sends a token or key: Add account for a new account, Replace token or Replace key for a renewal.
  */
-export function secretSubmitLabel(
-    attempt: SignInAttemptData | undefined,
-): string {
-    if (attempt?.type !== 'sign_in_again') {
-        return 'Add account';
+export function secretSubmitLabel(attempt: SignInAttemptData | undefined): string {
+    if (attempt?.type !== "sign_in_again") {
+        return "Add account";
     }
 
-    return attempt.method === 'api_key' ? 'Replace key' : 'Replace token';
+    return attempt.method === "api_key" ? "Replace key" : "Replace token";
 }

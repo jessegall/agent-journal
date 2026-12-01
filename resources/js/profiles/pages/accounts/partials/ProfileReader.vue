@@ -14,37 +14,41 @@ const TIER_HELP = "A start runs the model of this tier, and any other model can 
 </script>
 
 <template>
-  <article class="space-y-4 p-4" data-profile-reader>
-    <header>
-      <h2 class="text-title font-semibold">{{ profile.label }}</h2>
-      <template v-if="profile.description">
-        <p class="text-text-2">{{ profile.description }}</p>
-      </template>
-    </header>
-    <template v-if="profile.isRetired">
-      <p class="text-text-2" data-profile-retired>This profile is retired.</p>
-    </template>
-    <template v-else>
-      <SettingGroup label="Profile">
-        <SettingRow title="Type" hint="The kind of agent it is.">{{ profile.type }}</SettingRow>
-        <SettingRow title="Work it does" :hint="`${profile.tierDescription} ${TIER_HELP}`">{{ profile.tier }}</SettingRow>
-        <template v-if="profile.preferredDriver">
-          <SettingRow
-            title="Preferred driver"
-            hint="The driver a start chooses first; you can still choose another."
-            >{{ profile.preferredDriver }}</SettingRow
-          >
+    <article class="space-y-4 p-4" data-profile-reader>
+        <header>
+            <h2 class="text-title font-semibold">{{ profile.label }}</h2>
+            <template v-if="profile.description">
+                <p class="text-text-2">{{ profile.description }}</p>
+            </template>
+        </header>
+        <template v-if="profile.isRetired">
+            <p class="text-text-2" data-profile-retired>This profile is retired.</p>
         </template>
-        <SettingRow title="How many run" hint="Whether one is reused or a new one starts for each job.">{{
-          profile.instances
-        }}</SettingRow>
-      </SettingGroup>
-      <SettingGroup label="Rules it works under">
-        <ProfileRules :rules="profile.rules" />
-        <template v-if="profile.script">
-          <SettingRow title="Scripts" block><pre class="overflow-x-auto font-mono text-small" data-profile-script>{{ profile.script }}</pre></SettingRow>
+        <template v-else>
+            <SettingGroup label="Profile">
+                <SettingRow title="Type" hint="The kind of agent it is.">{{ profile.type }}</SettingRow>
+                <SettingRow title="Work it does" :hint="`${profile.tierDescription} ${TIER_HELP}`">{{
+                    profile.tier
+                }}</SettingRow>
+                <template v-if="profile.preferredDriver">
+                    <SettingRow
+                        title="Preferred driver"
+                        hint="The driver a start chooses first; you can still choose another."
+                        >{{ profile.preferredDriver }}</SettingRow
+                    >
+                </template>
+                <SettingRow title="How many run" hint="Whether one is reused or a new one starts for each job.">{{
+                    profile.instances
+                }}</SettingRow>
+            </SettingGroup>
+            <SettingGroup label="Rules it works under">
+                <ProfileRules :rules="profile.rules" />
+                <template v-if="profile.script">
+                    <SettingRow title="Scripts" block>
+                        <pre class="overflow-x-auto font-mono text-small" data-profile-script>{{ profile.script }}</pre>
+                    </SettingRow>
+                </template>
+            </SettingGroup>
         </template>
-      </SettingGroup>
-    </template>
-  </article>
+    </article>
 </template>

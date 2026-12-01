@@ -14,17 +14,17 @@ const emit = defineEmits<{ send: [item: LayoutMenuItemData] }>();
 const isPage = props.item.method === "GET";
 
 function choose(): void {
-  if (!isPage) {
-    emit("send", props.item);
-  }
+    if (!isPage) {
+        emit("send", props.item);
+    }
 }
 </script>
 
 <template>
-  <MenuItem :href="isPage ? item.href : undefined" @click="choose">
-    <template v-if="item.icon !== undefined" #leading>
-      <Icon :name="item.icon" :size="14" />
-    </template>
-    <MenuItemLabel>{{ item.label }}</MenuItemLabel>
-  </MenuItem>
+    <MenuItem :href="isPage ? item.href : undefined" @click="choose">
+        <template v-if="item.icon !== undefined" #leading>
+            <Icon :name="item.icon" :size="14" />
+        </template>
+        <MenuItemLabel>{{ item.label }}</MenuItemLabel>
+    </MenuItem>
 </template>

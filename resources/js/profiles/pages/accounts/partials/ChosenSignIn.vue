@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useAppContext } from '@library/appContext';
-import type { SignInMethodData } from '@generated/types/accounts';
-import DriverIcon from '@library/DriverIcon';
+import { useAppContext } from "@library/appContext";
+import type { SignInMethodData } from "@generated/types/accounts";
+import DriverIcon from "@library/DriverIcon";
 
 const { driverLabel } = useAppContext();
 
@@ -12,9 +12,7 @@ defineProps<{ driver: string; method: SignInMethodData }>();
 </script>
 
 <template>
-    <div
-        class="flex items-center gap-2 border-b border-line pb-4 text-small text-text-3"
-    >
+    <div class="flex items-center gap-2 border-b border-line pb-4 text-small text-text-3">
         <DriverIcon :driver="driver" :size="16" class="mr-0.5" />
         {{ driverLabel(driver) }} ·
         <b class="font-medium text-text">{{ method.title }}</b>

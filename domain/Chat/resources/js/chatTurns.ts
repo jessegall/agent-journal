@@ -13,44 +13,44 @@ export const ACTING_AGENT = "agent";
  * @param startsAnew  whether a row always opens a new group, such as the first row of a day
  */
 export function groupTurns<Row>(
-  rows: Row[],
-  turnOf: (row: Row) => string | null,
-  startsAnew: (row: Row) => boolean,
+    rows: Row[],
+    turnOf: (row: Row) => string | null,
+    startsAnew: (row: Row) => boolean,
 ): Row[][] {
-  const groups: Row[][] = [];
-  let turn: Row[] = [];
-  let agent: string | null = null;
+    const groups: Row[][] = [];
+    let turn: Row[] = [];
+    let agent: string | null = null;
 
-  const close = (): void => {
-    if (turn.length > 0) {
-      groups.push(turn);
-    }
+    const close = (): void => {
+        if (turn.length > 0) {
+            groups.push(turn);
+        }
 
-    turn = [];
-    agent = null;
-  };
+        turn = [];
+        agent = null;
+    };
 
-  rows.forEach((row) => {
-    const key = turnOf(row);
+    rows.forEach((row) => {
+        const key = turnOf(row);
 
-    if (key === null) {
-      close();
-      groups.push([row]);
+        if (key === null) {
+            close();
+            groups.push([row]);
 
-      return;
-    }
+            return;
+        }
 
-    const named = key === ACTING_AGENT ? null : key;
-    const isAnotherAgent = named !== null && agent !== null && named !== agent;
+        const named = key === ACTING_AGENT ? null : key;
+        const isAnotherAgent = named !== null && agent !== null && named !== agent;
 
-    if (startsAnew(row) || isAnotherAgent) {
-      close();
-    }
+        if (startsAnew(row) || isAnotherAgent) {
+            close();
+        }
 
-    turn.push(row);
-    agent = named ?? agent;
-  });
-  close();
+        turn.push(row);
+        agent = named ?? agent;
+    });
+    close();
 
-  return groups;
+    return groups;
 }

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import Input from '@library/Input';
-import { sendPageAction } from '@library/pageActions';
-import { Link, useForm } from '@inertiajs/vue3';
-import type { RecordCard } from '@library/CoreTypes';
-import Button from '@library/Button';
-import { addLink, removeLink } from '@library/linkRoutes';
-import FormErrors from '@library/FormErrors';
-import { formSendingHooks } from '@library/usePageChanges';
+import Input from "@library/Input";
+import { sendPageAction } from "@library/pageActions";
+import { Link, useForm } from "@inertiajs/vue3";
+import type { RecordCard } from "@library/CoreTypes";
+import Button from "@library/Button";
+import { addLink, removeLink } from "@library/linkRoutes";
+import FormErrors from "@library/FormErrors";
+import { formSendingHooks } from "@library/usePageChanges";
 
 /**
  * The records this one is linked to that you may see, each opening its own page, and the picker that links another
@@ -14,12 +14,12 @@ import { formSendingHooks } from '@library/usePageChanges';
  */
 const props = defineProps<{ source: string; links: RecordCard[] }>();
 
-const form = useForm({ source: props.source, target: '' });
+const form = useForm({ source: props.source, target: "" });
 
 function add(): void {
     form.post(addLink.url(), {
         preserveScroll: true,
-        onSuccess: () => form.reset('target'),
+        onSuccess: () => form.reset("target"),
         ...formSendingHooks(),
     });
 }
@@ -48,10 +48,7 @@ function remove(link: RecordCard): void {
                 maxlength="64"
                 placeholder="Link to, such as task 7 or plan 3"
             />
-            <Button
-                type="submit"
-                :pending="form.processing"
-                :disabled="form.processing || form.target.trim() === ''"
+            <Button type="submit" :pending="form.processing" :disabled="form.processing || form.target.trim() === ''"
                 >Add link</Button
             >
             <FormErrors :errors="form.errors" />

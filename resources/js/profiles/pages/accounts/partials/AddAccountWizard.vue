@@ -1,26 +1,26 @@
 <script setup lang="ts">
-import { useAppContext } from '@library/appContext';
+import { useAppContext } from "@library/appContext";
 import type {
     AccountRowData,
     DriverMethodsData,
     SignInAttemptData,
     SignInMethod,
     SignInMethodData,
-} from '@generated/types/accounts';
-import Button from '@library/Button';
-import Dialog from '@library/Dialog';
-import DialogHeader from '@library/DialogHeader';
-import Spinner from '@library/Spinner';
-import StepBars from '@library/StepBars';
-import { computed, ref, useId, watch } from 'vue';
-import ChooseSignIn from './ChooseSignIn.vue';
-import ChosenSignIn from './ChosenSignIn.vue';
-import NameAccountStep from './NameAccountStep.vue';
-import SignInOutcome from './SignInOutcome.vue';
-import SignInTask from './SignInTask.vue';
-import { codeDirection, rejoinableAttempt, isLive, secretSubmitLabel } from '../../../signIn';
-import type { WizardRequest } from '../../../signIn';
-import { signInActions } from '../../../signInActions';
+} from "@generated/types/accounts";
+import Button from "@library/Button";
+import Dialog from "@library/Dialog";
+import DialogHeader from "@library/DialogHeader";
+import Spinner from "@library/Spinner";
+import StepBars from "@library/StepBars";
+import { computed, ref, useId, watch } from "vue";
+import ChooseSignIn from "./ChooseSignIn.vue";
+import ChosenSignIn from "./ChosenSignIn.vue";
+import NameAccountStep from "./NameAccountStep.vue";
+import SignInOutcome from "./SignInOutcome.vue";
+import SignInTask from "./SignInTask.vue";
+import { codeDirection, rejoinableAttempt, isLive, secretSubmitLabel } from "../../../signIn";
+import type { WizardRequest } from "../../../signIn";
+import { signInActions } from "../../../signInActions";
 
 const { driverLabel, driverLook } = useAppContext();
 
@@ -40,21 +40,16 @@ const props = defineProps<{
  * How the wizard was closed: with its sign-in left waiting, with it cancelled, or with nothing running.
  */
 const emit = defineEmits<{
-    close: [
-        ending: 'waiting' | 'cancelled' | 'renewed' | 'shown' | 'closed',
-        accountId?: string,
-    ];
+    close: [ending: "waiting" | "cancelled" | "renewed" | "shown" | "closed", accountId?: string];
 }>();
 
 // The first driver the host offers is chosen; with none, no method can be chosen and nothing is sent.
-const driver = ref(props.methods.at(0)?.driver ?? '');
+const driver = ref(props.methods.at(0)?.driver ?? "");
 const method = ref<SignInMethod | null>(null);
 const followedId = ref<string | null>(null);
 const awaited = ref<{ driver: string; accountId: string | null } | null>(null);
 const isAskingToClose = ref(false);
-const followed = computed(() =>
-    props.attempts.find((attempt) => attempt.id === followedId.value),
-);
+const followed = computed(() => props.attempts.find((attempt) => attempt.id === followedId.value));
 const actions = signInActions(followed);
 const { cancelling: cancellingForm, start: startForm, answer: answerForm, again: againForm } = actions;
 const formId = `add-account-step-${useId()}`;
@@ -65,9 +60,7 @@ function methodsOf(of: string): SignInMethodData[] {
 
 const shownDriver = computed(() => followed.value?.driver ?? driver.value);
 const shownMethod = computed(() =>
-    methodsOf(shownDriver.value).find(
-        (option) => option.method === (followed.value?.method ?? method.value),
-    ),
+    methodsOf(shownDriver.value).find((option) => option.method === (followed.value?.method ?? method.value)),
 );
 
 /**
@@ -100,8 +93,8 @@ const accountIdentity = computed(() => resultRow.value?.identity ?? null);
 const namedAccountId = ref<string | null>(null);
 const unnamedAccount = computed(() => {
     if (
-        followed.value?.status !== 'complete' ||
-        followed.value.type !== 'new_account' ||
+        followed.value?.status !== "complete" ||
+        followed.value.type !== "new_account" ||
         resultRow.value === undefined ||
         resultRow.value.id === namedAccountId.value
     ) {
@@ -110,9 +103,7 @@ const unnamedAccount = computed(() => {
 
     const hasNoEmail = resultRow.value.identity === null;
 
-    return shownMethod.value?.isSecret === true || hasNoEmail
-        ? resultRow.value
-        : undefined;
+    return shownMethod.value?.isSecret === true || hasNoEmail ? resultRow.value : undefined;
 });
 
 function markNamed(): void {
@@ -128,16 +119,16 @@ watch(
         awaited.value = null;
         method.value = null;
 
-        if (request?.kind === 'resume') {
+        if (request?.kind === "resume") {
             followedId.value = request.attemptId;
         }
 
-        if (request?.kind === 'drafted') {
+        if (request?.kind === "drafted") {
             driver.value = request.driver;
             method.value = request.method;
         }
 
-        if (request?.kind === 'again') {
+        if (request?.kind === "again") {
             driver.value = request.driver;
             awaited.value = {
                 driver: request.driver,
@@ -151,25 +142,18 @@ watch(
 
 // A start that joins an attempt already running leaves the list as it was, so the wizard also looks as soon as it
 // starts waiting, not only when the list changes.
-watch(
-    [() => props.attempts, awaited],
-    ([attempts]) => {
-        if (awaited.value === null) {
-            return;
-        }
+watch([() => props.attempts, awaited], ([attempts]) => {
+    if (awaited.value === null) {
+        return;
+    }
 
-        const started = rejoinableAttempt(
-            attempts,
-            awaited.value.driver,
-            awaited.value.accountId,
-        );
+    const started = rejoinableAttempt(attempts, awaited.value.driver, awaited.value.accountId);
 
-        if (started !== undefined) {
-            followedId.value = started.id;
-            awaited.value = null;
-        }
-    },
-);
+    if (started !== undefined) {
+        followedId.value = started.id;
+        awaited.value = null;
+    }
+});
 
 watch(
     () => actions.reconnected.value,
@@ -197,7 +181,7 @@ watch(
 watch(
     () => actions.challengeRead.value,
     (read) => {
-        if (read === 'denied') {
+        if (read === "denied") {
             close();
         }
     },
@@ -218,9 +202,7 @@ const isOtherMethodRunning = computed(
 /**
  * Why the last start did not begin a sign-in, shown under the choice it was made with.
  */
-const startRefusal = computed(
-    () => Object.values(actions.start.errors)[0] as string | undefined,
-);
+const startRefusal = computed(() => Object.values(actions.start.errors)[0] as string | undefined);
 
 function resume(): void {
     method.value = followed.value?.method ?? method.value;
@@ -238,7 +220,7 @@ function cancelAndChooseAgain(): void {
  * Start again after an ended sign-in: a renewal renews the same account again, a new account starts a new sign-in.
  */
 function startAgain(ended: SignInAttemptData): void {
-    if (ended.type === 'new_account' || ended.accountId === null) {
+    if (ended.type === "new_account" || ended.accountId === null) {
         begin(ended.driver, ended.method);
 
         return;
@@ -299,7 +281,7 @@ function addAnother(): void {
  */
 function showAccount(accountId: string): void {
     actions.forget();
-    emit('close', 'shown', accountId);
+    emit("close", "shown", accountId);
 }
 
 function close(): void {
@@ -307,33 +289,25 @@ function close(): void {
     actions.forget();
 
     if (ended !== undefined && isLive(ended)) {
-        emit('close', 'waiting');
+        emit("close", "waiting");
 
         return;
     }
 
-    if (
-        ended?.status === 'complete' &&
-        ended.type === 'sign_in_again' &&
-        ended.accountId !== null
-    ) {
-        emit('close', 'renewed', ended.accountId);
+    if (ended?.status === "complete" && ended.type === "sign_in_again" && ended.accountId !== null) {
+        emit("close", "renewed", ended.accountId);
 
         return;
     }
 
-    emit('close', 'closed');
+    emit("close", "closed");
 }
 
 /**
  * The close button and Escape: during the second step they first ask whether to keep the sign-in waiting.
  */
 function askToClose(): void {
-    if (
-        step.value === 2 &&
-        followed.value !== undefined &&
-        !isAskingToClose.value
-    ) {
+    if (step.value === 2 && followed.value !== undefined && !isAskingToClose.value) {
         isAskingToClose.value = true;
 
         return;
@@ -355,7 +329,7 @@ function cancelAndClose(): void {
     actions.cancel(followed.value.id, (isCancelled) => {
         if (isCancelled) {
             actions.forget();
-            emit('close', 'cancelled');
+            emit("close", "cancelled");
         }
     });
 }
@@ -373,19 +347,14 @@ function cancelAndClose(): void {
         <div class="flex min-h-[420px] flex-col gap-4" data-wizard-steps>
             <template v-if="isAskingToClose && shownMethod !== undefined">
                 <ChosenSignIn :driver="shownDriver" :method="shownMethod" />
-                <div
-                    class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center"
-                >
+                <div class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center">
                     <span
                         class="flex size-10 items-center justify-center rounded-full bg-chip text-lg font-semibold text-text-3"
                         >?</span
                     >
-                    <h4 class="mt-1 font-semibold text-card text-text">
-                        Keep the sign-in waiting?
-                    </h4>
+                    <h4 class="mt-1 font-semibold text-card text-text">Keep the sign-in waiting?</h4>
                     <p class="max-w-[340px] text-field leading-relaxed text-text-2">
-                        It waits on the host until it expires. Resume it from the
-                        Accounts header, or cancel it now.
+                        It waits on the host until it expires. Resume it from the Accounts header, or cancel it now.
                     </p>
                 </div>
             </template>
@@ -403,38 +372,25 @@ function cancelAndClose(): void {
                 </template>
             </template>
             <template v-else-if="step === 2 && cancellingForm.processing">
-                <div
-                    class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center"
-                    role="status"
-                >
+                <div class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center" role="status">
                     <Spinner large class="text-brand" />
                     <p class="text-field text-text-2">Cancelling the sign-in…</p>
                 </div>
             </template>
             <template v-else-if="step === 2 && isOtherMethodRunning">
                 <ChosenSignIn :driver="shownDriver" :method="shownMethod!" />
-                <div
-                    class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center"
-                    role="status"
-                >
-                    <h4 class="mt-1 font-semibold text-card text-text">
-                        This sign-in is already running
-                    </h4>
+                <div class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center" role="status">
+                    <h4 class="mt-1 font-semibold text-card text-text">This sign-in is already running</h4>
                     <p class="max-w-[340px] text-field leading-relaxed text-text-2">
-                        Only one new {{ driverLabel(shownDriver) }} account signs in
-                        at a time. Resume this one, or cancel it and choose again.
+                        Only one new {{ driverLabel(shownDriver) }} account signs in at a time. Resume this one, or
+                        cancel it and choose again.
                     </p>
                 </div>
             </template>
             <template v-else-if="step === 2 && actions.isReconnecting.value">
-                <div
-                    class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center"
-                    role="status"
-                >
+                <div class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center" role="status">
                     <Spinner large class="text-brand" />
-                    <p class="text-field text-text-2">
-                        Reconnecting to the sign-in…
-                    </p>
+                    <p class="text-field text-text-2">Reconnecting to the sign-in…</p>
                 </div>
             </template>
             <template v-else-if="step === 2 && shownMethod !== undefined">
@@ -446,9 +402,7 @@ function cancelAndClose(): void {
                     :form-id="formId"
                 />
             </template>
-            <template
-                v-else-if="unnamedAccount !== undefined && shownMethod !== undefined"
-            >
+            <template v-else-if="unnamedAccount !== undefined && shownMethod !== undefined">
                 <NameAccountStep
                     :driver="shownDriver"
                     :method="shownMethod"
@@ -458,9 +412,7 @@ function cancelAndClose(): void {
                     @named="markNamed"
                 />
             </template>
-            <template
-                v-else-if="followed !== undefined && shownMethod !== undefined"
-            >
+            <template v-else-if="followed !== undefined && shownMethod !== undefined">
                 <SignInOutcome
                     :driver="shownDriver"
                     :method="shownMethod"
@@ -474,16 +426,9 @@ function cancelAndClose(): void {
             <template v-if="isAskingToClose">
                 <Button @click="isAskingToClose = false">← Stay</Button>
                 <span class="flex-1" />
-                <Button
-                    variant="bordered"
-                    :pending="cancellingForm.processing"
-                    @click="cancelAndClose"
-                    >{{
-                        cancellingForm.processing
-                            ? 'Cancelling…'
-                            : 'Cancel sign-in'
-                    }}</Button
-                >
+                <Button variant="bordered" :pending="cancellingForm.processing" @click="cancelAndClose">{{
+                    cancellingForm.processing ? "Cancelling…" : "Cancel sign-in"
+                }}</Button>
                 <Button variant="primary" @click="close">Keep waiting</Button>
             </template>
             <template v-else-if="step === 1">
@@ -498,18 +443,12 @@ function cancelAndClose(): void {
                 >
             </template>
             <template v-else-if="step === 2 && isOtherMethodRunning">
-                <Button
-                    :pending="cancellingForm.processing"
-                    @click="cancelAndChooseAgain"
-                    >Cancel sign-in</Button
-                >
+                <Button :pending="cancellingForm.processing" @click="cancelAndChooseAgain">Cancel sign-in</Button>
                 <span class="flex-1" />
                 <Button variant="primary" @click="resume">Resume</Button>
             </template>
             <template v-else-if="step === 2">
-                <Button :pending="cancellingForm.processing" @click="back"
-                    >← Back</Button
-                >
+                <Button :pending="cancellingForm.processing" @click="back">← Back</Button>
                 <span class="flex-1" />
                 <template v-if="shownMethod?.isSecret">
                     <Button
@@ -517,28 +456,21 @@ function cancelAndClose(): void {
                         :form="formId"
                         variant="primary"
                         :disabled="
-                            followed?.status !== 'waiting' ||
-                            followed.isWaitingForAgents ||
-                            answerForm.code === ''
+                            followed?.status !== 'waiting' || followed.isWaitingForAgents || answerForm.code === ''
                         "
                         :pending="answerForm.processing"
                         >{{ secretSubmitLabel(followed) }}</Button
                     >
                 </template>
                 <template v-else-if="codeDirection(driverLook(shownDriver)) === 'outgoing'">
-                    <span class="pr-2 text-small whitespace-nowrap text-text-3"
-                        >Continues on its own</span
-                    >
+                    <span class="pr-2 text-small whitespace-nowrap text-text-3">Continues on its own</span>
                 </template>
                 <template v-else>
                     <Button
                         type="submit"
                         :form="formId"
                         variant="primary"
-                        :disabled="
-                            followed === undefined ||
-                            actions.challenge.value.address === null
-                        "
+                        :disabled="followed === undefined || actions.challenge.value.address === null"
                         :pending="answerForm.processing"
                         >Send code</Button
                     >
@@ -550,41 +482,23 @@ function cancelAndClose(): void {
             </template>
             <template v-else-if="unnamedAccount !== undefined">
                 <span class="flex-1" />
-                <Button type="submit" :form="formId" variant="primary"
-                    >Save</Button
-                >
+                <Button type="submit" :form="formId" variant="primary">Save</Button>
             </template>
             <template v-else-if="followed?.status === 'complete'">
                 <Button @click="addAnother">Add another</Button>
                 <span class="flex-1" />
                 <Button variant="primary" @click="close">Done</Button>
             </template>
-            <template
-                v-else-if="
-                    followed?.status === 'already_added' &&
-                    followed.resultAccountId !== null
-                "
-            >
+            <template v-else-if="followed?.status === 'already_added' && followed.resultAccountId !== null">
                 <Button @click="chooseAnotherWay">Choose another way</Button>
                 <span class="flex-1" />
-                <Button
-                    variant="primary"
-                    @click="showAccount(followed.resultAccountId)"
-                    >Show the account</Button
-                >
+                <Button variant="primary" @click="showAccount(followed.resultAccountId)">Show the account</Button>
             </template>
             <template v-else-if="followed?.status === 'already_added'">
                 <span class="flex-1" />
-                <Button variant="primary" @click="close"
-                    >Back to Accounts</Button
-                >
+                <Button variant="primary" @click="close">Back to Accounts</Button>
             </template>
-            <template
-                v-else-if="
-                    followed?.status === 'different_account' ||
-                    followed?.status === 'unverified'
-                "
-            >
+            <template v-else-if="followed?.status === 'different_account' || followed?.status === 'unverified'">
                 <span class="flex-1" />
                 <Button
                     variant="primary"
@@ -598,9 +512,7 @@ function cancelAndClose(): void {
                 <span class="flex-1" />
                 <Button
                     variant="primary"
-                    :pending="
-                        startForm.processing || againForm.processing
-                    "
+                    :pending="startForm.processing || againForm.processing"
                     @click="startAgain(followed)"
                     >Start again</Button
                 >

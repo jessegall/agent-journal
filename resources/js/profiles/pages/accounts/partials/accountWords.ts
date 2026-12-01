@@ -1,5 +1,5 @@
-import type { AccountRowData, AccountUsageWindowData, SignInMethod } from '@generated/types/accounts';
-import type { StateTone } from '@library/StateBadge';
+import type { AccountRowData, AccountUsageWindowData, SignInMethod } from "@generated/types/accounts";
+import type { StateTone } from "@library/StateBadge";
 
 const WEEK_MINUTES = 10080;
 const SESSION_MINUTES = 300;
@@ -22,24 +22,25 @@ export function hasExpired(account: AccountRowData): boolean {
 }
 
 export function stateWordOf(account: AccountRowData): string {
-    if (account.status === 'authenticated') return 'Signed in';
-    if (account.status === 'unauthenticated') return hasExpired(account) ? 'Expired' : 'Not signed in';
+    if (account.status === "authenticated") return "Signed in";
+    if (account.status === "unauthenticated") return hasExpired(account) ? "Expired" : "Not signed in";
 
-    return account.status === 'removing' ? 'Removing' : 'Removed';
+    return account.status === "removing" ? "Removing" : "Removed";
 }
 
 export function stateToneOf(account: AccountRowData): StateTone {
-    return account.status === 'unauthenticated' ? 'waiting' : 'quiet';
+    return account.status === "unauthenticated" ? "waiting" : "quiet";
 }
 
 export function dayOf(moment: string): string {
-    return new Date(moment).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    return new Date(moment).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
 export function windowLabelOf(window: AccountUsageWindowData): string {
-    if (window.slot === 'seven_day' || window.windowMinutes === WEEK_MINUTES) return 'This week';
-    if (window.slot === 'five_hour' || window.windowMinutes === SESSION_MINUTES) return 'This session, the last 5 hours';
-    const words = window.slot.replace(/_/g, ' ');
+    if (window.slot === "seven_day" || window.windowMinutes === WEEK_MINUTES) return "This week";
+    if (window.slot === "five_hour" || window.windowMinutes === SESSION_MINUTES)
+        return "This session, the last 5 hours";
+    const words = window.slot.replace(/_/g, " ");
 
     return words.charAt(0).toUpperCase() + words.slice(1);
 }

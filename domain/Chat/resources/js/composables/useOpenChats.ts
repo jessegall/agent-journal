@@ -9,18 +9,20 @@ export type OpenChats = { agentIds: string[]; recent: string[] };
 const stores = new Map<string, OpenChats>();
 
 function readKept(key: string): OpenChats {
-  return readStoredJson<OpenChats>("local", key, (decoded) => {
-    const read = decoded as Partial<OpenChats> | null;
+    return (
+        readStoredJson<OpenChats>("local", key, (decoded) => {
+            const read = decoded as Partial<OpenChats> | null;
 
-    if (!Array.isArray(read?.agentIds)) {
-      return null;
-    }
+            if (!Array.isArray(read?.agentIds)) {
+                return null;
+            }
 
-    const agentIds = read.agentIds.filter((id) => typeof id === "string");
-    const recent = (Array.isArray(read.recent) ? read.recent : []).filter((id) => agentIds.includes(id));
+            const agentIds = read.agentIds.filter((id) => typeof id === "string");
+            const recent = (Array.isArray(read.recent) ? read.recent : []).filter((id) => agentIds.includes(id));
 
-    return { agentIds, recent: [...recent, ...agentIds.filter((id) => !recent.includes(id))] };
-  }) ?? { agentIds: [], recent: [] };
+            return { agentIds, recent: [...recent, ...agentIds.filter((id) => !recent.includes(id))] };
+        }) ?? { agentIds: [], recent: [] }
+    );
 }
 
 /**
@@ -28,38 +30,38 @@ function readKept(key: string): OpenChats {
  * becomes the most recently used), close one, and bring a closed one back. Every part that reads them shares the store.
  */
 export function useOpenChats(viewerId: string) {
-  const key = `journal.open-chats.${viewerId}`;
-  const known = stores.get(key);
-  const chats = known ?? reactive(readKept(key));
+    const key = `journal.open-chats.${viewerId}`;
+    const known = stores.get(key);
+    const chats = known ?? reactive(readKept(key));
 
-  if (known === undefined) {
-    stores.set(key, chats);
-    watch(
-      () => ({ agentIds: chats.agentIds, recent: chats.recent }),
-      (tabs) => keepStoredJson("local", key, tabs),
-      { deep: true },
-    );
-  }
-
-  function open(agentId: string): void {
-    if (!chats.agentIds.includes(agentId)) {
-      chats.agentIds = [...chats.agentIds, agentId];
+    if (known === undefined) {
+        stores.set(key, chats);
+        watch(
+            () => ({ agentIds: chats.agentIds, recent: chats.recent }),
+            (tabs) => keepStoredJson("local", key, tabs),
+            { deep: true },
+        );
     }
 
-    chats.recent = [agentId, ...chats.recent.filter((id) => id !== agentId)];
-  }
+    function open(agentId: string): void {
+        if (!chats.agentIds.includes(agentId)) {
+            chats.agentIds = [...chats.agentIds, agentId];
+        }
 
-  function close(agentId: string): void {
-    chats.agentIds = chats.agentIds.filter((id) => id !== agentId);
-    chats.recent = chats.recent.filter((id) => id !== agentId);
-  }
+        chats.recent = [agentId, ...chats.recent.filter((id) => id !== agentId)];
+    }
 
-  // A closed tab comes back at the place it had, as the least recently used.
-  function restore(agentId: string, place: number): void {
-    const others = chats.agentIds.filter((id) => id !== agentId);
-    chats.agentIds = [...others.slice(0, place), agentId, ...others.slice(place)];
-    chats.recent = [...chats.recent.filter((id) => id !== agentId), agentId];
-  }
+    function close(agentId: string): void {
+        chats.agentIds = chats.agentIds.filter((id) => id !== agentId);
+        chats.recent = chats.recent.filter((id) => id !== agentId);
+    }
 
-  return { chats, open, close, restore };
+    // A closed tab comes back at the place it had, as the least recently used.
+    function restore(agentId: string, place: number): void {
+        const others = chats.agentIds.filter((id) => id !== agentId);
+        chats.agentIds = [...others.slice(0, place), agentId, ...others.slice(place)];
+        chats.recent = [...chats.recent.filter((id) => id !== agentId), agentId];
+    }
+
+    return { chats, open, close, restore };
 }

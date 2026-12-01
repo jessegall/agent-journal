@@ -3,10 +3,10 @@
  * that absorbs such a refusal: a refused read answers null, a refused write keeps the value for this visit only, and
  * both say so in the console.
  */
-export type StorageArea = 'local' | 'session';
+export type StorageArea = "local" | "session";
 
 function storageOf(area: StorageArea): Storage {
-    return area === 'local' ? window.localStorage : window.sessionStorage;
+    return area === "local" ? window.localStorage : window.sessionStorage;
 }
 
 /**
@@ -80,7 +80,7 @@ export function forgetStored(area: StorageArea, key: string): void {
  * long as the page stays open.
  */
 export function isStorageAvailable(area: StorageArea): boolean {
-    const probe = 'journal.storage-probe';
+    const probe = "journal.storage-probe";
 
     try {
         storageOf(area).setItem(probe, probe);

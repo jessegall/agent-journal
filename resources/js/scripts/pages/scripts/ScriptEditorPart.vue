@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { autocompletion } from '@codemirror/autocomplete';
-import { linter } from '@codemirror/lint';
-import { EditorView, basicSetup } from 'codemirror';
-import type { ProfileDraftData, ProfileScriptData } from '@generated/types/scripts';
-import Button from '@library/Button';
-import { keyedPost } from '@library/keyedPost';
-import { useIsStale } from '@library/windowFreshness';
-import { checkDraft, saveDraft } from '@generated/routes/scripts';
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
-import { editorDiagnostics, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from '../../scriptLanguage';
-import ScriptFlowchart from './partials/ScriptFlowchart.vue';
+import { autocompletion } from "@codemirror/autocomplete";
+import { linter } from "@codemirror/lint";
+import { EditorView, basicSetup } from "codemirror";
+import type { ProfileDraftData, ProfileScriptData } from "@generated/types/scripts";
+import Button from "@library/Button";
+import { keyedPost } from "@library/keyedPost";
+import { useIsStale } from "@library/windowFreshness";
+import { checkDraft, saveDraft } from "@generated/routes/scripts";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
+import { editorDiagnostics, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../../scriptLanguage";
+import ScriptFlowchart from "./partials/ScriptFlowchart.vue";
 
 /**
  * The owner's editor of one profile's shared script draft: highlighting and completion come from the language the
@@ -24,7 +24,7 @@ const data = computed(() => ({ ...props }));
 
 const draft = ref<ProfileDraftData>(data.value.draft);
 const revision = ref<number>(data.value.draft.revision);
-const notice = ref<string>('');
+const notice = ref<string>("");
 // Whether a check answered for the text as it is now; before that the editor claims nothing about problems.
 const isChecked = ref(false);
 const isStale = useIsStale();
@@ -66,7 +66,7 @@ function check(): Promise<void> {
                     }
 
                     if (checked.catalogueDigest !== data.value.language.catalogueDigest) {
-                        notice.value = 'The script language changed; reload the page to edit with it. Your text stays.';
+                        notice.value = "The script language changed; reload the page to edit with it. Your text stays.";
                     }
 
                     draft.value = { ...checked, source };
@@ -109,8 +109,8 @@ function save(): void {
                 revision.value = saved.revision;
                 notice.value = `Saved as revision ${saved.revision}.`;
             },
-            onRefused: (reason) => (notice.value = reason ?? 'The draft was not saved.'),
-            onUncertain: () => (notice.value = 'The journal did not answer; save again to be sure.'),
+            onRefused: (reason) => (notice.value = reason ?? "The draft was not saved."),
+            onUncertain: () => (notice.value = "The journal did not answer; save again to be sure."),
         },
     );
 }
@@ -164,7 +164,9 @@ onBeforeUnmount(() => editor.value?.destroy());
             <Button :disabled="isStale" @click="save">Save revision {{ revision + 1 }}</Button>
             <template v-if="isChecked">
                 <span class="text-sm text-muted-foreground">
-                    {{ draft.diagnostics.length === 0 ? 'No problems found.' : `${draft.diagnostics.length} problems.` }}
+                    {{
+                        draft.diagnostics.length === 0 ? "No problems found." : `${draft.diagnostics.length} problems.`
+                    }}
                 </span>
             </template>
         </div>

@@ -15,16 +15,16 @@ const enabled = defineModel<boolean>("enabled", { default: true });
 </script>
 
 <template>
-  <div class="mt-4.5 mb-2 flex min-h-4.5 items-center justify-between gap-3">
-    <GroupLabel><slot /></GroupLabel>
-    <div class="flex items-center gap-2">
-      <slot name="actions" />
-      <template v-if="changed">
-        <Button size="sm" @click="$emit('reset')">Reset</Button>
-      </template>
-      <template v-if="switchLabel">
-        <Toggle v-model="enabled" :label="switchLabel" />
-      </template>
+    <div class="mt-4.5 mb-2 flex min-h-4.5 items-center justify-between gap-3">
+        <GroupLabel><slot /></GroupLabel>
+        <div class="flex items-center gap-2">
+            <slot name="actions" />
+            <template v-if="changed">
+                <Button size="sm" @click="$emit('reset')">Reset</Button>
+            </template>
+            <template v-if="switchLabel">
+                <Toggle v-model="enabled" :label="switchLabel" />
+            </template>
+        </div>
     </div>
-  </div>
 </template>

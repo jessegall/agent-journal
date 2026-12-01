@@ -20,20 +20,26 @@ const word = useTemplateRef<InstanceType<typeof MessageAction>>("word");
 const opener = computed(() => (word.value?.$el as HTMLElement | undefined) ?? null);
 
 function choose(emoji: string): void {
-  isChoosing.value = false;
-  emit("choose", emoji);
+    isChoosing.value = false;
+    emit("choose", emoji);
 }
 </script>
 
 <template>
-  <MessageAction ref="word" icon="smile" :aria-label="`React to ${speaker}'s message`" aria-haspopup="dialog" @click="isChoosing = !isChoosing">
-    React
-  </MessageAction>
-  <Popover v-model:open="isChoosing" label="Choose a reaction" :anchor="opener">
-    <div class="flex gap-1 p-1.5">
-      <template v-for="emoji in EMOJIS" :key="emoji">
-        <ChipButton size="md" @click="choose(emoji)">{{ emoji }}</ChipButton>
-      </template>
-    </div>
-  </Popover>
+    <MessageAction
+        ref="word"
+        icon="smile"
+        :aria-label="`React to ${speaker}'s message`"
+        aria-haspopup="dialog"
+        @click="isChoosing = !isChoosing"
+    >
+        React
+    </MessageAction>
+    <Popover v-model:open="isChoosing" label="Choose a reaction" :anchor="opener">
+        <div class="flex gap-1 p-1.5">
+            <template v-for="emoji in EMOJIS" :key="emoji">
+                <ChipButton size="md" @click="choose(emoji)">{{ emoji }}</ChipButton>
+            </template>
+        </div>
+    </Popover>
 </template>

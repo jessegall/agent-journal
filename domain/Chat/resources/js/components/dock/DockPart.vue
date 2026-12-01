@@ -22,22 +22,22 @@ import TitlePart from "./TitlePart.vue";
 defineProps<{ node: DockNode; path: string }>();
 
 const renderers: Record<DockNode["type"], Component> = {
-  stack: StackPart,
-  row: RowPart,
-  group: GroupPart,
-  disclosure: DisclosurePart,
-  title: TitlePart,
-  subtitle: SubtitlePart,
-  "state-label": StateLabelPart,
-  "counted-progress": CountedProgressPart,
-  "indeterminate-progress": IndeterminateProgressPart,
-  duration: DurationPart,
-  "console-output": ConsoleOutputPart,
-  "messages-excerpt": ChatExcerptPart,
-  button: ButtonPart,
+    stack: StackPart,
+    row: RowPart,
+    group: GroupPart,
+    disclosure: DisclosurePart,
+    title: TitlePart,
+    subtitle: SubtitlePart,
+    "state-label": StateLabelPart,
+    "counted-progress": CountedProgressPart,
+    "indeterminate-progress": IndeterminateProgressPart,
+    duration: DurationPart,
+    "console-output": ConsoleOutputPart,
+    "messages-excerpt": ChatExcerptPart,
+    button: ButtonPart,
 };
 </script>
 
 <template>
-  <component :is="renderers[node.type]" :node="node" :path="path" />
+    <component :is="renderers[node.type]" :node="node" :path="path" />
 </template>

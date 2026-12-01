@@ -21,18 +21,9 @@ defineExpose({ focus: () => root.value?.querySelector("button")?.focus() });
 </script>
 
 <template>
-  <div
-    ref="root"
-    class="absolute z-10"
-    :style="{ top: `${top}px`, left: `${left}px` }"
-  >
-    <Button
-      variant="primary"
-      size="sm"
-      aria-label="Comment on the selected lines"
-      @click="emit('comment')"
-    >
-      Comment
-    </Button>
-  </div>
+    <div ref="root" class="absolute z-10" :style="{ top: `${top}px`, left: `${left}px` }">
+        <Button variant="primary" size="sm" aria-label="Comment on the selected lines" @click="emit('comment')">
+            Comment
+        </Button>
+    </div>
 </template>

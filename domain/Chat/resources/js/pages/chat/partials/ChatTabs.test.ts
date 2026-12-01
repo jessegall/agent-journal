@@ -11,27 +11,27 @@ const reloaded: string[][] = [];
 const created: Array<{ url: string; body: Record<string, unknown> }> = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-  Link: { template: "<a><slot /></a>" },
-  usePage: () => ({ url: "/", props: { drivers: declaredLooks, viewer: { id: "user-tabs" } } }),
-  router: {
-    on: () => () => undefined,
-    // Choosing a chat visits its page, the agent last in the address; the New chat dialog reloads its start locations.
-    visit: (to: { url: string }) => visited.push(to.url.split("/").pop() ?? ""),
-    reload: (options: { only: string[] }) => reloaded.push(options.only),
-  },
+    Link: { template: "<a><slot /></a>" },
+    usePage: () => ({ url: "/", props: { drivers: declaredLooks, viewer: { id: "user-tabs" } } }),
+    router: {
+        on: () => () => undefined,
+        // Choosing a chat visits its page, the agent last in the address; the New chat dialog reloads its start locations.
+        visit: (to: { url: string }) => visited.push(to.url.split("/").pop() ?? ""),
+        reload: (options: { only: string[] }) => reloaded.push(options.only),
+    },
 }));
 // The server makes the new chat's agent and flashes its id back.
 vi.mock("@library/keyedPost", () => ({
-  keyedPost: (
-    url: string,
-    body: Record<string, unknown>,
-    _key: string,
-    outcome: { onAccepted: (flash: Record<string, unknown>) => void; onFinish?: () => void },
-  ) => {
-    created.push({ url, body });
-    outcome.onAccepted({ createdAgentId: "agent-4" });
-    outcome.onFinish?.();
-  },
+    keyedPost: (
+        url: string,
+        body: Record<string, unknown>,
+        _key: string,
+        outcome: { onAccepted: (flash: Record<string, unknown>) => void; onFinish?: () => void },
+    ) => {
+        created.push({ url, body });
+        outcome.onAccepted({ createdAgentId: "agent-4" });
+        outcome.onFinish?.();
+    },
 }));
 
 const { default: ChatTabs } = await import("./ChatTabs.vue");
@@ -39,162 +39,162 @@ const { useOpenChats } = await import("../../../composables/useOpenChats");
 const { requestChatList, requestNewChat } = await import("../../../composables/useChatBarAsks");
 
 function mainAgent(id: string, name: string, sessionState = "idle"): AgentOptionData {
-  return {
-    id,
-    name,
-    isMain: true,
-    isRetired: false,
-    sessionId: null,
-    sessionDriver: "claude-code",
-    unreadCount: id === "agent-3" ? 2 : 0,
-    status: { sessionState, label: sessionState, actions: [] },
-  } as unknown as AgentOptionData;
+    return {
+        id,
+        name,
+        isMain: true,
+        isRetired: false,
+        sessionId: null,
+        sessionDriver: "claude-code",
+        unreadCount: id === "agent-3" ? 2 : 0,
+        status: { sessionState, label: sessionState, actions: [] },
+    } as unknown as AgentOptionData;
 }
 
 const agents = [mainAgent("agent-2", "Agent 2", "working"), mainAgent("agent-3", "Agent 3")];
 
 function tabsFor(selectedAgentId: string) {
-  return mount(ChatTabs, {
-    props: {
-      agents,
-      nextAgents: null,
-      selectedAgentId,
-    },
-  });
+    return mount(ChatTabs, {
+        props: {
+            agents,
+            nextAgents: null,
+            selectedAgentId,
+        },
+    });
 }
 
 describe("ChatTabs", () => {
-  beforeEach(() => {
-    visited.length = 0;
-    reloaded.length = 0;
-    created.length = 0;
-    const store = useOpenChats("user-tabs");
-    store.chats.agentIds = [];
-    store.chats.recent = [];
-  });
-
-  it("shows each open main agent as a tab, the chosen one selected, with its unread count", async () => {
-    useOpenChats("user-tabs").open("agent-3");
-    const tabs = tabsFor("agent-2");
-    await flushPromises();
-
-    expect(tabs.findAll("[data-chat-tab]").map((tab) => tab.attributes("data-chat-tab"))).toEqual([
-      "agent-3",
-      "agent-2",
-    ]);
-    expect(tabs.get('[data-chat-tab="agent-2"]').attributes("aria-selected")).toBe("true");
-    expect(tabs.get('[data-chat-tab="agent-2"]').text()).toContain("Agent 2 · main");
-    expect(tabs.get('[data-chat-tab="agent-3"]').find('[aria-label="2 unread"]').exists()).toBe(true);
-  });
-
-  it("shows each tab's state on its driver mark, with no spinner or dot", async () => {
-    useOpenChats("user-tabs").open("agent-3");
-    const tabs = tabsFor("agent-2");
-    await flushPromises();
-
-    expect(tabs.get('[data-chat-tab="agent-2"] [data-agent-state]').attributes()).toMatchObject({
-      "data-agent-state": "working",
-      "aria-label": "Working",
+    beforeEach(() => {
+        visited.length = 0;
+        reloaded.length = 0;
+        created.length = 0;
+        const store = useOpenChats("user-tabs");
+        store.chats.agentIds = [];
+        store.chats.recent = [];
     });
-    expect(tabs.get('[data-chat-tab="agent-3"] [data-agent-state]').attributes("data-agent-state")).toBe("idle");
-    expect(tabs.find(".spinner").exists()).toBe(false);
-  });
 
-  it("switches to another chat by its tab and with the arrow keys, visiting that chat's page", async () => {
-    useOpenChats("user-tabs").open("agent-3");
-    const tabs = tabsFor("agent-2");
+    it("shows each open main agent as a tab, the chosen one selected, with its unread count", async () => {
+        useOpenChats("user-tabs").open("agent-3");
+        const tabs = tabsFor("agent-2");
+        await flushPromises();
 
-    await tabs.get('[data-chat-tab="agent-3"]').trigger("click");
-    await tabs.get('[data-chat-tab="agent-2"]').trigger("keydown", { key: "ArrowRight" });
+        expect(tabs.findAll("[data-chat-tab]").map((tab) => tab.attributes("data-chat-tab"))).toEqual([
+            "agent-3",
+            "agent-2",
+        ]);
+        expect(tabs.get('[data-chat-tab="agent-2"]').attributes("aria-selected")).toBe("true");
+        expect(tabs.get('[data-chat-tab="agent-2"]').text()).toContain("Agent 2 · main");
+        expect(tabs.get('[data-chat-tab="agent-3"]').find('[aria-label="2 unread"]').exists()).toBe(true);
+    });
 
-    expect(visited).toEqual(["agent-3", "agent-3"]);
-  });
+    it("shows each tab's state on its driver mark, with no spinner or dot", async () => {
+        useOpenChats("user-tabs").open("agent-3");
+        const tabs = tabsFor("agent-2");
+        await flushPromises();
 
-  it("closes only the tab, offers Undo, and Undo brings it back", async () => {
-    useOpenChats("user-tabs").open("agent-3");
-    const tabs = tabsFor("agent-2");
+        expect(tabs.get('[data-chat-tab="agent-2"] [data-agent-state]').attributes()).toMatchObject({
+            "data-agent-state": "working",
+            "aria-label": "Working",
+        });
+        expect(tabs.get('[data-chat-tab="agent-3"] [data-agent-state]').attributes("data-agent-state")).toBe("idle");
+        expect(tabs.find(".spinner").exists()).toBe(false);
+    });
 
-    await tabs.get('[data-close-tab="agent-3"]').trigger("click");
-    expect(tabs.find('[data-chat-tab="agent-3"]').exists()).toBe(false);
-    expect(tabs.text()).toContain("it keeps working");
+    it("switches to another chat by its tab and with the arrow keys, visiting that chat's page", async () => {
+        useOpenChats("user-tabs").open("agent-3");
+        const tabs = tabsFor("agent-2");
 
-    tabs.findComponent({ name: "Toast" }).vm.$emit("undo");
-    await flushPromises();
-    expect(tabs.find('[data-chat-tab="agent-3"]').exists()).toBe(true);
-  });
+        await tabs.get('[data-chat-tab="agent-3"]').trigger("click");
+        await tabs.get('[data-chat-tab="agent-2"]').trigger("keydown", { key: "ArrowRight" });
 
-  it("opens the New chat dialog without making anything, and shows no shortcut mark after the label", async () => {
-    const tabs = tabsFor("agent-2");
-    const button = tabs.get("[data-new-chat-tab]");
-    expect(button.text()).not.toContain("⌥N");
-    expect(button.attributes("title")).toBe("New chat · ⌥N");
+        expect(visited).toEqual(["agent-3", "agent-3"]);
+    });
 
-    await button.trigger("click");
-    await flushPromises();
+    it("closes only the tab, offers Undo, and Undo brings it back", async () => {
+        useOpenChats("user-tabs").open("agent-3");
+        const tabs = tabsFor("agent-2");
 
-    expect(created).toHaveLength(0);
-    expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
-    expect(button.attributes("aria-expanded")).toBe("true");
-  });
+        await tabs.get('[data-close-tab="agent-3"]').trigger("click");
+        expect(tabs.find('[data-chat-tab="agent-3"]').exists()).toBe(false);
+        expect(tabs.text()).toContain("it keeps working");
 
-  it("opens the New chat dialog when the chat list's New chat asks the bar, making nothing", async () => {
-    const tabs = tabsFor("agent-2");
+        tabs.findComponent({ name: "Toast" }).vm.$emit("undo");
+        await flushPromises();
+        expect(tabs.find('[data-chat-tab="agent-3"]').exists()).toBe(true);
+    });
 
-    requestNewChat();
-    await flushPromises();
+    it("opens the New chat dialog without making anything, and shows no shortcut mark after the label", async () => {
+        const tabs = tabsFor("agent-2");
+        const button = tabs.get("[data-new-chat-tab]");
+        expect(button.text()).not.toContain("⌥N");
+        expect(button.attributes("title")).toBe("New chat · ⌥N");
 
-    expect(created).toHaveLength(0);
-    expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
-  });
+        await button.trigger("click");
+        await flushPromises();
 
-  it("opens New chat once when Back on Accounts asked for it, and leaves the address clean", async () => {
-    window.history.replaceState(null, "", "/?newChat=1");
+        expect(created).toHaveLength(0);
+        expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
+        expect(button.attributes("aria-expanded")).toBe("true");
+    });
 
-    const tabs = tabsFor("agent-2");
-    await flushPromises();
+    it("opens the New chat dialog when the chat list's New chat asks the bar, making nothing", async () => {
+        const tabs = tabsFor("agent-2");
 
-    expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
-    expect(window.location.search).toBe("");
-  });
+        requestNewChat();
+        await flushPromises();
 
-  it("opens the started chat's tab once the dialog has started it", async () => {
-    const tabs = tabsFor("agent-2");
-    await tabs.get("[data-new-chat-tab]").trigger("click");
-    await flushPromises();
+        expect(created).toHaveLength(0);
+        expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
+    });
 
-    tabs.findComponent({ name: "NewChatDialog" }).vm.$emit("started", "agent-4");
-    await flushPromises();
+    it("opens New chat once when Back on Accounts asked for it, and leaves the address clean", async () => {
+        window.history.replaceState(null, "", "/?newChat=1");
 
-    expect(useOpenChats("user-tabs").chats.agentIds).toContain("agent-4");
-    expect(visited).toEqual(["agent-4"]);
-    expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(false);
-  });
+        const tabs = tabsFor("agent-2");
+        await flushPromises();
 
-  it("opens the chat list from Find, and when Option+F asks for it, with no caret on any tab", async () => {
-    useOpenChats("user-tabs").open("agent-3");
-    const tabs = tabsFor("agent-2");
-    const find = tabs.get("[data-chat-list-trigger]");
+        expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
+        expect(window.location.search).toBe("");
+    });
 
-    expect(tabs.find("[data-tab-caret]").exists()).toBe(false);
-    expect(find.attributes("aria-label")).toBe("Find a chat or an agent · ⌥F");
-    await find.trigger("click");
-    await flushPromises();
-    expect(find.attributes("aria-expanded")).toBe("true");
+    it("opens the started chat's tab once the dialog has started it", async () => {
+        const tabs = tabsFor("agent-2");
+        await tabs.get("[data-new-chat-tab]").trigger("click");
+        await flushPromises();
 
-    await find.trigger("click");
-    requestChatList("agent-2");
-    await flushPromises();
-    expect(find.attributes("aria-expanded")).toBe("true");
-  });
+        tabs.findComponent({ name: "NewChatDialog" }).vm.$emit("started", "agent-4");
+        await flushPromises();
 
-  it("opens New chat from the bottom of the chat list", async () => {
-    const tabs = tabsFor("agent-2");
+        expect(useOpenChats("user-tabs").chats.agentIds).toContain("agent-4");
+        expect(visited).toEqual(["agent-4"]);
+        expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(false);
+    });
 
-    await tabs.get("[data-chat-list-trigger]").trigger("click");
-    await flushPromises();
-    await tabs.get("[data-new-chat]").trigger("click");
-    await flushPromises();
+    it("opens the chat list from Find, and when Option+F asks for it, with no caret on any tab", async () => {
+        useOpenChats("user-tabs").open("agent-3");
+        const tabs = tabsFor("agent-2");
+        const find = tabs.get("[data-chat-list-trigger]");
 
-    expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
-  });
+        expect(tabs.find("[data-tab-caret]").exists()).toBe(false);
+        expect(find.attributes("aria-label")).toBe("Find a chat or an agent · ⌥F");
+        await find.trigger("click");
+        await flushPromises();
+        expect(find.attributes("aria-expanded")).toBe("true");
+
+        await find.trigger("click");
+        requestChatList("agent-2");
+        await flushPromises();
+        expect(find.attributes("aria-expanded")).toBe("true");
+    });
+
+    it("opens New chat from the bottom of the chat list", async () => {
+        const tabs = tabsFor("agent-2");
+
+        await tabs.get("[data-chat-list-trigger]").trigger("click");
+        await flushPromises();
+        await tabs.get("[data-new-chat]").trigger("click");
+        await flushPromises();
+
+        expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
+    });
 });

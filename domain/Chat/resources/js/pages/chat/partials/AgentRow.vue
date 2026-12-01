@@ -14,9 +14,9 @@ import RunningCommand from "./RunningCommand.vue";
  * start's, sits beside it. Side by side each column has its own row.
  */
 const props = defineProps<{
-  agent: AgentOptionData;
-  inboxId: string;
-  seed: RunningCommandData | null;
+    agent: AgentOptionData;
+    inboxId: string;
+    seed: RunningCommandData | null;
 }>();
 
 const emit = defineEmits<{ switchDriver: []; sessionEnded: [] }>();
@@ -24,37 +24,38 @@ const emit = defineEmits<{ switchDriver: []; sessionEnded: [] }>();
 const name = computed(() => (props.agent.isMain ? `${props.agent.name} · main` : props.agent.name));
 // The model and effort in quiet text; an agent with no session names none.
 const settings = computed(() =>
-  [props.agent.sessionModel, props.agent.sessionEffort].filter((part) => part !== null && part !== "").join(" · "),
+    [props.agent.sessionModel, props.agent.sessionEffort].filter((part) => part !== null && part !== "").join(" · "),
 );
-
 </script>
 
 <template>
-<div class="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1" data-agent-row>
-  <div class="min-w-0 flex-1">
-    <RunningCommand :agent="agent" :inbox-id="inboxId" :seed="seed" />
-  </div>
-  <AgentSessionActions :key="`${agent.id}-${agent.sessionGeneration}`" :agent="agent" />
-  <AgentMenu :agent="agent" @switch-driver="emit('switchDriver')" @ended="emit('sessionEnded')">
-    <template #trigger>
-      <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
-        <Avatar :participant="{ kind: 'agent', driver: agent.avatarDriver ?? '' }" />
-        <span class="min-w-0 truncate text-small font-medium text-text">{{ name }}</span>
-        <template v-if="settings !== ''">
-          <span class="text-meta whitespace-nowrap text-text-4 @max-[560px]:hidden" data-agent-settings>{{
-            settings
-            }}</span>
-        </template>
-        <Icon name="caret" :size="13" class="shrink-0 rotate-180 text-text-3" />
-      </span>
-    </template>
-  </AgentMenu>
-  <div class="min-w-0 basis-full text-meta [overflow-wrap:anywhere]">
-    <p
-      v-if="agent.waitingProjectLine || agent.failedProjectReason"
-      class="m-0 text-text-3"
-      data-agent-project-change
-    >{{ agent.waitingProjectLine || agent.failedProjectReason }}</p>
-  </div>
-</div>
+    <div class="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1" data-agent-row>
+        <div class="min-w-0 flex-1">
+            <RunningCommand :agent="agent" :inbox-id="inboxId" :seed="seed" />
+        </div>
+        <AgentSessionActions :key="`${agent.id}-${agent.sessionGeneration}`" :agent="agent" />
+        <AgentMenu :agent="agent" @switch-driver="emit('switchDriver')" @ended="emit('sessionEnded')">
+            <template #trigger>
+                <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
+                    <Avatar :participant="{ kind: 'agent', driver: agent.avatarDriver ?? '' }" />
+                    <span class="min-w-0 truncate text-small font-medium text-text">{{ name }}</span>
+                    <template v-if="settings !== ''">
+                        <span class="text-meta whitespace-nowrap text-text-4 @max-[560px]:hidden" data-agent-settings>{{
+                            settings
+                        }}</span>
+                    </template>
+                    <Icon name="caret" :size="13" class="shrink-0 rotate-180 text-text-3" />
+                </span>
+            </template>
+        </AgentMenu>
+        <div class="min-w-0 basis-full text-meta [overflow-wrap:anywhere]">
+            <p
+                v-if="agent.waitingProjectLine || agent.failedProjectReason"
+                class="m-0 text-text-3"
+                data-agent-project-change
+            >
+                {{ agent.waitingProjectLine || agent.failedProjectReason }}
+            </p>
+        </div>
+    </div>
 </template>

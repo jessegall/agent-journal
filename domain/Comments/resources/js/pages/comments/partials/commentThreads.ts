@@ -1,4 +1,4 @@
-import { reactive } from 'vue';
+import { reactive } from "vue";
 
 /**
  * The exact comment request that got no answer, kept as it was sent so a check replays it under the same key.
@@ -35,7 +35,7 @@ export function commentThreadOf(pane: string, record: string): CommentThread {
     }
 
     const thread = reactive<CommentThread>({
-        draft: { body: '', key: crypto.randomUUID() },
+        draft: { body: "", key: crypto.randomUUID() },
         attempt: null,
         isChecked: false,
         generation: 0,
@@ -50,7 +50,7 @@ export function commentThreadOf(pane: string, record: string): CommentThread {
  * is dropped.
  */
 export function clearCommentThread(thread: CommentThread): void {
-    thread.draft = { body: '', key: crypto.randomUUID() };
+    thread.draft = { body: "", key: crypto.randomUUID() };
     thread.attempt = null;
     thread.isChecked = false;
     thread.generation++;

@@ -1,5 +1,5 @@
-import { nextTick, watch } from 'vue';
-import type { Ref } from 'vue';
+import { nextTick, watch } from "vue";
+import type { Ref } from "vue";
 
 /**
  * Keeps a list where the user scrolled it when its rows change: the first row in view stays at the same height, even
@@ -24,7 +24,7 @@ export function useScrollAnchor(list: Ref<HTMLElement | null>, rows: () => unkno
                 scroller.scrollTop += anchor.getBoundingClientRect().top - before;
             }
         },
-        { flush: 'pre' },
+        { flush: "pre" },
     );
 }
 
@@ -37,7 +37,7 @@ function scrollerOf(list: HTMLElement | null): HTMLElement | undefined {
     while (parent !== null) {
         const overflow = getComputedStyle(parent).overflowY;
 
-        if ((overflow === 'auto' || overflow === 'scroll') && parent.scrollTop > 0) {
+        if ((overflow === "auto" || overflow === "scroll") && parent.scrollTop > 0) {
             return parent;
         }
 

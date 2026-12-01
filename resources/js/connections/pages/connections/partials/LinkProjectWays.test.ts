@@ -1,61 +1,65 @@
 // @vitest-environment happy-dom
-import { flushPromises, mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-const { default: LinkProjectWays } = await import('./LinkProjectWays.vue');
+const { default: LinkProjectWays } = await import("./LinkProjectWays.vue");
 
 function ways() {
     return mount(LinkProjectWays, {
         props: { canIssueLine: true },
-        slots: { line: '<p data-line>the line</p>' },
+        slots: { line: "<p data-line>the line</p>" },
     });
 }
 
-describe('the ways to link a project', () => {
+describe("the ways to link a project", () => {
     afterEach(() => {
         delete (window as unknown as Record<string, unknown>).showDirectoryPicker;
     });
 
-    it('shows the folder name literally, spaces and ampersands kept, then the line to run there', async () => {
-        (window as unknown as Record<string, unknown>).showDirectoryPicker = vi.fn(async () => ({ name: 'Q3 plans & notes' }));
+    it("shows the folder name literally, spaces and ampersands kept, then the line to run there", async () => {
+        (window as unknown as Record<string, unknown>).showDirectoryPicker = vi.fn(async () => ({
+            name: "Q3 plans & notes",
+        }));
         const view = ways();
 
-        await view.get('[data-way-folder]').trigger('click');
+        await view.get("[data-way-folder]").trigger("click");
         await flushPromises();
 
-        expect(view.get('[data-picked-folder]').text()).toContain('Open a terminal in Q3 plans & notes and run this line.');
-        expect(view.find('[data-line]').exists()).toBe(true);
+        expect(view.get("[data-picked-folder]").text()).toContain(
+            "Open a terminal in Q3 plans & notes and run this line.",
+        );
+        expect(view.find("[data-line]").exists()).toBe(true);
     });
 
-    it('says a cancelled picker made no line', async () => {
+    it("says a cancelled picker made no line", async () => {
         (window as unknown as Record<string, unknown>).showDirectoryPicker = vi.fn(async () => {
-            throw new DOMException('cancelled', 'AbortError');
+            throw new DOMException("cancelled", "AbortError");
         });
         const view = ways();
 
-        await view.get('[data-way-folder]').trigger('click');
+        await view.get("[data-way-folder]").trigger("click");
         await flushPromises();
 
-        expect(view.get('[data-folder-notice]').text()).toBe('No folder was chosen, so no line was made.');
-        expect(view.find('[data-picked-folder]').exists()).toBe(false);
+        expect(view.get("[data-folder-notice]").text()).toBe("No folder was chosen, so no line was made.");
+        expect(view.find("[data-picked-folder]").exists()).toBe(false);
     });
 
-    it('offers no folder choice without the picker, and the terminal line stays', () => {
+    it("offers no folder choice without the picker, and the terminal line stays", () => {
         const view = ways();
 
-        expect(view.find('[data-way-folder]').exists()).toBe(false);
-        expect(view.find('[data-line]').exists()).toBe(true);
+        expect(view.find("[data-way-folder]").exists()).toBe(false);
+        expect(view.find("[data-line]").exists()).toBe(true);
     });
 
-    it('offers cloning a repository first while no install line can be made, and waits on the folder and the terminal', () => {
+    it("offers cloning a repository first while no install line can be made, and waits on the folder and the terminal", () => {
         const view = mount(LinkProjectWays, {
             props: { canIssueLine: false },
-            slots: { repository: '<form data-repository-form></form>', line: '<p data-line>the line</p>' },
+            slots: { repository: "<form data-repository-form></form>", line: "<p data-line>the line</p>" },
         });
 
-        expect(view.find('[data-repository-form]').exists()).toBe(true);
-        expect(view.get('[data-way-repository]').attributes('disabled')).toBeUndefined();
-        expect(view.get('[data-way-terminal]').attributes('disabled')).toBeDefined();
-        expect(view.find('[data-line]').exists()).toBe(false);
+        expect(view.find("[data-repository-form]").exists()).toBe(true);
+        expect(view.get("[data-way-repository]").attributes("disabled")).toBeUndefined();
+        expect(view.get("[data-way-terminal]").attributes("disabled")).toBeDefined();
+        expect(view.find("[data-line]").exists()).toBe(false);
     });
 });

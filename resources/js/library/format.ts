@@ -23,7 +23,7 @@ export function timeAgo(at: Moment, now: Moment = Date.now()): string {
     const seconds = Math.round((dateOf(now).getTime() - dateOf(at).getTime()) / 1000);
 
     if (Math.abs(seconds) < 45) {
-        return 'just now';
+        return "just now";
     }
 
     return seconds < 0 ? `in ${spanOf(-seconds)}` : `${spanOf(seconds)} ago`;
@@ -33,7 +33,7 @@ export function timeAgo(at: Moment, now: Moment = Date.now()): string {
  * A moment's date and time in the viewer's zone, such as 3 Nov 2026, 12:19.
  */
 export function dateTime(at: Moment): string {
-    return dateOf(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    return dateOf(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
 /**
@@ -41,12 +41,12 @@ export function dateTime(at: Moment): string {
  */
 export function dateTimeWithZone(at: Moment): string {
     return dateOf(at).toLocaleString(undefined, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZoneName: 'short',
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZoneName: "short",
     });
 }
 
@@ -54,28 +54,28 @@ export function dateTimeWithZone(at: Moment): string {
  * A moment's date alone in the viewer's zone, such as 3 Nov 2026.
  */
 export function dateOnly(at: Moment): string {
-    return dateOf(at).toLocaleDateString(undefined, { dateStyle: 'medium' });
+    return dateOf(at).toLocaleDateString(undefined, { dateStyle: "medium" });
 }
 
 /**
  * A moment's time of day alone in the viewer's zone, such as 12:19.
  */
 export function timeOfDay(at: Moment): string {
-    return dateOf(at).toLocaleTimeString(undefined, { timeStyle: 'short' });
+    return dateOf(at).toLocaleTimeString(undefined, { timeStyle: "short" });
 }
 
 /**
  * A moment's short weekday in the viewer's zone, such as Tue.
  */
 export function weekday(at: Moment): string {
-    return dateOf(at).toLocaleDateString(undefined, { weekday: 'short' });
+    return dateOf(at).toLocaleDateString(undefined, { weekday: "short" });
 }
 
 /**
  * A month and year, such as November 2026, read in UTC for a month the server counts in UTC.
  */
 export function monthInUtc(at: Moment): string {
-    return dateOf(at).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    return dateOf(at).toLocaleDateString(undefined, { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 /**
@@ -100,7 +100,7 @@ export function elapsed(milliseconds: number): string {
 export function clock(totalSeconds: number): string {
     const whole = Math.max(0, Math.floor(totalSeconds));
 
-    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
 /**
@@ -114,7 +114,7 @@ export function seconds(value: number): string {
  * A whole count with its thousands grouped, such as 12,345.
  */
 export function count(value: number): string {
-    return value.toLocaleString('en-US');
+    return value.toLocaleString("en-US");
 }
 
 /**
@@ -130,13 +130,13 @@ export function counted(value: number, one: string, many: string): string {
  */
 export function dollars(amount: number): string {
     if (amount > 0 && amount < 0.01) {
-        return '< $0.01';
+        return "< $0.01";
     }
 
     return `$${amount.toFixed(2)}`;
 }
 
-const SIZE_UNITS = ['B', 'kB', 'MB', 'GB', 'TB'] as const;
+const SIZE_UNITS = ["B", "kB", "MB", "GB", "TB"] as const;
 
 /**
  * A byte size in decimal units with one decimal past bytes: 512 B, 1.4 kB, 9.0 MB.

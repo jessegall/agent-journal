@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RequestWindowData } from '@generated/types/processes';
+import type { RequestWindowData } from "@generated/types/processes";
 
 defineProps<{ data: RequestWindowData }>();
 </script>
@@ -14,18 +14,14 @@ defineProps<{ data: RequestWindowData }>();
             {{ data.request.pauseReason }}
         </p>
         <template v-if="data.steps.length > 0">
-            <p>Still to do: {{ data.steps.join('; ') }}</p>
+            <p>Still to do: {{ data.steps.join("; ") }}</p>
         </template>
         <p>
             Next: <code>{{ data.request.next }}</code>
         </p>
         <p>
             Rule in use:
-            {{
-                data.activeRevision === 0
-                    ? 'none yet'
-                    : `revision ${data.activeRevision}`
-            }}
+            {{ data.activeRevision === 0 ? "none yet" : `revision ${data.activeRevision}` }}
         </p>
     </section>
 </template>

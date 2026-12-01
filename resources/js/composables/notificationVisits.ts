@@ -1,11 +1,11 @@
-import type { VisitOptions } from '@inertiajs/core';
-import type { NotificationChangePage, NotificationPage } from '@/types/generated';
-import { read, readAll, readTarget } from '@/routes/communication/notifications';
-import { router } from '@inertiajs/vue3';
-import { LoaderFailed, load, loadAfter, shellNotificationChanges, shellNotifications } from '@library/loaders';
-import type { LoaderAnswer } from '@library/loaders';
-import { NotificationRequestFailed } from './notificationStore';
-import type { NotificationClient } from './notificationStore';
+import type { VisitOptions } from "@inertiajs/core";
+import type { NotificationChangePage, NotificationPage } from "@/types/generated";
+import { read, readAll, readTarget } from "@/routes/communication/notifications";
+import { router } from "@inertiajs/vue3";
+import { LoaderFailed, load, loadAfter, shellNotificationChanges, shellNotifications } from "@library/loaders";
+import type { LoaderAnswer } from "@library/loaders";
+import { NotificationRequestFailed } from "./notificationStore";
+import type { NotificationClient } from "./notificationStore";
 
 /**
  * The bell's answers in its store's words: an Invalid or Unavailable answer is refused, a server failure or a lost
@@ -17,11 +17,11 @@ async function answered<T>(call: Promise<LoaderAnswer<T>>): Promise<T> {
             throw failure;
         }
 
-        throw new NotificationRequestFailed(failure.status === null || failure.status >= 500 ? 'lost' : 'refused');
+        throw new NotificationRequestFailed(failure.status === null || failure.status >= 500 ? "lost" : "refused");
     });
 
-    if (answer.status !== 'ok') {
-        throw new NotificationRequestFailed('refused');
+    if (answer.status !== "ok") {
+        throw new NotificationRequestFailed("refused");
     }
 
     return answer.value;

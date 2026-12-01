@@ -1,21 +1,21 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import Notice from '@library/Notice';
-import Reader from '@library/Reader';
-import RecordMenu from '@library/RecordMenu';
-import Tabs from '@library/Tabs';
-import TextLink from '@library/TextLink';
-import { dateTime } from '@library/format';
-import { useRecordQuery } from '@library/useRecordQuery';
-import RecordComments from '@domain/comments/exports/RecordComments';
-import { revision as revisionRoute, settleDocument } from '@generated/routes/documents';
-import type { DocumentRecordView } from '@generated/types/documents';
-import DocumentComments from '../DocumentComments.vue';
-import DocumentFeedback from '../DocumentFeedback.vue';
-import DraftEditor from '../DraftEditor.vue';
-import RecordLinks from '../RecordLinks.vue';
-import RecoverForm from '../RecoverForm.vue';
-import RecordDetails from './RecordDetails.vue';
+import { computed, ref } from "vue";
+import Notice from "@library/Notice";
+import Reader from "@library/Reader";
+import RecordMenu from "@library/RecordMenu";
+import Tabs from "@library/Tabs";
+import TextLink from "@library/TextLink";
+import { dateTime } from "@library/format";
+import { useRecordQuery } from "@library/useRecordQuery";
+import RecordComments from "@domain/comments/exports/RecordComments";
+import { revision as revisionRoute, settleDocument } from "@generated/routes/documents";
+import type { DocumentRecordView } from "@generated/types/documents";
+import DocumentComments from "../DocumentComments.vue";
+import DocumentFeedback from "../DocumentFeedback.vue";
+import DraftEditor from "../DraftEditor.vue";
+import RecordLinks from "../RecordLinks.vue";
+import RecoverForm from "../RecoverForm.vue";
+import RecordDetails from "./RecordDetails.vue";
 
 /**
  * A document on its own page: its number and revision, title, abstract and actions, Ask for feedback, its draft when
@@ -25,14 +25,16 @@ const props = defineProps<{ view: DocumentRecordView }>();
 const tab = ref(props.view.tab);
 const ask = useRecordQuery();
 const label = computed(() => `doc ${props.view.document.number}`);
-const holder = computed(() => props.view.editing.holder ?? 'someone else');
-const editingWord = computed(() => ({ free: 'free', held_by_viewer: 'held by you', held: `held by ${holder.value}` })[props.view.editing.status]);
+const holder = computed(() => props.view.editing.holder ?? "someone else");
+const editingWord = computed(
+    () => ({ free: "free", held_by_viewer: "held by you", held: `held by ${holder.value}` })[props.view.editing.status],
+);
 
 const TABS = [
-    { key: 'text', label: 'Text' },
-    { key: 'history', label: 'History' },
-    { key: 'links', label: 'Links' },
-    { key: 'details', label: 'Details' },
+    { key: "text", label: "Text" },
+    { key: "history", label: "History" },
+    { key: "links", label: "Links" },
+    { key: "details", label: "Details" },
 ];
 
 function choose(chosen: string): void {
@@ -74,9 +76,16 @@ function choose(chosen: string): void {
                     <ul class="flex flex-col gap-1" aria-label="Revisions" data-document-history>
                         <template v-for="revision in view.history" :key="revision.number">
                             <li class="flex items-baseline gap-2">
-                                <TextLink :href="revisionRoute.url({ document: view.document.number, revision: revision.number })">revision {{ revision.number }}</TextLink>
+                                <TextLink
+                                    :href="
+                                        revisionRoute.url({ document: view.document.number, revision: revision.number })
+                                    "
+                                    >revision {{ revision.number }}</TextLink
+                                >
                                 <span>{{ revision.title }}</span>
-                                <time class="text-small text-text-3" :datetime="revision.closedAt">{{ dateTime(revision.closedAt) }}</time>
+                                <time class="text-small text-text-3" :datetime="revision.closedAt">{{
+                                    dateTime(revision.closedAt)
+                                }}</time>
                             </li>
                         </template>
                     </ul>

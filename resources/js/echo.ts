@@ -1,8 +1,8 @@
-import Echo from 'laravel-echo';
-import Pusher from 'pusher-js';
-import type { AuthorizerCallback } from 'pusher-js';
-import type { RunningCommandData } from '@generated/types/core';
-import { traceLive } from '@/composables/liveTrace';
+import Echo from "laravel-echo";
+import Pusher from "pusher-js";
+import type { AuthorizerCallback } from "pusher-js";
+import type { RunningCommandData } from "@generated/types/core";
+import { traceLive } from "@/composables/liveTrace";
 
 /**
  * The one websocket connection of the browser tab, to Reverb, for one signed-in user at a time. It is opened by the
@@ -40,14 +40,14 @@ export type LiveHandlers = {
  */
 export function connectUser(userId: string, handlers: LiveHandlers): UserConnection {
     const echo = new Echo({
-        broadcaster: 'reverb',
+        broadcaster: "reverb",
         Pusher,
         key: import.meta.env.VITE_REVERB_APP_KEY,
         wsHost: import.meta.env.VITE_REVERB_HOST,
         wsPort: Number(import.meta.env.VITE_REVERB_PORT),
         wssPort: Number(import.meta.env.VITE_REVERB_PORT),
-        forceTLS: import.meta.env.VITE_REVERB_SCHEME === 'https',
-        enabledTransports: ['ws', 'wss'],
+        forceTLS: import.meta.env.VITE_REVERB_SCHEME === "https",
+        enabledTransports: ["ws", "wss"],
         authorizer: (channel: { name: string }) => ({
             authorize: (socketId: string, callback: AuthorizerCallback) => {
                 void signInToChannel(channel.name, socketId).then(
@@ -64,40 +64,37 @@ export function connectUser(userId: string, handlers: LiveHandlers): UserConnect
 
     channel
         .subscribed(() => {
-            traceLive('subscription authorized');
+            traceLive("subscription authorized");
             handlers.onSubscribed();
             statusListeners.forEach((report) => report(true));
         })
         .error(() => {
-            traceLive('subscription refused');
+            traceLive("subscription refused");
             handlers.onRefused();
         })
         // A chat the user left, was removed from or saw closed is cleared at once; its live props read again.
-        .listen('.inbox.access-ended', (notice: { inboxId: string }) => {
-            traceLive('chat access ended');
+        .listen(".inbox.access-ended", (notice: { inboxId: string }) => {
+            traceLive("chat access ended");
             handlers.onChatAccessEnded(notice.inboxId);
         })
-        .listen('.agent.running-command', handlers.onRunningCommand)
-        .listen('.view.protected-invalidated', handlers.onProtectedViewInvalidated)
-        .listen('.notifications.changed', handlers.onNotificationsChanged);
-    echo.connector.pusher.connection.bind(
-        'state_change',
-        (states: { current: string }) => {
-            if (states.current === 'connected') {
-                isConnected = true;
-                traceLive('transport connected');
+        .listen(".agent.running-command", handlers.onRunningCommand)
+        .listen(".view.protected-invalidated", handlers.onProtectedViewInvalidated)
+        .listen(".notifications.changed", handlers.onNotificationsChanged);
+    echo.connector.pusher.connection.bind("state_change", (states: { current: string }) => {
+        if (states.current === "connected") {
+            isConnected = true;
+            traceLive("transport connected");
 
-                return;
-            }
+            return;
+        }
 
-            if (isConnected) {
-                isConnected = false;
-                traceLive('transport lost');
-                handlers.onLost();
-                statusListeners.forEach((report) => report(false));
-            }
-        },
-    );
+        if (isConnected) {
+            isConnected = false;
+            traceLive("transport lost");
+            handlers.onLost();
+            statusListeners.forEach((report) => report(false));
+        }
+    });
 
     return {
         userId,
@@ -133,18 +130,15 @@ class ChannelSignInRefused extends Error {
  * Asks the server whether this tab may listen on a private channel, with the session's current XSRF token read at
  * that moment, so a sign-in after a reconnect uses a fresh one.
  */
-async function signInToChannel(
-    channelName: string,
-    socketId: string,
-): Promise<{ auth: string }> {
-    const response = await fetch('/broadcasting/auth', {
-        method: 'POST',
-        credentials: 'same-origin',
+async function signInToChannel(channelName: string, socketId: string): Promise<{ auth: string }> {
+    const response = await fetch("/broadcasting/auth", {
+        method: "POST",
+        credentials: "same-origin",
         headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-XSRF-TOKEN': xsrfToken(),
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "X-Requested-With": "XMLHttpRequest",
+            "X-XSRF-TOKEN": xsrfToken(),
         },
         body: JSON.stringify({
             socket_id: socketId,
@@ -163,11 +157,7 @@ async function signInToChannel(
  * The session's current XSRF token, read from its cookie at the moment of the call.
  */
 export function xsrfToken(): string {
-    const cookie = document.cookie
-        .split('; ')
-        .find((part) => part.startsWith('XSRF-TOKEN='));
+    const cookie = document.cookie.split("; ").find((part) => part.startsWith("XSRF-TOKEN="));
 
-    return cookie === undefined
-        ? ''
-        : decodeURIComponent(cookie.slice('XSRF-TOKEN='.length));
+    return cookie === undefined ? "" : decodeURIComponent(cookie.slice("XSRF-TOKEN=".length));
 }

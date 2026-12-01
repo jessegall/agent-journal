@@ -1,6 +1,6 @@
-import type { RunSnapshotData } from '@generated/types/processes';
-import { router } from '@inertiajs/vue3';
-import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
+import type { RunSnapshotData } from "@generated/types/processes";
+import { router } from "@inertiajs/vue3";
+import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 
 /**
  * A run update as the server broadcasts it: the run, its update number and the reading each changed part now shows.
@@ -25,7 +25,7 @@ export function useRunUpdates(
 
     function reloadSnapshot(): void {
         router.reload({
-            only: ['data'],
+            only: ["data"],
             onSuccess: () => {
                 applied.value = snapshot.value.sequence;
             },

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { FlowGraphData } from '@generated/types/scripts';
-import { VueFlow, type Edge, type Node } from '@vue-flow/core';
-import '@vue-flow/core/dist/style.css';
-import { computed } from 'vue';
+import type { FlowGraphData } from "@generated/types/scripts";
+import { VueFlow, type Edge, type Node } from "@vue-flow/core";
+import "@vue-flow/core/dist/style.css";
+import { computed } from "vue";
 
 /**
  * The read-only flowchart of a compiled script, placed by the rank and order the journal gives each node, with the
@@ -25,7 +25,7 @@ function chooseNode(id: string): void {
     const line = props.flowchart.nodes.find((node) => node.id === id)?.line;
 
     if (line !== undefined && line !== null) {
-        emit('selectLine', line);
+        emit("selectLine", line);
     }
 }
 

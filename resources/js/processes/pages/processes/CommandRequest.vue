@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { setLayoutProps } from '@inertiajs/vue3';
-import PageHeader from '@library/PageHeader';
-import type { CommandRequestPage } from '@library/CoreTypes';
-import RequestWindow from './RequestWindow.vue';
+import { setLayoutProps } from "@inertiajs/vue3";
+import PageHeader from "@library/PageHeader";
+import type { CommandRequestPage } from "@library/CoreTypes";
+import RequestWindow from "./RequestWindow.vue";
 
 /**
  * One command request with everything its approval binds.
  */
-const props = defineProps<{ detail: NonNullable<CommandRequestPage['detail']> }>();
+const props = defineProps<{ detail: NonNullable<CommandRequestPage["detail"]> }>();
 
 setLayoutProps({ title: `Request: ${props.detail.request.operation}` });
 </script>

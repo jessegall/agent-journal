@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Form } from '@inertiajs/vue3';
-import Button from '@library/Button';
-import StateBadge from '@library/StateBadge';
-import { approve, deny } from '@generated/routes/rules';
-import type { RuleView } from '@generated/types/rules';
-import { RULE_STATUS } from './ruleStatus';
+import { Form } from "@inertiajs/vue3";
+import Button from "@library/Button";
+import StateBadge from "@library/StateBadge";
+import { approve, deny } from "@generated/routes/rules";
+import type { RuleView } from "@generated/types/rules";
+import { RULE_STATUS } from "./ruleStatus";
 
 /**
  * One rule read in full: its number and state, its text, and Deny and Approve while it waits for review; the server

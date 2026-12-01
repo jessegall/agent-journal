@@ -13,14 +13,14 @@ services:
         # reach the container reliably), which also clears the opcode cache of its long-lived workers.
         command:
             [
-                'sh',
-                '.docker/dev/restart-on-change.sh',
-                'php',
-                'artisan',
-                'octane:frankenphp',
-                '--host=0.0.0.0',
-                '--port=8000',
-                '--caddyfile=.docker/app/Caddyfile',
+                "sh",
+                ".docker/dev/restart-on-change.sh",
+                "php",
+                "artisan",
+                "octane:frankenphp",
+                "--host=0.0.0.0",
+                "--port=8000",
+                "--caddyfile=.docker/app/Caddyfile",
             ]
         environment:
             # Server-side rendering in development goes to the Vite container, not to localhost inside this one.
@@ -35,16 +35,16 @@ services:
             context: .
             dockerfile: .docker/app/Dockerfile
             target: development
-        command: ['npm', 'run', 'dev']
+        command: ["npm", "run", "dev"]
         environment:
             # Makes the Laravel Vite plugin listen on 0.0.0.0:VITE_PORT and point the browser at localhost.
             LARAVEL_SAIL: 1
             VITE_PORT: ${VITE_PORT:-54701}
         ports:
-            - '127.0.0.1:${VITE_PORT:-54701}:${VITE_PORT:-54701}'
+            - "127.0.0.1:${VITE_PORT:-54701}:${VITE_PORT:-54701}"
         # The development image's own check asks for Caddy's metrics, which the Vite server does not serve.
         healthcheck:
-            test: ['CMD-SHELL', 'curl -fsS -o /dev/null http://127.0.0.1:$${VITE_PORT}/@vite/client']
+            test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:$${VITE_PORT}/@vite/client"]
             interval: 5s
             timeout: 5s
             retries: 3
@@ -58,9 +58,18 @@ services:
         # .env as the container's environment (the server's way) would override it.
         env_file: !reset []
         image: ${COMPOSE_PROJECT_NAME}-development
-        command: ['sh', '.docker/dev/restart-on-change.sh', 'php', 'artisan', 'reverb:start', '--host=0.0.0.0', '--port=8080']
+        command:
+            [
+                "sh",
+                ".docker/dev/restart-on-change.sh",
+                "php",
+                "artisan",
+                "reverb:start",
+                "--host=0.0.0.0",
+                "--port=8080",
+            ]
         ports:
-            - '127.0.0.1:${FORWARD_REVERB_PORT:-54704}:8080'
+            - "127.0.0.1:${FORWARD_REVERB_PORT:-54704}:8080"
         volumes:
             - .:/app
             - /app/node_modules
@@ -71,7 +80,7 @@ services:
         env_file: !reset []
         image: ${COMPOSE_PROJECT_NAME}-development
         # queue:listen boots the code again for every job, so a change needs no restart in development.
-        command: ['php', 'artisan', 'queue:listen', '--tries=3', '--backoff=5']
+        command: ["php", "artisan", "queue:listen", "--tries=3", "--backoff=5"]
         volumes:
             - .:/app
             - /app/node_modules
@@ -82,7 +91,7 @@ services:
         env_file: !reset []
         image: ${COMPOSE_PROJECT_NAME}-development
         # drivers:supervise starts again on every PHP change, and with it its workers.
-        command: ['sh', '.docker/dev/restart-on-change.sh', 'php', 'artisan', 'drivers:supervise']
+        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "drivers:supervise"]
         volumes:
             - .:/app
             - /app/node_modules
@@ -103,7 +112,7 @@ services:
         env_file: !reset []
         image: ${COMPOSE_PROJECT_NAME}-development
         # engine:tick keeps its code loaded for the life of the process, so it starts again on every PHP change.
-        command: ['sh', '.docker/dev/restart-on-change.sh', 'php', 'artisan', 'engine:tick']
+        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "engine:tick"]
         volumes:
             - .:/app
             - /app/node_modules
@@ -120,11 +129,11 @@ services:
 
     postgres:
         ports:
-            - '127.0.0.1:${FORWARD_DB_PORT:-54702}:5432'
+            - "127.0.0.1:${FORWARD_DB_PORT:-54702}:5432"
 
     redis:
         ports:
-            - '127.0.0.1:${FORWARD_REDIS_PORT:-54703}:6379'
+            - "127.0.0.1:${FORWARD_REDIS_PORT:-54703}:6379"
 
     # The Mac has no Sysbox, and the rootless daemon cannot serve its socket under OrbStack (it copies /run into its
     # own namespace), so in development the agent daemon is the rootful one, privileged inside OrbStack's VM only.

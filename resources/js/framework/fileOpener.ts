@@ -1,12 +1,12 @@
-import { inject, provide } from 'vue';
-import type { InjectionKey } from 'vue';
+import { inject, provide } from "vue";
+import type { InjectionKey } from "vue";
 
 /**
  * Opens a project file in its own window on the desk, by its path from the project's root.
  */
 export type FileOpener = (path: string) => void;
 
-const FILE_OPENER: InjectionKey<FileOpener> = Symbol('journal.file-opener');
+const FILE_OPENER: InjectionKey<FileOpener> = Symbol("journal.file-opener");
 
 /**
  * Lets every window under this desk open a project file as a window of its own.

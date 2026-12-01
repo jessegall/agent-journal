@@ -17,39 +17,40 @@ const marks: Record<string, string> = {
 </script>
 
 <template>
-  <template v-if="marks[provider]">
-    <!-- eslint-disable-next-line vue/no-v-html -- the marks are the fixed SVGs above, never input -->
-    <span
-      class="service-mark inline-flex shrink-0 text-text"
-      :style="{ width: `${props.size}px`, height: `${props.size}px` }"
-      aria-hidden="true"
-      v-html="marks[provider]"
-    />
-  </template>
-  <template v-else>
-    <span
-      class="inline-flex shrink-0 items-center justify-center border border-line bg-chip font-semibold text-text"
-      :class="props.size === 36 ? 'size-10 rounded-[10px] text-[14px]' : 'size-6 rounded-[6px] text-[10.5px]'"
-      aria-hidden="true"
-    >{{ label.slice(0, 2) }}</span>
-  </template>
+    <template v-if="marks[provider]">
+        <!-- eslint-disable-next-line vue/no-v-html -- the marks are the fixed SVGs above, never input -->
+        <span
+            class="service-mark inline-flex shrink-0 text-text"
+            :style="{ width: `${props.size}px`, height: `${props.size}px` }"
+            aria-hidden="true"
+            v-html="marks[provider]"
+        />
+    </template>
+    <template v-else>
+        <span
+            class="inline-flex shrink-0 items-center justify-center border border-line bg-chip font-semibold text-text"
+            :class="props.size === 36 ? 'size-10 rounded-[10px] text-[14px]' : 'size-6 rounded-[6px] text-[10.5px]'"
+            aria-hidden="true"
+            >{{ label.slice(0, 2) }}</span
+        >
+    </template>
 </template>
 
 <style scoped>
 .service-mark {
-  --service-mark-sentry: #362d59;
+    --service-mark-sentry: #362d59;
 }
 
 @media (prefers-color-scheme: dark) {
-  .service-mark {
-    --service-mark-sentry: #c4b8ff;
-  }
+    .service-mark {
+        --service-mark-sentry: #c4b8ff;
+    }
 }
 
 .service-mark :deep(svg) {
-  display: block;
-  width: 100%;
-  height: 100%;
-  shape-rendering: geometricPrecision;
+    display: block;
+    width: 100%;
+    height: 100%;
+    shape-rendering: geometricPrecision;
 }
 </style>

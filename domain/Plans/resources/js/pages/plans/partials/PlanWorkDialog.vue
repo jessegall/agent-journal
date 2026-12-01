@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import Button from '@library/Button';
-import { keyedPost } from '@library/keyedPost';
-import Dialog from '@library/Dialog';
-import SendNotices from '@library/SendNotices';
-import UnknownOutcomeActions from '@library/UnknownOutcomeActions';
-import OptionCards from '@library/OptionCards';
-import { useRecordQuery } from '@library/useRecordQuery';
-import { assignWork, reassignWork } from '@generated/routes/plans';
-import type { PlanWorkPreviewData } from '@generated/types/plans';
-import { useHostProp } from '@library/hostProp';
+import { computed, ref } from "vue";
+import Button from "@library/Button";
+import { keyedPost } from "@library/keyedPost";
+import Dialog from "@library/Dialog";
+import SendNotices from "@library/SendNotices";
+import UnknownOutcomeActions from "@library/UnknownOutcomeActions";
+import OptionCards from "@library/OptionCards";
+import { useRecordQuery } from "@library/useRecordQuery";
+import { assignWork, reassignWork } from "@generated/routes/plans";
+import type { PlanWorkPreviewData } from "@generated/types/plans";
+import { useHostProp } from "@library/hostProp";
 
 /**
  * Assigns or reassigns a plan's work in a dialog: the dispatcher chooses an eligible worker, and the preview names the
@@ -30,18 +30,18 @@ const recipientOptions = computed(() =>
     props.work.recipients.map((option) => ({
         value: `${option.type}:${option.id}`,
         title: option.name,
-        aside: '',
-        description: '',
+        aside: "",
+        description: "",
     })),
 );
-const refusal = ref('');
-const status = ref<'choosing' | 'sending' | 'unknown'>('choosing');
+const refusal = ref("");
+const status = ref<"choosing" | "sending" | "unknown">("choosing");
 const key = crypto.randomUUID();
 
-const recipient = computed(() => props.work.recipients.find((option) => `${option.type}:${option.id}` === chosen.value));
-const scope = computed(
-    () => `Plan ${props.number}: ${props.work.phaseCount} phases, ${props.work.taskCount} tasks`,
+const recipient = computed(() =>
+    props.work.recipients.find((option) => `${option.type}:${option.id}` === chosen.value),
 );
+const scope = computed(() => `Plan ${props.number}: ${props.work.phaseCount} phases, ${props.work.taskCount} tasks`);
 const moves = computed(
     () => `${props.work.movingTasks} unfinished tasks move; ${props.work.stayingTasks} finished stay`,
 );
@@ -53,8 +53,8 @@ function send(): void {
         return;
     }
 
-    status.value = 'sending';
-    refusal.value = '';
+    status.value = "sending";
+    refusal.value = "";
     const fields: Record<string, string> = { recipient_type: target.type, recipient_id: target.id };
 
     if (props.holder !== undefined) {
@@ -68,15 +68,15 @@ function send(): void {
         fields,
         key,
         {
-            onAccepted: () => emit('close'),
+            onAccepted: () => emit("close"),
             onRefused: (message) => {
-                status.value = 'choosing';
+                status.value = "choosing";
                 chosen.value = null;
-                refusal.value = message ?? 'This was refused.';
+                refusal.value = message ?? "This was refused.";
                 reload({}, { onNetworkError: () => false, onHttpException: () => false });
             },
             onUncertain: () => {
-                status.value = 'unknown';
+                status.value = "unknown";
             },
         },
         [pane],
@@ -102,16 +102,20 @@ function send(): void {
                 <dt class="text-text-3">Scope</dt>
                 <dd class="text-text-2">{{ scope }}</dd>
                 <dt class="text-text-3">Held by</dt>
-                <dd class="text-text-2">{{ holder?.name ?? 'Nobody' }}</dd>
+                <dd class="text-text-2">{{ holder?.name ?? "Nobody" }}</dd>
                 <dt class="text-text-3">Goes to</dt>
-                <dd class="text-text-2">{{ recipient?.name ?? 'Choose a worker' }}</dd>
+                <dd class="text-text-2">{{ recipient?.name ?? "Choose a worker" }}</dd>
                 <dt class="text-text-3">Moves</dt>
                 <dd class="text-text-2">{{ moves }}</dd>
             </dl>
             <template v-if="work.isOverLimit">
                 <p role="alert" class="text-small text-danger">This work unit exceeds the 1,000-record limit.</p>
             </template>
-            <SendNotices :refusal="refusal" :is-unknown="status === 'unknown'" unknown="the work may or may not have moved." />
+            <SendNotices
+                :refusal="refusal"
+                :is-unknown="status === 'unknown'"
+                unknown="the work may or may not have moved."
+            />
         </div>
         <template #footer>
             <Button @click="emit('close')">Keep it as it is</Button>
@@ -128,7 +132,7 @@ function send(): void {
                     :pending="status === 'sending'"
                     :disabled="work.isOverLimit || recipient === undefined"
                     @click="send"
-                    >{{ holder === undefined ? 'Assign' : 'Reassign' }}</Button
+                    >{{ holder === undefined ? "Assign" : "Reassign" }}</Button
                 >
             </template>
         </template>

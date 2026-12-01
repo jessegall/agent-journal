@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
-import Button from '@/components/library/Button.vue';
-import Input from '@/components/library/Input.vue';
-import Toggle from '@/components/library/Toggle.vue';
-import { ref } from 'vue';
-import { store } from '@/routes/login';
-import type { LoginInput } from '@/generated/types/web';
+import { Form, Head } from "@inertiajs/vue3";
+import Button from "@/components/library/Button.vue";
+import Input from "@/components/library/Input.vue";
+import Toggle from "@/components/library/Toggle.vue";
+import { ref } from "vue";
+import { store } from "@/routes/login";
+import type { LoginInput } from "@/generated/types/web";
 
 /**
  * The sign-in page: the form, started once with the values the page gives it, blank or the local journal's own

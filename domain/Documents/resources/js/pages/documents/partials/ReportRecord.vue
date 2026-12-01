@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import Notice from '@library/Notice';
-import ReadReceipt from '@library/ReadReceipt';
-import Reader from '@library/Reader';
-import RichText from '@library/RichText';
-import Tabs from '@library/Tabs';
-import { useRecordQuery } from '@library/useRecordQuery';
-import RecordComments from '@domain/comments/exports/RecordComments';
-import { settleReport } from '@generated/routes/documents';
-import type { ReportRecordView } from '@generated/types/documents';
-import RecordLinks from '../RecordLinks.vue';
-import RecordDetails from './RecordDetails.vue';
+import { computed, ref } from "vue";
+import Notice from "@library/Notice";
+import ReadReceipt from "@library/ReadReceipt";
+import Reader from "@library/Reader";
+import RichText from "@library/RichText";
+import Tabs from "@library/Tabs";
+import { useRecordQuery } from "@library/useRecordQuery";
+import RecordComments from "@domain/comments/exports/RecordComments";
+import { settleReport } from "@generated/routes/documents";
+import type { ReportRecordView } from "@generated/types/documents";
+import RecordLinks from "../RecordLinks.vue";
+import RecordDetails from "./RecordDetails.vue";
 
 /**
  * A report on its own page: its number, whether it was read, title and abstract, and its Text, Links and Details tabs,
@@ -22,9 +22,9 @@ const ask = useRecordQuery();
 const label = computed(() => `report ${props.view.report.number}`);
 
 const TABS = [
-    { key: 'text', label: 'Text' },
-    { key: 'links', label: 'Links' },
-    { key: 'details', label: 'Details' },
+    { key: "text", label: "Text" },
+    { key: "links", label: "Links" },
+    { key: "details", label: "Details" },
 ];
 
 function choose(chosen: string): void {

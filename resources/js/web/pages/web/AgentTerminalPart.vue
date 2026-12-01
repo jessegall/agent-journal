@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import AgentTerminal from '@library/AgentTerminal';
-import Button from '@library/Button';
-import TerminalControlBar from '@library/TerminalControlBar';
-import TerminalHeader from '@library/TerminalHeader';
-import { useTerminalController } from '@library/terminalController';
-import type { TerminalWindowData } from '@/types/generated';
-import { computed, ref, toRef } from 'vue';
+import AgentTerminal from "@library/AgentTerminal";
+import Button from "@library/Button";
+import TerminalControlBar from "@library/TerminalControlBar";
+import TerminalHeader from "@library/TerminalHeader";
+import { useTerminalController } from "@library/terminalController";
+import type { TerminalWindowData } from "@/types/generated";
+import { computed, ref, toRef } from "vue";
 
 /**
  * An agent's terminal on its own page, read only: the page builds the terminal's controller, which reads through the
@@ -16,11 +16,16 @@ const props = defineProps<TerminalWindowData & { chatUrl: string | null }>();
 // A new object per answer, as the page's data prop was.
 const data = computed(() => ({ ...props }));
 
-const { presentation, retry, control } = useTerminalController(toRef(() => data.value.agentId), ref(true));
-const ownerLabel = ref('Watching');
+const { presentation, retry, control } = useTerminalController(
+    toRef(() => data.value.agentId),
+    ref(true),
+);
+const ownerLabel = ref("Watching");
 
 // Back to the viewer's chat with the agent, when a chat can be opened at all.
-const backAction = computed(() => (props.chatUrl === null ? null : { label: 'Back to agent chat', href: props.chatUrl }));
+const backAction = computed(() =>
+    props.chatUrl === null ? null : { label: "Back to agent chat", href: props.chatUrl },
+);
 </script>
 
 <template>

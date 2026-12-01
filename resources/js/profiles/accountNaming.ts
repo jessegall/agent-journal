@@ -1,8 +1,8 @@
-import { rename } from '@generated/routes/accounts';
-import type { AccountListPageData } from '@library/CoreTypes';
-import { useForm } from '@inertiajs/vue3';
-import { formSendingHooks } from '@library/usePageChanges';
-import { computed, ref, watch } from 'vue';
+import { rename } from "@generated/routes/accounts";
+import type { AccountListPageData } from "@library/CoreTypes";
+import { useForm } from "@inertiajs/vue3";
+import { formSendingHooks } from "@library/usePageChanges";
+import { computed, ref, watch } from "vue";
 
 /**
  * How long Saved shows after a name was saved.
@@ -14,9 +14,7 @@ const SAVED_MILLISECONDS = 2000;
  * save only a changed name that is not empty, sends the name revision it was shown so a rename made meanwhile is not
  * overwritten, and keeps the host's refusal under the field.
  */
-export function useAccountNaming(
-    account: () => { id: string; label: string; nameRevision: number },
-) {
+export function useAccountNaming(account: () => { id: string; label: string; nameRevision: number }) {
     const naming = useForm({ label: account().label });
 
     /**
@@ -24,9 +22,7 @@ export function useAccountNaming(
      * and names the name now saved; an edit clears it.
      */
     const refusal = computed(
-        () =>
-            naming.errors.label ??
-            (naming.errors as Record<string, string | undefined>).command,
+        () => naming.errors.label ?? (naming.errors as Record<string, string | undefined>).command,
     );
 
     watch(
@@ -39,7 +35,7 @@ export function useAccountNaming(
     const canSave = computed(() => {
         const name = naming.label.trim();
 
-        return name !== '' && name !== account().label;
+        return name !== "" && name !== account().label;
     });
 
     /**
@@ -75,10 +71,7 @@ export function useAccountNaming(
                 preserveScroll: true,
                 onSuccess: () => {
                     saved.value = true;
-                    window.setTimeout(
-                        () => (saved.value = false),
-                        SAVED_MILLISECONDS,
-                    );
+                    window.setTimeout(() => (saved.value = false), SAVED_MILLISECONDS);
                     onSaved();
                 },
                 ...formSendingHooks(),

@@ -1,12 +1,12 @@
-import type { LiveChannel, LiveEventHandler, LiveTransport } from '@inertiajs/core';
-import type { UserConnection } from '@/echo';
-import { traceLive } from '@/composables/liveTrace';
+import type { LiveChannel, LiveEventHandler, LiveTransport } from "@inertiajs/core";
+import type { UserConnection } from "@/echo";
+import { traceLive } from "@/composables/liveTrace";
 
-const AGENT_ACTIVITY_EVENT = 'agent.activity-changed';
+const AGENT_ACTIVITY_EVENT = "agent.activity-changed";
 const ACTIVITY_REFRESH_INTERVAL_MS = 500;
 
 function isOwnChannel(channel: LiveChannel, own: UserConnection): boolean {
-    return channel.type === 'private' && channel.name === own.channelName();
+    return channel.type === "private" && channel.name === own.channelName();
 }
 
 /**
@@ -27,9 +27,10 @@ class WantedListener {
         }
 
         // A leading dot, as broadcastAs names need; only the listener is removed later, the channel is never left.
-        this.stop = this.event === AGENT_ACTIVITY_EVENT
-            ? listenForAgentActivity(own, this.handler)
-            : own.listen(`.${this.event}`, this.handler);
+        this.stop =
+            this.event === AGENT_ACTIVITY_EVENT
+                ? listenForAgentActivity(own, this.handler)
+                : own.listen(`.${this.event}`, this.handler);
     }
 
     unbind(): void {
@@ -98,7 +99,7 @@ const attachment = new LiveAttachment();
  * because it runs during a page swap.
  */
 function refuseForeignChannel(): () => void {
-    traceLive('foreign channel refused');
+    traceLive("foreign channel refused");
 
     return () => undefined;
 }
@@ -111,7 +112,7 @@ export const liveTransport: LiveTransport = {
     subscribe(channel, event, handler) {
         const own = attachment.connection;
 
-        if (channel.type !== 'private' || (own !== null && !isOwnChannel(channel, own))) {
+        if (channel.type !== "private" || (own !== null && !isOwnChannel(channel, own))) {
             return refuseForeignChannel();
         }
 

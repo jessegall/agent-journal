@@ -1,12 +1,12 @@
-import { router, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
-import type { ProjectData } from '@/generated/types/core';
+import { router, usePage } from "@inertiajs/vue3";
+import { computed, ref } from "vue";
+import type { ProjectData } from "@/generated/types/core";
 
 /**
  * The header every visit names the chosen project by, and the address parameter that keeps it in the tab.
  */
-export const PROJECT_HEADER = 'X-Journal-Project';
-export const PROJECT_PARAMETER = 'project';
+export const PROJECT_HEADER = "X-Journal-Project";
+export const PROJECT_PARAMETER = "project";
 
 /**
  * The project named by an address, or null when the address names none and every project is shown.
@@ -37,21 +37,21 @@ const chosen = ref<string | null>(projectOfAddress(window.location.href));
  * it, and takes the choice back from the address when Back or Forward moves through history.
  */
 export function followProjectChoice(): void {
-    router.on('before', (event) => {
+    router.on("before", (event) => {
         if (chosen.value !== null) {
             event.detail.visit.headers[PROJECT_HEADER] = chosen.value;
         }
     });
 
-    router.on('navigate', (event) => {
-        if (event.detail.type === 'history') {
+    router.on("navigate", (event) => {
+        if (event.detail.type === "history") {
             chosen.value = projectOfAddress(event.detail.page.url);
 
             return;
         }
 
         if (projectOfAddress(window.location.href) !== chosen.value) {
-            window.history.replaceState(window.history.state, '', addressWith(window.location.href, chosen.value));
+            window.history.replaceState(window.history.state, "", addressWith(window.location.href, chosen.value));
         }
     });
 }

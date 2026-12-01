@@ -1,4 +1,4 @@
-import type { RunningCommandData } from '@generated/types/core';
+import type { RunningCommandData } from "@generated/types/core";
 
 // A domain reads the line's type here, as core's generated types are not its own.
 export type { RunningCommandData };

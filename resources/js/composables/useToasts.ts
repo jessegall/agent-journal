@@ -1,9 +1,9 @@
-import { useAppContext } from '@/framework/appContext';
-import { onBeforeUnmount, onMounted, watch } from 'vue';
-import { keepStored, readStored } from './browserStorage';
-import { onPurge } from './protectedView';
-import { toastStore } from './toastStore';
-import type { ToastStore } from './toastStore';
+import { useAppContext } from "@/framework/appContext";
+import { onBeforeUnmount, onMounted, watch } from "vue";
+import { keepStored, readStored } from "./browserStorage";
+import { onPurge } from "./protectedView";
+import { toastStore } from "./toastStore";
+import type { ToastStore } from "./toastStore";
 
 /**
  * The tab's one toast store, cleared by every protected purge, sign-out included.
@@ -11,20 +11,20 @@ import type { ToastStore } from './toastStore';
 const store = toastStore();
 onPurge(store.clear);
 
-const QUIET_KEY = 'toasts-quiet';
+const QUIET_KEY = "toasts-quiet";
 
 function quietKeyOf(userId: string): string {
     return `${QUIET_KEY}:${userId}`;
 }
 
 function holdWhileHidden(): void {
-    if (document.visibilityState === 'visible') {
-        store.releaseAll('hidden');
+    if (document.visibilityState === "visible") {
+        store.releaseAll("hidden");
 
         return;
     }
 
-    store.holdAll('hidden');
+    store.holdAll("hidden");
 }
 
 /**
@@ -42,7 +42,7 @@ export function useToasts(): ToastStore & { quietForUser(): void; resumeForUser(
             return;
         }
 
-        if (readStored('local', quietKeyOf(id)) === '1') {
+        if (readStored("local", quietKeyOf(id)) === "1") {
             store.quiet();
 
             return;
@@ -62,13 +62,13 @@ export function useToasts(): ToastStore & { quietForUser(): void; resumeForUser(
     onMounted(() => {
         followStoredQuiet();
         holdWhileHidden();
-        document.addEventListener('visibilitychange', holdWhileHidden);
-        window.addEventListener('storage', followStorage);
+        document.addEventListener("visibilitychange", holdWhileHidden);
+        window.addEventListener("storage", followStorage);
         watch(userId, followStoredQuiet);
     });
     onBeforeUnmount(() => {
-        document.removeEventListener('visibilitychange', holdWhileHidden);
-        window.removeEventListener('storage', followStorage);
+        document.removeEventListener("visibilitychange", holdWhileHidden);
+        window.removeEventListener("storage", followStorage);
     });
 
     return {
@@ -78,7 +78,7 @@ export function useToasts(): ToastStore & { quietForUser(): void; resumeForUser(
             const id = userId();
 
             if (id !== undefined) {
-                keepStored('local', quietKeyOf(id), '1');
+                keepStored("local", quietKeyOf(id), "1");
             }
         },
         resumeForUser: () => {
@@ -86,7 +86,7 @@ export function useToasts(): ToastStore & { quietForUser(): void; resumeForUser(
             const id = userId();
 
             if (id !== undefined) {
-                keepStored('local', quietKeyOf(id), '0');
+                keepStored("local", quietKeyOf(id), "0");
             }
         },
     };

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { AccountListData } from '@generated/types/accounts';
-import { router } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import { accounts } from '@generated/routes/accounts';
-import AddAccountWizard from './partials/AddAccountWizard.vue';
-import type { WizardRequest } from '../../signIn';
+import type { AccountListData } from "@generated/types/accounts";
+import { router } from "@inertiajs/vue3";
+import { ref } from "vue";
+import { accounts } from "@generated/routes/accounts";
+import AddAccountWizard from "./partials/AddAccountWizard.vue";
+import type { WizardRequest } from "../../signIn";
 
 /**
  * The Accounts layout's Add account action: the add-account wizard, open at once over the list, which goes back to
@@ -12,7 +12,7 @@ import type { WizardRequest } from '../../signIn';
  */
 const data = defineProps<AccountListData>();
 
-const request = ref<WizardRequest | null>({ kind: 'new' });
+const request = ref<WizardRequest | null>({ kind: "new" });
 
 function close(): void {
     request.value = null;
