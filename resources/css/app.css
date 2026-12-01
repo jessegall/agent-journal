@@ -541,4 +541,57 @@
     textarea.input {
         @apply py-1;
     }
+
+    /* Rendered Markdown, as the design's documents read: body text set for reading, headings, lists, links and code. */
+    .rich-text {
+        @apply text-card leading-[1.65] text-text;
+    }
+
+    .rich-text :where(p, ul, ol, pre, blockquote, table) {
+        @apply mb-2.5;
+    }
+
+    .rich-text :where(h1, h2, h3, h4) {
+        @apply mt-4.5 mb-1.5 font-semibold text-text first:mt-0;
+    }
+
+    .rich-text :where(h1) {
+        @apply text-reader;
+    }
+
+    .rich-text :where(h2, h3) {
+        @apply text-title;
+    }
+
+    .rich-text :where(ul) {
+        @apply list-disc pl-5;
+    }
+
+    .rich-text :where(ol) {
+        @apply list-decimal pl-5;
+    }
+
+    .rich-text :where(li) {
+        @apply mb-1;
+    }
+
+    .rich-text :where(a) {
+        @apply underline decoration-border-3 underline-offset-2;
+    }
+
+    .rich-text :where(code) {
+        @apply rounded-[3px] bg-code-bg px-0.75 font-mono text-small;
+    }
+
+    .rich-text :where(pre) {
+        @apply overflow-x-auto rounded-field border border-line bg-code-bg px-3 py-2.5 font-mono text-small whitespace-pre;
+    }
+
+    .rich-text :where(pre code) {
+        @apply bg-transparent p-0;
+    }
+
+    .rich-text :where(blockquote) {
+        @apply border-l-2 border-border-3 pl-3 text-text-2;
+    }
 }

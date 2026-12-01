@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from "@library/RichText";
 import type { RecordCommentView, TextCommentView } from "@generated/types/comments";
 import SwitchItem from "@library/SwitchItem";
 import TextLink from "@library/TextLink";
@@ -38,6 +39,6 @@ const comment = props.item.comment;
                 </TextLink>
             </template>
         </SwitchItem>
-        <div class="prose" v-html="comment.bodyHtml" />
+        <RichText :html="comment.bodyHtml" />
     </article>
 </template>
