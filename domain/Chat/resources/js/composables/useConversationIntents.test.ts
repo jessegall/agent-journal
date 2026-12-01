@@ -149,7 +149,7 @@ describe("useConversationIntents", () => {
         expect(owner.rows([entry("message-1")]).map((shown) => shown.kind)).toEqual(["entry", "intent"]);
     });
 
-    it("takes away only the refused row, offers its text, and keeps a second send independent", () => {
+    it("takes away only the refused row, offers its text, and shows the second send only as sending", () => {
         const owner = ownerOf();
         const first = owner.beginSend(draft("First"));
         owner.submit(first, "page");
@@ -162,7 +162,8 @@ describe("useConversationIntents", () => {
 
         expect(first.key).not.toBe(second.key);
         expect(owner.rows([]).map((shown) => shown.kind === "intent" && shown.intent.text)).toEqual(["Second"]);
-        expect(owner.recoveryEntries().map((entry) => entry.text)).toContain("First");
+        // The second send is still out: it shows once, as sending, never as not delivered.
+        expect(owner.recoveryEntries().map((entry) => entry.text)).toEqual(["First"]);
         expect(owner.refusalOf(first.key)).toBe("The agent now runs another session.");
     });
 

@@ -319,7 +319,9 @@ function createOwner(draftKey: string) {
         isSending,
         announcement,
         lastRefusal,
-        recoveryEntries: () => drafts.recoveryEntries(draftKey),
+        // A send still out in this tab is no failure: only a refused one, or one left from before a reload, is offered.
+        recoveryEntries: () =>
+            drafts.recoveryEntries(draftKey).filter((entry) => !intents.some((intent) => intent.key === entry.intentKey)),
         restore,
         discardRecovery,
         refusalOf,
