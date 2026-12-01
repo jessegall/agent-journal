@@ -26,6 +26,15 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self("No folder of {$label} is connected right now.");
     }
 
+    /**
+     * A folder that is connected but runs agents only in its own terminal, while the start must run in a container.
+     */
+    public static function containersNotServed(string $label): self
+    {
+        return new self("The folder of {$label} runs agents only in its own terminal: Docker is off on its machine "
+            .'or was not allowed when it was connected.');
+    }
+
     public static function projectChanging(string $agent): self
     {
         return new self("{$agent}'s project is changing. Wait for the change to finish or withdraw it.");

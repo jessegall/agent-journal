@@ -110,7 +110,8 @@ function start(): void {
         },
         key,
         {
-            onRefused: (reason) => refuse(`${reason ?? "The chat could not be started"}. Nothing was made.`),
+            // A refusal's reason is a whole sentence, ending in its own stop.
+            onRefused: (reason) => refuse(`${reason ?? "The chat could not be started."} Nothing was made.`),
             // The same key and body are kept, so starting again looks the start up by its key before anything new is made.
             onUncertain: () =>
                 (refusal.value = "We could not confirm the chat started; Start again finds it if it did."),

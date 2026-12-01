@@ -18,6 +18,7 @@ const (
 	journalFolderName = ".journal"
 	connectionName    = "connection.json"
 	setupName         = "setup.json"
+	commandLinkName   = "journal"
 	ignoreRule        = "/.journal/"
 	privateFolderMode = 0o700
 	stepConnection    = "connection"
@@ -275,14 +276,24 @@ func writeJSON(path string, value any) error {
 	return device.WritePrivateFile(path, content)
 }
 
-// Disconnect removes what setup owns in the folder: connection.json, the hook entry points, the session state and
-// the setup record. The .gitignore rule is ForgetIgnoreRule's, asked first; worktrees and their receipts are left to
-// the worktree retirement that runs before it.
+// Disconnect removes what setup owns in the folder: connection.json, the session state, the setup record, the command
+// link and the .journal folder once empty. The .gitignore rule is ForgetIgnoreRule's, asked first; worktrees and
+// their receipts are left to the worktree retirement that runs before it.
 func (folder Folder) Disconnect() error {
 	for _, owned := range []string{connectionName, setupName, "sessions"} {
 		if err := os.RemoveAll(folder.path(owned)); err != nil {
 			return err
 		}
+	}
+	// The installer links the journal command here when another command wins on PATH; a link is never the project's.
+	if info, err := os.Lstat(folder.path(commandLinkName)); err == nil && info.Mode()&os.ModeSymlink != 0 {
+		if err := os.Remove(folder.path(commandLinkName)); err != nil {
+			return err
+		}
+	}
+	// An emptied .journal goes too, so connecting the folder again finds it as clean as before.
+	if entries, err := os.ReadDir(folder.journalFolder()); err == nil && len(entries) == 0 {
+		return os.Remove(folder.journalFolder())
 	}
 
 	return nil

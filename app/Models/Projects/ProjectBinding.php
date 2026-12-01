@@ -496,10 +496,12 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     ): void {
         $now = CarbonImmutable::now();
 
-        if ($this->project_id !== $workspace->projectId
-            || $this->readinessAt($now) !== BindingReadiness::Ready
-            || ! $this->servesPlacementAt($placement, $now)) {
+        if ($this->project_id !== $workspace->projectId || $this->readinessAt($now) !== BindingReadiness::Ready) {
             throw StartRefused::projectNotServed(Project::findForId($workspace->projectId)->label);
+        }
+
+        if (! $this->servesPlacementAt($placement, $now)) {
+            throw StartRefused::containersNotServed(Project::findForId($workspace->projectId)->label);
         }
     }
 

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Machinery\Projects;
 
 use App\Agents\Enums\ExecutionModeType;
+use App\Exceptions\StartRefused;
 use App\Hosts\ArrangementSetting;
 use App\Hosts\Commands\NotifyHostInventory\NotifyHostInventoryCommand;
 use App\Hosts\Protocol\Payloads\HostInventoryPayload;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Host;
+use App\Models\Projects\Project;
 use App\Models\Projects\ProjectBinding;
 use App\Models\Projects\ProjectImport;
 use App\Projects\Commands\FinishProjectImport\FinishProjectImportCommand;
@@ -23,6 +25,7 @@ use App\Projects\Exceptions\ProjectLocationRefused;
 use App\Projects\ProjectDirectory;
 use App\Projects\Values\BindingFolder;
 use App\Projects\Values\ProjectWorkspace;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Support\ActorReference;
 use App\Values\BindingDocker;
 use App\Values\PresenceReport;
@@ -223,6 +226,21 @@ final class ProjectLocationsTest extends TestCase
         ));
 
         $this->assertSame(WorkspaceMode::Worktree, $worktree()->mode);
+    }
+
+    public function test_a_folder_kept_to_its_terminal_refuses_a_contained_start_saying_so(): void
+    {
+        $terminalOnly = $this->readyBinding('Shop', 'Owner laptop');
+        $workspace = FrozenWorkspace::ofWorkspace(
+            $this->directory()->workspaceFor($terminalOnly->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
+            'agent-1',
+        );
+
+        $this->assertThrows(
+            fn () => ProjectBinding::findServingStart($workspace, ExecutionModeType::RequiredContainer),
+            StartRefused::class,
+            StartRefused::containersNotServed(Project::findForId($terminalOnly->project_id)->label)->getMessage(),
+        );
     }
 
     public function test_a_folder_runs_contained_starts_only_while_its_relay_reports_a_probed_docker(): void

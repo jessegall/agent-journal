@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"journal-runner/device"
 	"os"
 	"path/filepath"
 	"strings"
@@ -206,13 +207,7 @@ func sealFolders(staging string) error {
 
 // removeStaging deletes a staging folder that was not published; a published one was renamed away already.
 func removeStaging(staging string) {
-	_ = filepath.WalkDir(staging, func(path string, entry os.DirEntry, err error) error {
-		if err == nil && entry.IsDir() {
-			_ = os.Chmod(path, 0o700)
-		}
-		return nil
-	})
-	_ = os.RemoveAll(staging)
+	_ = device.RemoveSealedTree(staging)
 }
 
 func requireSealedFile(path string, artifact Artifact) error {

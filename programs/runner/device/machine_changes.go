@@ -50,7 +50,7 @@ func (changes MachineChanges) Undo() (MachineUndo, error) {
 	}
 	file, err := os.Open(filepath.Join(changes.StateFolder, machineChangesName))
 	if errors.Is(err, os.ErrNotExist) {
-		return undo, os.RemoveAll(undo.Releases)
+		return undo, RemoveSealedTree(undo.Releases)
 	}
 	if err != nil {
 		return undo, err
@@ -76,7 +76,7 @@ func (changes MachineChanges) Undo() (MachineUndo, error) {
 	if err := lines.Err(); err != nil {
 		return undo, err
 	}
-	if err := os.RemoveAll(undo.Releases); err != nil {
+	if err := RemoveSealedTree(undo.Releases); err != nil {
 		return undo, err
 	}
 
@@ -126,4 +126,16 @@ func removeStanza(path string) (bool, error) {
 	}
 
 	return true, os.WriteFile(path, bytes.Replace(content, []byte(StartupStanza), nil, 1), info.Mode().Perm())
+}
+
+// RemoveSealedTree removes a folder an installer sealed: its folders are made writable first, as a sealed folder
+// refuses the removal of what it holds.
+func RemoveSealedTree(root string) error {
+	_ = filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
+		if err == nil && entry.IsDir() {
+			_ = os.Chmod(path, 0o700)
+		}
+		return nil
+	})
+	return os.RemoveAll(root)
 }
