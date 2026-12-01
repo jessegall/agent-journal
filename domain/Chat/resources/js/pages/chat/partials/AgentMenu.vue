@@ -18,7 +18,11 @@ import { driverOf } from "../../../sessionLooks";
  */
 const props = defineProps<{ agent: AgentOptionData }>();
 
-const emit = defineEmits<{ switchDriver: []; ended: [] }>();
+const emit = defineEmits<{
+    switchDriver: [];
+    ended: [];
+    chose: [setting: "model" | "effort", value: string];
+}>();
 
 defineSlots<{ trigger(): unknown }>();
 
@@ -154,7 +158,7 @@ function endSession(): void {
                         </template>
                     </span>
                 </div>
-                <AgentRunSettings :agent="agent" />
+                <AgentRunSettings :agent="agent" @chose="(setting, value) => emit('chose', setting, value)" />
                 <div class="px-1.5 py-1">
                     <Button
                         variant="bare"

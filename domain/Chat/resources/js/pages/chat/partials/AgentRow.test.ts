@@ -91,4 +91,15 @@ describe("AgentRow", () => {
         expect(row.find("[data-agent-menu]").exists()).toBe(true);
         expect(row.find("[data-chat-list-trigger]").exists()).toBe(false);
     });
+
+    it("shows a model chosen in the menu at once, until the session runs at it or a new session starts", async () => {
+        const row = rowOf(agentWith());
+
+        row.findComponent({ name: "AgentMenu" }).vm.$emit("chose", "model", "sonnet");
+        await row.vm.$nextTick();
+        expect(row.get("[data-agent-settings]").text()).toBe("sonnet · high");
+
+        await row.setProps({ agent: agentWith({ sessionId: "session-2", sessionModel: "opus" }) });
+        expect(row.get("[data-agent-settings]").text()).toBe("opus · high");
+    });
 });

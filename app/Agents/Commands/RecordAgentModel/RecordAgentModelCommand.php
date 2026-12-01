@@ -12,7 +12,8 @@ use App\Support\Command;
 use App\Values\StackTarget;
 
 /**
- * Records the model a session's driver applied on its runtime, so every later start of the runtime runs at it.
+ * Records the model a session's driver applied on its runtime and on the agent's next-start choice, so every later
+ * start of the runtime, and a new session after it ends, runs at it.
  *
  * @extends Command<null>
  */

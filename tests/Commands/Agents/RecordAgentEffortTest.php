@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Agents\Commands\ChooseNextStart\ChooseNextStartCommand;
 use App\Agents\Commands\RecordAgentEffort\RecordAgentEffortCommand;
 use App\Events\Sessions\AgentRuntimeEffortApplied;
 use App\Models\Agents\AgentRuntime;
+use App\Models\Agents\AgentStartChoice;
+use App\Values\ChosenAccount;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\CommitsHookRows;
@@ -36,6 +39,7 @@ final class RecordAgentEffortTest extends TestCase
         'active_accounts',
         'session_processes',
         'links',
+        'agent_start_choices',
     ];
 
     public function test_the_applied_effort_is_what_the_runtime_starts_at_from_now_on(): void
@@ -50,5 +54,17 @@ final class RecordAgentEffortTest extends TestCase
             AgentRuntimeEffortApplied::class,
             fn (AgentRuntimeEffortApplied $event) => $event->runtimeId === $opened->runtimeId,
         );
+    }
+
+    public function test_the_applied_effort_is_what_a_new_session_of_the_agent_starts_at(): void
+    {
+        [, $opened] = $this->openRuntime();
+        $agentId = $this->agentIdOf($opened);
+        $account = new ChosenAccount('01m8gv00000000000000000001', 1);
+        $this->asOwner(new ChooseNextStartCommand($agentId, 'codex-headless', 'gpt-6.1-terra', $account));
+
+        $this->asOwner(new RecordAgentEffortCommand($agentId, $opened->sessionId, 'low'));
+
+        $this->assertSame('low', AgentStartChoice::findFor($agentId)?->effort);
     }
 }

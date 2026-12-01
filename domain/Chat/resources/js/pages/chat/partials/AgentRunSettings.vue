@@ -12,6 +12,7 @@ import { computed, ref } from "vue";
  * and a change says only what changed.
  */
 const props = defineProps<{ agent: AgentOptionData }>();
+const emit = defineEmits<{ chose: [setting: "model" | "effort", value: string] }>();
 
 const { drivers } = useAppContext();
 const look = computed(() => drivers.value.find((each) => each.family === props.agent.sessionDriver));
@@ -32,6 +33,7 @@ function change(setting: "model" | "effort", value: string | null): void {
     refusal.value = null;
     keyedPost(route.url(props.agent.id), { requestId: key, sessionId, [setting]: value }, key, {
         onAccepted: () => {
+            emit("chose", setting, value);
             changed.value = `You changed ${props.agent.name} to ${setting === "effort" ? `${value} effort` : value}`;
         },
         onRefused: (reason) => (refusal.value = reason ?? `The ${setting} was not changed.`),

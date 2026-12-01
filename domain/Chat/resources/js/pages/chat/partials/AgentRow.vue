@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Avatar from "@library/Avatar";
 import Icon from "@library/Icon";
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import type { RunningCommandData } from "@library/runningCommands";
 import AgentMenu from "./AgentMenu.vue";
@@ -22,9 +22,32 @@ const props = defineProps<{
 
 const emit = defineEmits<{ switchDriver: []; sessionEnded: [] }>();
 
+// A model or effort chosen in the menu shows at once, before the next turn applies it, until the session runs at it.
+const chosen = ref<{ model: string | null; effort: string | null }>({ model: null, effort: null });
+const shown = computed<AgentOptionData>(() => ({
+    ...props.agent,
+    sessionModel: chosen.value.model ?? props.agent.sessionModel,
+    sessionEffort: chosen.value.effort ?? props.agent.sessionEffort,
+}));
+
+watch(
+    () => [props.agent.sessionId, props.agent.sessionModel, props.agent.sessionEffort],
+    ([, model, effort], [sessionBefore]) => {
+        const isNewSession = props.agent.sessionId !== sessionBefore;
+        chosen.value = {
+            model: isNewSession || model === chosen.value.model ? null : chosen.value.model,
+            effort: isNewSession || effort === chosen.value.effort ? null : chosen.value.effort,
+        };
+    },
+);
+
+function choose(setting: "model" | "effort", value: string): void {
+    chosen.value = { ...chosen.value, [setting]: value };
+}
+
 // The model and effort in quiet text; an agent with no session names none.
 const settings = computed(() =>
-    [props.agent.sessionModel, props.agent.sessionEffort].filter((part) => part !== null && part !== "").join(" · "),
+    [shown.value.sessionModel, shown.value.sessionEffort].filter((part) => part !== null && part !== "").join(" · "),
 );
 </script>
 
@@ -38,7 +61,12 @@ const settings = computed(() =>
         <template v-if="!isMenuOnly">
             <AgentSessionActions :key="`${agent.id}-${agent.sessionGeneration}`" :agent="agent" />
         </template>
-        <AgentMenu :agent="agent" @switch-driver="emit('switchDriver')" @ended="emit('sessionEnded')">
+        <AgentMenu
+            :agent="shown"
+            @switch-driver="emit('switchDriver')"
+            @ended="emit('sessionEnded')"
+            @chose="choose"
+        >
             <template #trigger>
                 <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
                     <Avatar :participant="{ kind: 'agent', driver: agent.avatarDriver ?? '' }" />
