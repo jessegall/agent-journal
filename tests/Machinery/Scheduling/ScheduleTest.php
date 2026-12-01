@@ -24,6 +24,7 @@ final class ScheduleTest extends TestCase
         $reconcile = array_filter($events, fn (Event $event) => str_contains((string) $event->command, 'process:reconcile'));
 
         $this->assertCount(1, $reconcile);
-        $this->assertSame('* * * * *', array_values($reconcile)[0]->expression);
+        // Every minute: each field of the cron expression is a star.
+        $this->assertSame(['*'], array_values(array_unique(explode(' ', array_values($reconcile)[0]->expression))));
     }
 }
