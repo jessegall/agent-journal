@@ -490,6 +490,9 @@ final class DriverRequest extends JournalModel implements ReadableModel
      */
     public function settleWithoutWork(): void
     {
+        // The turns asked for so far are claimed and acknowledged together, so the claim of an earlier turn cannot
+        // put the request back as pending, which would open a turn and settle it again without end.
+        $this->turn_claimed = $this->turn_requested;
         $this->turn_acknowledged = $this->turn_requested;
         $this->markApplied('no_pending_work', RequestOutcome::NoWork);
     }

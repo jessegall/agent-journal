@@ -7,6 +7,7 @@ namespace App\Agents\Drivers\Work;
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityCommand;
 use App\Agents\Drivers\Commands\OpenHeadlessTurn\OpenHeadlessTurnCommand;
+use App\Agents\Drivers\Exceptions\WorkerOverPace;
 use App\Agents\Drivers\Processes\ProcessDriverFactory;
 use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\JournalCommands;
@@ -32,6 +33,7 @@ use App\Values\DriverActions;
 use App\Values\FeedEntry;
 use App\Values\HostInstructionSource;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Support\Sleep;
 use Throwable;
 
 /**
@@ -140,6 +142,10 @@ final readonly class DriverWorker
                 return false;
             }
 
+            if ($entry->isWake() && $work->isOverPaceAfterWake($this->monotonic->nanoseconds())) {
+                $this->slowDown($work);
+            }
+
             $this->runWork($work, $this->give($work, $entry));
         }
 
@@ -151,6 +157,19 @@ final readonly class DriverWorker
         }
 
         return true;
+    }
+
+    /**
+     * A worker woken more often than real work wakes it pauses a second before it takes the next wake, and says so
+     * once, so a cycle that feeds itself cannot spin the processor, flood the log or crowd out the user's work.
+     */
+    private function slowDown(DriverWork $work): void
+    {
+        if ($work->shouldReportOverPace()) {
+            $this->exceptions->report(WorkerOverPace::forProcess($work->processId));
+        }
+
+        Sleep::for(1)->second();
     }
 
     private function give(DriverWork $work, FeedEntry $entry): DriverActions

@@ -82,6 +82,40 @@ final class NotifyRuntimeActivityTest extends TestCase
         $this->assertSame([RequestProgress::Applied, RequestOutcome::NoWork], [$turnRequest->progress, $turnRequest->outcome]);
     }
 
+    public function test_a_turn_request_put_back_after_its_turn_settles_as_no_work_once_nothing_is_pending(): void
+    {
+        $this->app->make(PendingWorkSources::class)->register(CountedPendingWork::class);
+        CountedPendingWork::$count = 0;
+        [$host, $opened] = $this->openRuntime();
+        $agentId = $this->agentIdOf($opened);
+        $this->asOwner(new RequestTurnCommand($agentId, $opened->sessionId, 'turn-request-1'));
+        $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $this->asOwner(new RequestTurnCommand($agentId, $opened->sessionId, 'turn-request-2'));
+        DriverRequest::query()->where('operation', DriverOperation::RequestTurn)->sole()->markApplied('turn-1');
+        $this->journal->asSystem(new NotifyRuntimeActivityCommand(
+            $host->hostId,
+            $opened->runtimeId,
+            RuntimeActivity::Idle,
+            PauseReason::None,
+            1,
+        ));
+
+        $claimed = $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $again = $this->journal->claimRequestsOnHost($host->hostId, 10);
+
+        $turnRequest = DriverRequest::query()->where('operation', DriverOperation::RequestTurn)->sole();
+        $this->assertSame(
+            [[], [], RequestProgress::Applied, RequestOutcome::NoWork, $turnRequest->turn_requested],
+            [
+                $claimed->requests,
+                $again->requests,
+                $turnRequest->progress,
+                $turnRequest->outcome,
+                $turnRequest->turn_claimed,
+            ],
+        );
+    }
+
     public function test_a_turn_request_of_an_idle_session_with_pending_work_goes_to_the_host(): void
     {
         $this->app->make(PendingWorkSources::class)->register(CountedPendingWork::class);

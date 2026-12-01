@@ -16,6 +16,20 @@ final class DriverWork
     private const int NANOSECONDS_PER_MS = 1_000_000;
 
     /**
+     * The most wakes a worker handles in one second; real work wakes it a few times a second at most, so more is a
+     * cycle feeding itself.
+     */
+    public const int WAKES_PER_SECOND_LIMIT = 20;
+
+    private const int SECOND_IN_NANOSECONDS = 1_000_000_000;
+
+    private int $wakeWindowStartedAtNanoseconds = 0;
+
+    private int $wakesInWindow = 0;
+
+    private bool $isOverPaceReported = false;
+
+    /**
      * @param  array<string, string>  $cursors  stream key => cursor
      */
     public function __construct(
@@ -51,5 +65,35 @@ final class DriverWork
     public function renew(int $nanoseconds): void
     {
         $this->renewedAtNanoseconds = $nanoseconds;
+    }
+
+    /**
+     * Counts a wake the worker handles and answers whether it went past the most wakes of one second.
+     */
+    public function isOverPaceAfterWake(int $nanoseconds): bool
+    {
+        if ($nanoseconds - $this->wakeWindowStartedAtNanoseconds >= self::SECOND_IN_NANOSECONDS) {
+            $this->wakeWindowStartedAtNanoseconds = $nanoseconds;
+            $this->wakesInWindow = 0;
+        }
+
+        $this->wakesInWindow++;
+
+        return $this->wakesInWindow > self::WAKES_PER_SECOND_LIMIT;
+    }
+
+    /**
+     * Whether the pace is reported now: once for the worker's whole life, so a cycle that keeps going does not flood
+     * the log.
+     */
+    public function shouldReportOverPace(): bool
+    {
+        if ($this->isOverPaceReported) {
+            return false;
+        }
+
+        $this->isOverPaceReported = true;
+
+        return true;
     }
 }

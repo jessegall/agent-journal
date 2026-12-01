@@ -7,6 +7,7 @@ namespace App\Hosts;
 use App\Hosts\Protocol\Payloads\HostFramePayload;
 use App\Hosts\Protocol\Payloads\HostOutputPayload;
 use App\Values\FeedEntry;
+use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use Illuminate\Redis\Connections\Connection;
 
@@ -38,7 +39,11 @@ final readonly class ProcessFeed
      */
     public const string FIRST_CURSOR = '0';
 
-    public function __construct(private RedisFactory $redis) {}
+    public function __construct(
+        private RedisFactory $redis,
+        #[Config('database.redis.options.prefix')]
+        private string $prefix,
+    ) {}
 
     public function push(string $processId, HostOutputPayload $output): void
     {
@@ -119,7 +124,7 @@ final readonly class ProcessFeed
 
         foreach ($read as $stream => $streamEntries) {
             foreach ($streamEntries as $cursor => $fields) {
-                $entries[] = FeedEntry::of(self::unprefixed((string) $stream), (string) $cursor, $fields);
+                $entries[] = FeedEntry::of($this->unprefixed((string) $stream), (string) $cursor, $fields);
             }
         }
 
@@ -159,18 +164,16 @@ final readonly class ProcessFeed
     }
 
     /**
-     * A stream's key as this class names it, without the connection's prefix Redis answers with.
+     * A stream's key as the reader asked for it, without the connection's prefix Redis answers with, so the reader
+     * moves the cursor of the stream it asked for and never reads the same entry again.
      */
-    private static function unprefixed(string $stream): string
+    private function unprefixed(string $stream): string
     {
-        $start = strpos($stream, 'host:process:');
-        $start = $start === false ? strpos($stream, 'driver:turn request:') : $start;
-
-        if ($start === false) {
+        if ($this->prefix === '' || ! str_starts_with($stream, $this->prefix)) {
             return $stream;
         }
 
-        return substr($stream, $start);
+        return substr($stream, strlen($this->prefix));
     }
 
     private function connection(): Connection

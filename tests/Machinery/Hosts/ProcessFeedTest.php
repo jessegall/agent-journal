@@ -51,6 +51,22 @@ final class ProcessFeedTest extends TestCase
         $this->assertCount(2, $feed->read([ProcessFeed::streamKey($process) => '0', HostWake::runtimeKey($runtime) => '0'], 50));
     }
 
+    public function test_a_wake_read_once_is_not_read_again_from_the_cursor_it_moved(): void
+    {
+        $feed = $this->journal->service(ProcessFeed::class);
+        $runtime = (string) Str::ulid();
+        $cursors = [HostWake::runtimeKey($runtime) => ProcessFeed::FIRST_CURSOR];
+        $this->journal->service(HostWake::class)->wakeRuntime($runtime);
+
+        $first = $feed->read($cursors, 50);
+        $cursors[$first[0]->stream] = $first[0]->cursor;
+
+        $this->assertSame(
+            [HostWake::runtimeKey($runtime), [HostWake::runtimeKey($runtime)], []],
+            [$first[0]->stream, array_keys($cursors), $feed->read($cursors, 50)],
+        );
+    }
+
     public function test_large_entries_shorten_how_many_the_stream_keeps(): void
     {
         $this->journal->assertResult(
