@@ -19,10 +19,9 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Logs one line per command: its name, owner, actor, the models it loaded and queries it ran, every retry included,
- * and how it ended; one the journal itself finished is a debug line, as the engine runs several each second. A
- * refused authorization is also audited, after the rollback, with its authority and the request key. Never a field
- * of the command, since a message body or a rule's text is private.
+ * Logs one line per command: name, owner, actor, models loaded, queries run and outcome, at debug for the journal's
+ * own; a refused authorization is also audited with its authority and request key. No field of the command is
+ * logged, since a message body or a rule's text is private.
  */
 final readonly class LogCommand implements CommandMiddleware
 {
