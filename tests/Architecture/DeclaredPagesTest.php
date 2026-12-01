@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Navigation\RoutedPages;
+use App\Navigation\DeclaredPages;
 use Illuminate\Routing\Router;
 use ReflectionClass;
 use Tests\Architecture\Support\DomainFiles;
@@ -95,7 +95,7 @@ final class DeclaredPagesTest extends TestCase
         foreach ($this->app->make(Router::class)->getRoutes()->getRoutes() as $route) {
             $controller = $route->getControllerClass();
 
-            $isPage = array_key_exists(RoutedPages::PAGE_MARK, $route->defaults);
+            $isPage = array_key_exists(DeclaredPages::PAGE_MARK, $route->defaults);
 
             if ($isPage && $controller !== null && class_exists($controller)) {
                 $file = (string) new ReflectionClass($controller)->getFileName();

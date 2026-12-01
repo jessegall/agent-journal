@@ -38,7 +38,10 @@ final readonly class SequencesController
 
     public function edit(string $sequence): Response
     {
-        return $this->inertia->render(self::PAGE, SequencesPage::from(['sequenceId' => $sequence, 'isEditing' => true]));
+        return $this->inertia->render(self::PAGE, SequencesPage::from([
+            'sequenceId' => $sequence,
+            'isEditing' => true,
+        ]));
     }
 
     public function runs(): Response

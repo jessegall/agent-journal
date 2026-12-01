@@ -801,8 +801,8 @@ final class Host extends JournalModel implements ReadableModel
     }
 
     /**
-     * Whether a serving host runs agents on the machine itself rather than in containers, so a new chat's agent can be
-     * placed there.
+     * Whether a serving host runs agents on the machine itself rather than in containers, so a new agent can be placed
+     * there.
      */
     public static function hasMachineHost(): bool
     {

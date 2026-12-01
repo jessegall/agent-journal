@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Navigation;
 
-use App\Navigation\Contracts\DeclaredPages;
+use App\Navigation\Contracts\DeclaredPages as DeclaredPagesContract;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Routing\Router;
 
@@ -12,7 +12,7 @@ use Illuminate\Routing\Router;
  * The journal's pages among the named routes: a page's route carries the page mark, so an action's route is never
  * taken for a page.
  */
-final readonly class RoutedPages implements DeclaredPages
+final readonly class DeclaredPages implements DeclaredPagesContract
 {
     /**
      * The route default that marks a route as a page's.

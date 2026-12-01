@@ -76,9 +76,11 @@ final class SettingsPage extends Data
         public readonly Request $request,
     ) {
         $this->section = $this->request->string('section')->toString();
+
         $this->integrationsUrl = $this->request->string('back')->toString() === 'integrations'
             ? route('connections.integrations', [], false)
             : null;
+
         $this->isSetupRequired = ! SettingsRecord::isStorageReady();
         $this->groups = Lazy::closure(fn () => $this->resolveGroups());
         $this->tunnel = Lazy::closure(fn () => $this->resolveTunnel());
@@ -100,7 +102,10 @@ final class SettingsPage extends Data
         foreach ($this->catalogue->everyOwner() as $owner) {
             foreach ($owner->groups as $group) {
                 if (! $this->isOnProjectsPage($owner, $group)) {
-                    $ranked[] = [$this->rank($owner, $group), $this->viewOf($owner, $group)];
+                    $ranked[] = [
+                        $this->rank($owner, $group),
+                        $this->viewOf($owner, $group),
+                    ];
                 }
             }
         }
@@ -139,10 +144,12 @@ final class SettingsPage extends Data
     private function viewOf(SettingsCatalogueData $owner, SettingGroupData $group): SettingsGroupView
     {
         $key = $group->identity->key;
+
         $shown = array_values(array_filter(
             $group->settings,
             fn (SettingData $setting) => $setting->identity->key !== $this->core->tunnelKeptOpen->key,
         ));
+
         $availability = $group->availability;
 
         return new SettingsGroupView(

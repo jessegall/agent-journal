@@ -484,7 +484,7 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
      */
     private static function assertStartBindingExists(FrozenWorkspace $workspace): never
     {
-        throw StartRefused::projectNotServed(Project::findForId($workspace->projectId)->label);
+        throw self::projectNotServed($workspace);
     }
 
     /**
@@ -497,7 +497,7 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
         $now = CarbonImmutable::now();
 
         if ($this->project_id !== $workspace->projectId || $this->readinessAt($now) !== BindingReadiness::Ready) {
-            throw StartRefused::projectNotServed(Project::findForId($workspace->projectId)->label);
+            throw self::projectNotServed($workspace);
         }
 
         if (! $this->servesPlacementAt($placement, $now)) {
@@ -885,5 +885,13 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     protected function withHost(Builder $query): void
     {
         $query->with('host');
+    }
+
+    /**
+     * The refusal of a start whose project no binding serves, naming the project it asked for.
+     */
+    private static function projectNotServed(FrozenWorkspace $workspace): StartRefused
+    {
+        return StartRefused::projectNotServed(Project::findForId($workspace->projectId)->label);
     }
 }

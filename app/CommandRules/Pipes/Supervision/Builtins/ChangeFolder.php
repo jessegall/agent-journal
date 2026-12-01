@@ -49,6 +49,10 @@ final readonly class ChangeFolder implements Pipe
 
         $folder = realpath(str_starts_with($target, '/') ? $target : rtrim($workingFolder, '/').'/'.$target);
 
-        return $folder !== false && is_dir($folder) ? Some::create($folder) : None::create();
+        if ($folder !== false && is_dir($folder)) {
+            return Some::create($folder);
+        }
+
+        return None::create();
     }
 }

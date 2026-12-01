@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Navigation\RoutedPages;
+use App\Navigation\DeclaredPages;
 use Domain\Tasks\Http\Controllers\AddTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\BlockTaskPageController;
 use Domain\Tasks\Http\Controllers\CancelTaskPageController;
@@ -16,22 +16,30 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Tasks'])->group(function (): void {
     Route::get('tasks', [TasksController::class, 'index'])
         ->name('tasks.list')
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
     Route::get('tasks/{task}', [TasksController::class, 'task'])
         ->name('tasks.task')
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
     Route::post('tasks/create', CreateTaskPageController::class)
         ->name('tasks.create-task');
+
     Route::post('tasks/{task}/start', StartTaskPageController::class)
         ->name('tasks.start');
+
     Route::post('tasks/{task}/block', BlockTaskPageController::class)
         ->name('tasks.block');
+
     Route::post('tasks/{task}/cancel', CancelTaskPageController::class)
         ->name('tasks.cancel');
+
     Route::post('tasks/{task}/waits', AddTaskWaitPageController::class)
         ->name('tasks.add-wait');
+
     Route::post('tasks/{task}/waits/remove', RemoveTaskWaitPageController::class)
         ->name('tasks.remove-wait');
+
     Route::post('tasks/{task}/waits/waive', SkipTaskWaitPageController::class)
         ->name('tasks.waive-wait');
 });

@@ -22,6 +22,7 @@ final class DocumentSummariesTest extends TestCase
     public function test_a_document_read_by_its_id_is_summed_up_from_its_current_revision(): void
     {
         $this->journal->owner();
+
         $document = $this->journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
         );

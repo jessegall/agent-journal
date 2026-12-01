@@ -9,6 +9,8 @@ use App\Exceptions\WorkerReplaced;
 use App\Hosts\Exceptions\HostProtocolUnsupported;
 use App\Hosts\Protocol\HostInstructionType;
 use App\Hosts\Protocol\HostProtocol;
+use App\Hosts\Protocol\Payloads\HostContainerRunsPayload;
+use App\Hosts\Protocol\Payloads\HostLimitedPlanPayload;
 use App\Hosts\Values\HostInstructionBody;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Hosts\HostProcess;
@@ -111,6 +113,23 @@ final readonly class HostInstructionPlacement
         $host = $this->orderingHost($hostId);
 
         return $this->place($host, null, HostInstructionBody::from($type, $payload, $source), $expirySeconds);
+    }
+
+    /**
+     * An instruction about the host as a whole whose runs take their own time: its claim gets the usual time, then
+     * as long as its runs may take.
+     *
+     * @throws HostProtocolRefused
+     */
+    public function forHostRuns(
+        string $hostId,
+        HostInstructionSource $source,
+        HostInstructionType $type,
+        HostContainerRunsPayload|HostLimitedPlanPayload $payload,
+    ): HostInstruction {
+        $expirySeconds = self::INSTRUCTION_SECONDS + RunDurations::secondsOf($payload);
+
+        return $this->forHost($hostId, $source, $type, $payload->toArray(), $expirySeconds);
     }
 
     /**

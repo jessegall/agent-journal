@@ -53,7 +53,11 @@ final readonly class SkillAvailability
             return 'disabled';
         }
 
-        return $this->accessOf($key->key) === SkillAccess::None ? 'not-assigned' : null;
+        if ($this->accessOf($key->key) === SkillAccess::None) {
+            return 'not-assigned';
+        }
+
+        return null;
     }
 
     /**

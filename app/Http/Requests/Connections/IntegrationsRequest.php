@@ -17,8 +17,16 @@ final class IntegrationsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'cursor' => ['nullable', 'string', 'max:500'],
-            'service' => ['nullable', 'string', 'max:100'],
+            'cursor' => [
+                'nullable',
+                'string',
+                'max:500',
+            ],
+            'service' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
         ];
     }
 

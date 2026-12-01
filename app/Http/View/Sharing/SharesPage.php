@@ -44,9 +44,11 @@ final class SharesPage extends Data
     {
         $found = Share::findListPage($this->filters->toFilters(), self::ROWS);
         $rows = array_slice($found, 0, self::ROWS);
+
         $gatewayKeys = ShareGatewayConfiguration::resolveGatewayKeysOf(array_values(array_unique(
             array_filter(array_map(fn (Share $share) => $share->share_gateway_configuration_id, $rows)),
         )));
+
         $last = $rows === [] ? null : $rows[array_key_last($rows)];
 
         return new ShareList(

@@ -358,6 +358,7 @@ final readonly class HelperMounts
         $isHelper = $mounts == [ManifestMount::scratch(self::HELPER_WORKSPACE)]
             || (count($mounts) === 1 && $mounts[0]->type === HostMountType::Bind
                 && $mounts[0]->target === self::HELPER_WORKSPACE);
+
         $isSession = $mounts !== [] && $mounts[0] == ManifestMount::scratch(self::SCRATCH_FOLDER)
             && array_all(array_slice($mounts, 1), fn (ManifestMount $mount) => $mount->type === HostMountType::Bind
                 && preg_match(self::PROJECT_FOLDER, $mount->target) === 1);

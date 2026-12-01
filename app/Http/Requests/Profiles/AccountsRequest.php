@@ -21,10 +21,26 @@ final class AccountsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'add' => ['nullable', 'in:0,1'],
-            'page' => ['nullable', 'integer', 'min:1'],
-            'usage_page' => ['nullable', 'integer', 'min:1'],
-            'back' => ['nullable', 'string', 'max:200', 'regex:#\A/(?!/)[A-Za-z0-9/?=&._-]*\z#'],
+            'add' => [
+                'nullable',
+                'in:0,1',
+            ],
+            'page' => [
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+            'usage_page' => [
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+            'back' => [
+                'nullable',
+                'string',
+                'max:200',
+                'regex:#\A/(?!/)[A-Za-z0-9/?=&._-]*\z#',
+            ],
         ];
     }
 
@@ -33,7 +49,11 @@ final class AccountsRequest extends FormRequest
      */
     public function account(): string|null
     {
-        return $this->hasRouteValue('account') ? strtolower($this->routeText('account')) : null;
+        if ($this->hasRouteValue('account')) {
+            return strtolower($this->routeText('account'));
+        }
+
+        return null;
     }
 
     public function isAdding(): bool
@@ -53,6 +73,10 @@ final class AccountsRequest extends FormRequest
 
     public function back(): string|null
     {
-        return $this->filled('back') ? $this->string('back')->toString() : null;
+        if ($this->filled('back')) {
+            return $this->string('back')->toString();
+        }
+
+        return null;
     }
 }

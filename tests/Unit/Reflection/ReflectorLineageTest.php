@@ -91,7 +91,7 @@ final class ReflectorLineageTest extends TestCase
         $parameters = Reflector::of(DefaultsParcel::class)->constructor()->get()->parameters();
         $stamp = Reflector::of(DefaultsParcel::class)->method('stamp')->parameters();
 
-        $this->assertSame('self::LIMIT', $parameters[0]->defaultConstantName()->get());
+        $this->assertSame(DefaultsParcel::class.'::LIMIT', $parameters[0]->defaultConstantName()->get());
         $this->assertSame(3, $parameters[0]->defaultValue());
         $this->assertTrue($parameters[1]->defaultConstantName()->isEmpty());
         $this->assertSame('parcel', $parameters[1]->defaultValue());

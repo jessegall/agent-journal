@@ -63,7 +63,7 @@ final class CommitHeldStartRefusalsTest extends TestCase
         $command = new StartProfileMainCommand(
             TestSelections::requestId(),
             $main->id,
-            ProfileKey::from('journal-main'),
+            ProfileKey::from('agent'),
             ModelSelection::fromInput('default'),
             'claude-code',
         );

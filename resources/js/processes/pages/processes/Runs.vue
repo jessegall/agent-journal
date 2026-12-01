@@ -4,12 +4,12 @@ import EmptyState from "@library/EmptyState";
 import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
 import { run as runRoute } from "@generated/routes/processes";
-import type { RunsPage } from "@library/CoreTypes";
+import type { RunListPage } from "@library/CoreTypes";
 
 /**
  * The caller's newest process runs, each with the operations it ran, its mode and when it started.
  */
-defineProps<{ runs: NonNullable<RunsPage["runs"]> }>();
+defineProps<{ runs: NonNullable<RunListPage["runs"]> }>();
 
 setLayoutProps({ title: "Runs" });
 </script>

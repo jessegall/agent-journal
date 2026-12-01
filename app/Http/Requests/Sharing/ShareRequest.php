@@ -44,7 +44,11 @@ final class ShareRequest extends FormRequest
      */
     public function chosenTab(string $firstTab): string
     {
-        return $this->filled('tab') ? $this->string('tab')->toString() : $firstTab;
+        if ($this->filled('tab')) {
+            return $this->string('tab')->toString();
+        }
+
+        return $firstTab;
     }
 
     /**

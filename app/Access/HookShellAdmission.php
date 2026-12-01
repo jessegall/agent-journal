@@ -64,6 +64,7 @@ final readonly class HookShellAdmission implements HookDecider
         // A contained session's lines run in the folder of the project its agent works in now, when its start mounted
         // it; the driver may still report the folder it started in.
         $target = $this->access->target();
+
         $workspace = $isContained ? $this->policies->policyFor($target->sessionId)
             ->execution->folderOf(Agent::resolveProjectOf($target->agentId)) : $folder;
 

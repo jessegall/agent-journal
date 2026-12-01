@@ -19,7 +19,10 @@ final class SetSkillAccessRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'access' => ['required', Rule::enum(SkillAccess::class)],
+            'access' => [
+                'required',
+                Rule::enum(SkillAccess::class),
+            ],
         ];
     }
 

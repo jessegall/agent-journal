@@ -93,6 +93,7 @@ final class PlansPage extends Data
         $this->plans = Lazy::closure(fn () => $this->resolvePlans());
         $this->reader = Lazy::closure(fn () => $this->resolveReader());
         $this->phase = Lazy::closure(fn () => $this->phaseRequest === null ? null : $this->phaseRead->read($this->phaseRequest));
+
         $this->planTask = Lazy::closure(
             fn () => $this->planTaskRequest === null ? null : $this->planTaskRead->read($this->planTaskRequest),
         );

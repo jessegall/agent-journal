@@ -330,6 +330,27 @@ final readonly class PhpProtocolRenderer
             $payload = $traits->payload === null ? '' : ', '.$this->dataName($traits->payload).' $payload';
             $array = $traits->payload === null ? '[]' : '$payload->toArray()';
 
+            if ($traits->isHostWide() && $traits->lastsForItsRuns) {
+                $methods[] = <<<PHP
+                        /**
+                         * Places the {$type} instruction on the host, to be claimed within the usual time and answered
+                         * within its runs' own deadlines after that.
+                         *
+                         * @throws HostProtocolRefused
+                         */
+                        public function {$method}(
+                            string \$hostId,
+                            HostInstructionSource \$source{$payload},
+                        ): HostInstruction {
+                            \$type = HostInstructionType::{$case};
+
+                            return \$this->placement->forHostRuns(\$hostId, \$source, \$type, \$payload);
+                        }
+                    PHP;
+
+                continue;
+            }
+
             if ($traits->isHostWide()) {
                 $methods[] = <<<PHP
                         /**

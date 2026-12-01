@@ -86,6 +86,10 @@ final class RunPage extends Data
     {
         $result = OutputAssessment::findLatestOf($part);
 
-        return $result === null ? [] : array_map(ProblemData::fromProblem(...), $result->problems->items());
+        if ($result === null) {
+            return [];
+        }
+
+        return array_map(ProblemData::fromProblem(...), $result->problems->items());
     }
 }

@@ -31,6 +31,7 @@ final readonly class InterruptAgentHandler implements CommandHandler
     public function handle(InterruptAgentCommand $command): DriverReceipt
     {
         $target = $command->target();
+
         $request = $this->requests->append(
             $target,
             DriverOperation::Interrupt,

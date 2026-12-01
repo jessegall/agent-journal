@@ -73,7 +73,7 @@ final class ProblemSourcesTest extends TestCase
     public function test_an_answer_on_another_route_keeps_the_link_error_and_one_on_its_route_clears_it(): void
     {
         $host = $this->journal->enrolledHost()->hostId;
-        $this->journal->asSystem(new RecordHostCallFailureCommand($host, self::ROUTE, 0, 'refused'));
+        $this->journal->asSystem(new RecordHostCallFailureCommand($host, self::ROUTE, 500, 'boom'));
         $subject = new ProblemSubject(ProblemType::HostLink, $host);
 
         $this->journal->asSystem(new RecordHostCallAnsweredCommand($host, '/host/heartbeat', []));
@@ -81,7 +81,7 @@ final class ProblemSourcesTest extends TestCase
         $this->journal->asSystem(new RecordHostCallAnsweredCommand($host, self::ROUTE.'?limit=10', []));
         $cleared = $this->check($subject, $this->scan(95));
 
-        $this->assertSame(ProblemReason::CallUnreachable, $kept->observation?->reasonCode);
+        $this->assertSame(ProblemReason::CallRefused, $kept->observation?->reasonCode);
         $this->assertSame(ProblemCheckType::Absent, $cleared->type);
     }
 

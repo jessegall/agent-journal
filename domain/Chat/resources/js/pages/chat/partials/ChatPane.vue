@@ -433,7 +433,7 @@ watch(isShown, readOnOpen);
                     fill
                     icon="account"
                     title="No accounts yet"
-                    text="Agents run on an account. Add a Claude Code or Codex account so they can start work."
+                    text="Agents run on an account. Add one so they can start work."
                 >
                     <Button variant="primary" :href="chat.addAccountAddress">Add account</Button>
                 </EmptyState>

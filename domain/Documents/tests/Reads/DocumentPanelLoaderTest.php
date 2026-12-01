@@ -31,6 +31,7 @@ final class DocumentPanelLoaderTest extends TestCase
         parent::setUp();
 
         $this->journal->owner();
+
         $this->created = $this->journal->asOwner(
             new CreateDocumentCommand('Design', 'What we build', "# Design\n\nThe plan.", TestProjects::local()->id),
         );
@@ -47,6 +48,7 @@ final class DocumentPanelLoaderTest extends TestCase
             ['Design', (string) $this->created->number, true],
             [$byNumber->title, $byNumber->number, str_contains($byNumber->bodyHtml, '<h1')],
         );
+
         $this->assertEquals($byNumber, $byId);
     }
 
@@ -58,6 +60,7 @@ final class DocumentPanelLoaderTest extends TestCase
             fn () => $loader(DocumentPanelInput::validateAndCreate(['recordKey' => '01jzzzzzzzzzzzzzzzzzzzzzzz'])),
             DocumentMissing::class,
         );
+
         $this->assertThrows(
             fn () => DocumentPanelInput::validateAndCreate(['recordKey' => '../7']),
             ValidationException::class,

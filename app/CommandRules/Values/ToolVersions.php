@@ -56,7 +56,11 @@ final readonly class ToolVersions
             return null;
         }
 
-        return preg_match('/^go (\d+\.\d+)/m', $code->file($relative), $match) === 1 ? $match[1] : null;
+        if (preg_match('/^go (\d+\.\d+)/m', $code->file($relative), $match) === 1) {
+            return $match[1];
+        }
+
+        return null;
     }
 
     /**

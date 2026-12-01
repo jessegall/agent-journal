@@ -26,6 +26,7 @@ final class IndexGetTest extends GuardedRouteEntryTestCase
     public function test_the_list_sends_the_sequences_and_reads_none(): void
     {
         $journal = $this->journal->owner()->installProfiles();
+
         $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
             new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),
         ], TestProjects::localOwner()->key()));

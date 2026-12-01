@@ -105,6 +105,7 @@ final readonly class SignInCompletion
         if (! Account::hasStartDefaultForJournal()) {
             $account->becomeStartDefault();
         }
+
         $this->notices->closeOpen($driver, $now);
     }
 

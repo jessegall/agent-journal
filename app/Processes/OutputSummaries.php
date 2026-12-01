@@ -80,9 +80,11 @@ final readonly class OutputSummaries
         if ($result === null) {
             $request = $this->assessments->pairOf($part) === [] ? CommandRequest::findOpenOfOperation($part->operation) : null;
 
-            return $this->rules->registry()->needsReader($part->operation) && $request !== null
-                ? PartResult::noReader($request->id)
-                : PartResult::unread();
+            if ($this->rules->registry()->needsReader($part->operation) && $request !== null) {
+                return PartResult::noReader($request->id);
+            }
+
+            return PartResult::unread();
         }
 
         $codes = array_map(fn (OutputProblem $problem) => $problem->code->value, $result->problems->items());

@@ -29,6 +29,7 @@ use App\Models\Hosts\HostProcess;
 use App\Models\Inboxes\Inbox;
 use App\Models\Inboxes\InboxMember;
 use App\Models\Projects\ProjectBinding;
+use App\Sessions\AgentClientSettings;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Support\ActorReference;
 use App\Values\ProfileKey;
@@ -130,7 +131,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
                 $process->status, HostInstruction::query()->count()],
         );
         $this->assertContains('JOURNAL_URL={host:JOURNAL_URL}', $environment);
-        $this->assertContains('JOURNAL_PROFILE=main-agent', $environment);
+        $this->assertContains(AgentClientSettings::PROFILE.'=agent', $environment);
         $this->assertMatchesRegularExpression('/^JOURNAL_START_TOKEN=.+$/m', implode("\n", $environment));
         $this->assertMatchesRegularExpression('/^JOURNAL_PROFILE_REVISION=\d+$/m', implode("\n", $environment));
     }

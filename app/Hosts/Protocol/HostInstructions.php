@@ -289,16 +289,19 @@ final readonly class HostInstructions
     }
 
     /**
-     * Places the run_limited instruction on the host.
+     * Places the run_limited instruction on the host, to be claimed within the usual time and answered
+     * within its runs' own deadlines after that.
      *
      * @throws HostProtocolRefused
      */
-    public function runLimited(string $hostId, HostInstructionSource $source, HostLimitedPlanPayload $payload): HostInstruction
-    {
-        $expirySeconds = HostInstructionPlacement::INSTRUCTION_SECONDS + $payload->runSeconds();
-        $body = $payload->toArray();
+    public function runLimited(
+        string $hostId,
+        HostInstructionSource $source,
+        HostLimitedPlanPayload $payload,
+    ): HostInstruction {
+        $type = HostInstructionType::RunLimited;
 
-        return $this->placement->forHost($hostId, $source, HostInstructionType::RunLimited, $body, $expirySeconds);
+        return $this->placement->forHostRuns($hostId, $source, $type, $payload);
     }
 
     /**
@@ -312,17 +315,19 @@ final readonly class HostInstructions
     }
 
     /**
-     * Places the run_containers instruction on the host, to be claimed within the usual time and answered within its runs'
-     * own deadlines after that.
+     * Places the run_containers instruction on the host, to be claimed within the usual time and answered
+     * within its runs' own deadlines after that.
      *
      * @throws HostProtocolRefused
      */
-    public function runContainers(string $hostId, HostInstructionSource $source, HostContainerRunsPayload $payload): HostInstruction
-    {
-        $expirySeconds = HostInstructionPlacement::INSTRUCTION_SECONDS + $payload->runSeconds();
-        $body = $payload->toArray();
+    public function runContainers(
+        string $hostId,
+        HostInstructionSource $source,
+        HostContainerRunsPayload $payload,
+    ): HostInstruction {
+        $type = HostInstructionType::RunContainers;
 
-        return $this->placement->forHost($hostId, $source, HostInstructionType::RunContainers, $body, $expirySeconds);
+        return $this->placement->forHostRuns($hostId, $source, $type, $payload);
     }
 
     /**

@@ -39,6 +39,7 @@ final readonly class DocumentResolver implements DocumentResolverContract
         $matching = fn (Builder|HasOneOrMany $revisions) => self::closedMatching($revisions, $words->get());
 
         $matches = $this->matching($filters);
+
         $documents = (clone $matches)
             ->when(
                 $filters->searches(),

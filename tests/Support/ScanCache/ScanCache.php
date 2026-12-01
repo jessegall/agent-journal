@@ -39,6 +39,13 @@ final class ScanCache
     private static array $loaded = [];
 
     /**
+     * The cache folders this process already cleared of their scan's older code.
+     *
+     * @var array<string, true>
+     */
+    private static array $cleared = [];
+
+    /**
      * Lets go of the cache files read into memory; a later scan reads its file from disk again.
      */
     public static function forget(): void
@@ -83,7 +90,7 @@ final class ScanCache
     {
         // A file changed earlier in this process must be stated afresh, not from PHP's stat cache.
         clearstatcache();
-        $cachePrefix = self::cachePrefixFor($scan);
+        $cacheFolder = self::cacheFolderFor($scan);
         $folders = [];
 
         foreach ($paths as $path) {
@@ -93,7 +100,7 @@ final class ScanCache
         $byFile = array_fill_keys($paths, []);
 
         foreach ($folders as $folder => $files) {
-            $cacheFile = $cachePrefix.'-'.substr(sha1($folder), 0, 12).'.cache';
+            $cacheFile = $cacheFolder.'/'.substr(sha1($folder), 0, 12).'.cache';
 
             foreach (self::findingsInFolder($scan, $files, $cacheFile) as $path => $findings) {
                 $byFile[$path] = $findings;
@@ -172,18 +179,17 @@ final class ScanCache
     }
 
     /**
+     * The folder of the scan's cache files: one folder per scan, and in it one per version of the scan's code, so a
+     * changed scan never reads the findings of its old self.
+     *
      * @param  FileScan<mixed>  $scan
      */
-    private static function cachePrefixFor(FileScan $scan): string
+    private static function cacheFolderFor(FileScan $scan): string
     {
-        // The scan's own code is part of the key, so a changed scan never reads the findings of its old self.
         $code = Reflector::of($scan)->fileName()->map(fn (string $file) => (string) sha1_file($file))->getOrElse('');
+        $key = preg_replace('/[^a-z0-9_.-]+/i', '-', $scan->key());
 
-        return dirname(__DIR__, 3).'/storage/framework/testing/scan-cache/'.preg_replace(
-            '/[^a-z0-9_.-]+/i',
-            '-',
-            $scan->key(),
-        ).'-'.substr($code, 0, 12);
+        return dirname(__DIR__, 3).'/storage/framework/testing/scan-cache/'.$key.'/'.(substr($code, 0, 12) ?: 'none');
     }
 
     /**
@@ -213,9 +219,31 @@ final class ScanCache
             @mkdir(dirname($cacheFile), 0777, true);
         }
 
+        self::removeOlderVersions($cacheFile);
         $temporary = $cacheFile.'.'.getmypid().'.'.bin2hex(random_bytes(4));
         file_put_contents($temporary, serialize($findings));
         rename($temporary, $cacheFile);
         self::$loaded[$cacheFile] = $findings;
+    }
+
+    /**
+     * Removes, once a process, the folders of the scan's older code, which no scan reads again.
+     */
+    private static function removeOlderVersions(string $cacheFile): void
+    {
+        $current = dirname($cacheFile);
+
+        if (isset(self::$cleared[$current])) {
+            return;
+        }
+
+        self::$cleared[$current] = true;
+
+        foreach (glob(dirname($current).'/*', GLOB_ONLYDIR) ?: [] as $older) {
+            if ($older !== $current) {
+                array_map(fn (string $file) => @unlink($file), glob("{$older}/*") ?: []);
+                @rmdir($older);
+            }
+        }
     }
 }

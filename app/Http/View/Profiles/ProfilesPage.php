@@ -65,7 +65,11 @@ final class ProfilesPage extends Data
 
     private function resolveShown(): ProfileDetail|null
     {
-        return $this->request->isShowingOne() ? $this->detailOf($this->request->shownKey()) : null;
+        if ($this->request->isShowingOne()) {
+            return $this->detailOf($this->request->shownKey());
+        }
+
+        return null;
     }
 
     /**

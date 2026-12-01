@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Support;
 
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\Architecture\Support\ParsedFile;
 use Tests\Support\ScanCache\FileScan;
@@ -31,9 +32,8 @@ final class ScanCacheTest extends TestCase
 
     protected function tearDown(): void
     {
-        $cacheFiles = glob(storage_path("framework/testing/scan-cache/{$this->key}*")) ?: [];
-        array_map(unlink(...), [...glob("{$this->folder}/*") ?: [], ...$cacheFiles]);
-        rmdir($this->folder);
+        File::deleteDirectory(storage_path("framework/testing/scan-cache/{$this->key}"));
+        File::deleteDirectory($this->folder);
 
         parent::tearDown();
     }
@@ -79,11 +79,25 @@ final class ScanCacheTest extends TestCase
         ScanCache::forget();
         $parsedBefore = ScanCache::parsedFiles();
 
-        $entries = glob(storage_path("framework/testing/scan-cache/{$this->key}*"));
+        $entries = glob(storage_path("framework/testing/scan-cache/{$this->key}/*/*"));
 
         $this->assertCount(1, $entries);
         $this->assertSame(['// one'], ScanCache::findings($this->scan(), [$first]));
         $this->assertSame($parsedBefore, ScanCache::parsedFiles());
+    }
+
+    public function test_a_scan_removes_the_files_its_older_code_wrote(): void
+    {
+        $path = "{$this->folder}/note.php";
+        file_put_contents($path, '<?php // one');
+        $older = storage_path("framework/testing/scan-cache/{$this->key}/000000000000/000000000000.cache");
+        File::ensureDirectoryExists(dirname($older));
+        file_put_contents($older, serialize([]));
+
+        ScanCache::findings($this->scan(), [$path]);
+
+        $this->assertFileDoesNotExist($older);
+        $this->assertCount(1, glob(storage_path("framework/testing/scan-cache/{$this->key}/*/*")) ?: []);
     }
 
     /**

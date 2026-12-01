@@ -193,7 +193,10 @@ final class AgentStatusDecision
         };
 
         // A held session can still be ended, whatever the hold waits on.
-        $actions = $evidence->canStop ? [StatusAction::of(StatusActionType::Stop), ...$copy->actions] : $copy->actions;
+        $actions = $evidence->canStop ? [
+            StatusAction::of(StatusActionType::Stop),
+            ...$copy->actions,
+        ] : $copy->actions;
 
         return self::labelled($state, $copy->label, $evidence, $actions, null, $copy->reason);
     }

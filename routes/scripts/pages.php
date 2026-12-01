@@ -6,14 +6,14 @@ use App\Accounts\AccountOwnerCheck;
 use App\Http\Controllers\Pages\CheckDraftPageController;
 use App\Http\Controllers\Pages\SaveDraftPageController;
 use App\Http\Controllers\ProfileScriptController;
-use App\Navigation\RoutedPages;
+use App\Navigation\DeclaredPages;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::get('scripts/{profile}', ProfileScriptController::class)
         ->name('scripts.profile-script')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::post('scripts/{profile}/draft/check', CheckDraftPageController::class)
         ->name('scripts.check-draft')
         ->middleware('journal.check:'.AccountOwnerCheck::class);

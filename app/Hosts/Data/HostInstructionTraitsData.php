@@ -10,8 +10,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * What protocol/host.json says of one instruction type: whether it is about one process or the host, the process type it
- * needs, the type of its payload (none for an instruction that carries none), and what it does to its process and after a
- * restart.
+ * needs, the type of its payload (none for an instruction that carries none), what it does to its process and after a
+ * restart, and whether it waits for its runs' own deadlines beyond the usual time to be claimed.
  */
 #[MapInputName(SnakeCaseMapper::class)]
 final class HostInstructionTraitsData extends Data
@@ -25,6 +25,7 @@ final class HostInstructionTraitsData extends Data
         public readonly bool $isInput = false,
         public readonly bool $endsProcess = false,
         public readonly bool $isRepeatable = false,
+        public readonly bool $lastsForItsRuns = false,
         // Left out, an instruction is offered again after a restart unless it is an input.
         public readonly bool|null $offeredAgainAfterRestart = null,
     ) {}

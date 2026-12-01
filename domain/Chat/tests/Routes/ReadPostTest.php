@@ -42,10 +42,12 @@ final class ReadPostTest extends GuardedRouteEntryTestCase
     public function test_two_messages_read_at_once_each_run_under_a_key_of_their_own(): void
     {
         [$first, $second] = $this->questionsOfAda($this->journal, ['Which port?', 'Which host?']);
+
         $call = RouteCall::recorded('chat-read', [
             '01JPAGEREQUESTINBOX0000000' => Message::query()->findOrFail($first)->inbox_id,
             '01JPAGEREQUESTMESSAGE00000' => $first,
         ])->headers(['Idempotency-Key' => strtolower((string) Str::ulid())]);
+
         $call->payload([...$call->payload, 'messageIds' => [$first, $second]]);
 
         $this->assertReachedAndDispatchesItsCommands($this->readOf($this->readOf($call, $first), $second));

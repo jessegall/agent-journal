@@ -136,7 +136,13 @@ final readonly class QueuedPart implements SpawnablePart
         $descriptors = $this->descriptors();
 
         foreach ($this->fileRedirects() as $redirect) {
-            $descriptors[$redirect->descriptor] = $redirect->descriptor === 0 ? ['pipe', 'r'] : ['pipe', 'w'];
+            $descriptors[$redirect->descriptor] = $redirect->descriptor === 0 ? [
+                'pipe',
+                'r',
+            ] : [
+                'pipe',
+                'w',
+            ];
         }
 
         return $descriptors;
@@ -179,7 +185,11 @@ final readonly class QueuedPart implements SpawnablePart
     {
         $target = $this->text($redirect->target);
 
-        return str_starts_with($target, '/') ? $target : rtrim($this->context->workingFolder, '/').'/'.$target;
+        if (str_starts_with($target, '/')) {
+            return $target;
+        }
+
+        return rtrim($this->context->workingFolder, '/').'/'.$target;
     }
 
     /**

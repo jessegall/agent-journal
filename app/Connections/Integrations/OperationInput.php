@@ -113,7 +113,10 @@ final readonly class OperationInput
      */
     private function isAppendingSlot(array $part): bool
     {
-        return array_keys($part) === [self::SLOT_INPUT, self::SLOT_APPEND]
+        return array_keys($part) === [
+            self::SLOT_INPUT,
+            self::SLOT_APPEND,
+        ]
             && is_string($part[self::SLOT_INPUT])
             && is_string($part[self::SLOT_APPEND]);
     }

@@ -9,6 +9,7 @@ use App\Models\Inboxes\Inbox;
 use App\Models\Messages\Message;
 use App\Models\Messages\MessageReadEntry;
 use App\Sessions\Contracts\AgentDirectory;
+use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MessageEntryData;
 use Domain\Chat\Enums\DeliveryStatus;
@@ -73,9 +74,11 @@ final class DeliveryStatusesTest extends TestCase
 
     public function test_a_message_keeps_each_line_its_writer_made(): void
     {
-        [$chat] = $this->sent("ok\nThe sea is vast.");
+        $text = "ok\nThe sea is vast.";
+        [$chat] = $this->sent($text);
 
-        $this->assertStringContainsString('<br />', $this->shown($chat)->bodyHtml);
+        $this->assertSame(MarkdownText::messageHtmlOf($text), $this->shown($chat)->bodyHtml);
+        $this->assertNotSame(MarkdownText::safeHtmlOf($text), $this->shown($chat)->bodyHtml);
     }
 
     /**

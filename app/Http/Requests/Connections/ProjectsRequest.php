@@ -17,15 +17,31 @@ final class ProjectsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'shown' => ['nullable', 'string', 'ulid'],
-            'assignedPage' => ['nullable', 'integer', 'min:1'],
-            'otherPage' => ['nullable', 'integer', 'min:1'],
+            'shown' => [
+                'nullable',
+                'string',
+                'ulid',
+            ],
+            'assignedPage' => [
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+            'otherPage' => [
+                'nullable',
+                'integer',
+                'min:1',
+            ],
         ];
     }
 
     public function shown(): string|null
     {
-        return $this->filled('shown') ? $this->string('shown')->toString() : null;
+        if ($this->filled('shown')) {
+            return $this->string('shown')->toString();
+        }
+
+        return null;
     }
 
     public function assignedPage(): int

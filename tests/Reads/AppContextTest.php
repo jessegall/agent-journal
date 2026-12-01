@@ -53,7 +53,7 @@ final class AppContextTest extends TestCase
             $this->app->make(InstalledVersion::class)->label(),
             $this->resolved($props['installation'])['version'],
         );
-        $this->assertSame(['name', 'version'], array_keys($this->resolved($props['installation'])));
+        $this->assertSame(['name', 'version', 'canRunOnMachine'], array_keys($this->resolved($props['installation'])));
         $this->assertArrayNotHasKey('navigation', $props);
         $this->assertArrayNotHasKey('navigationCounts', $props);
     }
@@ -132,7 +132,7 @@ final class AppContextTest extends TestCase
         $props = $this->props();
 
         $this->assertSame('inbox-member', $this->resolved($props['viewer'])['type']);
-        $this->assertSame(['name', 'version'], array_keys($this->resolved($props['installation'])));
+        $this->assertSame(['name', 'version', 'canRunOnMachine'], array_keys($this->resolved($props['installation'])));
         $this->assertInstanceOf(LiveProp::class, $props['navigation']);
         $this->assertArrayNotHasKey('navigationCounts', $props);
     }

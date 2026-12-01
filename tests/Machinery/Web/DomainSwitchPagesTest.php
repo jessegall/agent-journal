@@ -37,12 +37,13 @@ final class DomainSwitchPagesTest extends TestCase
         $this->journal->installProfiles()->owner();
     }
 
-    public function test_pages_and_actions_of_a_switched_off_domain_answer_not_found_and_others_stay(): void
+    public function test_a_switched_off_domain_s_page_leads_to_its_switch_its_actions_find_nothing_and_others_stay(): void
     {
         $plan = Plan::factory()->create(['title' => 'Kept', 'type' => PlanType::Build]);
         $this->switchDomainOff('plans');
 
-        $this->actingAs($this->journal->ownerUser())->get('/plans')->assertNotFound();
+        $this->actingAs($this->journal->ownerUser())->get('/plans')
+            ->assertRedirect(route('settings.settings', ['section' => DomainRegistry::switchKeyOf('Plans')], false));
         $this->actingAs($this->journal->ownerUser())->post("/plans/{$plan->number}/start")->assertNotFound();
         $this->actingAs($this->journal->ownerUser())->get('/rules')->assertOk();
     }

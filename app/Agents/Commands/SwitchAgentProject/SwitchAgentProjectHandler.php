@@ -43,6 +43,7 @@ final readonly class SwitchAgentProjectHandler implements CommandHandler
     public function handle(SwitchAgentProjectCommand $command): ProjectSwitched
     {
         $agent = Agent::query()->lockForUpdate()->findOrFail($command->dispatchedBy()->id);
+
         $grant = AgentProjectGrant::findOneOfAgentIn($agent->id, $command->projectId)
             ?? throw AgentProjectChangeRefused::notGranted($agent->name);
 
@@ -70,6 +71,7 @@ final readonly class SwitchAgentProjectHandler implements CommandHandler
         }
 
         $folder = $this->policies->policyFor($sessionId)->execution->folderOf($projectId);
+
         $this->instructions->selectFolder(
             $process->id,
             HostInstructionSource::keyed("select-folder:{$sessionId}:{$revision}"),
@@ -78,6 +80,7 @@ final readonly class SwitchAgentProjectHandler implements CommandHandler
 
         // The agent is told its new folder on its next hook; its driver may still report the folder it started in.
         $target = new StackTarget($agentId, $sessionId);
+
         $this->transactions->run(fn () => $this->stacks->push(
             $target,
             $this->states->makeAs(ProjectFolderState::class, new ProjectFolderStart($target, $folder)),

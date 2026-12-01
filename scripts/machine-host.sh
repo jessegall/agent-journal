@@ -56,9 +56,10 @@ enroll_machine() {
 }
 
 write_service() {
+    local tool_path plist="$HOME/Library/LaunchAgents/$2.plist"
+    tool_path=$(read_tool_path)
     mkdir -p "$HOME/Library/LaunchAgents"
-    fill_template scripts/machine-host/service.plist label="$2" folder="$1" home="$HOME" \
-        path="$(read_tool_path)" > "$HOME/Library/LaunchAgents/$2.plist"
+    fill_template scripts/machine-host/service.plist label="$2" folder="$1" home="$HOME" path="$tool_path" > "$plist"
 }
 
 # The PATH the host's agents inherit: this shell's, with the folders of claude and gh first.

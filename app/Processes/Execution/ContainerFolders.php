@@ -61,16 +61,23 @@ final readonly class ContainerFolders
         ], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], '/', []);
 
         if (is_string($process)) {
-            return ['', false];
+            return [
+                '',
+                false,
+            ];
         }
 
         $output = '';
+
         $process->drain(function (OutputStream $stream, string $bytes) use (&$output): void {
             $output .= $stream === OutputStream::Stdout ? $bytes : '';
         });
 
         $end = $process->wait();
 
-        return [$output, $end->hasStatus() && $end->code === 0];
+        return [
+            $output,
+            $end->hasStatus() && $end->code === 0,
+        ];
     }
 }

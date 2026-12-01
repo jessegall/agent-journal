@@ -73,12 +73,20 @@ final class DocumentsPage extends Data
 
     private function resolveDocuments(): LibraryList|null
     {
-        return $this->type->isForDocuments() ? $this->listOf($this->documentResolver->list($this->filters)) : null;
+        if ($this->type->isForDocuments()) {
+            return $this->listOf($this->documentResolver->list($this->filters));
+        }
+
+        return null;
     }
 
     private function resolveReports(): LibraryList|null
     {
-        return $this->type->isForReports() ? $this->listOf($this->reportResolver->list($this->filters)) : null;
+        if ($this->type->isForReports()) {
+            return $this->listOf($this->reportResolver->list($this->filters));
+        }
+
+        return null;
     }
 
     private function listOf(PublicationList $list): LibraryList

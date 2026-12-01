@@ -27,19 +27,19 @@ use App\Http\Controllers\Terminal\TakeTerminalControlController;
 use App\Http\Controllers\Terminal\TerminalControlReceiptController;
 use App\Http\Controllers\Terminal\TerminalFrameController;
 use App\Http\Controllers\Terminal\TerminalPageController;
-use App\Navigation\RoutedPages;
+use App\Navigation\DeclaredPages;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::get('/', HomeController::class)
         ->name('home')
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::get('web/runtimes', RuntimesController::class)
         ->name('web.runtimes')
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::get('web/agents/{agent}/terminal', TerminalPageController::class)
         ->name('web.terminal')
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::post('web/runtimes/{session}/release-hold', ResumeRuntimeController::class)
         ->name('web.release-runtime-hold');
     Route::post('web/runtimes/requests/{driver_request}/retry', RetryRuntimeRequestController::class)

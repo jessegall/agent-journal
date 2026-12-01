@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Navigation\RoutedPages;
+use App\Navigation\DeclaredPages;
 use Domain\Rules\Http\Controllers\ApproveRuleController;
 use Domain\Rules\Http\Controllers\DenyRuleController;
 use Domain\Rules\Http\Controllers\RulesController;
@@ -11,9 +11,11 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Rules'])->group(function (): void {
     Route::get('rules', RulesController::class)
         ->name('rules.list')
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
     Route::patch('rules/{rule}/approve', ApproveRuleController::class)
         ->name('rules.approve');
+
     Route::patch('rules/{rule}/deny', DenyRuleController::class)
         ->name('rules.deny');
 });

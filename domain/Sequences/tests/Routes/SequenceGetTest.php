@@ -26,6 +26,7 @@ final class SequenceGetTest extends GuardedRouteEntryTestCase
     public function test_the_sequence_asked_for_is_read_with_its_steps(): void
     {
         $journal = $this->journal->owner()->installProfiles();
+
         $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
             new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),
         ], TestProjects::localOwner()->key()));

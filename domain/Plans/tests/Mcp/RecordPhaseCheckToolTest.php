@@ -38,11 +38,7 @@ final class RecordPhaseCheckToolTest extends McpToolEntryTestCase
             ->addPhase('Design'))->phaseCalled('Design');
 
         return ToolCall::by($start)
-            ->arguments([
-                'phase_id' => $phase->id,
-                'receipt_id' => self::RECEIPT,
-                'request_key' => 'phase-check-1',
-            ])
+            ->arguments(['phase_id' => $phase->id, 'receipt_id' => self::RECEIPT, 'request_key' => 'phase-check-1'])
             ->reply(RecordPhaseCheckCommand::class, 'check-1')
             ->expects(RecordPhaseCheckCommand::class, ['phaseId' => $phase->id, 'receiptId' => self::RECEIPT]);
     }

@@ -94,7 +94,7 @@ final class ChildCommandTest extends TestCase
         $trusted = TrustedChildren::checked(CoreCommands::trustedChildren(), $this->registry());
 
         // Every edge is audited by hand when it is added, and this count is raised with it.
-        $this->assertCount(15, CoreCommands::trustedChildren());
+        $this->assertCount(16, CoreCommands::trustedChildren());
         $this->assertSame(
             CommandEntry::HostControl,
             $trusted->of(CheckDriverBuildHandler::class.'::handle', OpenHostProcessCommand::class)?->entry,

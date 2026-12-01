@@ -31,6 +31,7 @@ final class NewChatGetTest extends GuardedRouteEntryTestCase
                 ->missing('chat.conversation')
                 ->etc(),
         );
+
         $chats = Inbox::query()->unnamed()->count();
         $this->assertSame(0, $chats);
     }

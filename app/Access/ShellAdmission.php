@@ -353,6 +353,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         foreach ($classification->parts as $part) {
             if ($part->outputRequirement() === OutputRequirement::Full && ! $this->hasApprovedReader($part)) {
                 $operation = $part->contracts[0]->operation;
+
                 $this->commands->run(new OpenCommandRequestCommand(
                     $operation,
                     hash('sha256', $operation),

@@ -372,8 +372,8 @@ final readonly class MarkdownText
     }
 
     /**
-     * HTML for a chat message, made safe as any body, where each line break the writer made stays a line break, as a
-     * chat is written line by line.
+     * HTML for a message, made safe as any body, where each line break the writer made stays a line break, as a message
+     * is written line by line.
      */
     public static function messageHtmlOf(string $text): string
     {

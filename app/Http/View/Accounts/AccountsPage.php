@@ -75,6 +75,10 @@ final class AccountsPage extends Data
 
         $selected = $this->list->reader($this->chosen, $this->request->usagePage());
 
-        return $selected === null ? null : AccountReader::fromSelected($selected);
+        if ($selected === null) {
+            return null;
+        }
+
+        return AccountReader::fromSelected($selected);
     }
 }

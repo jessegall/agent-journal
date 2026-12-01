@@ -77,9 +77,6 @@
             "settings-connect"
         ]
     },
-    "connections.connect": {
-        "noDesign": "The design connects a project from Settings, which the settings-connect view compares."
-    },
     "rules.list": {
         "noDesign": "The design draws no Rules page yet."
     },
@@ -90,5 +87,11 @@
         "views": [
             "integrations"
         ]
+    },
+    "connections.projects.link": {
+        "noDesign": "Link a project is a panel of the Projects page, which the design draws no view of yet."
+    },
+    "accounts.skills": {
+        "noDesign": "The Skills page was built from the Design canvas; the comparison has no view of it yet."
     }
 }

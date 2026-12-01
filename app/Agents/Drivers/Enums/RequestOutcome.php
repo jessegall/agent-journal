@@ -25,7 +25,7 @@ enum RequestOutcome: string
     case Stopped = 'stopped';
 
     /**
-     * Why the request ended, in words for its chat, where the outcome says more than that it failed.
+     * Why the request ended, in words for its agent's conversation, where the outcome says more than that it failed.
      */
     public function explanation(): string|null
     {

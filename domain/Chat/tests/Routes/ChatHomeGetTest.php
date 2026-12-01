@@ -26,6 +26,7 @@ final class ChatHomeGetTest extends GuardedRouteEntryTestCase
     public function test_the_home_opens_the_newest_chat_by_its_inbox(): void
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent')->idleAgent('Agent 3', 'agent');
+
         $chats = $this->journal->fixtures(ChatFixtures::class)
             ->pairChatBetween('Owner', 'Agent 2')
             ->pairChatBetween('Owner', 'Agent 3');
@@ -45,6 +46,7 @@ final class ChatHomeGetTest extends GuardedRouteEntryTestCase
                 ->missing('chat.selectedInboxId')
                 ->etc(),
         );
+
         $chats = Inbox::query()->unnamed()->count();
         $this->assertSame(0, $chats);
     }

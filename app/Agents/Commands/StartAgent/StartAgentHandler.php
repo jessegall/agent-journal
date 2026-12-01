@@ -41,6 +41,7 @@ use App\Sessions\StartSessions;
 use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\WorkspaceIdentity;
 use App\Support\ContainerAdmission;
+use App\Values\MachineLogin;
 use App\Values\StackTarget;
 use App\Values\StartRequest;
 use Generator;
@@ -120,7 +121,7 @@ final readonly class StartAgentHandler implements CommandHandler
         }
 
         $login = $this->logins->forStart(
-            $runtime === null ? null : $agent->machineLoginOn(Host::query()->findOrFail($runtime->hostId)),
+            $this->machineLoginOf($agent, $runtime),
             $pinned,
             $request->selection->driver,
             $request->chosenAccount,
@@ -142,6 +143,7 @@ final readonly class StartAgentHandler implements CommandHandler
         $started->session->keepDriverLabel($record->driver_label);
         $this->pendingStarts->register($started->session, $login);
         $this->requestTurnOnHost($started);
+
         SessionPolicy::create(
             $started->session,
             $workspace,
@@ -149,6 +151,7 @@ final readonly class StartAgentHandler implements CommandHandler
             $agent->project_revision,
             AgentProjectGrant::resolveFrozenOfAgent($agent),
         );
+
         $record->startedAs($started->session);
         $this->pendingSecrets->keep($request->requestId, $started);
 
@@ -223,6 +226,20 @@ final readonly class StartAgentHandler implements CommandHandler
             null,
             $request->savesDriverType,
         );
+    }
+
+    /**
+     * The login of the agent's own machine a start there signs in with; none when it runs on no host or in a container.
+     */
+    private function machineLoginOf(Agent $agent, RuntimeIntent|null $runtime): MachineLogin|null
+    {
+        if ($runtime === null) {
+            return null;
+        }
+
+        $host = Host::query()->findOrFail($runtime->hostId);
+
+        return $agent->machineLoginOn($host);
     }
 
     /**

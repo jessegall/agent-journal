@@ -76,9 +76,11 @@ final class ProjectsPage extends Data
     ) {
         $this->projects = Lazy::closure(fn () => $this->listed());
         $this->shown = Lazy::closure(fn () => $this->isLinking ? null : $this->resolveShown());
+
         $this->connections = $this->isLinking
             ? Lazy::closure(fn () => $this->resolveConnections())
             : Optional::create();
+
         $this->remoteProjects = $this->isLinking
             ? Lazy::closure(fn () => $this->resolveRemoteProjects())
             : Optional::create();
@@ -98,10 +100,12 @@ final class ProjectsPage extends Data
 
         $assigned = Agent::findListedInProject($project->id, $this->request->assignedPage());
         $others = Agent::findListedOutsideProject($project->id, $this->request->otherPage());
+
         $changes = AgentProjectChange::findLatestOfAgents(array_map(
             fn (Agent $agent) => $agent->id,
             [...$assigned->items(), ...$others->items()],
         ));
+
         $places = $this->directory->locationsOfProject($project->id);
 
         return new ProjectReader(
@@ -131,6 +135,7 @@ final class ProjectsPage extends Data
     {
         $core = $this->settings->owner(SettingRegistry::CORE);
         $key = $this->core->remoteProjects->key;
+
         $setting = array_find(
             array_merge(...array_map(fn (SettingGroupData $group) => $group->settings, $core->groups)),
             fn (SettingData $each) => $each->identity->key === $key,

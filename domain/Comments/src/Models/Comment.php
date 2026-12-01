@@ -35,6 +35,7 @@ use Override;
  * @property string $submission_hash
  * @property CarbonImmutable $created_at
  * @property-read CommentAnchor|null $anchor
+ * @property-read ActorReference $author
  * @property-read mixed $place_label
  * @property-read mixed $target
  *
@@ -87,6 +88,16 @@ final class Comment extends JournalModel implements ReadableModel, Shareable
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * Who left the comment, as an actor.
+     *
+     * @return Attribute<ActorReference, never>
+     */
+    protected function author(): Attribute
+    {
+        return Accessor::get(fn () => ActorReference::fromStored($this->author_type, $this->author_id));
+    }
 
     /**
      * The record the comment is on.
@@ -147,14 +158,6 @@ final class Comment extends JournalModel implements ReadableModel, Shareable
     public static function shareRelations(): ShareRelationSet
     {
         return ShareRelationSet::none();
-    }
-
-    /**
-     * Who left the comment, as an actor.
-     */
-    public function author(): ActorReference
-    {
-        return ActorReference::fromStored($this->author_type, $this->author_id);
     }
 
     // ----------[ Scopes ]----------

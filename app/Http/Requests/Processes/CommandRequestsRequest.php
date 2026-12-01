@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Processes;
 
 use App\CommandRules\Enums\RequestStatus;
-use App\Http\View\Processes\RequestSort;
+use App\Processes\Enums\RequestSort;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -22,10 +22,25 @@ final class CommandRequestsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'search' => ['nullable', 'string', 'max:120'],
-            'status' => ['nullable', Rule::enum(RequestStatus::class)],
-            'sort' => ['nullable', Rule::enum(RequestSort::class)],
-            'page' => ['nullable', 'integer', 'min:1', 'max:'.self::LAST_PAGE],
+            'search' => [
+                'nullable',
+                'string',
+                'max:120',
+            ],
+            'status' => [
+                'nullable',
+                Rule::enum(RequestStatus::class),
+            ],
+            'sort' => [
+                'nullable',
+                Rule::enum(RequestSort::class),
+            ],
+            'page' => [
+                'nullable',
+                'integer',
+                'min:1',
+                'max:'.self::LAST_PAGE,
+            ],
         ];
     }
 
@@ -33,7 +48,11 @@ final class CommandRequestsRequest extends FormRequest
     {
         $words = trim($this->string('search')->toString());
 
-        return $words === '' ? null : $words;
+        if ($words === '') {
+            return null;
+        }
+
+        return $words;
     }
 
     public function status(): RequestStatus|null

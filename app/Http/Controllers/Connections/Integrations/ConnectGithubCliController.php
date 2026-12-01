@@ -24,20 +24,27 @@ final readonly class ConnectGithubCliController
      */
     private const int ANSWER_WAIT_MS = 12000;
 
-    #[Dispatches(StartGithubCliConnectCommand::class)]
     #[Dispatches(AttachGithubCliCommand::class)]
+    #[Dispatches(StartGithubCliConnectCommand::class)]
     #[Dispatches(ForgetGithubCliAnswerCommand::class)]
     public function __invoke(CommandBus $commands, HostAnswerWait $answers): RedirectResponse
     {
         $instructionId = $commands->run(new StartGithubCliConnectCommand());
         $answers->await($instructionId, self::ANSWER_WAIT_MS);
+        self::attachAndForgetAnswer($commands, $instructionId);
 
+        return back();
+    }
+
+    /**
+     * Attaches the account gh answered with, and forgets that answer, which holds its token, whether or not it attached.
+     */
+    private static function attachAndForgetAnswer(CommandBus $commands, string $instructionId): void
+    {
         try {
             $commands->run(new AttachGithubCliCommand($instructionId));
         } finally {
             $commands->run(new ForgetGithubCliAnswerCommand($instructionId));
         }
-
-        return back();
     }
 }

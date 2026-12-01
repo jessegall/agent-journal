@@ -47,8 +47,9 @@ final readonly class CommentResolver implements CommentResolverContract
             ->get();
 
         $shown = $comments->take($page->limit);
+
         $names = $this->labels->labelsFor(
-            array_values($shown->map(fn (Comment $comment) => $comment->author())->all()),
+            array_values($shown->map(fn (Comment $comment) => $comment->author)->all()),
         );
 
         return CommentList::from([
@@ -123,8 +124,8 @@ final readonly class CommentResolver implements CommentResolverContract
         Comment $comment,
         ActorNames $names,
     ): RecordCommentView|TextCommentView {
-        // An author the journal no longer knows, such as a removed person, is still a comment's author.
-        $author = $names->nameOf($comment->author()) ?? 'Someone who is gone';
+        // An author the journal no longer knows, such as a removed user, is still a comment's author.
+        $author = $names->nameOf($comment->author) ?? 'Someone who is gone';
         $details = CommentDetailsFactory::details($comment, $author);
 
         if ($comment->anchor === null) {

@@ -7,7 +7,6 @@ namespace Domain\Documents\Tests\Routes;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Http\Controllers\DocumentsController;
 use Domain\Documents\Tests\Fixtures\DocumentFixtures;
-use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -45,7 +44,10 @@ final class LibraryGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner()->installProfiles();
 
-        $this->actingAs($journal->ownerUser())->get(route('documents.library', ['type' => 'report', 'after' => 'invalid']))
+        $this->actingAs($journal->ownerUser())->get(route('documents.library', [
+            'type' => 'report',
+            'after' => 'invalid',
+        ]))
             ->assertSessionHasErrors('after');
     }
 

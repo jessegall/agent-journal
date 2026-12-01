@@ -95,7 +95,7 @@ final class SessionProcess extends JournalModel implements ReadableModel
     /**
      * A new start of the session's start on the selected account, waiting for its host.
      */
-    public static function create(
+    public static function createForAccount(
         AgentSession $session,
         SelectedAccount $account,
         TransportProfileType $transport = TransportProfileType::Mcp,
@@ -121,7 +121,7 @@ final class SessionProcess extends JournalModel implements ReadableModel
      * A new start of the session's start on the machine's own login, waiting for that machine's host; it keeps no
      * saved account.
      */
-    public static function createOnMachine(
+    public static function createForMachineLogin(
         AgentSession $session,
         MachineLogin $login,
         TransportProfileType $transport = TransportProfileType::Mcp,

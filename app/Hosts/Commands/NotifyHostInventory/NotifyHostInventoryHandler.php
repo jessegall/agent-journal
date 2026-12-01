@@ -94,6 +94,7 @@ final readonly class NotifyHostInventoryHandler implements CommandHandler
             $liveProcesses,
             fn (HostProcess $process) => $process->isLive() && ! $process->servesEndedSession(),
         );
+
         $heldContainers = array_map(fn (HostProcess $process) => $process->container_name, $stillLive);
 
         foreach (array_diff($inventory->containers, $heldContainers) as $leftContainer) {

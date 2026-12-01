@@ -14,7 +14,9 @@ use App\Support\Syntax\TreeParser;
 use App\Values\CommandRule;
 use App\Values\ExecutionContext;
 use App\Values\RuleBundle;
+use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
+use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -27,6 +29,14 @@ use Tests\TestCase;
 final class ApproveRuleBundleTest extends TestCase
 {
     use RefreshHookDatabase;
+
+    /**
+     * Rules, which the Notes test module requires.
+     */
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(RulesDomain::class);
+    }
 
     protected function setUp(): void
     {

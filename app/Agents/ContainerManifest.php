@@ -265,6 +265,7 @@ final readonly class ContainerManifest
             ...$rules->sessionMounts($sessionId, $resumedSessionId),
             ...array_map(fn (GrantedProject $project) => $project->mount, $projects),
         ];
+
         $masks = array_merge(...array_map(fn (GrantedProject $project) => $project->rules->workspaceMasks(
             Some::create($project->workspace),
             $project->mount->target,
@@ -307,7 +308,10 @@ final readonly class ContainerManifest
             return $profiled;
         }
 
-        return ["--select={$this->selected}", ...$profiled];
+        return [
+            "--select={$this->selected}",
+            ...$profiled,
+        ];
     }
 
     /**

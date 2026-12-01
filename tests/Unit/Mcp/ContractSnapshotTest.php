@@ -40,7 +40,7 @@ final class ContractSnapshotTest extends TestCase
         $modified->profiles->{'agent'}->docs_read->inputSchema->properties->revision->minimum = 2;
 
         self::assertSame(
-            ['main-agent/docs_read'],
+            ['agent/docs_read'],
             $snapshot->differences($recorded, json_encode($modified, JSON_THROW_ON_ERROR)),
         );
     }

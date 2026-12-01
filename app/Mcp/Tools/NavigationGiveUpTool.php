@@ -22,8 +22,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(true)]
 #[Name('navigation_give_up')]
-#[Dispatches(AbandonNavigationCommand::class)]
 #[VisibleToProfiles(DiscoveryProfile::Agent)]
+#[Dispatches(AbandonNavigationCommand::class)]
 #[Description(
     'Give up on a navigation request, saying why: its key script ends and the runtime stays held for the user.',
 )]

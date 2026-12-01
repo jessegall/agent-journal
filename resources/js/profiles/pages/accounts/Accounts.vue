@@ -72,7 +72,7 @@ function open(row: AccountRowData): void {
         <div class="relative h-full">
             <EmptyState
                 title="No accounts yet"
-                text="Agents run on an account. Add a Claude Code or Codex account so they can start work."
+                text="Agents run on an account. Add one so they can start work."
                 icon="account"
                 fill
                 data-accounts-empty
@@ -100,7 +100,7 @@ function open(row: AccountRowData): void {
             <template v-if="accounts.rows.length === 0">
                 <EmptyState
                     title="No accounts yet"
-                    text="Agents run on an account. Add a Claude Code or Codex account so they can start work."
+                    text="Agents run on an account. Add one so they can start work."
                     icon="account"
                 >
                     <Button size="small" @click="adding">Add account</Button>

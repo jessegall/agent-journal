@@ -22,7 +22,7 @@ use App\Http\Controllers\Skills\TurnSkillOffController;
 use App\Http\Controllers\Skills\TurnSkillOnController;
 use App\Http\Controllers\StartSignInController;
 use App\Http\Controllers\SubmitSignInCodeController;
-use App\Navigation\RoutedPages;
+use App\Navigation\DeclaredPages;
 use App\Text\StableKey;
 use Illuminate\Support\Facades\Route;
 
@@ -30,24 +30,24 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::get('accounts', AccountsController::class)
         ->name('accounts.accounts')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::get('accounts/profiles', ProfilesController::class)
         ->name('accounts.profiles')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::get('accounts/profiles/{profile}', ProfilesController::class)
         ->name('accounts.profile')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::get('skills', SkillsController::class)
         ->name('accounts.skills')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::get('skills/{skill}', SkillsController::class)
         ->name('accounts.skill')
         ->where('skill', StableKey::ROUTE_PATTERN)
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::post('skills/{skill}/on', TurnSkillOnController::class)
         ->name('accounts.skill-on')
         ->where('skill', StableKey::ROUTE_PATTERN)
@@ -63,12 +63,12 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::get('accounts/starts/{session}', AccountStartController::class)
         ->name('accounts.account-start')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::get('accounts/{account}', AccountsController::class)
         ->name('accounts.account')
         ->whereUlid('account')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::post('accounts/{account}/start-defaults', SetStartDefaultsController::class)
         ->name('accounts.start-defaults')
         ->middleware('journal.check:'.AccountOwnerCheck::class);

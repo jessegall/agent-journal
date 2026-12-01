@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Pages;
 
+use App\Http\View\Processes\RunListPage;
 use App\Http\View\Processes\RunOutcomePage;
 use App\Http\View\Processes\RunPage;
-use App\Http\View\Processes\RunsPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -25,7 +25,7 @@ final readonly class ProcessRunsController
 
     public function runs(): Response
     {
-        return $this->inertia->render(self::RUNS_PAGE, RunsPage::from());
+        return $this->inertia->render(self::RUNS_PAGE, RunListPage::from());
     }
 
     public function run(string $run): Response

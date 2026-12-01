@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
+use App\Records\Contracts\RecordHolderLabel;
+use App\Support\RecordIdentity;
 use Domain\Plans\Models\Phase;
-use Domain\Tasks\Contracts\TaskPlanLabel;
 
 /**
  * The plan a task belongs to, read from the phase that holds it, labelled as the task's reader names it.
  */
-final readonly class PlanOfTask implements TaskPlanLabel
+final readonly class PlanOfTask implements RecordHolderLabel
 {
-    public function labelOf(string $taskId): string|null
+    public function labelOf(RecordIdentity $record): string|null
     {
-        $phase = Phase::query()->holdingTask($taskId)->withPlan()->first();
+        $phase = Phase::query()->holdingTask($record->id)->withPlan()->first();
 
         if ($phase === null) {
             return null;

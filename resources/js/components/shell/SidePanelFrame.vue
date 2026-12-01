@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from "@library/Button";
 import { computed, onMounted, useTemplateRef } from "vue";
 import PanelContent from "@/components/library/PanelContent.vue";
 import { useBesideHost } from "@/composables/sidePanels";
@@ -51,8 +52,7 @@ onMounted(() => section.value?.focus());
     <section
         ref="section"
         tabindex="-1"
-        role="dialog"
-        aria-modal="false"
+        role="region"
         :aria-label="`${panel.label}, side panel ${index + 1} of ${total}`"
         :data-side-panel="panel.recordType"
         class="pointer-events-auto absolute flex w-[min(560px,calc(100%-16px))] flex-col overflow-hidden rounded-card border border-border-2 bg-raised shadow-lg transition-[right,top,bottom,opacity] duration-200 outline-none"
@@ -60,12 +60,12 @@ onMounted(() => section.value?.focus());
         :style="place"
     >
         <template v-if="depth > 0">
-            <button
-                type="button"
+            <Button
+                variant="bare"
                 class="absolute inset-y-0 left-0 z-10 w-[22px] cursor-pointer"
                 :aria-label="`Back to ${panel.label}`"
                 @click="emit('closeFrom', index + 1)"
-            ></button>
+            />
         </template>
         <PanelContent :record-type="panel.recordType" :record-key="panel.recordKey" />
     </section>

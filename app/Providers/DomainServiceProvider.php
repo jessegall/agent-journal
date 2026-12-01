@@ -14,6 +14,7 @@ use App\Bus\Contracts\PipelineRunner;
 use App\CommandRules\CommandRuleRegistry;
 use App\CoreCommands;
 use App\CoreMcpTools;
+use App\Files\Contracts\Files;
 use App\Mcp\Support\McpCatalogue;
 use App\Reflection\Contracts\ReflectorFactory;
 use App\Search\SearchablesRegistry;
@@ -80,7 +81,10 @@ class DomainServiceProvider extends ServiceProvider
             fn () => ConditionRegistry::of($registry->skillConditionDeclarations()),
         );
 
-        $this->app->singleton(DomainSwitches::class, fn () => $registry->domainSwitches());
+        $this->app->singleton(
+            DomainSwitches::class,
+            fn () => $registry->domainSwitches($this->app->make(Files::class)),
+        );
 
         $this->app->singleton(
             SettingRegistry::class,

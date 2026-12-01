@@ -50,7 +50,11 @@ final readonly class ForegroundAttachment
 
         $left = $this->processes->readRunProgress($runId)->foregroundSecondsLeft;
 
-        return $left > 0 ? $this->awaitDeadline($runId, $left) : $this->moveOn($runId);
+        if ($left > 0) {
+            return $this->awaitDeadline($runId, $left);
+        }
+
+        return $this->moveOn($runId);
     }
 
     private function moveOn(string $runId): CommandReport
@@ -67,6 +71,7 @@ final readonly class ForegroundAttachment
             OutputStream::Merged,
             self::PREVIEW_LINES,
         )->text;
+
         $preview = substr($tail, -self::PREVIEW_BYTES);
 
         return CommandReport::ending(0)

@@ -16,7 +16,11 @@ final readonly class FrontMatter
      */
     public static function of(string $text): string
     {
-        return preg_match(self::BLOCK, $text, $found) === 1 ? $found[1] : '';
+        if (preg_match(self::BLOCK, $text, $found) === 1) {
+            return $found[1];
+        }
+
+        return '';
     }
 
     public static function without(string $text): string

@@ -33,6 +33,10 @@ final readonly class ContinueAgentForReleasedHold implements AgentRuntimeContinu
 
     public function runtimeOf(object $fact): string|null
     {
-        return $fact instanceof AgentRuntimeHeld ? $fact->runtimeId : null;
+        if ($fact instanceof AgentRuntimeHeld) {
+            return $fact->runtimeId;
+        }
+
+        return null;
     }
 }

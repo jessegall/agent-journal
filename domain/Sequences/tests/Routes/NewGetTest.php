@@ -24,7 +24,10 @@ final class NewGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner()->installProfiles();
 
-        $this->actingAs($journal->ownerUser())->get(route('sequences.new', ['name' => 'Release', 'steps' => "Build\nShip"]))
+        $this->actingAs($journal->ownerUser())->get(route('sequences.new', [
+            'name' => 'Release',
+            'steps' => "Build\nShip",
+        ]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(SequencesController::PAGE)
                 ->where('editor.method', 'POST')
                 ->where('editor.name', 'Release')

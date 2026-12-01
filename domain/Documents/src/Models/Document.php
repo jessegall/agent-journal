@@ -325,7 +325,7 @@ final class Document extends JournalModel implements
      *
      * @throws DocumentMissing
      */
-    public static function findNumberOf(string $id): int
+    public static function resolveNumberOf(string $id): int
     {
         return self::query()->whereKey($id)->firstOr(DocumentMissing::throwing()->identified($id))->number;
     }

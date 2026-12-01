@@ -95,10 +95,12 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
         $application->callback_origin = $callbackOrigin;
         $application->approved_policy_digest = $approvedDigest;
         $application->credential_source = $source;
+
         // An application of the GitHub CLI has nothing to register: the machine's gh holds its credential.
         $application->status = $source === CredentialSource::GithubCli
             ? ApplicationStatus::Registered
             : ApplicationStatus::Pending;
+
         $application->setAttribute($application->getKeyName(), $application->newUniqueId());
         $application->insertIfAbsent();
 

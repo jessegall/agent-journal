@@ -33,6 +33,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     public function handle(ReadNumberedOutputCommand $command): NumberedOutputRead
     {
         $run = $this->outputs->runOf($command->number);
+
         $tail = $this->commands->run(new ReadOutputTailCommand(
             $run->id,
             PartRun::resolveNewestNodeOf($run->id),

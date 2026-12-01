@@ -55,6 +55,7 @@ final class SkillsPage extends Data
         $key = $this->request->shownKey();
         $entry = $this->catalogue->find($key);
         $accesses = ProfileSkill::resolveAccessesTo($key);
+
         $profiles = array_map(
             fn (Profile $profile) => new SkillProfileAccess(
                 $profile->key,
@@ -63,6 +64,7 @@ final class SkillsPage extends Data
             ),
             Profile::findListed(SkillRows::PROFILES),
         );
+
         $granted = array_filter($profiles, fn (SkillProfileAccess $profile) => $profile->access !== SkillAccess::None);
         $row = $this->rows->rowOf($entry, DisabledSkill::resolveKeys(), count($granted));
         $text = $entry->rendered->markdown;

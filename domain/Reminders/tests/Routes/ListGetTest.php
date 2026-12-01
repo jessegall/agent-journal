@@ -9,7 +9,6 @@ use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Http\Controllers\RemindersController;
 use Domain\Reminders\RemindersDomain;
 use Domain\Reminders\Tests\Fixtures\ReminderFixtures;
-use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -27,6 +26,7 @@ final class ListGetTest extends GuardedRouteEntryTestCase
     public function test_the_page_sends_the_owners_reminders_on_the_page_asked_for(): void
     {
         $journal = $this->journal->owner()->installProfiles();
+
         $journal->fixtures(ReminderFixtures::class)
             ->reminder('Standup', 'Owner', CarbonImmutable::parse('2026-12-01 09:00'));
 

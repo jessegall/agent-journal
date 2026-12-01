@@ -204,7 +204,9 @@ final class HeadlessDriver implements ProcessDriver
      */
     private function interrupt(ClaimedRequest $request, HostInstructionSource $source): DriverActions
     {
-        if (DriverRequest::query()->whereKey($request->requestId)->sole()->wasAskedBefore($this->process)) {
+        $asked = DriverRequest::query()->whereKey($request->requestId)->sole();
+
+        if ($asked->wasAskedBefore($this->process)) {
             return DriverActions::of(new NotifyRequestProgressCommand(
                 $this->process->host_id,
                 $request->requestId,

@@ -34,6 +34,7 @@ final readonly class ReportResolver implements ReportResolverContract
         $words = $filters->searchWords();
 
         $matches = $this->matching($filters);
+
         $reports = (clone $matches)
             ->when(
                 $filters->after !== null,

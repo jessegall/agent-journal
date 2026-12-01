@@ -15,6 +15,7 @@ use App\Processes\Data\BundleListPartData;
 use App\Processes\Data\BundleRowData;
 use App\Processes\Data\ClassificationRuleRowData;
 use App\Processes\Data\RequestRowData;
+use App\Processes\Enums\RequestSort;
 use App\Values\RuleBundle;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;

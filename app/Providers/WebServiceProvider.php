@@ -19,11 +19,11 @@ use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
 use App\Http\Middleware\Web\CheckProblemOwner;
 use App\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
-use App\Navigation\Contracts\DeclaredPages;
+use App\Navigation\Contracts\DeclaredPages as DeclaredPagesContract;
 use App\Navigation\Contracts\DraftProducers as DraftProducersContract;
 use App\Navigation\Contracts\NavigationRecords as NavigationRecordsContract;
 use App\Navigation\Contracts\RecordMenus as RecordMenusContract;
-use App\Navigation\RoutedPages;
+use App\Navigation\DeclaredPages;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
 use App\Policies\PresencePolicy;
 use App\Settings\Contracts\SettingsAccessPolicy;
@@ -106,7 +106,7 @@ final class WebServiceProvider extends ServiceProvider
             ),
         );
 
-        $this->app->bind(DeclaredPages::class, RoutedPages::class);
+        $this->app->bind(DeclaredPagesContract::class, DeclaredPages::class);
 
         // Inertia's page check reads the declared components, and the guest layout through its usual finder.
         $this->app->bind('inertia.view-finder', fn ($app) => new PageComponents(
@@ -138,7 +138,15 @@ final class WebServiceProvider extends ServiceProvider
         $this->loadCoreRoutes('web/web.php');
         $this->loadCoreRoutes('web/problems.php');
 
-        foreach (['web', 'connections', 'processes', 'profiles', 'scripts', 'settings', 'sharing'] as $area) {
+        foreach ([
+            'web',
+            'connections',
+            'processes',
+            'profiles',
+            'scripts',
+            'settings',
+            'sharing',
+        ] as $area) {
             $this->loadCoreRoutes("{$area}/pages.php");
         }
 

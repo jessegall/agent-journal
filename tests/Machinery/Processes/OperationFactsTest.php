@@ -60,7 +60,7 @@ final class OperationFactsTest extends TestCase
 
     public function test_a_dynamic_bash_c_eval_and_command_substitution_are_unknown(): void
     {
-        foreach (['bash -c "$SCRIPT"', 'eval "$LINE"', 'echo $(whoami)'] as $line) {
+        foreach (['bash -c "$SCRIPT"', 'eval "$LINE"', 'echo $($COMMAND)'] as $line) {
             $unknown = array_values(
                 array_filter(
                     $this->operations($line),

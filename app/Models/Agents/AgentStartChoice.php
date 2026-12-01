@@ -64,7 +64,8 @@ final class AgentStartChoice extends JournalModel implements ReadableModel
         $this->model = $model;
         $this->account_id = $account?->accountId;
         $this->account_revision = $account?->reviewedSignIn;
-        $this->saveChoice();
+        $this->saveAndAssert();
+        $this->raise(new AgentStartChoiceMade($this->agent_id));
     }
 
     /**
@@ -74,7 +75,8 @@ final class AgentStartChoice extends JournalModel implements ReadableModel
     {
         $this->model = $model;
         $this->effort = $effort;
-        $this->saveChoice();
+        $this->saveAndAssert();
+        $this->raise(new AgentStartChoiceMade($this->agent_id));
     }
 
     // ----------[ Relations ]----------
@@ -118,16 +120,5 @@ final class AgentStartChoice extends JournalModel implements ReadableModel
     protected function ofAgent(Builder $query, string $agentId): void
     {
         $query->where('agent_id', $agentId);
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * Saves the choice and says it was made, so the agent's next start reads it.
-     */
-    private function saveChoice(): void
-    {
-        $this->saveAndAssert();
-        $this->raise(new AgentStartChoiceMade($this->agent_id));
     }
 }

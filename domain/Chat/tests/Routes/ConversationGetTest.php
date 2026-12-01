@@ -24,6 +24,7 @@ final class ConversationGetTest extends GuardedRouteEntryTestCase
     public function test_the_page_reads_the_chat_its_address_names(): void
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
+
         $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
 

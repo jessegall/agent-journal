@@ -7,11 +7,11 @@ namespace Domain\Tasks\Http\View;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\CommandRules\Enums\ReadView;
+use App\Records\Contracts\RecordHolderLabel;
 use App\Support\NumberedPage;
 use App\Support\RecordIdentity;
 use Domain\Comments\Contracts\CommentResolver;
 use Domain\Tasks\Contracts\TaskActivityResolver;
-use Domain\Tasks\Contracts\TaskPlanLabel;
 use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Contracts\TaskWaitResolver;
 use Domain\Tasks\Data\TaskActionsData;
@@ -45,7 +45,7 @@ final readonly class TaskReaderRead
 
     public function __construct(
         private TaskResolver $tasks,
-        private TaskPlanLabel $plans,
+        private RecordHolderLabel $holders,
         private TaskStream $stream,
         private TaskActivityResolver $proofs,
         private CommentResolver $comments,
@@ -59,7 +59,7 @@ final readonly class TaskReaderRead
             $this->tasks->details($taskId, ReadView::Context),
             $this->actionsOf($taskId),
             $this->comments->list(new RecordIdentity(Task::linkType(), $taskId), $input->commentsPage()),
-            $this->plans->labelOf($taskId),
+            $this->holders->labelOf(new RecordIdentity(Task::linkType(), $taskId)),
             $this->logsOf($input, $taskId),
             $this->proofsOf($input, $taskId),
             TaskWaitsData::ofWaits($this->waits->waitsOf($taskId)),
@@ -174,6 +174,7 @@ final readonly class TaskReaderRead
         $isWaiting = $this->waits->readyAmong([$task->id]) === [];
 
         $offersStart = ! $task->status->hasEnded() && $task->status !== TaskStatus::Started;
+
         $startReason = match (true) {
             $isWaiting => "Task {$task->number} waits for other tasks to finish.",
             ! $canCreate => 'You may not start this task.',

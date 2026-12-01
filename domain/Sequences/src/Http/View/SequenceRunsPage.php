@@ -56,7 +56,11 @@ final class SequenceRunsPage extends Data
 
     private function resolveRun(): SequenceRunRow|null
     {
-        return $this->runNumber === null ? null : SequenceRunRow::fromRun($this->runNumbered($this->runNumber));
+        if ($this->runNumber === null) {
+            return null;
+        }
+
+        return SequenceRunRow::fromRun($this->runNumbered($this->runNumber));
     }
 
     /**
@@ -72,13 +76,18 @@ final class SequenceRunsPage extends Data
 
         try {
             $followers = $this->runs->followers();
+
             $follower = match (true) {
                 $this->request->hasFollower() => $this->request->follower(),
                 $run !== null => $run->owningActor(),
                 default => $followers[0] ?? null,
             };
 
-            return $follower === null ? $this->noRuns() : $this->listOf($followers, $follower);
+            if ($follower === null) {
+                return $this->noRuns();
+            }
+
+            return $this->listOf($followers, $follower);
         } catch (CrossOwnerReadRefused|InvalidActorText $refused) {
             throw new NotFoundHttpException(previous: $refused);
         }

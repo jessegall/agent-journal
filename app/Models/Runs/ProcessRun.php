@@ -9,6 +9,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Processes\OutputReadAcknowledged;
 use App\Events\Processes\ProcessRunConsumed;
+use App\Events\Processes\ProcessRunEnded;
 use App\Events\Processes\ProcessRunLost;
 use App\Events\Processes\ProcessRunMarkedStale;
 use App\Events\Processes\ProcessRunOutcomeUserRevoked;
@@ -275,6 +276,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     {
         $this->lifecycle = LifecycleStatus::Ended;
         $this->save();
+        $this->raise(new ProcessRunEnded($this->id));
     }
 
     /**

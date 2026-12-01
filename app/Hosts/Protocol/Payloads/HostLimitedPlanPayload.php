@@ -35,12 +35,4 @@ final class HostLimitedPlanPayload extends Data
         #[Present]
         public readonly array $runs,
     ) {}
-
-    /**
-     * How long the runs may take together, by the plan's budget.
-     */
-    public function runSeconds(): int
-    {
-        return (int) ceil($this->budgetMs / 1000);
-    }
 }

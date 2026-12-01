@@ -17,13 +17,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The Runs page: the caller's newest fifty process runs, each with the operations its parts ran.
  */
 #[TypeScript]
-final class RunsPage extends Data
+final class RunListPage extends Data
 {
     private const int RUNS = 50;
 
     private const int PARTS = 1_000;
 
-    /** @var list<RunRowData> */
+    /**
+     * @var list<RunRowData>
+     */
     #[DataCollectionOf(RunRowData::class)]
     public readonly Lazy|array $runs;
 
@@ -40,7 +42,8 @@ final class RunsPage extends Data
     private function resolveRuns(): array
     {
         $runs = ProcessRun::query()->forActor()->limit(self::RUNS)->get();
-        $operations = PartRun::query()->ofRuns($runs->modelKeys())->limit(self::PARTS)->get()->groupBy('process_run_id');
+        $parts = PartRun::query()->ofRuns($runs->modelKeys())->limit(self::PARTS)->get();
+        $operations = $parts->groupBy('process_run_id');
 
         return array_values($runs->map(fn (ProcessRun $run) => RunRowData::fromRun(
             $run,

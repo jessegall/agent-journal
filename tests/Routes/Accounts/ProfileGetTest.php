@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Accounts;
 
 use App\Http\Controllers\ProfilesController;
+use App\Profiles\Enums\InstancePolicy;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use Inertia\Testing\AssertableInertia;
@@ -13,7 +14,6 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
-use App\Profiles\Enums\InstancePolicy;
 
 /**
  * The owner opens one profile.

@@ -227,7 +227,11 @@ final readonly class AgentStack implements HookDecider
             fn (Frame $frame) => ! $frame->isBottom() && $frame->isLive() && $frame->isFor($sought),
         );
 
-        return $released === null ? $this : $this->withoutFrame($released);
+        if ($released === null) {
+            return $this;
+        }
+
+        return $this->withoutFrame($released);
     }
 
     /**

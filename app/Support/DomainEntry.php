@@ -32,6 +32,7 @@ use App\Exceptions\NotADomain;
 use App\Exceptions\RequiredDomainTwice;
 use App\Exceptions\SkillConditionRefused;
 use App\Exceptions\SkillDeclarationRefused;
+use App\Files\Contracts\Files;
 use App\Mcp\Contracts\McpRegistration;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Navigation\Declarations\DomainClient;
@@ -223,9 +224,9 @@ final readonly class DomainEntry
      * Whether the domain draws pages of its own: its script folder holds the pages Inertia renders, whether or not the
      * sidebar names one of them.
      */
-    public function hasPages(): bool
+    public function hasPages(Files $files): bool
     {
-        return is_dir($this->scriptFolder().'/pages');
+        return $files->isFolder($files->filePathOf($this->scriptFolder().'/pages'));
     }
 
     /**

@@ -7,9 +7,8 @@ namespace Tests\Architecture\Support;
 use Symfony\Component\Finder\Finder;
 
 /**
- * Where each Vue file of a script root sits and who imports it. A root is the shell's resources/js or an owner's
- * script folder; in each, a shared layout sits in layouts/, a shared component in components/<component>/, a page's
- * components in pages/<page>/, and a component only that page uses in pages/<page>/partials/. The kit is the shared library and stays shared.
+ * Where each Vue file of a script root (the shell's resources/js or an owner's script folder) sits and who imports it:
+ * layouts/, components/<component>/, a record's panels/, pages/<page>/ and that page's own pages/<page>/partials/.
  */
 final readonly class FrontendLayout
 {
@@ -69,8 +68,8 @@ final readonly class FrontendLayout
 
             $place = $this->placeOf($file);
 
-            if (preg_match('#^(layouts|components/[^/]+|pages/[^/]+(/partials)?)/[^/]+\.vue$#', $place) !== 1) {
-                $faults[] = "{$file} is outside layouts/, components/<component>/, pages/<page>/ and "
+            if (preg_match('#^(layouts|panels|components/[^/]+|pages/[^/]+(/partials)?)/[^/]+\.vue$#', $place) !== 1) {
+                $faults[] = "{$file} is outside layouts/, panels/, components/<component>/, pages/<page>/ and "
                     .'pages/<page>/partials/';
 
                 continue;

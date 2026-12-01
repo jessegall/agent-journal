@@ -36,8 +36,10 @@ final readonly class SessionSkillFiles
             $entry = $generation->entry($key);
 
             // A skill switched off or taken from the profile since the session started is no longer written.
-            if ($entry !== null && $availability->exclusionOf(SkillKey::from($key)) === null) {
-                $skills[$driver->skillFile(SkillKey::from($key))] = $entry->markdown;
+            $skillKey = SkillKey::from($key);
+
+            if ($entry !== null && $availability->exclusionOf($skillKey) === null) {
+                $skills[$driver->skillFile($skillKey)] = $entry->markdown;
             }
         }
 

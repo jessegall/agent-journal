@@ -21,6 +21,10 @@ final readonly class ChatOfAgent implements AgentConversationAddress
     {
         $chat = $this->chats->existingOf([$this->actors->actor(), ActorReference::ofClass(Agent::class, $agentId)]);
 
-        return $chat === null ? null : route('chat.conversation', ['conversation' => $chat->id], false);
+        if ($chat === null) {
+            return null;
+        }
+
+        return route('chat.conversation', ['conversation' => $chat->id], false);
     }
 }

@@ -7,6 +7,7 @@ namespace App\Models\Hosts;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Connections\HostInstructionAnswered;
+use App\Events\Connections\HostInstructionAnswerForgotten;
 use App\Events\Connections\HostInstructionClaimed;
 use App\Events\Connections\HostInstructionMade;
 use App\Events\Connections\HostInstructionOfferedAgain;
@@ -191,6 +192,7 @@ final class HostInstruction extends JournalModel implements ReadableModel
 
         $this->answer = HostAnswerPayload::from([...$this->answer->toArray(), 'facts' => []]);
         $this->saveAndAssert();
+        $this->raise(new HostInstructionAnswerForgotten($this->id, $this->host_process_id));
     }
 
     /**

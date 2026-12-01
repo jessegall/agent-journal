@@ -95,5 +95,6 @@ return [
     'AgentRuntime::chooseConversation',
     'AgentRuntime::proveStart',
     'AgentRuntime::beginProcessGeneration',
-    'SessionProcess::create',
+    'SessionProcess::createForAccount',
+    'SessionProcess::createForMachineLogin',
 ];

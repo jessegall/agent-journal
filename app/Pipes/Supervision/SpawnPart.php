@@ -77,7 +77,11 @@ final readonly class SpawnPart implements Pipe
         $redirects = [];
 
         foreach ($queued->containedRedirects() as $redirect) {
-            $redirects = [...$redirects, '--redirect', $redirect];
+            $redirects = [
+                ...$redirects,
+                '--redirect',
+                $redirect,
+            ];
         }
 
         return [
@@ -117,7 +121,11 @@ final readonly class SpawnPart implements Pipe
         $flags = [];
 
         foreach (array_diff_assoc($environment, getenv()) as $name => $value) {
-            $flags = [...$flags, '--env', "{$name}={$value}"];
+            $flags = [
+                ...$flags,
+                '--env',
+                "{$name}={$value}",
+            ];
         }
 
         return $flags;

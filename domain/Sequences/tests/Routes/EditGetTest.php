@@ -26,6 +26,7 @@ final class EditGetTest extends GuardedRouteEntryTestCase
     public function test_the_steps_editor_of_the_sequence_is_sent(): void
     {
         $journal = $this->journal->owner()->installProfiles();
+
         $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
             new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),
         ], TestProjects::localOwner()->key()));

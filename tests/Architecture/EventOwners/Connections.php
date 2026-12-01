@@ -39,6 +39,7 @@ use App\Events\Connections\HostCapabilitiesRecorded;
 use App\Events\Connections\HostHeartbeatRecorded;
 use App\Events\Connections\HostImagesAllowed;
 use App\Events\Connections\HostInstructionAnswered;
+use App\Events\Connections\HostInstructionAnswerForgotten;
 use App\Events\Connections\HostInstructionClaimed;
 use App\Events\Connections\HostInstructionMade;
 use App\Events\Connections\HostInstructionOfferedAgain;
@@ -537,6 +538,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new HostProcessInputGenerationRaised('process', 1),
+    ],
+    HostInstructionAnswerForgotten::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'HostInstruction::forgetAnswerFacts',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new HostInstructionAnswerForgotten('instruction', 'process'),
     ],
     HostInstructionClaimed::class => [
         'role' => EventRole::RowFact,

@@ -32,6 +32,7 @@ use App\Support\StateLoading\StateBuilder;
 use App\Support\Storage\FrameRecord;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
@@ -147,8 +148,10 @@ final class ConditionalStatePushTest extends TestCase
     public function test_a_failed_settings_read_is_an_error_never_off(): void
     {
         $review = $this->builtReview();
+        // A new request reads again, and the table stays: a failed read is no journal still migrating.
+        $this->app->forgetScopedInstances();
         DB::beginTransaction();
-        Schema::drop('settings_records');
+        Schema::table('settings_records', fn (Blueprint $table) => $table->dropColumn('owner'));
 
         try {
             $review->isEnabled();

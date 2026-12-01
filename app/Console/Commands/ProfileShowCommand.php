@@ -54,6 +54,10 @@ final class ProfileShowCommand extends Command
     {
         $keys = array_keys(array_filter($accesses, fn (SkillAccess $each) => $each === $access));
 
-        return $keys === [] ? 'none' : implode(', ', $keys);
+        if ($keys === []) {
+            return 'none';
+        }
+
+        return implode(', ', $keys);
     }
 }

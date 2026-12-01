@@ -178,9 +178,11 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
             return null;
         }
 
-        return $this->access->isOff()
-            ? "{$this->target_label} is turned off once its session ends"
-            : "{$this->target_label} becomes {$this->access->phrase()} once its session ends";
+        if ($this->access->isOff()) {
+            return "{$this->target_label} is turned off once its session ends";
+        }
+
+        return "{$this->target_label} becomes {$this->access->phrase()} once its session ends";
     }
 
     // ----------[ Accessors ]----------

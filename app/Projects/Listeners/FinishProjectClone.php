@@ -36,9 +36,11 @@ final readonly class FinishProjectClone implements Listener
 
         ProjectImportRuns::importOf($instruction->idempotency_key)->forAll(function (array $import) use ($instruction) {
             [$importId, $attempt] = $import;
+
             $results = $instruction->status === HostInstructionStatus::Done
                 ? HostContainerRunResultsPayload::from($instruction->answerFacts())->results
                 : [];
+
             $printed = $results === [] ? '' : $results[0]->stdout;
 
             $this->commands->runAsJournal(

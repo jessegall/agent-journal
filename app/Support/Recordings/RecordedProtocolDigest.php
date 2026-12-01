@@ -28,6 +28,11 @@ final readonly class RecordedProtocolDigest
         'refused_answer_names',
     ];
 
+    /**
+     * Instruction traits only the journal reads when it places an instruction; the host never sees them.
+     */
+    private const array JOURNAL_TRAITS = ['lasts_for_its_runs'];
+
     public function __construct(private Files $files) {}
 
     /**
@@ -58,7 +63,10 @@ final readonly class RecordedProtocolDigest
 
         $used = [
             'calls' => array_intersect_key($allCalls, array_flip($calls)),
-            'instructions' => array_intersect_key((array) $protocol['instructions'], array_flip($instructions)),
+            'instructions' => array_map(
+                fn (array $traits) => array_diff_key($traits, array_flip(self::JOURNAL_TRAITS)),
+                array_intersect_key((array) $protocol['instructions'], array_flip($instructions)),
+            ),
         ];
 
         $reached = self::reached($used, $types, (array) $protocol['enums']);

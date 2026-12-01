@@ -55,7 +55,10 @@ final class CreateRecordRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return ['abstract' => 'one line about it', 'body' => 'text'];
+        return [
+            'abstract' => 'one line about it',
+            'body' => 'text',
+        ];
     }
 
     public function title(): string

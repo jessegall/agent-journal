@@ -25,6 +25,7 @@ final class ChatOfAgentTest extends TestCase
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
         $agent = $this->journal->agentCalled('Agent 2')->id;
+
         $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
 

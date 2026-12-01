@@ -8,7 +8,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StartTunnelPageController;
 use App\Http\Controllers\StopTunnelPageController;
 use App\Http\Controllers\SwitchSettingsGroupPageController;
-use App\Navigation\RoutedPages;
+use App\Navigation\DeclaredPages;
 use App\Settings\SettingsOwnerCheck;
 use Illuminate\Support\Facades\Route;
 
@@ -16,7 +16,7 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::get('settings', SettingsController::class)
         ->name('settings.settings')
         ->middleware('journal.check:'.SettingsOwnerCheck::class)
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::post('settings/save', SaveSettingsPageController::class)
         ->name('settings.save')
         ->middleware('journal.check:'.SettingsOwnerCheck::class);

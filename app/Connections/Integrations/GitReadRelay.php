@@ -63,9 +63,6 @@ final readonly class GitReadRelay
                 echo $body->read(self::CHUNK_BYTES);
                 flush();
             }
-        }, 200, [
-            'Content-Type' => $read->operation->contentType(),
-            'Cache-Control' => 'no-store',
-        ]);
+        }, 200, ['Content-Type' => $read->operation->contentType(), 'Cache-Control' => 'no-store']);
     }
 }

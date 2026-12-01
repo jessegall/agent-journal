@@ -512,21 +512,6 @@ final class DriverRequest extends JournalModel implements ReadableModel
     }
 
     /**
-     * Whether the last turn the runtime ran before the given request was stopped by the user.
-     */
-    public static function isTurnBeforeStopped(AgentRuntime $runtime, int $sequence): bool
-    {
-        $previous = self::query()->ofRuntime($runtime)
-            ->withOperation(DriverOperation::RequestTurn)
-            ->withProgress(RequestProgress::Applied)
-            ->before($sequence)
-            ->highestSequenceFirst()
-            ->first();
-
-        return $previous !== null && $previous->outcome === RequestOutcome::Stopped;
-    }
-
-    /**
      * Whether the request is still at the row version the caller read.
      */
     public function isAtRowVersion(int $version): bool
@@ -771,6 +756,21 @@ final class DriverRequest extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * Whether the last turn the runtime ran before the given request was stopped by the user.
+     */
+    public static function isTurnBeforeStopped(AgentRuntime $runtime, int $sequence): bool
+    {
+        $previous = self::query()->ofRuntime($runtime)
+            ->withOperation(DriverOperation::RequestTurn)
+            ->withProgress(RequestProgress::Applied)
+            ->before($sequence)
+            ->highestSequenceFirst()
+            ->first();
+
+        return $previous !== null && $previous->outcome === RequestOutcome::Stopped;
+    }
 
     /**
      * When a request of the session's runtime last moved on, none before its first.

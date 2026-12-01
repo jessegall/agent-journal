@@ -150,11 +150,13 @@ final readonly class SessionContainers
         $workspace = SessionWorkspace::ofFrozen($grant->workspace, $start->agent_id, $isWritable);
 
         $this->assertWorktreeProved($workspace, $runtime);
+
         $rules = $this->arrangement->mountRules(
             $account,
             Some::create($grant->workspace->chosen()),
             $this->drivers->ofFamily($runtime->family)->containerMounts(),
         );
+
         $mount = $rules->workspaceMount($runtime->canonical_folder, Some::create($workspace));
         $folder = $grant->containerFolder();
 

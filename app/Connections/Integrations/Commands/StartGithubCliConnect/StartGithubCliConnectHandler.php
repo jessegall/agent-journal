@@ -36,6 +36,7 @@ final readonly class StartGithubCliConnectHandler implements CommandHandler
     public function handle(StartGithubCliConnectCommand $command): Generator
     {
         $host = Host::findMachineHost()->getOrThrow(GithubCliRefused::noMachineHost());
+
         $run = new LimitedRun(
             ['/bin/sh', '-c', self::TOKEN_LINE],
             $host->startFolder(),

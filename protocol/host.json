@@ -52,9 +52,11 @@
         "stop": { "scope": "process", "process_type": "any", "ends_process": true, "is_repeatable": true, "payload": "stop_plan", "reply": "empty" },
         "stream": { "scope": "process", "process_type": "terminal", "is_repeatable": true, "payload": "stream_plan", "reply": "empty" },
         "snapshot": { "scope": "process", "process_type": "terminal", "is_repeatable": true, "payload": null, "reply": "empty" },
-        "run_limited": { "scope": "host", "process_type": "any", "payload": "limited_plan", "reply": "limited_results" },
+        "run_limited": {
+      "lasts_for_its_runs": true, "scope": "host", "process_type": "any", "payload": "limited_plan", "reply": "limited_results" },
         "allow_images": { "scope": "host", "process_type": "any", "offered_again_after_restart": false, "payload": "images_plan", "reply": "images_allowed" },
-        "run_containers": { "scope": "host", "process_type": "any", "is_repeatable": true, "payload": "container_runs", "reply": "container_run_results" },
+        "run_containers": {
+      "lasts_for_its_runs": true, "scope": "host", "process_type": "any", "is_repeatable": true, "payload": "container_runs", "reply": "container_run_results" },
         "list_containers": { "scope": "host", "process_type": "any", "is_repeatable": true, "payload": "container_label", "reply": "container_names" },
         "remove_network": { "scope": "host", "process_type": "any", "is_repeatable": true, "payload": "network_removal", "reply": "empty" },
         "remove_image": { "scope": "host", "process_type": "any", "is_repeatable": true, "payload": "image_removal", "reply": "empty" },

@@ -26,6 +26,7 @@ final readonly class CreateAgentHandler implements CommandHandler
             $command->access,
             $command->place,
         );
+
         $actor = ActorReference::of($agent);
         $this->desks->provision($actor, $agent->name);
 

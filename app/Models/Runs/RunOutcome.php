@@ -109,7 +109,11 @@ final class RunOutcome extends JournalModel implements ReadableModel
     {
         $newest = self::query()->withoutGlobalScopes()->ofNumberedRunsOfActor($actorId)->max('created_at');
 
-        return $newest === null ? null : CarbonImmutable::parse((string) $newest);
+        if ($newest === null) {
+            return null;
+        }
+
+        return CarbonImmutable::parse((string) $newest);
     }
 
     /**

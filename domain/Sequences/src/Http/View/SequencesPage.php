@@ -93,7 +93,11 @@ final class SequencesPage extends Data
             return null;
         }
 
-        return $this->sequenceId === null ? $this->newEditor() : $this->stepsEditor($this->sequenceCalled($this->sequenceId));
+        if ($this->sequenceId === null) {
+            return $this->newEditor();
+        }
+
+        return $this->stepsEditor($this->sequenceCalled($this->sequenceId));
     }
 
     private function newEditor(): SequenceEditorPartData

@@ -55,6 +55,7 @@ final readonly class AttachGithubCliHandler implements CommandHandler
         $application = IntegrationApplication::create($owner, $policy, '', $approved, CredentialSource::GithubCli);
         $application->recordApproval($approved);
         $identity = $this->identity->read($policy, $definition, $token);
+
         $authorization = ExternalAuthorization::create(
             $owner,
             $application->issuer,
@@ -62,6 +63,7 @@ final readonly class AttachGithubCliHandler implements CommandHandler
             $identity['subject'],
             $identity['tenant'],
         );
+
         $secretRef = 'grant-'.strtolower((string) Str::ulid());
         $account = IntegrationAccount::create($owner, $application, $authorization, $identity['label'], [], $secretRef);
         $this->secrets->stage($secretRef, $application->id, $account->generation, GrantBundle::ofToken($token));

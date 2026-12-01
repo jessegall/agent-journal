@@ -110,7 +110,8 @@ final readonly class StartClaims
             return;
         }
 
-        $this->settingsOf($start, AgentSession::query()->findOrFail($start->session_id), $start->directory);
+        $session = AgentSession::query()->findOrFail($start->session_id);
+        $this->settingsOf($start, $session, $start->directory);
     }
 
     /**

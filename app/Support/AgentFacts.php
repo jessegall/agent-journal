@@ -81,7 +81,11 @@ final readonly class AgentFacts
 
         $evidence = RuntimeEvidence::of($this->runtime, $now);
 
-        return $this->isStopped ? $evidence->heldByStop() : $evidence;
+        if ($this->isStopped) {
+            return $evidence->heldByStop();
+        }
+
+        return $evidence;
     }
 
     /**
@@ -93,6 +97,10 @@ final readonly class AgentFacts
             return PauseReason::Interrupted;
         }
 
-        return $this->runtime === null ? PauseReason::None : $this->runtime->pause_reason;
+        if ($this->runtime === null) {
+            return PauseReason::None;
+        }
+
+        return $this->runtime->pause_reason;
     }
 }

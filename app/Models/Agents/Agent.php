@@ -132,34 +132,6 @@ final class Agent extends JournalModel implements
         return $agent;
     }
 
-    // ----------[ Answers ]----------
-
-    /**
-     * The policy a start of the agent runs under: the profile's, or the same on the machine for an agent placed there.
-     */
-    public function placedPolicy(StartPolicy $policy): StartPolicy
-    {
-        return $this->place === AgentPlace::Machine ? $policy->onMachine() : $policy;
-    }
-
-    /**
-     * Where a driver of the agent runs from on the host: from the machine itself for an agent placed there, else as
-     * the host arranges.
-     */
-    public function executablePlaceOn(Host $host): ExecutablePlace
-    {
-        return $this->place === AgentPlace::Machine ? ExecutablePlace::Machine : $host->executablePlace();
-    }
-
-    /**
-     * The machine's own login a start of the agent on the host signs in with, when its driver runs from the machine
-     * itself; none when it runs on a saved account.
-     */
-    public function machineLoginOn(Host $host): MachineLogin|null
-    {
-        return $this->executablePlaceOn($host) === ExecutablePlace::Machine ? new MachineLogin($host->id) : null;
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -172,6 +144,7 @@ final class Agent extends JournalModel implements
         $this->current_grant_id = $grant->id;
         $this->project_revision++;
         $this->saveAndAssert();
+
         $this->raise(new AgentProjectAssigned(
             $this->id,
             $grant->project_id,
@@ -276,6 +249,44 @@ final class Agent extends JournalModel implements
 
     // ----------[ Transformers ]----------
 
+    /**
+     * The policy a start of the agent runs under: the profile's, or the same on the machine for an agent placed there.
+     */
+    public function placedPolicy(StartPolicy $policy): StartPolicy
+    {
+        if ($this->place === AgentPlace::Machine) {
+            return $policy->onMachine();
+        }
+
+        return $policy;
+    }
+
+    /**
+     * Where a driver of the agent runs from on the host: from the machine itself for an agent placed there, else as
+     * the host arranges.
+     */
+    public function executablePlaceOn(Host $host): ExecutablePlace
+    {
+        if ($this->place === AgentPlace::Machine) {
+            return ExecutablePlace::Machine;
+        }
+
+        return $host->executablePlace();
+    }
+
+    /**
+     * The machine's own login a start of the agent on the host signs in with, when its driver runs from the machine
+     * itself; none when it runs on a saved account.
+     */
+    public function machineLoginOn(Host $host): MachineLogin|null
+    {
+        if ($this->executablePlaceOn($host) === ExecutablePlace::Machine) {
+            return new MachineLogin($host->id);
+        }
+
+        return null;
+    }
+
     public function assigneeIdentity(): AssigneeIdentity
     {
         return AssigneeIdentity::of($this);
@@ -371,7 +382,7 @@ final class Agent extends JournalModel implements
      */
     public static function isPlacedOnMachine(string $id): bool
     {
-        return self::query()->whereKey($id)->where('place', AgentPlace::Machine)->exists();
+        return self::query()->whereKey($id)->placedOnMachine()->exists();
     }
 
     #[Override]
@@ -479,6 +490,17 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Agents placed on the machine itself.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function placedOnMachine(Builder $query): void
+    {
+        $query->where('place', AgentPlace::Machine);
+    }
 
     /**
      * The agents with their newest session loaded.

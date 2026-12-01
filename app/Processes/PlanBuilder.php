@@ -211,6 +211,7 @@ final class PlanBuilder
         }
 
         $first = $this->numbers->rangeFor(count($inner->nodes));
+
         $child = new self($inner, $this->syntax, array_slice($arguments, 1), $this->numbers, $this->operations, $first)
             ->root();
 

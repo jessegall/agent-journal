@@ -33,6 +33,10 @@ final readonly class ContinueAgentForResumedStop implements AgentRuntimeContinue
 
     public function runtimeOf(object $fact): string|null
     {
-        return $fact instanceof AgentHoldReleased ? $fact->runtimeId : null;
+        if ($fact instanceof AgentHoldReleased) {
+            return $fact->runtimeId;
+        }
+
+        return null;
     }
 }

@@ -174,6 +174,7 @@ final class AppContextData extends Data
         $this->user = $this->users->currentUser();
         $this->type = $this->resolveViewerType();
         $this->isStale = $this->freshness->isStale($this->request);
+
         $this->viewerKey = $this->user
             ->map(fn (CurrentUser $signedIn) => "{$this->type->value}.{$signedIn->id}")
             ->getOrElse('guest');
@@ -183,12 +184,15 @@ final class AppContextData extends Data
             $this->isStale,
             "installation.{$this->viewerKey}",
         );
+
         $this->viewer = ContextLazy::always(fn () => $this->resolveViewer());
+
         $this->drivers = ContextLazy::once(
             fn () => $this->resolveDrivers(),
             $this->isStale,
             "drivers.{$this->viewerKey}",
         );
+
         $this->refusalCode = $this->resolveRefusalCode();
         $this->navigation = $this->resolveNavigation();
         $this->navigationCounts = $this->resolveNavigationCounts();
@@ -197,19 +201,24 @@ final class AppContextData extends Data
         $this->startAccounts = $this->resolveStartAccounts();
         $this->accountNotices = $this->resolveAccountNotices();
         $this->startLocations = $this->resolveStartLocations();
+
         $this->problemSummary = $this->ownerProblems(fn (ActorReference $owner) => ContextLazy::live(
             fn () => $this->problems->summary($owner),
             LiveListeners::pageChanges($owner->actorId()),
         ));
+
         $this->problemConsole = $this->ownerProblems(fn (ActorReference $owner) => ContextLazy::optional(
             fn () => $this->problems->console($owner, ProblemView::fromRequest($this->request, $owner)),
         ));
+
         $this->problemHelp = $this->ownerProblems(fn (ActorReference $owner) => ContextLazy::optional(
             fn () => $this->problemHelpRead->page($owner, ProblemPicker::fromRequest($this->request, $owner)),
         ));
+
         $this->problemHistory = $this->ownerProblems(fn (ActorReference $owner) => ContextLazy::optional(
             fn () => $this->problems->history($owner, ProblemHistoryView::fromRequest($this->request, $owner)),
         ));
+
         $this->problemTransitions = $this->ownerProblems(fn (ActorReference $owner) => ContextLazy::optional(
             fn () => $this->problems->transitions($owner, ProblemCursor::fromRequest($this->request)),
         ));
@@ -325,7 +334,11 @@ final class AppContextData extends Data
 
         $selection = $this->selection->selection();
 
-        return $selection->type === ProjectSelectionType::Project ? $selection->projectId() : null;
+        if ($selection->type === ProjectSelectionType::Project) {
+            return $selection->projectId();
+        }
+
+        return null;
     }
 
     private function resolveStartAccounts(): Lazy|Optional

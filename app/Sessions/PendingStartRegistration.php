@@ -36,11 +36,11 @@ final readonly class PendingStartRegistration
         $transport = TransportProfileType::from($this->transportProfile);
 
         if ($login instanceof MachineLogin) {
-            return SessionProcess::createOnMachine($session, $login, $transport);
+            return SessionProcess::createForMachineLogin($session, $login, $transport);
         }
 
         $this->links->link($session, $login->record);
-        $start = SessionProcess::create($session, $login, $transport);
+        $start = SessionProcess::createForAccount($session, $login, $transport);
         $this->answers->afterCommit(new AccountUseChanged($login->record));
 
         return $start;

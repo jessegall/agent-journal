@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Navigation\RoutedPages;
+use App\Navigation\DeclaredPages;
 use Domain\Chat\Http\Controllers\AnswerQuestionController;
 use Domain\Chat\Http\Controllers\ChatController;
 use Domain\Chat\Http\Controllers\DockController;
@@ -23,39 +23,55 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group(function (): void {
     Route::get('chat', [ChatController::class, 'home'])
         ->name('chat.home')
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
     Route::get('chat/new', [ChatController::class, 'newChat'])
         ->name('chat.new-chat')
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
     Route::get('chat/{conversation}', [ChatController::class, 'conversation'])
         ->name('chat.conversation')
-        ->defaults(RoutedPages::PAGE_MARK, true);
+        ->defaults(DeclaredPages::PAGE_MARK, true);
+
     Route::post('chat/messages', SendMessageController::class)
         ->name('chat.send');
+
     Route::post('chat/messages/retry', RetryDeliveryController::class)
         ->name('chat.retry-delivery');
+
     Route::post('chat/messages/read', ReadShownController::class)
         ->name('chat.read');
+
     Route::post('chat/messages/react', ReactController::class)
         ->name('chat.react');
+
     Route::post('chat/questions/answer', AnswerQuestionController::class)
         ->name('chat.answer');
+
     Route::post('chat/dock', DockController::class)
         ->name('chat.dock');
+
     Route::post('chat/dock/remove', UndockController::class)
         ->name('chat.undock');
+
     Route::post('chat/chats', CreateGroupChatController::class)
         ->name('chat.create-group');
+
     Route::post('chat/chats/pair', StartPairChatController::class)
         ->name('chat.start-pair');
+
     Route::post('chat/chats/members', AddParticipantController::class)
         ->name('chat.add-member');
+
     Route::post('chat/chats/members/remove', RemoveParticipantController::class)
         ->name('chat.remove-member');
+
     Route::post('chat/chats/transfer', TransferChatController::class)
         ->name('chat.transfer');
+
     Route::post('chat/chats/leave', LeaveChatController::class)
         ->name('chat.leave');
+
     Route::post('chat/chats/close', CloseChatController::class)
         ->name('chat.close');
 });

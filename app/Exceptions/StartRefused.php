@@ -12,7 +12,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * A start that cannot go ahead now, such as a project with no connected folder: the person who asked is told why.
+ * A start that cannot go ahead now, such as a project with no connected folder: the user who asked is told why.
  */
 final class StartRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {

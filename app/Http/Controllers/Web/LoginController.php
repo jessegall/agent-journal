@@ -19,9 +19,6 @@ final readonly class LoginController
 
     public function __invoke(): Response
     {
-        return $this->inertia->render(self::PAGE, [
-            'title' => 'Sign in',
-            'form' => fn () => $this->prefill->current(),
-        ]);
+        return $this->inertia->render(self::PAGE, ['title' => 'Sign in', 'form' => fn () => $this->prefill->current()]);
     }
 }

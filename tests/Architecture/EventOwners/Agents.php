@@ -1077,14 +1077,14 @@ return [
     ],
     SessionProcessRegistered::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'SessionProcess::create',
+        'owner' => ['SessionProcess::createForAccount', 'SessionProcess::createForMachineLogin'],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SessionProcessRegistered('start', 'session'),
     ],
     AgentStartChoiceMade::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'AgentStartChoice::choose',
+        'owner' => ['AgentStartChoice::choose', 'AgentStartChoice::keepRunSettings'],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentStartChoiceMade('agent'),

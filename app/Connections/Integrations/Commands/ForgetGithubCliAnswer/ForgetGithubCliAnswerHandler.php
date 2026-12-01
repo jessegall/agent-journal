@@ -11,6 +11,7 @@ final readonly class ForgetGithubCliAnswerHandler implements CommandHandler
 {
     public function handle(ForgetGithubCliAnswerCommand $command): void
     {
-        HostInstruction::findLocked($command->instructionId)->forgetAnswerFacts();
+        $instruction = HostInstruction::findLocked($command->instructionId);
+        $instruction->forgetAnswerFacts();
     }
 }

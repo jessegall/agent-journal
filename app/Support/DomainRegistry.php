@@ -14,6 +14,7 @@ use App\Exceptions\AmbiguousDomainRoot;
 use App\Exceptions\DomainCycle;
 use App\Exceptions\DomainListedTwice;
 use App\Exceptions\RequiredDomainMissing;
+use App\Files\Contracts\Files;
 use App\Mcp\Contracts\McpRegistration;
 use App\Navigation\Declarations\DomainClient;
 use App\Settings\CoreSettings;
@@ -227,7 +228,7 @@ final readonly class DomainRegistry
      *
      * @throws SettingDeclarationInvalid
      */
-    public function domainSwitches(): DomainSwitches
+    public function domainSwitches(Files $files): DomainSwitches
     {
         $groups = [];
 
@@ -237,7 +238,7 @@ final readonly class DomainRegistry
                 $entry->name,
                 true,
                 [],
-                $entry->hasPages() ? self::PAGES_SWITCH_HINT : self::TOOLS_SWITCH_HINT,
+                $entry->hasPages($files) ? self::PAGES_SWITCH_HINT : self::TOOLS_SWITCH_HINT,
             );
         }
 

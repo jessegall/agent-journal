@@ -32,9 +32,15 @@ final readonly class AgentProjectAccessRows
         $desired = AgentProjectChange::findDesiredOfAgents($ids);
         $projectIds = [];
 
-        foreach ([$grants, $desired] as $byAgent) {
+        foreach ([
+            $grants,
+            $desired,
+        ] as $byAgent) {
             foreach ($byAgent as $byProject) {
-                $projectIds = [...$projectIds, ...array_keys($byProject)];
+                $projectIds = [
+                    ...$projectIds,
+                    ...array_keys($byProject),
+                ];
             }
         }
 
@@ -88,7 +94,11 @@ final readonly class AgentProjectAccessRows
             return ProjectAccessStatus::Failed;
         }
 
-        return $change->edit->reduces($grant) ? ProjectAccessStatus::Stopping : ProjectAccessStatus::Pending;
+        if ($change->edit->reduces($grant)) {
+            return ProjectAccessStatus::Stopping;
+        }
+
+        return ProjectAccessStatus::Pending;
     }
 
     private static function place(ProjectAccessEdit|null $edit, AgentProjectGrant|null $grant): string|null
