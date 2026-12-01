@@ -19,10 +19,8 @@ final readonly class AgentToolCallsLoader
 {
     public function __invoke(AgentToolCallsInput $input): AgentToolCallsData
     {
-        $agent = ActorReference::of(
-            Agent::findWithId($input->agentId)->getOrThrow(ModelMissing::for(Agent::class, $input->agentId)),
-        );
+        $agent = Agent::findWithId($input->agentId)->getOrThrow(ModelMissing::for(Agent::class, $input->agentId));
 
-        return AgentToolCallsData::fromAgentToolCalls(AgentToolCall::findNewestOf($agent));
+        return AgentToolCallsData::fromAgentToolCalls($agent, AgentToolCall::findNewestOf(ActorReference::of($agent)));
     }
 }
