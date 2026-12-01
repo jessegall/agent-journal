@@ -37,6 +37,11 @@ final readonly class HelperMounts
     public const string SESSIONS_ROOT = self::DATA_FOLDER.'/sessions';
 
     /**
+     * Where a worktree writer's container mounts each project's scoped Git view.
+     */
+    public const string GIT_VIEWS_FOLDER = '/run/journal-gitviews';
+
+    /**
      * Where a contained session finds its account's own folder.
      */
     public const string ACCOUNT_TARGET = '/home/journal/.account';
@@ -174,8 +179,8 @@ final readonly class HelperMounts
 
     /**
      * The scoped Git view a writer in its own worktree of the source needs, named by the source's own identity: none
-     * for a read-only or direct workspace, or one with no source. The view is served where the checkout's .git file
-     * points, the Git folder its preparation registered it in.
+     * for a read-only or direct workspace, or one with no source. The view is mounted in a folder of its own, named
+     * after the project's, which a pointer laid over the checkout's .git names; the source's own .git file stays.
      *
      * @return list<HostWorktreeViewPayload>
      */
@@ -195,7 +200,7 @@ final readonly class HelperMounts
             'branch' => $workspace->worktreeBranch(),
             'checkout' => trim(($whole->subpath ?? '').'/'.$workspace->worktree()->path, '/'),
             'target' => $target,
-            'backlink' => ContainerManifest::WORKDIR.'/.git/worktrees/'.$workspace->agentId,
+            'backlink' => self::GIT_VIEWS_FOLDER.'/'.basename($target),
         ])];
     }
 

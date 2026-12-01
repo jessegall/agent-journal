@@ -231,7 +231,7 @@ final class ContainerManifestTest extends TestCase
                 'branch' => 'refs/heads/journal/'.$reservation,
                 'checkout' => '.journal/worktrees/'.$reservation,
                 'target' => self::PROJECT_FOLDER,
-                'backlink' => '/workspace/.git/worktrees/'.TestWorkspaces::AGENT,
+                'backlink' => HelperMounts::GIT_VIEWS_FOLDER.'/'.basename(self::PROJECT_FOLDER),
             ]], []],
             [
                 array_map(fn (HostWorktreeViewPayload $view) => $view->toArray(), $writer->worktreeViews),

@@ -29,12 +29,17 @@ type Unmounter interface {
 type Service struct {
 	// Root holds each container's mount point, a folder the daemon's bind mounts see.
 	Root string
-	// Roots are the folders a Git folder, checkout or state folder must sit in, such as the daemon's volumes.
+	// Roots are the folders a bind root must sit in, such as the operator's workspaces.
 	Roots []string
+	// VolumesRoot is the daemon's own folder of named volumes, each one's data under <name>/_data.
+	VolumesRoot string
+	// StateRoot holds each view's durable private state, kept across restarts of the writer's container.
+	StateRoot string
 	// Mount mounts a view at a mount point; the real one is gitview.Serve.
 	Mount func(mountPoint string, view gitview.View) (Unmounter, error)
-	// Build makes the view of a checkout; the real one opens the repository and reserves its branch.
-	Build func(ctx context.Context, serve ServeRequest) (gitview.View, error)
+	// Build makes the view of a verified checkout for its container's folder; the real one opens the repository
+	// and reserves its branch.
+	Build func(ctx context.Context, gitDir, branch, checkout, stateFolder string) (gitview.View, error)
 	// Ready answers whether the service can mount where the daemon looks.
 	Ready func() error
 
@@ -81,11 +86,11 @@ func (service *Service) handle(ctx context.Context, asked request) answer {
 		if asked.Serve == nil {
 			return answer{Refusal: "a serve request names no checkout"}
 		}
-		mountPoint, err := service.serve(ctx, *asked.Serve)
+		served, err := service.serve(ctx, *asked.Serve)
 		if err != nil {
 			return answer{Refusal: err.Error()}
 		}
-		return answer{MountPoint: mountPoint}
+		return answer{Served: &served}
 	case opRelease:
 		return refusalOf(service.release(asked.Container))
 	case opList:
@@ -94,41 +99,67 @@ func (service *Service) handle(ctx context.Context, asked request) answer {
 	return answer{Refusal: "the operation " + asked.Op + " is unknown"}
 }
 
-func (service *Service) serve(ctx context.Context, serve ServeRequest) (string, error) {
+func (service *Service) serve(ctx context.Context, serve ServeRequest) (ServedView, error) {
 	if !plainContainer.MatchString(serve.Container) {
-		return "", fmt.Errorf("the container name %q is not one plain name", serve.Container)
+		return ServedView{}, fmt.Errorf("the container name %q is not one plain name", serve.Container)
 	}
-	for _, folder := range []string{serve.GitDir, serve.StateFolder} {
-		if err := service.assertServable(folder); err != nil {
-			return "", err
+	for _, folder := range []string{serve.Target, serve.Backlink} {
+		if !filepath.IsAbs(folder) || filepath.Clean(folder) != folder {
+			return ServedView{}, fmt.Errorf("the folder %q is not a clean absolute folder", folder)
 		}
 	}
-	if !filepath.IsAbs(serve.Checkout) || filepath.Clean(serve.Checkout) != serve.Checkout {
-		return "", fmt.Errorf("the checkout %q is not a clean absolute folder", serve.Checkout)
+	checkout, err := service.verify(serve)
+	if err != nil {
+		return ServedView{}, err
 	}
 	service.mutex.Lock()
 	defer service.mutex.Unlock()
 	if _, isServed := service.served[serve.Container]; isServed {
-		return "", fmt.Errorf("the container %s has a view already", serve.Container)
+		return ServedView{}, fmt.Errorf("the container %s has a view already", serve.Container)
 	}
-	view, err := service.Build(ctx, serve)
+	pointer, err := prepareState(checkout, serve.Backlink)
 	if err != nil {
-		return "", err
+		return ServedView{}, err
+	}
+	view, err := service.Build(ctx, checkout.gitDir, serve.Branch, serve.Target, checkout.stateFolder)
+	if err != nil {
+		return ServedView{}, err
 	}
 	mountPoint := filepath.Join(service.Root, serve.Container, "view")
 	if err := os.MkdirAll(mountPoint, 0o755); err != nil {
-		return "", err
+		return ServedView{}, err
 	}
 	mounted, err := service.Mount(mountPoint, view)
 	if err != nil {
 		_ = os.Remove(mountPoint)
-		return "", err
+		return ServedView{}, err
 	}
 	if service.served == nil {
 		service.served = map[string]Unmounter{}
 	}
 	service.served[serve.Container] = mounted
-	return mountPoint, nil
+	return ServedView{MountPoint: mountPoint, PointerFile: pointer}, nil
+}
+
+// prepareState makes the view's durable state folder, takes the checkout's index from its own record once so a
+// resume keeps the writer's staged work, and writes the pointer file that names the view's folder.
+func prepareState(checkout verifiedCheckout, backlink string) (string, error) {
+	if err := os.MkdirAll(checkout.stateFolder, 0o700); err != nil {
+		return "", err
+	}
+	index := filepath.Join(checkout.stateFolder, "index")
+	if _, err := os.Lstat(index); errors.Is(err, os.ErrNotExist) {
+		if original, err := os.ReadFile(filepath.Join(checkout.adminDir, "index")); err == nil {
+			if err := os.WriteFile(index, original, 0o600); err != nil {
+				return "", err
+			}
+		}
+	}
+	pointer := filepath.Join(checkout.stateFolder, "pointer")
+	if err := os.WriteFile(pointer, []byte("gitdir: "+backlink+"\n"), 0o644); err != nil {
+		return "", err
+	}
+	return pointer, nil
 }
 
 // assertServable refuses a folder that is not clean and absolute or lies outside every root the service may serve.

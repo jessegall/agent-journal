@@ -21,7 +21,9 @@ func viewService(arguments []string) error {
 	flags := flag.NewFlagSet("view-service", flag.ContinueOnError)
 	socket := flags.String("socket", "/run/agent-docker/views.sock", "the socket the trusted host asks on")
 	root := flags.String("root", "/srv/journal/views", "the folder each container's view is mounted in")
-	roots := flags.String("roots", "", "the folders, comma separated, a served Git or state folder must sit in")
+	roots := flags.String("roots", "", "the folders, comma separated, a served bind root must sit in")
+	volumes := flags.String("volumes", "/var/lib/docker/volumes", "the daemon's folder of named volumes")
+	state := flags.String("state", "/srv/journal/view-state", "the folder each view keeps its durable state in")
 	group := flags.Int("group", 0, "the group that may use the socket, the Docker socket's own")
 	check := flags.Bool("check", false, "ask the running service whether it can serve views, and serve none")
 	if err := flags.Parse(arguments); err != nil {
@@ -47,7 +49,7 @@ func viewService(arguments []string) error {
 		<-ctx.Done()
 		_ = listener.Close()
 	}()
-	service := viewservice.NewService(*root, splitList(strings.TrimSpace(*roots)))
+	service := viewservice.NewService(*root, splitList(strings.TrimSpace(*roots)), *volumes, *state)
 	defer service.ReleaseAll()
 	return service.Answer(ctx, listener)
 }

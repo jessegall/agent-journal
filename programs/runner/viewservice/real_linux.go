@@ -14,19 +14,21 @@ import (
 
 // NewService is the service that builds views with gitview, mounts them with FUSE and is ready only while it shares
 // dockerd's mount namespace, where the daemon resolves its bind sources.
-func NewService(root string, roots []string) *Service {
+func NewService(root string, roots []string, volumesRoot, stateRoot string) *Service {
 	return &Service{
-		Root:  root,
-		Roots: roots,
-		Build: func(ctx context.Context, serve ServeRequest) (gitview.View, error) {
-			repository, err := gitview.OpenRepository(ctx, serve.GitDir)
+		Root:        root,
+		Roots:       roots,
+		VolumesRoot: volumesRoot,
+		StateRoot:   stateRoot,
+		Build: func(ctx context.Context, gitDir, branch, checkout, stateFolder string) (gitview.View, error) {
+			repository, err := gitview.OpenRepository(ctx, gitDir)
 			if err != nil {
 				return gitview.View{}, err
 			}
-			if err := gitview.Eligibility(filepath.Dir(serve.GitDir)); err != nil {
+			if err := gitview.Eligibility(filepath.Dir(gitDir)); err != nil {
 				return gitview.View{}, err
 			}
-			return gitview.NewView(ctx, repository, serve.Branch, serve.Checkout, serve.StateFolder)
+			return gitview.NewView(ctx, repository, branch, checkout, stateFolder)
 		},
 		Mount: func(mountPoint string, view gitview.View) (Unmounter, error) {
 			return gitview.Serve(mountPoint, view)

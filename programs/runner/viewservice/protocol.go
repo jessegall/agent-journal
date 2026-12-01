@@ -19,14 +19,25 @@ const (
 	opList    = "list"
 )
 
-// ServeRequest names a writer's checkout the service builds and mounts a view of: the repository's Git folder, the
-// assigned branch, the checkout's folder as the writer sees it and the view's private state folder.
+// ServeRequest names a writer's checkout as the journal granted it: its source (a daemon volume or a bind root), its
+// reservation, branch and checkout in the source, the folder the writer's container mounts it at, and the folder the
+// view is mounted at there. The service derives every path of its own from the source and the reservation.
 type ServeRequest struct {
 	Container   string `json:"container"`
-	GitDir      string `json:"git_dir"`
+	Volume      string `json:"volume,omitempty"`
+	BindRoot    string `json:"bind_root,omitempty"`
+	Reservation string `json:"reservation"`
 	Branch      string `json:"branch"`
 	Checkout    string `json:"checkout"`
-	StateFolder string `json:"state_folder"`
+	Target      string `json:"target"`
+	Backlink    string `json:"backlink"`
+}
+
+// ServedView is where the daemon finds a served view and the pointer file the writer's checkout .git is laid over
+// with, which names the view's folder in the writer's container.
+type ServedView struct {
+	MountPoint  string `json:"mount_point"`
+	PointerFile string `json:"pointer_file"`
 }
 
 // request is one line the host sends.
@@ -39,9 +50,9 @@ type request struct {
 // answer is the one line the service sends back: the mount point a served view is at, the containers it serves, or
 // why it refused.
 type answer struct {
-	MountPoint string   `json:"mount_point,omitempty"`
-	Containers []string `json:"containers,omitempty"`
-	Refusal    string   `json:"refusal,omitempty"`
+	Served     *ServedView `json:"served,omitempty"`
+	Containers []string    `json:"containers,omitempty"`
+	Refusal    string      `json:"refusal,omitempty"`
 }
 
 // Client asks the service over its socket.
@@ -60,12 +71,15 @@ func (client Client) Ready() error {
 }
 
 // Serve mounts a view of the checkout for the container and answers where the daemon finds it.
-func (client Client) Serve(serve ServeRequest) (string, error) {
+func (client Client) Serve(serve ServeRequest) (ServedView, error) {
 	answered, err := client.ask(request{Op: opServe, Serve: &serve})
 	if err != nil {
-		return "", err
+		return ServedView{}, err
 	}
-	return answered.MountPoint, nil
+	if answered.Served == nil {
+		return ServedView{}, errors.New("the view service served no view")
+	}
+	return *answered.Served, nil
 }
 
 // Release unmounts the container's view; a container with none is released already.
