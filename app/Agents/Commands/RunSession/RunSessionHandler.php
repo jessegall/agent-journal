@@ -6,7 +6,7 @@ namespace App\Agents\Commands\RunSession;
 
 use App\Agents\AgentRunService;
 use App\Bus\Contracts\CommandHandler;
-use App\Docker\Contracts\Docker;
+use App\Docker\Contracts\DockerService as Docker;
 use App\Models\Agents\AgentSession;
 
 final readonly class RunSessionHandler implements CommandHandler

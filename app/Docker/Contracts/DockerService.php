@@ -10,7 +10,7 @@ use App\Docker\Values\ContainerStart;
 /**
  * The journal's way to Docker: it builds the images agents run on, and starts and stops their containers.
  */
-interface Docker
+interface DockerService
 {
     /**
      * Builds the image from its Dockerfile, with the Dockerfile's folder as the build's context.

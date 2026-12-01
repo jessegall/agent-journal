@@ -80,24 +80,18 @@ final class StopCheck extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * The pending attempt of this stop callback, opened once: a retried callback finds the attempt it opened.
-     *
-     * @param  array<string, string>  $conditionHashes  condition key => hash of its definition
+     * The attempt of the stop under the session's policy, opened once: a retried stop finds the one it opened.
      */
-    public static function create(
-        StopIdentity $stop,
-        string $policyDigest,
-        int $workspaceGeneration,
-        array $conditionHashes,
-    ): self {
+    public static function create(StopIdentity $stop, StartPolicy $policy): self
+    {
         $attempt = new self();
         $attempt->setAttribute($attempt->getKeyName(), $attempt->newUniqueId());
         $attempt->agent_id = $stop->agentId;
         $attempt->session_id = $stop->sessionId;
         $attempt->stop_id = $stop->stopId;
-        $attempt->policy_digest = $policyDigest;
-        $attempt->workspace_generation = $workspaceGeneration;
-        $attempt->condition_hashes = $conditionHashes;
+        $attempt->policy_digest = $policy->digest();
+        $attempt->workspace_generation = self::FIRST_GENERATION;
+        $attempt->condition_hashes = $policy->stopConditions->definitionHashes();
         $attempt->status = StopCheckStatus::Pending;
 
         if ($attempt->insertIfAbsent()) {
@@ -105,19 +99,6 @@ final class StopCheck extends JournalModel implements ReadableModel
         }
 
         return self::findOfStop($stop);
-    }
-
-    /**
-     * The attempt of the stop under the session's policy, opened once: a retried stop finds the one it opened.
-     */
-    public static function createForPolicy(StopIdentity $stop, StartPolicy $policy): self
-    {
-        return self::create(
-            $stop,
-            $policy->digest(),
-            self::FIRST_GENERATION,
-            $policy->stopConditions->definitionHashes(),
-        );
     }
 
     // ----------[ Mutations ]----------

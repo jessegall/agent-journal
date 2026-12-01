@@ -128,12 +128,6 @@ final class Problem extends JournalModel implements ReadableModel
         $this->saveChange(ProblemTransitionType::Changed);
     }
 
-
-
-
-
-
-
     /**
      * Ends the occurrence as fixed or cleared; its subject may open a new one later.
      */
@@ -172,7 +166,6 @@ final class Problem extends JournalModel implements ReadableModel
 
     // ----------[ Predicates ]----------
 
-
     public function isFixing(): bool
     {
         return $this->status === ProblemStatus::Fixing;
@@ -182,7 +175,6 @@ final class Problem extends JournalModel implements ReadableModel
     {
         return $this->status === ProblemStatus::Open;
     }
-
 
     // ----------[ Transformers ]----------
 
@@ -296,7 +288,6 @@ final class Problem extends JournalModel implements ReadableModel
     {
         return self::query()->activeFor($subject)->lockForUpdate()->first();
     }
-
 
     // ----------[ Scopes ]----------
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Docker;
 
-use App\Docker\Contracts\Docker;
+use App\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Docker\Contracts\DockerImage;
 use App\Docker\Data\BuildStepData;
 use App\Docker\Exceptions\ImageBuildFailed;
@@ -21,7 +21,7 @@ use PharData;
 /**
  * Docker through its Engine API, on the socket of the agent daemon.
  */
-final readonly class DockerService implements Docker
+final readonly class DockerService implements DockerServiceContract
 {
     /**
      * The longest a build may take: a first build downloads its base image and packages.
@@ -45,10 +45,8 @@ final readonly class DockerService implements Docker
             ->throw();
 
         // The build answers with one JSON line per step; a failed step says so in its error field.
-        $steps = BuildStepData::collect(array_map(
-            fn (string $line) => json_decode($line, true, flags: JSON_THROW_ON_ERROR),
-            explode("\n", trim($answer->body())),
-        ));
+        $lines = implode(',', explode("\n", trim($answer->body())));
+        $steps = BuildStepData::collect(json_decode("[{$lines}]", true, flags: JSON_THROW_ON_ERROR));
 
         foreach ($steps as $step) {
             if ($step->error !== null) {

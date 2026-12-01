@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\StopAgent;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Docker\Contracts\Docker;
+use App\Docker\Contracts\DockerService as Docker;
 use App\Exceptions\StartRefused;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;

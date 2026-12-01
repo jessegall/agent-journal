@@ -10,7 +10,7 @@ use App\Values\ProjectOwner;
 /**
  * The project owner of each agent, read from its own row.
  */
-interface AgentProjects
+interface AgentProjectService
 {
     /**
      * The owner of the agent's records, Global if it has no project.
@@ -22,8 +22,8 @@ interface AgentProjects
     /**
      * The project owner of each agent, by agent id, read in one query; an agent with no row is left out.
      *
-     * @param  list<string>  $agentIds
+     * @param  list<string>  $ids
      * @return array<string, ProjectOwner>
      */
-    public function projectsOf(array $agentIds): array;
+    public function projectsOf(array $ids): array;
 }

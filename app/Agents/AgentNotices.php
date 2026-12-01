@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Contracts\AgentNotices as AgentNoticesContract;
-use App\Agents\Jobs\SessionRun;
+use App\Agents\Jobs\RunSession;
 use App\Models\Agents\AgentSession;
 use Illuminate\Contracts\Bus\Dispatcher;
 
@@ -23,7 +23,7 @@ final readonly class AgentNotices implements AgentNoticesContract
             return false;
         }
 
-        $this->jobs->dispatch(new SessionRun($agentId, $text));
+        $this->jobs->dispatch(new RunSession($agentId, $text));
 
         return true;
     }

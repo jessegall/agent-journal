@@ -6,7 +6,7 @@ namespace App\Actors;
 
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\Jobs\SessionRun;
+use App\Agents\Jobs\RunSession;
 use App\Models\Agents\AgentSession;
 use App\Support\ActorReference;
 use App\Values\AgentText;
@@ -31,7 +31,7 @@ final readonly class ActorAttention implements ActorAttentionContract
         }
 
         $prompt = $this->texts->render(AgentText::of('core.messages.attention'));
-        $this->jobs->dispatch(new SessionRun($actor->id, $prompt));
+        $this->jobs->dispatch(new RunSession($actor->id, $prompt));
 
         return AttentionOutcome::accepted($origin->keyFor($actor), 0);
     }

@@ -79,7 +79,7 @@ final readonly class AgentSessions
         $pin = $this->pinOf($agent);
 
         return $this->lockForStart($agent, function () use ($agent, $driver, $accountId, $model, $effort, $pin) {
-            $session = AgentSession::open($agent, $driver, $accountId, $model, $effort, $pin);
+            $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin);
             $agent->adoptRuntime($session);
 
             return $session;

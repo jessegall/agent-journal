@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests;
 
-use App\Agents\Jobs\SessionRun;
+use App\Agents\Jobs\RunSession;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailures;
 use App\Bus\Contracts\GuardedCommandBus;
@@ -81,7 +81,7 @@ abstract class TestCase extends BaseTestCase
 
         Http::preventStrayRequests();
         // A message's session run starts a container on the queue; the normal suite records it instead.
-        Bus::fake([SessionRun::class]);
+        Bus::fake([RunSession::class]);
         $this->withoutVite();
         $this->app->make(Translator::class)->addNamespace('tests', base_path('tests/Fixtures/AgentTexts/lang'));
         $this->beforeApplicationDestroyed(fn () => $this->closeConnections());

@@ -161,7 +161,6 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
         return Option::fromValue($inbox);
     }
 
-
     /**
      * The actor's personal inbox, which every admitted actor has.
      *

@@ -10,7 +10,7 @@ use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
 
 /**
- * One agent as Home and the chat show it: whether it is retired or runs a session, the driver, model and effort that
+ * One agent as its views show it: whether it is retired or runs a session, the driver, model and effort that
  * session runs on, the actions it offers now, its project and the status all its views show.
  */
 final readonly class HomeAgent

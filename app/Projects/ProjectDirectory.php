@@ -12,7 +12,7 @@ use App\Models\Agents\Agent;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Policies\AgentPolicy;
-use App\Projects\Contracts\AgentProjects;
+use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\ProjectDirectory as ProjectDirectoryContract;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectLocationData;

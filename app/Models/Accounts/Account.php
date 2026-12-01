@@ -33,6 +33,22 @@ final class Account extends JournalModel implements EventSource, ReadableModel
     use BoundedReads;
     use Linkable;
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * A new account of the driver, under the label the owner gave it.
+     */
+    public static function create(string $driver, string $label): self
+    {
+        $account = new self();
+        $account->driver = $driver;
+        $account->label = $label;
+        $account->saveAndAssert();
+        $account->raise(new AccountAdded($account->id, $driver));
+
+        return $account;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -55,20 +71,6 @@ final class Account extends JournalModel implements EventSource, ReadableModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * A new account of the driver, under the label the owner gave it.
-     */
-    public static function add(string $driver, string $label): self
-    {
-        $account = new self();
-        $account->driver = $driver;
-        $account->label = $label;
-        $account->saveAndAssert();
-        $account->raise(new AccountAdded($account->id, $driver));
-
-        return $account;
-    }
 
     /**
      * Every account, by label.

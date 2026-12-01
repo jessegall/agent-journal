@@ -9,7 +9,7 @@ use App\Access\Values\OwnerAuthority;
 use App\Actors\ActorStore;
 use App\Exceptions\ProjectUnavailable;
 use App\Http\Middleware\Web\SelectProject;
-use App\Projects\Contracts\AgentProjects;
+use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\CurrentProject;
 use App\Projects\Data\ProjectLocationPageData;

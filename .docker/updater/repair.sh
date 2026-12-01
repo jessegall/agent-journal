@@ -21,12 +21,12 @@ main() {
 # One line for each service that is not as it should be: its name, service or step, and the code of what is wrong.
 # The configuration and the container list are two checked probes; a failed or malformed one ends the pass.
 find_faults() {
-    probe "$1" &&
+    run_probe "$1" &&
         python3 .docker/updater/service-faults.py "$1/configured.json" "$1/containers.json" "$1" "$(repair_tries)"
 }
 
 # The complete compose configuration and container list, each written whole by its own checked command.
-probe() {
+run_probe() {
     docker compose $(compose_profiles) config --format json > "$1/configured.json" || return
     docker compose $(compose_profiles) ps --all --format json > "$1/containers.json" || return
 }
@@ -89,7 +89,7 @@ start_again() {
 # Probes the installation again after the repairs and publishes that observation whole; a failed probe leaves the
 # previous snapshot in place.
 write_unrepaired() {
-    probe "$1" || return
+    run_probe "$1" || return
     python3 .docker/updater/write-faults.py "$1/configured.json" "$1/containers.json" "$1" "$(repair_tries)"
 }
 

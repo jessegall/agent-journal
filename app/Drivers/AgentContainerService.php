@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Docker\Contracts\Docker;
+use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
 use App\Docker\Values\Mount;

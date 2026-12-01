@@ -11,6 +11,5 @@ return [
     'Profile::retire',
     'ProfileRun::startOn',
     'ProfileRun::suspendOn',
-    'ProfileRun::resumeAfter',
     'ProfileRun::finish',
 ];

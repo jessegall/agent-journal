@@ -13,7 +13,7 @@ use App\Models\Projects\ProjectFile;
 use App\Policies\ConnectionsPolicy;
 use App\Policies\ProjectFilesPolicy;
 use App\Projects\AgentProjectService;
-use App\Projects\Contracts\AgentProjects;
+use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
 use App\Projects\Contracts\FileComments;
 use App\Projects\Contracts\HeldFileVersions;

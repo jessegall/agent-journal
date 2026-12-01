@@ -96,8 +96,34 @@ final class AgentSession extends JournalModel implements ReadableModel
         $this->saveAndAssert();
     }
 
-    // ----------[ Mutations ]----------
+    /**
+     * A new session of the agent on the driver and account, with the model and effort chosen and its profile pinned;
+     * its stack opens on the base states once it is saved.
+     */
+    public static function create(
+        Agent $agent,
+        string $driver,
+        string $accountId,
+        string $model,
+        string $effort,
+        StartProfilePin $pin,
+    ): self {
+        $session = new self();
+        $session->agent_id = $agent->id;
+        $session->driver_key = $driver;
+        $session->account_id = $accountId;
+        $session->model = $model;
+        $session->effort = $effort;
+        $session->profile_key = $pin->key;
+        $session->profile_revision = $pin->revision;
+        $session->status = SessionStatus::Active;
+        $session->saveAndAssert();
+        $session->raise(new SessionOpened($agent->id, $session->id));
 
+        return $session;
+    }
+
+    // ----------[ Mutations ]----------
 
     /**
      * Ends the session at the given time; no run of it starts any more.
@@ -181,33 +207,6 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * A new session of the agent on the driver and account, with the model and effort chosen and its profile pinned;
-     * its stack opens on the base states once it is saved.
-     */
-    public static function open(
-        Agent $agent,
-        string $driver,
-        string $accountId,
-        string $model,
-        string $effort,
-        StartProfilePin $pin,
-    ): self {
-        $session = new self();
-        $session->agent_id = $agent->id;
-        $session->driver_key = $driver;
-        $session->account_id = $accountId;
-        $session->model = $model;
-        $session->effort = $effort;
-        $session->profile_key = $pin->key;
-        $session->profile_revision = $pin->revision;
-        $session->status = SessionStatus::Active;
-        $session->saveAndAssert();
-        $session->raise(new SessionOpened($agent->id, $session->id));
-
-        return $session;
-    }
 
     /**
      * Whether the session of this id has ended.

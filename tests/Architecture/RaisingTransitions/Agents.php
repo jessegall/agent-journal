@@ -14,7 +14,6 @@ return [
     'SessionToken::issueFor',
     'SessionToken::rotateTo',
     'SessionToken::revokeAt',
-    'ProfileRevisionHold::markReconciledAt',
     'AgentSession::endAt',
     'AgentSession::recordHeartbeatAt',
     'StopCheck::settle',

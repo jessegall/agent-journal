@@ -59,15 +59,6 @@ final class ProfileRevisionHold extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
-    /**
-     * The profile revision's hold was reconciled at the time given.
-     */
-    public function markReconciledAt(CarbonImmutable $time): void
-    {
-        $this->reconciled_at = $time;
-        $this->saveAndAssert();
-        $this->raise(new ProfileRevisionHoldReconciled($this->id));
-    }
 
     // ----------[ Queries ]----------
 

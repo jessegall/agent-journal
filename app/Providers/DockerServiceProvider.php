@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Docker\Contracts\Docker;
+use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\DockerService;
 use Illuminate\Support\ServiceProvider;
 

@@ -7,7 +7,6 @@ namespace App\Problems;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Problems\Problem;
 use App\Problems\Contracts\ProblemConversation;
-use App\Problems\Contracts\ProblemHelpChoice;
 use App\Problems\Data\ProblemHelpData;
 use App\Problems\Data\ProblemRecipientData;
 use App\Problems\Exceptions\ProblemRefused;
@@ -68,22 +67,12 @@ final readonly class ProblemHelp
     }
 
     /**
-     * The checked recipient: an agent no longer visible or retired in another tab is refused; a new agent is made
-     * here, in the handoff's own transaction, so a refusal later leaves none.
+     * The checked recipient: the agent the owner picked, refused when it is no longer visible or was retired since the
+     * picker showed it.
      *
      * @throws ProblemRefused
      */
-    public function recipient(ProblemHelpChoice $choice): ProblemRecipient
-    {
-        return $choice->recipientIn($this);
-    }
-
-    /**
-     * An existing agent the owner picked, refused when it was retired since the picker showed it.
-     *
-     * @throws ProblemRefused
-     */
-    public function existingRecipient(ProblemHelpRecipient $choice): ProblemRecipient
+    public function recipient(ProblemHelpRecipient $choice): ProblemRecipient
     {
         $agent = $this->agents->visibleAgent($choice->actorId);
 

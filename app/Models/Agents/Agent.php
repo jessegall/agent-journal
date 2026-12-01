@@ -363,7 +363,6 @@ final class Agent extends JournalModel implements
         return self::listedPage(self::query()->inSelection(ProjectSelection::of($projectId)), $page);
     }
 
-
     /**
      * @param  Builder<self>  $query
      * @return LengthAwarePaginator<int, self>

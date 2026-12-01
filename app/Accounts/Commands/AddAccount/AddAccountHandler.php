@@ -16,7 +16,7 @@ final readonly class AddAccountHandler implements CommandHandler
     public function handle(AddAccountCommand $command): string
     {
         $driver = $this->drivers->get($command->driver);
-        $account = Account::add($driver->key(), $command->label);
+        $account = Account::create($driver->key(), $command->label);
         $this->logins->write($account->id, $driver, $command->login);
 
         return $account->id;

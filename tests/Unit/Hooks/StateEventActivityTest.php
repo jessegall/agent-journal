@@ -8,7 +8,7 @@ use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorStore;
 use App\Drivers\Hooks\Exceptions\StateEventReentry;
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
-use App\Projects\Contracts\AgentProjects;
+use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
 use Tests\Support\Projects\BuildsCurrentProject;

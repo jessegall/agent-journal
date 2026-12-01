@@ -7,7 +7,6 @@ use App\Events\Accounts\AccountRenamed;
 use App\Events\Accounts\ProfileRetired;
 use App\Events\Accounts\ProfileRevisionRevoked;
 use App\Events\Accounts\ProfileRunFinished;
-use App\Events\Accounts\ProfileRunResumed;
 use App\Events\Accounts\ProfileRunStarted;
 use App\Events\Accounts\ProfileRunSuspended;
 use App\Profiles\Enums\ProfileRunStatus;
@@ -60,13 +59,6 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProfileRunSuspended('run', 1),
-    ],
-    ProfileRunResumed::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'ProfileRun::resumeAfter',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new ProfileRunResumed('run'),
     ],
     ProfileRunFinished::class => [
         'role' => EventRole::RowFact,

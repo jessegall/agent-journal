@@ -73,11 +73,6 @@ final class CommandTestRequestsTest extends TestCase
      * The command tests that still send host calls, each left off the list once its host route is gone.
      */
     private const array WAITING = [
-        'tests/Commands/Projects/CancelProjectCommandRunTest.php',
-        'tests/Commands/Projects/FinishProjectCommandRunTest.php',
-        'tests/Commands/Projects/RecordHostCallAnsweredTest.php',
-        'tests/Commands/Projects/RecordProjectCommandProcessTest.php',
-        'tests/Commands/Projects/StartProjectCommandRunTest.php',
     ];
 
     public function test_no_command_test_sends_a_request_but_those_waiting_on_their_routes_removal(): void

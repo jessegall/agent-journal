@@ -14,7 +14,7 @@ use Illuminate\Foundation\Queue\Queueable;
  * One run of an agent's live session, queued once the change that asked for it commits, so building the driver's image
  * and starting its container never hold a request.
  */
-final class SessionRun implements ShouldQueueAfterCommit
+final class RunSession implements ShouldQueueAfterCommit
 {
     use Queueable;
 

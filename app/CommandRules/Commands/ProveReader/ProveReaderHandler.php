@@ -61,7 +61,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         $proof = ReaderProof::create($reader, $declaration, $branches, $command->dispatchedBy());
         $request->prove();
 
-        if ($this->onlyAddsAReader($declaration->payload)) {
+        if ($this->isOnlyAddingAReader($declaration->payload)) {
             $this->approveAtOnce($request, $reader, $proof, $declaration->payload, $command);
         }
 
@@ -71,7 +71,7 @@ final readonly class ProveReaderHandler implements CommandHandler
     /**
      * Whether the rule lets run exactly what a rule in force already does, so all it adds is how its output is read.
      */
-    private function onlyAddsAReader(CommandRule $rule): bool
+    private function isOnlyAddingAReader(CommandRule $rule): bool
     {
         return array_any(
             $this->rules->registry()->declaredRules(),

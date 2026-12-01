@@ -8,7 +8,7 @@ use App\Agents\Activity\Contracts\ActivityLog as ActivityLogContract;
 use App\Agents\Enums\ActivityType;
 use App\Events\Sessions\ActivityRecorded;
 use App\Models\Agents\ActivityEntry;
-use App\Projects\Contracts\AgentProjects;
+use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\ServedEnvironment;
 use App\Support\ActorReference;
 use App\Values\ProjectOwner;

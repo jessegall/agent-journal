@@ -7,7 +7,6 @@ namespace App\Models\Profiles;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Accounts\ProfileRunFinished;
-use App\Events\Accounts\ProfileRunResumed;
 use App\Events\Accounts\ProfileRunStarted;
 use App\Events\Accounts\ProfileRunSuspended;
 use App\Models\Support\BelongsToOneActor;
@@ -142,20 +141,6 @@ final class ProfileRun extends JournalModel implements ReadableModel
         $this->raise(new ProfileRunSuspended($this->id, $line));
     }
 
-    /**
-     * The step the run waited for is reported: the run goes on.
-     *
-     * @throws ProfileRunRefused when the run does not wait for this step
-     */
-    public function resumeAfter(string $reference): void
-    {
-        $this->assertAwaiting($reference);
-
-        $this->status = ProfileRunStatus::Running;
-        $this->awaited_step = null;
-        $this->saveAndAssert();
-        $this->raise(new ProfileRunResumed($this->id));
-    }
 
     /**
      * Ends the run in a finished state with what it told the actor and how many unchanged returns led to it.

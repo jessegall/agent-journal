@@ -28,7 +28,7 @@ use App\Models\Profiles\Profile;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Models\Sessions\StopCheck;
-use App\Projects\Contracts\AgentProjects;
+use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
@@ -294,7 +294,7 @@ final class TestJournal
         return $this->app->make(EventUnitLifecycle::class)->runInOpen(
             DB::connection(),
             'a stop attempt of the test',
-            fn () => StopCheck::createForPolicy($stop, $policy),
+            fn () => StopCheck::create($stop, $policy),
         );
     }
 
@@ -418,7 +418,7 @@ final class TestJournal
             throw FixtureRefused::occupiedAlias($label, 'account');
         }
 
-        $this->accounts[$label] = Account::add($driver, $label);
+        $this->accounts[$label] = Account::create($driver, $label);
 
         return $this;
     }
@@ -433,7 +433,7 @@ final class TestJournal
      */
     private function testAccountOf(string $driver): Account
     {
-        return $this->testAccounts[$driver] ??= Account::add($driver, "Test {$driver} account");
+        return $this->testAccounts[$driver] ??= Account::create($driver, "Test {$driver} account");
     }
 
     /**
