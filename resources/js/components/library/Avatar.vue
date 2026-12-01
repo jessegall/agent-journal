@@ -3,6 +3,7 @@ import { computed } from "vue";
 import type { AgentState } from "./agentState";
 import DriverMark from "./DriverMark.vue";
 import type { Participant } from "./participant";
+import SwitchCase from "./SwitchCase.vue";
 
 /**
  * A participant: agents are rounded squares holding their driver mark, users and you are circles with initials, the
@@ -49,22 +50,24 @@ const frame = computed(() => {
     class="inline-flex shrink-0 items-center justify-center border"
     :class="[size === 'sm' ? 'size-4' : 'size-6.5', frame]"
   >
-    <template v-if="participant.kind === 'agent'">
-      <DriverMark
-        :driver="participant.driver ?? ''"
-        :size="size === 'sm' ? 11 : 16"
-        :state="state"
-      />
-    </template>
-    <template v-else-if="participant.kind === 'journal'">
-      <span class="text-meta font-semibold text-text">J</span>
-    </template>
-    <template v-else>
-      <span
-        class="font-semibold text-text-2"
-        :class="size === 'sm' ? 'text-meta' : 'text-badge'"
-        >{{ initials }}</span
-      >
-    </template>
+    <SwitchCase :value="participant.kind">
+      <template #agent>
+        <DriverMark
+          :driver="participant.driver ?? ''"
+          :size="size === 'sm' ? 11 : 16"
+          :state="state"
+        />
+      </template>
+      <template #journal>
+        <span class="text-meta font-semibold text-text">J</span>
+      </template>
+      <template #default>
+        <span
+          class="font-semibold text-text-2"
+          :class="size === 'sm' ? 'text-meta' : 'text-badge'"
+          >{{ initials }}</span
+        >
+      </template>
+    </SwitchCase>
   </span>
 </template>

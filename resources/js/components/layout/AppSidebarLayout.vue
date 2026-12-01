@@ -73,7 +73,9 @@ const title = computed(() => tabTitle.value ?? page.component);
         <AccountNotices v-bind="page.props.accountNotices" />
       </template>
       <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
-      <ProblemConsole v-if="canOpenProblems" />
+      <template v-if="canOpenProblems">
+        <ProblemConsole />
+      </template>
     </div>
     <ToastRegion />
     <GuidedChatDialog />

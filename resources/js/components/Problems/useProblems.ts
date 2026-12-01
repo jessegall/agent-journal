@@ -50,6 +50,11 @@ const PING_MS = 900;
  * shown, through the shell's live reads. A stale or foreign read is dropped, a sign-out forgets everything, and new
  * problems are announced once, in order.
  */
+
+/**
+ * The answer of a write whose flash nothing reads.
+ */
+function ignoreFlash(): void {}
 export function useProblems() {
   const page = usePage<
     Answers & { viewer: ViewerData; problemSummary?: ProblemSummaryData }
@@ -250,22 +255,27 @@ export function useProblems() {
     cancel?.();
   }
 
+  /**
+   * Forgets the answer a view showed and reads it again, for the choice just made.
+   */
+  function readAgain(answer: "problemConsole" | "problemHistory" | "problemHelp"): void {
+    answers.value = { ...answers.value, [answer]: undefined };
+    refresh();
+  }
+
   function read(next: ProblemView): void {
     view.value = next;
-    answers.value = { ...answers.value, problemConsole: undefined };
-    refresh();
+    readAgain("problemConsole");
   }
 
   function readHistory(next: ProblemHistory | undefined): void {
     historyView.value = next;
-    answers.value = { ...answers.value, problemHistory: undefined };
-    refresh();
+    readAgain("problemHistory");
   }
 
   function readPicker(next: ProblemPicker): void {
     pickerView.value = next;
-    answers.value = { ...answers.value, problemHelp: undefined };
-    refresh();
+    readAgain("problemHelp");
   }
 
   function closePicker(): void {
@@ -285,7 +295,7 @@ export function useProblems() {
    */
   function request(
     name: string,
-    after?: (flash: Record<string, unknown>) => void,
+    after: (flash: Record<string, unknown>) => void = ignoreFlash,
   ): PageActionOptions {
     const key = keys.get(name) ?? newRequestId();
     keys.set(name, key);
@@ -298,7 +308,7 @@ export function useProblems() {
       // The controller's flash rides on the answered page, as keyedPost reads it, not among the page's props.
       onSuccess: (page) => {
         keys.delete(name);
-        after?.(page.flash);
+        after(page.flash);
       },
       onError: (errors) => {
         keys.delete(name);

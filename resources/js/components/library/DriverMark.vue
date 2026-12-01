@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useAppContext } from "@/framework/appContext";
 import { type AgentState, agentStateWords } from "./agentState";
 import DriverIcon from "./DriverIcon.vue";
+import SwitchCase from "./SwitchCase.vue";
 
 /**
  * The mark of an agent's driver, as the design draws it: the mark its family declares, named by the family's label,
@@ -47,19 +48,23 @@ const title = computed(() =>
     >
       <DriverIcon :driver="driver" :size="size === 16 ? 16 : 12" />
     </span>
-    <template v-if="state === 'waiting'">
-      <span
-        aria-hidden="true"
-        class="absolute -right-[3px] -bottom-[3px] size-[7px] bg-tone-warn [clip-path:polygon(50%_0,100%_100%,0_100%)]"
-        data-mark-badge="waiting"
-      />
-    </template>
-    <template v-else-if="state === 'failed'">
-      <span
-        aria-hidden="true"
-        class="absolute -right-[2px] -bottom-[2px] size-1.5 rounded-full bg-danger shadow-[0_0_0_1.5px_var(--bg)]"
-        data-mark-badge="failed"
-      />
+    <template v-if="state">
+      <SwitchCase :value="state">
+        <template #waiting>
+          <span
+            aria-hidden="true"
+            class="absolute -right-[3px] -bottom-[3px] size-[7px] bg-tone-warn [clip-path:polygon(50%_0,100%_100%,0_100%)]"
+            data-mark-badge="waiting"
+          />
+        </template>
+        <template #failed>
+          <span
+            aria-hidden="true"
+            class="absolute -right-[2px] -bottom-[2px] size-1.5 rounded-full bg-danger shadow-[0_0_0_1.5px_var(--bg)]"
+            data-mark-badge="failed"
+          />
+        </template>
+      </SwitchCase>
     </template>
   </span>
 </template>

@@ -143,9 +143,8 @@ function send(): void {
       </div>
       <fieldset class="m-0 space-y-1 border-0 p-0">
         <legend class="sr-only">Who helps</legend>
-        <label
-          v-for="recipient in page?.recipients"
-          :key="recipient.id"
+        <template v-for="recipient in page?.recipients" :key="recipient.id">
+          <label
           class="flex items-center gap-2 text-small"
           data-problem-recipient
         >
@@ -159,6 +158,7 @@ function send(): void {
           <span class="flex-1">{{ recipient.label }}</span>
           <span class="text-meta text-text-3">{{ recipient.state }}</span>
         </label>
+        </template>
         <label class="flex items-center gap-2 text-small">
           <Input
             choice="radio"
@@ -170,26 +170,29 @@ function send(): void {
           A new agent for it
         </label>
       </fieldset>
-      <nav
-        v-if="page?.previous || page?.next"
+      <template v-if="page?.previous || page?.next">
+        <nav
         aria-label="Agent pages"
         class="flex gap-2"
       >
-        <Button
-          v-if="page.previous"
+        <template v-if="page.previous">
+          <Button
           size="sm"
           @click="emit('read', { query, cursor: page.previous })"
           >Back</Button
         >
-        <Button
-          v-if="page.next"
+        </template>
+        <template v-if="page.next">
+          <Button
           size="sm"
           @click="emit('read', { query, cursor: page.next })"
           >More agents</Button
         >
+        </template>
       </nav>
-      <fieldset
-        v-if="isNewAgent"
+      </template>
+      <template v-if="isNewAgent">
+        <fieldset
         class="m-0 grid gap-2 rounded-field border border-border p-2"
         data-start-choices
       >
@@ -220,13 +223,16 @@ function send(): void {
           />
         </label>
       </fieldset>
+      </template>
       <label class="block text-meta text-text-3">
         A note for it (optional)
         <Textarea v-model="note" data-problem-note maxlength="4000" class="mt-1 w-full" />
       </label>
-      <p v-if="error" role="alert" class="m-0 text-small text-danger">
+      <template v-if="error">
+        <p role="alert" class="m-0 text-small text-danger">
         {{ error }}
       </p>
+      </template>
       <div class="flex justify-end gap-2">
         <Button size="sm" @click="emit('close')">Cancel</Button>
         <Button

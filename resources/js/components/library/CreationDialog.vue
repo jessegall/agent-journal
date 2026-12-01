@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useGuidedCreation } from "@/components/creation/guidedCreation";
 import { keyedPost } from "@/framework/keyedPost";
 import { newRequestId } from "@/library/requestId";
@@ -9,13 +9,8 @@ import Button from "./Button.vue";
 import Dialog from "./Dialog.vue";
 import DraftedBanner from "./DraftedBanner.vue";
 import Field from "./Field.vue";
-import Icon from "./Icon.vue";
-import MenuGroup from "./MenuGroup.vue";
-import MenuItem from "./MenuItem.vue";
-import MenuItemLabel from "./MenuItemLabel.vue";
-import MenuItemSub from "./MenuItemSub.vue";
 import Select from "./Select.vue";
-import SplitButton from "./SplitButton.vue";
+import CreationChoices from "./CreationChoices.vue";
 
 /**
  * A list's New button that opens a dialog of the record's fields and sends them once under its request key. Under All
@@ -46,6 +41,16 @@ const props = withDefaults(
 
 const { ask } = useGuidedCreation();
 const { projects, selected } = useProject();
+// The projects to choose from, with Global after them for a record that may belong to no project.
+const projectOptions = computed(() => {
+  const options = projects.value.map((each) => ({ value: each.id, label: each.label }));
+
+  if (props.allowsGlobal) {
+    options.push({ value: "global", label: "Global" });
+  }
+
+  return options;
+});
 const toasts = useToasts();
 const isOpen = ref(false);
 const values = ref<Record<string, string>>({});
@@ -98,19 +103,15 @@ function send(): void {
 
 <template>
   <template v-if="noun">
-    <SplitButton :label="label" icon="plus" :hint="plainWay" :noun="noun" @create="open">
-      <MenuGroup :label="title">
-        <MenuItem @click="open">
-          <template #leading><Icon name="plus" :size="14" /></template>
-          <MenuItemLabel>{{ plainWay }}</MenuItemLabel>
-        </MenuItem>
-        <MenuItem @click="startGuided">
-          <template #leading><Icon name="speech" :size="14" /></template>
-          <MenuItemLabel>{{ guidedWay }}</MenuItemLabel>
-          <MenuItemSub>An agent asks a few questions, then drafts it.</MenuItemSub>
-        </MenuItem>
-      </MenuGroup>
-    </SplitButton>
+    <CreationChoices
+      :label="label"
+      :menu-label="title"
+      :noun="noun"
+      :plain-way="plainWay"
+      :guided-way="guidedWay"
+      @plain="open"
+      @guided="startGuided"
+    />
   </template>
   <template v-else>
     <Button variant="bordered" size="small" data-creation-open @click="open">{{ label }}</Button>
@@ -144,10 +145,7 @@ function send(): void {
       <template v-if="selected === null && projects.length > 0">
         <Select
           v-model="project"
-          :options="[
-            ...projects.map((each) => ({ value: each.id, label: each.label })),
-            ...(allowsGlobal ? [{ value: 'global', label: 'Global' }] : []),
-          ]"
+          :options="projectOptions"
           placeholder="Choose a project"
         />
       </template>

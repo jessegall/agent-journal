@@ -42,7 +42,9 @@ function sortBy(sort: RequestSort): void {
             <label class="flex flex-col gap-1">
                 Exact operation
                 <Input v-model="words" type="search" maxlength="120" :invalid="page.props.errors.search !== undefined" />
-                <span v-if="page.props.errors.search" role="alert">{{ page.props.errors.search }}</span>
+                <template v-if="page.props.errors.search">
+                  <span role="alert">{{ page.props.errors.search }}</span>
+                </template>
             </label>
             <label class="flex flex-col gap-1">
                 State
@@ -50,10 +52,13 @@ function sortBy(sort: RequestSort): void {
             </label>
             <Button type="submit" variant="bordered">Search</Button>
         </form>
-        <p v-if="list.rows.length === 0" class="text-text-3">
+        <template v-if="list.rows.length === 0">
+          <p class="text-text-3">
             {{ list.hasRequests ? 'No requests match these filters.' : 'No command request is waiting.' }}
         </p>
-        <div v-else class="overflow-x-auto">
+        </template>
+        <template v-else>
+          <div class="overflow-x-auto">
             <table class="w-full border-collapse text-left">
                 <thead>
                     <tr>
@@ -66,17 +71,22 @@ function sortBy(sort: RequestSort): void {
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="row in list.rows" :key="row.id" class="border-t">
+                    <template v-for="row in list.rows" :key="row.id">
+                      <tr class="border-t">
                         <td class="p-2"><Link :href="row.href">{{ row.operation }}</Link></td>
                         <td class="p-2"><code>{{ row.line }}</code></td>
                         <td class="p-2">{{ row.state }} · {{ row.pauseReason }}</td>
                         <td class="p-2">{{ row.next }}</td>
                     </tr>
+                    </template>
                 </tbody>
             </table>
         </div>
+        </template>
         <p class="text-small text-text-3">{{ list.total }} requests</p>
         <ListPager :page="list.page" :last-page="list.lastPage" />
-        <p v-if="page.props.errors.page" role="alert">{{ page.props.errors.page }}</p>
+        <template v-if="page.props.errors.page">
+          <p role="alert">{{ page.props.errors.page }}</p>
+        </template>
     </section>
 </template>

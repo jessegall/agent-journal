@@ -2,12 +2,7 @@
 import { router } from "@inertiajs/vue3";
 import { useGuidedCreation } from "@/components/creation/guidedCreation";
 import Button from "./Button.vue";
-import Icon from "./Icon.vue";
-import MenuGroup from "./MenuGroup.vue";
-import MenuItem from "./MenuItem.vue";
-import MenuItemLabel from "./MenuItemLabel.vue";
-import MenuItemSub from "./MenuItemSub.vue";
-import SplitButton from "./SplitButton.vue";
+import CreationChoices from "./CreationChoices.vue";
 
 /**
  * A list's New button that opens the page where a record is written. When an agent can draft the record, its menu also
@@ -40,19 +35,15 @@ function startGuided(): void {
 
 <template>
   <template v-if="noun">
-    <SplitButton :label="label" icon="plus" :hint="plainWay" :noun="noun" @create="openPlain">
-      <MenuGroup :label="label">
-        <MenuItem @click="openPlain">
-          <template #leading><Icon name="plus" :size="14" /></template>
-          <MenuItemLabel>{{ plainWay }}</MenuItemLabel>
-        </MenuItem>
-        <MenuItem @click="startGuided">
-          <template #leading><Icon name="speech" :size="14" /></template>
-          <MenuItemLabel>{{ guidedWay }}</MenuItemLabel>
-          <MenuItemSub>An agent asks a few questions, then drafts it.</MenuItemSub>
-        </MenuItem>
-      </MenuGroup>
-    </SplitButton>
+    <CreationChoices
+      :label="label"
+      :menu-label="label"
+      :noun="noun"
+      :plain-way="plainWay"
+      :guided-way="guidedWay"
+      @plain="openPlain"
+      @guided="startGuided"
+    />
   </template>
   <template v-else>
     <Button :href="href" variant="primary" size="small">{{ label }}</Button>

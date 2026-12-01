@@ -17,7 +17,6 @@ export type PageReadStatus = 'idle' | 'reading' | 'retrying' | 'failed';
  * Why the page is to be read again: a live event, a catch-up after the channel was first signed in to, the window
  * regaining focus, or a caller that knows its change.
  */
-export type DirtyReason = 'signal' | 'catch-up' | 'focus' | 'write';
 
 /**
  * How one read ended: its answer was applied, it failed, or a navigation cancelled it.
@@ -90,7 +89,7 @@ export class PageReadScheduler {
     /**
      * Marks the props dirty and answers the generation marked: a read covers it once appliedGeneration reaches it.
      */
-    markDirty(reason: DirtyReason, props: string[]): number {
+    markDirty(props: string[]): number {
         const marked = ++this.dirtyGeneration;
         props.forEach((prop) => this.wanted.add(prop));
 
@@ -389,10 +388,10 @@ export const pageReadStatus = readonly(reads.status);
 export const appliedReadGeneration = readonly(reads.appliedGeneration);
 
 /**
- * Marks the page's live props to be read again, for a caller that knows why, and answers the generation marked.
+ * Marks the page's live props to be read again and answers the generation marked.
  */
-export function markDirty(reason: DirtyReason): number {
-    return reads.markDirty(reason, requestedLiveProps());
+export function markDirty(): number {
+    return reads.markDirty(requestedLiveProps());
 }
 
 /**
@@ -400,7 +399,7 @@ export function markDirty(reason: DirtyReason): number {
  * cleared and show nothing until a read in the new generation answers them; answers the generation marked.
  */
 export function markShownPropsDirty(): number {
-    return reads.markDirty('signal', [...requestedLiveProps(), ...requestedDeferredProps()]);
+    return reads.markDirty([...requestedLiveProps(), ...requestedDeferredProps()]);
 }
 
 /**
@@ -424,7 +423,7 @@ export function forgetPageChanges(): void {
  * marks the live props dirty.
  */
 export function useLiveVisits(): void {
-    const markFocused = () => markDirty('focus');
+    const markFocused = () => markDirty();
     let stopBefore: (() => void) | undefined;
     let stopNavigate: (() => void) | undefined;
 
@@ -437,7 +436,7 @@ export function useLiveVisits(): void {
             }
 
             traceLive('signal received');
-            reads.markDirty('signal', visit.only);
+            reads.markDirty(visit.only);
 
             return false;
         });

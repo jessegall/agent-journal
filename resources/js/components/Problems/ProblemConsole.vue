@@ -56,12 +56,27 @@ function toggle(section: ProblemHistory["section"]): void {
   );
 }
 
+/**
+ * Reads the console's page that starts at the cursor, under its severity filter.
+ */
+function readPage(cursor: string): void {
+  problems.read({ severity: open.value?.severity ?? undefined, cursor });
+}
+
+function isTyping(target: HTMLElement): boolean {
+  return target.closest("input, textarea, select, [contenteditable]") !== null;
+}
+
 function move(event: KeyboardEvent): void {
-  if (!rows.value || picking.value || !(event.target instanceof HTMLElement))
+  const isArrow = event.key === "ArrowUp" || event.key === "ArrowDown";
+
+  if (!rows.value || picking.value || !(event.target instanceof HTMLElement)) {
     return;
-  if (event.target.closest("input, textarea, select, [contenteditable]"))
+  }
+
+  if (isTyping(event.target) || !isArrow) {
     return;
-  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+  }
 
   const shown = [
     ...rows.value.querySelectorAll<HTMLElement>("[data-problem-row]"),
@@ -129,8 +144,8 @@ function ask(choice: ProblemHelpChoice, note: string): void {
               · {{ summary.fixing }} fixing</template
             >
           </span>
-          <Button
-            v-if="summary.fixable > 1"
+          <template v-if="summary.fixable > 1">
+            <Button
             size="sm"
             variant="bordered"
             :disabled="busy"
@@ -138,9 +153,10 @@ function ask(choice: ProblemHelpChoice, note: string): void {
           >
             Fix all {{ summary.fixable }}
           </Button>
+          </template>
         </div>
-        <div
-          v-if="total > 3 && open"
+        <template v-if="total > 3 && open">
+          <div
           class="flex gap-1"
           role="group"
           aria-label="Severity"
@@ -161,33 +177,40 @@ function ask(choice: ProblemHelpChoice, note: string): void {
             >Warnings {{ summary.warnings }}</Button
           >
         </div>
-        <p
-          v-if="error && !picking"
+        </template>
+        <template v-if="error && !picking">
+          <p
           role="alert"
           class="m-0 text-small text-danger"
         >
           {{ error }}
         </p>
-        <Link v-if="conversationUrl" :href="conversationUrl" class="text-small"
+        </template>
+        <template v-if="conversationUrl">
+          <Link :href="conversationUrl" class="text-small"
           >Open the chat</Link
         >
-        <p
-          v-if="!open"
+        </template>
+        <template v-if="!open">
+          <p
           role="status"
           class="m-0 flex items-center gap-2 text-small text-text-3"
         >
           <Spinner /> Reading problems
         </p>
-        <div v-else ref="rows">
-          <p
-            v-if="!open.rows.length && open.severity"
+        </template>
+        <template v-else>
+          <div ref="rows">
+          <template v-if="!open.rows.length && open.severity">
+            <p
             class="m-0 py-6 text-center text-small text-text-3"
           >
             No {{ open.severity === "error" ? "errors" : "warnings" }}. All
             shows the {{ total }} open.
           </p>
-          <p
-            v-else-if="!open.rows.length"
+          </template>
+          <template v-else-if="!open.rows.length">
+            <p
             class="m-0 py-6 text-center text-small text-text-3"
           >
             <b class="block text-card font-medium text-text">{{
@@ -196,9 +219,9 @@ function ask(choice: ProblemHelpChoice, note: string): void {
             Every host reaches the journal and runs its release, and nothing
             else needs your attention.
           </p>
-          <div
-            v-for="problem in open.rows"
-            :key="problem.id"
+          </template>
+          <template v-for="problem in open.rows" :key="problem.id">
+            <div
             :data-problem-id="problem.id"
           >
             <ProblemRow
@@ -209,31 +232,27 @@ function ask(choice: ProblemHelpChoice, note: string): void {
               @help="pick(problem)"
             />
           </div>
-          <div v-if="open.previous || open.next" class="flex gap-2">
-            <Button
-              v-if="open.previous"
+          </template>
+          <template v-if="open.previous || open.next">
+            <div class="flex gap-2">
+            <template v-if="open.previous">
+              <Button
               size="sm"
-              @click="
-                problems.read({
-                  severity: open.severity ?? undefined,
-                  cursor: open.previous,
-                })
-              "
+              @click="readPage(open.previous)"
               >Back</Button
             >
-            <Button
-              v-if="open.next"
+            </template>
+            <template v-if="open.next">
+              <Button
               size="sm"
-              @click="
-                problems.read({
-                  severity: open.severity ?? undefined,
-                  cursor: open.next,
-                })
-              "
+              @click="readPage(open.next)"
               >More</Button
             >
+            </template>
           </div>
-          <section v-for="group in groups" :key="group.value">
+          </template>
+          <template v-for="group in groups" :key="group.value">
+            <section>
             <template v-if="group.count">
               <Button
                 variant="bare"
@@ -249,25 +268,26 @@ function ask(choice: ProblemHelpChoice, note: string): void {
               <template
                 v-if="problems.historyView.value?.section === group.value"
               >
-                <p
-                  v-if="!history"
+                <template v-if="!history">
+                  <p
                   role="status"
                   class="m-0 flex items-center gap-2 text-small text-text-3"
                 >
                   <Spinner /> Reading {{ group.label }}
                 </p>
+                </template>
                 <template v-else>
-                  <p
-                    v-if="group.value === 'fixed'"
+                  <template v-if="group.value === 'fixed'">
+                    <p
                     class="m-0 text-meta text-text-3"
                   >
                     {{
                       problems.historyView.value?.older ? "Earlier" : "Today"
                     }}
                   </p>
-                  <div
-                    v-for="problem in history.rows"
-                    :key="problem.id"
+                  </template>
+                  <template v-for="problem in history.rows" :key="problem.id">
+                    <div
                     :data-problem-id="problem.id"
                   >
                     <ProblemRow
@@ -277,9 +297,10 @@ function ask(choice: ProblemHelpChoice, note: string): void {
                       @act="problems.act($event, problem)"
                     />
                   </div>
+                  </template>
                   <div class="flex gap-2 pb-3">
-                    <Button
-                      v-if="history.previous"
+                    <template v-if="history.previous">
+                      <Button
                       size="sm"
                       @click="
                         problems.readHistory({
@@ -289,8 +310,9 @@ function ask(choice: ProblemHelpChoice, note: string): void {
                       "
                       >Back</Button
                     >
-                    <Button
-                      v-if="history.next"
+                    </template>
+                    <template v-if="history.next">
+                      <Button
                       size="sm"
                       @click="
                         problems.readHistory({
@@ -300,30 +322,35 @@ function ask(choice: ProblemHelpChoice, note: string): void {
                       "
                       >More</Button
                     >
-                    <Button
-                      v-if="
+                    </template>
+                    <template v-if="
                         group.value === 'fixed' &&
                         !problems.historyView.value?.older
-                      "
+                      ">
+                      <Button
                       size="sm"
                       @click="
                         problems.readHistory({ section: 'fixed', older: true })
                       "
                       >Earlier fixes</Button
                     >
-                    <Button
-                      v-if="group.value === 'ignored'"
+                    </template>
+                    <template v-if="group.value === 'ignored'">
+                      <Button
                       size="sm"
                       :disabled="busy"
                       @click="problems.act('show-all')"
                       >Show them again</Button
                     >
+                    </template>
                   </div>
                 </template>
               </template>
             </template>
           </section>
+          </template>
         </div>
+        </template>
       </div>
       <template #footer>
         <div class="flex flex-1 items-center gap-2 text-meta text-text-3">
@@ -338,18 +365,20 @@ function ask(choice: ProblemHelpChoice, note: string): void {
             />
             Fix known problems myself
           </label>
-          <span v-if="summary.ruleCount"
+          <template v-if="summary.ruleCount">
+            <span
             >· {{ summary.ruleCount }} auto-fix
             {{ summary.ruleCount === 1 ? "rule" : "rules" }}</span
           >
+          </template>
           <span class="ml-auto hidden min-[760px]:inline"
             >↑ ↓ move · Esc closes</span
           >
         </div>
       </template>
     </Dialog>
-    <ProblemHelpPicker
-      v-if="picking"
+    <template v-if="picking">
+      <ProblemHelpPicker
       :key="picking.id"
       :problem="picking"
       :page="candidates"
@@ -359,5 +388,6 @@ function ask(choice: ProblemHelpChoice, note: string): void {
       @close="closePicker"
       @send="ask"
     />
+    </template>
   </template>
 </template>

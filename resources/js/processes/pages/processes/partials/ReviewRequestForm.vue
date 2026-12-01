@@ -98,7 +98,9 @@ function refuse(): void {
         aria-label="Review this proposal"
         @submit.prevent="approve"
     >
-        <p v-if="failure !== null" ref="alert" tabindex="-1" role="alert">{{ failure }}</p>
+        <template v-if="failure !== null">
+          <p ref="alert" tabindex="-1" role="alert">{{ failure }}</p>
+        </template>
         <template
             v-if="
                 state === 'awaiting_sample_approval' ||

@@ -1,7 +1,7 @@
 import { notifyChatAccessEnded } from '@/library/chatAccess';
 import { notifyRunningCommand } from '@/library/runningCommands';
 import { useAppContext } from '@/framework/appContext';
-import { onBeforeUnmount, onMounted, readonly, ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, readonly, ref, shallowRef, watch } from 'vue';
 import type { LiveHandlers, UserConnection } from '@/echo';
 import { connectUser } from '@/echo';
 import { attachLiveConnection } from '@/framework/liveTransport';
@@ -31,7 +31,7 @@ export class LiveConnectionState {
         this.stage.value = 'subscribed';
 
         if (this.generation.value === 1) {
-            markDirty('catch-up');
+            markDirty();
 
             return;
         }
@@ -65,13 +65,16 @@ export const liveStage = readonly(state.stage);
  */
 export const liveGeneration = readonly(state.generation);
 
-let reconnect: (() => void) | undefined;
+/**
+ * How the mounted shell opens its connection again; nothing while no shell is mounted.
+ */
+const reconnect = shallowRef<() => void>(() => undefined);
 
 /**
  * Opens the connection again after its channel sign-in was refused.
  */
 export function retryLiveConnection(): void {
-    reconnect?.();
+    reconnect.value();
 }
 
 /**
@@ -137,7 +140,7 @@ export function useLiveConnection(): void {
 
     onMounted(() => {
         window.journalLiveTrace = liveTrace;
-        reconnect = () => {
+        reconnect.value = () => {
             const userId = connection?.userId;
             connection?.leave();
             connection = undefined;
@@ -151,7 +154,7 @@ export function useLiveConnection(): void {
         watch(() => viewer.value.id, follow);
     });
     onBeforeUnmount(() => {
-        reconnect = undefined;
+        reconnect.value = () => undefined;
         follow(undefined);
     });
 }

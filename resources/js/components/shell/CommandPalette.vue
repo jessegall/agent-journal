@@ -43,7 +43,8 @@ const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
 const root = useTemplateRef<HTMLElement>("root");
 const listId = `palette-${useId()}`;
 
-const commands = computed<Entry[]>(() => [
+const commands = computed<Entry[]>(() => {
+  const listed: Entry[] = [
   {
     id: "sidebar",
     group: "Commands",
@@ -58,17 +59,19 @@ const commands = computed<Entry[]>(() => [
     icon: "question",
     run: () => (isHelpOpen.value = true),
   },
-  ...(props.canOpenProblems
-    ? [
-        {
-          id: "problems",
-          group: "Commands" as const,
-          label: "Show problems",
-          icon: "alert" as const,
-          run: () => emit("showProblems"),
-        },
-      ]
-    : []),
+  ];
+
+  if (props.canOpenProblems) {
+    listed.push({
+      id: "problems",
+      group: "Commands",
+      label: "Show problems",
+      icon: "alert",
+      run: () => emit("showProblems"),
+    });
+  }
+
+  listed.push(
   {
     id: "light",
     group: "Commands",
@@ -90,7 +93,10 @@ const commands = computed<Entry[]>(() => [
     icon: "scheme",
     run: () => update("system"),
   },
-]);
+  );
+
+  return listed;
+});
 
 function flatten(items: NavigationItemData[]): NavigationItemData[] {
   return items.flatMap((item) => [item, ...flatten(item.children)]);

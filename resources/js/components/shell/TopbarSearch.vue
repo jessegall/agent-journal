@@ -13,6 +13,7 @@ import { useShellOverlays } from "@/composables/useShellOverlays";
 import type { PaletteHitData, PaletteSourceData } from "@/types/generated";
 import SearchPaletteResults from "./SearchPaletteResults.vue";
 import { MINIMUM_CHARACTERS, useSearchPalette } from "./useSearchPalette";
+import { isFocusLeaving } from "@/library/focus";
 
 /**
  * The topbar's search box: the words are typed into the box itself, and its results open in a panel below it with the
@@ -49,15 +50,9 @@ function close(): void {
 }
 
 function closeWhenFocusLeaves(event: FocusEvent): void {
-  if (
-    (event.currentTarget as HTMLElement).contains(
-      event.relatedTarget as Node | null,
-    )
-  ) {
-    return;
+  if (isFocusLeaving(event)) {
+    close();
   }
-
-  close();
 }
 
 function chooseScope(source: PaletteSourceData | null): void {

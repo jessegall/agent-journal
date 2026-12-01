@@ -107,8 +107,8 @@ const isInactive = computed(() => props.disabled || props.pending);
       <slot name="icon" />
       <slot />
     </template>
-    <span
-      v-else
+    <template v-else>
+      <span
       :class="[
         { invisible: pending },
         variant === 'word' ? 'gap-1' : 'gap-1.5',
@@ -118,6 +118,7 @@ const isInactive = computed(() => props.disabled || props.pending);
       <slot name="icon" />
       <slot />
     </span>
+    </template>
     <template v-if="pending">
       <Spinner class="absolute inset-0 m-auto" />
     </template>

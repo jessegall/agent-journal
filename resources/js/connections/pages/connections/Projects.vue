@@ -2,14 +2,12 @@
 import { setLayoutProps } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
-import ListPager from "@library/ListPager";
 import ListReaderLayout from "@library/ListReaderLayout";
 import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
-import SettingGroup from "@library/SettingGroup";
 import { useListQuery } from "@library/useListQuery";
 import type { ProjectsPage } from "@library/CoreTypes";
-import ProjectAgentAccess from "./partials/ProjectAgentAccess.vue";
+import ProjectReader from "./partials/ProjectReader.vue";
 
 /**
  * The owner's projects, and the one shown beside them: the agents working in it, and the others to assign to it.
@@ -58,43 +56,7 @@ setLayoutProps({ title: "Projects" });
       </template>
       <template #reader>
         <template v-if="shown">
-          <article class="space-y-4 p-4" data-project-reader>
-            <h2 class="text-title font-semibold">{{ shown.project.label }}</h2>
-            <section>
-              <h3 class="mb-2 font-medium">Agents in this project</h3>
-              <template v-if="shown.assigned.agents.length === 0">
-                <p class="text-small text-text-3">No agent works in this project.</p>
-              </template>
-              <SettingGroup label="Agents in this project">
-                <template v-for="agent in shown.assigned.agents" :key="agent.id">
-                  <ProjectAgentAccess :agent="agent" :project="shown.project" />
-                </template>
-              </SettingGroup>
-              <ListPager :page="shown.assigned.page" :last-page="shown.assigned.lastPage" parameter="assignedPage" />
-            </section>
-            <section>
-              <h3 class="mb-2 font-medium">Assign an agent</h3>
-              <template v-if="shown.places.length === 0">
-                <p class="text-small text-text-3">This project has no place an agent can work in now.</p>
-              </template>
-              <template v-else-if="shown.others.agents.length === 0">
-                <p class="text-small text-text-3">There are no other agents to assign.</p>
-              </template>
-              <template v-else>
-                <SettingGroup label="Assign an agent">
-                  <template v-for="agent in shown.others.agents" :key="agent.id">
-                    <ProjectAgentAccess :agent="agent" :project="shown.project" :places="shown.places" />
-                  </template>
-                </SettingGroup>
-                <ListPager :page="shown.others.page" :last-page="shown.others.lastPage" parameter="otherPage" />
-              </template>
-              <template v-if="shown.hasMorePlaces">
-                <p class="text-small text-text-3">
-                  Only the first 100 places are shown. Use the agent’s Project menu to search all places.
-                </p>
-              </template>
-            </section>
-          </article>
+          <ProjectReader :reader="shown" />
         </template>
         <template v-else>
           <EmptyState title="Choose a project to see its agents." />

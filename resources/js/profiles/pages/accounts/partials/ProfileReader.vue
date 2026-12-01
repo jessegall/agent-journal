@@ -2,6 +2,7 @@
 import SettingGroup from "@library/SettingGroup";
 import SettingRow from "@library/SettingRow";
 import type { ProfileDetail } from "@library/CoreTypes";
+import ProfileRules from "./ProfileRules.vue";
 
 /**
  * One profile read in full: the kind of agent, the work it does, its preferred driver, how many run, the rules it works
@@ -39,23 +40,7 @@ const TIER_HELP = "A start runs the model of this tier, and any other model can 
         }}</SettingRow>
       </SettingGroup>
       <SettingGroup label="Rules it works under">
-        <template v-if="profile.rules === null || !profile.rules.isRead">
-          <SettingRow title="Rules it works under" block>Rules not available</SettingRow>
-        </template>
-        <template v-else>
-          <template v-for="group in profile.rules.groups" :key="group.label">
-            <SettingRow :title="group.label" block>
-              <template v-if="group.rules.length === 0">
-                <span class="text-text-3">No rules</span>
-              </template>
-              <ol v-else class="space-y-1" data-profile-rules>
-                <template v-for="rule in group.rules" :key="rule.number">
-                  <li class="flex gap-2"><span class="text-text-3">{{ rule.number }}</span>{{ rule.text }}</li>
-                </template>
-              </ol>
-            </SettingRow>
-          </template>
-        </template>
+        <ProfileRules :rules="profile.rules" />
         <template v-if="profile.script">
           <SettingRow title="Scripts" block><pre class="overflow-x-auto font-mono text-small" data-profile-script>{{ profile.script }}</pre></SettingRow>
         </template>

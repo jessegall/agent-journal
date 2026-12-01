@@ -48,8 +48,11 @@ function approveRequest(): void {
 <template>
     <div class="h-full overflow-y-auto" scroll-region>
         <PageHeader title="Approve a terminal" />
-        <div v-if="!request" class="px-4 pb-4"><p data-device-missing>This terminal request is not available.</p></div>
-        <div v-else class="space-y-3 px-4 pb-4" data-device-approval>
+        <template v-if="!request">
+          <div class="px-4 pb-4"><p data-device-missing>This terminal request is not available.</p></div>
+        </template>
+        <template v-else>
+          <div class="space-y-3 px-4 pb-4" data-device-approval>
             <template v-if="!isRevoked">
                 <p class="text-small text-text-3">Expires <time :datetime="request.expiresAt">{{ dateTimeWithZone(request.expiresAt) }}</time></p>
                 <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
@@ -69,5 +72,6 @@ function approveRequest(): void {
                 <Button href="/connections" size="small">Return to Settings</Button>
             </template>
         </div>
+        </template>
     </div>
 </template>

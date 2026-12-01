@@ -69,10 +69,7 @@ async function position(): Promise<void> {
 
   if (props.placement === "above" && anchorBox) {
     positionAbove(element, anchorBox);
-
-    if (!props.keepsFocus && !element.contains(document.activeElement)) {
-      element.focus();
-    }
+    takeFocus(element);
 
     return;
   }
@@ -103,7 +100,13 @@ async function position(): Promise<void> {
     left: Math.max(EDGE, Math.min(left, frame.width - width - EDGE)),
     top: Math.max(EDGE, Math.min(top, frame.height - height - EDGE)),
   };
+  takeFocus(element);
+}
 
+/**
+ * Moves the focus into the opened panel, unless it keeps the focus where it was or already holds it.
+ */
+function takeFocus(element: HTMLElement): void {
   if (!props.keepsFocus && !element.contains(document.activeElement)) {
     element.focus();
   }

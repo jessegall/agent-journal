@@ -86,6 +86,17 @@ defineExpose({ focusHeading });
     >
       Notifications
     </h2>
+    <template v-if="state === 'refreshFailed'">
+      <p
+        class="flex items-center gap-2 px-2 text-small text-text-2"
+        role="alert"
+      >
+        Couldn't refresh notifications
+        <Button size="small" variant="bordered" @click="emit('retry')"
+          >Retry</Button
+        >
+      </p>
+    </template>
     <SwitchCase :value="state">
       <template #loading>
         <p class="px-2 py-3 text-small text-text-3" role="status">
@@ -113,17 +124,6 @@ defineExpose({ focusHeading });
         </div>
       </template>
       <template #default>
-        <template v-if="state === 'refreshFailed'">
-          <p
-            class="flex items-center gap-2 px-2 text-small text-text-2"
-            role="alert"
-          >
-            Couldn't refresh notifications
-            <Button size="small" variant="bordered" @click="emit('retry')"
-              >Retry</Button
-            >
-          </p>
-        </template>
         <template v-if="hasNewItems">
           <Button size="small" variant="bordered" @click="emit('revealNew')"
             >New notifications</Button

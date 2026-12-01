@@ -27,13 +27,19 @@ setLayoutProps({ title: 'Command review' });
         <RequestTable :list="requests" :search="search" :status="status" :sort="sort" />
         <section class="flex flex-col gap-2" aria-label="Rules" data-command-rules>
                 <h2 class="text-heading">Rules</h2>
-                <p v-if="rules.length === 0" class="text-text-3">The project has no rule of its own yet.</p>
-                <ul v-else class="flex flex-col gap-2">
-                    <li v-for="row in rules" :key="row.id">
+                <template v-if="rules.length === 0">
+                  <p class="text-text-3">The project has no rule of its own yet.</p>
+                </template>
+                <template v-else>
+                  <ul class="flex flex-col gap-2">
+                    <template v-for="row in rules" :key="row.id">
+                      <li>
                         <strong>{{ row.ruleId }} ({{ row.owner }}) revision {{ row.revision }}</strong>
                         <p>{{ row.state }} · {{ row.reason }}</p>
                     </li>
+                    </template>
                 </ul>
+                </template>
             </section>
         <BundleApprovals v-bind="bundles" />
     </main>

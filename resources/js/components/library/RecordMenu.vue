@@ -9,10 +9,8 @@ import type {
   LayoutMenuData,
   LayoutMenuItemData,
 } from "@/generated/types/core";
-import Icon from "./Icon.vue";
 import Menu from "./Menu.vue";
-import MenuItem from "./MenuItem.vue";
-import MenuItemLabel from "./MenuItemLabel.vue";
+import RecordMenuItem from "./RecordMenuItem.vue";
 import MenuSeparator from "./MenuSeparator.vue";
 
 // The method Inertia sends for each method a registered action answers.
@@ -62,22 +60,7 @@ defineExpose({ openFromContext });
         </template>
         <div role="group" class="flex flex-col">
           <template v-for="item in group.items" :key="item.key">
-            <template v-if="item.method === 'GET'">
-              <MenuItem :href="item.href">
-                <template v-if="item.icon !== undefined" #leading>
-                  <Icon :name="item.icon" :size="14" />
-                </template>
-                <MenuItemLabel>{{ item.label }}</MenuItemLabel>
-              </MenuItem>
-            </template>
-            <template v-else>
-              <MenuItem @click="send(item)">
-                <template v-if="item.icon !== undefined" #leading>
-                  <Icon :name="item.icon" :size="14" />
-                </template>
-                <MenuItemLabel>{{ item.label }}</MenuItemLabel>
-              </MenuItem>
-            </template>
+            <RecordMenuItem :item="item" @send="send" />
           </template>
         </div>
       </template>

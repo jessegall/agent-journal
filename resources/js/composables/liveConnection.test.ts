@@ -47,7 +47,7 @@ describe('useLiveConnection', () => {
 
         opened[0].handlers.onSubscribed();
 
-        expect(markDirty).toHaveBeenCalledExactlyOnceWith('catch-up');
+        expect(markDirty).toHaveBeenCalledOnce();
         expect(liveStage.value).toBe('subscribed');
         shell.unmount();
     });

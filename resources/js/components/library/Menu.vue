@@ -3,6 +3,7 @@ import { nextTick, onUpdated, useId, useTemplateRef } from "vue";
 import { useDropdown } from "@/composables/useDropdown";
 import { useMenuKeys } from "@/composables/useMenuKeys";
 import Icon from "./Icon.vue";
+import { isFocusLeaving } from "@/library/focus";
 
 /**
  * A button that opens a labelled menu: Enter, Space or Down open it on its first item and Up on its last, the arrows
@@ -65,15 +66,9 @@ function closeAfterChoice(event: MouseEvent): void {
 }
 
 function closeWhenFocusLeaves(event: FocusEvent): void {
-  if (
-    (event.currentTarget as HTMLElement).contains(
-      event.relatedTarget as Node | null,
-    )
-  ) {
-    return;
+  if (isFocusLeaving(event)) {
+    close();
   }
-
-  close();
 }
 
 onUpdated(() => {

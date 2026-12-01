@@ -20,7 +20,8 @@ setLayoutProps({ title: 'Runs' });
         <template v-if="runs.length === 0">
             <EmptyState title="No run yet." />
         </template>
-        <ul v-else role="list" data-process-runs>
+        <template v-else>
+          <ul role="list" data-process-runs>
             <template v-for="run in runs" :key="run.id">
                 <li>
                     <Link :href="runRoute.url(run.id)" class="block">
@@ -33,5 +34,6 @@ setLayoutProps({ title: 'Runs' });
                 </li>
             </template>
         </ul>
+        </template>
     </div>
 </template>

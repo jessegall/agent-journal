@@ -11,11 +11,12 @@ import Field from '@library/Field';
 import Select from '@library/Select';
 import Toggle from '@library/Toggle';
 import { formSendingHooks } from '@library/usePageChanges';
-import { computed, nextTick, ref, useId, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import AccountFactList from './AccountFactList.vue';
 import AccountUsageDetails from './AccountUsageDetails.vue';
 import { useAccountNaming } from '../../../accountNaming';
 import { rowStateLook, signInAgainLabel } from '../../../accountLooks';
+import { focusAfterRender } from '@library/focus';
 
 const { driverLabel, drivers } = useAppContext();
 
@@ -201,8 +202,7 @@ function setStartDefaults(change: {
 
 async function askToRemove(): Promise<void> {
     isAskingToRemove.value = true;
-    await nextTick();
-    (back.value?.$el as HTMLElement | undefined)?.focus();
+    await focusAfterRender(back);
 }
 
 /**

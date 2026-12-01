@@ -43,7 +43,7 @@ describe('the start locations', () => {
         locations.find('  shop ');
 
         expect(reloads[0].only).toEqual(['startLocations']);
-        expect(reloads[0].data).toEqual({ locationQuery: 'shop', locationCursor: '' });
+        expect(reloads[0].data).toEqual({ locationQuery: 'shop', locationCursor: '', locationEveryProject: false });
     });
 
     it('adds the next page to the rows shown and stops when there is no next page', () => {
@@ -52,7 +52,7 @@ describe('the start locations', () => {
         answer(reloads[0], ['Journal', 'Project 1'], 'cursor-1');
 
         locations.showMore();
-        expect(reloads[1].data).toEqual({ locationQuery: '', locationCursor: 'cursor-1' });
+        expect(reloads[1].data).toEqual({ locationQuery: '', locationCursor: 'cursor-1', locationEveryProject: false });
         answer(reloads[1], ['Project 7'], null);
         locations.showMore();
 

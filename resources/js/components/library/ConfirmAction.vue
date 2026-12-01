@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { nextTick, ref } from "vue";
+import { ref } from "vue";
 import Button from "@/components/library/Button.vue";
+import { focusAfterRender } from "@/library/focus";
 
 /**
  * A destructive product action that asks once before it runs, such as removing a saved account: the first press
@@ -24,8 +25,7 @@ const cancel = ref<InstanceType<typeof Button> | null>(null);
 
 async function ask(): Promise<void> {
   asking.value = true;
-  await nextTick();
-  (cancel.value?.$el as HTMLElement | undefined)?.focus();
+  await focusAfterRender(cancel);
 }
 
 function takeBack(): void {

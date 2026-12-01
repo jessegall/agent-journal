@@ -21,7 +21,11 @@ const emit = defineEmits<{ open: [] }>();
 const count = computed(() => props.summary.errors + props.summary.warnings);
 
 function counted(amount: number, word: string): string {
-  return amount === 0 ? "" : `${amount} ${word}${amount === 1 ? "" : "s"}`;
+  if (amount === 0) {
+    return "";
+  }
+
+  return amount === 1 ? `1 ${word}` : `${amount} ${word}s`;
 }
 
 const label = computed(() => {
@@ -52,8 +56,8 @@ const compact = computed(() => {
 
 <template>
   <span class="sr-only" aria-live="polite">{{ notice }}</span>
-  <div
-    v-if="count || summary.fixing || pulse"
+  <template v-if="count || summary.fixing || pulse">
+    <div
     class="absolute bottom-[var(--problems-bottom,1rem)] left-4 z-10"
   >
     <Button
@@ -65,14 +69,20 @@ const compact = computed(() => {
       data-problem-pill
       @click="emit('open')"
     >
-      <Spinner v-if="summary.fixing" />
-      <Icon v-else-if="pulse" name="tick" />
-      <Icon
-        v-else
+      <template v-if="summary.fixing">
+        <Spinner />
+      </template>
+      <template v-else-if="pulse">
+        <Icon name="tick" />
+      </template>
+      <template v-else>
+        <Icon
         :name="summary.errors ? 'alert' : 'warn'"
         :class="summary.errors ? 'text-danger' : 'text-warning'"
       />
+      </template>
       <span class="tabular-nums">{{ compact }}</span>
     </Button>
   </div>
+  </template>
 </template>

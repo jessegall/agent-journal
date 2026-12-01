@@ -15,11 +15,19 @@ const props = withDefaults(defineProps<{ variant?: "inline" | "quiet"; href?: st
 const isJournalPage = computed(() =>
   typeof props.href === "object" || (props.href?.startsWith("/") === true && !props.href.startsWith("//")),
 );
+// A button when it acts, an Inertia link to a page of the journal, or a plain anchor otherwise.
+const tag = computed(() => {
+  if (!props.href) {
+    return "button";
+  }
+
+  return isJournalPage.value ? Link : "a";
+});
 </script>
 
 <template>
   <component
-    :is="href ? (isJournalPage ? Link : 'a') : 'button'"
+    :is="tag"
     :href="href"
     :type="href ? undefined : 'button'"
     class="inline cursor-pointer underline decoration-border-3 underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"

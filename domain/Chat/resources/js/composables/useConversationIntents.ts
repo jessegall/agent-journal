@@ -214,7 +214,7 @@ function createOwner(draftKey: string) {
   function confirmBy(intent: ConversationIntent): void {
     if (!isPurged && intent.status === "sending") {
       intent.status = "confirmed";
-      intent.confirmedGeneration = markDirty("write");
+      intent.confirmedGeneration = markDirty();
       drafts.confirm(intent.key);
       announcement.value = "Sent";
     }
@@ -230,7 +230,7 @@ function createOwner(draftKey: string) {
     }
 
     intent.status = "uncertain";
-    intent.checkedGeneration = markDirty("write");
+    intent.checkedGeneration = markDirty();
   }
 
   /**

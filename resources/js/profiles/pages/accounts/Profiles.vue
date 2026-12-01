@@ -49,7 +49,9 @@ setLayoutProps({ title: "Profiles" });
                   <template #title>{{ row.label }}</template>
                   <template #subline>{{ row.description }}</template>
                   <template #trail>
-                    <StateBadge v-if="row.key === mainAgentProfileKey" label="Used by main agent" tone="quiet" />
+                    <template v-if="row.key === mainAgentProfileKey">
+                      <StateBadge label="Used by main agent" tone="quiet" />
+                    </template>
                   </template>
                 </ListRow>
               </Link>

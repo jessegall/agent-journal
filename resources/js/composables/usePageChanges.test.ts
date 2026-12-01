@@ -276,7 +276,7 @@ describe('usePageChanges', () => {
         const { appliedReadGeneration, markDirty, traceLive } = await changes();
         fireBefore(liveVisit());
 
-        const marked = markDirty('signal');
+        const marked = markDirty();
         reloads[0].onCancel();
 
         expect(traceLive).toHaveBeenCalledWith('read cancelled');
@@ -337,7 +337,7 @@ describe('usePageChanges', () => {
     it('reads once for a catch-up', async () => {
         const { markDirty } = await changes();
 
-        markDirty('catch-up');
+        markDirty();
 
         expect(reloads).toHaveLength(1);
     });
@@ -345,7 +345,7 @@ describe('usePageChanges', () => {
     it('reaches the generation a write marked once a read covering it applied', async () => {
         const { appliedReadGeneration, markDirty } = await changes();
 
-        const marked = markDirty('write');
+        const marked = markDirty();
         expect(appliedReadGeneration.value).toBeLessThan(marked);
         answer(reloads[0], 'applied');
 

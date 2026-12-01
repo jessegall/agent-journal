@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isPlainKey } from "@/library/keyboard";
+import { answerLineKey } from "@/library/keyboard";
 
 /**
  * One line of a read-only file: a gutter with its number and the code in the slot, the theme's selection fill when
@@ -20,21 +20,10 @@ const emit = defineEmits<{
 }>();
 
 function onKey(event: KeyboardEvent): void {
-  const direction = ({ ArrowUp: -1, ArrowDown: 1 } as const)[
-    event.key as "ArrowUp" | "ArrowDown"
-  ];
-
-  if (direction !== undefined) {
-    event.preventDefault();
-    emit("step", direction, event.shiftKey);
-
-    return;
-  }
-
-  if (isPlainKey(event, "c")) {
-    event.preventDefault();
-    emit("comment");
-  }
+  answerLineKey(event, {
+    step: (direction, extend) => emit("step", direction, extend),
+    comment: () => emit("comment"),
+  });
 }
 </script>
 

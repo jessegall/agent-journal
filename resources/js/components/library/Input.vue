@@ -35,20 +35,22 @@ defineExpose({ focus: (): void => element.value?.focus() });
 </script>
 
 <template>
-  <input
-    v-if="choice"
+  <template v-if="choice">
+    <input
     ref="element"
     :type="choice"
     :checked="checked"
     :aria-invalid="invalid || undefined"
     v-bind="$attrs"
   />
-  <input
-    v-else
+  </template>
+  <template v-else>
+    <input
     ref="element"
     v-model="value"
     :aria-invalid="invalid || undefined"
     :class="look"
     v-bind="$attrs"
   />
+  </template>
 </template>

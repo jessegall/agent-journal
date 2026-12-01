@@ -77,7 +77,8 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
             <template v-else-if="groups.length === 0">
                 <EmptyState title="No settings" text="Nothing this journal runs declares a setting." icon="settings" />
             </template>
-            <ul v-else role="list" data-setting-groups>
+            <template v-else>
+              <ul role="list" data-setting-groups>
                 <template v-for="group in groups" :key="group.key">
                     <li>
                         <ListRow variant="two" opens :selected="group.key === chosen?.key" :data-setting-group="group.key" @click="visit({ section: group.key })">
@@ -92,6 +93,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                     </li>
                 </template>
             </ul>
+            </template>
         </template>
         <template #reader>
             <template v-if="integrationsUrl">
@@ -141,8 +143,8 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                                     </Button>
                                 </SettingRow>
                             </template>
-                            <SettingRow
-                                v-if="tunnel"
+                            <template v-if="tunnel">
+                              <SettingRow
                                 title="Gateway"
                                 hint="The gateway that opens the tunnel and its secrets, such as Tunler's master password. A secret is kept and never shown again."
                                 block
@@ -150,6 +152,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                             >
                                 <GatewayConfigureForm :gateway-keys="tunnel.gatewayKeys" />
                             </SettingRow>
+                            </template>
                         </template>
                         <template v-if="chosen.isConnections && connections">
                             <SettingRow title="Connected projects" block>

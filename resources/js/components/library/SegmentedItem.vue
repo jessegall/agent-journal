@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject } from "vue";
+import { computed, inject } from "vue";
 import { segmentedKey } from "./segmented";
 
 /**
@@ -12,25 +12,23 @@ const props = defineProps<{
   disabled?: boolean;
 }>();
 const group = inject(segmentedKey);
+const isChosen = computed(() => group?.chosen.value === props.value);
+const segmentClasses = computed(() => [
+  "rounded-seg px-2.5 py-0.5 text-small whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+  isChosen.value ? "bg-sel text-text" : "text-text-3 hover:text-text-2",
+]);
 </script>
 
 <template>
   <button
     type="button"
     role="radio"
-    :aria-checked="group?.chosen.value === props.value"
-    :tabindex="group?.chosen.value === props.value ? 0 : -1"
+    :aria-checked="isChosen"
+    :tabindex="isChosen ? 0 : -1"
     :data-segment="props.value"
     :disabled="disabled"
     :class="
-      bare
-        ? undefined
-        : [
-            'rounded-seg px-2.5 py-0.5 text-small whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
-            group?.chosen.value === props.value
-              ? 'bg-sel text-text'
-              : 'text-text-3 hover:text-text-2',
-          ]
+      bare ? undefined : segmentClasses
     "
     @click="group?.choose(props.value)"
   >

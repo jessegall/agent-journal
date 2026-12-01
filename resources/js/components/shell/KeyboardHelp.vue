@@ -13,10 +13,15 @@ import { problemsShortcut, shortcutGroups } from "./shortcuts";
 const props = defineProps<{ canOpenProblems?: boolean }>();
 
 const { isHelpOpen } = useShellOverlays();
-const shortcuts = computed(() => [
-  ...shortcutGroups.flatMap((group) => group.shortcuts),
-  ...(props.canOpenProblems ? [problemsShortcut] : []),
-]);
+const shortcuts = computed(() => {
+  const listed = shortcutGroups.flatMap((group) => group.shortcuts);
+
+  if (props.canOpenProblems) {
+    listed.push(problemsShortcut);
+  }
+
+  return listed;
+});
 </script>
 
 <template>

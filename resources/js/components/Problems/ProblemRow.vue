@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import { nextTick, ref, useTemplateRef } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
 import Button from "@/components/library/Button.vue";
 import Icon from "@/components/library/Icon.vue";
 import Spinner from "@/components/library/Spinner.vue";
+import { focusAfterRender } from "@/library/focus";
 import type {
   ProblemAction,
   ProblemRowData,
@@ -22,6 +23,22 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ act: [ProblemAction]; help: [] }>();
 
+// A closed problem shows a tick; an open one its severity's mark.
+const iconName = computed(() => {
+  if (props.problem.closedAt) {
+    return "tick";
+  }
+
+  return props.problem.severity === "error" ? "alert" : "warn";
+});
+// A closed or ignored problem is muted; an open one takes its severity's colour.
+const iconTone = computed(() => {
+  if (props.problem.closedAt || props.section === "ignored") {
+    return "text-text-3";
+  }
+
+  return props.problem.severity === "error" ? "text-danger" : "text-warning";
+});
 const confirming = ref(false);
 const copied = ref("");
 const autoFixButton =
@@ -46,8 +63,7 @@ async function copy(): Promise<void> {
 
 async function cancelAutoFix(): Promise<void> {
   confirming.value = false;
-  await nextTick();
-  (autoFixButton.value?.$el as HTMLElement | undefined)?.focus();
+  await focusAfterRender(autoFixButton);
 }
 
 function isAutoFixed(): void {
@@ -65,20 +81,8 @@ function isAutoFixed(): void {
     :aria-label="`${problem.severity === 'error' ? 'Error' : 'Warning'}: ${problem.title}`"
   >
     <Icon
-      :name="
-        problem.closedAt
-          ? 'tick'
-          : problem.severity === 'error'
-            ? 'alert'
-            : 'warn'
-      "
-      :class="
-        problem.closedAt || section === 'ignored'
-          ? 'text-text-3'
-          : problem.severity === 'error'
-            ? 'text-danger'
-            : 'text-warning'
-      "
+      :name="iconName"
+      :class="iconTone"
     />
     <div class="min-w-0 space-y-1.5">
       <h3 class="m-0 text-card font-medium text-text">{{ problem.title }}</h3>
@@ -87,16 +91,18 @@ function isAutoFixed(): void {
           problem.source
         }}</span>
         <span>Since {{ clock.format(new Date(problem.since)) }}</span>
-        <Button
-          v-if="section === 'ignored'"
+        <template v-if="section === 'ignored'">
+          <Button
           size="sm"
           :disabled="busy"
           @click="emit('act', 'show')"
           >Show again</Button
         >
+        </template>
       </p>
       <template v-if="problem.closedAt">
-        <p v-if="problem.repairAction" class="m-0 text-small text-text-2">
+        <template v-if="problem.repairAction">
+          <p class="m-0 text-small text-text-2">
           {{ problem.repairAction
           }}<template v-if="problem.repairTrigger">
             ·
@@ -107,6 +113,7 @@ function isAutoFixed(): void {
             }}</template
           >
         </p>
+        </template>
         <p class="m-0 text-small text-text-2">
           {{ problem.repairResult || problem.closedReason }}
         </p>
@@ -121,21 +128,24 @@ function isAutoFixed(): void {
         <p class="m-0 text-small text-text-2">
           {{ problem.repairFailure || problem.reason }}
         </p>
-        <p v-if="problem.unavailableReason" class="m-0 text-small text-text-2">
+        <template v-if="problem.unavailableReason">
+          <p class="m-0 text-small text-text-2">
           {{ problem.unavailableReason }}
         </p>
+        </template>
         <div class="text-small text-text">
           <span class="block text-meta text-text-3">{{
             problem.remedy ? "What to do · Fix does it for you" : "What to do"
           }}</span>
           {{ problem.advice }}
-          <pre
-            v-if="problem.command"
+          <template v-if="problem.command">
+            <pre
             class="mt-1.5 overflow-x-auto whitespace-pre-wrap break-all rounded-field border border-border bg-code px-2 py-1.5 font-mono text-[11px]"
             >{{ problem.command }}</pre>
+          </template>
         </div>
-        <p
-          v-if="problem.conversationUrl && problem.recipient"
+        <template v-if="problem.conversationUrl && problem.recipient">
+          <p
           class="m-0 text-meta text-text"
           role="status"
         >
@@ -146,15 +156,17 @@ function isAutoFixed(): void {
           }}
           · <Link :href="problem.conversationUrl">open its chat</Link>
         </p>
-        <p
-          v-if="problem.status === 'fixing' || problem.status === 'queued'"
+        </template>
+        <template v-if="problem.status === 'fixing' || problem.status === 'queued'">
+          <p
           role="status"
           class="m-0 flex items-center gap-2 text-small text-text-2"
         >
           <Spinner /> Fixing…
         </p>
-        <div
-          v-else-if="confirming"
+        </template>
+        <template v-else-if="confirming">
+          <div
           role="group"
           aria-label="Auto-fix"
           class="rounded-field border border-border-2 bg-bg p-3 text-small"
@@ -176,9 +188,11 @@ function isAutoFixed(): void {
             <Button size="sm" @click="cancelAutoFix">Cancel</Button>
           </div>
         </div>
-        <div v-else class="flex flex-wrap gap-1.5">
-          <Button
-            v-if="problem.remedy"
+        </template>
+        <template v-else>
+          <div class="flex flex-wrap gap-1.5">
+          <template v-if="problem.remedy">
+            <Button
             size="sm"
             variant="primary"
             :disabled="busy"
@@ -186,8 +200,9 @@ function isAutoFixed(): void {
             @click="emit('act', 'fix')"
             >Fix</Button
           >
-          <Button
-            v-if="problem.remedy"
+          </template>
+          <template v-if="problem.remedy">
+            <Button
             ref="autoFixButton"
             size="sm"
             variant="bordered"
@@ -196,18 +211,22 @@ function isAutoFixed(): void {
             @click="confirming = true"
             >Auto-fix</Button
           >
-          <Button
-            v-if="problem.command"
+          </template>
+          <template v-if="problem.command">
+            <Button
             size="sm"
             variant="bordered"
             @click="copy"
             >Copy the command</Button
           >
-          <Link v-if="problem.hostsUrl" :href="problem.hostsUrl"
+          </template>
+          <template v-if="problem.hostsUrl">
+            <Link :href="problem.hostsUrl"
             >Open Hosts</Link
           >
-          <Button
-            v-if="problem.hasHelp"
+          </template>
+          <template v-if="problem.hasHelp">
+            <Button
             size="sm"
             variant="bordered"
             :disabled="busy || !!problem.conversationUrl"
@@ -216,6 +235,7 @@ function isAutoFixed(): void {
             @click="emit('help')"
             >Ask for help</Button
           >
+          </template>
           <Button
             size="sm"
             :disabled="busy"
@@ -225,6 +245,7 @@ function isAutoFixed(): void {
           >
           <span role="status" class="text-meta text-text-3">{{ copied }}</span>
         </div>
+        </template>
       </template>
     </div>
   </article>

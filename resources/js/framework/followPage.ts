@@ -10,7 +10,7 @@ const FOLLOW_PAUSE_MS = 2000;
  */
 export function followPage(isOver: () => boolean): { stop: () => void } {
   let isFollowing = true;
-  let awaitedRead = markDirty("write");
+  let awaitedRead = markDirty();
   let pause: ReturnType<typeof setTimeout> | undefined;
 
   const stopWatching = watch(appliedReadGeneration, (applied) => {
@@ -26,7 +26,7 @@ export function followPage(isOver: () => boolean): { stop: () => void } {
 
     pause = setTimeout(() => {
       if (isFollowing) {
-        awaitedRead = markDirty("write");
+        awaitedRead = markDirty();
       }
     }, FOLLOW_PAUSE_MS);
   });

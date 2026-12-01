@@ -158,18 +158,18 @@ export function isRevealed(propName: string): boolean {
     return scope !== undefined && hasSameScope(scope);
 }
 
-let hasLoadedFirstPage = false;
+const hasLoadedFirstPage = ref(false);
 
 /**
  * The page the browser loaded first came with every prop for its user, before any visit; it counts as revealed
  * until the generation first moves on.
  */
 function revealFirstPage(): void {
-    if (hasLoadedFirstPage) {
+    if (hasLoadedFirstPage.value) {
         return;
     }
 
-    hasLoadedFirstPage = true;
+    hasLoadedFirstPage.value = true;
 
     if (protectedViewGeneration.value === 0 && revealed.value.size === 0) {
         revealed.value = new Map([[EVERY_PROP, currentScope([EVERY_PROP])]]);

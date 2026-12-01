@@ -1,5 +1,6 @@
 import type { Page, VisitOptions } from '@inertiajs/core';
 import { router, usePage } from '@inertiajs/vue3';
+import { newRequestId } from '@/library/requestId';
 
 /**
  * The header that names the loader a call reads; a visit that carries it is a loader call, never a page read.
@@ -48,7 +49,6 @@ type Reply = {
     errors?: Record<string, string>;
 };
 
-let callCount = 0;
 
 /**
  * One loader call by a same-page partial reload of the loader's prop alone: nothing else on the page is held up,
@@ -140,9 +140,7 @@ function answerFor<O>(loader: Loader<unknown, O>, token: string, props: Page['pr
 }
 
 function nextToken(): string {
-    callCount += 1;
-
-    return `call-${callCount}-${Math.random().toString(36).slice(2, 10)}`;
+    return `call-${newRequestId()}`;
 }
 
 /**

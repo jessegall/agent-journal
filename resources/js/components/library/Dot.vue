@@ -16,8 +16,8 @@ const word = computed(() => (props.state === undefined ? undefined : agentStateW
 </script>
 
 <template>
-  <span
-    v-if="state !== undefined"
+  <template v-if="state !== undefined">
+    <span
     role="img"
     :aria-label="word"
     :title="word"
@@ -30,8 +30,9 @@ const word = computed(() => (props.state === undefined ? undefined : agentStateW
     }"
     :data-dot-state="state"
   />
-  <span
-    v-else
+  </template>
+  <template v-else>
+    <span
     aria-hidden="true"
     class="inline-block shrink-0 rounded-full"
     :class="{
@@ -42,4 +43,5 @@ const word = computed(() => (props.state === undefined ? undefined : agentStateW
         tone === 'hollow',
     }"
   />
+  </template>
 </template>
