@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { setLayoutProps } from "@inertiajs/vue3";
+import { router, setLayoutProps } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import DriverMark from "@library/DriverMark";
 import EmptyState from "@library/EmptyState";
@@ -9,9 +9,8 @@ import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
 import StateBadge from "@library/StateBadge";
 import UsageMeter from "@library/UsageMeter";
-import { useListQuery } from "@library/useListQuery";
 import { useAppContext } from "@library/appContext";
-import { accounts as accountsRoute } from "@generated/routes/accounts";
+import { account as accountRoute, accounts as accountsRoute } from "@generated/routes/accounts";
 import type { AccountRowData } from "@generated/types/accounts";
 import type { AccountsPage } from "@library/CoreTypes";
 import AddAccountPart from "./AddAccountPart.vue";
@@ -28,7 +27,6 @@ defineProps<{
     accounts: NonNullable<AccountsPage["accounts"]>;
     reader: AccountsPage["reader"];
 }>();
-const { visit } = useListQuery();
 const { driverLabel } = useAppContext();
 
 setLayoutProps({ title: "Accounts" });
@@ -51,7 +49,21 @@ function usageOf(row: AccountRowData): { value: number; tip: string } | null {
     };
 }
 
-const adding = () => visit({ add: "1", account: null });
+const adding = () => router.get(accountsRoute.url({ query: { add: "1" } }), {}, { preserveState: true });
+
+/**
+ * Opens the account at its own address beside the list, keeping the list's page and the way back.
+ */
+function open(row: AccountRowData): void {
+    const kept = new URLSearchParams(window.location.search);
+    kept.delete("add");
+    kept.delete("usage_page");
+
+    router.get(accountRoute.url(row.id, { query: Object.fromEntries(kept) }), {}, {
+        preserveState: true,
+        preserveScroll: true,
+    });
+}
 </script>
 
 <template>
@@ -88,7 +100,7 @@ const adding = () => visit({ add: "1", account: null });
                                 opens
                                 :selected="row.id === chosen"
                                 :data-account-row="row.id"
-                                @click="visit({ account: row.id, add: null, usage_page: null })"
+                                @click="open(row)"
                             >
                                 <template #lead><DriverMark :driver="row.driver" /></template>
                                 <template #title>{{ row.label }}</template>

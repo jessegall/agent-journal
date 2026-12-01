@@ -23,8 +23,7 @@ import DocumentRecord from "./partials/DocumentRecord.vue";
 import ReportRecord from "./partials/ReportRecord.vue";
 
 /**
- * The library lists documents and reports, with the selected record beside the list, or a document or report opened on
- * its own page with all its tabs.
+ * The library lists documents and reports; a record opens beside the list at its own address, with all its tabs.
  */
 const props = defineProps<{
     filters: DocumentsPage["filters"];
@@ -32,7 +31,6 @@ const props = defineProps<{
     documents: DocumentsPage["documents"];
     reports: DocumentsPage["reports"];
     canDraft: DocumentsPage["canDraft"];
-    shown: DocumentsPage["shown"];
     record: DocumentsPage["record"];
 }>();
 const { visit } = useListQuery();
@@ -76,29 +74,48 @@ function summaryOf(card: PublicationCard): string {
         : card.abstract;
 }
 
+/**
+ * The list's query with only what differs from the list the server shows by default, so an address names only the
+ * filters and page the user chose.
+ */
 function libraryQuery() {
     return {
-        type: props.type,
-        attention: props.filters.attention,
-        query: props.filters.query,
-        page: props.filters.page,
-        revisions: Number(props.filters.revisions),
+        type: props.type === "all" ? undefined : props.type,
+        attention: props.filters.attention === "active" ? undefined : props.filters.attention,
+        query: props.filters.query || undefined,
+        page: props.filters.page > 1 ? props.filters.page : undefined,
+        revisions: props.filters.revisions ? 1 : undefined,
     };
 }
 
+/**
+ * A record's own address, keeping the list's chosen filters and page beside it.
+ */
 function readUrl(item: Shown): string {
-    return library.url({
-        query: {
-            ...libraryQuery(),
-            [item.kind === "doc" ? "document" : "report"]: item.row.card.number,
-        },
-    });
+    const route = item.kind === "doc" ? documentRoute : reportRoute;
+
+    return route.url(item.row.card.number, { query: libraryQuery() });
+}
+
+/**
+ * Whether the row is the record open beside the list.
+ */
+function isOpen(item: Shown): boolean {
+    const open = props.record;
+
+    if (!open) {
+        return false;
+    }
+
+    return item.kind === "doc"
+        ? "document" in open && open.document.number === item.row.card.number
+        : "report" in open && open.report.number === item.row.card.number;
 }
 </script>
 
 <template>
     <ListReaderLayout
-        :narrow-shows="shown || record ? 'reader' : 'list'"
+        :narrow-shows="record ? 'reader' : 'list'"
         :back="{ href: library.url({ query: libraryQuery() }), label: 'Documents' }"
     >
         <template #top>
@@ -142,17 +159,11 @@ function readUrl(item: Shown): string {
                 <ul role="list" data-library>
                     <template v-for="item in rows" :key="item.row.card.id">
                         <li class="flex items-center">
-                            <Link
-                                :href="readUrl(item)"
-                                class="block flex-1"
-                                :only="['shown']"
-                                preserve-scroll
-                                preserve-state
-                            >
+                            <Link :href="readUrl(item)" class="block flex-1" preserve-scroll preserve-state>
                                 <ListRow
                                     variant="two"
                                     opens
-                                    :selected="shown?.id === item.row.card.id"
+                                    :selected="isOpen(item)"
                                     :data-library-row="`${item.kind}-${item.row.card.number}`"
                                 >
                                     <template #title
@@ -187,21 +198,6 @@ function readUrl(item: Shown): string {
             <template v-else-if="record && 'report' in record"
                 ><ReportRecord :key="record.report.number" :view="record"
             /></template>
-            <article v-else-if="shown" class="flex flex-col gap-3 p-4" data-library-reader>
-                <PageHeader :title="shown.title">
-                    <template #actions>
-                        <Button
-                            :href="
-                                'revision' in shown ? documentRoute.url(shown.number) : reportRoute.url(shown.number)
-                            "
-                            size="small"
-                            >Open full record</Button
-                        >
-                    </template>
-                </PageHeader>
-                <p>{{ shown.abstract }}</p>
-                <div class="whitespace-pre-wrap [overflow-wrap:anywhere]">{{ shown.body }}</div>
-            </article>
             <EmptyState v-else title="Nothing selected" />
         </template>
     </ListReaderLayout>

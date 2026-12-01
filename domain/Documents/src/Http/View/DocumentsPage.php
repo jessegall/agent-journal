@@ -10,10 +10,8 @@ use App\Values\ProjectOwner;
 use Domain\Documents\Contracts\Documents\DocumentResolver;
 use Domain\Documents\Contracts\Reports\ReportResolver;
 use Domain\Documents\Data\DocumentFilters;
-use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;
-use Domain\Documents\Data\ReportView;
 use Domain\Documents\Enums\LibraryTypeFilter;
 use Domain\Documents\Http\Requests\ListRecordsRequest;
 use Domain\Documents\Http\Requests\RecordPageRequest;
@@ -37,8 +35,6 @@ final class DocumentsPage extends Data
     public readonly Lazy|LibraryList|null $documents;
 
     public readonly Lazy|LibraryList|null $reports;
-
-    public readonly Lazy|DocumentView|ReportView|null $shown;
 
     /** Whether an agent can draft a new document after asking a few questions. */
     public readonly bool $canDraft;
@@ -70,7 +66,6 @@ final class DocumentsPage extends Data
         $this->canDraft = $this->producers->offersGuided('document');
         $this->documents = Lazy::closure(fn () => $this->resolveDocuments());
         $this->reports = Lazy::closure(fn () => $this->resolveReports());
-        $this->shown = Lazy::closure(fn () => $this->resolveShown());
         $this->record = Lazy::closure(fn () => $this->resolveRecord());
     }
 
@@ -84,19 +79,6 @@ final class DocumentsPage extends Data
     private function resolveReports(): LibraryList|null
     {
         return $this->type->isForReports() ? $this->listOf($this->reportResolver->list($this->filters)) : null;
-    }
-
-    private function resolveShown(): DocumentView|ReportView|null
-    {
-        $document = $this->request->documentNumber();
-
-        if ($document !== null) {
-            return $this->documentResolver->show($document);
-        }
-
-        $report = $this->request->reportNumber();
-
-        return $report === null ? null : $this->reportResolver->show($report);
     }
 
     private function listOf(PublicationList $list): LibraryList

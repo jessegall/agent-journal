@@ -18,7 +18,6 @@ final class AccountsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'account' => ['nullable', 'string', 'max:26'],
             'add' => ['nullable', 'in:0,1'],
             'page' => ['nullable', 'integer', 'min:1'],
             'usage_page' => ['nullable', 'integer', 'min:1'],
@@ -26,9 +25,14 @@ final class AccountsRequest extends FormRequest
         ];
     }
 
+    /**
+     * The account opened at its own address beside the list; none on the list's own address.
+     */
     public function account(): string|null
     {
-        return $this->filled('account') ? $this->string('account')->toString() : null;
+        $account = $this->route('account');
+
+        return is_string($account) ? strtolower($account) : null;
     }
 
     public function isAdding(): bool

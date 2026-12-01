@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
-use App\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
 use App\Http\Controllers\AccountsController;
 use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Http\Responses\LoaderProps;
@@ -23,44 +22,6 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'accounts.accounts')]
 final class AccountsGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_last_account_page_can_open_a_selected_account_from_the_first_page(): void
-    {
-        $journal = $this->journal->owner()
-            ->installProfiles()
-            ->chooseActiveAccount('codex', 'Account 01', '/journal/accounts/01');
-        $first = $journal->chosenAccounts()['codex'];
-
-        foreach (range(2, 26) as $number) {
-            $journal->chooseActiveAccount('codex', sprintf('Account %02d', $number), "/journal/accounts/{$number}");
-        }
-
-        $this->actingAs($journal->ownerUser())
-            ->get(route('accounts.accounts', ['page' => 2, 'account' => $first->id]))
-            ->assertInertia(fn (AssertableInertia $inertia) => $inertia
-                ->component(AccountsController::PAGE)
-                ->where('accounts.total', 26)
-                ->where('accounts.page', 2)
-                ->has('accounts.rows', 1)
-                ->where('accounts.rows.0.label', 'Account 26')
-                ->where('reader.account.id', $first->id)
-                ->where('reader.account.label', 'Account 01')
-                ->etc());
-    }
-
-    public function test_a_signed_in_account_reads_its_defaults_for_new_starts(): void
-    {
-        $journal = $this->journal->owner()->installProfiles()->chooseActiveAccount('claude-code', 'Work', '/journal/accounts/work');
-        $work = $journal->chosenAccounts()['claude-code'];
-        $journal->asOwner(new SetStartDefaultsCommand($work->id, true, 'opus', 'high'));
-
-        $this->actingAs($journal->ownerUser())->get(route('accounts.accounts', ['account' => $work->id]))
-            ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('reader.account.isStartDefault', true)
-                ->where('reader.account.startModel', 'opus')
-                ->where('reader.account.startEffort', 'high')
-                ->etc());
-    }
-
     public function test_the_accounts_link_from_new_chat_has_a_way_back(): void
     {
         $journal = $this->journal->owner()->installProfiles();

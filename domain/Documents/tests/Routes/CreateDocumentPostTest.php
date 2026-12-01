@@ -28,6 +28,14 @@ final class CreateDocumentPostTest extends GuardedRouteEntryTestCase
         return DomainBoot::withRequirements(DocumentsDomain::class);
     }
 
+    public function test_the_new_document_opens_at_its_own_address(): void
+    {
+        $call = $this->arrange($this->journal);
+        $this->journal->recordCommands()->recorderReplies($call->replies);
+
+        $this->send($call, $call->caller)->assertRedirect(route('documents.document', ['document' => 7], false));
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner();

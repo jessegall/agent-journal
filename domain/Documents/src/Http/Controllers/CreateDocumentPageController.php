@@ -23,7 +23,7 @@ final readonly class CreateDocumentPageController
         ProjectDestination $destination,
         Redirector $redirect,
     ): RedirectResponse {
-        $commands->run(
+        $created = $commands->run(
             new CreateDocumentCommand(
                 $request->title(),
                 $request->abstract(),
@@ -33,6 +33,7 @@ final readonly class CreateDocumentPageController
             ),
         );
 
-        return $redirect->back(303);
+        // The new document opens at its own address beside the list, as a new task opens.
+        return $redirect->to(route('documents.document', ['document' => $created->number], false), 303);
     }
 }

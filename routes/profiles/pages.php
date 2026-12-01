@@ -38,6 +38,11 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('accounts.account-start')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(RoutedPages::PAGE_MARK, true);
+    Route::get('accounts/{account}', AccountsController::class)
+        ->name('accounts.account')
+        ->whereUlid('account')
+        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->defaults(RoutedPages::PAGE_MARK, true);
     Route::post('accounts/{account}/start-defaults', SetStartDefaultsController::class)
         ->name('accounts.start-defaults')
         ->middleware('journal.check:'.AccountOwnerCheck::class);
