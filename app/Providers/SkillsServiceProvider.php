@@ -25,6 +25,7 @@ use App\Skills\SkillRegistry;
 use App\Skills\SkillTables;
 use App\Skills\StoredSkillSource;
 use App\Skills\Values\SkillContext;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\ServiceProvider;
@@ -66,6 +67,13 @@ final class SkillsServiceProvider extends ServiceProvider
 
     public function boot(PolicyCatalogue $policies): void
     {
+        // A fresh install and an edited skill reach new sessions without a hand-run refresh; an unchanged catalogue
+        // reuses its generation.
+        $this->callAfterResolving(
+            Schedule::class,
+            fn (Schedule $schedule) => $schedule->command('skill:refresh')->everyFiveMinutes()->withoutOverlapping(),
+        );
+
         $policies->register('Core', new PolicyDefinition(
             SkillPolicy::class,
             [AccessType::Read],
