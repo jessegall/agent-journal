@@ -8,6 +8,7 @@ use App\Agents\Drivers\Skills\DriverSkillAdapters;
 use App\Agents\Values\PlanFile;
 use App\Models\Agents\AgentSession;
 use App\Models\Skills\SkillGeneration;
+use App\Values\ProfileKey;
 
 /**
  * The skill files a session's start writes, each in its driver's skill folder inside the start's files folder: the
@@ -15,7 +16,10 @@ use App\Models\Skills\SkillGeneration;
  */
 final readonly class StartSkillFiles
 {
-    public function __construct(private DriverSkillAdapters $adapters) {}
+    public function __construct(
+        private DriverSkillAdapters $adapters,
+        private SkillAvailabilities $availabilities,
+    ) {}
 
     /**
      * @return list<PlanFile>
@@ -35,6 +39,7 @@ final readonly class StartSkillFiles
             $session,
             SkillGeneration::findById($session->skill_generation_id),
             $driver,
+            $this->availabilities->forProfile(ProfileKey::from($session->profile_key)),
         )->files;
 
         return array_map(

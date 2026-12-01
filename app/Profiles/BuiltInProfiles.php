@@ -38,8 +38,6 @@ final class BuiltInProfiles
             $base->tier,
             null,
             null,
-            [],
-            null,
             PolicyOverride::none(),
             [],
             description: $base->description,

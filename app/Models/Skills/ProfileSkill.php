@@ -94,13 +94,13 @@ final class ProfileSkill extends JournalModel
     }
 
     /**
-     * Each skill whose access differs from the default for the profile, by skill key.
+     * Each skill whose access differs from the default for the profile, by skill key in key order.
      *
      * @return array<string, SkillAccess>
      */
     public static function findAccessesOf(string $profileId): array
     {
-        return self::query()->ofProfile($profileId)->limit(1000)->get()
+        return self::query()->ofProfile($profileId)->orderBy('skill_key')->limit(1000)->get()
             ->mapWithKeys(fn (self $row) => [$row->skill_key => $row->access])
             ->all();
     }

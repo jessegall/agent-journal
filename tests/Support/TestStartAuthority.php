@@ -57,8 +57,6 @@ final class TestStartAuthority
             'base' => $type,
             'instructions' => 'Work as the test asks.',
             'preferredTier' => ModelTier::Inventive,
-            'skillAllowlist' => null,
-            'requiredSkills' => [],
             'start' => TestStartPolicies::for($type),
             'authorization' => BuiltInAuthorizations::for($type, $definitions),
         ]));

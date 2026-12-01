@@ -182,8 +182,6 @@ final class SwitchAgentDriverTest extends TestCase
             $tier,
             $preferredDriver,
             null,
-            [],
-            null,
             PolicyOverride::none(),
             [],
         );

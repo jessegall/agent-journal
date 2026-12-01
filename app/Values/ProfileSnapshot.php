@@ -20,18 +20,12 @@ use Spatie\LaravelData\Data;
  */
 final class ProfileSnapshot extends Data
 {
-    /**
-     * @param  list<string>|null  $skillAllowlist
-     * @param  list<string>  $requiredSkills
-     */
     public function __construct(
         public readonly ProfileKey $key,
         public readonly int $revision,
         public readonly ProfileBase $base,
         public readonly string $instructions,
         public readonly ModelTier $preferredTier,
-        public readonly array|null $skillAllowlist,
-        public readonly array $requiredSkills,
         public readonly ProfileStartPolicy $start,
         public readonly ProfileAuthorization $authorization,
         public readonly InstancePolicy $instances = InstancePolicy::Reusable,

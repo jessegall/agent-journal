@@ -83,8 +83,6 @@ final readonly class PolicyResolver
             $profile->base,
             $profile->instructions,
             $profile->tier,
-            $profile->skillAllowlist,
-            $profile->requiredSkills,
             $start,
             BuiltInAuthorizations::for($profile->base, $this->policies->grantable())
                 ->without($profile->refusedGrants)

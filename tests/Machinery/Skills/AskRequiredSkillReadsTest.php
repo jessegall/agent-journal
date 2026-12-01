@@ -8,7 +8,9 @@ use App\Events\Skills\SkillRead;
 use App\Hooks\Enums\ContextStartType;
 use App\Listeners\AskRequiredSkillReads;
 use App\Models\Agents\AgentSession;
+use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\ReadEvidence;
+use App\Skills\Enums\SkillAccess;
 use App\Skills\Values\SectionDraft;
 use App\Skills\Values\SkillDraft;
 use App\States\ReadSkillState;
@@ -28,7 +30,7 @@ use Tests\TestCase;
 
 /**
  * A session start, a clear and a compaction ask the agent to read the skills its profile requires that its start
- * handed it, in the profile's order, for either driver; a resume, a profile requiring nothing and a session handed
+ * handed it, in key order, for either driver; a resume, a profile requiring nothing and a session handed
  * nothing ask nothing, and an ask while the state is active neither adds a frame nor spends the tool uses again.
  */
 #[TestsMachinery(AskRequiredSkillReads::class)]
@@ -48,6 +50,8 @@ final class AskRequiredSkillReadsTest extends TestCase
         'profiles',
         'agents',
         'agent_sessions',
+        'profile_skills',
+        'disabled_skills',
     ];
 
     protected function setUp(): void
@@ -63,7 +67,7 @@ final class AskRequiredSkillReadsTest extends TestCase
         }
     }
 
-    public function test_a_new_claude_code_session_holds_one_reading_state_listing_both_skills_in_profile_order(): void
+    public function test_a_new_claude_code_session_holds_one_reading_state_listing_both_skills_in_key_order(): void
     {
         $this->requiring(['user-second', 'user-first']);
         $session = $this->started('Reviewer', 'claude-code');
@@ -71,7 +75,7 @@ final class AskRequiredSkillReadsTest extends TestCase
         $this->journal->withAgent('Reviewer', fn (TestAgent $reviewer) => $reviewer
             ->session(fn (TestSession $session) => $session->startContext(ContextStartType::Start)));
 
-        $this->assertListed($session, ['user-second', 'user-first']);
+        $this->assertListed($session, ['user-first', 'user-second']);
     }
 
     public function test_a_codex_session_is_asked_the_same(): void
@@ -156,14 +160,13 @@ final class AskRequiredSkillReadsTest extends TestCase
      */
     private function requiring(array $skills): void
     {
-        $profile = TestProposals::profile(
-            'journal-reviewer',
-            ProfileBase::readOnlySubagent(),
-            'Review.',
-            requiredSkills: $skills,
-        );
+        $profile = TestProposals::profile('journal-reviewer', ProfileBase::readOnlySubagent(), 'Review.');
         $this->journal->activatedProfile(TestProposals::of($profile));
         $this->journal->refreshSkills();
+
+        foreach ($skills as $skill) {
+            $this->journal->asOwner(new SetProfileSkillAccessCommand('journal-reviewer', $skill, SkillAccess::Mandatory));
+        }
     }
 
     private function started(string $agent, string $driver): AgentSession

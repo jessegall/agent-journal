@@ -38,8 +38,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property ProfileBase $base
  * @property string $instructions
  * @property ModelTier $preferred_tier
- * @property list<string>|null $skill_allowlist
- * @property list<string> $required_skills
  * @property ProfileStartPolicy $start_policy
  * @property ProfileAuthorization $authorization
  * @property InstancePolicy $instances
@@ -63,9 +61,6 @@ final class ProfileRevision extends JournalModel implements ReadableModel
 
     /**
      * @return array<string, string>
-     *
-     * @column skill_allowlist list<string>|null
-     * @column required_skills list<string>
      */
     protected function casts(): array
     {
@@ -73,8 +68,6 @@ final class ProfileRevision extends JournalModel implements ReadableModel
             'revision' => 'integer',
             'base' => ProfileBaseCast::class,
             'preferred_tier' => ModelTier::class,
-            'skill_allowlist' => 'array',
-            'required_skills' => 'array',
             'start_policy' => ProfileStartPolicy::class,
             'authorization' => ProfileAuthorization::class,
             'instances' => InstancePolicy::class,
@@ -103,8 +96,6 @@ final class ProfileRevision extends JournalModel implements ReadableModel
         $profileRevision->base = $definition->base;
         $profileRevision->instructions = $definition->instructions;
         $profileRevision->preferred_tier = $definition->preferredTier;
-        $profileRevision->skill_allowlist = $definition->skillAllowlist;
-        $profileRevision->required_skills = $definition->requiredSkills;
         $profileRevision->start_policy = $definition->start;
         $profileRevision->authorization = $definition->authorization;
         $profileRevision->instances = $definition->instances;

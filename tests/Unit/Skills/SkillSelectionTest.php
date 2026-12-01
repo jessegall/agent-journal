@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Skills;
 
-use App\Agents\Values\ProviderKey;
 use App\Profiles\BuiltInAuthorizations;
 use App\Profiles\Enums\ModelTier;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Contracts\SkillCondition;
+use App\Skills\Enums\SkillAccess;
 use App\Skills\Enums\SkillOrigin;
-use App\Skills\Exceptions\SkillSelectionConflict;
 use App\Skills\SkillSelection;
 use App\Skills\Values\RenderedSkill;
+use App\Skills\Values\SkillAvailability;
 use App\Skills\Values\SkillContext;
 use App\Skills\Values\SkillEntry;
 use App\Skills\Values\StartProfile;
@@ -27,67 +27,75 @@ use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
- * A selection holds only matching skills, narrowed by the profile's allowlist; required skills must be among them,
- * and no profile setting selects a skill its condition excludes.
+ * A selection holds only matching skills that are switched on and that the profile has; the journal's own skill is
+ * always given, a mandatory skill that is not selected is left out, and no profile setting selects a skill its
+ * condition excludes.
  */
 final class SkillSelectionTest extends TestCase
 {
-    public function test_an_absent_allowlist_selects_every_match(): void
+    public function test_every_matching_skill_is_given_by_default(): void
     {
-        $selection = new SkillSelection()->select($this->skills(), $this->helper(null, []));
+        $selection = new SkillSelection()->select($this->skills(), $this->helper(SkillAvailability::everything()));
 
         $this->assertSame(['journal', 'journal-review'], $selection->selectedKeys());
         $this->assertSame('no_match:grant-not-held', $selection->excluded[0]->reason);
     }
 
-    public function test_an_empty_allowlist_selects_none(): void
+    public function test_a_switched_off_skill_is_left_out_and_says_why(): void
     {
-        $selection = new SkillSelection()->select($this->skills(), $this->helper([], []));
-
-        $this->assertSame([], $selection->selectedKeys());
-        $this->assertCount(3, $selection->excluded);
-    }
-
-    public function test_an_allowlist_naming_a_no_match_skill_does_not_select_it(): void
-    {
-        $selection = new SkillSelection()->select($this->skills(), $this->helper(['journal-main', 'journal'], []));
+        $availability = SkillAvailability::of(['journal-review'], []);
+        $selection = new SkillSelection()->select($this->skills(), $this->helper($availability));
 
         $this->assertSame(['journal'], $selection->selectedKeys());
+        $this->assertSame('disabled', $selection->excluded[1]->reason);
     }
 
-    public function test_a_required_skill_outside_the_selection_is_refused_with_its_key_and_reason(): void
+    public function test_a_skill_the_profile_does_not_have_is_left_out_and_says_why(): void
     {
-        $this->expectException(SkillSelectionConflict::class);
-        $this->expectExceptionMessage(
-            SkillSelectionConflict::requiredNotSelected('journal-main', 'no_match:grant-not-held')->getMessage(),
-        );
+        $availability = SkillAvailability::of([], ['journal-review' => SkillAccess::None]);
+        $selection = new SkillSelection()->select($this->skills(), $this->helper($availability));
 
-        new SkillSelection()->select($this->skills(), $this->helper(null, ['journal-main']));
+        $this->assertSame(['journal'], $selection->selectedKeys());
+        $this->assertSame('not-assigned', $selection->excluded[1]->reason);
     }
 
-    public function test_a_required_unavailable_skill_refuses_and_an_optional_one_is_left_out(): void
+    public function test_the_journal_skill_is_given_even_when_switched_off_or_taken_away(): void
     {
-        $skills = [
-            ...$this->skills(),
-            $this->entry('journal-openai', Conditions::providers(ProviderKey::from('openai'))),
-        ];
-        $selection = new SkillSelection()->select($skills, $this->helper(null, []));
+        $availability = SkillAvailability::of(['journal'], ['journal' => SkillAccess::None]);
+        $selection = new SkillSelection()->select($this->skills(), $this->helper($availability));
 
-        $this->assertNotContains('journal-openai', $selection->selectedKeys());
-        $this->assertSame('unavailable:provider-unavailable', $selection->excluded[1]->reason);
+        $this->assertContains('journal', $selection->selectedKeys());
+    }
 
-        $this->expectException(SkillSelectionConflict::class);
+    public function test_a_mandatory_skill_the_condition_excludes_is_left_out_not_refused(): void
+    {
+        $availability = SkillAvailability::of([], ['journal-main' => SkillAccess::Mandatory]);
+        $selection = new SkillSelection()->select($this->skills(), $this->helper($availability));
 
-        new SkillSelection()->select($skills, $this->helper(null, ['journal-openai']));
+        $this->assertNotContains('journal-main', $selection->selectedKeys());
+        $this->assertSame(['journal-main'], $availability->mandatoryKeys());
+    }
+
+    public function test_a_switched_off_mandatory_skill_is_not_mandatory(): void
+    {
+        $availability = SkillAvailability::of(['journal-review'], ['journal-review' => SkillAccess::Mandatory]);
+
+        $this->assertSame([], $availability->mandatoryKeys());
     }
 
     public function test_the_digest_changes_with_the_selection(): void
     {
-        $all = new SkillSelection()->select($this->skills(), $this->helper(null, []));
-        $narrowed = new SkillSelection()->select($this->skills(), $this->helper(['journal'], []));
+        $all = new SkillSelection()->select($this->skills(), $this->helper(SkillAvailability::everything()));
+        $narrowed = new SkillSelection()->select(
+            $this->skills(),
+            $this->helper(SkillAvailability::of(['journal-review'], [])),
+        );
 
         $this->assertNotSame($all->digest, $narrowed->digest);
-        $this->assertSame($all->digest, new SkillSelection()->select($this->skills(), $this->helper(null, []))->digest);
+        $this->assertSame(
+            $all->digest,
+            new SkillSelection()->select($this->skills(), $this->helper(SkillAvailability::everything()))->digest,
+        );
     }
 
     /**
@@ -116,11 +124,7 @@ final class SkillSelectionTest extends TestCase
         );
     }
 
-    /**
-     * @param  list<string>|null  $allowlist
-     * @param  list<string>  $required
-     */
-    private function helper(array|null $allowlist, array $required): SkillContext
+    private function helper(SkillAvailability $availability): SkillContext
     {
         $snapshot = ProfileSnapshot::from([
             'key' => ProfileKey::from('journal-reviewer'),
@@ -128,8 +132,6 @@ final class SkillSelectionTest extends TestCase
             'base' => ProfileBase::readOnlySubagent(),
             'instructions' => 'Review.',
             'preferredTier' => ModelTier::Inventive,
-            'skillAllowlist' => $allowlist,
-            'requiredSkills' => $required,
             'start' => TestStartPolicies::for(ProfileBase::readOnlySubagent()),
             'authorization' => BuiltInAuthorizations::for(ProfileBase::readOnlySubagent()),
         ]);
@@ -138,7 +140,7 @@ final class SkillSelectionTest extends TestCase
             TestActors::agentIdentity(2),
             TestIds::of(3),
             'main',
-            StartProfile::of($snapshot),
+            StartProfile::of($snapshot, $availability),
             DriverKey::from('gemini-cli'),
             null,
         );

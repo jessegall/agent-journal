@@ -25,18 +25,12 @@ final readonly class ProfileDefinition
         'start.provenance',
     ];
 
-    /**
-     * @param  list<string>|null  $skillAllowlist
-     * @param  list<string>  $requiredSkills
-     */
     public function __construct(
         public ProfileKey $key,
         public string $label,
         public ProfileBase $base,
         public string $instructions,
         public ModelTier $preferredTier,
-        public array|null $skillAllowlist,
-        public array $requiredSkills,
         public ProfileStartPolicy $start,
         public ProfileAuthorization $authorization,
         public InstancePolicy $instances = InstancePolicy::Reusable,

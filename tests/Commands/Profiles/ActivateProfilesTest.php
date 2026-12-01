@@ -134,8 +134,8 @@ final class ActivateProfilesTest extends TestCase
 
     public function test_a_second_activation_appends_revision_2_and_keeps_revision_1_readable(): void
     {
-        $first = $this->activate($this->reviewer('Review the change.', null));
-        $second = $this->activate($this->reviewer('Review the change twice.', []));
+        $first = $this->activate($this->reviewer('Review the change.'));
+        $second = $this->activate($this->reviewer('Review the change twice.'));
 
         $this->assertSame(1, $first->profiles[0]->revision);
         $this->assertSame(2, $second->profiles[0]->revision);
@@ -144,17 +144,15 @@ final class ActivateProfilesTest extends TestCase
         $snapshot = $this->app->make(ProfileResolver::class)->snapshotFor(ProfileKey::from('journal-reviewer'));
         $this->assertSame(2, $snapshot->revision);
         $this->assertSame(self::REVIEW_TWICE, $snapshot->instructions);
-        $this->assertSame([], $snapshot->skillAllowlist);
         $this->assertSame(ProfileBase::readOnlySubagent()->key, $snapshot->base->key);
 
         $profile = Profile::findByKey(ProfileKey::from('journal-reviewer'));
         $this->assertSame(self::REVIEW_ONCE, ProfileRevision::findNumbered($profile, 1)->instructions);
-        $this->assertNull(ProfileRevision::findNumbered($profile, 1)->skill_allowlist);
     }
 
     public function test_an_activation_records_the_dispatching_actor_as_author(): void
     {
-        $this->activate($this->reviewer('Review the change.', null));
+        $this->activate($this->reviewer('Review the change.'));
 
         $revision = ProfileRevision::findNumbered(Profile::findByKey(ProfileKey::from('journal-reviewer')), 1);
         $this->assertSame([User::storedType(), TestIds::of(7)], [$revision->author_type, $revision->author_id]);
@@ -374,9 +372,6 @@ final class ActivateProfilesTest extends TestCase
         $this->resolver()->snapshotFor(ProfileKey::from('journal-reviewer'));
     }
 
-    /**
-     * @param  list<string>|null  $allowlist
-     */
     public function test_a_removed_class_blocks_while_an_exact_grant_passes_and_a_denial_wins(): void
     {
         $this->activateAsCurrentActor([
@@ -456,14 +451,13 @@ final class ActivateProfilesTest extends TestCase
         $this->activateAsCurrentActor(['profiles' => ['journal-worker' => self::WORKER]]);
     }
 
-    private function reviewer(string $instructions, array|null $allowlist): ProposedProfile
+    private function reviewer(string $instructions): ProposedProfile
     {
         return TestProposals::profile(
             'journal-reviewer',
             ProfileBase::readOnlySubagent(),
             $instructions,
             ModelTier::Inventive,
-            $allowlist,
         );
     }
 

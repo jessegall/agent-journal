@@ -5,28 +5,21 @@ declare(strict_types=1);
 namespace Tests\Machinery\Skills;
 
 use App\Agents\AgentCreation;
-use App\Bus\Contracts\CommandBus;
 use App\Events\Sessions\SessionOpened;
 use App\Exceptions\StartRefused;
 use App\Listeners\AdmitStartSkills;
 use App\Models\Agents\AgentSession;
 use App\Models\Skills\SkillGeneration;
-use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Sessions\Enums\SessionStatus;
-use App\Skills\Exceptions\SkillSelectionConflict;
 use App\Support\DomainRegistry;
-use App\Values\ProfileBase;
 use Tests\Fixtures\Agents\TestSelections;
-use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
  * A start's admission records the generation and the selected keys the generation holds with its session; a driver
- * without a skill adapter and a required skill outside the selection still refuse; before the first refresh nothing
- * is recorded and the start goes ahead.
+ * without a skill adapter is refused; before the first refresh nothing is recorded and the start goes ahead.
  */
 #[TestsMachinery(AdmitStartSkills::class)]
 final class AdmitStartSkillsTest extends TestCase
@@ -90,30 +83,6 @@ final class AdmitStartSkillsTest extends TestCase
         $session = $this->handedSession([...TestSelections::sessionColumns(), 'driver_key' => 'no-such-driver']);
 
         $this->expectException(StartRefused::class);
-
-        $this->started($session);
-    }
-
-    public function test_a_required_skill_outside_the_selection_is_refused_with_its_key(): void
-    {
-        $this->journal->refreshSkills();
-        $this->journal->actAsUserId(TestIds::of(7));
-        $this->app->make(CommandBus::class)->run(new ActivateProfilesCommand(TestProposals::of(
-            TestProposals::profile(
-                'journal-reviewer',
-                ProfileBase::readOnlySubagent(),
-                'Review.',
-                requiredSkills: ['no-such-skill'],
-            ),
-        )));
-        $session = $this->handedSession([
-            ...TestSelections::sessionColumns(),
-            'profile_key' => 'journal-reviewer',
-            'profile_revision' => 1,
-        ]);
-
-        $this->expectException(SkillSelectionConflict::class);
-        $this->expectExceptionMessage('no-such-skill');
 
         $this->started($session);
     }

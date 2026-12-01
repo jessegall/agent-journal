@@ -6,6 +6,8 @@ namespace App\Console\Commands;
 
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
+use App\Models\Skills\ProfileSkill;
+use App\Skills\Enums\SkillAccess;
 use App\Values\ProfileKey;
 use Illuminate\Console\Command;
 
@@ -33,14 +35,9 @@ final class ProfileShowCommand extends Command
         $this->line("Revision: {$revision->revision}");
         $this->line("Starts from: {$revision->base->label}");
         $this->line("Model: {$revision->preferred_tier->label()}");
-        $this->line('Skill allowlist: '.$this->allowlist($revision->skill_allowlist));
-
-        $this->line(
-            'Required skills: '.($revision->required_skills === [] ? 'none' : implode(
-                ', ',
-                $revision->required_skills,
-            )),
-        );
+        $accesses = ProfileSkill::findAccessesOf($profile->id);
+        $this->line('Mandatory skills: '.$this->keysWith($accesses, SkillAccess::Mandatory));
+        $this->line('Skills it does not get: '.$this->keysWith($accesses, SkillAccess::None));
 
         $this->line('Instructions:');
         $this->line($revision->instructions);
@@ -49,14 +46,14 @@ final class ProfileShowCommand extends Command
     }
 
     /**
-     * @param  list<string>|null  $allowlist
+     * The skills the profile has with this access, or none.
+     *
+     * @param  array<string, SkillAccess>  $accesses
      */
-    private function allowlist(array|null $allowlist): string
+    private function keysWith(array $accesses, SkillAccess $access): string
     {
-        return match (true) {
-            $allowlist === null => 'absent, every applicable skill',
-            $allowlist === [] => 'empty, no skills',
-            default => implode(', ', $allowlist),
-        };
+        $keys = array_keys(array_filter($accesses, fn (SkillAccess $each) => $each === $access));
+
+        return $keys === [] ? 'none' : implode(', ', $keys);
     }
 }

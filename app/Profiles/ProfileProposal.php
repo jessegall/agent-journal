@@ -127,8 +127,6 @@ final readonly class ProfileProposal
             $fields->instructions,
             self::tier($key, $fields->tier, $base),
             $fields->preferredDriver,
-            $fields->skillAllowlist,
-            $fields->requiredSkills,
             $fields->container === null ? null : self::executionMode($fields->container),
             PolicyOverrideData::from($profile)->toPolicyOverride(),
             array_map(

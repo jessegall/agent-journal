@@ -151,8 +151,6 @@ final class StartSwitchReplacementTest extends TestCase
             $tier,
             $preferredDriver,
             null,
-            [],
-            null,
             PolicyOverride::none(),
             [],
         );

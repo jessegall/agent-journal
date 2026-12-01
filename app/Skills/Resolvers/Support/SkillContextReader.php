@@ -13,6 +13,7 @@ use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillContextUnavailable;
+use App\Skills\SkillAvailabilities;
 use App\Skills\Values\SkillContext;
 use App\Skills\Values\StartProfile;
 use App\Support\ActorReference;
@@ -34,6 +35,7 @@ final readonly class SkillContextReader
         private AgentResolver $agents,
         private ProfileResolver $profiles,
         private DriverCatalogue $drivers,
+        private SkillAvailabilities $availabilities,
     ) {}
 
     /**
@@ -119,9 +121,11 @@ final readonly class SkillContextReader
      */
     private function profileOf(AgentSession $session): StartProfile
     {
-        return StartProfile::of($this->profiles->snapshotAt(
-            ProfileKey::from($session->profile_key),
-            $session->profile_revision,
-        ));
+        $key = ProfileKey::from($session->profile_key);
+
+        return StartProfile::of(
+            $this->profiles->snapshotAt($key, $session->profile_revision),
+            $this->availabilities->forProfile($key),
+        );
     }
 }

@@ -245,8 +245,6 @@ final class StartProfileMainTest extends TestCase
             $tier,
             $preferredDriver,
             null,
-            [],
-            null,
             PolicyOverride::none(),
             [],
         );

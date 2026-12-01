@@ -16,6 +16,7 @@ use App\Skills\Conditions\Conditions;
 use App\Skills\ConditionTree;
 use App\Skills\Enums\ConditionOutcome;
 use App\Skills\Exceptions\SkillConditionInvalid;
+use App\Skills\Values\SkillAvailability;
 use App\Skills\Values\SkillContext;
 use App\Skills\Values\StartProfile;
 use App\Values\DriverKey;
@@ -258,8 +259,6 @@ final class ConditionTreeTest extends TestCase
             'base' => ProfileBase::readOnlySubagent(),
             'instructions' => 'Review.',
             'preferredTier' => ModelTier::Inventive,
-            'skillAllowlist' => null,
-            'requiredSkills' => [],
             'start' => TestStartPolicies::for(ProfileBase::readOnlySubagent()),
             'authorization' => BuiltInAuthorizations::for(ProfileBase::readOnlySubagent()),
         ]);
@@ -268,7 +267,7 @@ final class ConditionTreeTest extends TestCase
             TestActors::agentIdentity(2),
             TestIds::of(3),
             'main',
-            StartProfile::of($snapshot),
+            StartProfile::of($snapshot, SkillAvailability::everything()),
             DriverKey::from($driver),
             $provider === null ? null : ProviderKey::from($provider),
         );
@@ -282,8 +281,6 @@ final class ConditionTreeTest extends TestCase
             'base' => ProfileBase::mainAgent(),
             'instructions' => 'Lead.',
             'preferredTier' => ModelTier::Inventive,
-            'skillAllowlist' => null,
-            'requiredSkills' => [],
             'start' => TestStartPolicies::for(ProfileBase::mainAgent()),
             'authorization' => new ProfileAuthorization(AuthorizationType::Policies, [
                 new PolicyGrant(AssignmentRecipientPolicy::class, AccessType::Delegate),
@@ -294,7 +291,7 @@ final class ConditionTreeTest extends TestCase
             TestActors::agentIdentity(1),
             TestIds::of(4),
             'main',
-            StartProfile::of($snapshot),
+            StartProfile::of($snapshot, SkillAvailability::everything()),
             DriverKey::from($driver),
             ProviderKey::from('openai'),
         );
@@ -306,7 +303,7 @@ final class ConditionTreeTest extends TestCase
             TestActors::agentIdentity(1),
             TestIds::of(4),
             'main',
-            StartProfile::profileFree(),
+            StartProfile::profileFree(SkillAvailability::everything()),
             DriverKey::from($driver),
             ProviderKey::from('openai'),
         );

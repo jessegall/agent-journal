@@ -11,6 +11,8 @@ use App\Profiles\BuiltInAuthorizations;
 use App\Profiles\Enums\ModelTier;
 use App\Skills\Data\GeneratedSkillData;
 use App\Skills\Enums\GenerationStatus;
+use App\Skills\Enums\SkillAccess;
+use App\Skills\Values\SkillAvailability;
 use App\Skills\Values\StartProfile;
 use App\Values\ProfileBase;
 use App\Values\ProfileKey;
@@ -67,7 +69,7 @@ final class AgentSessionSkillsTest extends TestCase
         $profile = $this->profileRequiring(['journal', 'journal-memory', 'journal-plans']);
 
         $this->assertSame(['journal', 'journal-plans'], $session->requiredSkillKeys($profile));
-        $this->assertSame([], $session->requiredSkillKeys(StartProfile::profileFree()));
+        $this->assertSame([], $session->requiredSkillKeys(StartProfile::profileFree(SkillAvailability::everything())));
     }
 
     private function generation(): SkillGeneration
@@ -90,16 +92,16 @@ final class AgentSessionSkillsTest extends TestCase
      */
     private function profileRequiring(array $required): StartProfile
     {
+        $mandatory = array_fill_keys($required, SkillAccess::Mandatory);
+
         return StartProfile::of(ProfileSnapshot::from([
             'key' => ProfileKey::from('journal-reviewer'),
             'revision' => 1,
             'base' => ProfileBase::readOnlySubagent(),
             'instructions' => 'Review.',
             'preferredTier' => ModelTier::Inventive,
-            'skillAllowlist' => null,
-            'requiredSkills' => $required,
             'start' => TestStartPolicies::for(ProfileBase::readOnlySubagent()),
             'authorization' => BuiltInAuthorizations::for(ProfileBase::readOnlySubagent()),
-        ]));
+        ]), SkillAvailability::of([], $mandatory));
     }
 }

@@ -12,7 +12,6 @@ use App\Models\Skills\SkillGeneration;
 use App\Skills\Contracts\DriverSkills;
 use App\Skills\Contracts\SkillResolver;
 use App\Skills\Enums\SkillReload;
-use App\Skills\Exceptions\SkillSelectionConflict;
 use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Skills\SkillSelection;
 use App\Skills\Values\SelectedSkills;
@@ -43,14 +42,7 @@ final readonly class NoticeSkillsChanged implements Listener
             return;
         }
 
-        try {
-            $selected = $this->selection->select($this->skills->all(), $this->contexts->forSession($session));
-        } catch (SkillSelectionConflict $conflict) {
-            $notice = AgentText::of('core.skills.not_chosen', ['problem' => $conflict->getMessage()]);
-            $event->reminders->add($notice, true);
-
-            return;
-        }
+        $selected = $this->selection->select($this->skills->all(), $this->contexts->forSession($session));
 
         $driver = $this->adapters->forSession($session);
 

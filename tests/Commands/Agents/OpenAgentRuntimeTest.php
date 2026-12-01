@@ -31,17 +31,14 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverRequest;
-use App\Models\Projects\Host;
 use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\SessionProcess;
-use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Projects\Commands\EnrollHost\EnrollHostCommand;
 use App\Projects\Enums\ArrangementType;
 use App\Projects\Exceptions\HostArrangementRefused;
 use App\Sessions\Commands\EndStoppedSession\EndStoppedSessionCommand;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\OpenedRuntime;
-use App\Skills\Exceptions\SkillSelectionConflict;
 use App\Support\ActorReference;
 use App\Support\DomainRegistry;
 use App\Values\DriverFamily;
@@ -53,7 +50,6 @@ use Tests\Fixtures\Agents\CountingImageVerifier;
 use Tests\Fixtures\Agents\TestSelections;
 use Tests\Fixtures\Drivers\AcmeReaderCapabilities;
 use Tests\Fixtures\Drivers\RunsAloneCapabilities;
-use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\Agents\HasContainerSupport;
 use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\CommitsHookRows;
@@ -230,23 +226,6 @@ final class OpenAgentRuntimeTest extends TestCase
         $this->assertNotSame('', $this->openOn(ArrangementType::Local, 'codex')->runtimeId);
     }
 
-    public function test_a_required_skill_outside_the_selection_refuses_the_start_with_its_key(): void
-    {
-        $this->journal->installProfiles();
-
-        $this->activateReviewer(['journal-plans']);
-        $session = $this->sessionRow(
-            AgentCreation::create('Reviewer', 'read-only-helper', $this->localWorkspace()),
-            'claude-code',
-            1,
-        );
-
-        $this->expectException(SkillSelectionConflict::class);
-        $this->expectExceptionMessage('journal-plans');
-
-        $this->started($session);
-    }
-
     public function test_a_driver_that_runs_alone_is_refused_on_an_account_in_use(): void
     {
         $this->registerFamily();
@@ -367,22 +346,6 @@ final class OpenAgentRuntimeTest extends TestCase
             ArrangementSetting::class,
             ArrangementSetting::fromConfig($arrangement->value, 'journal', '{}'),
         );
-    }
-
-    /**
-     * @param  list<string>  $requiredSkills
-     */
-    private function activateReviewer(array $requiredSkills): void
-    {
-        $this->app->make(CurrentActorSetter::class)->set(ActorReference::forUser('owner'), new OwnerAuthority('test'));
-        $this->app->make(CommandBus::class)->run(new ActivateProfilesCommand(TestProposals::of(
-            TestProposals::profile(
-                'journal-reviewer',
-                ProfileBase::readOnlySubagent(),
-                'Review.',
-                requiredSkills: $requiredSkills,
-            ),
-        )));
     }
 
     private function sessionRow(Agent $agent, string $driver, int|null $profileRevision): AgentSession

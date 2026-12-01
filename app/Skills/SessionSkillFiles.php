@@ -7,6 +7,7 @@ namespace App\Skills;
 use App\Models\Agents\AgentSession;
 use App\Models\Skills\SkillGeneration;
 use App\Skills\Contracts\DriverSkills;
+use App\Skills\Values\SkillAvailability;
 use App\Values\SkillKey;
 
 /**
@@ -23,14 +24,19 @@ final readonly class SessionSkillFiles
         public array $files,
     ) {}
 
-    public static function of(AgentSession $session, SkillGeneration $generation, DriverSkills $driver): self
-    {
+    public static function of(
+        AgentSession $session,
+        SkillGeneration $generation,
+        DriverSkills $driver,
+        SkillAvailability $availability,
+    ): self {
         $skills = [];
 
         foreach ($session->skill_keys as $key) {
             $entry = $generation->entry($key);
 
-            if ($entry !== null) {
+            // A skill switched off or taken from the profile since the session started is no longer written.
+            if ($entry !== null && $availability->exclusionOf(SkillKey::from($key)) === null) {
                 $skills[$driver->skillFile(SkillKey::from($key))] = $entry->markdown;
             }
         }

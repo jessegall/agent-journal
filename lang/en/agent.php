@@ -113,7 +113,6 @@ return [
         'read_now' => 'Your tool uses are spent: read {skills} now; changes wait until you do',
         'changed' => 'Your skills changed to {skills}: {driver} loads skills only when a session starts, so start a '
             .'new session to use them',
-        'not_chosen' => 'Your skills could not be chosen for this start: {problem}',
     ],
     'reminders' => [
         'more' => '{count} more reminders did not fit this context; read your memories with memories_list.',

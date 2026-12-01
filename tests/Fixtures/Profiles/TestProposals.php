@@ -21,8 +21,6 @@ use App\Values\ProfileKey;
 final class TestProposals
 {
     /**
-     * @param  list<string>|null  $skillAllowlist
-     * @param  list<string>  $requiredSkills
      * @param  list<RefusedGrant>  $refusedGrants
      */
     public static function profile(
@@ -30,8 +28,6 @@ final class TestProposals
         ProfileBase $type,
         string $instructions = 'Work.',
         ModelTier $tier = ModelTier::Inventive,
-        array|null $skillAllowlist = null,
-        array $requiredSkills = [],
         array $refusedGrants = [],
         InstancePolicy $instances = InstancePolicy::Reusable,
         string $preferredDriver = DefaultDrivers::CLAUDE_CODE,
@@ -43,8 +39,6 @@ final class TestProposals
             $instructions,
             $tier,
             $preferredDriver,
-            $skillAllowlist,
-            $requiredSkills,
             null,
             PolicyOverride::none(),
             [],

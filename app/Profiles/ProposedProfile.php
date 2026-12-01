@@ -20,8 +20,6 @@ use App\Values\StopCondition;
 final readonly class ProposedProfile
 {
     /**
-     * @param  list<string>|null  $skillAllowlist
-     * @param  list<string>  $requiredSkills
      * @param  list<StopCondition>  $stopConditions
      * @param  list<RefusedGrant>  $refusedGrants
      * @param  list<string>  $refusedCommands  application command classes the profile refuses outright
@@ -33,8 +31,6 @@ final readonly class ProposedProfile
         public string $instructions,
         public ModelTier $tier,
         public string|null $preferredDriver,
-        public array|null $skillAllowlist,
-        public array $requiredSkills,
         public ExecutionModeType|null $container,
         public PolicyOverride $override,
         public array $stopConditions,

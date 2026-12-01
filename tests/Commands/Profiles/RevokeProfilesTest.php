@@ -48,7 +48,7 @@ final class RevokeProfilesTest extends TestCase
 
     public function test_a_revoked_profile_is_retired_for_the_reader_and_activating_it_again_keeps_its_identity(): void
     {
-        $this->activate($this->reviewer('Review the change.', null));
+        $this->activate($this->reviewer('Review the change.'));
         $id = Profile::findByKey(ProfileKey::from('journal-reviewer'))->id;
         $resolver = $this->app->make(ProfileResolver::class);
 
@@ -62,7 +62,7 @@ final class RevokeProfilesTest extends TestCase
             ProfileRetired::class,
         );
 
-        $this->activate($this->reviewer('Back again.', null));
+        $this->activate($this->reviewer('Back again.'));
         $this->assertTrue($resolver->has(ProfileKey::from('journal-reviewer')));
         $this->assertSame($id, Profile::findByKey(ProfileKey::from('journal-reviewer'))->id);
         $this->assertSame(2, $resolver->snapshotFor(ProfileKey::from('journal-reviewer'))->revision);
@@ -77,9 +77,6 @@ final class RevokeProfilesTest extends TestCase
         $this->app->make(CommandBus::class)->run(new RevokeProfilesCommand([ProfileKey::from('journal-nobody')]));
     }
 
-    /**
-     * @param  list<string>|null  $allowlist
-     */
     public function test_revocation_retains_the_hold_of_the_revision_and_notifies_subscribers(): void
     {
         Event::fake([ProfileRevisionRevoked::class]);
@@ -96,14 +93,13 @@ final class RevokeProfilesTest extends TestCase
         );
     }
 
-    private function reviewer(string $instructions, array|null $allowlist): ProposedProfile
+    private function reviewer(string $instructions): ProposedProfile
     {
         return TestProposals::profile(
             'journal-reviewer',
             ProfileBase::readOnlySubagent(),
             $instructions,
             ModelTier::Inventive,
-            $allowlist,
         );
     }
 
