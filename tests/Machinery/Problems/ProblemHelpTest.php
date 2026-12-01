@@ -46,7 +46,7 @@ final class ProblemHelpTest extends TestCase
         $this->owner = $this->app->make(JournalAdmission::class)->owner();
     }
 
-    public function test_the_agents_with_their_state_and_session_and_no_start_choices_unless_asked(): void
+    public function test_the_agents_with_their_state_and_session(): void
     {
         $page = $this->help()->page($this->owner, $this->picker([]));
 
@@ -54,7 +54,6 @@ final class ProblemHelpTest extends TestCase
         $this->assertContains($this->journal->agentCalled('Agent 2')->name, $labels);
         $this->assertContains($this->journal->agentCalled('Agent 3')->name, $labels);
         $this->assertNotSame('', $page->recipients[0]->state);
-        $this->assertSame([], $page->startAccounts);
     }
 
     public function test_a_search_finds_agents_by_name(): void
@@ -62,13 +61,6 @@ final class ProblemHelpTest extends TestCase
         $page = $this->help()->page($this->owner, $this->picker(['helpQuery' => 'agent 3']));
 
         $this->assertSame(['Agent 3'], array_map(fn ($recipient) => $recipient->label, $page->recipients));
-    }
-
-    public function test_start_choices_are_read_when_a_new_agent_is_chosen(): void
-    {
-        $page = $this->help()->page($this->owner, $this->picker(['helpChooseStart' => '1']));
-
-        $this->assertNotSame([], $page->startAccounts);
     }
 
     public function test_without_chat_the_picker_reads_nothing(): void

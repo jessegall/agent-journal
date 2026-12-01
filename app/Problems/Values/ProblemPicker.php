@@ -23,7 +23,6 @@ final readonly class ProblemPicker
     public function __construct(
         public string $query,
         public ProblemPage $page,
-        public bool $isChoosingStart,
         public string $readKey,
     ) {}
 
@@ -34,7 +33,6 @@ final readonly class ProblemPicker
         return new self(
             $query,
             ProblemPage::fromCursor('help:'.$query, $request->string('helpCursor')->toString(), $viewer),
-            $request->boolean('helpChooseStart'),
             $request->string('helpReadKey')->limit(self::READ_KEY_MAXIMUM, '')->toString(),
         );
     }

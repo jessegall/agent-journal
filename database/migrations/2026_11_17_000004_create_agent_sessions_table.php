@@ -28,7 +28,6 @@ return new class extends Migration
             $table->string('status', 16)->default('active');
             $table->timestampTz('ended_at')->nullable();
             $table->timestampTz('last_heartbeat_at')->nullable();
-            $table->timestampTz('silent_since')->nullable();
             $table->timestampsTz();
 
             $table->index(['status', 'last_heartbeat_at']);

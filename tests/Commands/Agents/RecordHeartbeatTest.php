@@ -47,26 +47,12 @@ final class RecordHeartbeatTest extends TestCase
                     ->etc()));
     }
 
-    public function test_a_heartbeat_makes_a_silent_session_active_again(): void
-    {
-        $this->journal->owner()
-            ->agent('Writer')
-            ->withAgent('Writer', fn (TestAgent $writer) => $writer->session(fn (TestSession $session) => $session
-                ->silentFor(121)
-                ->sendHeartbeat()))
-            ->assertJournal(fn (Assert $journal) => $journal
-                ->has('agents.Writer.session', fn (Assert $session) => $session
-                    ->where('status', SessionStatus::Active)
-                    ->missing('silentSince')
-                    ->etc()));
-    }
-
     public function test_a_heartbeat_of_an_ended_session_is_refused_and_writes_nothing(): void
     {
         $this->journal->owner()
             ->agent('Writer')
             ->withAgent('Writer', fn (TestAgent $writer) => $writer->session(
-                fn (TestSession $session) => $session->exited('exit code 0'),
+                fn (TestSession $session) => $session->stop(),
             ));
 
         $this->assertHeartbeatRefused(CredentialRefused::revoked());

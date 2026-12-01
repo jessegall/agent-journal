@@ -39,26 +39,7 @@ final class JournalAgentsTest extends TestCase
         'links',
     ];
 
-    public function test_a_session_falls_silent_and_a_heartbeat_makes_it_active_again(): void
-    {
-        $this->journal->owner()
-            ->idleAgent('Writer')->startSession('Writer', 'Writer')
-            ->withAgent('Writer', fn (TestAgent $writer) => $writer->session(
-                fn (TestSession $session) => $session->silentFor(121),
-            ))
-            ->assertJournal(fn (Assert $journal) => $journal
-                ->where('agents.Writer.session.status', SessionStatus::Silent))
-            ->withAgent('Writer', fn (TestAgent $writer) => $writer
-                ->session(fn (TestSession $session) => $session->sendHeartbeat()))
-            ->assertJournal(fn (Assert $journal) => $journal
-                ->has('agents.Writer.session', fn (Assert $session) => $session
-                    ->where('status', SessionStatus::Active)
-                    ->missing('silentSince')
-                    ->has('lastHeartbeat')
-                    ->etc()));
-    }
-
-    public function test_an_exited_session_ends_and_a_context_start_keeps_its_reminders(): void
+    public function test_a_stopped_session_ends_and_a_context_start_keeps_its_reminders(): void
     {
         $this->journal->owner()
             ->agent('Writer')
@@ -67,7 +48,7 @@ final class JournalAgentsTest extends TestCase
                     $session->handSkills()->startContext(ContextStartType::Start)->reminders(),
                 )))
             ->withAgent('Writer', fn (TestAgent $writer) => $writer->session(
-                fn (TestSession $session) => $session->exited('exit code 0'),
+                fn (TestSession $session) => $session->stop(),
             ))
             ->assertJournal(fn (Assert $journal) => $journal
                 ->where('agents.Writer.session.status', SessionStatus::Ended));

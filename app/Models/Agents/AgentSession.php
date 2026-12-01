@@ -48,7 +48,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property SessionStatus $status
  * @property CarbonImmutable|null $ended_at
  * @property CarbonImmutable|null $last_heartbeat_at
- * @property CarbonImmutable|null $silent_since
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Agent|null $agent
@@ -81,7 +80,6 @@ final class AgentSession extends JournalModel implements ReadableModel
             'status' => SessionStatus::class,
             'ended_at' => 'immutable_datetime',
             'last_heartbeat_at' => 'immutable_datetime',
-            'silent_since' => 'immutable_datetime',
             'profile_revision' => 'integer',
             'skill_keys' => 'array',
         ];
@@ -152,13 +150,11 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
-     * A sign of life from the agent: a silent session is active again.
+     * A sign of life from the agent.
      */
     public function recordHeartbeatAt(CarbonImmutable $time): void
     {
         $this->last_heartbeat_at = $time;
-        $this->silent_since = null;
-        $this->status = $this->status === SessionStatus::Silent ? SessionStatus::Active : $this->status;
         $this->saveAndAssert();
         $this->raise(new AgentSessionHeartbeatRecorded($this->id));
     }
@@ -566,17 +562,6 @@ final class AgentSession extends JournalModel implements ReadableModel
     protected function heartbeatAfter(Builder $query, CarbonImmutable $moment): void
     {
         $query->where('last_heartbeat_at', '>', $moment);
-    }
-
-    /**
-     * The sessions silent since the cutoff or before it.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function silentSince(Builder $query, CarbonImmutable $cutoff): void
-    {
-        $query->where('silent_since', '<=', $cutoff);
     }
 
     /**

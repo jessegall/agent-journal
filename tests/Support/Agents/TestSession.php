@@ -5,28 +5,26 @@ declare(strict_types=1);
 namespace Tests\Support\Agents;
 
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
+use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Inputs\Values\CompactionDetails;
 use App\Agents\Inputs\Values\SessionStartDetails;
 use App\Contracts\Work\StackTransactionRunner;
-use App\Events\Sessions\SessionOpened;
 use App\Drivers\Hooks\ContextCollection;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\FinishedToolCalls;
+use App\Events\Sessions\SessionOpened;
 use App\Listeners\AdmitStartSkills;
 use App\Models\Agents\AgentSession;
 use App\Sessions\SessionTokens;
-use App\Sessions\StartHeartbeats;
 use App\Support\Inputs\ContextCompacted;
 use App\Support\Inputs\SessionStarted;
 use App\Support\Inputs\ToolFinished;
 use App\Support\Inputs\Values\DriverToolInput;
 use App\Support\Inputs\Values\HookIdentity;
 use App\Support\Inputs\Values\ToolResult;
-use App\Support\ServerClock;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 use Tests\Support\Seeding\TestJournal;
 
 /**
@@ -59,24 +57,11 @@ final class TestSession
     }
 
     /**
-     * The session started the seconds ago and the journal's sweep marks it silent, as it marks a start that sent no
-     * heartbeat in that time.
+     * The owner stops the agent, as the chat's Stop does: its session ends and its token is revoked.
      */
-    public function silentFor(int $seconds): self
+    public function stop(): self
     {
-        $started = $this->journal->service(ServerClock::class)->now()->subSeconds($seconds);
-        DB::table('agent_sessions')->where('id', $this->session->id)->update(['created_at' => $started]);
-        $this->journal->service(StartHeartbeats::class)->markSilentStarts();
-
-        return $this;
-    }
-
-    /**
-     * The session's process exited for the reason given.
-     */
-    public function exited(string $reason): self
-    {
-        $this->journal->service(StartHeartbeats::class)->markExited($this->session, $reason);
+        $this->journal->asOwner(new StopAgentCommand($this->session->agent_id));
 
         return $this;
     }

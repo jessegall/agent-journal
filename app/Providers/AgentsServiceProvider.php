@@ -57,7 +57,6 @@ use App\Reads\ReadGrant;
 use App\Resolvers\AgentAuthority;
 use App\Resolvers\AgentDirectory;
 use App\Resolvers\AgentLabels;
-use App\Resolvers\SessionResolver;
 use App\Sessions\AgentClientSettings;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Contracts\AgentDirectory as AgentDirectoryContract;
@@ -65,7 +64,6 @@ use App\Sessions\Contracts\AgentResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionPolicyReader as SessionPolicyReaderContract;
 use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;
-use App\Sessions\Contracts\SessionResolver as SessionResolverContract;
 use App\Sessions\Contracts\SessionTokenSource as SessionTokenSourceContract;
 use App\Sessions\Contracts\StartTransaction;
 use App\Sessions\DatabaseStartTransaction;
@@ -128,7 +126,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bindIf(AgentConversations::class, UnavailableAgentConversations::class);
         $this->app->bindIf(InboxParticipationEnding::class, KeptInboxParticipation::class);
 
-        $this->app->bind(SessionResolverContract::class, SessionResolver::class);
         $this->app->scoped(CurrentAgentRuntimesContract::class, CurrentAgentRuntimes::class);
         $this->app->scoped(ActorAttentionContract::class, ActorAttention::class);
         $this->app->scoped(AgentContext::class, AgentContextMissing::throwing()->forRequest());

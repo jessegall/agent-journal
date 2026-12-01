@@ -15,14 +15,6 @@ export type ProblemHistory = {
 export type ProblemPicker = {
     query?: string;
     cursor?: string;
-    chooseStart?: boolean;
 };
 
-export type ProblemHelpChoice =
-    | { actorId: string; expectedSessionId: string | null }
-    | {
-          driver: string;
-          model: string;
-          accountId?: string;
-          accountRevision?: number;
-      };
+export type ProblemHelpChoice = { actorId: string; expectedSessionId: string | null };

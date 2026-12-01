@@ -148,7 +148,6 @@ export function useProblems() {
             helpReadKey: readKey,
             helpQuery: pickerView.value.query ?? "",
             helpCursor: pickerView.value.cursor ?? "",
-            helpChooseStart: pickerView.value.chooseStart ?? false,
             transitionsReadKey: readKey,
             transitionsAfter: after,
         };

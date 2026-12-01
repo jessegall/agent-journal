@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Sessions\Enums;
 
 /**
- * Where a started session stands: active while it sends heartbeats, silent when they stop for a while (it still
- * counts as running, only absent), and ended when its driver ended or its agent retired.
+ * Where a started session stands: active until it is stopped or its agent retires, then ended.
  */
 enum SessionStatus: string
 {
     case Active = 'active';
-    case Silent = 'silent';
     case Ended = 'ended';
 
     /**
@@ -25,13 +23,10 @@ enum SessionStatus: string
     }
 
     /**
-     * Whether the session may still act: active, or silent for a while.
+     * Whether the session may still act.
      */
     public function isRunning(): bool
     {
-        return match ($this) {
-            self::Active, self::Silent => true,
-            self::Ended => false,
-        };
+        return $this === self::Active;
     }
 }

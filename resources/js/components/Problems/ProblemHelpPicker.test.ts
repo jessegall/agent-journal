@@ -15,24 +15,6 @@ const page = {
         { id: "a1", label: "Agent 1", state: "Idle", expectedSessionId: "s1" },
         { id: "a2", label: "Agent 2", state: "Working", expectedSessionId: null },
     ],
-    startAccounts: [
-        {
-            driver: "claude-code",
-            defaultModel: "opus",
-            preferredDriver: null,
-            accounts: [
-                {
-                    id: "acc-1",
-                    label: "Work (Max)",
-                    unavailableReason: null,
-                    unavailableSentence: null,
-                    expiresAt: null,
-                    signInRevision: 2,
-                    isDefault: true,
-                },
-            ],
-        },
-    ],
     next: null,
     previous: null,
 } as never;
@@ -66,18 +48,6 @@ describe("the Ask for help picker", () => {
         expect(view.emitted("send")?.[0]).toEqual([{ actorId: "a1", expectedSessionId: "s1" }, ""]);
     });
 
-    it("shows the start choices only once a new agent is chosen, and asks for them", async () => {
-        const view = picker();
-        await view.vm.$nextTick();
-        expect(document.body.querySelector("[data-start-choices]")).toBeNull();
-
-        (document.body.querySelector('input[value="new"]') as HTMLInputElement).click();
-        await view.vm.$nextTick();
-
-        expect(document.body.querySelector("[data-start-choices]")).not.toBeNull();
-        expect(view.emitted("read")?.at(-1)).toEqual([{ query: "", chooseStart: true }]);
-        expect(send().textContent).toContain("Start it and send");
-    });
 
     it("keeps the note when a refusal asks for another choice and reads the choices again", async () => {
         const view = picker();
@@ -86,12 +56,12 @@ describe("the Ask for help picker", () => {
         note.value = "It started after I moved the Mac.";
         note.dispatchEvent(new Event("input"));
 
-        await view.setProps({ error: "Work (Max) is no longer signed in." });
+        await view.setProps({ error: "Agent 1 no longer runs a session." });
 
         expect((document.body.querySelector("[data-problem-note]") as HTMLTextAreaElement).value).toBe(
             "It started after I moved the Mac.",
         );
-        expect(document.body.querySelector('[role="alert"]')?.textContent).toContain("no longer signed in");
+        expect(document.body.querySelector('[role="alert"]')?.textContent).toContain("no longer runs");
         expect(view.emitted("read")).toHaveLength(1);
     });
 
