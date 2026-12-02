@@ -1,16 +1,14 @@
 <script setup lang="ts">
-import { Link, setLayoutProps } from "@inertiajs/vue3";
+import { setLayoutProps } from "@inertiajs/vue3";
+import { computed } from "vue";
 import Button from "@library/Button";
-import ProgressMeter from "@library/ProgressMeter";
 import CreationDialog from "@library/CreationDialog";
 import EmptyState from "@library/EmptyState";
 import ReaderStart from "@library/ReaderStart";
 import ListPager from "@library/ListPager";
 import ListReaderLayout from "@library/ListReaderLayout";
-import ListRow from "@library/ListRow";
 import ListSearch from "@library/ListSearch";
 import PageHeader from "@library/PageHeader";
-import StateBadge from "@library/StateBadge";
 import { useListQuery } from "@library/useListQuery";
 import { provideHostProp } from "@library/hostProp";
 import { provideRecordQuery } from "@library/useRecordQuery";
@@ -18,6 +16,7 @@ import { createPlan, list, plan as planRoute } from "@generated/routes/plans";
 import type { PlanFiltersData, PlansPage } from "@generated/types/plans";
 import PhaseDetail from "./partials/PhaseDetail.vue";
 import PlanDetail from "./partials/PlanDetail.vue";
+import PlanListRow from "./partials/PlanListRow.vue";
 import PlanTaskDetail from "./partials/PlanTaskDetail.vue";
 
 /**
@@ -33,6 +32,10 @@ const props = defineProps<{
     planTask: PlansPage["planTask"];
 }>();
 const isOpen = () => Boolean(props.reader || props.phase || props.planTask);
+// The plan the reader shows, whether it opened the plan, one of its phases or one of its tasks.
+const openPlanNumber = computed(
+    () => props.reader?.card.number ?? props.phase?.planNumber ?? props.planTask?.planNumber,
+);
 const { visit } = useListQuery();
 provideRecordQuery(["reader"]);
 // The reader is what a form drawn in it changes, such as starting or finishing the plan: it reloads after one sends.
@@ -102,43 +105,12 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q !
                 <ul role="list" data-plans>
                     <template v-for="row in plans.rows" :key="row.card.id">
                         <li>
-                            <Link
+                            <PlanListRow
+                                :card="row.card"
+                                :project="row.project"
                                 :href="planRoute.url(row.card.number, { query: queryOf(filters) })"
-                                class="block"
-                                preserve-scroll
-                            >
-                                <ListRow
-                                    opens
-                                    :selected="
-                                        row.card.number ===
-                                        (reader?.card.number ?? phase?.planNumber ?? planTask?.planNumber)
-                                    "
-                                    :data-plan-row="row.card.number"
-                                >
-                                    <template #lead
-                                        ><span class="text-text-3">{{ row.card.number }}</span></template
-                                    >
-                                    <template #title>{{ row.card.title }}</template>
-                                    <template #trail>
-                                        <template v-if="row.project"
-                                            ><StateBadge :label="row.project" tone="quiet" outlined
-                                        /></template>
-                                        <template v-if="row.card.status === 'cancelled'"
-                                            ><StateBadge label="Cancelled" tone="quiet"
-                                        /></template>
-                                        <template v-if="row.card.totalTasks === 0">
-                                            <span class="text-small text-text-3">No tasks</span>
-                                        </template>
-                                        <template v-else>
-                                            <ProgressMeter
-                                                :label="`Plan ${row.card.number}`"
-                                                :completed="row.card.finishedTasks"
-                                                :total="row.card.totalTasks"
-                                            />
-                                        </template>
-                                    </template>
-                                </ListRow>
-                            </Link>
+                                :selected="row.card.number === openPlanNumber"
+                            />
                         </li>
                     </template>
                 </ul>
