@@ -163,10 +163,12 @@ final readonly class ListenerOwnership
      */
     public function eventsOf(string $group): array
     {
-        return array_values(array_filter(
+        $eventClasses = array_filter(
             $this->eventClasses(),
             fn (string $event) => in_array($group, Reflector::of($event)->typeNames(), true),
-        ));
+        );
+
+        return array_values($eventClasses);
     }
 
     /**

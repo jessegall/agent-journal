@@ -55,13 +55,15 @@ final readonly class RegisterCommands implements Pipe
     {
         $order = array_flip(array_map(static fn ($one) => $one->name, $declarations->owners));
 
-        $applying = array_values(array_filter(
+        $middleware = array_filter(
             $declarations->middleware,
             static fn (RegisteredMiddleware $entry) => $entry->appliesTo(
                 $declared->command,
                 $declared->owner->domainClass,
             ),
-        ));
+        );
+
+        $applying = array_values($middleware);
 
         $position = array_flip(array_keys($applying));
 

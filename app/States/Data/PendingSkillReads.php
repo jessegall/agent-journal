@@ -35,10 +35,12 @@ final class PendingSkillReads extends Data
      */
     public function withoutAnsweredBy(string $skillKey, int $atMicroseconds): self
     {
-        return new self(array_values(array_filter(
+        $reads = array_filter(
             $this->reads,
             fn (PendingSkillRead $read) => ! $read->isAnsweredBy($skillKey, $atMicroseconds),
-        )));
+        );
+
+        return new self(array_values($reads));
     }
 
     /**

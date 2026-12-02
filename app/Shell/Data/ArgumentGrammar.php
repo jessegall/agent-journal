@@ -211,10 +211,12 @@ final class ArgumentGrammar extends Data
      */
     private function optionsIn(string $text): array
     {
-        $named = array_values(array_filter(
+        $options = array_filter(
             $this->options,
             fn (OptionGrammar $option) => $option->matches($text),
-        ));
+        );
+
+        $named = array_values($options);
 
         if ($named !== []) {
             return [$named[0]];
@@ -262,10 +264,12 @@ final class ArgumentGrammar extends Data
      */
     private function shortOption(string $letter): array
     {
-        return array_values(array_filter(
+        $options = array_filter(
             $this->options,
             fn (OptionGrammar $option) => in_array("-{$letter}", $option->names, true),
-        ));
+        );
+
+        return array_values($options);
     }
 
     /**

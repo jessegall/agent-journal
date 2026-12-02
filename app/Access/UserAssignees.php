@@ -82,11 +82,13 @@ final readonly class UserAssignees implements AssigneeProvider
     {
         $this->actors->actor();
 
+        $userIds = array_filter(
+            $this->recipients->userIds(),
+            fn (string $id) => $page->afterId === null || $id > $page->afterId,
+        );
+
         $ids = array_values(
-            array_filter(
-                $this->recipients->userIds(),
-                fn (string $id) => $page->afterId === null || $id > $page->afterId,
-            ),
+            $userIds,
         );
 
         sort($ids);

@@ -32,10 +32,12 @@ final readonly class NavigationIndex
      */
     public function counted(): array
     {
-        return array_values(array_filter(
+        $entries = array_filter(
             $this->entries(),
             fn (NavigationCandidate $candidate) => $candidate->isCounted(),
-        ));
+        );
+
+        return array_values($entries);
     }
 
     /**

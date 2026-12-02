@@ -44,10 +44,12 @@ final readonly class ProblemHelp
 
         $this->conversation->assertAvailable();
 
-        $matching = array_values(array_filter(
+        $visible = array_filter(
             $this->agents->visible(),
             fn (HomeAgent $agent) => ! $agent->isRetired && $this->matches($agent, $picker->query),
-        ));
+        );
+
+        $matching = array_values($visible);
 
         $shown = array_slice($matching, $picker->page->offset, ProblemPage::SIZE);
 

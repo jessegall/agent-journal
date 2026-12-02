@@ -74,9 +74,11 @@ final class SubagentWaitState extends AgentState implements DurableState, Finish
 
     public function onSubagentJobSettled(SubagentJobSettled $event): void
     {
-        $this->waitingJobIds = array_values(array_filter(
+        $waitingJobIds = array_filter(
             $this->waitingJobIds,
             fn (string $jobId) => $jobId !== $event->jobId,
-        ));
+        );
+
+        $this->waitingJobIds = array_values($waitingJobIds);
     }
 }

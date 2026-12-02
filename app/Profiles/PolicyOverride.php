@@ -63,10 +63,12 @@ final readonly class PolicyOverride
             fn (RootRule $removed) => $removed->isSameAs($class),
         )));
 
-        $added = array_values(array_filter($this->allowPaths, fn (RootRule $class) => ! array_any(
+        $allowPaths = array_filter($this->allowPaths, fn (RootRule $class) => ! array_any(
             $kept,
             fn (RootRule $existing) => $existing->isSameAs($class),
-        )));
+        ));
+
+        $added = array_values($allowPaths);
 
         return [
             ...$kept,

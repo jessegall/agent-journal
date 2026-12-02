@@ -24,11 +24,13 @@ final readonly class ProgramClassifiers
      */
     public function for(ProgramIdentity $program): array
     {
+        $classifiers = array_filter(
+            $this->classifiers,
+            fn (ProgramClassifier $classifier) => $classifier->classifies($program),
+        );
+
         return array_values(
-            array_filter(
-                $this->classifiers,
-                fn (ProgramClassifier $classifier) => $classifier->classifies($program),
-            ),
+            $classifiers,
         );
     }
 }

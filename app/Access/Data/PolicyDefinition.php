@@ -36,10 +36,12 @@ final class PolicyDefinition extends Dto
             return [];
         }
 
-        return array_values(array_filter(
+        $accesses = array_filter(
             $this->accesses,
             fn (AccessType $access) => $this->isGrantedToAgent($access, $isCoordinator, $isReadOnly),
-        ));
+        );
+
+        return array_values($accesses);
     }
 
     public function supports(AccessType $access): bool

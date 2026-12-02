@@ -38,11 +38,13 @@ final readonly class RecordTextReader implements TextResolverContract
 
     public function sections(RecordIdentity $target, string $version, int $afterSection, PageSize $size): TextSections
     {
+        $sections = array_filter(
+            $this->textVersion($target, $version)->sections,
+            fn ($section) => $section->number > $afterSection,
+        );
+
         $after = array_values(
-            array_filter(
-                $this->textVersion($target, $version)->sections,
-                fn ($section) => $section->number > $afterSection,
-            ),
+            $sections,
         );
 
         $page = array_slice($after, 0, $size->rows);

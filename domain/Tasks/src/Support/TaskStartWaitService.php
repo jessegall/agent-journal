@@ -65,9 +65,13 @@ final readonly class TaskStartWaitService
      */
     private function unmetOf(Task $task): array
     {
-        return array_values(array_map(
+        $waits = array_filter($this->waits->waitsOf($task->id)->waitsFor, fn (TaskWaitLink $link) => ! $link->isSatisfied);
+
+        $taskIds = array_map(
             fn (TaskWaitLink $link) => $link->taskId,
-            array_filter($this->waits->waitsOf($task->id)->waitsFor, fn (TaskWaitLink $link) => ! $link->isSatisfied),
-        ));
+            $waits,
+        );
+
+        return array_values($taskIds);
     }
 }

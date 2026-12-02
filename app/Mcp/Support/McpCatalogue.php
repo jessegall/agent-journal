@@ -177,10 +177,12 @@ final class McpCatalogue implements JournalToolNames, McpRegistration
      */
     public function toolNamesFor(JobPermissionReader $permissions): array
     {
-        return array_keys(array_filter(
+        $tools = array_filter(
             $this->tools,
             fn (string $class) => $permissions->allows($this->definitionOf($class)),
-        ));
+        );
+
+        return array_keys($tools);
     }
 
     /**

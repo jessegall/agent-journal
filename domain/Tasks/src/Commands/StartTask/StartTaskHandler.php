@@ -72,10 +72,12 @@ final readonly class StartTaskHandler extends TaskCommandHandler
      */
     private function assertWaitsMet(Task $task): void
     {
-        $unmet = array_values(array_filter(
+        $waits = array_filter(
             $this->waits->waitsOf($task->id)->waitsFor,
             fn (TaskWaitLink $link) => ! $link->isSatisfied,
-        ));
+        );
+
+        $unmet = array_values($waits);
 
         if ($unmet === []) {
             return;

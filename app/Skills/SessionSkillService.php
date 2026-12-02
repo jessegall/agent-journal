@@ -69,9 +69,11 @@ final readonly class SessionSkillService
     {
         $selected = $this->selection->select($this->skills->all(), $this->contexts->forSession($session));
 
-        return array_values(array_filter(
+        $selectedKeys = array_filter(
             $selected->selectedKeys(),
             fn (string $key) => $generation->entry($key) !== null,
-        ));
+        );
+
+        return array_values($selectedKeys);
     }
 }

@@ -33,13 +33,15 @@ final readonly class ActiveRules
     {
         $approvals = $this->project->approvedBundles();
 
-        $approved = array_values(array_filter(
+        $bundles = array_filter(
             $this->startup->bundles(),
             fn (RuleBundle $bundle) => array_any(
                 $approvals,
                 fn (ModuleRuleBundle $row) => $row->approves($bundle),
             ),
-        ));
+        );
+
+        $approved = array_values($bundles);
 
         try {
             return $this->startup->withApprovedBundles(...$approved)->withRules(...$this->projectRules());
@@ -57,10 +59,12 @@ final readonly class ActiveRules
      */
     public function approvedFor(string $operation): array
     {
-        return array_values(array_filter(
+        $activeRevisions = array_filter(
             $this->project->activeRevisions(),
             fn (RuleRevision $revision) => $revision->payload->operation() === $operation,
-        ));
+        );
+
+        return array_values($activeRevisions);
     }
 
     /**

@@ -72,10 +72,12 @@ final readonly class CommandRuleRegistry
      */
     public function withRules(CommandRule ...$rules): self
     {
-        $active = array_values(array_filter(
+        $activeRules = array_filter(
             $this->activeRules(),
             fn (CommandRule $kept) => ! array_any($rules, fn (CommandRule $rule) => $rule->isSameRuleAs($kept)),
-        ));
+        );
+
+        $active = array_values($activeRules);
 
         return self::from([...$active, ...$this->held, ...array_values($rules)], $active);
     }

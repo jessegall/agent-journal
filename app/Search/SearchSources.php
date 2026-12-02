@@ -166,11 +166,13 @@ final readonly class SearchSources implements SearchSourcesContract
             throw SearchValueInvalid::outOfRange('discovery page size', DiscoveryPage::SIZE_LIMIT);
         }
 
-        $matching = array_values(array_filter(
+        $eligible = array_filter(
             $this->eligible($reader),
             fn (DeclaredSearchable $source) => ($after === null || strcmp($source->qualifiedKey, $after) > 0)
                 && $source->startsWith($prefix),
-        ));
+        );
+
+        $matching = array_values($eligible);
 
         $page = array_slice($matching, 0, $size);
         $nextAfter = count($matching) > $size ? $page[$size - 1]->qualifiedKey : null;

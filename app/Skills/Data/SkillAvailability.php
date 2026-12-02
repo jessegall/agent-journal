@@ -67,10 +67,12 @@ final class SkillAvailability extends Dto
      */
     public function mandatoryKeys(): array
     {
-        $mandatory = array_keys(array_filter(
+        $accesses = array_filter(
             $this->accesses,
             fn (SkillAccess $access) => $access === SkillAccess::Mandatory,
-        ));
+        );
+
+        $mandatory = array_keys($accesses);
 
         return array_values(array_diff($mandatory, $this->disabledKeys));
     }

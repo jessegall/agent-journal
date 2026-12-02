@@ -53,10 +53,12 @@ final class DeclarationData extends Data
         $rule = $revision->payload;
         $replaces = array_map(fn (RuleReference $replaced) => $replaced->label(), $rule->replaces);
 
-        $contract = array_merge([], ...array_map(
+        $descriptions = array_map(
             fn (VerificationContract $contract) => $contract->description(),
             $rule->contracts,
-        ));
+        );
+
+        $contract = array_merge([], ...$descriptions);
 
         $examples = array_map(fn (RuleExample $example) => $example->label(), $revision->examples->items());
 

@@ -28,9 +28,11 @@ final class ShareListResolver extends Resolver
         $found = Share::findListPage($this->request->filters()->toFilters(), self::ROWS);
         $rows = array_slice($found, 0, self::ROWS);
 
-        $ids = array_values(array_unique(
+        $shareGatewayConfigurationIds = array_unique(
             array_filter(array_map(fn (Share $share) => $share->share_gateway_configuration_id, $rows)),
-        ));
+        );
+
+        $ids = array_values($shareGatewayConfigurationIds);
 
         $gatewayKeys = ShareGatewayConfiguration::resolveGatewayKeysOf($ids);
 

@@ -32,9 +32,11 @@ final readonly class CreateGroupChatController
         $chats->assertCanCreate();
         $viewer = $actors->actor();
 
+        $userIds = array_values(array_unique($input->userIds));
+
         $users = array_map(
             fn (string $userId) => ActorReference::ofClass(User::class, $userId),
-            array_values(array_unique($input->userIds)),
+            $userIds,
         );
 
         $others = array_values(array_filter($users, fn (ActorReference $user) => ! $user->isSameAs($viewer)));

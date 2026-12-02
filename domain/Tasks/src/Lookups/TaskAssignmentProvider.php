@@ -59,9 +59,11 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
      */
     public function finishedRecords(array $records): array
     {
-        return array_values(array_map(
+        $assignmentIdentities = array_map(
             fn (Task $task) => $task->assignmentIdentity(),
             array_filter($records, fn (Assignable $record) => $record instanceof Task && $record->status->hasEnded()),
-        ));
+        );
+
+        return array_values($assignmentIdentities);
     }
 }

@@ -297,15 +297,17 @@ final class PlanBuilder
      */
     private function runnableChildren(ShellNode $node): array
     {
-        return array_values(
-            array_filter(
-                $this->tree->children($node->id),
-                fn (ShellNode $child) => ! in_array(
-                    $child->type,
-                    [NodeType::Comment, NodeType::Redirect, NodeType::Assignment, NodeType::HereDocument],
-                    true,
-                ),
+        $children = array_filter(
+            $this->tree->children($node->id),
+            fn (ShellNode $child) => ! in_array(
+                $child->type,
+                [NodeType::Comment, NodeType::Redirect, NodeType::Assignment, NodeType::HereDocument],
+                true,
             ),
+        );
+
+        return array_values(
+            $children,
         );
     }
 

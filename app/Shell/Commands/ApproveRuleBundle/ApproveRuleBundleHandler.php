@@ -32,12 +32,14 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
      */
     public function handle(ApproveRuleBundleCommand $command): Generator
     {
-        $installed = array_values(array_filter(
+        $bundles = array_filter(
             $this->rules->bundles(),
             fn (RuleBundle $bundle) => $bundle->module === $command->module
                 && $bundle->version === $command->version
                 && $bundle->digest() === $command->digest,
-        ));
+        );
+
+        $installed = array_values($bundles);
 
         if ($installed === []) {
             throw ApprovalRefused::bundleChanged($command->module);

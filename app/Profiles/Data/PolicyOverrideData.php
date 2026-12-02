@@ -37,6 +37,7 @@ final class PolicyOverrideData extends Data
     {
         $allowPaths = array_map(RootRule::parse(...), $this->allowPaths);
         $removePaths = array_map(RootRule::parse(...), $this->removePaths);
+
         $allowOperations = array_map(
             fn (ProposedOperationData $operation) => $operation->toOperationRule(),
             $this->allowOperations,

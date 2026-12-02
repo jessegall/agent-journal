@@ -160,10 +160,14 @@ final readonly class FolderWalker
             return [];
         }
 
-        return array_values(array_filter(
-            $this->namesIn($step->path, $step->realPath),
+        $namesIn = $this->namesIn($step->path, $step->realPath);
+
+        $names = array_filter(
+            $namesIn,
             fn (string $name) => fnmatch($segment, $name, FNM_PERIOD),
-        ));
+        );
+
+        return array_values($names);
     }
 
     private function entry(FilePath $path, string $realPath): FolderEntry

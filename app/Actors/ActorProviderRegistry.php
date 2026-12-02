@@ -104,10 +104,12 @@ final class ActorProviderRegistry implements
 
     public function requestTypes(): array
     {
-        $types = array_keys(array_filter(
+        $actorClasses = array_filter(
             $this->actorClasses,
             fn (string $actorClass) => Reflector::of($actorClass)->implements(RecipientActor::class),
-        ));
+        );
+
+        $types = array_keys($actorClasses);
 
         return array_map(strval(...), $types);
     }

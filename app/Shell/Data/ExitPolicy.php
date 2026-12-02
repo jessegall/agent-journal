@@ -44,10 +44,12 @@ final class ExitPolicy extends Data
 
     public function outcomeOf(int $status): Outcome
     {
-        $branch = array_values(array_filter(
+        $branches = array_filter(
             $this->branches,
             fn (ExitBranch $branch) => $branch->status === $status,
-        ));
+        );
+
+        $branch = array_values($branches);
 
         if ($branch === []) {
             return Outcome::ExecutionError;
@@ -64,9 +66,11 @@ final class ExitPolicy extends Data
      */
     public function branchesMissing(array $statuses): array
     {
-        return array_values(array_filter(
+        $branches = array_filter(
             $this->branches,
             fn (ExitBranch $branch) => ! in_array($branch->status, $statuses, true),
-        ));
+        );
+
+        return array_values($branches);
     }
 }
