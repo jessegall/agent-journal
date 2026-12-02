@@ -59,8 +59,6 @@ final class StateMethodsTest extends TestCase
                     return false;
                 }
 
-    // ----------[ Events ]----------
-
                 public function onTaskStart(TaskStarted $event): null
                 {
                     return null;

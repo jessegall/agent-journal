@@ -8,7 +8,7 @@ use SplFileInfo;
 
 /**
  * The project folders a fixer applies to, as the check it replaced read them; the samples under tests/Fixtures keep
- * the faults they show unless a fixer names them.
+ * the faults they show unless a fixer names them, and a domain's own tests folder counts as tests, not as domain code.
  */
 final readonly class ProjectFolders
 {
@@ -23,6 +23,10 @@ final readonly class ProjectFolders
         $path = $file->getRealPath() ?: $file->getPathname();
         $relative = str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
         $isSample = str_starts_with($relative, 'tests/Fixtures/');
+
+        if (preg_match('#^domain/[^/]+/tests/#', $relative) === 1) {
+            return in_array('tests', $this->folders, true);
+        }
 
         return array_any(
             $this->folders,
