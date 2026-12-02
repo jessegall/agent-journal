@@ -113,6 +113,22 @@ final class AgentToolCall extends JournalModel implements ReadableModel
     }
 
     /**
+     * The agent's calls made between the two moments, newest first, at most a log's worth.
+     *
+     * @return list<self>
+     */
+    public static function findNewestOfDuring(
+        ActorReference $agent,
+        CarbonImmutable $from,
+        CarbonImmutable $until,
+    ): array {
+        $calls = self::query()->ownedBy($agent)->madeBetween($from, $until)->newestFirst()->limit(self::LOG_LIMIT)
+            ->get();
+
+        return array_values($calls->all());
+    }
+
+    /**
      * The agent's calls past the newest the log keeps, at most a log's worth at a time.
      *
      * @return Collection<int, self>
@@ -137,6 +153,15 @@ final class AgentToolCall extends JournalModel implements ReadableModel
     /**
      * Calls in the order they were made, the newest first.
      *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function madeBetween(Builder $query, CarbonImmutable $from, CarbonImmutable $until): void
+    {
+        $query->whereBetween('created_at', [$from, $until]);
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

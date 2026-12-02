@@ -260,6 +260,16 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     // ----------[ Queries ]----------
 
     /**
+     * The messages of the delegated job in the order they were sent, the brief first, at most the limit.
+     *
+     * @return list<self>
+     */
+    public static function findOfJob(string $jobId, int $limit): array
+    {
+        return array_values(self::query()->ofJob($jobId)->inNumberOrder()->limit($limit)->get()->all());
+    }
+
+    /**
      * The message of this id.
      */
     public static function findWithId(string $id): self
@@ -378,6 +388,26 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
             ->whereNotRepliedBy($reader)
             ->orderBy('inbox_id')
             ->orderBy('number');
+    }
+
+    /**
+     * Messages of the delegated job.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofJob(Builder $query, string $jobId): void
+    {
+        $query->where('subagent_job_id', $jobId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inNumberOrder(Builder $query): void
+    {
+        $query->orderBy('number');
     }
 
     /**

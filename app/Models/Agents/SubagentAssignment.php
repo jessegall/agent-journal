@@ -172,4 +172,15 @@ final class SubagentAssignment extends JournalModel implements ReadableModel
     {
         $query->whereNull('closed_at');
     }
+
+    /**
+     * Only the ids of the assignments, to filter another query by.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ids(Builder $query): void
+    {
+        $query->select('id');
+    }
 }

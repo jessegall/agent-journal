@@ -213,7 +213,37 @@ final class SessionTurn extends JournalModel implements ReadableModel
         return array_values(array_unique($ids));
     }
 
+    /**
+     * The turns of these sessions, oldest first, at most the limit.
+     *
+     * @param  list<string>  $ids
+     * @return list<self>
+     */
+    public static function findOfSessions(array $ids, int $limit): array
+    {
+        return array_values(self::query()->ofSessions($ids)->oldestFirst()->limit($limit)->get()->all());
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function ofSessions(Builder $query, array $ids): void
+    {
+        $query->whereIn('session_id', $ids);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('created_at')->orderBy('id');
+    }
 
     /**
      * @param  Builder<self>  $query

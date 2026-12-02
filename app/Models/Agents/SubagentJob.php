@@ -8,6 +8,7 @@ use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Exceptions\SubagentJobClosed;
 use App\Agents\Values\AdmittedSubagentPolicy;
 use App\Agents\Values\SubagentOutcome;
+use App\Agents\Values\SubagentPosition;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Agents\SubagentJobSettled;
@@ -40,6 +41,7 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $settled_at
  * @property CarbonImmutable|null $acknowledged_at
  * @property string $delivery_key
+ * @property CarbonImmutable $created_at
  *
  * @mixin \Eloquent
  */
@@ -280,6 +282,38 @@ final class SubagentJob extends JournalModel implements ReadableModel
     }
 
     /**
+     * A page of the jobs the parent delegated in the root's tree, oldest first, after the position.
+     *
+     * @return list<self>
+     */
+    public static function findPageOfParent(
+        string $rootId,
+        string $parentId,
+        SubagentPosition $after,
+        int $limit,
+    ): array {
+        $jobs = self::query()->inTreeOf($rootId)->ofParent($parentId)->afterPosition($after)->limit($limit)->get();
+
+        return array_values($jobs->all());
+    }
+
+    /**
+     * Whether the job of this id belongs to the root's tree.
+     */
+    public static function isInTreeOf(string $id, string $rootId): bool
+    {
+        return self::query()->whereKey($id)->inTreeOf($rootId)->exists();
+    }
+
+    /**
+     * How many jobs the parent delegated, ended or not.
+     */
+    public static function countOfParent(string $agentId): int
+    {
+        return self::query()->ofParent($agentId)->count();
+    }
+
+    /**
      * How many jobs the parent delegated that have not ended yet.
      */
     public static function countOpenOfParent(string $agentId): int
@@ -326,6 +360,30 @@ final class SubagentJob extends JournalModel implements ReadableModel
     protected function ofParent(Builder $query, string $agentId): void
     {
         $query->where('parent_agent_id', $agentId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inTreeOf(Builder $query, string $rootId): void
+    {
+        $query->whereIn('assignment_id', SubagentAssignment::query()->ofRoot($rootId)->ids());
+    }
+
+    /**
+     * Jobs made after the position, oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function afterPosition(Builder $query, SubagentPosition $position): void
+    {
+        $at = $position->createdAt;
+        $query->where(fn (Builder $later) => $later->where('created_at', '>', $at)
+            ->orWhere(fn (Builder $same) => $same->where('created_at', $at)->where('id', '>', $position->jobId)))
+            ->orderBy('created_at')
+            ->orderBy('id');
     }
 
     /**

@@ -422,6 +422,16 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
+     * The ids of every session opened for the delegated job, oldest first.
+     *
+     * @return list<string>
+     */
+    public static function resolveIdsOfJob(string $jobId): array
+    {
+        return array_values(self::query()->ofJob($jobId)->oldestFirst()->pluck('id')->all());
+    }
+
+    /**
      * The agent's most recent session, or null when it never started.
      */
     public static function findLatestOf(string $agentId): self|null
@@ -577,6 +587,15 @@ final class AgentSession extends JournalModel implements ReadableModel
     protected function staying(Builder $query): void
     {
         $query->where('status', SessionStatus::Active)->whereNull('departure_requested_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('created_at')->orderBy('id');
     }
 
     /**
