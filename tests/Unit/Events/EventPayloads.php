@@ -282,6 +282,7 @@ final class EventPayloads
                     'documentId' => 'string',
                     'number' => 'int',
                     'revisionNumber' => 'int',
+                    'draftId' => 'string',
                 ],
             ],
             DocumentCreated::class => [
@@ -295,12 +296,16 @@ final class EventPayloads
                 'fields' => [
                     'documentId' => 'string',
                     'version' => 'int',
+                    'draftId' => 'string',
                 ],
             ],
             DocumentOpened::class => [
                 'fields' => [
                     'documentId' => 'string',
                     'number' => 'int',
+                    'draftId' => 'string',
+                    'author' => 'App\Support\ActorReference',
+                    'version' => 'int',
                 ],
             ],
             DocumentPublished::class => [
@@ -314,6 +319,7 @@ final class EventPayloads
                 'fields' => [
                     'draftId' => 'string',
                     'documentId' => 'string',
+                    'keptDraftId' => 'string',
                 ],
             ],
             RecordSettled::class => [

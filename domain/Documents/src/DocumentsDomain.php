@@ -8,6 +8,7 @@ use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Concerns\HasLinkRecords;
+use App\Concerns\HasStates;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalTool;
@@ -22,6 +23,7 @@ use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
+use App\Records\Contracts\StateProvider;
 use App\Records\Values\ShareRecordDefinition;
 use App\Support\Domain;
 use App\Support\Exports;
@@ -99,6 +101,7 @@ use Domain\Documents\Support\ReportReferenceRecognizer;
 use Domain\Documents\Support\ReportSearchAccess;
 use Domain\Documents\Support\ReportSearchProvider;
 use Domain\Documents\Support\ReportShareProvider;
+use Domain\Documents\Support\States\EditDocumentState;
 use Domain\Documents\Values\CloseResult;
 use Domain\Documents\Values\CreatedRecord;
 use Domain\Documents\Values\DraftReference;
@@ -113,9 +116,11 @@ final class DocumentsDomain extends Domain implements
     MenuProvider,
     NavigationProvider,
     PolicyProvider,
-    ShareRecordContributor
+    ShareRecordContributor,
+    StateProvider
 {
     use HasLinkRecords;
+    use HasStates;
 
     /**
      * The full key of a document's actions menu.
@@ -234,6 +239,11 @@ final class DocumentsDomain extends Domain implements
                 [self::SHARE_LINKED_RECORD],
             ),
         ];
+    }
+
+    public function states(): array
+    {
+        return [EditDocumentState::class];
     }
 
     public function policies(): array

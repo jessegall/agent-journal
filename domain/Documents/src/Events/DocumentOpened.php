@@ -5,11 +5,19 @@ declare(strict_types=1);
 namespace Domain\Documents\Events;
 
 use App\Navigation\Contracts\ClientUpdate;
+use App\Support\ActorReference;
+use Domain\Documents\Contracts\DraftEvent;
 
 /**
  * A document's draft was opened. It carries the document, never the text or the draft token.
  */
-final readonly class DocumentOpened implements ClientUpdate, DocumentEvent
+final readonly class DocumentOpened implements ClientUpdate, DocumentEvent, DraftEvent
 {
-    public function __construct(public string $documentId, public int $number) {}
+    public function __construct(
+        public string $documentId,
+        public int $number,
+        public string $draftId,
+        public ActorReference $author,
+        public int $version,
+    ) {}
 }

@@ -68,7 +68,7 @@ final class RetainedDraft extends JournalModel implements ReadableModel
         $kept->author_id = $draft->author_id;
 
         $kept->saveAndAssert();
-        $kept->raise(new DraftKept($kept->id, $kept->document_id));
+        $kept->raise(new DraftKept($draft->id, $kept->document_id, $kept->id));
 
         return $kept;
     }
