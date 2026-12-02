@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Machinery\Processes;
+
+use App\Events\Processes\ProcessRunConsumed;
+use App\Processes\Commands\StartProcess\StartProcessCommand;
+use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
+use App\Processes\Enums\LifecycleStatus;
+use App\Processes\Watched\WatchedProcessService;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * A watched run stopped before its supervisor claims it is left alone, and one asked to stop at its claim never starts
+ * its command: both end stopped without the supervisor reaching Docker.
+ */
+#[TestsMachinery(WatchedProcessService::class)]
+final class WatchedProcessServiceTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    private int $number;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['journal.processes.runner' => true]);
+        $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
+        $this->journal->sessionOf('Builder')->runIn('container-1');
+        $this->number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300'));
+    }
+
+    public function test_a_run_stopped_before_its_claim_is_left_alone(): void
+    {
+        $runId = $this->journal->runOfOutput($this->number)->id;
+        $this->journal->runAs('Builder', new StopProcessRunCommand($runId, 'owner-stop'));
+
+        $run = $this->journal->superviseOutput($this->number)->runOfOutput($this->number);
+
+        $this->assertSame([LifecycleStatus::Stopped, null], [$run->lifecycle, $run->exec_id]);
+    }
+
+    public function test_a_run_asked_to_stop_at_its_claim_never_starts_its_command(): void
+    {
+        $this->journal->stopOutputAt($this->number, ProcessRunConsumed::class, 'owner-stop');
+
+        $run = $this->journal->superviseOutput($this->number)->runOfOutput($this->number);
+
+        $this->assertSame([LifecycleStatus::Stopped, null], [$run->lifecycle, $run->exec_id]);
+        $this->assertSame(LifecycleStatus::Stopped, $run->parts()->sole()->lifecycle);
+    }
+}

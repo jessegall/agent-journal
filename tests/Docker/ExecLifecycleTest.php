@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
+use App\Docker\Enums\GroupSignal;
 use App\Docker\ExecFrames;
+use App\Docker\ExecOutput;
 use App\Docker\Values\ContainerStart;
 use App\Docker\Values\ExecFrame;
 use App\Docker\Values\ExecStart;
 use App\Drivers\AgentImageService;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
-use Psr\Http\Message\StreamInterface;
 use Tests\Docker\Fixtures\TestDriver;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -44,7 +45,7 @@ final class ExecLifecycleTest extends DockerTestCase
 
         $signal = $this->docker()->createExec(
             $container->id,
-            new ExecStart(['sh', '-c', 'kill -s TERM -- "-$1"', 'sh', $stoppedGroup], '', null),
+            ExecStart::signalGroup((int) $stoppedGroup, GroupSignal::Terminate),
         );
         $this->docker()->runDetachedExec($signal);
         $this->waitUntilEnded($stoppedRun);
@@ -57,7 +58,7 @@ final class ExecLifecycleTest extends DockerTestCase
     }
 
     /**
-     * @return array{string, StreamInterface}
+     * @return array{string, ExecOutput}
      */
     private function watched(string $containerId, string $word): array
     {
@@ -69,7 +70,7 @@ final class ExecLifecycleTest extends DockerTestCase
         return [$run, $this->docker()->streamExec($run)];
     }
 
-    private function firstLineOf(StreamInterface $output, ExecFrames $frames): string
+    private function firstLineOf(ExecOutput $output, ExecFrames $frames): string
     {
         $text = '';
 
@@ -83,11 +84,11 @@ final class ExecLifecycleTest extends DockerTestCase
     /**
      * The bytes of the next whole frames the output brings.
      */
-    private function nextTextOf(StreamInterface $output, ExecFrames $frames): string
+    private function nextTextOf(ExecOutput $output, ExecFrames $frames): string
     {
         $whole = [];
 
-        while ($whole === [] && ! $output->eof()) {
+        while ($whole === [] && ! $output->hasEnded()) {
             $whole = $frames->add($output->read(self::READ_BYTE_LIMIT));
         }
 

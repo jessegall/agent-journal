@@ -72,28 +72,37 @@ final readonly class WatchedProcessService
     }
 
     /**
-     * Claims the run under a key of its own, so a second supervisor of the same run finds it taken and leaves it, then
-     * runs and reports its command to its end.
+     * Claims the run under a key of its own, so a second supervisor of the same run finds it taken and leaves it, and a
+     * run stopped or made stale before its claim is left too; then runs and reports its command to its end.
      */
     public function supervise(string $runId): void
     {
-        $run = ProcessRun::findForAnyActor($runId);
-        $claim = $this->transaction->run(fn () => $run->consumeFor((string) Str::ulid(), $this->appKey));
+        $claim = $this->transaction->run(fn () => $this->claim($runId));
 
         if ($claim === null) {
             return;
         }
+
+        $run = ProcessRun::findForAnyActor($runId);
 
         $command = $run->plan->watchedCommand();
         $containerId = $run->watchedContainerId();
         $part = new PartKey($command->node, 1, $command->operation);
         $report = new WatchedRunReport($this->commands, $run->id, $part, $containerId);
         $report->queued();
+
+        if ($run->refresh()->isStopRequested()) {
+            $report->stoppedBeforeStart((string) $run->stop_reason);
+
+            return;
+        }
+
         $execId = $this->docker->createExec($containerId, ExecStart::watched($command->literalArguments()));
         $this->transaction->run(fn () => $run->recordExec($execId));
 
         try {
-            $isDrained = $this->follow($run, $execId, $report);
+            $stop = new WatchedStop($this->docker, $run, $containerId, $execId);
+            $isDrained = $this->follow($run, $execId, $report, $stop);
         } catch (WatchedStartFailed|ExecStreamFailed $failure) {
             $report->failedToStart($failure->getMessage());
 
@@ -104,26 +113,38 @@ final readonly class WatchedProcessService
     }
 
     /**
-     * Reads the command's output to its end, passing each frame on and beating while it is silent, and answers
-     * whether the output ended on a whole frame.
+     * The event key of the run claimed under the row's lock, or none when another supervisor holds it or the run was
+     * stopped or made stale before it could start.
+     */
+    private function claim(string $runId): string|null
+    {
+        $run = ProcessRun::findLockedForAnyActor($runId);
+
+        return $run->isStale() ? null : $run->consumeFor((string) Str::ulid(), $this->appKey);
+    }
+
+    /**
+     * Reads the command's output to its end, passing each frame on, and every two seconds reports that it still
+     * watches and moves a stop on; answers whether the output ended on a whole frame.
      *
      * @throws WatchedStartFailed
      * @throws ExecStreamFailed
      */
-    private function follow(ProcessRun $run, string $execId, WatchedRunReport $report): bool
+    private function follow(ProcessRun $run, string $execId, WatchedRunReport $report, WatchedStop $stop): bool
     {
         $output = $this->docker->streamExec($execId);
         $frames = new ExecFrames();
         $handshake = new WatchedHandshake();
         $lastHeartbeat = hrtime(true);
 
-        while (! $output->eof()) {
+        while (! $output->hasEnded()) {
             foreach ($frames->add($output->read(self::READ_BYTE_LIMIT)) as $frame) {
                 $this->pass($frame, $handshake, $run, $report);
             }
 
             if (hrtime(true) - $lastHeartbeat >= self::HEARTBEAT_SECONDS * 1_000_000_000) {
                 $report->heartbeat();
+                $stop->advance();
                 $lastHeartbeat = hrtime(true);
             }
         }

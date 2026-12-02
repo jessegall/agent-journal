@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
+use App\Events\Processes\ProcessRunConsumed;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\RunOrigin;
+use App\Support\StackTransaction;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**
- * A watched run's supervisor start is held and recorded, its run is found by its output number, and supervising a run another
- * supervisor already claimed leaves it alone, reaching no Docker.
+ * A watched run's supervisor start is held and recorded, its run is found by its output number, supervising a run another
+ * supervisor already claimed leaves it alone, reaching no Docker, and a stop asked at a moment of the run comes then.
  */
 #[TestsMachinery(TestJournal::class)]
 final class JournalWatchedRunsTest extends TestCase
@@ -46,5 +48,16 @@ final class JournalWatchedRunsTest extends TestCase
         $this->journal->superviseOutput($this->number);
 
         $this->assertNull($this->journal->runOfOutput($this->number)->exec_id);
+    }
+
+    public function test_a_run_asked_to_stop_at_a_moment_is_asked_when_that_moment_comes(): void
+    {
+        $this->journal->stopOutputAt($this->number, ProcessRunConsumed::class, 'owner-stop');
+
+        $run = $this->journal->runOfOutput($this->number);
+        // A run's facts reach their listeners when the work that raised them commits.
+        $this->app->make(StackTransaction::class)->run(fn () => $run->consumeFor('a-supervisor', (string) config('app.key')));
+
+        $this->assertTrue($this->journal->runOfOutput($this->number)->isStopRequested());
     }
 }

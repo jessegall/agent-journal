@@ -6,10 +6,10 @@ namespace App\Docker\Contracts;
 
 use App\Docker\Data\ExecStateData;
 use App\Docker\Exceptions\ExecStreamFailed;
+use App\Docker\ExecOutput;
 use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
 use App\Docker\Values\ExecStart;
-use Psr\Http\Message\StreamInterface;
 
 /**
  * The journal's way to Docker: it builds the images agents run on, and starts and stops their containers.
@@ -73,7 +73,7 @@ interface DockerService
      *
      * @throws ExecStreamFailed
      */
-    public function streamExec(string $execId): StreamInterface;
+    public function streamExec(string $execId): ExecOutput;
 
     /**
      * Starts the prepared run with nothing attached, such as a signal to another run's process group.

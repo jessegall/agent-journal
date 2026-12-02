@@ -7,6 +7,7 @@ namespace Tests\Docker;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Values\ContainerStart;
 use App\Drivers\AgentImageService;
+use App\Events\Processes\ProcessRunSpawned;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\OutputStream;
@@ -20,14 +21,18 @@ use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**
- * A command an agent starts with start_process runs as one exec in the agent's container, in the shipped image: its
- * supervisor names the command's process group, keeps the handshake out of the output, stores its standard output
- * and error apart, and records the exit code Docker reports as the run's end.
+ * A start_process command runs as one exec in the agent's container: the handshake stays out of its output, standard
+ * output and error are kept apart, Docker's exit code ends the run, and a stop ends its group and the run stopped.
  */
 #[TimeLimit(seconds: 600, reason: 'A first run builds the test driver image; later runs reuse its cache.')]
 final class WatchedProcessTest extends TestCase
 {
     use RefreshHookDatabase;
+
+    /**
+     * A stop is seen within a heartbeat and terminate ends sleep at once, so the run ends well before this.
+     */
+    private const int STOP_SECOND_LIMIT = 15;
 
     private string|null $containerId = null;
 
@@ -65,6 +70,22 @@ final class WatchedProcessTest extends TestCase
         // ls names each folder it lists first, so the output starting with the first folder shows the handshake is gone.
         $this->assertStringStartsWith('/:', $stored->bytes($part, OutputStream::Stdout));
         $this->assertStringContainsString('journal-missing', $stored->bytes($part, OutputStream::Stderr));
+    }
+
+    #[Test]
+    public function a_stop_ends_the_running_commands_group_and_the_run_ends_stopped(): void
+    {
+        $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
+        $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
+        $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300'));
+        $startedAt = microtime(true);
+
+        $run = $this->journal->stopOutputAt($number, ProcessRunSpawned::class, 'owner-stop')
+            ->superviseOutput($number)
+            ->runOfOutput($number);
+
+        $this->assertSame(LifecycleStatus::Stopped, $run->lifecycle);
+        $this->assertLessThan(self::STOP_SECOND_LIMIT, microtime(true) - $startedAt);
     }
 
     private function startedContainer(): string

@@ -18,12 +18,10 @@ use App\Docker\Values\ExecStart;
 use App\Docker\Values\Mount;
 use App\Files\Contracts\Files;
 use App\Values\FilePath;
-use GuzzleHttp\Psr7\Utils;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use PharData;
-use Psr\Http\Message\StreamInterface;
 
 /**
  * Docker through its Engine API, on the socket of the agent daemon.
@@ -159,7 +157,7 @@ final readonly class DockerService implements DockerServiceContract
      *
      * @throws ExecStreamFailed
      */
-    public function streamExec(string $execId): StreamInterface
+    public function streamExec(string $execId): ExecOutput
     {
         $address = "unix://{$this->socket}";
         $connection = stream_socket_client($address, $errorCode, $errorText, self::ATTACH_SECONDS_LIMIT);
@@ -191,7 +189,7 @@ final readonly class DockerService implements DockerServiceContract
 
         stream_set_timeout($connection, self::READ_WAIT_SECOND_LIMIT);
 
-        return Utils::streamFor($connection);
+        return new ExecOutput($connection, $execId);
     }
 
     public function runDetachedExec(string $execId): void

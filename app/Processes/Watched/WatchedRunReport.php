@@ -105,6 +105,17 @@ final class WatchedRunReport
     }
 
     /**
+     * The run was asked to stop before its command started, so it never starts.
+     */
+    public function stoppedBeforeStart(string $reason): void
+    {
+        $this->send([
+            $this->event(RunEventType::PartStopped, ['reason' => $reason]),
+            $this->runEvent(RunEventType::RunStopped, ['reason' => $reason]),
+        ]);
+    }
+
+    /**
      * The command never started, or the supervisor cannot say that it did.
      */
     public function failedToStart(string $reason): void

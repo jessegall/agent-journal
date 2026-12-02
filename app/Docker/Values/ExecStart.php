@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Docker\Values;
 
+use App\Docker\Enums\GroupSignal;
+
 /**
  * A command to run inside a running container: its arguments, the user it runs as and the folder it starts in.
  */
@@ -41,5 +43,17 @@ final readonly class ExecStart
     public static function watched(array $arguments): self
     {
         return new self([...self::WATCHED_START, ...$arguments], self::CONTAINER_USER, null);
+    }
+
+    /**
+     * The shell's own kill sends the signal to every process of the group, as the agent; the image has no kill program.
+     */
+    public static function signalGroup(int $group, GroupSignal $signal): self
+    {
+        return new self(
+            ['sh', '-c', 'kill -s "$1" -- "-$2"', 'journal-signal', $signal->value, (string) $group],
+            self::CONTAINER_USER,
+            null,
+        );
     }
 }

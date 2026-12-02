@@ -12,7 +12,6 @@ use App\Docker\Values\ContainerStart;
 use App\Docker\Values\ExecStart;
 use Closure;
 use Illuminate\Log\LogManager;
-use Psr\Http\Message\StreamInterface;
 
 /**
  * The Docker service the journal uses: it hands every call to the Docker service and writes each to the docker log
@@ -72,7 +71,7 @@ final readonly class LoggingDockerService implements DockerServiceContract
         return $this->logged('create exec', $containerId, fn () => $this->docker->createExec($containerId, $start));
     }
 
-    public function streamExec(string $execId): StreamInterface
+    public function streamExec(string $execId): ExecOutput
     {
         return $this->logged('stream exec', $execId, fn () => $this->docker->streamExec($execId));
     }

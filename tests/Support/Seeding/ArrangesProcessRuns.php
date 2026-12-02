@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Access\Contracts\ShellAdmission;
+use App\Events\Processes\ProcessRunConsumed;
+use App\Events\Processes\ProcessRunSpawned;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessOutput;
 use App\Models\Runs\ProcessRun;
@@ -14,6 +16,7 @@ use App\Processes\Watched\WatchedProcessService;
 use App\Projects\Values\NoProject;
 use App\Values\ExecutionContext;
 use Illuminate\Process\PendingProcess;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
@@ -147,6 +150,24 @@ trait ArrangesProcessRuns
     {
         $runId = $this->runOfOutput($number)->id;
         Process::assertRanTimes(fn (PendingProcess $process) => str_contains((string) $process->command, $runId), 1);
+
+        return $this;
+    }
+
+    /**
+     * The watched run behind the numbered output is asked to stop at the moment its supervisor claims it or its
+     * command starts, as its owner would press Stop then.
+     *
+     * @param  class-string<ProcessRunConsumed|ProcessRunSpawned>  $moment
+     */
+    public function stopOutputAt(int $number, string $moment, string $reason): self
+    {
+        $runId = $this->runOfOutput($number)->id;
+        Event::listen($moment, function (ProcessRunConsumed|ProcessRunSpawned $event) use ($runId, $reason): void {
+            if ($event->runId === $runId) {
+                ProcessRun::findForAnyActor($runId)->requestStop($reason);
+            }
+        });
 
         return $this;
     }
