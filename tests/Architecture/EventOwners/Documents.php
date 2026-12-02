@@ -28,7 +28,7 @@ return [
         'owner' => 'DocumentClose::create',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new DocumentClosed('document', 1, 2),
+        'sample' => fn () => new DocumentClosed('document', 1, 2, 'draft'),
     ],
     DocumentCreated::class => [
         'role' => EventRole::RowFact,
@@ -42,14 +42,14 @@ return [
         'owner' => 'DocumentDraft::saveText',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new DocumentDraftSaved('document', 2),
+        'sample' => fn () => new DocumentDraftSaved('document', 2, 'draft'),
     ],
     DocumentOpened::class => [
         'role' => EventRole::RowFact,
         'owner' => 'DocumentDraft::create',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new DocumentOpened('document', 1),
+        'sample' => fn () => new DocumentOpened('document', 1, 'draft', ActorReference::fromStored('agent', 'agent'), 1),
     ],
     DocumentPublished::class => [
         'role' => EventRole::RowFact,
@@ -63,7 +63,7 @@ return [
         'owner' => 'RetainedDraft::create',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new DraftKept('draft', 'document'),
+        'sample' => fn () => new DraftKept('draft', 'document', 'kept'),
     ],
     RecordSettled::class => [
         'role' => EventRole::RowFact,

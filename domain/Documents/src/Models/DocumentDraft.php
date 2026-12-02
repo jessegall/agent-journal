@@ -79,7 +79,7 @@ final class DocumentDraft extends JournalModel implements ReadableModel
         $draft->opened_at = CarbonImmutable::now();
 
         $draft->saveAndAssert();
-        $draft->raise(new DocumentOpened($document->id, $document->number));
+        $draft->raise(new DocumentOpened($document->id, $document->number, $draft->id, $editor, 1));
 
         return $draft;
     }
@@ -96,7 +96,7 @@ final class DocumentDraft extends JournalModel implements ReadableModel
         $this->body = $text->body->text;
         $this->version++;
         $this->saveAndAssert();
-        $this->raise(new DocumentDraftSaved($this->document_id, $this->version));
+        $this->raise(new DocumentDraftSaved($this->document_id, $this->version, $this->id));
     }
 
     // ----------[ Predicates ]----------

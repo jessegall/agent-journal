@@ -89,7 +89,7 @@ final class DocumentClose extends JournalModel implements ReadableModel
         $close->closed_at = CarbonImmutable::now();
 
         $close->saveAndAssert();
-        $close->raise(new DocumentClosed($document->id, $document->number, $resultNumber));
+        $close->raise(new DocumentClosed($document->id, $document->number, $resultNumber, $draft->id));
 
         return $close;
     }

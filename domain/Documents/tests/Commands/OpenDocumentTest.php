@@ -5,15 +5,21 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
+use App\Drivers\Hooks\Enums\AnswerType;
+use App\States\Contracts\StateBuilder;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Contracts\Drafts\DraftResolver;
 use Domain\Documents\Enums\EditingStatus;
 use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Models\DocumentDraft;
+use Domain\Documents\Support\States\StartPayloads\DocumentEditStart;
 use Domain\Documents\Tests\TestCase;
+use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Seeding\StateHandle;
 use Tests\Support\TestIds;
 use Tests\Support\TestProjects;
 
@@ -36,6 +42,15 @@ final class OpenDocumentTest extends TestCase
         'document_revisions',
         'documents',
         'number_groups',
+        'agent_stacks',
+        'command_receipts',
+        'agents',
+        'agent_sessions',
+        'users',
+        'inboxes',
+        'inbox_members',
+        'session_tokens',
+        'settings_records',
     ];
 
     private const string BODY = <<<'TEXT'
@@ -68,6 +83,18 @@ final class OpenDocumentTest extends TestCase
         $this->assertSame($opened->token, $again->token);
 
         $this->assertSame(['1 Goal', '2 Steps', '3 Risks'], $opened->outline);
+    }
+
+    public function test_an_agents_open_puts_its_draft_on_its_stack(): void
+    {
+        $this->journal->owner()->agent('Writer')->actAs('Writer');
+
+        $opened = $this->bus()->run(new OpenDocumentCommand('1'));
+        $draft = DocumentDraft::query()->ofDocument(Document::findLockedForEditing(1)->id)->withToken($opened->token)->sole();
+        $editing = $this->app->make(StateBuilder::class)->make(new DocumentEditStart($draft->id, 1, 1));
+
+        $this->journal->stateOn('Writer', $editing, fn (StateHandle $state) => $state
+            ->stop(fn (StateAssert $check) => $check->answers(AnswerType::Deny)));
     }
 
     public function test_another_user_is_refused_naming_the_holder_who_cannot_open_a_second_document(): void
