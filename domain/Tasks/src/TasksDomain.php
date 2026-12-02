@@ -12,6 +12,9 @@ use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Assignments\Contracts\InternalAssignableContributor;
+use App\Bus\CommandScope;
+use App\Bus\Contracts\CommandMiddlewareProvider;
+use App\Bus\MiddlewareDeclaration;
 use App\Concerns\HasAssignables;
 use App\Concerns\HasLinkRecords;
 use App\Concerns\HasStates;
@@ -27,7 +30,9 @@ use App\Support\Domain;
 use App\Support\Exports;
 use App\Support\SearchSource;
 use Domain\Comments\CommentsDomain;
+use Domain\Tasks\CommandMiddleware\RememberRefusedTaskStart;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
+use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Contracts\TaskActivityResolver;
 use Domain\Tasks\Contracts\TaskAssignmentResolver;
 use Domain\Tasks\Contracts\TaskGraphResolver;
@@ -64,6 +69,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Policies\TaskRunPolicy;
+use Domain\Tasks\Policies\TaskStartWaitPolicy;
 use Domain\Tasks\Resolvers\TaskAssignmentProvider;
 use Domain\Tasks\Resolvers\TaskRecords;
 use Domain\Tasks\Resolvers\TaskRunAssignmentProvider;
@@ -74,6 +80,7 @@ use Domain\Tasks\Support\Assignments\OpenTaskCandidatesFactory;
 use Domain\Tasks\Support\Mcp\HeldTasksOverview;
 use Domain\Tasks\Support\Skills\TasksSkill;
 use Domain\Tasks\Support\States\LogDueState;
+use Domain\Tasks\Support\States\WaitForTaskStartState;
 use Domain\Tasks\Support\States\WorkOnTaskState;
 use Domain\Tasks\Support\TaskDraftProducer;
 use Domain\Tasks\Support\TaskLogSearchAccess;
@@ -102,6 +109,7 @@ use Domain\Tasks\Values\TaskWaits;
 final class TasksDomain extends Domain implements
     AssignableContributor,
     AutoAssignmentProvider,
+    CommandMiddlewareProvider,
     DraftProducerProvider,
     InternalAssignableContributor,
     LinkRecordProvider,
@@ -208,6 +216,20 @@ final class TasksDomain extends Domain implements
                 TaskRunPolicy::class,
                 [AccessType::Create, AccessType::Edit],
             ),
+            new PolicyDefinition(TaskStartWaitPolicy::class, [AccessType::Edit]),
+        ];
+    }
+
+    /**
+     * An agent's start refused on unfinished prerequisites keeps its wait once the start rolled back.
+     */
+    public function commandMiddleware(): array
+    {
+        return [
+            MiddlewareDeclaration::around(
+                RememberRefusedTaskStart::class,
+                CommandScope::command(StartTaskCommand::class),
+            ),
         ];
     }
 
@@ -216,6 +238,7 @@ final class TasksDomain extends Domain implements
         return [
             WorkOnTaskState::class,
             LogDueState::class,
+            WaitForTaskStartState::class,
         ];
     }
 

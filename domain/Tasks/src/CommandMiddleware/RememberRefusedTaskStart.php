@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\CommandMiddleware;
+
+use App\Bus\CommandCall;
+use App\Bus\Contracts\CommandBus;
+use App\Bus\Contracts\CommandMiddleware;
+use Closure;
+use Domain\Tasks\Commands\RecordTaskStartWait\RecordTaskStartWaitCommand;
+use Domain\Tasks\Commands\StartTask\StartTaskCommand;
+use Domain\Tasks\Exceptions\TaskWaitsUnmet;
+
+/**
+ * Around a task start, outside its transaction: when an agent's start is refused on unfinished prerequisites, the wait
+ * to start it is kept by a command of its own once the refused one rolled back, and the refusal still reaches the
+ * agent. A user's refused start keeps nothing.
+ */
+final readonly class RememberRefusedTaskStart implements CommandMiddleware
+{
+    public function __construct(private CommandBus $commands) {}
+
+    public function handle(CommandCall $call, Closure $next): mixed
+    {
+        try {
+            return $next($call);
+        } catch (TaskWaitsUnmet $refused) {
+            $command = $call->command();
+
+            if ($command instanceof StartTaskCommand && $call->actor()->isAgent()) {
+                $this->commands->run(new RecordTaskStartWaitCommand($command->taskId));
+            }
+
+            throw $refused;
+        }
+    }
+}

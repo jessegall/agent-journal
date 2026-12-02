@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Support\States;
+
+use App\Contracts\Events\Event;
+use App\States\AgentState;
+use App\States\Attributes\StateType;
+use App\States\Contracts\Work\UniqueSubjectState;
+use App\States\References\SubjectReference;
+use App\Support\RecordIdentity;
+use App\Values\AgentText;
+use Domain\Tasks\Commands\RefreshTaskWait\RefreshTaskWaitCommand;
+use Domain\Tasks\Events\StartWaitReviewed;
+use Domain\Tasks\Events\TaskCancelled;
+use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Events\TaskFinished;
+use Domain\Tasks\Events\TaskRunClaimed;
+use Domain\Tasks\Events\TaskWaitChanged;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * An agent's refused start of a task, waiting on the task's prerequisites. Each change to the task or a prerequisite
+ * asks for a fresh review; only a newer review of this wait counts. When nothing is unmet it notifies the agent the task
+ * can start, and never starts it itself; it ends once the task is started or ends, or the wait is dropped.
+ */
+#[StateType('tasks.wait_for_start', schemaVersion: 1)]
+final class WaitForTaskStartState extends AgentState implements UniqueSubjectState
+{
+    private bool $isEnded = false;
+
+    private int $version = 0;
+
+    /**
+     * @var list<string>
+     */
+    private array $unmet;
+
+    private readonly string $waitId;
+
+    private readonly string $taskId;
+
+    private readonly int $number;
+
+    public function __construct(TaskStartWaitStart $start)
+    {
+        $this->waitId = $start->waitId;
+        $this->taskId = $start->taskId;
+        $this->number = $start->number;
+        $this->unmet = $start->unmet;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->waitId, 0);
+    }
+
+    public function stateSubject(): RecordIdentity
+    {
+        return new RecordIdentity(Task::linkType(), $this->taskId);
+    }
+
+    public function isFinished(): bool
+    {
+        return $this->isEnded;
+    }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return ! $this->isEnded && $this->unmet === [];
+    }
+
+    /**
+     * @return Option<AgentText>
+     */
+    public function instruction(): Option
+    {
+        return new Some(AgentText::of('tasks.start_ready', ['task' => $this->number]));
+    }
+
+    public function listensTo(Event $event): bool
+    {
+        return ! $event instanceof TaskEvent
+            || $event->taskId === $this->taskId
+            || in_array($event->taskId, $this->unmet, true);
+    }
+
+    // ----------[ Lifecycle ]----------
+
+    public function onEnter(): RefreshTaskWaitCommand
+    {
+        return $this->refresh();
+    }
+
+    // ----------[ Events ]----------
+
+    public function onTaskWaitChanged(TaskWaitChanged $event): RefreshTaskWaitCommand
+    {
+        return $this->refresh();
+    }
+
+    public function onTaskFinished(TaskFinished $event): RefreshTaskWaitCommand
+    {
+        return $this->refresh();
+    }
+
+    public function onTaskCancelled(TaskCancelled $event): RefreshTaskWaitCommand
+    {
+        return $this->refresh();
+    }
+
+    public function onTaskRunClaimed(TaskRunClaimed $event): RefreshTaskWaitCommand
+    {
+        return $this->refresh();
+    }
+
+    public function onStartWaitReviewed(StartWaitReviewed $event): void
+    {
+        if ($event->waitId !== $this->waitId || $event->version <= $this->version) {
+            return;
+        }
+
+        $this->version = $event->version;
+        $this->unmet = $event->unmet;
+        $this->isEnded = $event->isEnded;
+    }
+
+    // ----------[ Internals ]----------
+
+    private function refresh(): RefreshTaskWaitCommand
+    {
+        return new RefreshTaskWaitCommand($this->waitId);
+    }
+}
