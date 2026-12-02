@@ -22,6 +22,18 @@ import { TASK_STATUS } from "./taskStatus";
  */
 const props = defineProps<{ view: TaskReaderView }>();
 const task = computed(() => props.view.task);
+// The task's waits on both sides, each with its term; none when the task names no waits.
+const waitSides = computed(() => {
+    const waits = task.value.waits;
+
+    return waits
+        ? [
+              { term: "Waits for", items: waits.waitsFor },
+              { term: "Holds up", items: waits.holdsUp },
+          ]
+        : [];
+});
+const excerpt = computed(() => props.view.excerpt);
 const tab = ref(props.view.tab);
 
 const TABS = [
@@ -55,23 +67,16 @@ function numbersOf(items: TaskWaitItemData[]): string[] {
         <FactList class="mt-3">
             <FactItem term="State"><StateBadge v-bind="TASK_STATUS[task.status]" /></FactItem>
             <FactItem term="Holder">{{ task.holder?.name ?? "Nobody yet" }}</FactItem>
-            <template v-if="task.waits">
-                <template
-                    v-for="side in [
-                        { term: 'Waits for', items: task.waits.waitsFor },
-                        { term: 'Holds up', items: task.waits.holdsUp },
-                    ]"
-                    :key="side.term"
-                >
-                    <FactItem :term="side.term">
-                        <template v-if="numbersOf(side.items).length === 0">None</template>
-                        <template v-for="(number, index) in numbersOf(side.items)" :key="number">
-                            <template v-if="index > 0">, </template>
-                            <Link :href="taskRoute.url(number)" class="underline">{{ number }}</Link>
-                        </template>
-                    </FactItem>
-                </template>
+            <template v-for="side in waitSides" :key="side.term">
+                <FactItem :term="side.term">
+                    <template v-if="numbersOf(side.items).length === 0">None</template>
+                    <template v-for="(number, index) in numbersOf(side.items)" :key="number">
+                        <template v-if="index > 0">, </template>
+                        <Link :href="taskRoute.url(number)" class="underline">{{ number }}</Link>
+                    </template>
+                </FactItem>
             </template>
+
             <template v-if="task.latestRun !== undefined"
                 ><FactItem term="Latest run">{{ task.latestRun }}</FactItem></template
             >
@@ -100,14 +105,14 @@ function numbersOf(items: TaskWaitItemData[]): string[] {
                 /></template>
             </template>
             <template #brief>
-                <template v-if="view.excerpt?.isGone">
+                <template v-if="excerpt?.isGone">
                     <p class="text-body text-text-3" data-task-excerpt-gone>
                         That part of the brief is no longer there; search again.
                     </p>
                 </template>
-                <template v-else-if="view.excerpt">
+                <template v-else-if="excerpt">
                     <p class="text-body whitespace-pre-wrap text-text-2 [overflow-wrap:anywhere]" data-task-brief>
-                        {{ view.excerpt.text }}
+                        {{ excerpt.text }}
                     </p>
                 </template>
                 <template v-else>
