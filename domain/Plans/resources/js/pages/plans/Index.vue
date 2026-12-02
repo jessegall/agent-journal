@@ -12,6 +12,7 @@ import ListSearch from "@library/ListSearch";
 import PageHeader from "@library/PageHeader";
 import StateBadge from "@library/StateBadge";
 import { useListQuery } from "@library/useListQuery";
+import { provideHostProp } from "@library/hostProp";
 import { provideRecordQuery } from "@library/useRecordQuery";
 import { createPlan, list, plan as planRoute } from "@generated/routes/plans";
 import type { PlanFiltersData, PlansPage } from "@generated/types/plans";
@@ -34,6 +35,8 @@ const props = defineProps<{
 const isOpen = () => Boolean(props.reader || props.phase || props.planTask);
 const { visit } = useListQuery();
 provideRecordQuery(["reader"]);
+// The reader is what a form drawn in it changes, such as starting or finishing the plan: it reloads after one sends.
+provideHostProp("reader");
 
 setLayoutProps({ title: "Plans" });
 

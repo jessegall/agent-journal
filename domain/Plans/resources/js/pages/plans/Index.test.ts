@@ -10,6 +10,20 @@ vi.mock("@inertiajs/vue3", () => ({
     router: { get: () => undefined, post: () => undefined, on: () => () => undefined },
 }));
 
+const provided = vi.hoisted(() => [] as string[]);
+
+vi.mock("@library/hostProp", async (original) => {
+    const actual = await original<typeof import("@library/hostProp")>();
+
+    return {
+        ...actual,
+        provideHostProp: (propName: string) => {
+            provided.push(propName);
+            actual.provideHostProp(propName);
+        },
+    };
+});
+
 const card = {
     id: "p1",
     number: "7",
@@ -38,6 +52,8 @@ describe("the Plans page", () => {
         });
 
         expect(view.get("[data-plans] a").attributes("href")).toBe("/plans/7");
+        // A form in the reader, such as Start plan, reloads the reader after it sends, so the plan's new state shows.
+        expect(provided).toContain("reader");
         expect(view.get("[role='progressbar']").attributes("aria-valuetext")).toBe("2 of 5");
     });
 });

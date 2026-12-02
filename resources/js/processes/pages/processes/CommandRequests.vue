@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { provideHostProp } from "@library/hostProp";
 import { setLayoutProps } from "@inertiajs/vue3";
 import type { CommandRequestsPage } from "@library/CoreTypes";
 import BundleApprovals from "./BundleApprovals.vue";
@@ -16,6 +17,8 @@ defineProps<{
     rules: NonNullable<CommandRequestsPage["rules"]>;
     bundles: NonNullable<CommandRequestsPage["bundles"]>;
 }>();
+// The bundles waiting for approval are what their approval form changes: they reload after one sends.
+provideHostProp("bundles");
 
 setLayoutProps({ title: "Command review" });
 </script>
