@@ -6,6 +6,7 @@ namespace App\Support;
 
 use App\Reflection\Concerns\ReadsDeclaredAttributes;
 use App\Reflection\DeclarationAttributes;
+use App\Reflection\DocComment;
 use Closure;
 use PhpOption\None;
 use PhpOption\Option;
@@ -133,13 +134,7 @@ final class ReflectedMethod
      */
     public function docComment(): Option
     {
-        $comment = $this->method->getDocComment();
-
-        if ($comment === false) {
-            return None::create();
-        }
-
-        return new Some($comment);
+        return DocComment::of($this->method->getDocComment());
     }
 
     /**
