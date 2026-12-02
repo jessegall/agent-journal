@@ -6,6 +6,7 @@ namespace App\Processes\Values;
 
 use App\CommandRules\Enums\StepType;
 use App\Exceptions\ExecutionPlanRefused;
+use App\Processes\Exceptions\StartProcessRefused;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
@@ -41,6 +42,32 @@ final class PlanStep extends Data
         public readonly string $zero = '',
         public readonly array $positional = [],
     ) {}
+
+    /**
+     * Whether the step is one command that runs by itself: no redirect, assignment or substitution, and no builtin.
+     */
+    public function isSimpleCommand(): bool
+    {
+        return $this->type === StepType::Command
+            && $this->children === []
+            && $this->redirects === []
+            && $this->assignments === [];
+    }
+
+    /**
+     * The command's words as written, each one whole, spaces and empty words kept.
+     *
+     * @return list<string>
+     *
+     * @throws StartProcessRefused
+     */
+    public function literalArguments(): array
+    {
+        return array_map(
+            fn (PlanWord $word) => $word->literal() ?? throw StartProcessRefused::notOneCommand(),
+            $this->argv,
+        );
+    }
 
     /**
      * The lowered source of a child shell step, its last child.

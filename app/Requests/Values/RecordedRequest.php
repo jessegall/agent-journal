@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Requests\Values;
 
+use App\Attributes\Rules\DecodesAnyJson;
 use App\Reads\Values\ReadCounts;
 use App\Requests\Data\RequestHeaderData;
 use App\Requests\RequestMask;
@@ -45,12 +46,11 @@ final readonly class RecordedRequest
         int $bodyLimit,
     ): self {
         $contentType = $response->headers->get('Content-Type');
-        $route = $request->route();
 
         return new self(
             $request->method(),
             $mask->path('/'.ltrim($request->path(), '/')),
-            $route instanceof Route ? $route->getName() : null,
+            self::routeNameOf($request),
             $response->getStatusCode(),
             $durationMs,
             $reads,
@@ -62,7 +62,18 @@ final readonly class RecordedRequest
         );
     }
 
-    private static function requestBodyOf(Request $request, RequestMask $mask, int $bodyLimit): CutText|null
+    private static function routeNameOf(Request $request): string|null
+    {
+        $route = $request->route();
+
+        if (! $route instanceof Route) {
+            return null;
+        }
+
+        return $route->getName();
+    }
+
+    private static function requestBodyOf(Request $request, RequestMask $mask, int $limit): CutText|null
     {
         $fields = $request->isJson() ? $request->json()->all() : $request->request->all();
 
@@ -70,17 +81,19 @@ final readonly class RecordedRequest
             return null;
         }
 
-        return self::maskedBody($fields, $mask, $bodyLimit);
+        return self::maskedBody($fields, $mask, $limit);
     }
 
     /**
-     * Only a JSON answer is kept, masked by its field names; a page or a file is not.
+     * Only a JSON answer is kept, masked by its field names; a page or a file is not. The answer's JSON may have any
+     * shape, as it is whatever the route answered.
      */
+    #[DecodesAnyJson]
     private static function responseBodyOf(
         Response $response,
         string|null $contentType,
         RequestMask $mask,
-        int $bodyLimit,
+        int $limit,
     ): CutText|null {
         if ($contentType === null || ! str_contains($contentType, 'json')) {
             return null;
@@ -92,7 +105,7 @@ final readonly class RecordedRequest
             return null;
         }
 
-        return self::maskedBody($decoded, $mask, $bodyLimit);
+        return self::maskedBody($decoded, $mask, $limit);
     }
 
     /**
@@ -100,11 +113,11 @@ final readonly class RecordedRequest
      *
      * @param  array<array-key, mixed>  $fields
      */
-    private static function maskedBody(array $fields, RequestMask $mask, int $bodyLimit): CutText
+    private static function maskedBody(array $fields, RequestMask $mask, int $limit): CutText
     {
         $flags = JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR;
         $json = json_encode($mask->fields($fields), $flags);
 
-        return CutText::of($json, $bodyLimit);
+        return CutText::of($json, $limit);
     }
 }

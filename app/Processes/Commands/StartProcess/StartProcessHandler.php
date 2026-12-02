@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes\Commands\StartProcess;
+
+use App\Access\Contracts\ShellAdmission;
+use App\Agents\AgentTexts;
+use App\Bus\Contracts\CommandHandler;
+use App\Bus\Contracts\RequestKey;
+use App\Models\Agents\AgentSession;
+use App\Models\Runs\ProcessOutput;
+use App\Models\Runs\ProcessRun;
+use App\Processes\Enums\ShellDialect;
+use App\Processes\Exceptions\StartProcessRefused;
+use App\Sessions\Contracts\CurrentSession;
+use App\Values\AdmissionRefusal;
+use App\Values\ExecutionContext;
+use Carbon\CarbonImmutable;
+
+final readonly class StartProcessHandler implements CommandHandler
+{
+    public function __construct(
+        private ShellAdmission $admissions,
+        private CurrentSession $session,
+        private RequestKey $requestKey,
+        private AgentTexts $texts,
+    ) {}
+
+    /**
+     * @throws StartProcessRefused
+     */
+    public function handle(StartProcessCommand $command): int
+    {
+        $session = AgentSession::findById($this->session->sessionId());
+
+        if ($session->container_id === null) {
+            throw StartProcessRefused::noContainer();
+        }
+
+        $folder = $command->folder ?? '.';
+        $context = new ExecutionContext(ShellDialect::Bash, $folder, $folder);
+        $admission = $this->admissions->admit(
+            $command->line,
+            ShellDialect::Bash,
+            $context,
+            $this->requestKey->requireFor(StartProcessCommand::class),
+        );
+        $refusal = $admission->decision;
+
+        if ($refusal instanceof AdmissionRefusal) {
+            throw StartProcessRefused::refused($refusal->code->value, $this->texts->render($refusal->reason));
+        }
+
+        $run = ProcessRun::findForAnyActor($admission->runId());
+        // The run executes its words itself, with no shell, so a line it cannot run that way is refused before it is kept.
+        $run->plan->watchedArguments();
+        $run->watchIn($session->id, $session->container_id, CarbonImmutable::now());
+
+        return ProcessOutput::create($run)->number;
+    }
+}

@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Contracts\DriverAdapter;
+use App\Drivers\Contracts\DriverAdapters;
+use ReflectionClass;
+use Tests\Architecture\Support\ComparedValues;
+use Tests\Architecture\Support\DomainFiles;
+use Tests\Support\RefreshHookDatabase;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * No code outside a driver's own folder asks which driver it runs on: no driver's key, label or hook protocol, and no
+ * class of a driver's own folder, is compared with a value, matched or tested with instanceof. What differs between
+ * drivers is declared by each driver and asked of it.
+ */
+#[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+final class DriverIdentityChecksTest extends TestCase
+{
+    // Making the registered drivers and their adapters reads the settings they start from.
+    use RefreshHookDatabase;
+
+    private const string HOW_TO_FIX = "Ask the driver for what differs instead of checking which driver it is (rule 147):\n";
+
+    private const string FIXTURES = 'tests/Fixtures/DriverChecks';
+
+    public function test_no_code_checks_which_driver_it_runs_on(): void
+    {
+        $this->assertNoResults($this->checksIn([app_path(), ...DomainFiles::domainCode()]), self::HOW_TO_FIX);
+    }
+
+    public function test_a_check_by_label_key_or_class_is_found_and_matching_two_records_passes(): void
+    {
+        $fixture = self::FIXTURES.'/Greeting.php';
+
+        $this->assertSame(["{$fixture}:18", "{$fixture}:24", "{$fixture}:31"], $this->checksIn([base_path(self::FIXTURES)]));
+    }
+
+    /**
+     * Each place in the folders that compares a value with a driver's identity, as path:line.
+     *
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private function checksIn(array $folders): array
+    {
+        [$names, $namespaces] = $this->driverIdentities();
+        $checks = [];
+
+        foreach (ScanCache::findingsInFolders(new ComparedValues(), $folders) as $path => $values) {
+            $isOwnFolder = array_any($namespaces, fn (string $folder, string $namespace) => str_starts_with($path, $folder.'/'));
+
+            foreach ($isOwnFolder ? [] : $values as $compared) {
+                $namesDriver = in_array($compared['value'], $names, true)
+                    || array_any(array_keys($namespaces), fn (string $namespace) => str_starts_with($compared['value'], $namespace.'\\'));
+
+                if ($namesDriver) {
+                    $checks[] = substr($path, strlen(base_path()) + 1).':'.$compared['line'];
+                }
+            }
+        }
+
+        return $checks;
+    }
+
+    /**
+     * Every registered driver's key, label and hook protocol, and the folder of each driver's and adapter's namespace.
+     *
+     * @return array{list<string>, array<string, string>}
+     */
+    private function driverIdentities(): array
+    {
+        $names = [];
+        $namespaces = [];
+        $classes = [];
+
+        foreach (config('journal.drivers') as $driverClass) {
+            $driver = $this->app->make($driverClass);
+            $this->assertInstanceOf(AgentDriver::class, $driver);
+            $names = [...$names, $driver->key(), $driver->label()];
+            $classes[] = $driver::class;
+        }
+
+        foreach ($this->app->make(DriverAdapters::class)->all() as $adapter) {
+            $this->assertInstanceOf(DriverAdapter::class, $adapter);
+            $names = [...$names, $adapter::hookProtocol(), $adapter->capabilities()->driver];
+            $classes[] = $adapter::class;
+        }
+
+        foreach ($classes as $class) {
+            $reflection = new ReflectionClass($class);
+            $namespaces[$reflection->getNamespaceName()] = dirname((string) $reflection->getFileName());
+        }
+
+        return [array_values(array_unique($names)), $namespaces];
+    }
+}

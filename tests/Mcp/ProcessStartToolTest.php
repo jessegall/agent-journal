@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Mcp;
+
+use App\Mcp\Tools\ProcessStartTool;
+use App\Processes\Commands\StartProcess\StartProcessCommand;
+use Tests\Support\Entries\Attributes\TestsMcpTool;
+use Tests\Support\Entries\McpToolEntryTestCase;
+use Tests\Support\Entries\ToolCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * An agent starts a watched command: the tool sends the one start command with the line and folder it was given and
+ * answers the output number.
+ */
+#[TestsMcpTool(ProcessStartTool::class)]
+final class ProcessStartToolTest extends McpToolEntryTestCase
+{
+    protected function arrange(TestJournal $journal): ToolCall
+    {
+        $start = $journal->owner()->signedStart('Builder');
+
+        return ToolCall::by($start)
+            ->arguments(['command' => 'composer test', 'folder' => 'packages/api', 'request_key' => 'start-1'])
+            ->reply(StartProcessCommand::class, 12)
+            ->expects(StartProcessCommand::class, ['line' => 'composer test', 'folder' => 'packages/api']);
+    }
+}

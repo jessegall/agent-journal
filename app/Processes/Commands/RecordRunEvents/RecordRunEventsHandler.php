@@ -30,7 +30,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
      */
     public function handle(RecordRunEventsCommand $command): Generator
     {
-        $processRun = ProcessRun::query()->findOrFail($command->processRunId);
+        $processRun = ProcessRun::findForAnyActor($command->processRunId);
         $events = new RecordedRunEvents($processRun, $this->recorder);
         $batch = RunEventBatch::from(json_decode($command->events, true, flags: JSON_THROW_ON_ERROR))->events;
 
