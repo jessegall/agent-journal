@@ -72,6 +72,7 @@ final class AgentDriversTest extends DockerTestCase
         $container = $this->app->make(AgentContainerService::class)->start(
             $driver,
             $run,
+            'turn-'.Str::lower(Str::random(8)),
             'journal-docker-test-'.Str::lower(Str::random(8)),
             'no-session',
         );

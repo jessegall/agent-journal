@@ -6,8 +6,10 @@ namespace App\Agents;
 
 use App\Docker\Contracts\DockerService as Docker;
 use App\Models\Agents\AgentSession;
+use App\Models\Sessions\SessionTurn;
 use App\Sessions\AgentSessions;
 use App\Sessions\SessionTokens;
+use Carbon\CarbonImmutable;
 
 /**
  * Ends an agent's session: the run of it that still goes stops, the session ends and its token no longer admits calls.
@@ -20,13 +22,34 @@ final readonly class AgentStopService
         private SessionTokens $tokens,
     ) {}
 
+    /**
+     * Records the session's departure first, so no new turn is admitted, then stops its container and settles its live
+     * turn before the session ends.
+     */
     public function stop(AgentSession $session): void
     {
+        $session->requestDeparture(CarbonImmutable::now());
+
         if ($session->container_id !== null) {
             $this->docker->stopContainer($session->container_id);
         }
 
+        $this->settleLiveTurnOf($session);
+
         $this->sessions->end($session);
-        $this->tokens->revoke($session);
+
+        // A session that never ran was never given a token, so it has none to revoke.
+        if ($session->loadMissing('sessionToken')->sessionToken !== null) {
+            $this->tokens->revoke($session);
+        }
+    }
+
+    private function settleLiveTurnOf(AgentSession $session): void
+    {
+        $turn = SessionTurn::findLiveOf($session->id);
+
+        if ($turn !== null) {
+            $turn->exit();
+        }
     }
 }

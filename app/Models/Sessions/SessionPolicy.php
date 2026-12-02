@@ -34,6 +34,8 @@ use PhpOption\Option;
  * @property StopConditions $stop_conditions
  * @property ExecutionPolicy $execution_policy
  * @property string $policy_digest
+ * @property string|null $scratch_identity
+ * @property int $workspace_generation
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read mixed $policy
@@ -123,6 +125,14 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * Whether the session's start froze its policy.
+     */
+    public static function hasPolicyOf(string $sessionId): bool
+    {
+        return self::query()->ofSession($sessionId)->exists();
+    }
 
     /**
      * The policies of the sessions.

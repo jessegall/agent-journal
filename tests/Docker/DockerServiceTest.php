@@ -67,4 +67,13 @@ final class DockerServiceTest extends DockerTestCase
 
         $this->assertSame(404, $this->engine()->get("/containers/{$container->id}/json")->status());
     }
+
+    #[Test]
+    public function a_container_is_found_by_its_name_and_a_missing_one_is_not(): void
+    {
+        $container = $this->start(self::IMAGE, self::COMMAND);
+
+        $this->assertSame($container->id, $this->docker()->findNamed($container->name)?->id);
+        $this->assertNull($this->docker()->findNamed('journal-docker-test-missing'));
+    }
 }

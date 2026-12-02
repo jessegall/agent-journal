@@ -9,12 +9,13 @@ use App\Bus\Enums\CommandEntry;
 use App\Support\Command;
 
 /**
- * The queue worker runs an agent's live session with a prompt; a session that ended or whose run still goes gets none.
+ * The queue worker runs an admitted turn in a container named by its request; a turn already past its reservation
+ * gets none.
  *
  * @extends Command<null>
  */
 #[Entry(CommandEntry::DriverWorker)]
 final readonly class RunSessionCommand extends Command
 {
-    public function __construct(public string $agentId, public string $prompt) {}
+    public function __construct(public string $turnId) {}
 }

@@ -33,6 +33,7 @@ final class StateTypes implements StateTypesContract
         OutputState::class,
         ProjectFolderState::class,
         StopHoldState::class,
+        TurnState::class,
     ];
 
     private StateTypeRegistry|null $registry = null;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Codex\CodexDriver;
 use App\Sessions\States\ProfileState;
+use App\States\TurnState;
 
 $tunnels = env('SHARING_TUNNELS_DIR', storage_path('sharing'));
 
@@ -23,6 +24,7 @@ return [
 
         'base_states' => [
             ProfileState::class,
+            TurnState::class,
         ],
 
     ],

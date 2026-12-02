@@ -51,6 +51,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property TurnStatus $turn_status
  * @property SessionStatus $status
  * @property CarbonImmutable|null $ended_at
+ * @property CarbonImmutable|null $departure_requested_at
  * @property CarbonImmutable|null $last_heartbeat_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -83,6 +84,7 @@ final class AgentSession extends JournalModel implements ReadableModel
         return [
             'status' => SessionStatus::class,
             'ended_at' => 'immutable_datetime',
+            'departure_requested_at' => 'immutable_datetime',
             'last_heartbeat_at' => 'immutable_datetime',
             'profile_revision' => 'integer',
             'skill_keys' => 'array',
@@ -174,6 +176,29 @@ final class AgentSession extends JournalModel implements ReadableModel
         $this->effort = $effort;
         $this->saveAndAssert();
         $this->raise(new SessionSettingsChanged($this->id));
+    }
+
+    /**
+     * Ends the turn of the session with this id.
+     */
+    public static function endTurnOf(string $sessionId, bool $hasSucceeded): void
+    {
+        $session = self::findById($sessionId);
+        $session->endTurn($hasSucceeded);
+    }
+
+    /**
+     * Records that the session is to leave, kept apart from any turn: it takes no new turn from here on, and it ends
+     * once its last attempt is confirmed gone. Asking again keeps the first time.
+     */
+    public function requestDeparture(CarbonImmutable $time): void
+    {
+        if ($this->departure_requested_at !== null) {
+            return;
+        }
+
+        $this->departure_requested_at = $time;
+        $this->saveAndAssert();
     }
 
     /**

@@ -61,6 +61,7 @@ final class AgentContainerServiceTest extends DockerTestCase
                 false,
                 $this->newSessionId(['journal' => self::SKILL]),
             ),
+            'turn-'.Str::lower(Str::random(8)),
             'journal-docker-test-'.Str::lower(Str::random(8)),
             'no-session',
         );

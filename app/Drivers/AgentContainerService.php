@@ -27,6 +27,10 @@ final readonly class AgentContainerService
 
     public const string JOURNAL_URL = 'http://'.self::JOURNAL_HOST.':8000';
 
+    public const string TURN_LABEL = 'journal.turn';
+
+    public const string SESSION_LABEL = 'journal.session';
+
     /**
      * The home folder of the agent's user in every agent image.
      */
@@ -44,11 +48,13 @@ final readonly class AgentContainerService
     ) {}
 
     /**
-     * Builds the driver's image when it changed, and starts the agent's container under the name.
+     * Builds the driver's image when it changed, and starts the agent's container under the turn's name, labelled with the
+     * turn and its session so the container is found by them again.
      */
     public function start(
         AgentDriver $driver,
         AgentRun $run,
+        string $turnId,
         string $name,
         #[SensitiveParameter]
         string $journalToken,
@@ -68,6 +74,7 @@ final readonly class AgentContainerService
                 $this->accountOf($run),
                 $this->skillsOf($driver, $run),
             ],
+            [self::TURN_LABEL => $turnId, self::SESSION_LABEL => $run->session],
         ));
     }
 

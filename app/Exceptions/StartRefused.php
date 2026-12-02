@@ -31,6 +31,11 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self("Revision {$revision} of the profile {$profile} was retired, so it starts no session.");
     }
 
+    public static function withoutFrozenPolicy(string $sessionId): self
+    {
+        return new self("Session {$sessionId} started before its policy was frozen, so it takes no turn: start it fresh.");
+    }
+
     public static function notRunning(string $agent): self
     {
         return new self("{$agent} runs no session: start it first.");

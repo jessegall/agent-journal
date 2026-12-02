@@ -65,6 +65,7 @@ final readonly class DockerService implements DockerServiceContract
                 'Image' => $start->image,
                 'Cmd' => $start->command,
                 'Env' => self::joined($start->environment, '='),
+                'Labels' => (object) $start->labels,
                 'HostConfig' => [
                     'Init' => true,
                     'ExtraHosts' => self::joined($start->hosts, ':'),
@@ -78,6 +79,17 @@ final readonly class DockerService implements DockerServiceContract
         $this->engine()->post("/containers/{$container->id}/start")->throw();
 
         return $container;
+    }
+
+    public function findNamed(string $name): Container|null
+    {
+        $found = $this->engine()->get("/containers/{$name}/json");
+
+        if ($found->notFound()) {
+            return null;
+        }
+
+        return new Container($found->throw()->json('Id'), $name);
     }
 
     public function isRunning(string $containerId): bool

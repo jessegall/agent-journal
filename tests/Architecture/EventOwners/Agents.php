@@ -27,10 +27,13 @@ use App\Events\Sessions\SessionTokenIssued;
 use App\Events\Sessions\SessionTokenRevoked;
 use App\Events\Sessions\SessionTokenRotated;
 use App\Events\Sessions\SessionTurnChanged;
+use App\Events\Sessions\SessionTurnRecorded;
 use App\Events\Sessions\StartSettingsRequested;
 use App\Events\Sessions\StopCheckCertified;
 use App\Events\Sessions\StopCheckOpened;
 use App\Events\Sessions\StopCheckSettled;
+use App\Events\Sessions\TurnWorkArrived;
+use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Enums\TurnStatus;
 use Tests\Architecture\Support\EventRole;
@@ -171,6 +174,21 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SessionTurnChanged('session', TurnStatus::Working),
+    ],
+    TurnWorkArrived::class => [
+        'role' => EventRole::CommandFact,
+        'migrated' => false,
+        'producers' => [
+            'app/Actors/ActorAttention.php',
+            'app/Agents/AgentNotices.php',
+        ],
+    ],
+    SessionTurnRecorded::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['SessionTurn::create', 'SessionTurn::settleAs'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionTurnRecorded('turn', 'session', SessionTurnStatus::Reserved),
     ],
     SessionSettingsChanged::class => [
         'role' => EventRole::RowFact,

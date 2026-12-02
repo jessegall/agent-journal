@@ -5,35 +5,44 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\FailTurn\FailTurnCommand;
+use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Bus\Enums\CommandEntry;
+use App\Models\Agents\AgentSession;
+use App\Models\Sessions\SessionTurn;
+use App\Sessions\Data\TurnRequest;
+use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStatus;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The queue worker marks the turn of the agent's running session as failed when its container could not be started; an
- * agent with no running session has no turn to fail.
+ * The queue worker fails a reserved turn whose container could not start, freeing the session for its next turn; a
+ * request that was never reserved fails nothing.
  */
 #[TestsCommand(FailTurnCommand::class)]
 final class FailTurnTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_running_sessions_turn_fails(): void
+    public function test_a_reserved_turn_fails_and_frees_the_session(): void
     {
-        $agent = $this->journal->owner()->createAgent('Main');
+        $session = AgentSession::findLiveOf($this->journal->owner()->createAgent('Main')->id) ?? $this->fail('No session.');
+        $request = TurnRequest::forSession($session, 'Go on.', []);
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($agent->id));
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($request->id));
 
-        $this->assertSame(TurnStatus::Failed, $this->journal->sessionOf('Main')->refresh()->turn_status);
+        $this->assertSame(SessionTurnStatus::Failed, SessionTurn::findOfRequest($request->id)?->status);
+        $this->assertSame(TurnStatus::Failed, $session->refresh()->turn_status);
+        $this->assertNull(SessionTurn::findLiveOf($session->id));
     }
 
-    public function test_an_agent_without_a_running_session_fails_nothing(): void
+    public function test_a_request_never_reserved_fails_nothing(): void
     {
         $this->journal->owner()->createAgent('Main');
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand('01jnoagent00000000000000000'));
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand('01jnoturn000000000000000000'));
 
         $this->assertSame(TurnStatus::Idle, $this->journal->sessionOf('Main')->refresh()->turn_status);
     }

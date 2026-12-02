@@ -29,6 +29,11 @@ final readonly class LoggingDockerService implements DockerServiceContract
         return $this->logged('start container', $start->name, fn () => $this->docker->startContainer($start));
     }
 
+    public function findNamed(string $name): Container|null
+    {
+        return $this->logged('find container', $name, fn () => $this->docker->findNamed($name));
+    }
+
     public function isRunning(string $containerId): bool
     {
         return $this->logged('read whether running', $containerId, fn () => $this->docker->isRunning($containerId));

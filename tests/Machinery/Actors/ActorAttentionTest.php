@@ -39,7 +39,7 @@ final class ActorAttentionTest extends TestCase
         $outcome = $this->attend($agent->id);
 
         $this->assertNotNull($outcome->requestId);
-        Bus::assertDispatched(RunSession::class, fn (RunSession $run) => $run->agentId === $agent->id);
+        Bus::assertDispatched(RunSession::class, fn (RunSession $run) => $run->request->agentId === $agent->id);
     }
 
     public function test_an_agent_that_never_ran_gets_none(): void

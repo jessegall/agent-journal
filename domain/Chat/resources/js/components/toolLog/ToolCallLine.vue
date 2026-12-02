@@ -69,7 +69,7 @@ function toggle(): void {
                 >
             </template>
             <span class="w-[62px] flex-none text-right text-badge text-text-3 tabular-nums">{{ duration }}</span>
-            <span class="w-[56px] flex-none text-right text-badge text-text-3 tabular-nums">{{
+            <span class="w-[56px] flex-none text-right text-badge whitespace-nowrap text-text-3 tabular-nums">{{
                 timeOfDayToTheSecond(call.calledAt)
             }}</span>
         </Button>

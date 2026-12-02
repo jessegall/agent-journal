@@ -4,19 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\RunSession\RunSessionCommand;
+use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Bus\Enums\CommandEntry;
 use App\Models\Agents\AgentSession;
+use App\Models\Sessions\SessionTurn;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
+use App\Sessions\Data\TurnRequest;
+use App\Sessions\Enums\SessionTurnStatus;
 use App\Values\ProfileKey;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The queue worker runs a turn of the agent's live session; a session started from a profile revision that was
- * retired takes no new turn, and an agent with no live session runs nothing.
+ * The queue worker runs an admitted turn; a session started from a profile revision that was retired takes no new
+ * turn, and a turn past its reservation starts nothing.
  */
 #[TestsCommand(RunSessionCommand::class)]
 final class RunSessionTest extends TestCase
@@ -26,18 +31,29 @@ final class RunSessionTest extends TestCase
     public function test_a_session_of_a_retired_revision_takes_no_turn(): void
     {
         $agent = $this->journal->owner()->installProfiles()->createAgent('Main');
+        $request = $this->admitted($agent->id);
         $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::from('agent')]));
         $this->expectException(ProfileRefused::class);
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'session run', new RunSessionCommand($agent->id, 'Go on.'));
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'session run', new RunSessionCommand($request->id));
     }
 
-    public function test_an_agent_with_no_live_session_runs_nothing(): void
+    public function test_a_turn_past_its_reservation_starts_nothing(): void
     {
-        $agent = $this->journal->owner()->idleAgent('Main')->agentCalled('Main');
+        $request = $this->admitted($this->journal->owner()->createAgent('Main')->id);
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($request->id));
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'session run', new RunSessionCommand($agent->id, 'Go on.'));
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'session run', new RunSessionCommand($request->id));
 
-        $this->assertNull(AgentSession::findLiveOf($agent->id));
+        $this->assertSame(SessionTurnStatus::Failed, SessionTurn::findOfRequest($request->id)?->status);
+    }
+
+    private function admitted(string $agentId): TurnRequest
+    {
+        $session = AgentSession::findLiveOf($agentId) ?? $this->fail('No session.');
+        $request = TurnRequest::forSession($session, 'Go on.', []);
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
+
+        return $request;
     }
 }

@@ -9,29 +9,34 @@ use App\Exceptions\ModelMissing;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Sessions\AgentSessions;
+use App\Sessions\Data\TurnRequest;
 
 /**
- * Starts the agent's next session like its last one when none runs; an agent with a session running, one that never
- * ran, or a retired one is left as it is.
+ * Keeps the request on the agent's running session, or starts the agent's next session like its last one when none
+ * runs; an agent that never ran, or a retired one, keeps the request as it is, and its admission closes it.
  */
 final readonly class ResumeAgentHandler implements CommandHandler
 {
     public function __construct(private AgentSessions $sessions) {}
 
-    public function handle(ResumeAgentCommand $command): void
+    public function handle(ResumeAgentCommand $command): TurnRequest
     {
-        $latest = AgentSession::findLatestOf($command->agentId);
+        $request = $command->request;
+        $live = AgentSession::findLiveOf($request->agentId);
 
-        if ($latest === null || AgentSession::findLiveOf($command->agentId) !== null) {
-            return;
+        if ($live !== null) {
+            return $request->inSession($live);
         }
 
-        $agent = Agent::findWithId($command->agentId)->getOrThrow(ModelMissing::for(Agent::class, $command->agentId));
+        $latest = AgentSession::findLatestOf($request->agentId);
+        $agent = Agent::findWithId($request->agentId)->getOrThrow(ModelMissing::for(Agent::class, $request->agentId));
 
-        if ($agent->isRetired()) {
-            return;
+        if ($latest === null || $agent->isRetired()) {
+            return $request;
         }
 
-        $this->sessions->start($agent, $latest->driver_key, $latest->account_id, $latest->model, $latest->effort);
+        return $request->inSession(
+            $this->sessions->start($agent, $latest->driver_key, $latest->account_id, $latest->model, $latest->effort),
+        );
     }
 }
