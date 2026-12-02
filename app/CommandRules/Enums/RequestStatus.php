@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\CommandRules\Enums;
 
-use App\CommandRules\Values\NextStep;
+use App\CommandRules\Data\NextStep;
 use App\Mcp\Tools\CommandRequestProposeReaderTool;
 use App\Mcp\Tools\CommandRequestProveTool;
 use App\Mcp\Tools\CommandRequestSampleTool;

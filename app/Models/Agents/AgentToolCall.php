@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Agents;
 
-use App\Agents\Values\RecordedToolCall;
+use App\Agents\Data\RecordedToolCall;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersByCreation;

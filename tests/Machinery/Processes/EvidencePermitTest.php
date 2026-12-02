@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
-use App\CommandRules\Values\PermitLimits;
+use App\CommandRules\Data\PermitLimits;
 use App\Models\Agents\Agent;
 use App\Models\CommandRules\EvidencePermit;
 use App\Models\Runs\PartRun;

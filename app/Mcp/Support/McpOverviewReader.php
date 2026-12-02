@@ -6,9 +6,9 @@ namespace App\Mcp\Support;
 
 use App\Mcp\Data\ToolResult;
 use App\States\Contracts\Work\CurrentState;
+use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
 use App\Support\AgentContext;
-use App\Values\StackTarget;
 use Illuminate\Contracts\Container\Container;
 
 /**

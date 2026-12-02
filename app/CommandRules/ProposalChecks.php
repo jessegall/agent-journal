@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\CommandRules;
 
+use App\CommandRules\Data\CommandRule;
 use App\CommandRules\Enums\ScopeType;
 use App\CommandRules\Exceptions\RuleProposalRefused;
-use App\Values\CommandRule;
 
 /**
  * What every proposed rule must hold before it is stored: it is a project rule, and a command known as a test, check

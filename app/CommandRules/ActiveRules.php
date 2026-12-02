@@ -6,12 +6,12 @@ namespace App\CommandRules;
 
 use App\Access\Exceptions\ClassificationUnavailable;
 use App\Actors\Contracts\AgentTexts;
-use App\CommandRules\Values\RuleReference;
+use App\CommandRules\Data\CommandRule;
+use App\CommandRules\Data\RuleBundle;
+use App\CommandRules\Data\RuleReference;
 use App\Exceptions\CommandRuleConflict;
 use App\Models\CommandRules\ModuleRuleBundle;
 use App\Models\CommandRules\RuleRevision;
-use App\Values\CommandRule;
-use App\Values\RuleBundle;
 
 /**
  * The rules one request classifies with: Core's built-ins, the module bundles the

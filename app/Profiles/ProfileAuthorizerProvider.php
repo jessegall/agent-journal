@@ -7,6 +7,7 @@ namespace App\Profiles;
 use App\Access\Contracts\Authorizer;
 use App\Access\Contracts\AuthorizerProvider;
 use App\Access\Contracts\PolicyCatalogue;
+use App\Access\Data\StartProfileAuthority;
 use App\Access\PolicyAuthorizer;
 use App\Access\UnrestrictedAuthorizer;
 use App\Actors\Contracts\Actor;
@@ -15,13 +16,12 @@ use App\Exceptions\ActorNotAllowed;
 use App\Exceptions\ProfileMissing;
 use App\Models\Agents\AgentSession;
 use App\Profiles\Data\ProfileAuthorization;
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\AuthorizationType;
 use App\Profiles\Exceptions\AgentProfileMissing;
 use App\Reflection\Contracts\ReflectorFactory;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Sessions\Exceptions\ProfileRetired;
-use App\Values\ProfileKey;
-use App\Values\StartProfileAuthority;
 use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
@@ -65,7 +65,7 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
 
         try {
             $profile = $this->profiles->admittedPin(
-                ProfileKey::from($session->profile_key),
+                ProfileKey::fromString($session->profile_key),
                 $session->profile_revision,
             );
         } catch (ProfileRetired|ProfileMissing $cause) {

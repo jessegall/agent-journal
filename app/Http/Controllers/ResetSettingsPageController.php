@@ -12,8 +12,8 @@ use App\Http\Responses\PageActionAnswers;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Data\SettingData;
+use App\Settings\Data\SettingReference;
 use App\Settings\Enums\SettingSource;
-use App\Settings\Values\SettingReference;
 use Illuminate\Http\RedirectResponse;
 
 /**

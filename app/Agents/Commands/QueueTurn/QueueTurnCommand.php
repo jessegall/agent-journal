@@ -9,8 +9,8 @@ use App\Attributes\Commands\Authorize;
 use App\Bus\Contracts\AgentStackCommand;
 use App\Policies\AgentPolicy;
 use App\Sessions\Data\TurnRequest;
+use App\States\Data\StackTarget;
 use App\Support\Command;
-use App\Values\StackTarget;
 
 /**
  * A session's turn state queues the turn it claimed, to run once the change that claimed it commits.

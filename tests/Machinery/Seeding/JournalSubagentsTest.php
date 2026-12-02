@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Models\Agents\AgentSession;
-use App\Values\DelegationPolicy;
-use App\Values\ProfileBase;
+use App\Profiles\Data\DelegationPolicy;
+use App\Profiles\Data\ProfileBase;
 use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;

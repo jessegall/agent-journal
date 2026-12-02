@@ -6,22 +6,22 @@ namespace App\Profiles;
 
 use App\Access\Contracts\OperationNames;
 use App\Access\Contracts\PolicyCatalogue;
+use App\Access\Data\AccessPolicy;
+use App\Access\Data\OperationGrant;
 use App\Agents\Enums\ExecutionModeType;
 use App\Bus\Contracts\Command;
+use App\Profiles\Data\HostAccess;
+use App\Profiles\Data\ProfileDefinition;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileProvenance;
+use App\Profiles\Data\ProfileStartPolicy;
 use App\Profiles\Enums\PolicyOriginType;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
-use App\Profiles\Values\HostAccess;
-use App\Profiles\Values\ProfileProvenance;
-use App\Sessions\Values\ExecutionPolicy;
-use App\Sessions\Values\StopConditions;
+use App\Scripts\Data\StopCondition;
+use App\Sessions\Data\ExecutionPolicy;
+use App\Sessions\Data\StopConditions;
 use App\Support\AgentImage;
 use App\Support\CommandRegistry;
-use App\Values\AccessPolicy;
-use App\Values\OperationGrant;
-use App\Values\ProfileDefinition;
-use App\Values\ProfileKey;
-use App\Values\ProfileStartPolicy;
-use App\Values\StopCondition;
 
 /**
  * Resolves one proposed profile into the definition an activation stores: the type's defaults, the project's override,

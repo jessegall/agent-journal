@@ -12,7 +12,7 @@ use App\Models\Agents\AgentSession;
 use App\Models\Agents\SubagentJob;
 use App\Models\Messages\Message;
 use App\Sessions\AgentSessions;
-use App\Sessions\Values\SubagentJobBinding;
+use App\Sessions\Data\SubagentJobBinding;
 use Illuminate\Contracts\Events\Dispatcher;
 
 final readonly class OpenSubagentSessionHandler implements CommandHandler

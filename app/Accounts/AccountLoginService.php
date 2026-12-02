@@ -6,10 +6,10 @@ namespace App\Accounts;
 
 use App\Drivers\Contracts\PastedSignIn;
 use App\Files\Contracts\Files;
+use App\Files\Data\Depth;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
-use App\Files\Values\Depth;
-use App\Values\FilePath;
 use SensitiveParameter;
 
 /**

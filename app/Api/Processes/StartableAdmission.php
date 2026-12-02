@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Api\Processes;
 
+use App\Processes\Data\ExecutionPlan;
 use App\Processes\Enums\AdmissionStatus;
 use App\Processes\Enums\ShellDialect;
-use App\Values\ExecutionPlan;
 use Spatie\LaravelData\Attributes\MapName;
 
 /**

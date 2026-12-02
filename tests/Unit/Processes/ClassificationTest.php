@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Access\Values\ClassFact;
+use App\Access\Data\ClassFact;
+use App\Agents\Data\AgentText;
+use App\CommandRules\Data\Classification;
+use App\CommandRules\Data\CommandClassSet;
+use App\CommandRules\Data\PartClassification;
+use App\CommandRules\Data\UnresolvedFact;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\OutputRequirement;
 use App\CommandRules\Enums\UnresolvedType;
-use App\Processes\Values\RuleOrigin;
-use App\Processes\Values\SyntaxOrigin;
-use App\Values\AgentText;
-use App\Values\Classification;
-use App\Values\CommandClassSet;
-use App\Values\PartClassification;
-use App\Values\UnresolvedFact;
+use App\Processes\Data\RuleOrigin;
+use App\Processes\Data\SyntaxOrigin;
 use Tests\Support\Processes\ParsesBashLines;
 use Tests\TestCase;
 

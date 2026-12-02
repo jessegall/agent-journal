@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Support\Objects;
 
 use App\Files\Contracts\WorkspaceReader;
+use App\Projects\Data\WorkspaceFacts;
 use App\Scripts\Attributes\ScriptMember;
 use App\Scripts\Attributes\ScriptObject;
-use App\Scripts\Values\ScriptContext;
-use App\Values\WorkspaceFacts;
+use App\Scripts\Data\ScriptContext;
 
 #[ScriptObject('workspace')]
 final class WorkspaceScriptObject

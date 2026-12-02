@@ -8,8 +8,8 @@ use App\Actors\Contracts\Actor;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Values\ProjectWorkspace;
-use App\Values\ProjectOwner;
+use App\Projects\Data\ProjectOwner;
+use App\Projects\Data\ProjectWorkspace;
 
 /**
  * The installation's own project with its default environment, as projects:local-provision makes them, made on first

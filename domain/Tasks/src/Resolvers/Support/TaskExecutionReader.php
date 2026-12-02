@@ -7,9 +7,9 @@ namespace Domain\Tasks\Resolvers\Support;
 use App\Actors\Contracts\ActorLabels;
 use App\Processes\Contracts\RunClaims;
 use App\States\Contracts\Work\AgentFocusStore;
+use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Values\TaskExecution;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 

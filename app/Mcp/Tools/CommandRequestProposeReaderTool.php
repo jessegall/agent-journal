@@ -6,11 +6,11 @@ namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
 use App\CommandRules\Commands\ProposeReader\ProposeReaderCommand;
+use App\CommandRules\Data\ReaderDefinition;
 use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
-use App\Values\ReaderDefinition;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;

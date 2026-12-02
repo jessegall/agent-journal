@@ -7,8 +7,8 @@ namespace Tests\Fixtures\Processes;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Contracts\Events\RunEvents;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Values\PartKey;
-use App\Values\PartEnd;
+use App\Processes\Data\PartKey;
+use App\Processes\Data\PartEnd;
 
 /**
  * Records a run's events and retires its rules, as an owner would mid-run, as soon as its first part ended.

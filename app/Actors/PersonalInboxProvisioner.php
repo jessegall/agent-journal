@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Actors;
 
 use App\Actors\Contracts\PersonalInboxProvisioner as PersonalInboxProvisionerContract;
+use App\Inboxes\Data\InboxMembers;
 use App\Inboxes\InboxAddresses;
-use App\Inboxes\Values\InboxMembers;
 use App\Models\Inboxes\Inbox;
 use App\Support\ActorReference;
 

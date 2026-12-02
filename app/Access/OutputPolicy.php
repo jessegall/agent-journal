@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Access;
 
-use App\Access\Values\HiddenOutput;
-use App\Access\Values\OutputVerdict;
-use App\Access\Values\ShellNode;
+use App\Access\Data\HiddenOutput;
+use App\Access\Data\OutputVerdict;
+use App\Access\Data\ShellNode;
+use App\CommandRules\Data\Classification;
+use App\CommandRules\Data\PartClassification;
 use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\OutputRequirement;
 use App\CommandRules\Enums\RedirectType;
 use App\CommandRules\Enums\StreamUse;
-use App\Values\Classification;
-use App\Values\PartClassification;
-use App\Values\Redirect;
-use App\Values\ShellTree;
+use App\Processes\Data\ShellTree;
+use App\Web\Data\Redirect;
 
 /**
  * Refuses a command line that would hide the output of a check or build before anything starts: a pipe out of the part or anything around it, a redirect of its output or errors to a file or

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Search;
 
+use App\Search\Data\ScopeResolution;
+use App\Search\Data\SearchBatch;
+use App\Search\Data\SearchQuery;
+use App\Search\Data\SearchReader;
+use App\Search\Data\SearchRequest;
+use App\Search\Data\SearchWords;
 use App\Search\Enums\ScopeAnswer;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchRequestInvalid;
 use App\Search\Exceptions\SearchWordsInvalid;
 use App\Search\SearchablesRegistry;
 use App\Search\SearchSources;
-use App\Search\Values\ScopeResolution;
-use App\Search\Values\SearchBatch;
-use App\Search\Values\SearchQuery;
-use App\Search\Values\SearchReader;
-use App\Search\Values\SearchRequest;
-use App\Search\Values\SearchWords;
 use App\Support\ActorReference;
 use App\Support\DomainRegistry;
 use App\Support\SearchSource;

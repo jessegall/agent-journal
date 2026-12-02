@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Profiles;
 
-use App\Sessions\Values\ProfileRuleGroups;
+use App\Sessions\Data\ProfileRuleGroups;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

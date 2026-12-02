@@ -7,8 +7,8 @@ namespace App\Console\Commands;
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
 use App\Models\Skills\ProfileSkill;
+use App\Profiles\Data\ProfileKey;
 use App\Skills\Enums\SkillAccess;
-use App\Values\ProfileKey;
 use Illuminate\Console\Command;
 
 /**
@@ -22,7 +22,7 @@ final class ProfileShowCommand extends Command
 
     public function handle(): int
     {
-        $profile = Profile::findByKey(ProfileKey::from((string) $this->argument('key')));
+        $profile = Profile::findByKey(ProfileKey::fromString((string) $this->argument('key')));
 
         $revision = $this->option('revision') === null
             ? ProfileRevision::findCurrentOf($profile)

@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Settings\Data;
+
+use App\Settings\Enums\SettingsOutcome;
+use Spatie\LaravelData\Dto;
+
+/**
+ * The result of a settings command: the owner's revision after it, and whether it changed anything.
+ */
+final class SettingsChange extends Dto
+{
+    public function __construct(
+        public readonly string $owner,
+        public readonly int $revision,
+        public readonly SettingsOutcome $outcome,
+    ) {}
+}

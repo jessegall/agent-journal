@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Requests\Problems;
 
 use App\Problems\Commands\ChangeProblem\ChangeProblemCommand;
+use App\Problems\Data\ProblemRowAction;
+use App\Problems\Data\ProblemVersion;
 use App\Problems\Enums\ProblemAction;
 use App\Problems\Enums\ProblemBulkAction;
 use App\Problems\Enums\ProblemRowActionType;
-use App\Problems\Values\ProblemRowAction;
-use App\Problems\Values\ProblemVersion;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

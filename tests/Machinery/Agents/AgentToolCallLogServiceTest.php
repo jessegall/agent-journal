@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Agents;
 
 use App\Agents\AgentToolCallLogService;
-use App\Agents\Values\RecordedToolCall;
+use App\Agents\Data\RecordedToolCall;
 use App\Models\Agents\AgentToolCall;
 use App\Support\ActorReference;
 use Tests\Support\Entries\Attributes\TestsMachinery;

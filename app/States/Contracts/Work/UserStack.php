@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States\Contracts\Work;
 
 use App\States\AgentState;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * Pushes a state onto a running agent's stack for the user acting in this request, inside the caller's

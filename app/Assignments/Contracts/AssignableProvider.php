@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Assignments\Contracts;
 
+use App\Projects\Data\ProjectOwner;
 use App\Support\RecordIdentity;
-use App\Values\ProjectOwner;
 
 /**
  * What the owner of one record type answers for assignments: the record itself inside a command, which records the

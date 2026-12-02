@@ -9,6 +9,7 @@ use App\Processes\Enums\PartEndType;
 use App\Processes\Enums\Tone;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
+use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\Duration;
@@ -16,7 +17,6 @@ use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Subtitle;
 use Domain\Chat\Support\Cards\Title;
-use Domain\Chat\Values\DockDefinition;
 
 /**
  * A process run as a dock shows it, from the parts it was read with: the operation it runs, never its arguments,

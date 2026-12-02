@@ -17,11 +17,11 @@ use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Data\SettingData;
 use App\Settings\Data\SettingGroupData;
+use App\Settings\Data\SettingReference;
+use App\Settings\Data\SettingsChange;
 use App\Settings\Data\StringChoiceValueData;
 use App\Settings\Enums\SettingType;
 use App\Settings\SettingsValues;
-use App\Settings\Values\SettingReference;
-use App\Settings\Values\SettingsChange;
 use Illuminate\Http\RedirectResponse;
 
 /**

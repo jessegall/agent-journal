@@ -6,12 +6,12 @@ namespace App\Processes\Execution;
 
 use App\CommandRules\Enums\RedirectType;
 use App\Processes\Contracts\SpawnablePart;
+use App\Processes\Data\ExecutionContext;
+use App\Processes\Data\PartKey;
+use App\Processes\Data\PlanRedirect;
+use App\Processes\Data\PlanStep;
+use App\Processes\Data\PlanWord;
 use App\Processes\Exceptions\SupervisorRefused;
-use App\Processes\Values\PartKey;
-use App\Processes\Values\PlanRedirect;
-use App\Processes\Values\PlanStep;
-use App\Processes\Values\PlanWord;
-use App\Values\ExecutionContext;
 
 /**
  * A part of a run that is queued and not yet run: its step, its key, the context it runs in, the outputs of its

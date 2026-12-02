@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\CommandRules\Commands\RestoreCommandRule;
 
 use App\Bus\Contracts\CommandHandler;
+use App\CommandRules\Data\ProposalReceipt;
+use App\CommandRules\Data\ProposedRule;
 use App\CommandRules\Exceptions\ClassificationRuleRefused;
 use App\CommandRules\Exceptions\RuleProposalRefused;
 use App\CommandRules\RuleProposals;
-use App\CommandRules\Values\ProposalReceipt;
-use App\CommandRules\Values\ProposedRule;
 use App\Models\CommandRules\ClassificationRule;
 use App\Models\CommandRules\RuleProposalRevision;
 use App\Models\CommandRules\RuleRevision;

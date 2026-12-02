@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\CommandRules\Commands\IssueEvidencePermit;
 
 use App\Bus\Contracts\CommandHandler;
-use App\CommandRules\Values\PermitLimits;
+use App\CommandRules\Data\PermitLimits;
 use App\Processes\EvidenceRuns;
 use App\Support\ActorReference;
 

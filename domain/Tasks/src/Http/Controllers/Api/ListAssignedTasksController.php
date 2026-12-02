@@ -8,8 +8,8 @@ use App\Support\NumberedPage;
 use Domain\Tasks\Api\ListAssignedTasksPayload;
 use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Data\AssignedTaskListData;
+use Domain\Tasks\Data\TaskFilters;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Values\TaskFilters;
 
 /**
  * Answers the tasks assigned to the caller.

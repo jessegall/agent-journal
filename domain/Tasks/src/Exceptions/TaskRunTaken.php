@@ -9,7 +9,7 @@ use App\Concerns\RendersRefusal;
 use App\Contracts\Refusals\CodedRefusal;
 use App\Contracts\Refusals\RefusalRecovery;
 use App\Engine\Enums\RefusalCode;
-use App\Values\RecoveryCall;
+use App\Processes\Data\RecoveryCall;
 use Domain\Tasks\Models\Task;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;

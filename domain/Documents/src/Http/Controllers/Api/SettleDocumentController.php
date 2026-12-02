@@ -6,8 +6,8 @@ namespace Domain\Documents\Http\Controllers\Api;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Data\ApiAccepted;
 use App\Support\RecordReference;
-use App\Values\ApiAccepted;
 use Domain\Documents\Api\SettleDocumentPayload;
 use Domain\Documents\Commands\SettleDocument\SettleDocumentCommand;
 

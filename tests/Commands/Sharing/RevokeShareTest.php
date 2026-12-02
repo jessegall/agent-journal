@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sharing;
 
-use App\Access\Values\OwnerAuthority;
+use App\Access\Data\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;

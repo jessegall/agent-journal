@@ -10,7 +10,7 @@ use App\Exceptions\RevisionImmutable;
 use App\Models\CommandRules\RuleProposalRevision;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
-use App\Processes\Values\ProvenBranch;
+use App\Processes\Data\ProvenBranch;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;

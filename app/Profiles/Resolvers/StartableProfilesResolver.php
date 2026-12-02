@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Profiles\Resolvers;
 
 use App\Models\Profiles\Profile;
+use App\Profiles\Data\ProfileKey;
 use App\Resolvers\Resolver;
 use App\Sessions\Contracts\ProfileResolver;
-use App\Values\ProfileKey;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -29,6 +29,6 @@ final class StartableProfilesResolver extends Resolver
 
     private function isAttachable(Profile $profile): bool
     {
-        return $this->profiles->snapshotFor(ProfileKey::from($profile->key))->isAttachable();
+        return $this->profiles->snapshotFor(ProfileKey::fromString($profile->key))->isAttachable();
     }
 }

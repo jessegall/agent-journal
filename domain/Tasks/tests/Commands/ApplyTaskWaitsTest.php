@@ -7,6 +7,7 @@ namespace Domain\Tasks\Tests\Commands;
 use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
+use Domain\Tasks\Data\TaskWaitPair;
 use Domain\Tasks\Exceptions\TaskGraphChanged;
 use Domain\Tasks\Exceptions\TaskWaitRefused;
 use Domain\Tasks\Models\Task;
@@ -15,7 +16,6 @@ use Domain\Tasks\Models\TaskWaitHistory;
 use Domain\Tasks\Support\TaskGraphVersion;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
-use Domain\Tasks\Values\TaskWaitPair;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 

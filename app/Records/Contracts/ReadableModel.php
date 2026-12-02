@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
-use App\Records\Values\ReadOrder;
+use App\Records\Data\ReadOrder;
 
 /**
  * A model whose plain reads have a default order: the order rows are read in when a read names none.

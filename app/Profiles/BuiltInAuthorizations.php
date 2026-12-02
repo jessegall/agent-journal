@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Profiles;
 
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Profiles\Data\PolicyGrant;
 use App\Profiles\Data\ProfileAuthorization;
+use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ScopedRead;
 use App\Profiles\Enums\AuthorizationType;
-use App\Values\ProfileBase;
 
 /**
  * The grants of each built-in kind of profile: every pair a registered policy accepts, its definition's owner,

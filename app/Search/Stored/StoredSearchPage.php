@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Search\Stored;
 
+use App\Search\Data\BufferedHit;
+use App\Search\Data\EmittedHit;
+use App\Search\Data\SearchAnswer;
 use App\Search\Enums\SearchStatus;
-use App\Search\Values\BufferedHit;
-use App\Search\Values\EmittedHit;
-use App\Search\Values\SearchAnswer;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 

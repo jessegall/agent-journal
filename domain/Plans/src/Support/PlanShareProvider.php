@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Support;
 
 use App\Exceptions\RecordUnavailable;
+use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
 use App\Support\RecordIdentity;
@@ -15,7 +16,6 @@ use App\Support\ShareRecords;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
-use App\Values\ProjectOwner;
 use Domain\Plans\Models\Plan;
 
 /**

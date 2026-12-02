@@ -8,7 +8,7 @@ use App\Bus\Attributes\Console\JournalRoute;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
-use App\Values\CommandReport;
+use App\Processes\Data\CommandReport;
 use Domain\Documents\Api\DocumentApi;
 use Illuminate\Console\Command;
 

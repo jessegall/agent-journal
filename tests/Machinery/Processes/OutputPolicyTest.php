@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
+use App\Access\Data\OutputVerdict;
 use App\Access\OutputPolicy;
-use App\Access\Values\OutputVerdict;
 use App\Bus\Contracts\CommandClassifier;
+use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Support\Syntax\TreeParser;
-use App\Values\ExecutionContext;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

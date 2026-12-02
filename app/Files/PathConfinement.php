@@ -7,9 +7,9 @@ namespace App\Files;
 use App\Exceptions\FileMissing;
 use App\Exceptions\FileUnreadable;
 use App\Exceptions\FolderMissing;
+use App\Files\Data\FilePath;
 use App\Navigation\Exceptions\LinkLeavesPlace;
 use App\Navigation\Exceptions\LinkLoop;
-use App\Values\FilePath;
 use SensitiveParameter;
 
 /**

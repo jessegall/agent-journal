@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Engine\Enums\TypeShape;
+use App\States\Data\StackTarget;
 use App\Support\AgentContext;
 use App\Support\DeclaredType;
 use App\Support\ReflectedMethod;
 use App\Support\ReflectedParameter;
 use App\Support\Reflector;
-use App\Values\StackTarget;
 use PhpOption\Option;
 use Tests\Architecture\Support\Exceptions\FileDeclaresNoClass;
 

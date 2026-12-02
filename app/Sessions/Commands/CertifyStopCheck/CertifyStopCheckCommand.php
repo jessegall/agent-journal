@@ -8,9 +8,9 @@ use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Bus\Contracts\AgentStackCommand;
 use App\Policies\AgentPolicy;
-use App\Sessions\Values\StopIdentity;
+use App\Sessions\Data\StopIdentity;
+use App\States\Data\StackTarget;
 use App\Support\Command;
-use App\Values\StackTarget;
 
 /**
  * Certifies the work of a stop whose attempt passed its stop conditions.

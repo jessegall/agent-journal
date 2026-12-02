@@ -7,6 +7,7 @@ namespace App\Sharing\Support;
 use App\Exceptions\RecordUnavailable;
 use App\Models\Records\Link;
 use App\Projects\CurrentProject;
+use App\Projects\Data\ProjectSelection;
 use App\Records\Contracts\ShareRecordProvider;
 use App\Records\Exceptions\ShareBudgetExceeded;
 use App\Sharing\Exceptions\ShareScopeTooLarge;
@@ -15,7 +16,6 @@ use App\Support\RecordIdentity;
 use App\Support\ShareRecordCard;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
-use App\Values\ProjectSelection;
 
 /**
  * Finds what a share of a root could include for the owner's preview: the root's card, then the records linked to it,

@@ -8,8 +8,8 @@ use App\Actors\Contracts\ActorLabels;
 use App\Navigation\Contracts\DeclaredPages;
 use App\Notifications\Contracts\NotificationTargetResolver;
 use App\Notifications\Data\NotificationLink;
+use App\Projects\Data\ProjectSelection;
 use App\Support\ActorReference;
-use App\Values\ProjectSelection;
 use Domain\Documents\Models\Report;
 
 /**

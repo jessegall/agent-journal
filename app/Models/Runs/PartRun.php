@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Runs;
 
+use App\Agents\Data\EvidenceRange;
 use App\CommandRules\Enums\EvidenceSource;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
@@ -18,15 +19,14 @@ use App\Events\Processes\PartRunStarted;
 use App\Events\Processes\PartRunStopped;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Processes\Data\PartEnd;
+use App\Processes\Data\PartKey;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\PartEndType;
 use App\Processes\Exceptions\PartTransitionRefused;
-use App\Processes\Values\PartKey;
 use App\Records\Contracts\ReadableModel;
-use App\Values\EvidenceRange;
-use App\Values\PartEnd;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

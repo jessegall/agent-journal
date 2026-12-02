@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;

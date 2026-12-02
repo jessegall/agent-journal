@@ -6,7 +6,6 @@ namespace App\Profiles\Data;
 
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Exceptions\ProfileProposalRefused;
-use App\Values\DelegationPolicy;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;

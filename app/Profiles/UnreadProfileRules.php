@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Profiles;
 
+use App\Profiles\Data\ProfileKey;
 use App\Sessions\Contracts\ProfileRules;
-use App\Sessions\Values\ProfileRuleGroups;
-use App\Values\ProfileKey;
+use App\Sessions\Data\ProfileRuleGroups;
 
 /**
  * The profile rules while no domain keeps rules: they were not read.

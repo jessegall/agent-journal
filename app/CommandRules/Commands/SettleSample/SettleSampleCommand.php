@@ -6,7 +6,7 @@ namespace App\CommandRules\Commands\SettleSample;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\CommandRules\Values\SampleOutcome;
+use App\CommandRules\Data\SampleOutcome;
 use App\Policies\ProcessPolicy;
 use App\Support\Command;
 

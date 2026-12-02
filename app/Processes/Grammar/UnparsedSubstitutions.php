@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
+use App\Processes\Data\Word;
 use App\Processes\Grammar\Concerns\UsesGrammarContext;
 use App\Processes\Grammar\Lines\ShellSource;
-use App\Values\Word;
 
 /**
  * A word whose command and process substitutions are read as children of an owner node.

@@ -8,7 +8,7 @@ use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
-use App\Values\AgentText;
+use App\Agents\Data\AgentText;
 use PhpOption\Option;
 use PhpOption\Some;
 

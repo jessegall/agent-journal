@@ -9,8 +9,8 @@ use App\Mcp\Data\NextAction;
 use App\Mcp\Data\OverviewSection;
 use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanResolver;
+use Domain\Plans\Data\AssignedPlanFilters;
 use Domain\Plans\Enums\PlanStatus;
-use Domain\Plans\Values\AssignedPlanFilters;
 
 /**
  * The plans section of the caller's overview: how many unfinished plans it holds, and the call that lists them.

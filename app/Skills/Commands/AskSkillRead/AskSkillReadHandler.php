@@ -6,9 +6,9 @@ namespace App\Skills\Commands\AskSkillRead;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\AgentSession;
+use App\Skills\Data\AskedSkillReads;
 use App\Skills\Exceptions\SkillReadRefused;
 use App\Skills\SkillReadRequests;
-use App\Skills\Values\AskedSkillReads;
 
 final readonly class AskSkillReadHandler implements CommandHandler
 {

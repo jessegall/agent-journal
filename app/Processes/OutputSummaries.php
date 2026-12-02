@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
+use App\Agents\Data\EvidenceRange;
 use App\Api\Processes\OutputSummary;
 use App\Api\Processes\PartSummary;
 use App\Bus\Contracts\CommandBus;
@@ -15,9 +16,8 @@ use App\Models\Runs\OutputAssessment;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
 use App\Models\Runs\RunOutcome;
+use App\Processes\Data\OutputProblem;
 use App\Processes\Run\PartResult;
-use App\Processes\Values\OutputProblem;
-use App\Values\EvidenceRange;
 
 /**
  * Builds a run's output summary and records it as evidence read: each part with how it ended and its result as the

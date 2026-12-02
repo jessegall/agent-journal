@@ -8,8 +8,8 @@ use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Records\Commands\InstallNumbers\InstallNumbersCommand;
 use App\Skills\Contracts\SkillConditionEvaluator;
-use App\Skills\Values\ConditionResult;
-use App\Skills\Values\SkillContext;
+use App\Skills\Data\ConditionResult;
+use App\Skills\Data\SkillContext;
 use Spatie\LaravelData\Data;
 
 /**

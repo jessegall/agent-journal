@@ -7,15 +7,15 @@ namespace Domain\Chat\Support\Docking;
 use App\Data\Pages\RecordCard;
 use App\Exceptions\RecordUnavailable;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\RecordResolver;
 use App\Support\RecordIdentity;
-use App\Values\ProjectOwner;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
+use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;
-use Domain\Chat\Values\DockDefinition;
 
 /**
  * Reads records with no card of their own through their record provider: one the actor may read for docking, and the

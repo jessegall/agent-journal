@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Problems;
 
 use App\Files\Contracts\Files;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
-use App\Values\FilePath;
 use App\Web\InstallationFaults;
 use Carbon\CarbonImmutable;
 use Mockery;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks;
 
-use App\Agents\Values\PlanFile;
+use App\Agents\Data\PlanFile;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Hooks\Enums\CallFailure;
 use App\Drivers\Hooks\Enums\HookEvent;

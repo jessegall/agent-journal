@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Support\Classification;
 
-use App\Access\Values\ClassFact;
-use App\Access\Values\ShellNode;
+use App\Access\Data\ClassFact;
+use App\Access\Data\ShellNode;
+use App\Agents\Data\AgentText;
+use App\CommandRules\Data\UnresolvedFact;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\RedirectType;
 use App\CommandRules\Enums\UnresolvedType;
-use App\Processes\Values\HereDocument;
-use App\Processes\Values\SyntaxOrigin;
-use App\Values\AgentText;
-use App\Values\Redirect;
-use App\Values\UnresolvedFact;
+use App\Processes\Data\HereDocument;
+use App\Processes\Data\SyntaxOrigin;
+use App\Web\Data\Redirect;
 
 /**
  * What a node's redirects do by themselves: < reads its target, > >> >| write it, <>

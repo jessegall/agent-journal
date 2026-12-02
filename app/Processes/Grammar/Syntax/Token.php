@@ -6,9 +6,9 @@ namespace App\Processes\Grammar\Syntax;
 
 use App\CommandRules\Enums\RedirectType;
 use App\CommandRules\Enums\TokenType;
-use App\Processes\Grammar\Values\SourceRange;
-use App\Processes\Values\HereDocument;
-use App\Values\Word;
+use App\Processes\Data\HereDocument;
+use App\Processes\Data\Word;
+use App\Processes\Grammar\Data\SourceRange;
 
 /**
  * One token of a shell line. A word carries its Word; a redirect its type and descriptor; a here-document body its

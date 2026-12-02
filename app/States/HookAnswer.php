@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
 use App\Drivers\Hooks\ContextBudget;
 use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Drivers\Hooks\Enums\AnswerType;
-use App\States\Values\ContextReceipt;
+use App\States\Data\ContextReceipt;
 use App\Support\Decisions\Decision;
 use App\Support\Storage\WalkStep;
-use App\Values\AgentText;
 use PhpOption\Option;
 
 /**

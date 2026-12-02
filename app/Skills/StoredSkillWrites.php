@@ -9,11 +9,11 @@ use App\Models\Skills\Skill;
 use App\Models\Skills\SkillRequest;
 use App\Models\Skills\SkillRevision;
 use App\Skills\Contracts\SkillCondition;
+use App\Skills\Data\SkillDraft;
+use App\Skills\Data\SkillOwner;
+use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Exceptions\SkillRequestReused;
-use App\Skills\Values\SkillDraft;
-use App\Skills\Values\SkillRevisionResult;
 use App\Support\ActorReference;
-use App\Values\SkillOwner;
 use Closure;
 
 /**

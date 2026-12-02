@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Projects;
 
 use App\Agents\Enums\ProjectAccess;
+use App\Docker\Data\Mount;
 use App\Docker\Enums\MountType;
-use App\Docker\Values\Mount;
-use App\Projects\Values\ProjectExport;
-use App\Projects\Values\ProjectMounts;
+use App\Projects\Data\ProjectExport;
+use App\Projects\Data\ProjectMounts;
 use Tests\TestCase;
 
 /**

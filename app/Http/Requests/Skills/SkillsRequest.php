@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Skills;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteValue;
-use App\Values\SkillKey;
+use App\Skills\Data\SkillKey;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -30,6 +30,6 @@ final class SkillsRequest extends FormRequest
 
     public function shownKey(): SkillKey
     {
-        return SkillKey::from($this->routeText('skill'));
+        return SkillKey::fromString($this->routeText('skill'));
     }
 }

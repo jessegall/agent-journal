@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\CommandRules\Commands\RevokeCommandPermissions;
 
 use App\Bus\Contracts\CommandHandler;
+use App\CommandRules\Data\CommandClassSet;
+use App\CommandRules\Data\CommandPatternSet;
 use App\Models\Profiles\PermissionRevocation;
-use App\Values\CommandClassSet;
-use App\Values\CommandPatternSet;
 
 final readonly class RevokeCommandPermissionsHandler implements CommandHandler
 {

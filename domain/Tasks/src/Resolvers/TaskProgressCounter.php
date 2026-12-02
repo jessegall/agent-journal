@@ -6,9 +6,9 @@ namespace Domain\Tasks\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
 use Domain\Tasks\Contracts\TaskProgressCounter as TaskProgressCounterContract;
+use Domain\Tasks\Data\TaskProgress;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Values\TaskProgress;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

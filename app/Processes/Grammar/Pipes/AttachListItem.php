@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\TokenType;
@@ -12,7 +13,6 @@ use App\Processes\Grammar\ListItem;
 use App\Processes\Grammar\ListItems;
 use App\Processes\Grammar\UnparsedList;
 use App\Support\Syntax\TokenCursor;
-use App\Values\AgentText;
 
 /**
  * Places a read item in its list, in the background when a & follows it; only a command's end may follow it, and only

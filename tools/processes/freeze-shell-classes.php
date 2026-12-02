@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 use App\Bus\Contracts\CommandClassifier;
 use App\Processes\Contracts\AliasReader;
+use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Support\Syntax\TreeParser;
-use App\Values\ExecutionContext;
 use Illuminate\Contracts\Console\Kernel;
 use Tests\Fixtures\Processes\NoAliases;
 

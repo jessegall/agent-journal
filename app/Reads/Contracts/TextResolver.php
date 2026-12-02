@@ -6,7 +6,7 @@ namespace App\Reads\Contracts;
 
 use App\Data\Pages\TextSections;
 use App\Data\Pages\TextVersionSummary;
-use App\Reads\Values\PageSize;
+use App\Reads\Data\PageSize;
 use App\Support\RecordIdentity;
 use App\Support\TextPart;
 use App\Support\TextSelection;

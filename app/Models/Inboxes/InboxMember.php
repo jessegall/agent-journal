@@ -10,7 +10,7 @@ use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Events\Inboxes\InboxJoined;
 use App\Events\Inboxes\InboxLeft;
-use App\Inboxes\Values\InboxMembers;
+use App\Inboxes\Data\InboxMembers;
 use App\Messages\Contracts\MessageParticipant;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;

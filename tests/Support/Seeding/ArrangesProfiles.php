@@ -12,9 +12,9 @@ use App\Models\Profiles\ProfileDraft;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\ProfileProposal;
-use App\Values\ProfileKey;
-use App\Values\ScriptSource;
+use App\Scripts\Data\ScriptSource;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Unit\Settings;
 
 use App\Settings\Contracts\Setting;
+use App\Settings\Data\Choice;
+use App\Settings\Data\Decimal;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Exceptions\SettingValueInvalid;
 use App\Settings\SettingCodec;
 use App\Settings\Storage\EncodedValue;
-use App\Settings\Values\Choice;
-use App\Settings\Values\Decimal;
 use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;

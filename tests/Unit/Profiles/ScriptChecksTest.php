@@ -6,9 +6,9 @@ namespace Tests\Unit\Profiles;
 
 use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Scripts\Contracts\ScriptChecks;
+use App\Scripts\Data\ScriptSource;
+use App\Scripts\Data\TextOperand;
 use App\Scripts\ScriptKeywordRegistry;
-use App\Values\ScriptSource;
-use App\Values\TextOperand;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Scripts\ExampleScriptKeyword;
 use Tests\TestCase;

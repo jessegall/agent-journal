@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Search;
 
+use App\Search\Data\BufferedHit;
+use App\Search\Data\HitIdentity;
+use App\Search\Data\SearchWords;
 use App\Search\Exceptions\SearchWordsInvalid;
 use App\Search\Stored\StoredSearchProgress;
-use App\Search\Values\BufferedHit;
-use App\Search\Values\HitIdentity;
-use App\Search\Values\SearchWords;
 
 /**
  * The private state of one search between calls: its words and scope, the sources fixed at its start with their

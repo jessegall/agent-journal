@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Events\Problems;
 
 use App\Problems\Contracts\ProblemTransitionEvent;
+use App\Problems\Data\ProblemTransition;
 use App\Problems\Enums\ProblemTransitionType;
-use App\Problems\Values\ProblemTransition;
 
 /**
  * An occurrence was opened, observed anew, repaired, closed or handed to an agent; the transition says which, and

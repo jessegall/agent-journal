@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Profiles\Data;
 
 use App\Profiles\BaseOverride;
-use App\Values\ProfileBase;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;

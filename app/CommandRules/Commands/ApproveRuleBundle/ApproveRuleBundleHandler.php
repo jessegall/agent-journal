@@ -7,11 +7,11 @@ namespace App\CommandRules\Commands\ApproveRuleBundle;
 use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\CommandRuleRegistry;
+use App\CommandRules\Data\RuleBundle;
 use App\CommandRules\Exceptions\ApprovalRefused;
 use App\Events\Processes\BundleActivated;
 use App\Models\CommandRules\ModuleRuleBundle;
 use App\Projects\SelectedProject;
-use App\Values\RuleBundle;
 use Generator;
 
 /**

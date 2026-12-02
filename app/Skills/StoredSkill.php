@@ -7,7 +7,7 @@ namespace App\Skills;
 use App\Models\Skills\SkillRevision;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Values\SkillSections;
+use App\Skills\Data\SkillSections;
 
 /**
  * A skill a user stored, read from one revision: its sections are the literal Markdown that was saved, never an

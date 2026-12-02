@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Models\Agents;
 
+use App\Agents\Data\ToolLine;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Hooks\RunningToolChanged;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
-use App\Values\ToolLine;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

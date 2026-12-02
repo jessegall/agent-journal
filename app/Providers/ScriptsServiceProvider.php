@@ -12,6 +12,7 @@ use App\Scripts\Contracts\ScriptChecks as ScriptChecksContract;
 use App\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
 use App\Scripts\Contracts\ScriptKeywordRegistry as ScriptKeywordRegistryContract;
 use App\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;
+use App\Scripts\Data\ScriptKeywordDefinition;
 use App\Scripts\ScriptChecks;
 use App\Scripts\ScriptCompilation;
 use App\Scripts\ScriptKeywordRegistry;
@@ -24,7 +25,6 @@ use App\Support\Keywords\RunKeyword;
 use App\Support\Keywords\ScriptTrigger;
 use App\Support\Keywords\YieldKeyword;
 use App\Support\Objects\WorkspaceScriptObject;
-use App\Values\ScriptKeywordDefinition;
 use Illuminate\Support\ServiceProvider;
 
 final class ScriptsServiceProvider extends ServiceProvider

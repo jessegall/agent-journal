@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Profiles\Data;
 
 use App\Profiles\Data\Flows\FlowGraphData;
-use App\Values\ScriptCheck;
-use App\Values\ScriptSource;
+use App\Scripts\Data\ScriptCheck;
+use App\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;

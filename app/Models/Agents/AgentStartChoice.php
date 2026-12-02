@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Models\Agents;
 
+use App\Accounts\Data\ChosenAccount;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Sessions\AgentStartChoiceMade;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
-use App\Values\ChosenAccount;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

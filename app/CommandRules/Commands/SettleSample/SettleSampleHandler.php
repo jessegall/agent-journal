@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\CommandRules\Commands\SettleSample;
 
 use App\Bus\Contracts\CommandHandler;
+use App\CommandRules\Data\ExitBranch;
+use App\CommandRules\Data\SampleOutcome;
 use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
 use App\CommandRules\Exceptions\SampleRefused;
-use App\CommandRules\Values\ExitBranch;
-use App\CommandRules\Values\SampleOutcome;
 use App\Models\CommandRules\CommandRequest;
 use App\Models\CommandRules\EvidencePermit;
 use App\Models\Runs\ProcessRun;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Pipes\Run;
 
 use App\Bus\Contracts\Pipe;
+use App\Processes\Data\CommandReport;
 use App\Support\Run\FetchedAdmission;
-use App\Values\CommandReport;
 
 /**
  * Reports that the run started before; nothing starts again.

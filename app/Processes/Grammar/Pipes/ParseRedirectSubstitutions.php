@@ -9,7 +9,7 @@ use App\Processes\Grammar\Pipelines\ReadSubstitutionsPipeline;
 use App\Processes\Grammar\RedirectParts;
 use App\Processes\Grammar\SubstitutionsRead;
 use App\Processes\Grammar\UnparsedSubstitutions;
-use App\Values\Redirect;
+use App\Web\Data\Redirect;
 
 /**
  * Reads the substitutions of a redirect through the substitutions pipeline.

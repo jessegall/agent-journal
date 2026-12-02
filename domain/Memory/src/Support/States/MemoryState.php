@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Support\States;
 
+use App\Agents\Data\AgentText;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\BaseState;
@@ -15,7 +16,6 @@ use App\States\StartPayloads\SessionStart;
 use App\Support\ActorReference;
 use App\Support\Inputs\ContextCompacted;
 use App\Support\Inputs\SessionStarted;
-use App\Values\AgentText;
 use Domain\Memory\Models\Memory;
 use Generator;
 

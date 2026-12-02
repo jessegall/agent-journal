@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Events\Sessions;
 
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * A start began a journal session for an agent, raised inside the start transaction.

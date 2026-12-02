@@ -13,12 +13,12 @@ use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
 use App\Text\TextPreview;
 use Domain\Documents\Contracts\Documents\DocumentReader as DocumentReaderContract;
+use Domain\Documents\Data\DocumentReadCard;
 use Domain\Documents\Enums\PublicationView;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Support\Mcp\PublicationChunks;
 use Domain\Documents\Support\Mcp\PublicationPages;
-use Domain\Documents\Values\DocumentReadCard;
 
 final readonly class DocumentReader implements DocumentReaderContract
 {

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Hooks;
 
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Data\AgentText;
 use App\Agents\Exceptions\HookProtocolUnknown;
 use App\Agents\Exceptions\UnreadablePayload;
 use App\Api\Hooks\AgentStateMachine;
@@ -22,7 +23,6 @@ use App\States\Exceptions\IncomingWorkFailed;
 use App\States\StackAccess;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\StackOperationDeadline;
-use App\Values\AgentText;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;

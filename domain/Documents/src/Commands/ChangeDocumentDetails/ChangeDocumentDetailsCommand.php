@@ -8,10 +8,10 @@ use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Attributes\Validation\OneLine;
 use App\Support\Command;
+use Domain\Documents\Data\DraftReference;
+use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Policies\DocumentPolicy;
-use Domain\Documents\Values\DraftReference;
-use Domain\Documents\Values\DraftTarget;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
 

@@ -9,7 +9,7 @@ use App\Concerns\Linkable;
 use App\Inboxes\Exceptions\InboxAddressTaken;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
-use App\Records\Values\ReadOrder;
+use App\Records\Data\ReadOrder;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;

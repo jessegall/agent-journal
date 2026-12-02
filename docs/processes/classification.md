@@ -17,7 +17,7 @@ the runner unhidden and a proven reader must read it (see [admission.md](admissi
 
 ## Rules and scopes
 
-A `CommandRule` (`app/Values/CommandRule.php`) names its program spellings, its subcommands, its argument
+A `CommandRule` (`app/CommandRules/Data/CommandRule.php`) names its program spellings, its subcommands, its argument
 grammar (operands and the options it accepts), its classes, its purpose, its binding to an executable and, for a
 check, its verification contracts. Rules come in three scopes (`ScopeType`):
 

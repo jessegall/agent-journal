@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Sharing\Support;
 
 use App\Exceptions\RecordUnavailable;
+use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\Shareable;
 use App\Records\Contracts\ShareRecordProvider;
+use App\Records\Data\ShareRecordDefinition;
+use App\Records\Data\ShareRelation;
+use App\Records\Data\ShareRelationSet;
 use App\Records\Exceptions\InvalidRecordIdentity;
-use App\Records\Values\ShareRecordDefinition;
-use App\Records\Values\ShareRelation;
-use App\Records\Values\ShareRelationSet;
 use App\Sharing\Exceptions\ShareRecordInvalid;
 use App\Sharing\Exceptions\ShareRelationInvalid;
 use App\Sharing\Exceptions\UnknownShareRecordType;
@@ -18,7 +19,6 @@ use App\Sharing\Exceptions\UnknownShareRelation;
 use App\Support\RecordIdentity;
 use App\Support\Reflector;
 use App\Support\Registry;
-use App\Values\ProjectOwner;
 use Illuminate\Container\Container;
 
 /**

@@ -11,7 +11,7 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Contracts\Shareable;
-use App\Records\Values\ShareRelationSet;
+use App\Records\Data\ShareRelationSet;
 use App\Support\ActorReference;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Models\CommandRules;
 
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
+use App\CommandRules\Data\ExitBranch;
+use App\CommandRules\Data\ExitPolicy;
+use App\CommandRules\Data\NextStep;
 use App\CommandRules\Enums\EvidenceSource;
 use App\CommandRules\Enums\ProposalStatus;
 use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
-use App\CommandRules\Values\ExitBranch;
-use App\CommandRules\Values\ExitPolicy;
-use App\CommandRules\Values\NextStep;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Models\Projects\Project;

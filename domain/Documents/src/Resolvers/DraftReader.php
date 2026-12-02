@@ -9,11 +9,11 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Sessions\Contracts\SessionProvenance;
 use Domain\Documents\Contracts\Drafts\DraftReader as DraftReaderContract;
+use Domain\Documents\Data\RetainedDraftView;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Policies\DocumentAdministrationPolicy;
-use Domain\Documents\Values\RetainedDraftView;
 
 final readonly class DraftReader implements DraftReaderContract
 {

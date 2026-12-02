@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Bus\Answers;
 
 use App\Bus\Contracts\StatePushes;
 use App\States\AgentState;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * The stack push owner of a unit test: it keeps each prepared state in order and counts the saves asked of it.

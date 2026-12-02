@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Skills\Conditions;
 
 use App\Skills\Contracts\SkillCondition;
+use App\Skills\Data\ConditionResult;
+use App\Skills\Data\SkillContext;
 use App\Skills\Enums\ConditionOutcome;
-use App\Skills\Values\ConditionResult;
-use App\Skills\Values\SkillContext;
 
 /**
  * Turns its child's match into no match and the other way round; an unavailable child stays unavailable.

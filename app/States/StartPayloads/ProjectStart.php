@@ -6,7 +6,7 @@ namespace App\States\StartPayloads;
 
 use App\Agents\Enums\ProjectAccess;
 use App\States\Contracts\StartPayload;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * The session admitted to work in a project: the project, the folder its commands run in and the access it was frozen

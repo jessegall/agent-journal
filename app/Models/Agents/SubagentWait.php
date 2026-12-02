@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Agents;
 
-use App\Agents\Values\SubagentWaitMembers;
+use App\Agents\Data\SubagentWaitMembers;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Agents\SubagentWaitChanged;

@@ -172,7 +172,7 @@ final class EventPayloads
             ],
             ProfileRevisionRevoked::class => [
                 'fields' => [
-                    'key' => 'App\Values\ProfileKey',
+                    'key' => 'App\Profiles\Data\ProfileKey',
                     'revision' => 'int',
                     'revisionReference' => 'string',
                 ],

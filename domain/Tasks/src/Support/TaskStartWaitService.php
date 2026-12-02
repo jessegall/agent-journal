@@ -6,11 +6,11 @@ namespace Domain\Tasks\Support;
 
 use App\Support\ActorReference;
 use Domain\Tasks\Contracts\TaskWaitResolver;
+use Domain\Tasks\Data\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskStartWait;
-use Domain\Tasks\Values\TaskWaitLink;
 
 /**
  * Agents' waits to start a task: one is kept when an agent's start is refused on unfinished prerequisites, and read

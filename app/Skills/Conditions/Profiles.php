@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Skills\Conditions;
 
+use App\Profiles\Data\ProfileKey;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Values\ConditionResult;
-use App\Skills\Values\SkillContext;
-use App\Values\ProfileKey;
+use App\Skills\Data\ConditionResult;
+use App\Skills\Data\SkillContext;
 
 /**
  * Matches a session started with one of these profiles, by stable key; a profile-free session never matches.

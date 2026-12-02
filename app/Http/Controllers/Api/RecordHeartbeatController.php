@@ -8,8 +8,8 @@ use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Api\Agents\RecordHeartbeatPayload;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Data\ApiAccepted;
 use App\Support\AgentContext;
-use App\Values\ApiAccepted;
 
 /**
  * Records the calling session's heartbeat.

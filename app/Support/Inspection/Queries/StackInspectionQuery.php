@@ -6,11 +6,11 @@ namespace App\Support\Inspection\Queries;
 
 use App\Models\Agents\AgentStackRow;
 use App\Models\Drivers\HookCall;
+use App\States\Data\StackTarget;
 use App\States\StackRestorer;
 use App\Support\Inspection\Contracts\StackInspectionQuery as StackInspectionQueryContract;
 use App\Support\Inspection\InspectedCall;
 use App\Support\Inspection\StackInspection;
-use App\Values\StackTarget;
 
 /**
  * The named read a signed-in user makes of any agent's stack: an explicit authorized query, never the calling agent's

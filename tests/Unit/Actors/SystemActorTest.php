@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Actors;
 
-use App\Access\Values\OwnerAuthority;
+use App\Access\Data\OwnerAuthority;
 use App\Actors\ActorStore;
 use App\Actors\SystemActor;
 use App\Exceptions\InvalidActorText;

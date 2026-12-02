@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Processes;
 
 use App\Processes\Commands\VerifyRestoredOutput\VerifyRestoredOutputCommand;
-use App\Processes\Values\RestoredCaptures;
+use App\Processes\Data\RestoredCaptures;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

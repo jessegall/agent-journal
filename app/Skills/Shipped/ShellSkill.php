@@ -7,7 +7,7 @@ namespace App\Skills\Shipped;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Values\SkillSections;
+use App\Skills\Data\SkillSections;
 
 /**
  * Core's shell skill for running commands and reading their output, written in resources/skills/core/shell.md.

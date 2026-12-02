@@ -6,9 +6,9 @@ namespace App\Processes;
 
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ReaderRevision;
+use App\Processes\Data\ReaderCheckpoint;
+use App\Processes\Data\ReplayedOutput;
 use App\Processes\Declarations\VerificationContract;
-use App\Processes\Values\ReaderCheckpoint;
-use App\Processes\Values\ReplayedOutput;
 
 /**
  * Replays a reader revision over every stream a part wrote, from its stored committed chunks, as a proof and an

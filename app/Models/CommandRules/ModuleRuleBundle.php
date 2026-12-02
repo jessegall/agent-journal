@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\CommandRules;
 
+use App\CommandRules\Data\RuleBundle;
 use App\Concerns\BoundedReads;
 use App\Concerns\InsertsAbsentRows;
 use App\Concerns\Linkable;
@@ -13,7 +14,6 @@ use App\Models\Support\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
-use App\Values\RuleBundle;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

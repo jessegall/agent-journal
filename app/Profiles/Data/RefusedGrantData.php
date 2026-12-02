@@ -6,7 +6,6 @@ namespace App\Profiles\Data;
 
 use App\Access\Contracts\Policy;
 use App\Agents\Enums\AccessType;
-use App\Profiles\Values\RefusedGrant;
 use Spatie\LaravelData\Data;
 
 /**

@@ -11,10 +11,10 @@ use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\SubagentJob;
 use App\Sessions\Contracts\CurrentSession;
 use App\States\AgentStacks;
+use App\States\Data\StackTarget;
 use App\States\StartPayloads\SubagentWaitStart;
 use App\States\StateBuilder;
 use App\States\SubagentWaitState;
-use App\Values\StackTarget;
 
 final readonly class WaitForSubagentsHandler implements CommandHandler
 {

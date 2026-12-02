@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Models\Records\SettingsRecord;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileKey;
+use App\Scripts\Data\ScriptSource;
 use App\Settings\CoreSettings;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
 use App\Settings\SettingRegistry;
-use App\Values\ProfileBase;
-use App\Values\ProfileKey;
-use App\Values\ScriptSource;
 use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -42,7 +42,7 @@ final class JournalProfilesTest extends TestCase
 
     public function test_the_built_in_profiles_are_installed_only_when_asked(): void
     {
-        $main = ProfileKey::from('agent');
+        $main = ProfileKey::fromString('agent');
         $this->assertThrows(fn () => $this->journal->assertProfileActive($main));
 
         $this->journal->installProfiles()->assertProfileActive($main);
@@ -50,7 +50,7 @@ final class JournalProfilesTest extends TestCase
 
     public function test_a_saved_draft_and_an_activated_profile_read_back_as_their_saved_revision(): void
     {
-        $draft = ProfileKey::from('draft-test');
+        $draft = ProfileKey::fromString('draft-test');
         $reviewer = TestProposals::profile('journal-reviewer', ProfileBase::readOnlySubagent(), 'Review the change.');
 
         $this->journal->savedProfileDraft($draft, new ScriptSource('first'))->savedProfileDraft(

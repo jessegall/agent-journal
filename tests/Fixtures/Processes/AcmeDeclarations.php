@@ -13,21 +13,21 @@ use App\CommandRules\Enums\OutputEncoding;
 use App\CommandRules\Enums\StreamUse;
 use App\CommandRules\Enums\SummaryRule;
 use App\CommandRules\Enums\ToolType;
-use App\CommandRules\Values\EmptyRunPolicy;
-use App\CommandRules\Values\ExitBranch;
-use App\CommandRules\Values\ExitPolicy;
-use App\CommandRules\Values\ProgramSpellings;
-use App\CommandRules\Values\ProposedRule;
-use App\CommandRules\Values\RuleExample;
-use App\CommandRules\Values\RuleScope;
+use App\CommandRules\Data\EmptyRunPolicy;
+use App\CommandRules\Data\ExitBranch;
+use App\CommandRules\Data\ExitPolicy;
+use App\CommandRules\Data\ProgramSpellings;
+use App\CommandRules\Data\ProposedRule;
+use App\CommandRules\Data\RuleExample;
+use App\CommandRules\Data\RuleScope;
 use App\Processes\Declarations\VerificationContract;
-use App\Processes\Values\ExecutableBinding;
-use App\Values\ArgumentGrammar;
-use App\Values\CommandClassSet;
-use App\Values\CommandRule;
-use App\Values\OutputContract;
-use App\Values\ProgressPolicy;
-use App\Values\ReaderReference;
+use App\Processes\Data\ExecutableBinding;
+use App\CommandRules\Data\ArgumentGrammar;
+use App\CommandRules\Data\CommandClassSet;
+use App\CommandRules\Data\CommandRule;
+use App\CommandRules\Data\OutputContract;
+use App\CommandRules\Data\ProgressPolicy;
+use App\CommandRules\Data\ReaderReference;
 
 /**
  * The hypothetical acme verify check as a project declaration with its proven exits.

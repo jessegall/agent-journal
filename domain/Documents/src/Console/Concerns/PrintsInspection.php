@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Console\Concerns;
 
-use App\Values\CommandReport;
+use App\Processes\Data\CommandReport;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Enums\EditingStatus;
 

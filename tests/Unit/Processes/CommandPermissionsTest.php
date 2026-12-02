@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
+use App\CommandRules\Data\CommandClassSet;
+use App\CommandRules\Data\CommandPattern;
+use App\CommandRules\Data\CommandPermissions;
 use App\CommandRules\Enums\CommandClass;
-use App\Sessions\Values\ProcessGrants;
-use App\Values\CommandClassSet;
-use App\Values\CommandPattern;
-use App\Values\CommandPermissions;
+use App\Sessions\Data\ProcessGrants;
 use Tests\TestCase;
 
 /**

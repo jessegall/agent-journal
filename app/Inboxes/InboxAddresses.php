@@ -6,7 +6,7 @@ namespace App\Inboxes;
 
 use App\Actors\Contracts\ActorLabels;
 use App\Inboxes\Contracts\InboxLookup;
-use App\Inboxes\Values\InboxMembers;
+use App\Inboxes\Data\InboxMembers;
 use App\Models\Inboxes\Inbox;
 use App\Models\Inboxes\InboxMember;
 use App\Models\Inboxes\InboxMemberSet;

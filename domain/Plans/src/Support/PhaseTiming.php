@@ -10,13 +10,13 @@ use App\Contracts\Work\ActorStackSessions;
 use App\Support\AssigneeIdentity;
 use App\Support\IdListPage;
 use App\Time\Contracts\VerificationTiming;
-use App\Time\Values\TimingVerdict;
+use App\Time\Data\TimingVerdict;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Values\TaskSummary;
+use Domain\Tasks\Data\TaskSummary;
 
 /**
  * Holds an agent's tests and checks while the current phase of a started plan it holds still has open or started

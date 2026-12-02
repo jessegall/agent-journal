@@ -6,13 +6,13 @@ namespace App\Bus\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Bus\Contracts\RetriedConflict;
+use App\Bus\Data\CommandOutcome;
+use App\Bus\Data\CommandTransactionRun;
 use App\Bus\Exceptions\CommandRetryExhausted;
 use App\Bus\Pipes\EnterTransaction;
 use App\Bus\Pipes\JoinOpenTransaction;
 use App\Bus\Pipes\RunCommand;
 use App\Bus\Pipes\StartTransaction;
-use App\Bus\Values\CommandOutcome;
-use App\Bus\Values\CommandTransactionRun;
 use App\Pipelines\Support\Step;
 use App\Support\StackOperationDeadline;
 use Illuminate\Database\QueryException;

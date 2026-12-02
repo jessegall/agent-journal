@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\StateEvents;
 
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * The selected results for one target, in call order.

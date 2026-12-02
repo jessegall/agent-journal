@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Problems\Contracts;
 
-use App\Problems\Values\ProblemHandoffConversation;
+use App\Problems\Data\ProblemHandoffConversation;
 use App\Support\ActorReference;
 
 /**

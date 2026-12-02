@@ -6,7 +6,7 @@ namespace App\Access\StateEvents;
 
 use App\Contracts\Events\Event;
 use App\Exceptions\StackTargetRefused;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use Illuminate\Support\Str;
 use PhpOption\Option;
 

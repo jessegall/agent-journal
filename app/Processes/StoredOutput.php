@@ -7,8 +7,8 @@ namespace App\Processes;
 use App\Models\Runs\OutputChunk;
 use App\Models\Runs\PartRun;
 use App\Processes\Contracts\StoredOutput as StoredOutputContract;
+use App\Processes\Data\OutputFrame;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Values\OutputFrame;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Collection;
 

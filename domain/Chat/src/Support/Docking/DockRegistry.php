@@ -10,8 +10,8 @@ use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDocks;
+use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;
-use Domain\Chat\Values\DockDefinition;
 use Illuminate\Container\Attributes\Singleton;
 
 /**

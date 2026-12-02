@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\OpenSubagentSession\OpenSubagentSessionCommand;
-use App\Agents\Values\AdmittedSubagentPolicy;
+use App\Agents\Data\AdmittedSubagentPolicy;
 use App\Bus\Enums\CommandEntry;
 use App\Events\Sessions\TurnWorkArrived;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\SubagentAssignment;
 use App\Models\Agents\SubagentJob;
+use App\Profiles\Data\DelegationPolicy;
 use App\Support\ActorReference;
-use App\Values\DelegationPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsCommand;

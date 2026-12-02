@@ -6,14 +6,14 @@ namespace Domain\Plans\Contracts;
 
 use App\CommandRules\Enums\ReadView;
 use App\Exceptions\AgentActorRequired;
+use Domain\Plans\Data\AssignedPlanFilters;
+use Domain\Plans\Data\AssignedPlanList;
+use Domain\Plans\Data\PhaseDetails;
+use Domain\Plans\Data\PlanDetails;
+use Domain\Plans\Data\PlanFilters;
+use Domain\Plans\Data\PlanList;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PlanMissing;
-use Domain\Plans\Values\AssignedPlanFilters;
-use Domain\Plans\Values\AssignedPlanList;
-use Domain\Plans\Values\PhaseDetails;
-use Domain\Plans\Values\PlanDetails;
-use Domain\Plans\Values\PlanFilters;
-use Domain\Plans\Values\PlanList;
 
 /**
  * One page of plan cards for whoever acts in this request, with the selected plan; every agent and the user read every

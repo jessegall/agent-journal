@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Bus\Data\TransactionOptions;
 use App\Bus\Enums\TransactionIsolation;
-use App\Bus\Values\TransactionOptions;
 use Closure;
 use Illuminate\Database\DatabaseManager;
 

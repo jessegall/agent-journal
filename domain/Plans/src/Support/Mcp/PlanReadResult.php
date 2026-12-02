@@ -11,8 +11,8 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
 use Domain\Plans\Contracts\PlanResolver;
-use Domain\Plans\Values\PhaseDetails;
-use Domain\Plans\Values\PlanDetails;
+use Domain\Plans\Data\PhaseDetails;
+use Domain\Plans\Data\PlanDetails;
 
 /**
  * Presents the same plan details for the tool and resource.

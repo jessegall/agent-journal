@@ -4,24 +4,24 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Access\Values\ClassFact;
-use App\Access\Values\ShellNode;
-use App\Agents\Values\CommandPart;
+use App\Access\Data\ClassFact;
+use App\Access\Data\ShellNode;
+use App\Agents\Data\CommandPart;
 use App\Bus\Contracts\CommandClassifier;
+use App\CommandRules\Data\Classification;
+use App\CommandRules\Data\PartClassification;
 use App\CommandRules\Enums\CommandEffect;
 use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\ParseOutcome;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
+use App\Processes\Data\ExecutionContext;
+use App\Processes\Data\ShellCommand;
+use App\Processes\Data\ShellTree;
+use App\Processes\Data\Word;
 use App\Processes\Enums\PartJoin;
 use App\Processes\Enums\ShellDialect;
 use App\Support\Syntax\TreeParser;
-use App\Values\Classification;
-use App\Values\ExecutionContext;
-use App\Values\PartClassification;
-use App\Values\ShellCommand;
-use App\Values\ShellTree;
-use App\Values\Word;
 
 /**
  * Reads a shell line through the syntax tree and the classifier: each executable part gets its program, arguments,

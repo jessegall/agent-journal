@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Docker\Fixtures;
 
 use App\Drivers\Contracts\AgentDriver;
+use App\Drivers\Data\AgentRun;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
-use App\Drivers\Values\AgentRun;
 
 /**
  * A driver whose one step copies a file into the image, and whose program prints its prompt and its login file and

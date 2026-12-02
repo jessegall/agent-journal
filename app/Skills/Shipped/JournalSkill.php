@@ -7,7 +7,7 @@ namespace App\Skills\Shipped;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Values\SkillSections;
+use App\Skills\Data\SkillSections;
 
 /**
  * Core's journal skill, written in resources/skills/core/journal.md.

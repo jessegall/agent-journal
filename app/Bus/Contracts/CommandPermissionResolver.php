@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
+use App\CommandRules\Data\CommandPermissions;
 use App\Support\ActorReference;
-use App\Values\CommandPermissions;
 
 /**
  * What the current session, or a given actor, may run.

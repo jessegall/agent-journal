@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Models\Sessions;
 
+use App\Access\Data\AccessPolicy;
 use App\Agents\Enums\ProjectAccess;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Models\Agents\AgentSession;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Profiles\Data\DelegationPolicy;
 use App\Records\Contracts\ReadableModel;
+use App\Sessions\Data\ExecutionPolicy;
+use App\Sessions\Data\FrozenGrant;
+use App\Sessions\Data\FrozenWorkspace;
+use App\Sessions\Data\StartPolicy;
+use App\Sessions\Data\StopConditions;
 use App\Sessions\Exceptions\SessionPolicyFrozen;
-use App\Sessions\Values\ExecutionPolicy;
-use App\Sessions\Values\FrozenGrant;
-use App\Sessions\Values\FrozenWorkspace;
-use App\Sessions\Values\StartPolicy;
-use App\Sessions\Values\StopConditions;
-use App\Values\AccessPolicy;
-use App\Values\DelegationPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;

@@ -6,8 +6,8 @@ namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipes\Run\NameAdmission;
+use App\Processes\Data\CommandReport;
 use App\Support\Run\RunStart;
-use App\Values\CommandReport;
 
 /**
  * Runs the admission the command was named.

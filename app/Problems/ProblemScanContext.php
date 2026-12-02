@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Problems;
 
-use App\Problems\Values\InstallationProblemSnapshot;
+use App\Problems\Data\InstallationProblemSnapshot;
 use Carbon\CarbonImmutable;
 
 /**

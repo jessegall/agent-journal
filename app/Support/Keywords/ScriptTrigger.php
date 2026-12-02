@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Keywords;
 
 use App\Scripts\Contracts\ScriptTrigger as ScriptTriggerContract;
-use App\Scripts\Values\TriggerPolicy;
+use App\Scripts\Data\TriggerPolicy;
 
 final readonly class ScriptTrigger implements ScriptTriggerContract
 {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Records\Contracts;
 
 use App\Exceptions\RecordUnavailable;
+use App\Projects\Data\ProjectOwner;
 use App\Support\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
@@ -13,7 +14,6 @@ use App\Support\ShareRecords;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
-use App\Values\ProjectOwner;
 
 /**
  * What the owner of a shareable record type answers for sharing, through its own public-disclosure queries: the

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine;
 
+use App\Access\Data\TrustedEntryAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
 use App\Bus\CommandEntrance;
@@ -15,7 +16,6 @@ use App\Support\ActorReference;
 use App\Support\ContainerScope;
 use App\Support\StackOperationDeadline;
 use App\Time\Contracts\MonotonicClock;
-use App\Values\TrustedEntryAuthority;
 use Closure;
 use Illuminate\Contracts\Foundation\Application;
 

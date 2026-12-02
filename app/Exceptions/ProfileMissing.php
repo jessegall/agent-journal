@@ -9,7 +9,7 @@ use App\Concerns\RendersRefusal;
 use App\Contracts\Refusals\CodedRefusal;
 use App\Engine\Enums\RefusalCode;
 use App\Exceptions\Concerns\ThrowsLater;
-use App\Values\ProfileKey;
+use App\Profiles\Data\ProfileKey;
 use RuntimeException;
 
 /**

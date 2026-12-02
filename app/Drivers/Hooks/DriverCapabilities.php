@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks;
 
+use App\Agents\Data\AgentText;
 use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Exceptions\UnsupportedHook;
 use App\States\AgentStack;
 use App\States\HookAnswer;
 use App\Support\Decisions\Decision;
-use App\Values\AgentText;
 
 /**
  * What the journal's contract with one driver covers: the reply schema it was written against, the hooks it maps and

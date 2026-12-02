@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\States;
 
+use App\Agents\Data\AgentText;
 use App\States\AgentState;
+use App\States\Data\StackTarget;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
-use App\Values\AgentText;
-use App\Values\StackTarget;
 use Domain\Rules\Support\States\RulesState;
 use Domain\Rules\Tests\Fixtures\RuleFixtures;
 use Domain\Rules\Tests\TestCase;

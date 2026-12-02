@@ -11,10 +11,10 @@ use App\Exceptions\FileMissing;
 use App\Exceptions\FileUnreadable;
 use App\Files\Contracts\Files;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
+use App\Profiles\Data\DraftExpectations;
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\Values\DraftExpectations;
-use App\Values\ProfileKey;
-use App\Values\ScriptSource;
+use App\Scripts\Data\ScriptSource;
 use Illuminate\Console\Command;
 use JsonException;
 
@@ -27,7 +27,7 @@ final class ImportProfileDraftCommand extends Command
     public function handle(ConsoleOwner $owner, CommandBus $commands, Files $files): int
     {
         return $owner->within(function () use ($commands, $files): int {
-            $profile = ProfileKey::from((string) $this->argument('profile'));
+            $profile = ProfileKey::fromString((string) $this->argument('profile'));
             $expected = DraftExpectations::fromOptions([$profile->key.'='.(string) $this->argument('expected')]);
             $source = self::read($files, (string) $this->argument('source'));
             $definitions = self::readCommands($files, (string) $this->argument('commands'));

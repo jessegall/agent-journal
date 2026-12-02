@@ -9,8 +9,8 @@ use Domain\Plans\Http\Requests\PlanTaskRequest;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Contracts\TaskVisibility;
+use Domain\Tasks\Data\TaskSummary;
 use Domain\Tasks\Data\TaskText;
-use Domain\Tasks\Values\TaskSummary;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

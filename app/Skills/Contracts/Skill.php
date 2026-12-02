@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Contracts;
 
-use App\Skills\Values\SkillSections;
+use App\Skills\Data\SkillSections;
 
 /**
  * One skill: a stable key, a name, a short description, the condition that decides who receives it, and its sections,

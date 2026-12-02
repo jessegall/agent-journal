@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Contracts;
 
 use App\Exceptions\ModelMissing;
-use App\Values\ProjectOwner;
+use App\Projects\Data\ProjectOwner;
 
 /**
  * The project owner of each agent, read from its own row.

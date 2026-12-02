@@ -9,7 +9,7 @@ use App\Concerns\RendersRefusal;
 use App\Contracts\Refusals\CodedRefusal;
 use App\Engine\Enums\RefusalCode;
 use App\States\AgentState;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 

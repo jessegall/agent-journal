@@ -6,18 +6,18 @@ namespace Tests\Unit\Profiles;
 
 use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Files\Contracts\WorkspaceReader;
+use App\Profiles\Data\ProfileKey;
+use App\Projects\Data\WorkspaceReadReference;
+use App\Scripts\Data\ProfileRevisionReference;
+use App\Scripts\Data\ScriptContext;
 use App\Scripts\Exceptions\ScriptDefinitionRefused;
 use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;
-use App\Scripts\Values\ProfileRevisionReference;
-use App\Scripts\Values\ScriptContext;
+use App\States\Data\WorkReference;
 use App\Support\ActorReference;
 use App\Support\Bootstrappers\ScriptDefinitionsBootstrapper;
 use App\Support\DomainEntry;
 use App\Support\Objects\WorkspaceScriptObject;
-use App\Values\ProfileKey;
-use App\Values\WorkReference;
-use App\Values\WorkspaceReadReference;
 use Tests\Fixtures\Scripts\ExampleScriptObject;
 use Tests\Fixtures\Scripts\InvalidScriptObject;
 use Tests\Fixtures\Scripts\ScriptFixtureDomain;
@@ -80,7 +80,7 @@ final class ScriptDefinitionsTest extends TestCase
         return new ScriptContext(
             ActorReference::forUser('owner'),
             WorkReference::free('ask'),
-            new ProfileRevisionReference(ProfileKey::from('draft-test'), 1),
+            new ProfileRevisionReference(ProfileKey::fromString('draft-test'), 1),
             $trigger,
             new WorkspaceReadReference('workspace-read'),
         );

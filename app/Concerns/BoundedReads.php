@@ -7,7 +7,7 @@ namespace App\Concerns;
 use App\Exceptions\LazyLoadRefused;
 use App\Exceptions\ModelReadAllRefused;
 use App\Reads\ReadMeter;
-use App\Records\Values\ReadOrder;
+use App\Records\Data\ReadOrder;
 use App\Support\BoundedReadBuilder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 

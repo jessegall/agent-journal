@@ -7,8 +7,8 @@ namespace App\Resolvers;
 use App\Exceptions\StopCheckMissing;
 use App\Models\Sessions\StopCheck;
 use App\Processes\Contracts\StopEvidence as StopEvidenceContract;
-use App\Values\StopCheckReference;
-use App\Values\StopCheckResult;
+use App\Scripts\Data\StopCheckReference;
+use App\Scripts\Data\StopCheckResult;
 
 /**
  * Reads a stop attempt of the current session and its results from the records the host's command stored.

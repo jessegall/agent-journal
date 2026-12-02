@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks;
 
 use App\Contracts\Events\Event;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * An event whose payload can name a stack independently of the admitted scope.

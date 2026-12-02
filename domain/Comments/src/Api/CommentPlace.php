@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Api;
 
 use App\Records\Enums\TextAnchorType;
-use App\Values\TextRange;
+use App\Text\Data\TextRange;
 use Domain\Comments\Exceptions\CommentPlaceUnclear;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Max;

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Engine;
 
 use App\Contracts\Work\TickableState;
+use App\Engine\Data\ScanProgress;
+use App\Engine\Data\TickBatch;
+use App\Engine\Data\TickCandidate;
 use App\Engine\Exceptions\TickableStateMissing;
-use App\Engine\Values\ScanProgress;
-use App\Engine\Values\TickBatch;
-use App\Engine\Values\TickCandidate;
 use App\Models\Agents\AgentStackRow;
 use App\States\AgentState;
 use App\States\Contracts\Work\FinishingState;

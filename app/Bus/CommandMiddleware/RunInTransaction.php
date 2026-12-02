@@ -6,10 +6,10 @@ namespace App\Bus\CommandMiddleware;
 
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
+use App\Bus\Data\CommandOutcome;
+use App\Bus\Data\CommandTransactionRun;
 use App\Bus\Pipelines\RunCommandTransactionPipeline;
 use App\Bus\Transaction;
-use App\Bus\Values\CommandOutcome;
-use App\Bus\Values\CommandTransactionRun;
 use App\Pipelines\Support\PipelineRunner;
 use Closure;
 

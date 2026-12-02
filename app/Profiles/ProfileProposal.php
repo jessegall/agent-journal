@@ -6,14 +6,14 @@ namespace App\Profiles;
 
 use App\Agents\Enums\ExecutionModeType;
 use App\Profiles\Data\PolicyOverrideData;
+use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileConfigurationData;
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProposedProfileData;
 use App\Profiles\Data\ProposedStopConditionData;
 use App\Profiles\Data\RefusedGrantData;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\ProfileProposalRefused;
-use App\Values\ProfileBase;
-use App\Values\ProfileKey;
 use Spatie\LaravelData\Exceptions\CannotCastEnum;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;
@@ -121,7 +121,7 @@ final readonly class ProfileProposal
         $base = ProfileBase::of($fields->base);
 
         return new ProposedProfile(
-            ProfileKey::from($key),
+            ProfileKey::fromString($key),
             $fields->label ?? $key,
             $base,
             $fields->instructions,

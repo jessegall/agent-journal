@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;

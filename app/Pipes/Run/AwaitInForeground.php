@@ -7,10 +7,10 @@ namespace App\Pipes\Run;
 use App\Api\Processes\ProcessApi;
 use App\Bus\Contracts\Pipe;
 use App\Processes\AgentRunReplyService;
+use App\Processes\Data\CommandReport;
 use App\Support\Run\ForegroundAttachment;
 use App\Support\Run\PendingAdmission;
 use App\Support\Run\RunCustodian;
-use App\Values\CommandReport;
 
 /**
  * Runs the admission under the host's custodian and waits on it in the foreground, as the session's bridge asks.

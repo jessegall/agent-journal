@@ -13,19 +13,19 @@ use App\Models\Concerns\PreventsRevisionUpdates;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Profiles\Data\ProfileAuthorization;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileDefinition;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileScript;
+use App\Profiles\Data\ProfileSnapshot;
+use App\Profiles\Data\ProfileStartPolicy;
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\ProfileSnapshots;
 use App\Records\Contracts\ReadableModel;
+use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\ScriptSource;
 use App\Support\ActorReference;
-use App\Values\CompiledScript;
-use App\Values\ProfileBase;
-use App\Values\ProfileDefinition;
-use App\Values\ProfileKey;
-use App\Values\ProfileScript;
-use App\Values\ProfileSnapshot;
-use App\Values\ProfileStartPolicy;
-use App\Values\ScriptSource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -145,7 +145,7 @@ final class ProfileRevision extends JournalModel implements ReadableModel
         return self::query()
             ->ofProfile($profile)
             ->whereKey($profile->current_revision_id)
-            ->firstOr(ProfileMissing::throwing()->for(ProfileKey::from($profile->key)));
+            ->firstOr(ProfileMissing::throwing()->for(ProfileKey::fromString($profile->key)));
     }
 
     /**

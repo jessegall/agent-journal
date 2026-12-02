@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Files;
 
 use App\Exceptions\CodeReadOutsideProject;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
 use App\Support\ProjectCode;
-use App\Values\FilePath;
 use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\TestCase;
 

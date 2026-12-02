@@ -6,8 +6,8 @@ namespace App\Events\Hooks;
 
 use App\Access\Contracts\AuthoritySource;
 use App\Bus\Contracts\Command;
+use App\States\Data\StackTarget;
 use App\Support\ActorReference;
-use App\Values\StackTarget;
 
 /**
  * A state answered a hook or a moment of its frame's life with a command, which runs under the actor and authority

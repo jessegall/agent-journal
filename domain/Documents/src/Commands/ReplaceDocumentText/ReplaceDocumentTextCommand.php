@@ -7,9 +7,9 @@ namespace Domain\Documents\Commands\ReplaceDocumentText;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Support\Command;
+use Domain\Documents\Data\DraftReference;
+use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\Policies\DocumentPolicy;
-use Domain\Documents\Values\DraftReference;
-use Domain\Documents\Values\DraftTarget;
 
 /**
  * Replaces one exact piece of a draft, which must appear exactly once.

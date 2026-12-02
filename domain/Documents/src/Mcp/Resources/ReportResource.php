@@ -6,7 +6,7 @@ namespace Domain\Documents\Mcp\Resources;
 
 use App\Access\Contracts\ReadGrant;
 use App\Mcp\Contracts\JobPermissionReader;
-use App\Values\ReadRequest;
+use App\Reads\Data\ReadRequest;
 use Domain\Documents\Contracts\Reports\ReportReader as ReportReaderContract;
 use Domain\Documents\Mcp\Tools\ReadReportTool;
 use Domain\Documents\Resolvers\ReportReader;

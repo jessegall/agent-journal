@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Inputs\Data;
+
+use App\Drivers\Hooks\Enums\ContextStartType;
+use Spatie\LaravelData\Dto;
+
+final class SessionStartDetails extends Dto
+{
+    public function __construct(
+        public readonly string $vendorSessionId,
+        public readonly ContextStartType $source,
+        public readonly string|null $transcriptPath,
+    ) {}
+}

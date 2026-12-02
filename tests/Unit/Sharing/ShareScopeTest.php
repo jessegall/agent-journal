@@ -6,13 +6,13 @@ namespace Tests\Unit\Sharing;
 
 use App\Exceptions\RecordUnavailable;
 use App\Models\Records\Link;
+use App\Projects\Data\ProjectOwner;
 use App\Reads\Contracts\ReadMeter;
 use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Support\ShareBudget;
 use App\Sharing\Support\ShareRecordRegistry;
 use App\Sharing\Support\ShareScopeFinder;
 use App\Support\RecordIdentity;
-use App\Values\ProjectOwner;
 use Carbon\CarbonImmutable;
 use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\Binders\BindersDomain;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Reads;
 
+use App\Bus\Data\TransactionOptions;
 use App\Bus\Transaction;
-use App\Bus\Values\TransactionOptions;
 use Closure;
 
 /**

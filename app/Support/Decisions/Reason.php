@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Decisions;
 
-use App\Values\AgentText;
+use App\Agents\Data\AgentText;
 
 /**
  * The text an agent reads when a state denies a hook or holds its stop.

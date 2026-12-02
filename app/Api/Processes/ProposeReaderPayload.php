@@ -6,9 +6,9 @@ namespace App\Api\Processes;
 
 use App\Attributes\Api\Endpoint;
 use App\Attributes\Api\InPath;
+use App\CommandRules\Data\ReaderDefinition;
 use App\Contracts\Domains\ApiPayload;
 use App\Processes\Enums\ApiEffect;
-use App\Values\ReaderDefinition;
 use Spatie\LaravelData\Attributes\FromRouteParameter;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Min;

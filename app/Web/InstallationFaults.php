@@ -7,9 +7,9 @@ namespace App\Web;
 use App\Exceptions\FileMissing;
 use App\Exceptions\FileUnreadable;
 use App\Files\Contracts\Files;
+use App\Files\Data\FilePath;
+use App\Problems\Data\InstallationProblemSnapshot;
 use App\Problems\Exceptions\InvalidInstallationSnapshot;
-use App\Problems\Values\InstallationProblemSnapshot;
-use App\Values\FilePath;
 use Carbon\CarbonImmutable;
 use Psr\Log\LoggerInterface;
 

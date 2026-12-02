@@ -6,12 +6,12 @@ namespace App\Processes\Grammar\Syntax;
 
 use App\CommandRules\Enums\TokenType;
 use App\CommandRules\Enums\WordSegmentType;
+use App\Processes\Data\Word;
 use App\Processes\Enums\ShellDialect;
+use App\Processes\Grammar\Data\SourceRange;
+use App\Processes\Grammar\Data\WordSegment;
 use App\Processes\Grammar\Exceptions\ShellLineUnreadable;
-use App\Processes\Grammar\Values\SourceRange;
-use App\Processes\Grammar\Values\WordSegment;
 use App\Support\Syntax\WordBuilder;
-use App\Values\Word;
 
 /**
  * Reads one shell word, preserving its quoting, escapes and expansions.

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Grammar\UnparsedCommand;
 use App\Processes\Grammar\UnparsedOptionStatement;
-use App\Values\AgentText;
 
 /**
  * Notes why the shell option statement at the cursor is not supported, before it is read as a simple command.

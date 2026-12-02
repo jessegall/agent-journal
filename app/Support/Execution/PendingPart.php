@@ -9,10 +9,10 @@ use App\CommandRules\Enums\StepType;
 use App\Pipelines\RunBuiltinPipeline;
 use App\Pipelines\RunExternalPartPipeline;
 use App\Pipes\Supervision\AssignVariables;
+use App\Processes\Data\ExecutionContext;
+use App\Processes\Data\PlanStep;
+use App\Processes\Data\PlanWord;
 use App\Processes\Execution\RunState;
-use App\Processes\Values\PlanStep;
-use App\Processes\Values\PlanWord;
-use App\Values\ExecutionContext;
 
 /**
  * One builtin or external part: its command substitutions run first, each output kept under its syntax node to stand

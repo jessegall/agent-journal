@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Mcp\Tools\ProjectsListTool;
-use App\Projects\Values\NoProject;
+use App\Projects\Data\NoProject;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;

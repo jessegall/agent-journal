@@ -6,12 +6,12 @@ namespace Tests\Unit\Files;
 
 use App\Exceptions\FileMissing;
 use App\Files\Contracts\Files;
+use App\Files\Data\Depth;
+use App\Files\Data\FilePath;
+use App\Files\Data\FolderEntry;
 use App\Files\Enums\Place;
-use App\Files\Values\Depth;
 use App\Navigation\Exceptions\FolderClosed;
 use App\Navigation\Exceptions\LinkLeavesPlace;
-use App\Values\FilePath;
-use App\Values\FolderEntry;
 use RuntimeException;
 use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\TestCase;

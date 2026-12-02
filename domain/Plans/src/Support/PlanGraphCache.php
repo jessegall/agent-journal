@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use Domain\Plans\Values\PlanGraphUndo;
+use Domain\Plans\Data\PlanGraphUndo;
 use Domain\Tasks\Data\TaskGraphSuggestion;
 use Illuminate\Contracts\Cache\Repository;
 use PhpOption\None;

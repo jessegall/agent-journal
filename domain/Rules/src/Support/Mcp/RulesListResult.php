@@ -9,8 +9,8 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
 use Domain\Rules\Contracts\RuleResolver;
+use Domain\Rules\Data\RuleFilters;
 use Domain\Rules\Enums\RuleStatus;
-use Domain\Rules\Values\RuleFilters;
 
 final readonly class RulesListResult
 {

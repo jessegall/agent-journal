@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Sessions\Contracts;
 
 use App\Exceptions\ProfileMissing;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileSnapshot;
 use App\Sessions\Exceptions\ProfileRetired;
-use App\Values\ProfileKey;
-use App\Values\ProfileSnapshot;
 
 /**
  * Reads the current revision of a profile by its stable key.

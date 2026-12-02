@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Scripts\Contracts;
 
-use App\Values\BooleanOperand;
-use App\Values\NamedCommand;
-use App\Values\StepOutcome;
+use App\Engine\Data\StepOutcome;
+use App\Scripts\Data\BooleanOperand;
+use App\Scripts\Data\NamedCommand;
 
 interface ScriptExecution
 {

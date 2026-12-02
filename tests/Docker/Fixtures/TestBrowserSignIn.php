@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Docker\Fixtures;
 
+use App\Accounts\Data\SignInCard;
+use App\Accounts\Data\SignInChallenge;
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\Contracts\ContainerSignIn;
-use App\Values\SignInCard;
-use App\Values\SignInChallenge;
 
 /**
  * The test driver's browser sign-in: its login prints a sign-in page and a code, waits for the code the user pastes

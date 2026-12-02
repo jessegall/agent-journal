@@ -14,7 +14,7 @@ use App\Support\ShareRecords;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
-use App\Values\ProjectOwner;
+use App\Projects\Data\ProjectOwner;
 
 /**
  * Discloses pamphlets but not their notes, and answers every pamphlet as one fixed published card with no linked

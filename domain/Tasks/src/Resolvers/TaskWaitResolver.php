@@ -9,10 +9,10 @@ use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Contracts\TaskWaitResolver as TaskWaitResolverContract;
+use Domain\Tasks\Data\TaskWaitLink;
+use Domain\Tasks\Data\TaskWaits;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
-use Domain\Tasks\Values\TaskWaitLink;
-use Domain\Tasks\Values\TaskWaits;
 
 /**
  * Reads the waits between tasks with a fixed number of queries: the waits, then the other tasks of the page in one

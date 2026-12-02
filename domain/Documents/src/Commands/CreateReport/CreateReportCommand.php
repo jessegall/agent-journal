@@ -8,12 +8,12 @@ use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Attributes\Validation\OneLine;
 use App\Projects\Contracts\ProjectCommand;
+use App\Projects\Data\ProjectOwner;
 use App\Support\Command;
 use App\Support\RecordIdentity;
-use App\Values\ProjectOwner;
+use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Policies\ReportPolicy;
-use Domain\Documents\Values\CreatedRecord;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
 

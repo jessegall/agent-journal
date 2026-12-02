@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Access\Values\ShellNode;
+use App\Access\Data\ShellNode;
 use App\CommandRules\Enums\AnalysisLimit;
 use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\ParseOutcome;
-use App\Values\ShellTree;
+use App\Processes\Data\ShellTree;
 use Tests\Support\Processes\ParsesBashLines;
 use Tests\Support\TestText;
 use Tests\TestCase;

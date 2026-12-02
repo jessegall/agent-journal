@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Support\Rules;
 
+use App\CommandRules\Data\ArgumentGrammar;
+use App\CommandRules\Data\CommandClassSet;
+use App\CommandRules\Data\CommandRule;
+use App\CommandRules\Data\OptionGrammar;
+use App\CommandRules\Data\ProgramSpellings;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\OperandType;
 use App\CommandRules\Enums\ToolType;
-use App\CommandRules\Values\ProgramSpellings;
-use App\Values\ArgumentGrammar;
-use App\Values\CommandClassSet;
-use App\Values\CommandRule;
-use App\Values\OptionGrammar;
 
 /**
  * Builds: their own purpose, Build, with the whole output kept; generating types is a

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures;
 
-use App\Inboxes\Values\InboxMembers;
+use App\Inboxes\Data\InboxMembers;
 use App\Models\Inboxes\Inbox;
 use App\Models\Inboxes\InboxMemberSet;
 use App\Models\Messages\Message;

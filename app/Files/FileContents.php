@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Files;
 
-use App\Files\Values\FileStat;
-use App\Files\Values\KeptDigest;
-use App\Files\Values\KeptFile;
+use App\Files\Data\FileStat;
+use App\Files\Data\KeptDigest;
+use App\Files\Data\KeptFile;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Container\Attributes\Config;

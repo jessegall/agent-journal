@@ -8,7 +8,7 @@ use App\CommandRules\Enums\ReadView;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
-use App\Values\ReadRequest;
+use App\Reads\Data\ReadRequest;
 use Domain\Plans\Support\Mcp\PlanReadResult;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;

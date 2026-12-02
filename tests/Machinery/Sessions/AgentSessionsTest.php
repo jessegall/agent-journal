@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Sessions;
 
-use App\Agents\Values\AdmittedSubagentPolicy;
+use App\Agents\Data\AdmittedSubagentPolicy;
 use App\Exceptions\StartRefused;
 use App\Models\Agents\Agent;
 use App\Models\Agents\SubagentAssignment;
@@ -12,14 +12,14 @@ use App\Models\Agents\SubagentJob;
 use App\Models\Profiles\ProfileRevision;
 use App\Models\Sessions\SessionPolicy;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
+use App\Profiles\Data\DelegationPolicy;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileKey;
 use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\SessionPolicyReader;
-use App\Sessions\Values\StartPolicy;
-use App\Sessions\Values\SubagentJobBinding;
+use App\Sessions\Data\StartPolicy;
+use App\Sessions\Data\SubagentJobBinding;
 use App\Support\ActorReference;
-use App\Values\DelegationPolicy;
-use App\Values\ProfileBase;
-use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -38,7 +38,7 @@ final class AgentSessionsTest extends TestCase
     public function test_a_start_freezes_its_profile_revisions_policy(): void
     {
         $session = $this->journal->owner()->createAgent('Main')->latestSession()->sole();
-        $current = ProfileRevision::findCurrentOf($this->journal->profileCalled(ProfileKey::from('agent')))->revision;
+        $current = ProfileRevision::findCurrentOf($this->journal->profileCalled(ProfileKey::fromString('agent')))->revision;
 
         $policy = $this->app->make(SessionPolicyReader::class)->policyFor($session->id);
 
@@ -81,7 +81,7 @@ final class AgentSessionsTest extends TestCase
 
         $this->assertSame(
             [true, false, 2],
-            [$rights->permits(ProfileKey::from('journal-researcher')), $rights->permits(ProfileKey::from('lead')), $rights->directLimit],
+            [$rights->permits(ProfileKey::fromString('journal-researcher')), $rights->permits(ProfileKey::fromString('lead')), $rights->directLimit],
         );
     }
 
@@ -123,7 +123,7 @@ final class AgentSessionsTest extends TestCase
     public function test_a_retired_revision_starts_no_session(): void
     {
         $this->journal->owner()->idleAgent('Main')->openSession('Main', 'First');
-        $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::from('agent')]));
+        $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));
         $this->expectException(StartRefused::class);
 
         $this->journal->openSession('Main', 'Second');

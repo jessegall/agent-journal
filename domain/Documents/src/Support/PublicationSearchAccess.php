@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Search\Values\OpenAction;
-use App\Search\Values\RecordLocation;
+use App\Search\Data\OpenAction;
+use App\Search\Data\RecordLocation;
 use App\Support\ReadToolSearchAccess;
-use Domain\Documents\Values\PublicationLocation;
+use Domain\Documents\Data\PublicationLocation;
 
 /**
  * Who may search a published text, a document or a report, through its read tool: a hit opens through that tool,

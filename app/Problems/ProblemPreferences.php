@@ -6,8 +6,8 @@ namespace App\Problems;
 
 use App\Models\Problems\Problem;
 use App\Models\Problems\ProblemIgnore;
+use App\Problems\Data\ProblemVersion;
 use App\Problems\Exceptions\ProblemRefused;
-use App\Problems\Values\ProblemVersion;
 use App\Support\ActorReference;
 use Illuminate\Database\Eloquent\Collection;
 

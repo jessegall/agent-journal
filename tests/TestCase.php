@@ -15,7 +15,7 @@ use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
 use App\Models\Projects\Project;
 use App\Processes\OutputRecorder;
-use App\Projects\Values\ProjectWorkspace;
+use App\Projects\Data\ProjectWorkspace;
 use App\Support\Domain;
 use App\Support\DomainRegistry;
 use Database\Seeders\DatabaseSeeder;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes\Contracts;
 
 use App\Exceptions\InboxUnavailable;
-use App\Inboxes\Values\InboxMembers;
+use App\Inboxes\Data\InboxMembers;
 use App\Models\Inboxes\Inbox;
 use App\Support\ActorReference;
 

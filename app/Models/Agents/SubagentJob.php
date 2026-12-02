@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models\Agents;
 
+use App\Agents\Data\AdmittedSubagentPolicy;
+use App\Agents\Data\SubagentOutcome;
+use App\Agents\Data\SubagentPosition;
 use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Exceptions\SubagentJobClosed;
-use App\Agents\Values\AdmittedSubagentPolicy;
-use App\Agents\Values\SubagentOutcome;
-use App\Agents\Values\SubagentPosition;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Agents\SubagentJobAcknowledged;

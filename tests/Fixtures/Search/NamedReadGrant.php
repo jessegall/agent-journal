@@ -6,8 +6,8 @@ namespace Tests\Fixtures\Search;
 
 use App\Access\Contracts\ReadGrant;
 use App\Reads\Exceptions\ReadGrantRefused;
-use App\Values\AllowedNames;
-use App\Values\ReadRequest;
+use App\CommandRules\Data\AllowedNames;
+use App\Reads\Data\ReadRequest;
 
 /**
  * An agent's grant that allows exactly the reads it is given by name.

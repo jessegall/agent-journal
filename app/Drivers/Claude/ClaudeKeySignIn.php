@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Accounts\Data\SignInCard;
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\Contracts\PastedSignIn;
-use App\Values\SignInCard;
 
 /**
  * Signs in with an Anthropic API key, which Claude Code reads from its environment: the key is kept beside empty

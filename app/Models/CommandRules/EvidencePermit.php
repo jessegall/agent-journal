@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models\CommandRules;
 
+use App\CommandRules\Data\CommandRule;
+use App\CommandRules\Data\PermitLimits;
+use App\CommandRules\Data\PermittedLine;
 use App\CommandRules\Exceptions\EvidencePermitRefused;
-use App\CommandRules\Values\PermitLimits;
-use App\CommandRules\Values\PermittedLine;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Processes\EvidencePermitConsumed;
@@ -18,7 +19,6 @@ use App\Models\Support\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
-use App\Values\CommandRule;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

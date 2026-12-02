@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\Flyers;
 
 use App\Records\Contracts\ShareRecordContributor;
-use App\Records\Values\ShareRecordDefinition;
+use App\Records\Data\ShareRecordDefinition;
 use App\Support\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Domains\Pamphlets\PamphletShareProvider;

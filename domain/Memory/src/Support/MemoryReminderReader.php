@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Support;
 
+use App\Agents\Data\AgentText;
 use App\Support\ActorReference;
-use App\Values\AgentText;
 use Domain\Memory\Models\Memory;
 
 /**

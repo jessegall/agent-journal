@@ -10,6 +10,7 @@ use App\Events\Settings\SettingsChanged;
 use App\Exceptions\CommandTransactionMissing;
 use App\Models\Records\SettingsRecord;
 use App\Settings\Contracts\Setting;
+use App\Settings\Data\SettingsChange;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Enums\SettingTarget;
@@ -18,7 +19,6 @@ use App\Settings\Exceptions\SettingsConflict;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
-use App\Settings\Values\SettingsChange;
 use App\Support\Storage\SettingsDocument;
 
 /**

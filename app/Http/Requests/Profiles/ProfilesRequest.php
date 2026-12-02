@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Profiles;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteValue;
-use App\Values\ProfileKey;
+use App\Profiles\Data\ProfileKey;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -30,6 +30,6 @@ final class ProfilesRequest extends FormRequest
 
     public function shownKey(): ProfileKey
     {
-        return ProfileKey::from($this->routeText('profile'));
+        return ProfileKey::fromString($this->routeText('profile'));
     }
 }

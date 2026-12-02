@@ -7,7 +7,7 @@ namespace App\Mcp\Tools;
 use App\Api\Processes\ProposalReceived;
 use App\Bus\Attributes\Dispatches;
 use App\CommandRules\Commands\ProposeRuleDeclaration\ProposeRuleDeclarationCommand;
-use App\CommandRules\Values\ProposalReceipt;
+use App\CommandRules\Data\ProposalReceipt;
 use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;

@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Files;
 
 use App\Exceptions\FileUnreadable;
+use App\Files\Data\Depth;
+use App\Files\Data\FilePath;
+use App\Files\Data\FileStat;
+use App\Files\Data\FolderEntries;
+use App\Files\Data\FolderEntry;
+use App\Files\Data\WalkStep;
 use App\Files\Enums\EntryType;
 use App\Files\Exceptions\FolderLoop;
-use App\Files\Values\Depth;
-use App\Files\Values\FileStat;
-use App\Files\Values\FolderEntries;
-use App\Files\Values\WalkStep;
 use App\Navigation\Exceptions\FilePathInvalid;
-use App\Values\FilePath;
-use App\Values\FolderEntry;
 
 /**
  * Lists a folder no deeper than asked and expands a pattern one level per '*': links are listed and never entered,

@@ -11,7 +11,7 @@ use Domain\Plans\Exceptions\PhaseCheckRefused;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
 use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Values\TaskSummary;
+use Domain\Tasks\Data\TaskSummary;
 
 /**
  * Accepts a check result for a phase only through Core's one result gate: a current receipt (never an evidence run,

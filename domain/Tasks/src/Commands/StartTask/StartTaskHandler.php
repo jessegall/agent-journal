@@ -10,6 +10,7 @@ use App\Processes\Contracts\RunClaims;
 use App\Support\ActorReference;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskWaitResolver;
+use Domain\Tasks\Data\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskRunClaimed;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
@@ -18,7 +19,6 @@ use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Support\TaskGraphLock;
-use Domain\Tasks\Values\TaskWaitLink;
 use Generator;
 
 /**

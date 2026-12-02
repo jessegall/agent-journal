@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
+use App\Access\Data\StartProfileAuthority;
 use App\Models\Agents\Agent;
 use App\Profiles\BuiltInAuthorizations;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\ModelTier;
-use App\Values\ProfileBase;
-use App\Values\ProfileKey;
-use App\Values\ProfileSnapshot;
-use App\Values\StartProfileAuthority;
 use Illuminate\Container\Container;
 use Tests\Fixtures\Profiles\TestStartPolicies;
 
@@ -52,7 +52,7 @@ final class TestStartAuthority
     {
 
         return new StartProfileAuthority(ProfileSnapshot::from([
-            'key' => ProfileKey::from($type->key),
+            'key' => ProfileKey::fromString($type->key),
             'revision' => 1,
             'base' => $type,
             'instructions' => 'Work as the test asks.',

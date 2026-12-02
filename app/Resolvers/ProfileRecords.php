@@ -6,12 +6,12 @@ namespace App\Resolvers;
 
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileScript;
+use App\Profiles\Data\ProfileSnapshot;
 use App\Scripts\Contracts\ProfileScripts;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Sessions\Exceptions\ProfileRetired;
-use App\Values\ProfileKey;
-use App\Values\ProfileScript;
-use App\Values\ProfileSnapshot;
 
 /**
  * Reads profiles from their stored revisions: the current revision of a profile that is not retired.

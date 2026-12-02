@@ -10,13 +10,13 @@ use App\Exceptions\TargetHasNoText;
 use App\Exceptions\TextSelectionRefused;
 use App\Reads\Contracts\TextContent;
 use App\Reads\Contracts\TextResolver as TextResolverContract;
-use App\Reads\Values\PageSize;
+use App\Reads\Data\PageSize;
 use App\Records\Contracts\RecordResolver;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
 use App\Support\TextPart;
 use App\Support\TextSelection;
-use App\Values\TextVersion;
+use App\Text\Data\TextVersion;
 
 /**
  * Reads a record's text through the record: it is authorized first, then only the version asked for is loaded.

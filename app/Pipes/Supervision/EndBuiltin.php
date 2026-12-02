@@ -6,9 +6,9 @@ namespace App\Pipes\Supervision;
 
 use App\Bus\Contracts\Pipe;
 use App\CommandRules\Execution\BuiltinEnded;
+use App\Processes\Data\PartEnd;
 use App\Processes\Enums\OutputStream;
 use App\Support\Execution\StepOutcome;
-use App\Values\PartEnd;
 
 /**
  * Records what a builtin printed and how it ended, and gives its step the builtin's status, context and output.

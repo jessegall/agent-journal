@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Hooks;
 use App\States\Contracts\Work\CurrentState;
 use App\States\Frames\Frame;
 use App\States\StateTypes;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

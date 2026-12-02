@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Events\Connections;
 
 use App\Contracts\Events\AnsweredAtOnce;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use DateTimeImmutable;
 
 /**

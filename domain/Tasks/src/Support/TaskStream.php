@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use Domain\Tasks\Contracts\TaskActivityResolver;
+use Domain\Tasks\Data\TaskLogLine;
 use Domain\Tasks\Data\TaskStreamEntryData;
 use Domain\Tasks\Data\TaskStreamPageData;
-use Domain\Tasks\Values\TaskLogLine;
-use Domain\Tasks\Values\TaskTransition;
+use Domain\Tasks\Data\TaskTransition;
 use Spatie\LaravelData\Optional;
 
 /**

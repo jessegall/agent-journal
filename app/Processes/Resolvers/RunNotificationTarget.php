@@ -10,7 +10,7 @@ use App\Notifications\Data\NotificationLink;
 use App\Processes\Concerns\LinksTargetsOneByOne;
 use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Resolvers\Support\RunOutcomeSummaries;
-use App\Values\ProjectSelection;
+use App\Projects\Data\ProjectSelection;
 use PhpOption\Option;
 
 /**

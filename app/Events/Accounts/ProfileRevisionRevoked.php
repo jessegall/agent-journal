@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Events\Accounts;
 
-use App\Values\ProfileKey;
+use App\Profiles\Data\ProfileKey;
 
 /**
  * A profile's revision was retired exactly: its sessions are refused new turns. Raised once by the retirement's own

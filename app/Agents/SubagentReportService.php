@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Contracts\SubagentReportService as SubagentReportServiceContract;
+use App\Agents\Data\SubagentOutcome;
 use App\Agents\Enums\SubagentOriginType;
 use App\Agents\Exceptions\SubagentJobClosed;
 use App\Agents\Exceptions\SubagentMessageRefused;
-use App\Agents\Values\SubagentOutcome;
 use App\Events\Sessions\TurnWorkArrived;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;

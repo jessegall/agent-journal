@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Search\Values\OpenAction;
-use App\Search\Values\RecordLocation;
+use App\Search\Data\OpenAction;
+use App\Search\Data\RecordLocation;
 use App\Support\ReadToolSearchAccess;
 use Domain\Tasks\Support\Mcp\TaskLogReadResult;
 use Domain\Tasks\Support\Mcp\TaskReadResult;

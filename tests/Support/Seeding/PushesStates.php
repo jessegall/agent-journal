@@ -11,10 +11,10 @@ use App\Models\Agents\AgentSession;
 use App\States\AgentStacks;
 use App\States\AgentState;
 use App\States\Contracts\FrameFactory;
+use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
 use App\States\HookAnswer;
 use App\Support\Inputs\Contracts\HookInput;
-use App\Values\StackTarget;
 use Closure;
 use PHPUnit\Framework\Assert;
 

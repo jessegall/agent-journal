@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Execution;
 
+use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ExitStatus;
 use App\Processes\Enums\OutputStream;
-use App\Values\ExecutionContext;
 
 /**
  * A part whose process started; ending it stops it when the run was stopped, otherwise waits for it and records its

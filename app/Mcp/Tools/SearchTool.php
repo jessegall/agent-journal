@@ -7,7 +7,7 @@ namespace App\Mcp\Tools;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\DeclaredSearch;
 use App\Mcp\Support\ToolArguments;
-use App\Search\Values\SearchRequest;
+use App\Search\Data\SearchRequest;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;

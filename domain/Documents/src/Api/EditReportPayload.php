@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Api;
 
 use App\Attributes\Api\Endpoint;
+use App\Bus\Data\ApiAccepted;
 use App\Contracts\Domains\ApiPayload;
 use App\Processes\Enums\ApiEffect;
-use App\Values\ApiAccepted;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Data;
 

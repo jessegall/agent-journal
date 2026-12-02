@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Skills;
 use App\States\AgentState;
 use App\States\Contracts\Work\AgentStacks;
 use App\Support\ActorReference;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * An agent stack that only records what was pushed, for listeners tested outside a hook call.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Processes;
 
 use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
-use App\CommandRules\Values\ProposalReceipt;
+use App\CommandRules\Data\ProposalReceipt;
 use App\Models\CommandRules\RuleProposal;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsRoute;

@@ -6,7 +6,7 @@ namespace App\Projects;
 
 use App\Models\Agents\Agent;
 use App\Projects\Contracts\AgentProjectService as AgentProjectServiceContract;
-use App\Values\ProjectOwner;
+use App\Projects\Data\ProjectOwner;
 
 /**
  * The project owner of each agent, read from the agent's own row.

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
+use App\CommandRules\Data\Classification;
+use App\CommandRules\Data\CommandRule;
 use App\Exceptions\CommandRuleConflict;
-use App\Values\Classification;
-use App\Values\CommandRule;
-use App\Values\ExecutionContext;
-use App\Values\ShellTree;
+use App\Processes\Data\ExecutionContext;
+use App\Processes\Data\ShellTree;
 
 /**
  * Classifies every executable part of a shell tree by the declared behaviour of its program. It executes nothing; what it cannot place it reports as unresolved facts.

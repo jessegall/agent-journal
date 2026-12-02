@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Console\Concerns;
 
-use App\Values\CommandReport;
+use App\Processes\Data\CommandReport;
 use Domain\Plans\Data\PlanWorkResultData;
 
 /**

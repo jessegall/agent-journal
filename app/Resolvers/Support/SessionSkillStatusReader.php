@@ -11,16 +11,16 @@ use App\Models\Agents\AgentSession;
 use App\Models\Skills\SkillGeneration;
 use App\Models\Skills\SkillReadEntry;
 use App\Skills\Contracts\SkillResolver;
+use App\Skills\Data\HandedSkillsReport;
+use App\Skills\Data\SessionSkillStatus;
+use App\Skills\Data\SkillEntry;
+use App\Skills\Data\SkillStatus;
 use App\Skills\Exceptions\SkillContextUnavailable;
 use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Skills\SkillSelection;
-use App\Skills\Values\HandedSkillsReport;
-use App\Skills\Values\SkillEntry;
 use App\States\ReadSkillState;
 use App\States\StateTypes;
 use App\Support\Inspection\Contracts\StackInspectionQuery;
-use App\Values\SessionSkillStatus;
-use App\Values\SkillStatus;
 
 /**
  * Reads what skills the acting actor's sessions were handed: a user sees every session, an agent only its own.

@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Support\Command;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
-use Tests\Fixtures\Bus\Shop\Values\MutableLabel;
+use Tests\Fixtures\Bus\Shop\Data\MutableLabel;
 
 /**
  * A command carrying a MutableLabel.

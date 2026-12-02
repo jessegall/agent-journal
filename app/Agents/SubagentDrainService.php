@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Agents\Data\SubagentOutcome;
 use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Jobs\OpenSubagentSession;
 use App\Agents\Jobs\StopSettledSubagentSession;
-use App\Agents\Values\SubagentOutcome;
 use App\Models\Agents\SubagentJob;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;

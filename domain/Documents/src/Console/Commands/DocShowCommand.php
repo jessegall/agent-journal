@@ -7,7 +7,7 @@ namespace Domain\Documents\Console\Commands;
 use App\Bus\Attributes\Console\JournalRoute;
 use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
-use App\Values\CommandReport;
+use App\Processes\Data\CommandReport;
 use Domain\Documents\Api\DocumentApi;
 use Domain\Documents\Console\Concerns\PrintsRecordText;
 use Domain\Documents\Data\DraftView;

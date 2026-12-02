@@ -7,9 +7,9 @@ namespace App\Support\Run;
 use App\Api\Processes\ProcessApi;
 use App\Mcp\Tools\OutputsReadTool;
 use App\Processes\AgentRunReplyService;
+use App\Processes\Data\CommandReport;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\RunWithoutPart;
-use App\Values\CommandReport;
 
 /**
  * The tool call's wait on a run the host's custodian owns, until its end or its foreground deadline from its real

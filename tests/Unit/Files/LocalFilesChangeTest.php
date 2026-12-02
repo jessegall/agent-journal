@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Unit\Files;
 
 use App\Files\Contracts\Files;
+use App\Files\Data\Depth;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
 use App\Files\Exceptions\FolderTooDeep;
-use App\Files\Values\Depth;
 use App\Navigation\Exceptions\LinkLeavesPlace;
-use App\Values\FilePath;
 use RuntimeException;
 use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\TestCase;

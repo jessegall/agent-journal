@@ -6,7 +6,7 @@ namespace Domain\Documents\Http\Controllers\Api;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Values\ApiAccepted;
+use App\Bus\Data\ApiAccepted;
 use Domain\Documents\Api\SettleReportPayload;
 use Domain\Documents\Commands\CloseReport\CloseReportCommand;
 

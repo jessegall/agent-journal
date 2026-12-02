@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Search;
 
+use App\Search\Data\ExhaustedOutcome;
+use App\Search\Data\FailedOutcome;
+use App\Search\Data\HitIdentity;
+use App\Search\Data\MoreOutcome;
+use App\Search\Data\RefreshCandidates;
+use App\Search\Data\ScanningOutcome;
+use App\Search\Data\SearchBatch;
+use App\Search\Data\SearchQuery;
+use App\Search\Data\SearchReader;
+use App\Search\Data\SearchResult;
+use App\Search\Data\SearchScope;
+use App\Search\Data\SearchWords;
+use App\Search\Data\SourcePosition;
 use App\Search\Enums\FailureReason;
 use App\Search\Enums\ScoreTier;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchBatchInvalid;
-use App\Search\Values\ExhaustedOutcome;
-use App\Search\Values\FailedOutcome;
-use App\Search\Values\HitIdentity;
-use App\Search\Values\MoreOutcome;
-use App\Search\Values\RefreshCandidates;
-use App\Search\Values\ScanningOutcome;
-use App\Search\Values\SearchBatch;
-use App\Search\Values\SearchQuery;
-use App\Search\Values\SearchReader;
-use App\Search\Values\SearchResult;
-use App\Search\Values\SearchScope;
-use App\Search\Values\SearchWords;
-use App\Search\Values\WorkAllowance;
+use App\Search\WorkAllowance;
 use App\Support\ActorReference;
 use App\Support\RecordIdentity;
-use App\Values\SourcePosition;
 use PHPUnit\Framework\TestCase;
 
 /**

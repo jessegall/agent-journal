@@ -6,8 +6,8 @@ namespace App\Skills\Commands\ReviseSkill;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Skills\Skill;
+use App\Skills\Data\SkillRevisionResult;
 use App\Skills\StoredSkillWrites;
-use App\Skills\Values\SkillRevisionResult;
 
 final readonly class ReviseSkillHandler implements CommandHandler
 {

@@ -10,7 +10,7 @@ use App\Concerns\Linkable;
 use App\Reads\Contracts\TextContent;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
-use App\Values\TextVersion;
+use App\Text\Data\TextVersion;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;

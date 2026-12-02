@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Search\Stored;
 
+use App\Search\Data\BufferedHit;
+use App\Search\Data\HitIdentity;
 use App\Search\Enums\ScoreTier;
-use App\Search\Values\BufferedHit;
-use App\Search\Values\HitIdentity;
 use Spatie\LaravelData\Data;
 
 /**

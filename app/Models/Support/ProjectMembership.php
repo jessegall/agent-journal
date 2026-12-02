@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Models\Support;
 
 use App\Projects\Contracts\CurrentProject;
-use App\Values\ProjectOwner;
-use App\Values\ProjectSelection;
+use App\Projects\Data\ProjectOwner;
+use App\Projects\Data\ProjectSelection;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

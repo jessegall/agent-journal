@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Skills;
 
 use App\Access\AccessSettings;
-use App\Access\Values\OwnerAuthority;
+use App\Access\Data\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
@@ -13,9 +13,9 @@ use App\Models\Skills\Skill;
 use App\Models\Skills\SkillRevision;
 use App\Skills\Commands\CopySkill\CopySkillCommand;
 use App\Skills\Contracts\SkillResolver;
-use App\Skills\Values\SkillRevisionResult;
+use App\Skills\Data\SkillKey;
+use App\Skills\Data\SkillRevisionResult;
 use App\Support\DomainRegistry;
-use App\Values\SkillKey;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestActors;
@@ -50,7 +50,7 @@ final class CopySkillTest extends TestCase
 
     public function test_copying_journal_plans_snapshots_its_text_and_source_digest(): void
     {
-        $source = $this->app->make(SkillResolver::class)->find(SkillKey::from('journal-plans'));
+        $source = $this->app->make(SkillResolver::class)->find(SkillKey::fromString('journal-plans'));
         $copied = $this->as(7, new CopySkillCommand('journal-plans', 'user-plans', 'copy-1'));
         $revision = SkillRevision::findCurrentOf(Skill::query()->whereKey($copied->skillId)->firstOrFail());
 

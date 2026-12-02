@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Access;
 
+use App\Access\Data\AccessDecision;
+use App\Access\Data\StartProfileAuthority;
 use App\Actors\Contracts\AgentTexts;
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Data\AgentText;
 use App\Attributes\Commands\Authorize;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
-use App\Bus\Values\CommandDecision;
-use App\Bus\Values\EffectiveCommand;
+use App\Bus\Data\CommandDecision;
+use App\Bus\Data\EffectiveCommand;
 use App\Engine\Enums\RefusalCode;
 use App\Profiles\Enums\AccessRuleType;
 use App\Sessions\Contracts\CurrentSession;
 use App\Support\CommandRegistry;
-use App\Values\AccessDecision;
-use App\Values\AgentText;
-use App\Values\StartProfileAuthority;
 
 /**
  * Whether the acting actor's profile admits an application command: the one decision stack admission, ask answers and

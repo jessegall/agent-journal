@@ -9,7 +9,7 @@ use App\Bus\Contracts\ResultReceipts;
 use App\Bus\Enums\CommandEntry;
 use App\Contracts\Events\Listener;
 use App\Events\Processes\RunChanged;
-use App\Processes\Values\PartProjection;
+use App\Processes\Data\PartProjection;
 use Domain\Tasks\Commands\BindTaskCheck\BindTaskCheckCommand;
 use Domain\Tasks\Models\TaskCheck;
 

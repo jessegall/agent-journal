@@ -16,10 +16,10 @@ use App\Pipes\Supervision\RefuseStep;
 use App\Pipes\Supervision\RunShell;
 use App\Pipes\Supervision\RunSubshell;
 use App\Pipes\Supervision\SkipStoppedStep;
+use App\Processes\Data\ExecutionContext;
+use App\Processes\Data\PlanStep;
 use App\Processes\Enums\ExitStatus;
 use App\Processes\Execution\RunState;
-use App\Processes\Values\PlanStep;
-use App\Values\ExecutionContext;
 
 /**
  * One step of a plan about to run, in the shell context it runs in, with the run's state.

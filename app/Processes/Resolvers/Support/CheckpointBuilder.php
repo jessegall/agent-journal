@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Resolvers\Support;
 
+use App\Processes\Data\OutputProblem;
+use App\Processes\Data\OutputRecord;
+use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\ProblemCode;
-use App\Processes\Values\OutputProblem;
-use App\Processes\Values\OutputRecord;
-use App\Processes\Values\ReaderCheckpoint;
 
 /**
  * Gathers one read's records, problems, offsets and unfinished lines, then builds the next checkpoint once, so a long

@@ -9,8 +9,8 @@ use App\Agents\Commands\CancelSubagentAssignment\CancelSubagentAssignmentCommand
 use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Exceptions\SubagentAssignmentRefused;
 use App\Models\Agents\SubagentAssignment;
-use App\Values\DelegationPolicy;
-use App\Values\ProfileBase;
+use App\Profiles\Data\DelegationPolicy;
+use App\Profiles\Data\ProfileBase;
 use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;

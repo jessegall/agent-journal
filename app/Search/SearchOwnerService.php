@@ -6,8 +6,8 @@ namespace App\Search;
 
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ServedEnvironment;
+use App\Search\Data\SearchOwner;
 use App\Search\Enums\SearchSurface;
-use App\Search\Values\SearchOwner;
 use App\Support\ActorReference;
 
 /**

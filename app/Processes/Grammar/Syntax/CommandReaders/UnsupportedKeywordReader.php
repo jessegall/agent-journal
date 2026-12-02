@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax\CommandReaders;
 
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandReader;
 use App\Bus\Contracts\Pipe;
 use App\CommandRules\Enums\UnsupportedKeyword;
@@ -12,7 +13,6 @@ use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Syntax\UnsupportedConstructs;
 use App\Processes\Grammar\UnparsedCommand;
 use App\Support\Syntax\TokenCursor;
-use App\Values\AgentText;
 
 /**
  * if, for, while, case and the like: a construct that is not supported, skipped up to its closing keyword as one

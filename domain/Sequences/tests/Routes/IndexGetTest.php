@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Routes;
 
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
+use Domain\Sequences\Data\SequenceStep;
 use Domain\Sequences\Http\Controllers\SequencesController;
 use Domain\Sequences\SequencesDomain;
-use Domain\Sequences\Values\SequenceStep;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;

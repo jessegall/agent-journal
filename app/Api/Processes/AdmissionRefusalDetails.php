@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Api\Processes;
 
+use App\Access\Data\AdmissionRefusal;
 use App\Actors\Contracts\AgentTexts;
-use App\Values\AdmissionRefusal;
-use App\Values\AgentText;
+use App\Agents\Data\AgentText;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 

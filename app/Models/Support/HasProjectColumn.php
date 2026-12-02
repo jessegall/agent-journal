@@ -7,7 +7,7 @@ namespace App\Models\Support;
 use App\Exceptions\CrossProjectEdge;
 use App\Models\Projects\Project;
 use App\Projects\Contracts\ProjectOwned;
-use App\Values\ProjectOwner;
+use App\Projects\Data\ProjectOwner;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 

@@ -16,6 +16,8 @@ use Domain\Tasks\Contracts\TaskActivityResolver;
 use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Contracts\TaskWaitResolver;
 use Domain\Tasks\Data\TaskActionsData;
+use Domain\Tasks\Data\TaskCard;
+use Domain\Tasks\Data\TaskFilters;
 use Domain\Tasks\Data\TaskLogsData;
 use Domain\Tasks\Data\TaskProofsData;
 use Domain\Tasks\Data\TaskReaderData;
@@ -30,8 +32,6 @@ use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Policies\TaskRunPolicy;
 use Domain\Tasks\Support\TaskStream;
-use Domain\Tasks\Values\TaskCard;
-use Domain\Tasks\Values\TaskFilters;
 use Spatie\LaravelData\Optional;
 
 /**

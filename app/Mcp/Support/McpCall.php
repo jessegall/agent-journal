@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Support;
 
 use App\Agents\AgentToolCallLogService;
-use App\Agents\Values\RecordedToolCall;
+use App\Agents\Data\RecordedToolCall;
 use App\Bus\Contracts\Refusals\RefusalMapper;
 use App\Mcp\Contracts\McpCall as McpCallContract;
 use App\Mcp\Data\ToolResult;

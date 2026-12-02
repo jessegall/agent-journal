@@ -15,14 +15,14 @@ use App\Navigation\Exceptions\FolderClosed;
 use App\Navigation\Exceptions\LinkLeavesPlace;
 use App\Navigation\Exceptions\LinkLoop;
 use App\Reads\Contracts\MarkdownParts as MarkdownPartsContract;
-use App\Reads\Values\MarkdownPart;
+use App\Reads\Data\MarkdownPart;
+use App\Skills\Data\SkillOwner;
+use App\Skills\Data\SkillSection;
 use App\Skills\Exceptions\ContentMissing;
 use App\Skills\Exceptions\ContentTooLarge;
 use App\Skills\Exceptions\MarkdownInvalid;
 use App\Support\MarkdownText;
 use App\Text\Section;
-use App\Values\SkillOwner;
-use App\Values\SkillSection;
 use Illuminate\Support\Str;
 
 /**

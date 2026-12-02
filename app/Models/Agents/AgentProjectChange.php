@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models\Agents;
 
+use App\Agents\Data\ProjectAccessEdit;
 use App\Agents\Enums\AgentProjectChangeStage;
 use App\Agents\Enums\ProjectAccessSetting;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
-use App\Agents\Values\ProjectAccessEdit;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Sessions\AgentProjectChangeApplied;
@@ -17,9 +17,9 @@ use App\Events\Sessions\AgentProjectChangeReplaced;
 use App\Events\Sessions\AgentProjectChangeRequested;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
+use App\Projects\Data\ProjectWorkspace;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

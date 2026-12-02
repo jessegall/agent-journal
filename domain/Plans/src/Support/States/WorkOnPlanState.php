@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\States;
 
+use App\Agents\Data\AgentText;
 use App\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
@@ -15,7 +16,6 @@ use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\WorkState;
 use App\States\References\SubjectReference;
 use App\Support\RecordIdentity;
-use App\Values\AgentText;
 use Domain\Plans\Events\PlanCancelled;
 use Domain\Plans\Events\PlanEvent;
 use Domain\Plans\Events\PlanFinished;

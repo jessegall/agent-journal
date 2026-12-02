@@ -7,7 +7,7 @@ namespace App\Processes\Commands\CleanProcessOutput;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Policies\ProcessAdministrationPolicy;
-use App\Processes\Values\CleanPreview;
+use App\Processes\Data\CleanPreview;
 use App\Support\Command;
 
 /**

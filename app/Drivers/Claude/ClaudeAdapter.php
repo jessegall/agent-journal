@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Access\Data\Operation;
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\Inputs\Values\CompactionDetails;
-use App\Agents\Inputs\Values\FileChange;
-use App\Agents\Inputs\Values\FileChanges;
-use App\Agents\Inputs\Values\PromptDetails;
-use App\Agents\Inputs\Values\SessionEndDetails;
-use App\Agents\Inputs\Values\StopDetails;
+use App\Agents\Inputs\Data\CompactionDetails;
+use App\Agents\Inputs\Data\FileChange;
+use App\Agents\Inputs\Data\FileChanges;
+use App\Agents\Inputs\Data\PromptDetails;
+use App\Agents\Inputs\Data\SessionEndDetails;
+use App\Agents\Inputs\Data\StopDetails;
 use App\Drivers\Claude\Enums\ClaudeTool;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverCall;
@@ -34,6 +35,8 @@ use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
 use App\States\HookAnswer;
 use App\Support\Inputs\ContextCompacted;
+use App\Support\Inputs\Data\DriverToolInput;
+use App\Support\Inputs\Data\HookIdentity;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\PromptSubmitted;
 use App\Support\Inputs\SessionEnded;
@@ -41,9 +44,6 @@ use App\Support\Inputs\SessionStarted;
 use App\Support\Inputs\ShellCommandRequested;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\ToolRequested;
-use App\Support\Inputs\Values\DriverToolInput;
-use App\Support\Inputs\Values\HookIdentity;
-use App\Values\Operation;
 
 /**
  * Reads Claude Code's hook payloads into the journal's inputs and renders its answers as Claude Code replies.

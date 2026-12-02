@@ -6,8 +6,8 @@ namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipes\Run\StartPermitRun;
+use App\Processes\Data\CommandReport;
 use App\Support\Run\RunStart;
-use App\Values\CommandReport;
 
 /**
  * Starts and runs the evidence run a permit allows.

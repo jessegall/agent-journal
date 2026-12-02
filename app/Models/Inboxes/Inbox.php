@@ -14,7 +14,7 @@ use App\Events\Inboxes\InboxNameBound;
 use App\Events\Inboxes\InboxOpened;
 use App\Exceptions\InboxUnavailable;
 use App\Inboxes\Contracts\LabelledInbox;
-use App\Inboxes\Values\InboxMembers;
+use App\Inboxes\Data\InboxMembers;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;

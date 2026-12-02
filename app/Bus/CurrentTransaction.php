@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Bus\Data\CommandTransactionRun;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Exceptions\ExplicitTransactionInCommand;
-use App\Bus\Values\CommandTransactionRun;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 use Throwable;

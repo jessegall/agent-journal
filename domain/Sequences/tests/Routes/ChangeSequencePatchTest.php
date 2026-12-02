@@ -6,8 +6,8 @@ namespace Domain\Sequences\Tests\Routes;
 
 use Domain\Sequences\Commands\ChangeSequence\ChangeSequenceCommand;
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
+use Domain\Sequences\Data\SequenceStep;
 use Domain\Sequences\SequencesDomain;
-use Domain\Sequences\Values\SequenceStep;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

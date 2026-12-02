@@ -7,7 +7,7 @@ namespace Domain\Documents\Support\Mcp\Concerns;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Support\ToolArguments;
 use App\Support\RecordIdentity;
-use Domain\Documents\Values\DraftTarget;
+use Domain\Documents\Data\DraftTarget;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 

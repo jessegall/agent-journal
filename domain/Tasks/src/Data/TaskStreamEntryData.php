@@ -6,8 +6,6 @@ namespace Domain\Tasks\Data;
 
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskStreamEntryType;
-use Domain\Tasks\Values\TaskLogLine;
-use Domain\Tasks\Values\TaskTransition;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

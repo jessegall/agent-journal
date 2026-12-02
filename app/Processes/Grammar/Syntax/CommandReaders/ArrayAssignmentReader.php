@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax\CommandReaders;
 
+use App\Agents\Data\AgentText;
 use App\CommandRules\Enums\TokenType;
 use App\Support\Syntax\TokenCursor;
-use App\Values\AgentText;
 
 /**
  * name=( ... ): an array assignment is not supported.

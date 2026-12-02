@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
+use App\Agents\Data\ProjectAccessEdit;
 use App\Agents\Enums\ProjectAccess;
-use App\Agents\Values\ProjectAccessEdit;
 use App\Contracts\Work\StackTransaction;
 use App\Events\Connections\ProjectChangeRequested;
 use App\Models\Agents\Agent;
@@ -16,14 +16,14 @@ use App\Models\Projects\Project;
 use App\Models\Projects\ProjectFolder;
 use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\SessionTurn;
+use App\Projects\Data\ProjectExport;
+use App\Projects\Data\ProjectMounts;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Exceptions\ProjectLocationRefused;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
-use App\Projects\Values\ProjectExport;
-use App\Projects\Values\ProjectMounts;
-use App\Sessions\Values\FrozenWorkspace;
+use App\Sessions\Data\FrozenWorkspace;
 use App\States\AgentStacks;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;

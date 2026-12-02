@@ -6,7 +6,7 @@ namespace App\Mcp\Resources;
 
 use App\Access\Contracts\ReadGrant;
 use App\Mcp\Support\McpOverviewReader;
-use App\Values\ReadRequest;
+use App\Reads\Data\ReadRequest;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;

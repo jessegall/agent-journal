@@ -8,13 +8,13 @@ use App\Access\Contracts\ReadGrant;
 use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Search\Contracts\SearchAccess;
 use App\Search\Contracts\SearchSources as SearchSourcesContract;
+use App\Search\Data\DeclaredSearchable;
+use App\Search\Data\DiscoveryPage;
+use App\Search\Data\ScopeResolution;
+use App\Search\Data\SearchReader;
+use App\Search\Data\SearchRequest;
 use App\Search\Exceptions\SearchableMissing;
 use App\Search\Exceptions\SearchValueInvalid;
-use App\Search\Values\DeclaredSearchable;
-use App\Search\Values\DiscoveryPage;
-use App\Search\Values\ScopeResolution;
-use App\Search\Values\SearchReader;
-use App\Search\Values\SearchRequest;
 use Illuminate\Contracts\Container\Container;
 
 /**

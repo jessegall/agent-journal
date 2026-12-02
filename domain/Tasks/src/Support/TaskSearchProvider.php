@@ -7,21 +7,21 @@ namespace Domain\Tasks\Support;
 use App\Projects\Contracts\ServedEnvironment;
 use App\Search\Contracts\SearchProvider;
 use App\Search\Contracts\TieredSearch;
+use App\Search\Data\AdmittedConstraints;
+use App\Search\Data\BodyMatch;
+use App\Search\Data\HitIdentity;
+use App\Search\Data\RefreshCandidates;
+use App\Search\Data\SearchableBody;
+use App\Search\Data\SearchBatch;
+use App\Search\Data\SearchQuery;
+use App\Search\Data\SearchResult;
+use App\Search\Data\SearchWords;
+use App\Search\Data\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
-use App\Search\Values\AdmittedConstraints;
-use App\Search\Values\BodyMatch;
-use App\Search\Values\HitIdentity;
-use App\Search\Values\RefreshCandidates;
-use App\Search\Values\SearchableBody;
-use App\Search\Values\SearchBatch;
-use App\Search\Values\SearchQuery;
-use App\Search\Values\SearchResult;
-use App\Search\Values\SearchWords;
-use App\Search\Values\TieredSearchSource;
 use App\Support\BoundedReadBuilder;
 use App\Support\RecordIdentity;
+use Domain\Tasks\Data\TaskBriefLocation;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Values\TaskBriefLocation;
 
 /**
  * Searches tasks through the shared bounded tiered search: a task reference such as task 2241 first, then the

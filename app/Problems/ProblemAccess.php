@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Problems;
 
 use App\Access\Contracts\JournalAdmission;
+use App\Access\Data\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
-use App\Values\InboxMemberAuthority;
 
 /**
  * The one check every Problems read, write and view uses: the actor is the journal's admitted owner, signed in

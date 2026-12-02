@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar;
 
 use App\CommandRules\Enums\NodeType;
-use App\Processes\Grammar\Values\SourceRange;
+use App\Processes\Grammar\Data\SourceRange;
 
 /**
  * An and-or chain with its next && or || stepped past, waiting for the pipeline after it.

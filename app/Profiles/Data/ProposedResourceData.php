@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
+use App\Access\Data\ResourceRequest;
 use App\Profiles\Enums\ResourceType;
-use App\Values\ResourceRequest;
 use Spatie\LaravelData\Data;
 
 /**

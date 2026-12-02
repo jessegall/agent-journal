@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Runs;
 
+use App\CommandRules\Data\ReaderDefinition;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Exceptions\RevisionImmutable;
@@ -13,7 +14,6 @@ use App\Models\Support\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
-use App\Values\ReaderDefinition;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

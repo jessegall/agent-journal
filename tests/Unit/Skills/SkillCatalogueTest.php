@@ -7,12 +7,12 @@ namespace Tests\Unit\Skills;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillResolver;
+use App\Skills\Data\SkillOwner;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\MarkdownParts;
 use App\Skills\Resolvers\SkillCatalogue;
 use App\Skills\SkillRegistry;
 use App\Skills\StoredSkillSource;
-use App\Values\SkillOwner;
 use Tests\Fixtures\Skills\Guide\GuideSkill;
 use Tests\TestCase;
 

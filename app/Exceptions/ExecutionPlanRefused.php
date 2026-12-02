@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
-use App\Values\AgentText;
+use App\Agents\Data\AgentText;
 use RuntimeException;
 
 /**

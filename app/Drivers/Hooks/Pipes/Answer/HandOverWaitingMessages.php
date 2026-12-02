@@ -7,7 +7,7 @@ namespace App\Drivers\Hooks\Pipes\Answer;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\WalkedCall;
 use App\Models\Agents\PendingAgentMessage;
-use App\States\Values\ContextReceipt;
+use App\States\Data\ContextReceipt;
 
 /**
  * Hands the agent the messages that waited for it, oldest first, before the answer's own reminders, each line with a

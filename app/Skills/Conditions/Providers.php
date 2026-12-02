@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Skills\Conditions;
 
-use App\Agents\Values\ProviderKey;
+use App\Agents\Data\ProviderKey;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Values\ConditionResult;
-use App\Skills\Values\SkillContext;
+use App\Skills\Data\ConditionResult;
+use App\Skills\Data\SkillContext;
 
 /**
  * Matches a session whose driver runs on one of these providers; a driver with no registered provider is

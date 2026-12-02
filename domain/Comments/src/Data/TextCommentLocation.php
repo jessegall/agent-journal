@@ -6,7 +6,7 @@ namespace Domain\Comments\Data;
 
 use App\Data\Pages\RecordCard;
 use App\Support\TextPart;
-use App\Values\TextAnchor;
+use App\Text\Data\TextAnchor;
 use Domain\Comments\Enums\CommentType;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Data;

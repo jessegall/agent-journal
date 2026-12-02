@@ -7,7 +7,6 @@ namespace Domain\Tasks\Data;
 use App\Support\ActorNames;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskWaitTargetType;
-use Domain\Tasks\Values\TaskWaitLink;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

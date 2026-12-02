@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude\Enums;
 
+use App\Access\Data\Operation;
+use App\Access\Data\ResourceRequest;
 use App\Agents\Enums\AccessType;
 use App\Exceptions\UnsupportedHook;
 use App\Files\Enums\FileOperation;
 use App\Profiles\Enums\ResourceType;
-use App\Support\Inputs\Values\DriverToolInput;
-use App\Values\Operation;
-use App\Values\ResourceRequest;
+use App\Support\Inputs\Data\DriverToolInput;
 
 /**
  * The Claude Code tools the adapter knows, and what each one is to the journal.

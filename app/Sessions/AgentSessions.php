@@ -14,12 +14,12 @@ use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
 use App\Models\Profiles\ProfileRevisionRetirement;
 use App\Models\Sessions\SessionPolicy;
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\StartProfilePin;
+use App\Sessions\Data\FrozenWorkspace;
+use App\Sessions\Data\SubagentJobBinding;
 use App\Sessions\Exceptions\AgentNotAvailable;
-use App\Sessions\Values\FrozenWorkspace;
-use App\Sessions\Values\SubagentJobBinding;
 use App\Support\Lifecycle\AgentLocks;
-use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
 use Closure;
 
@@ -88,7 +88,7 @@ final readonly class AgentSessions
         string $effort,
         SubagentJobBinding|null $jobBinding = null,
     ): AgentSession {
-        $profile = Profile::findByKey(ProfileKey::from($agent->profile_key));
+        $profile = Profile::findByKey(ProfileKey::fromString($agent->profile_key));
         $revision = ProfileRevision::findCurrentOf($profile);
 
         if (ProfileRevisionRetirement::isRetired($profile->key, $revision->revision)) {

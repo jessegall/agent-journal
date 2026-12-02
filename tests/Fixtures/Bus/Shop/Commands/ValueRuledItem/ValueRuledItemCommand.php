@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Support\Command;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
-use Tests\Fixtures\Bus\Shop\Values\RuledLabel;
+use Tests\Fixtures\Bus\Shop\Data\RuledLabel;
 
 /**
  * A command carrying a value whose property has a validation attribute.

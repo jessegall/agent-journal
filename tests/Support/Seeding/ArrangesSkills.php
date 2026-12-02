@@ -8,8 +8,8 @@ use App\Models\Skills\Skill;
 use App\Models\Skills\SkillRevision;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
-use App\Skills\Values\SkillDraft;
-use App\Values\SkillKey;
+use App\Skills\Data\SkillDraft;
+use App\Skills\Data\SkillKey;
 
 /**
  * The journal's skills as a test needs them: made through the skill command and built into a generation through the
@@ -30,7 +30,7 @@ trait ArrangesSkills
     public function skillRevisionOf(string $key): SkillRevision
     {
         return SkillRevision::findCurrentOf(
-            Skill::query()->withoutGlobalScopes()->withKey(SkillKey::from($key))->sole(),
+            Skill::query()->withoutGlobalScopes()->withKey(SkillKey::fromString($key))->sole(),
         );
     }
 

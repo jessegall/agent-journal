@@ -12,7 +12,7 @@ use App\Records\Contracts\RecordResolver;
 use App\Support\ActorReference;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
-use App\Values\TextRange;
+use App\Text\Data\TextRange;
 use Domain\Comments\Enums\WholeRecord;
 use Domain\Comments\Exceptions\TargetNotCommentable;
 use Domain\Comments\Models\Comment;

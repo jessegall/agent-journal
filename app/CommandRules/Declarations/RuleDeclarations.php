@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\CommandRules\Declarations;
 
+use App\CommandRules\Data\DeclaredProposal;
 use App\CommandRules\Enums\BindingType;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\CommandType;
@@ -21,7 +22,6 @@ use App\CommandRules\Enums\StreamUse;
 use App\CommandRules\Enums\SummaryRule;
 use App\CommandRules\Enums\ToolType;
 use App\CommandRules\Exceptions\DeclarationInvalid;
-use App\CommandRules\Values\DeclaredProposal;
 use Illuminate\Contracts\Validation\Factory;
 use Illuminate\Validation\Rule;
 use JsonException;

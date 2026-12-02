@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Access\StateEvents;
 
 use App\Access\Contracts\AuthoritySource;
-use App\Access\Values\FrameGrant;
+use App\Access\Data\FrameGrant;
+use App\Access\Data\TrustedEntryAuthority;
 use App\Actors\SystemActor;
+use App\States\Data\StackTarget;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
-use App\Values\StackTarget;
-use App\Values\TrustedEntryAuthority;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

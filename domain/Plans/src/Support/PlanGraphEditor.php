@@ -6,15 +6,15 @@ namespace Domain\Plans\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandBus;
+use Domain\Plans\Data\PlanGraphUndo;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Values\PlanGraphUndo;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Domain\Tasks\Contracts\TaskGraphResolver;
 use Domain\Tasks\Data\TaskGraph;
 use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Data\TaskGraphNode;
-use Domain\Tasks\Values\TaskWaitPair;
+use Domain\Tasks\Data\TaskWaitPair;
 
 /**
  * Suggest, Apply and Undo on a plan's graph: a suggestion is asked for and kept, applied as one version-checked change

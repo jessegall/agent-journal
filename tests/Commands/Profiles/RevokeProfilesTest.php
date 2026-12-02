@@ -7,7 +7,7 @@ namespace Tests\Commands\Profiles;
 use App\Models\Profiles\ProfileRevision;
 use App\Models\Profiles\ProfileRevisionRetirement;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
-use App\Values\ProfileKey;
+use App\Profiles\Data\ProfileKey;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -23,7 +23,7 @@ final class RevokeProfilesTest extends TestCase
 
     public function test_the_current_revision_is_retired_exactly(): void
     {
-        $key = ProfileKey::from('agent');
+        $key = ProfileKey::fromString('agent');
         $this->journal->owner()->installProfiles();
         $current = ProfileRevision::findCurrentOf($this->journal->profileCalled($key))->revision;
 
@@ -41,7 +41,7 @@ final class RevokeProfilesTest extends TestCase
 
     public function test_revoking_again_retires_nothing_more(): void
     {
-        $key = ProfileKey::from('agent');
+        $key = ProfileKey::fromString('agent');
         $this->journal->owner()->installProfiles();
         $this->journal->asOwner(new RevokeProfilesCommand([$key]));
 

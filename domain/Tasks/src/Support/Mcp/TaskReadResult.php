@@ -10,15 +10,15 @@ use App\Mcp\Contracts\TextFields;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
+use App\Reads\Data\ReadRequest;
 use App\Support\AssignmentData;
 use App\Support\AssignmentHolder;
-use App\Values\ReadRequest;
 use Domain\Tasks\Contracts\TaskResolver;
+use Domain\Tasks\Data\TaskBriefLocation;
 use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Data\TaskExecutionData;
 use Domain\Tasks\Data\TaskText;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
-use Domain\Tasks\Values\TaskBriefLocation;
 
 /**
  * Presents the same task details for the tool and resource.

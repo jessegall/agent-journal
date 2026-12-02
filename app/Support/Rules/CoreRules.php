@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Rules;
 
-use App\Values\CommandRule;
+use App\CommandRules\Data\CommandRule;
 
 /**
  * Core's built-in command rules, active from the start: readers, file tools, network

@@ -7,8 +7,8 @@ namespace Domain\Documents\Commands\OpenDocument;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Support\Command;
+use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Policies\DocumentPolicy;
-use Domain\Documents\Values\DraftReference;
 
 /**
  * Opens a draft of a document for whoever runs the command; opening it again in the same session returns the

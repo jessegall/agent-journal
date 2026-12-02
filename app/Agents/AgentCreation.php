@@ -7,8 +7,8 @@ namespace App\Agents;
 use App\Agents\Enums\ProjectAccess;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectGrant;
-use App\Projects\Values\NoProject;
-use App\Projects\Values\ProjectWorkspace;
+use App\Projects\Data\NoProject;
+use App\Projects\Data\ProjectWorkspace;
 
 /**
  * Makes an agent and gives it its workspace: the agent row, a writable grant of the workspace's project and that

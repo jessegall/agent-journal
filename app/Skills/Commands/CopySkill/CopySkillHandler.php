@@ -7,13 +7,13 @@ namespace App\Skills\Commands\CopySkill;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Skills\Skill;
 use App\Skills\Contracts\SkillResolver;
+use App\Skills\Data\SkillKey;
+use App\Skills\Data\SkillOwner;
+use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
 use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Skills\StoredSkillWrites;
-use App\Skills\Values\SkillRevisionResult;
-use App\Values\SkillKey;
-use App\Values\SkillOwner;
 
 final readonly class CopySkillHandler implements CommandHandler
 {
@@ -24,7 +24,7 @@ final readonly class CopySkillHandler implements CommandHandler
 
     public function handle(CopySkillCommand $command): SkillRevisionResult
     {
-        $key = SkillKey::from($command->key);
+        $key = SkillKey::fromString($command->key);
 
         return $this->writes->once($command->requestId, hash(
             'sha256',
@@ -38,7 +38,7 @@ final readonly class CopySkillHandler implements CommandHandler
                 throw SkillKeyTaken::for($key->key);
             }
 
-            $source = $this->skills->find(SkillKey::from($command->sourceKey));
+            $source = $this->skills->find(SkillKey::fromString($command->sourceKey));
             $draft = $source->copyDraft();
             $author = $this->writes->author();
 

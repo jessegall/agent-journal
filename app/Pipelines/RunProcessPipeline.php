@@ -6,8 +6,8 @@ namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipelines\Support\Step;
+use App\Processes\Data\CommandReport;
 use App\Support\Run\RunStart;
-use App\Values\CommandReport;
 
 /**
  * Runs what process:run was asked: a line to admit, a permit, or a named admission.

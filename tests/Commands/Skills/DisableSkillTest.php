@@ -6,9 +6,9 @@ namespace Tests\Commands\Skills;
 
 use App\Models\Skills\DisabledSkill;
 use App\Skills\Commands\DisableSkill\DisableSkillCommand;
+use App\Skills\Data\SkillKey;
 use App\Skills\Exceptions\SkillAlwaysOn;
 use App\Skills\Exceptions\SkillMissing;
-use App\Values\SkillKey;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -54,6 +54,6 @@ final class DisableSkillTest extends TestCase
     {
         $this->journal->asOwner(new DisableSkillCommand('journal-shell'));
 
-        $this->assertNotNull(DisabledSkill::findOf(SkillKey::from('journal-shell')));
+        $this->assertNotNull(DisabledSkill::findOf(SkillKey::fromString('journal-shell')));
     }
 }

@@ -6,16 +6,16 @@ namespace App\Access;
 
 use App\Access\Contracts\ReadAdmission as ReadAdmissionContract;
 use App\Access\Contracts\ReadEntitlements;
+use App\Access\Data\AccessDecision;
+use App\Access\Data\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Data\AgentText;
+use App\CommandRules\Data\AllowedNames;
 use App\Profiles\Data\ProfileAuthorization;
+use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\ReadEntitlementType;
-use App\Values\AccessDecision;
-use App\Values\AgentText;
-use App\Values\AllowedNames;
-use App\Values\ProfileSnapshot;
-use App\Values\ReadRequest;
-use App\Values\StartProfileAuthority;
+use App\Reads\Data\ReadRequest;
 
 /**
  * Whether the caller's profile may run a read: an explicit denial refuses, then the read's declared entitlement

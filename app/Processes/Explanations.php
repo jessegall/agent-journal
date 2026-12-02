@@ -4,28 +4,28 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Access\Values\ClassFact;
-use App\Access\Values\ShellNode;
+use App\Access\Data\ClassFact;
+use App\Access\Data\ShellNode;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\CommandClassifier;
 use App\CommandRules\ActiveRules;
+use App\CommandRules\Data\Classification;
+use App\CommandRules\Data\PartClassification;
+use App\CommandRules\Data\UnresolvedFact;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\RequestPauseReason;
+use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\ExplainedNodeData;
 use App\Processes\Data\ExplanationData;
 use App\Processes\Data\HeldPartData;
+use App\Processes\Data\HereDocument;
+use App\Processes\Data\ShellTree;
 use App\Processes\Declarations\VerificationContract;
 use App\Processes\Enums\ShellDialect;
-use App\Processes\Grammar\Values\SourceRange;
-use App\Processes\Values\HereDocument;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Support\Syntax\TreeParser;
-use App\Values\Classification;
-use App\Values\ExecutionContext;
-use App\Values\PartClassification;
-use App\Values\Redirect;
-use App\Values\ShellTree;
-use App\Values\UnresolvedFact;
+use App\Web\Data\Redirect;
 
 /**
  * Builds the explanation of a shell line from its syntax tree, the one builder later phases add classes and proposal

@@ -13,9 +13,9 @@ use App\Exceptions\ModelMissing;
 use App\Models\Projects\Project;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectCommand;
+use App\Projects\Data\ProjectOwner;
+use App\Projects\Data\ProjectSelection;
 use App\Projects\Enums\ProjectSelectionType;
-use App\Values\ProjectOwner;
-use App\Values\ProjectSelection;
 use Closure;
 
 /**

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Files;
 
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
 use App\Navigation\Exceptions\FolderClosed;
-use App\Values\FilePath;
 
 /**
  * The folders the file funnel never enters: the project's closed folders, and the root of every private place as

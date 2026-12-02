@@ -7,8 +7,8 @@ namespace App\Processes\Execution;
 use App\CommandRules\Enums\StepType;
 use App\Processes\Contracts\Events\RunEvents;
 use App\Processes\Contracts\StopSignal;
-use App\Processes\Values\PartKey;
-use App\Processes\Values\PlanStep;
+use App\Processes\Data\PartKey;
+use App\Processes\Data\PlanStep;
 
 /**
  * What one supervised run tracks while it goes: where it reports, its stop signal, how many attempts each syntax

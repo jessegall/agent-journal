@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Accounts\Data\ChosenAccount;
 use App\Agents\Commands\ChooseNextStart\ChooseNextStartCommand;
 use App\Models\Agents\AgentStartChoice;
-use App\Values\ChosenAccount;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

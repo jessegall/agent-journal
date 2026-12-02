@@ -8,10 +8,10 @@ use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Exceptions\ConsoleOwnerMissing;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
+use App\Profiles\Data\ActivatedProfile;
+use App\Profiles\Data\DraftExpectations;
+use App\Profiles\Data\ProfileActivation;
 use App\Profiles\ProfileProposal;
-use App\Profiles\Values\ActivatedProfile;
-use App\Profiles\Values\DraftExpectations;
-use App\Profiles\Values\ProfileActivation;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
 

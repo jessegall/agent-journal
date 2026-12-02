@@ -9,7 +9,7 @@ use App\Models\Runs\OutputAssessment;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
 use App\Models\Runs\ReaderPosition;
-use App\Processes\Values\PartProjection;
+use App\Processes\Data\PartProjection;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
 

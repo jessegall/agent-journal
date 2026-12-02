@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Search\Contracts;
 
-use App\Search\Values\RefreshCandidates;
-use App\Search\Values\SearchBatch;
-use App\Search\Values\SearchQuery;
+use App\Search\Data\RefreshCandidates;
+use App\Search\Data\SearchBatch;
+use App\Search\Data\SearchQuery;
 
 /**
  * A domain's search over one searchable: it answers a query, or a RefreshCandidates query, with one batch. A

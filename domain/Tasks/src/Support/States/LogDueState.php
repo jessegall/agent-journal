@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\States;
 
+use App\Agents\Data\AgentText;
 use App\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
@@ -19,7 +20,6 @@ use App\Support\Inputs\ShellCommandRequested;
 use App\Support\Inputs\ToolFinished;
 use App\Support\Inputs\ToolRequested;
 use App\Support\RecordIdentity;
-use App\Values\AgentText;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Models\Task;

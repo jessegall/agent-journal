@@ -12,16 +12,16 @@ use App\Mcp\Support\DeclaredSearch;
 use App\Records\Contracts\RecordResolver;
 use App\Search\Contracts\RecordSearch;
 use App\Search\Contracts\SearchSources;
+use App\Search\Data\DeclaredSearchable;
+use App\Search\Data\EmittedHit;
+use App\Search\Data\SearchAnswer;
+use App\Search\Data\SearchOwner;
+use App\Search\Data\SearchReader;
+use App\Search\Data\SearchRequest;
+use App\Search\Data\SearchWords;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchWordsInvalid;
 use App\Search\SearchOwnerService;
-use App\Search\Values\DeclaredSearchable;
-use App\Search\Values\EmittedHit;
-use App\Search\Values\SearchAnswer;
-use App\Search\Values\SearchOwner;
-use App\Search\Values\SearchReader;
-use App\Search\Values\SearchRequest;
-use App\Search\Values\SearchWords;
 use Illuminate\Contracts\Session\Session;
 
 /**

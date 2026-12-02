@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\SimpleCommandDraft;
 use App\Processes\Grammar\Syntax\UnsupportedConstructs;
-use App\Values\AgentText;
 
 /**
  * Finishes a simple command's node with its range, arguments and redirects; a command turned into an array assignment

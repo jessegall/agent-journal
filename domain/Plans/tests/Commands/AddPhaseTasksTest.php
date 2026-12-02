@@ -6,15 +6,15 @@ namespace Domain\Plans\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
 use App\Exceptions\CrossProjectEdge;
-use App\Values\ProjectOwner;
+use App\Projects\Data\ProjectOwner;
 use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
+use Domain\Plans\Data\PlanProgress;
 use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
 use Domain\Plans\Support\PlanStructureEditor;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
-use Domain\Plans\Values\PlanProgress;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;

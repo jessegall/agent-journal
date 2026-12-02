@@ -8,7 +8,7 @@ use App\Attributes\Api\Endpoint;
 use App\Contracts\Domains\ApiPayload;
 use App\Processes\Enums\ApiEffect;
 use App\Profiles\Data\ProfileDraftData;
-use App\Values\ScriptSource;
+use App\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Data;
 

@@ -7,10 +7,10 @@ namespace App\Console\Commands;
 use App\Exceptions\SkillKeyInvalid;
 use App\Exceptions\SkillSourceInvalid;
 use App\Skills\Contracts\SkillResolver;
+use App\Skills\Data\SkillKey;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillMissing;
-use App\Values\SkillKey;
 use Illuminate\Console\Command;
 
 /**
@@ -25,7 +25,7 @@ final class SkillShowCommand extends Command
     public function handle(SkillResolver $skills): int
     {
         try {
-            $skill = $skills->find(SkillKey::from((string) $this->argument('key')));
+            $skill = $skills->find(SkillKey::fromString((string) $this->argument('key')));
         } catch (SkillKeyInvalid|SkillMissing|SkillSourceInvalid|SkillConflict|SkillDeclarationInvalid $failure) {
             $this->error($failure->getMessage());
 

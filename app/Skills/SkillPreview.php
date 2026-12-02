@@ -6,12 +6,12 @@ namespace App\Skills;
 
 use App\Models\Agents\Agent;
 use App\Skills\Conditions\Everyone;
+use App\Skills\Data\ExcludedSkill;
 use App\Skills\Data\SkillAgentSelection;
+use App\Skills\Data\SkillEntry;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillContextUnavailable;
 use App\Skills\Resolvers\Support\SkillContextReader;
-use App\Skills\Values\ExcludedSkill;
-use App\Skills\Values\SkillEntry;
 
 /**
  * Explains who a skill reaches, for the actor of this request: every agent it may see with its answer and safe reason,

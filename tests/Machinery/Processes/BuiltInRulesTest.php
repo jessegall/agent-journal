@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
+use App\CommandRules\Data\ReaderReference;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\OutputRequirement;
@@ -11,7 +12,6 @@ use App\CommandRules\Enums\UnresolvedType;
 use App\Processes\Data\ExplainedNodeData;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Explanations;
-use App\Values\ReaderReference;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ClassifiesLines;

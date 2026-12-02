@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Settings\Commands\ResetSetting;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Settings\Data\SettingsChange;
 use App\Settings\SettingsWriter;
 use App\Settings\SettingTargets;
-use App\Settings\Values\SettingsChange;
 
 /**
  * Removes a setting's override after checking who asks and what it names, without reading the stored value.

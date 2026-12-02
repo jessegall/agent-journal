@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Agents\Data\AgentText;
 use App\Contracts\Events\Event;
 use App\Events\Skills\SkillRead;
 use App\Events\Skills\SkillReadAsked;
 use App\Skills\Contracts\SkillSessionEvent;
-use App\Skills\Values\PendingSkillRead;
-use App\Skills\Values\PendingSkillReads;
+use App\Skills\Data\PendingSkillRead;
+use App\Skills\Data\PendingSkillReads;
 use App\States\Attributes\StateType;
 use App\States\Concerns\ToolBudgetDecisions;
 use App\States\Contracts\Work\FinishingState;
@@ -22,7 +23,6 @@ use App\States\StartPayloads\SessionStart;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\ToolFinished;
-use App\Values\AgentText;
 use PhpOption\Option;
 use PhpOption\Some;
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Processes;
 
 use App\CommandRules\Commands\ImportRuleProposals\ImportRuleProposalsCommand;
-use App\CommandRules\Values\ImportedProposals;
+use App\CommandRules\Data\ImportedProposals;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

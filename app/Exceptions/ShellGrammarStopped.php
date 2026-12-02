@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
+use App\Agents\Data\AgentText;
 use App\CommandRules\Enums\AnalysisLimit;
 use App\CommandRules\Enums\ParseOutcome;
+use App\Processes\Grammar\Data\TreeDiagnostic;
 use App\Processes\Grammar\Syntax\LexedLine;
-use App\Processes\Grammar\Values\TreeDiagnostic;
-use App\Values\AgentText;
 use RuntimeException;
 
 /**

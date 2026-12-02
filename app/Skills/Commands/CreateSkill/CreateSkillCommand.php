@@ -7,8 +7,8 @@ namespace App\Skills\Commands\CreateSkill;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Policies\SkillAuthoringPolicy;
-use App\Skills\Values\SkillDraft;
-use App\Skills\Values\SkillRevisionResult;
+use App\Skills\Data\SkillDraft;
+use App\Skills\Data\SkillRevisionResult;
 use App\Support\Command;
 
 /**

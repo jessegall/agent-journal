@@ -9,8 +9,8 @@ use App\Mcp\Data\NextAction;
 use App\Mcp\Data\OverviewSection;
 use App\Support\NumberedPage;
 use Domain\Tasks\Contracts\TaskResolver;
+use Domain\Tasks\Data\TaskFilters;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Values\TaskFilters;
 
 /**
  * The tasks section of the caller's overview: how many unfinished tasks it holds, and the call that lists them.

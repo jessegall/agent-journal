@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
-use App\Values\WorkspaceReadReference;
+use App\Projects\Data\WorkspaceReadReference;
 use RuntimeException;
 
 /**

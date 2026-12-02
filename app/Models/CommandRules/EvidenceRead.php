@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\CommandRules;
 
+use App\Agents\Data\EvidenceRange;
 use App\CommandRules\Enums\EvidenceSource;
 use App\Concerns\BoundedReads;
 use App\Concerns\InsertsRowSets;
@@ -14,7 +15,6 @@ use App\Models\Support\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
-use App\Values\EvidenceRange;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

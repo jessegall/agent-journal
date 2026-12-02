@@ -6,9 +6,9 @@ namespace Domain\Documents\Commands\ReplaceDocumentBody;
 
 use App\Support\MarkdownText;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
+use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Support\DraftEditor;
 use Domain\Documents\Support\DraftText;
-use Domain\Documents\Values\DraftReference;
 
 final readonly class ReplaceDocumentBodyHandler extends DocumentCommandHandler
 {

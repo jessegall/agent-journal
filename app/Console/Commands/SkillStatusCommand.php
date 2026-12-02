@@ -7,11 +7,11 @@ namespace App\Console\Commands;
 use App\Exceptions\ConsoleOwnerMissing;
 use App\Exceptions\SkillSessionHidden;
 use App\Resolvers\Support\SessionSkillStatusReader;
+use App\Skills\Data\GenerationReport;
+use App\Skills\Data\HandedSkillsReport;
+use App\Skills\Data\SessionSkillStatus;
+use App\Skills\Data\SkillStatus;
 use App\Skills\SkillAuthoringService;
-use App\Skills\Values\GenerationReport;
-use App\Skills\Values\HandedSkillsReport;
-use App\Values\SessionSkillStatus;
-use App\Values\SkillStatus;
 use Illuminate\Console\Command;
 
 /**

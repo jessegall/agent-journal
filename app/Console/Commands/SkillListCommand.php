@@ -6,9 +6,9 @@ namespace App\Console\Commands;
 
 use App\Exceptions\SkillSourceInvalid;
 use App\Skills\Contracts\SkillResolver;
+use App\Skills\Data\SkillEntry;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
-use App\Skills\Values\SkillEntry;
 use Illuminate\Console\Command;
 
 /**

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Lines\ReadSource;
 use App\Processes\Grammar\ListRead;
-use App\Values\AgentText;
 
 /**
  * A source's list must reach the end of the source; what is left makes the line invalid.

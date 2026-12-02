@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Drivers\Contracts;
 
 use App\Docker\Contracts\DockerImage;
+use App\Drivers\Data\AgentRun;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
-use App\Drivers\Values\AgentRun;
 
 /**
  * What an agent runs as, its driver: its Dockerfile holds only the driver's own steps, which go into the base agent

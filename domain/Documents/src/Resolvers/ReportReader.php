@@ -12,11 +12,11 @@ use App\Mcp\Support\ToolArguments;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
 use Domain\Documents\Contracts\Reports\ReportReader as ReportReaderContract;
+use Domain\Documents\Data\ReportReadCard;
 use Domain\Documents\Enums\PublicationView;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Support\Mcp\PublicationChunks;
 use Domain\Documents\Support\Mcp\PublicationPages;
-use Domain\Documents\Values\ReportReadCard;
 
 final readonly class ReportReader implements ReportReaderContract
 {

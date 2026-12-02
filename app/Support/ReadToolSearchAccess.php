@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Access\Contracts\ReadGrant;
+use App\CommandRules\Data\AllowedNames;
+use App\Reads\Data\ReadRequest;
 use App\Search\Contracts\SearchAccess;
-use App\Search\Values\AdmittedConstraints;
-use App\Search\Values\OpenAction;
-use App\Search\Values\RecordLocation;
-use App\Search\Values\SearchReader;
-use App\Values\AllowedNames;
-use App\Values\ReadRequest;
+use App\Search\Data\AdmittedConstraints;
+use App\Search\Data\OpenAction;
+use App\Search\Data\RecordLocation;
+use App\Search\Data\SearchReader;
 
 /**
  * The access of a searchable read through one read tool by id, such as plans_read with plan_id: an agent holding the

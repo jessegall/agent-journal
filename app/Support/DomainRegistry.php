@@ -10,6 +10,7 @@ use App\Bus\CheckedCommandRegistries;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
 use App\CommandRules\CommandRuleRegistry;
+use App\CommandRules\Data\CommandRule;
 use App\Exceptions\AmbiguousDomainRoot;
 use App\Exceptions\DomainCycle;
 use App\Exceptions\DomainListedTwice;
@@ -21,9 +22,8 @@ use App\Settings\CoreSettings;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\SettingRegistry;
-use App\Skills\Values\SkillConditionDefinition;
-use App\Values\CommandRule;
-use App\Values\SkillOwner;
+use App\Skills\Data\SkillConditionDefinition;
+use App\Skills\Data\SkillOwner;
 
 /**
  * Every registered domain by name, checked once when the list is read and never changed after.

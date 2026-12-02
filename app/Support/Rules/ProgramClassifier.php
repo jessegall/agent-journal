@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Support\Rules;
 
-use App\Access\Values\ClassFact;
+use App\Access\Data\ClassFact;
+use App\Agents\Data\AgentText;
 use App\Attributes\Rules\OutsideThePlaces;
 use App\Bus\JournalRoutes;
+use App\CommandRules\Data\PartClassification;
+use App\CommandRules\Data\UnresolvedFact;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\UnresolvedType;
 use App\Files\Enums\PlaceExemption;
 use App\Processes\Contracts\ProgramClassifier as ProgramClassifierContract;
-use App\Processes\Values\ProgramIdentity;
-use App\Processes\Values\RuleOrigin;
-use App\Values\AgentText;
-use App\Values\ExecutionContext;
-use App\Values\PartClassification;
-use App\Values\UnresolvedFact;
-use App\Values\Word;
+use App\Processes\Data\ExecutionContext;
+use App\Processes\Data\ProgramIdentity;
+use App\Processes\Data\RuleOrigin;
+use App\Processes\Data\Word;
 
 /**
  * Classifies a journal command by the exact route it calls: journal <subject> <verb>

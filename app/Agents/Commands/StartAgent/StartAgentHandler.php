@@ -10,11 +10,11 @@ use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Exceptions\StartRefused;
 use App\Models\Accounts\Account;
-use App\Projects\Values\NoProject;
+use App\Profiles\Data\ProfileKey;
+use App\Projects\Data\NoProject;
 use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Support\ActorReference;
-use App\Values\ProfileKey;
 
 final readonly class StartAgentHandler implements CommandHandler
 {
@@ -37,7 +37,7 @@ final readonly class StartAgentHandler implements CommandHandler
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
         }
 
-        $profile = $this->profiles->snapshotFor(ProfileKey::from($command->profileKey));
+        $profile = $this->profiles->snapshotFor(ProfileKey::fromString($command->profileKey));
 
         if (! $profile->isAttachable()) {
             throw StartRefused::profileOnlyForSubagents($command->profileKey);

@@ -9,8 +9,8 @@ use App\Concerns\Linkable;
 use App\Models\Concerns\PreventsRevisionUpdates;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
+use App\Scripts\Data\ScriptSource;
 use App\Support\ActorReference;
-use App\Values\ScriptSource;
 use Carbon\CarbonImmutable;
 
 /**

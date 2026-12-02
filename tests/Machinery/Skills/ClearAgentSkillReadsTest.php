@@ -10,7 +10,7 @@ use App\Listeners\ClearAgentSkillReads;
 use App\Models\Agents\AgentSession;
 use App\Models\Skills\SkillReadEntry;
 use App\Skills\Enums\ReadEvidence;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

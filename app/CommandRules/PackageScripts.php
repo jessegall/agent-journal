@@ -6,10 +6,10 @@ namespace App\CommandRules;
 
 use App\Attributes\Rules\OutsideThePlaces;
 use App\CommandRules\Data\Images\PackageFileData;
-use App\CommandRules\Values\ScriptBinding;
-use App\CommandRules\Values\ScriptBody;
+use App\CommandRules\Data\ScriptBinding;
+use App\CommandRules\Data\ScriptBody;
 use App\Files\Enums\PlaceExemption;
-use App\Values\Word;
+use App\Processes\Data\Word;
 use JsonException;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;

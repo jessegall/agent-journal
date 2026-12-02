@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Files\Contracts\Files;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
 use App\Models\Runs\OutputChunk;
 use App\Models\Runs\PartRun;
 use App\Processes\Enums\CaptureStatus;
-use App\Values\FilePath;
 use Illuminate\Support\Collection;
 
 /**

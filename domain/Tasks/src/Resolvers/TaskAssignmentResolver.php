@@ -7,10 +7,10 @@ namespace Domain\Tasks\Resolvers;
 use App\Actors\Contracts\CurrentActor;
 use App\Support\RecordIdentity;
 use Domain\Tasks\Contracts\TaskAssignmentResolver as TaskAssignmentResolverContract;
+use Domain\Tasks\Data\TaskAssignmentCompletion;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Values\TaskAssignmentCompletion;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

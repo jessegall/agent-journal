@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Access\Data;
+
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+
+/**
+ * A grant of one exact host operation, limited to the operands it lists; with none listed, wherever the policy's
+ * scopes would otherwise allow it.
+ */
+#[MapName(SnakeCaseMapper::class)]
+final class OperationGrant extends Data
+{
+    /**
+     * @param  list<ResourceRequest>  $resources
+     */
+    public function __construct(
+        public readonly string $operation,
+        #[DataCollectionOf(ResourceRequest::class)]
+        public readonly array $resources,
+    ) {}
+
+    public function covers(Operation $operation): bool
+    {
+        if ($operation->name !== $this->operation) {
+            return false;
+        }
+
+        return $this->resources === [] || array_all(
+            $operation->resources,
+            fn (ResourceRequest $resource) => array_any(
+                $this->resources,
+                fn (ResourceRequest $granted) => $granted->type === $resource->type
+                    && $granted->normalisedPath() === $resource->normalisedPath(),
+            ),
+        );
+    }
+}

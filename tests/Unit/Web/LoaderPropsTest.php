@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Web;
 
-use App\Access\Values\OwnerAuthority;
+use App\Access\Data\InboxMemberAuthority;
+use App\Access\Data\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Http\Responses\LoaderProps;
 use App\Inboxes\Contracts\InboxMemberRoutes;
@@ -15,7 +16,6 @@ use App\Notifications\Exceptions\NotificationCursorInvalid;
 use App\Support\ActorReference;
 use App\Support\ClientDeclarations;
 use App\Support\DomainEntry;
-use App\Values\InboxMemberAuthority;
 use App\Web\Exceptions\LoaderInputUnreadable;
 use Illuminate\Http\Request;
 use RuntimeException;

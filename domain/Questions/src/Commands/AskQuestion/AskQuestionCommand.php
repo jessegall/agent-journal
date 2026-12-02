@@ -10,9 +10,9 @@ use App\Attributes\Commands\RepeatableRead;
 use App\Attributes\Commands\RetainedActorRequestKey;
 use App\Policies\MessagePolicy;
 use App\Projects\Contracts\ProjectCommand;
+use App\Projects\Data\ProjectOwner;
 use App\Support\ActorReference;
 use App\Support\Command;
-use App\Values\ProjectOwner;
 use Domain\Questions\Enums\QuestionType;
 use Spatie\LaravelData\Attributes\Validation\Required;
 

@@ -8,6 +8,7 @@ use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Events\Sessions\SessionOpened;
 use App\Models\Agents\AgentStackRow;
 use App\States\AgentState;
+use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
 use App\States\RootState;
 use App\States\StartPayloads\SessionStart;
@@ -19,7 +20,6 @@ use App\Support\StackTransaction;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
 use App\Time\Contracts\ServerClock;
-use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 

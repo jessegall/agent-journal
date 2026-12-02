@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Settings;
 
 use App\Access\AccessSettings;
-use App\Access\Values\OwnerAuthority;
+use App\Access\Data\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Reflection\CatalogueReflectorFactory;
 use App\Settings\Contracts\SettingCommands as SettingCommandsContract;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
+use App\Agents\Data\EvidenceRange;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
 use App\CommandRules\Commands\ProveReader\ProveReaderCommand;
@@ -19,7 +20,6 @@ use App\Models\Runs\ReaderProof;
 use App\Models\Runs\ReaderRevision;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Enums\OutputStream;
-use App\Values\EvidenceRange;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\RunsAcmeRequests;

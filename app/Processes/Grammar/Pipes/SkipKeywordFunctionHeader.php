@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\CommandRules\Enums\TokenType;
 use App\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\UnparsedCommand;
 use App\Processes\Grammar\UnparsedFunction;
-use App\Values\AgentText;
 
 /**
  * Steps past function name, or function name (), before a function body; arguments after the name make the line

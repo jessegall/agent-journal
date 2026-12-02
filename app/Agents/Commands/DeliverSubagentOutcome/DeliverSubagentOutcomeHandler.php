@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Agents\Commands\DeliverSubagentOutcome;
 
 use App\Agents\AgentTexts;
+use App\Agents\Data\AgentText;
 use App\Agents\Enums\SubagentOriginType;
 use App\Bus\Contracts\CommandHandler;
 use App\Events\Sessions\TurnWorkArrived;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\SubagentJob;
 use App\Models\Agents\SubagentOrigin;
-use App\Values\AgentText;
 use Illuminate\Contracts\Events\Dispatcher;
 
 final readonly class DeliverSubagentOutcomeHandler implements CommandHandler

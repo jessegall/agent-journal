@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Support;
 
-use App\Values\AgentText;
+use App\Agents\Data\AgentText;
 use Domain\Rules\Models\Rule;
 
 /**

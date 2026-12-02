@@ -6,10 +6,10 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\CommandRules\Enums\NodeType;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\PipedCommands;
 use App\Processes\Grammar\Syntax\TreeDraft;
-use App\Processes\Grammar\Values\SourceRange;
 
 /**
  * One command stands alone; several become a Pipeline node over all of them, and a ! before them a Negation over that.

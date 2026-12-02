@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Processes\Values\ProofSample;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 

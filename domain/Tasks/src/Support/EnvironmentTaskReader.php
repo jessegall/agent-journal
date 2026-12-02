@@ -7,8 +7,8 @@ namespace Domain\Tasks\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssignmentResolver;
 use App\Connections\Contracts\Work\EnvironmentTasks as EnvironmentTasksContract;
-use App\Connections\Values\EnvironmentTask;
-use App\Connections\Values\EnvironmentTaskList;
+use App\Connections\Data\EnvironmentTask;
+use App\Connections\Data\EnvironmentTaskList;
 use App\Support\AssigneeIdentity;
 use Domain\Tasks\Models\Task;
 

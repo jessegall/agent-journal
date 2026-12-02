@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Contracts\RunningTools as RunningToolsContract;
+use App\Agents\Data\ToolLine;
 use App\Models\Agents\AgentRunningTool;
-use App\Values\StackTarget;
-use App\Values\ToolLine;
+use App\States\Data\StackTarget;
 
 /**
  * Keeps each agent's running tool call in its one row, which raises a fact on every write that changes it.

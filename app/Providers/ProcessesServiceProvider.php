@@ -6,9 +6,9 @@ namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ShellAdmission as ShellAdmissionContract;
+use App\Access\Data\PolicyDefinition;
 use App\Access\ShellAdmission;
 use App\Access\SystemEntryPolicies;
-use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
 use App\Bus\Contracts\ResultReceipts as ResultReceiptsContract;

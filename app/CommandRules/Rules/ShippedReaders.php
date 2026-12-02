@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\CommandRules\Rules;
 
+use App\CommandRules\Data\EmptyRunPolicy;
+use App\CommandRules\Data\ExitBranch;
+use App\CommandRules\Data\ExitPolicy;
+use App\CommandRules\Data\OutputContract;
+use App\CommandRules\Data\ReaderDefinition;
+use App\CommandRules\Data\RecordRule;
+use App\CommandRules\Data\ShippedReader;
 use App\CommandRules\Enums\EmptySelection;
 use App\CommandRules\Enums\FramingType;
 use App\CommandRules\Enums\Outcome;
 use App\CommandRules\Enums\OutputEncoding;
 use App\CommandRules\Enums\StreamUse;
 use App\CommandRules\Enums\SummaryRule;
-use App\CommandRules\Values\EmptyRunPolicy;
-use App\CommandRules\Values\ExitBranch;
-use App\CommandRules\Values\ExitPolicy;
-use App\CommandRules\Values\RecordRule;
-use App\CommandRules\Values\ShippedReader;
 use App\Records\Enums\RecordRole;
-use App\Values\OutputContract;
-use App\Values\ReaderDefinition;
 
 /**
  * The readers Core ships for the checks, tests and builds it knows, each bound to the tool version its stored samples

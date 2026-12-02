@@ -6,13 +6,13 @@ namespace App\States;
 
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\States\Contracts\FrameFactory;
+use App\States\Data\StackTarget;
 use App\States\Declarations\StateMethods;
 use App\States\Exceptions\StackTooDeep;
 use App\States\Exceptions\StateSchemaUnknown;
 use App\States\Frames\Frame;
 use App\Support\StateLoading\StateBuilder;
 use App\Support\Storage\FrameRecords;
-use App\Values\StackTarget;
 
 /**
  * Rebuilds an agent's stack from its stored frames: the one ready bottom state and every state built from the values

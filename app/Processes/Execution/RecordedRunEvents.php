@@ -8,16 +8,16 @@ use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessEvent;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Contracts\Events\RunEvents;
+use App\Processes\Data\CapturedChunk;
+use App\Processes\Data\PartEnd;
+use App\Processes\Data\PartKey;
+use App\Processes\Data\ProcessEventFacts;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\RunOutcomes;
-use App\Processes\Values\PartKey;
-use App\Processes\Values\ProcessEventFacts;
 use App\Reads\Contracts\OutputRecorder;
-use App\Values\CapturedChunk;
-use App\Values\PartEnd;
 use Carbon\CarbonImmutable;
 
 /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Http\Requests;
 
 use App\Http\Requests\Concerns\ReadsChosenProject;
-use Domain\Sequences\Values\SequenceStep;
+use Domain\Sequences\Data\SequenceStep;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**

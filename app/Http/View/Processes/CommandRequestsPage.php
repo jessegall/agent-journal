@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\View\Processes;
 
 use App\CommandRules\CommandRuleRegistry;
+use App\CommandRules\Data\RuleBundle;
 use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\ProjectRules;
 use App\Http\Requests\Processes\CommandRequestsRequest;
@@ -16,7 +17,6 @@ use App\Processes\Data\BundleRowData;
 use App\Processes\Data\ClassificationRuleRowData;
 use App\Processes\Data\RequestRowData;
 use App\Processes\Enums\RequestSort;
-use App\Values\RuleBundle;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;

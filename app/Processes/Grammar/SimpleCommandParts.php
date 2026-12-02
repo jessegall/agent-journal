@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Processes\Grammar;
 
 use App\CommandRules\Enums\WordPlace;
-use App\Processes\Grammar\Values\SourceRange;
-use App\Values\Redirect;
-use App\Values\Word;
+use App\Processes\Data\Word;
+use App\Processes\Grammar\Data\SourceRange;
+use App\Web\Data\Redirect;
 
 /**
  * What a simple command has read so far: its node, its arguments and redirects, and where it ends.

@@ -8,7 +8,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\InsertsAbsentRows;
 use App\Concerns\Linkable;
 use App\Events\Connections\ProjectWorktreeChanged;
-use App\Files\Values\RelativeWorkspacePath;
+use App\Files\Data\RelativeWorkspacePath;
 use App\Models\Agents\Agent;
 use App\Models\Support\JournalModel;
 use App\Projects\Data\WorktreeReceiptData;

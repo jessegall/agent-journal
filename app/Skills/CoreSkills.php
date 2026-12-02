@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Skills\Contracts\Skill;
+use App\Skills\Data\SkillOwner;
 use App\Support\ProjectCode;
-use App\Values\SkillOwner;
 
 /**
  * Core's own skills, read at start-up before the domains'.

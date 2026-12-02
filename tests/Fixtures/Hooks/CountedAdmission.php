@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks;
 
 use App\Access\Contracts\ShellAdmission;
-use App\Access\Values\Admission;
+use App\Access\Data\Admission;
 use App\Processes\Enums\ShellDialect;
-use App\Values\AdmissionRefusal;
-use App\Values\ExecutionContext;
+use App\Access\Data\AdmissionRefusal;
+use App\Processes\Data\ExecutionContext;
 
 /**
  * A fixture admission that counts the lines it is asked to admit and hands each to Core's own admission.

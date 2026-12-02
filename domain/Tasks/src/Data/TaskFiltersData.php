@@ -7,7 +7,6 @@ namespace Domain\Tasks\Data;
 use App\Support\NumberedPage;
 use Domain\Tasks\Enums\TaskHolderFilter;
 use Domain\Tasks\Enums\TaskStateGroup;
-use Domain\Tasks\Values\TaskFilters;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Data;

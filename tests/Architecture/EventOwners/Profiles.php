@@ -15,8 +15,8 @@ use App\Events\Accounts\ProfileRunFinished;
 use App\Events\Accounts\ProfileRunStarted;
 use App\Events\Accounts\ProfileRunSuspended;
 use App\Events\Accounts\SignInAttemptChanged;
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\ProfileRunStatus;
-use App\Values\ProfileKey;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -78,7 +78,7 @@ return [
         'owner' => 'ProfileRevisionRetirement::create',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new ProfileRevisionRevoked(ProfileKey::from('agent'), 1, 'revision'),
+        'sample' => fn () => new ProfileRevisionRevoked(ProfileKey::fromString('agent'), 1, 'revision'),
     ],
     AccountRemoved::class => [
         'role' => EventRole::RowFact,

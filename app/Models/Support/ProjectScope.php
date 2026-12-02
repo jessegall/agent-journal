@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models\Support;
 
+use App\Projects\Data\ProjectSelection;
 use App\Projects\Enums\ProjectSelectionType;
-use App\Values\ProjectSelection;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

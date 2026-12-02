@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Data;
+
+use App\Projects\Enums\ProjectSelectionType;
+use App\Projects\Exceptions\ProjectNotChosen;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Dto;
+
+/**
+ * The projects a request reads: all of them, one, or none, where none still sees Global records.
+ */
+final class ProjectSelection extends Dto
+{
+    /**
+     * The query parameter an address names its record's project by, so opening it shows that project.
+     */
+    public const string ADDRESS_PARAMETER = 'project';
+
+    /**
+     * @param  Option<string>  $project
+     * @param  Option<string>  $unassignedAgent
+     */
+    private function __construct(
+        public readonly ProjectSelectionType $type,
+        private readonly Option $project,
+        private readonly Option $unassignedAgent,
+    ) {}
+
+    public static function all(): self
+    {
+        return new self(ProjectSelectionType::All, None::create(), None::create());
+    }
+
+    public static function none(): self
+    {
+        return new self(ProjectSelectionType::None, None::create(), None::create());
+    }
+
+    public static function forUnassignedAgent(string $agentId): self
+    {
+        return new self(ProjectSelectionType::None, None::create(), new Some($agentId));
+    }
+
+    public function isForUnassignedAgent(): bool
+    {
+        return $this->unassignedAgent->isDefined();
+    }
+
+    public function isForUnassignedAgentId(string $agentId): bool
+    {
+        return $this->unassignedAgent->filter(fn (string $id) => $id === $agentId)->isDefined();
+    }
+
+    public static function of(string $projectId): self
+    {
+        return new self(ProjectSelectionType::Project, new Some($projectId), None::create());
+    }
+
+    /**
+     * What a record of the owner may reach: its own project and Global, or only Global for a Global owner.
+     */
+    public static function reachableFrom(ProjectOwner $owner): self
+    {
+        if ($owner->isGlobal()) {
+            return self::none();
+        }
+
+        return self::of($owner->projectId());
+    }
+
+    /**
+     * Whether a record of the project shows under this selection: every project's under All, its own under one.
+     */
+    public function includes(string $projectId): bool
+    {
+        return match ($this->type) {
+            ProjectSelectionType::All => true,
+            ProjectSelectionType::Project => $this->project->get() === $projectId,
+            ProjectSelectionType::None => false,
+        };
+    }
+
+    /**
+     * @throws ProjectNotChosen
+     */
+    public function projectId(): string
+    {
+        return $this->project->getOrThrow(ProjectNotChosen::forSelection());
+    }
+
+    /**
+     * The selection as one word that a search handle or a continuation is bound to: the project id, all or none.
+     */
+    public function key(): string
+    {
+        return $this->project->getOrElse($this->type->value);
+    }
+}

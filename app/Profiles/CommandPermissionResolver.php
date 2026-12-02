@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Profiles;
 
+use App\Access\Data\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandPermissionResolver as CommandPermissionResolverContract;
+use App\CommandRules\Data\CommandPermissions;
 use App\Exceptions\ActorNotAllowed;
 use App\Exceptions\ProfileMissing;
 use App\Models\Agents\AgentSession;
 use App\Models\Profiles\PermissionRevocation;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\ProfileSnapshot;
 use App\Sessions\Contracts\ProfileResolver;
+use App\Sessions\Data\ProcessGrants;
 use App\Sessions\Exceptions\ProfileRetired;
-use App\Sessions\Values\ProcessGrants;
 use App\Support\ActorReference;
-use App\Values\CommandPermissions;
-use App\Values\ProfileKey;
-use App\Values\ProfileSnapshot;
-use App\Values\StartProfileAuthority;
 
 /**
  * What an actor may run, read from the profile its session was started under: the caller's own pinned profile, or a
@@ -58,7 +58,7 @@ final readonly class CommandPermissionResolver implements CommandPermissionResol
 
         try {
             $profile = $this->profiles->admittedPin(
-                ProfileKey::from($session->profile_key),
+                ProfileKey::fromString($session->profile_key),
                 $session->profile_revision,
             );
         } catch (ProfileRetired|ProfileMissing $cause) {

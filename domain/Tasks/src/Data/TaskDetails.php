@@ -6,7 +6,6 @@ namespace Domain\Tasks\Data;
 
 use App\Support\AssignmentHolder;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Values\TaskExecution;
 use PhpOption\Option;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;

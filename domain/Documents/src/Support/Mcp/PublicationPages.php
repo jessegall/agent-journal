@@ -12,8 +12,8 @@ use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
 use App\Text\TextPreview;
 use Domain\Comments\Contracts\CommentResolver;
-use Domain\Documents\Values\DocumentReadCard;
-use Domain\Documents\Values\ReportReadCard;
+use Domain\Documents\Data\DocumentReadCard;
+use Domain\Documents\Data\ReportReadCard;
 
 final readonly class PublicationPages
 {

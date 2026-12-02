@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Files;
 
 use App\Files\Contracts\Files;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
 use App\Navigation\Exceptions\LinkLeavesPlace;
-use App\Values\FilePath;
 use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\TestCase;
 

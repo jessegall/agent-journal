@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Events\Hooks;
 
-use App\Support\Inputs\Values\ToolResult;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
+use App\Support\Inputs\Data\ToolResult;
 
 /**
  * An agent's tool call finished, raised inside the hook call after the replay check: listeners record what the call

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\States;
 
+use App\Agents\Data\AgentText;
 use App\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
@@ -14,7 +15,6 @@ use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\Support\RecordIdentity;
-use App\Values\AgentText;
 use Domain\Tasks\Commands\RefreshTaskWait\RefreshTaskWaitCommand;
 use Domain\Tasks\Events\StartWaitReviewed;
 use Domain\Tasks\Events\TaskCancelled;

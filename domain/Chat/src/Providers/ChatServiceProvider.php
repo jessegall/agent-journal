@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
-use App\Access\Values\ReadEntitlement;
+use App\Access\Data\ReadEntitlement;
 use App\Inboxes\Contracts\InboxMemberPolicies;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Inboxes\Contracts\InboxParticipationEnding;
@@ -20,6 +20,7 @@ use Domain\Chat\Contracts\Docking\DestinationGate as DestinationGateContract;
 use Domain\Chat\Contracts\Docking\DockedSources as DockedSourcesContract;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDocks as FallbackDocksContract;
+use Domain\Chat\Data\DockedOutput;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Resolvers\QuestionNotificationTarget;
 use Domain\Chat\Support\ChatDepartures;
@@ -36,8 +37,7 @@ use Domain\Chat\Support\ProblemConversation;
 use Domain\Chat\Support\Wire\CardEncoder;
 use Domain\Chat\Support\Wire\DockNodeTypes;
 use Domain\Chat\Support\Wire\PartMap;
-use Domain\Chat\Values\DockedOutput;
-use Domain\Questions\Values\QuestionNotificationKeys;
+use Domain\Questions\Data\QuestionNotificationKeys;
 use Illuminate\Support\ServiceProvider;
 
 /**

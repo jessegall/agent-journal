@@ -6,12 +6,12 @@ namespace Domain\Tasks\Resolvers;
 
 use Domain\Tasks\Contracts\TaskActivityResolver as TaskActivityResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
+use Domain\Tasks\Data\TaskHistoryPage;
+use Domain\Tasks\Data\TaskLogPage;
+use Domain\Tasks\Data\TaskProofPage;
 use Domain\Tasks\Models\TaskCheck;
 use Domain\Tasks\Models\TaskHistoryEntry;
 use Domain\Tasks\Models\TaskLogEntry;
-use Domain\Tasks\Values\TaskHistoryPage;
-use Domain\Tasks\Values\TaskLogPage;
-use Domain\Tasks\Values\TaskProofPage;
 use Illuminate\Database\Eloquent\Collection;
 
 /**

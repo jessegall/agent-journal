@@ -9,6 +9,11 @@ use App\Models\CommandRules\RuleRevision;
 use App\Models\Runs\OutputAssessment;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
+use App\Processes\Data\OutputProblem;
+use App\Processes\Data\OutputValidation;
+use App\Processes\Data\ReaderCheckpoint;
+use App\Processes\Data\ReaderResult;
+use App\Processes\Data\VerifiedOutput;
 use App\Processes\Declarations\VerificationContract;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\PartEndType;
@@ -16,11 +21,6 @@ use App\Processes\Enums\ProblemCode;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Enums\RunMode;
 use App\Processes\Exceptions\EvidenceRefused;
-use App\Processes\Values\OutputProblem;
-use App\Processes\Values\OutputValidation;
-use App\Processes\Values\ReaderCheckpoint;
-use App\Processes\Values\ReaderResult;
-use App\Processes\Values\VerifiedOutput;
 
 /**
  * The one boundary between a run and a result: a normal run with its own exit, a complete verified capture, a reader

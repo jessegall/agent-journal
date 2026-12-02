@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Reads\Contracts;
 
 use App\Models\Runs\PartRun;
-use App\Reads\Values\OutputPosition;
-use App\Values\CapturedChunk;
-use App\Values\PartEnd;
+use App\Processes\Data\CapturedChunk;
+use App\Processes\Data\PartEnd;
+use App\Reads\Data\OutputPosition;
 
 /**
  * Keeps every byte a part writes, from byte zero.

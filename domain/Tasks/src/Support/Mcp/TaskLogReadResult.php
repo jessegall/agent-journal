@@ -8,10 +8,10 @@ use App\CommandRules\Enums\ReadView;
 use App\Mcp\Data\ToolResult;
 use Domain\Tasks\Contracts\TaskActivityResolver;
 use Domain\Tasks\Contracts\TaskResolver;
+use Domain\Tasks\Data\TaskLogLine;
+use Domain\Tasks\Data\TaskLogLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Models\TaskLogEntry;
-use Domain\Tasks\Values\TaskLogLine;
-use Domain\Tasks\Values\TaskLogLocation;
 
 /**
  * One log line of a task, as search opened it, with the lines just before and after it. The task is read through

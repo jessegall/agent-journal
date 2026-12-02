@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Pipes;
 
 use App\Bus\Contracts\Pipe;
+use App\Processes\Data\ShellTree;
 use App\Processes\Grammar\Lines\ReadSource;
-use App\Values\ShellTree;
 
 /**
  * Turns the draft into the finished ShellTree, rooted at the whole line's sequence.

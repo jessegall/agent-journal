@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Values\PolicyDefinition;
+use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Concerns\HasStates;
 use App\Navigation\Contracts\DraftProducerProvider;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Web;
 
-use App\Web\Values\LiveListeners;
+use App\Web\Data\LiveListeners;
 use Closure;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;

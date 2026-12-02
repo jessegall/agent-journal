@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models\Profiles;
 
+use App\CommandRules\Data\CommandClassSet;
+use App\CommandRules\Data\CommandPattern;
+use App\CommandRules\Data\CommandPatternSet;
+use App\CommandRules\Data\CommandPermissions;
 use App\CommandRules\Enums\CommandClass;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
@@ -12,10 +16,6 @@ use App\Models\Support\JournalModel;
 use App\Profiles\Data\RevokedPatternData;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
-use App\Values\CommandClassSet;
-use App\Values\CommandPattern;
-use App\Values\CommandPatternSet;
-use App\Values\CommandPermissions;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

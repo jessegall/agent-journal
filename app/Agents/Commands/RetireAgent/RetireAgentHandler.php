@@ -6,10 +6,10 @@ namespace App\Agents\Commands\RetireAgent;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\AgentStopService;
+use App\Agents\Data\SubagentOutcome;
 use App\Agents\Enums\AccessType;
 use App\Agents\Exceptions\AgentRetirementRefused;
 use App\Agents\SubagentDrainService;
-use App\Agents\Values\SubagentOutcome;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Assignments\Enums\AssignmentReason;
 use App\Bus\Answers\AfterCommit;

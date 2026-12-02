@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Projects\Contracts;
 
+use App\Projects\Data\ProjectOwner;
 use App\Projects\Exceptions\ProjectNotChosen;
-use App\Values\ProjectOwner;
 use PhpOption\Option;
 
 /**

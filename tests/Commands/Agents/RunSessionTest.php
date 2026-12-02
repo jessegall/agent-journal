@@ -11,9 +11,9 @@ use App\Bus\Enums\CommandEntry;
 use App\Models\Agents\AgentSession;
 use App\Models\Sessions\SessionTurn;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
+use App\Profiles\Data\ProfileKey;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
-use App\Values\ProfileKey;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -31,7 +31,7 @@ final class RunSessionTest extends TestCase
     {
         $agent = $this->journal->owner()->installProfiles()->createAgent('Main');
         $request = $this->admitted($agent->id);
-        $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::from('agent')]));
+        $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));
 
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'session run', new RunSessionCommand($request->id));
 

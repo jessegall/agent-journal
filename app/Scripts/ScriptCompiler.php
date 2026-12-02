@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Scripts\Values\ParsedHandler;
-use App\Scripts\Values\ScriptHandler;
-use App\Values\CompiledScript;
-use App\Values\ScriptSource;
+use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\ParsedHandler;
+use App\Scripts\Data\ScriptHandler;
+use App\Scripts\Data\ScriptSource;
 
 final readonly class ScriptCompiler
 {

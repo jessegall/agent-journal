@@ -6,7 +6,7 @@ namespace App\CommandRules\Commands\ProposeRuleDeclaration;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\CommandRules\Values\ProposalReceipt;
+use App\CommandRules\Data\ProposalReceipt;
 use App\Policies\ProcessPolicy;
 use App\Support\Command;
 

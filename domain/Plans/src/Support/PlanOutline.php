@@ -12,7 +12,7 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Contracts\TaskWaitResolver;
-use Domain\Tasks\Values\TaskSummary;
+use Domain\Tasks\Data\TaskSummary;
 use Spatie\LaravelData\Optional;
 
 /**

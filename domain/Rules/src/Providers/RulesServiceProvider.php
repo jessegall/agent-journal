@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
-use App\Access\Values\ReadEntitlement;
+use App\Access\Data\ReadEntitlement;
 use App\Sessions\Contracts\ProfileRules;
 use Domain\Rules\Contracts\RuleResolver as RuleResolverContract;
 use Domain\Rules\Exceptions\RuleMissing;

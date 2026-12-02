@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\CommandRules\Values\RuleReference;
-use App\CommandRules\Values\RuleScope;
+use App\CommandRules\Data\CommandRule;
+use App\CommandRules\Data\RuleReference;
+use App\CommandRules\Data\RuleScope;
 use App\Support\Rules\CoreRules;
-use App\Values\CommandRule;
 use Tests\TestCase;
 
 /**

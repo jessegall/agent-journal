@@ -7,13 +7,13 @@ namespace Tests\Unit\Files;
 use App\Exceptions\FileReadReentered;
 use App\Exceptions\FolderMissing;
 use App\Exceptions\PlaceUnavailable;
+use App\Files\Data\Depth;
+use App\Files\Data\FilePath;
+use App\Files\Data\FolderEntry;
 use App\Files\Enums\Place;
 use App\Files\Files;
-use App\Files\Values\Depth;
 use App\Navigation\Exceptions\FolderClosed;
 use App\Support\Reflector;
-use App\Values\FilePath;
-use App\Values\FolderEntry;
 use Illuminate\Filesystem\Filesystem;
 use Tests\TestCase;
 

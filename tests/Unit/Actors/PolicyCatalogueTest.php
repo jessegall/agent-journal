@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Actors;
 
 use App\Access\Contracts\PolicyCatalogue;
+use App\Access\Data\PolicyDefinition;
 use App\Access\Exceptions\PolicyDefinitionConflict;
-use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Exceptions\ActorNotAllowed;

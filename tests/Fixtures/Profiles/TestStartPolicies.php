@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Profiles;
 
 use App\Support\AgentImage;
-use App\Values\ProfileBase;
-use App\Values\ProfileStartPolicy;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileStartPolicy;
 use Illuminate\Container\Container;
 
 /**

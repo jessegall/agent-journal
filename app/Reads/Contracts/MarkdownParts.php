@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Reads\Contracts;
 
 use App\Exceptions\SkillSourceInvalid;
-use App\Reads\Values\MarkdownPart;
-use App\Values\SkillOwner;
-use App\Values\SkillSection;
+use App\Reads\Data\MarkdownPart;
+use App\Skills\Data\SkillOwner;
+use App\Skills\Data\SkillSection;
 
 /**
  * The Markdown of a skill's source files, read from its owner's resources/skills folder.

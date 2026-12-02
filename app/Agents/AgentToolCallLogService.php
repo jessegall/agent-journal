@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use App\Agents\Values\RecordedToolCall;
+use App\Agents\Data\RecordedToolCall;
 use App\Models\Agents\AgentToolCall;
 use App\Support\ActorReference;
 

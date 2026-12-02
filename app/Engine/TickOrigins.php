@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine;
 
+use App\Engine\Data\WorkLockSet;
 use App\Engine\Exceptions\TickSubjectUndeclared;
 use App\Engine\References\Exceptions\WorkOccurrenceStale;
-use App\Engine\Values\WorkLockSet;
 use App\Support\StateCatalog\Contracts\StateTypes;
 use Closure;
 

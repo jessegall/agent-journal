@@ -6,8 +6,8 @@ namespace App\CommandRules\Commands\ReviseRuleProposal;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\CommandRules\Values\ProposalReceipt;
-use App\CommandRules\Values\ProposedRule;
+use App\CommandRules\Data\ProposalReceipt;
+use App\CommandRules\Data\ProposedRule;
 use App\Policies\ProcessPolicy;
 use App\Support\Command;
 

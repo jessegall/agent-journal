@@ -9,9 +9,9 @@ use App\Concerns\Linkable;
 use App\Exceptions\IncompleteTextAnchor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
+use App\Records\Data\ReadOrder;
 use App\Records\Enums\TextAnchorType;
-use App\Records\Values\ReadOrder;
-use App\Values\TextAnchor;
+use App\Text\Data\TextAnchor;
 use Domain\Comments\Exceptions\CommentAnchorCorrupt;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 

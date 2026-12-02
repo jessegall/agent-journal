@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts\Work;
 
-use App\Bus\Values\TransactionOptions;
+use App\Bus\Data\TransactionOptions;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
 

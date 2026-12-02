@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Skills\Conditions;
 
+use App\Agents\Data\ProviderKey;
 use App\Agents\Enums\AccessType;
-use App\Agents\Values\ProviderKey;
+use App\Drivers\Data\DriverKey;
 use App\Policies\AssignmentRecipientPolicy;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileKey;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Values\AccessRequirement;
-use App\Values\DriverKey;
-use App\Values\ProfileBase;
-use App\Values\ProfileKey;
+use App\Skills\Data\AccessRequirement;
 use Spatie\LaravelData\Data;
 
 /**

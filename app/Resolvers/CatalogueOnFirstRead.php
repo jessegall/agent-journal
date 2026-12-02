@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Resolvers;
 
 use App\Skills\Contracts\SkillResolver;
+use App\Skills\Data\SkillEntry;
+use App\Skills\Data\SkillKey;
 use App\Skills\Resolvers\SkillCatalogue;
-use App\Skills\Values\SkillEntry;
-use App\Values\SkillKey;
 use Closure;
 
 /**

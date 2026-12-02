@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Support\Command;
 use App\Support\RecordIdentity;
-use App\Values\TextRange;
+use App\Text\Data\TextRange;
 use Domain\Comments\Policies\CommentPolicy;
 
 /**

@@ -9,14 +9,14 @@ use App\Api\Processes\ProcessApi;
 use App\Api\Processes\RunChunk;
 use App\Api\Processes\RunPart;
 use App\Files\Contracts\Files;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Permissions;
 use App\Processes\Contracts\Events\RunEvents;
+use App\Processes\Data\PartEnd;
+use App\Processes\Data\PartKey;
+use App\Processes\Data\RunEvent;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunEventType;
-use App\Processes\Values\PartKey;
-use App\Processes\Values\RunEvent;
-use App\Values\FilePath;
-use App\Values\PartEnd;
 use Psr\Log\LoggerInterface;
 
 /**

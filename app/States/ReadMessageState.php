@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Agents\Data\AgentText;
 use App\Events\Inboxes\InboxLeft;
 use App\Events\Messages\MessageRead;
 use App\Events\Messages\MessageSent;
@@ -18,15 +19,14 @@ use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
+use App\States\Data\AnswerBudget;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\InboxReading;
-use App\States\Values\AnswerBudget;
 use App\Support\ActorReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\ToolFinished;
 use App\Support\RecordIdentity;
-use App\Values\AgentText;
 use Carbon\CarbonImmutable;
 use PhpOption\Option;
 use PhpOption\Some;

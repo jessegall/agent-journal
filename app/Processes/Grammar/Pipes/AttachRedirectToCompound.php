@@ -8,7 +8,7 @@ use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\CompoundParts;
 use App\Processes\Grammar\Pipelines\ReadRedirectPipeline;
 use App\Processes\Grammar\UnparsedRedirect;
-use App\Values\Redirect;
+use App\Web\Data\Redirect;
 
 /**
  * Reads a redirect after a subshell or group through the redirect pipeline.

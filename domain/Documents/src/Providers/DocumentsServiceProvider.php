@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
-use App\Access\Values\ReadEntitlement;
+use App\Access\Data\ReadEntitlement;
 use App\Agents\Enums\AccessType;
 use App\Notifications\Contracts\NotificationTargets;
 use App\Records\Contracts\RecordSummaries;

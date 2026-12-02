@@ -10,21 +10,21 @@ use App\Exceptions\GrantNotRegistered;
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileDraft;
 use App\Models\Profiles\ProfileRevision;
+use App\Profiles\Data\ActivatedProfile;
+use App\Profiles\Data\DraftExpectations;
+use App\Profiles\Data\ProfileActivation;
+use App\Profiles\Data\ProfileDefinition;
+use App\Profiles\Data\ScriptDiff;
 use App\Profiles\Enums\ProfileChangeType;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\PolicyResolver;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProposedProfile;
-use App\Profiles\Values\ActivatedProfile;
-use App\Profiles\Values\DraftExpectations;
-use App\Profiles\Values\ProfileActivation;
-use App\Profiles\Values\ScriptDiff;
 use App\Scripts\Contracts\ScriptCompilation;
+use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\ScriptSource;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Support\ActorReference;
-use App\Values\CompiledScript;
-use App\Values\ProfileDefinition;
-use App\Values\ScriptSource;
 
 /**
  * Resolves and checks the whole proposal before writing anything, then appends one revision per profile, every one

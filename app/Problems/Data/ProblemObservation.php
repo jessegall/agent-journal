@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Problems\Data;
+
+use App\Problems\Enums\ProblemReason;
+use App\Problems\Enums\ProblemSeverity;
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Data;
+
+/**
+ * What a source saw of one subject: the safe words the console shows and the facts its fingerprint is made of.
+ */
+final class ProblemObservation extends Data
+{
+    public function __construct(
+        public readonly ProblemSubject $subject,
+        public readonly ProblemSeverity $severity,
+        public readonly string $source,
+        public readonly CarbonImmutable $since,
+        public readonly string $title,
+        public readonly ProblemReason $reasonCode,
+        public readonly string $reason,
+        public readonly string $advice,
+        public readonly string|null $command,
+        public readonly string|null $targetRelease,
+    ) {}
+
+    /**
+     * The same problem seen again keeps its fingerprint: the clock, the title and the source label are left out.
+     */
+    public function digest(): string
+    {
+        return hash('sha256', json_encode([
+            $this->subject->key(),
+            $this->severity->value,
+            $this->reasonCode->value,
+            $this->reason,
+            $this->advice,
+            $this->command,
+            $this->targetRelease,
+        ], JSON_THROW_ON_ERROR));
+    }
+}

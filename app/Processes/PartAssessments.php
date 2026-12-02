@@ -12,8 +12,8 @@ use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
 use App\Models\Runs\ReaderPosition;
 use App\Models\Runs\ReaderRevision;
-use App\Processes\Values\ApprovedPair;
-use App\Processes\Values\OutputProblem;
+use App\Processes\Data\ApprovedPair;
+use App\Processes\Data\OutputProblem;
 
 /**
  * Assesses an ended part with the active approved pair of its operation: the reader replayed over the retained bytes

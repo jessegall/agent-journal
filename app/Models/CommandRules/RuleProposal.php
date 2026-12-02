@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Models\CommandRules;
 
 use App\Casts\RuleScopeCast;
+use App\CommandRules\Data\ProposedRule;
+use App\CommandRules\Data\RuleReference;
+use App\CommandRules\Data\RuleScope;
 use App\CommandRules\Enums\ProposalStatus;
 use App\CommandRules\Exceptions\RuleProposalRefused;
-use App\CommandRules\Values\ProposedRule;
-use App\CommandRules\Values\RuleReference;
-use App\CommandRules\Values\RuleScope;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Processes\RuleProposalAdopted;

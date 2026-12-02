@@ -8,7 +8,7 @@ use App\Access\StateEvents\StateEventDispatch;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
 use App\Engine\Enums\CommandOriginStatus;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use Psr\Log\LoggerInterface;
 
 /**

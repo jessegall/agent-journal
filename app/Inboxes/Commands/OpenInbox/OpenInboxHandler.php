@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Inboxes\Commands\OpenInbox;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Inboxes\Data\InboxMembers;
 use App\Inboxes\InboxAccess;
 use App\Inboxes\InboxAddresses;
-use App\Inboxes\Values\InboxMembers;
 
 /**
  * Checks the opener and the members, then opens or finds the members' inbox through its address.

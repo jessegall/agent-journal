@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Sharing;
 
 use App\Files\Contracts\Files;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
 use App\Http\Responses\Sharing\SharingAssets;
-use App\Values\FilePath;
 use Carbon\CarbonImmutable;
 use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Support\Files\UsesTemporaryPlaces;

@@ -9,8 +9,8 @@ use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\HookPayload;
 use App\States\HookAnswer;
-use App\Support\Inputs\Values\DriverToolInput;
-use App\Support\Inputs\Values\HookIdentity;
+use App\Support\Inputs\Data\DriverToolInput;
+use App\Support\Inputs\Data\HookIdentity;
 
 /**
  * Turns the journal's final answer into one driver's native reply. An adapter maps only the hooks its capabilities

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Controllers\Api;
 
-use App\Reads\Values\PageSize;
+use App\Reads\Data\PageSize;
 use App\Records\Contracts\RecordResolver;
 use App\Support\IdListPage;
 use App\Support\RecordReference;
@@ -21,6 +21,6 @@ final readonly class ListCommentsController
     {
         $target = $records->identify(RecordReference::parse($call->target));
 
-        return $comments->list($target, new IdListPage($call->after, PageSize::from($call->perPage)->rows));
+        return $comments->list($target, new IdListPage($call->after, PageSize::of($call->perPage)->rows));
     }
 }

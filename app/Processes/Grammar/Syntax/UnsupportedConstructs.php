@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax;
 
+use App\Agents\Data\AgentText;
 use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\TokenType;
 use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\GrammarContext;
-use App\Processes\Grammar\Values\SourceRange;
-use App\Values\AgentText;
 
 /**
  * Shell constructs the grammar does not support (loops, conditionals, coprocesses, arithmetic commands, array

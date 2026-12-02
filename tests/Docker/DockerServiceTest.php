@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Docker\Values\ContainerStart;
-use App\Docker\Values\Mount;
+use App\Docker\Data\ContainerStart;
+use App\Docker\Data\Mount;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 

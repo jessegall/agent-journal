@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
+use App\CommandRules\Data\CommandShape;
+use App\Processes\Data\ReviewBatches;
 use App\Processes\Enums\ReviewLimit;
-use App\Values\CommandShape;
-use App\Values\ReviewBatches;
 use PHPUnit\Framework\TestCase;
 
 /**

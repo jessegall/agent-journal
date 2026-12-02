@@ -7,7 +7,7 @@ namespace App\Skills\Commands\AskSkillRead;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Policies\SkillPolicy;
-use App\Skills\Values\AskedSkillReads;
+use App\Skills\Data\AskedSkillReads;
 use App\Support\Command;
 
 /**

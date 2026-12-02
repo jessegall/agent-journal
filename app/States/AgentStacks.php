@@ -6,11 +6,11 @@ namespace App\States;
 
 use App\Models\Agents\AgentStackRow;
 use App\States\Contracts\Work\AgentStacks as AgentStacksContract;
+use App\States\Data\StackTarget;
 use App\States\Mutations\StatePush;
 use App\States\References\Exceptions\ActivationRefused;
 use App\Support\ActorReference;
 use App\Support\StackTransaction;
-use App\Values\StackTarget;
 
 /**
  * Pushes states onto an agent's stack, by its target, onto the acting actor's own stacks, or onto another actor's,

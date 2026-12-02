@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Skills;
 
-use App\Agents\Values\ProviderKey;
+use App\Agents\Data\ProviderKey;
+use App\Drivers\Data\DriverKey;
 use App\Exceptions\SkillKeyInvalid;
-use App\Reads\Values\MarkdownPart;
+use App\Reads\Data\MarkdownPart;
 use App\Skills\Conditions\Conditions;
+use App\Skills\Data\SkillAvailability;
+use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillKey;
+use App\Skills\Data\SkillSection;
+use App\Skills\Data\StartProfile;
 use App\Skills\Enums\ConditionOutcome;
-use App\Skills\Values\SkillAvailability;
-use App\Skills\Values\SkillContext;
-use App\Skills\Values\StartProfile;
-use App\Values\DriverKey;
-use App\Values\SkillKey;
-use App\Values\SkillSection;
 use Tests\Support\TestActors;
 use Tests\Support\TestIds;
 use Tests\TestCase;
@@ -31,14 +31,14 @@ final class SkillContractsTest extends TestCase
 
     public function test_a_skill_key_shares_the_stable_key_grammar_and_knows_its_reserved_prefixes(): void
     {
-        $this->assertTrue(SkillKey::from('journal-plans')->isFirstParty());
-        $this->assertTrue(SkillKey::from('user-review-notes')->isUserAuthored());
-        $this->assertTrue(SkillKey::from('notes-daily')->hasPrefix('notes'));
-        $this->assertFalse(SkillKey::from('notesy-daily')->hasPrefix('notes'));
+        $this->assertTrue(SkillKey::fromString('journal-plans')->isFirstParty());
+        $this->assertTrue(SkillKey::fromString('user-review-notes')->isUserAuthored());
+        $this->assertTrue(SkillKey::fromString('notes-daily')->hasPrefix('notes'));
+        $this->assertFalse(SkillKey::fromString('notesy-daily')->hasPrefix('notes'));
 
         $this->expectException(SkillKeyInvalid::class);
 
-        SkillKey::from('Journal_Plans');
+        SkillKey::fromString('Journal_Plans');
     }
 
     public function test_sections_and_parts_keep_what_they_were_built_with_and_everyone_matches(): void
@@ -50,8 +50,8 @@ final class SkillContractsTest extends TestCase
             TestIds::of(4),
             'main',
             StartProfile::profileFree(SkillAvailability::everything()),
-            DriverKey::from('codex'),
-            ProviderKey::from('openai'),
+            DriverKey::fromString('codex'),
+            ProviderKey::fromString('openai'),
         );
 
         $this->assertSame(self::PLANS_SELECTOR, $part->selector());

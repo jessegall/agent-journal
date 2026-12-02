@@ -10,8 +10,8 @@ use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
 use App\Pipelines\RunAdmissionPipeline;
 use App\Pipelines\Support\PipelineRunner;
+use App\Processes\Data\CommandReport;
 use App\Support\Run\PendingAdmission;
-use App\Values\CommandReport;
 use Illuminate\Console\Command;
 
 /**

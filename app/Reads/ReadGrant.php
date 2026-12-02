@@ -7,9 +7,9 @@ namespace App\Reads;
 use App\Access\Contracts\ReadAdmission;
 use App\Access\Contracts\ReadGrant as ReadGrantContract;
 use App\Actors\Contracts\AgentTexts;
+use App\CommandRules\Data\AllowedNames;
+use App\Reads\Data\ReadRequest;
 use App\Reads\Exceptions\ReadGrantRefused;
-use App\Values\AllowedNames;
-use App\Values\ReadRequest;
 
 final readonly class ReadGrant implements ReadGrantContract
 {

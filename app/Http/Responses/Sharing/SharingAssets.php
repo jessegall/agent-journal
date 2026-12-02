@@ -6,8 +6,8 @@ namespace App\Http\Responses\Sharing;
 
 use App\Exceptions\FileJsonInvalid;
 use App\Files\Contracts\Files;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
-use App\Values\FilePath;
 
 /**
  * The files of the public reader's own build, as its manifest lists them: the only files the share listener serves.

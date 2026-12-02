@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Machinery\Processes;
 
 use App\Bus\Contracts\CommandClassifier;
+use App\CommandRules\Data\Classification;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\CommandType;
 use App\CommandRules\PackageScripts;
+use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Support\Syntax\TreeParser;
-use App\Values\Classification;
-use App\Values\ExecutionContext;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

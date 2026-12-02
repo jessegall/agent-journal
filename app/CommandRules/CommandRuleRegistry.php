@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\CommandRules;
 
+use App\Agents\Data\AgentText;
+use App\CommandRules\Data\CommandRule;
+use App\CommandRules\Data\ProgramSpellings;
+use App\CommandRules\Data\RuleBundle;
+use App\CommandRules\Data\UnresolvedFact;
 use App\CommandRules\Enums\UnresolvedType;
-use App\CommandRules\Values\ProgramSpellings;
 use App\Exceptions\CommandRuleConflict;
-use App\Processes\Values\ProgramIdentity;
-use App\Values\AgentText;
-use App\Values\CommandRule;
-use App\Values\RuleBundle;
-use App\Values\UnresolvedFact;
-use App\Values\Word;
+use App\Processes\Data\ProgramIdentity;
+use App\Processes\Data\Word;
 
 /**
  * Every declared command rule, keyed by program family and checked once when built: one id has one owner unless a

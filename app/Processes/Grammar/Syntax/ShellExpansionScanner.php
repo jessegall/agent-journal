@@ -6,9 +6,9 @@ namespace App\Processes\Grammar\Syntax;
 
 use App\CommandRules\Enums\WordSegmentType;
 use App\Processes\Enums\ShellDialect;
+use App\Processes\Grammar\Data\SourceRange;
+use App\Processes\Grammar\Data\WordSegment;
 use App\Processes\Grammar\Exceptions\ShellLineUnreadable;
-use App\Processes\Grammar\Values\SourceRange;
-use App\Processes\Grammar\Values\WordSegment;
 
 /**
  * Reads expansions through their closing character, including nested shell constructs.

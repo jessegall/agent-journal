@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax;
 
-use App\Values\WaitingHereDocument;
+use App\Processes\Data\WaitingHereDocument;
 
 /**
  * The here-documents of one line in the order their operators appear: an operator waits for its delimiter word, then

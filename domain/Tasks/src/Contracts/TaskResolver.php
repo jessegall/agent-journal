@@ -7,10 +7,10 @@ namespace Domain\Tasks\Contracts;
 use App\CommandRules\Enums\ReadView;
 use App\Exceptions\AgentActorRequired;
 use Domain\Tasks\Data\TaskDetails;
+use Domain\Tasks\Data\TaskFilters;
+use Domain\Tasks\Data\TaskList;
+use Domain\Tasks\Data\TaskSummary;
 use Domain\Tasks\Exceptions\TaskMissing;
-use Domain\Tasks\Values\TaskFilters;
-use Domain\Tasks\Values\TaskList;
-use Domain\Tasks\Values\TaskSummary;
 use PhpOption\Option;
 
 /**

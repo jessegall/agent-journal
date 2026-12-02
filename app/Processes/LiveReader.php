@@ -6,10 +6,10 @@ namespace App\Processes;
 
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ReaderPosition;
+use App\Processes\Data\OutputFrame;
+use App\Processes\Data\OutputProblem;
+use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Values\OutputFrame;
-use App\Processes\Values\OutputProblem;
-use App\Processes\Values\ReaderCheckpoint;
 use Psr\Log\LoggerInterface;
 use Throwable;
 

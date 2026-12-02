@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Contracts;
 
 use App\Exceptions\CrossProjectEdge;
-use App\Values\ProjectOwner;
+use App\Projects\Data\ProjectOwner;
 
 /**
  * A record that belongs to one project or to Global.

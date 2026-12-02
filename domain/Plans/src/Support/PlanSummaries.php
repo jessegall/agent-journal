@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Domain\Plans\Support;
 
 use App\Exceptions\RecordUnavailable;
+use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
-use App\Records\Values\RecordSummary;
-use App\Records\Values\SummaryLine;
-use App\Records\Values\SummaryPage;
-use App\Records\Values\SummaryProgress;
-use App\Values\ProjectOwner;
+use App\Records\Data\RecordSummary;
+use App\Records\Data\SummaryLine;
+use App\Records\Data\SummaryPage;
+use App\Records\Data\SummaryProgress;
+use Domain\Plans\Data\PlanCard;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
-use Domain\Plans\Values\PlanCard;
 use Illuminate\Database\Eloquent\Collection;
 
 /**

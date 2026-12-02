@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
+use App\Agents\Data\EvidenceRange;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
 use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
@@ -13,14 +14,13 @@ use App\Models\Agents\Agent;
 use App\Models\CommandRules\CommandRequest;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
+use App\Processes\Data\CapturedChunk;
+use App\Processes\Data\PartEnd;
+use App\Processes\Data\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunMode;
 use App\Processes\OutputRecorder;
-use App\Processes\Values\PartKey;
 use App\Support\ActorReference;
-use App\Values\CapturedChunk;
-use App\Values\EvidenceRange;
-use App\Values\PartEnd;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclarations;

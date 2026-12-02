@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks;
 
 use App\Agents\Exceptions\UnreadablePayload;
-use App\Agents\Inputs\Values\SessionStartDetails;
+use App\Agents\Inputs\Data\SessionStartDetails;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Sessions\Enums\SessionEndReason;
-use App\Support\Inputs\Values\DriverToolInput;
+use App\Support\Inputs\Data\DriverToolInput;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Data;

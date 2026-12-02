@@ -9,10 +9,10 @@ use App\Api\Processes\AdmissionFetched;
 use App\Api\Processes\StartableAdmission;
 use App\Exceptions\AdmissionAnswerUnknown;
 use App\Exceptions\AdmittedPlanChanged;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
-use App\Values\ExecutionContext;
-use App\Values\ExecutionPlan;
-use App\Values\FilePath;
+use App\Processes\Data\ExecutionContext;
+use App\Processes\Data\ExecutionPlan;
 
 /**
  * An admitted run as the journal hands it out once: its plan, the digest of the admitted tree, the folder and dialect

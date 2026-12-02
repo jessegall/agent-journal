@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Skills;
 
 use App\Exceptions\SkillSourceInvalid;
+use App\Skills\Data\SkillOwner;
+use App\Skills\Data\SkillSection;
 use App\Skills\MarkdownParts;
-use App\Values\SkillOwner;
-use App\Values\SkillSection;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\UsesTemporaryFolder;

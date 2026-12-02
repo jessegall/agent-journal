@@ -9,6 +9,7 @@ use App\Exceptions\SkillSourceInvalid;
 use App\Models\Agents\Agent;
 use App\Skills\Contracts\SkillResolver;
 use App\Skills\Data\SkillAgentSelection;
+use App\Skills\Data\SkillKey;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillConflict;
@@ -17,7 +18,6 @@ use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillMissing;
 use App\Skills\SkillAuthoringService;
 use App\Skills\SkillPreview;
-use App\Values\SkillKey;
 use Illuminate\Console\Command;
 
 /**
@@ -39,7 +39,7 @@ final class SkillPreviewCommand extends Command
     {
         try {
             $resolver = $skills;
-            $skill = $resolver->find(SkillKey::from((string) $this->argument('key')));
+            $skill = $resolver->find(SkillKey::fromString((string) $this->argument('key')));
 
             if ($this->option('agent') !== null) {
                 $agent = Agent::query()->whereKey((string) $this->option('agent'))->firstOrFail();

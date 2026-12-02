@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine;
 
 use App\Access\Contracts\EngineGrant;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * The engine between frames and listeners: it may address nothing.

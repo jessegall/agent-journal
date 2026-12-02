@@ -6,14 +6,14 @@ namespace App\Scripts;
 
 use App\Profiles\Enums\DiagnosticCode;
 use App\Scripts\Contracts\ScriptStatement;
+use App\Scripts\Data\BlockOperand;
+use App\Scripts\Data\BooleanOperand;
+use App\Scripts\Data\Instruction;
+use App\Scripts\Data\NamedCommand;
+use App\Scripts\Data\ParsedStatement;
+use App\Scripts\Data\TextOperand;
+use App\Scripts\Data\TriggerPolicy;
 use App\Scripts\Exceptions\ScriptSyntaxError;
-use App\Scripts\Values\BlockOperand;
-use App\Scripts\Values\Instruction;
-use App\Scripts\Values\ParsedStatement;
-use App\Scripts\Values\TriggerPolicy;
-use App\Values\BooleanOperand;
-use App\Values\NamedCommand;
-use App\Values\TextOperand;
 
 final readonly class CompileContext
 {

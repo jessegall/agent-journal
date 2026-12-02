@@ -12,12 +12,12 @@ use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
+use App\Skills\Data\SkillKey;
 use App\Skills\Exceptions\SkillOwnerRequired;
 use App\Skills\Exceptions\SkillRetired;
 use App\Skills\Exceptions\SkillRevisionConflict;
 use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Support\ActorReference;
-use App\Values\SkillKey;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -113,7 +113,7 @@ final class Skill extends JournalModel implements Numbered, ReadableModel
      */
     protected function skillKey(): Attribute
     {
-        return Accessor::get(fn () => SkillKey::from($this->key));
+        return Accessor::get(fn () => SkillKey::fromString($this->key));
     }
 
     // ----------[ Asserts ]----------

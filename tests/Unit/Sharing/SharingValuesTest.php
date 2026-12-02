@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Sharing;
 
 use App\Bus\CommandGrammar;
+use App\Records\Data\ShareRecordDefinition;
+use App\Records\Data\ShareRelation;
+use App\Records\Data\ShareRelationSet;
 use App\Records\Enums\ShareRelationType;
-use App\Records\Values\ShareRecordDefinition;
-use App\Records\Values\ShareRelation;
-use App\Records\Values\ShareRelationSet;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Support\Gateways\GatewayConfiguration;

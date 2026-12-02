@@ -16,12 +16,12 @@ use App\Accounts\Enums\AccountStatus;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
 use App\Files\Contracts\Files;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
 use App\Models\Accounts\Account;
 use App\Models\Accounts\SignInAttempt;
 use App\Models\Agents\AgentSession;
 use App\Sessions\Enums\StartUnavailableReason;
-use App\Values\FilePath;
 use Spatie\LaravelData\Optional;
 
 /**

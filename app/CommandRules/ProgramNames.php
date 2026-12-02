@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\CommandRules;
 
+use App\Agents\Data\AgentText;
+use App\CommandRules\Data\ProgramSpellings;
+use App\CommandRules\Data\UnresolvedFact;
 use App\CommandRules\Enums\UnresolvedType;
-use App\CommandRules\Values\ProgramSpellings;
-use App\Processes\Values\ProgramIdentity;
-use App\Values\AgentText;
-use App\Values\UnresolvedFact;
-use App\Values\Word;
+use App\Processes\Data\ProgramIdentity;
+use App\Processes\Data\Word;
 
 /**
  * Turns the executable word of a command into its canonical program: the literal text

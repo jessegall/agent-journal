@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Http\Requests;
 
 use App\Http\Requests\RecordTargetRequest;
-use App\Reads\Values\PageSize;
+use App\Reads\Data\PageSize;
 use App\Support\IdListPage;
 
 /**
@@ -37,7 +37,7 @@ final class ListCommentsRequest extends RecordTargetRequest
     {
         return new IdListPage(
             $this->filled('after') ? $this->string('after')->lower()->toString() : null,
-            PageSize::from($this->filled('per_page') ? $this->integer('per_page') : null)->rows,
+            PageSize::of($this->filled('per_page') ? $this->integer('per_page') : null)->rows,
         );
     }
 }

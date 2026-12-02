@@ -6,10 +6,10 @@ namespace Tests\Commands\CommandRules;
 
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Commands\ProposeRuleDeclaration\ProposeRuleDeclarationCommand;
+use App\CommandRules\Data\RuleExample;
 use App\CommandRules\Declarations\RuleDeclaration;
 use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Enums\RequestStatus;
-use App\CommandRules\Values\RuleExample;
 use App\Models\CommandRules\CommandRequest;
 use App\Models\CommandRules\RuleProposal;
 use Tests\Fixtures\Agents\TestStart;

@@ -7,9 +7,9 @@ namespace App\Pipelines;
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipes\FinishTree;
 use App\Pipes\StartAnalysis;
+use App\Processes\Data\ShellTree;
 use App\Processes\Grammar\Pipelines\ReadSourcePipeline;
 use App\Support\Lines\ShellLine;
-use App\Values\ShellTree;
 
 /**
  * A whole shell line: a fresh draft, the line read as its first source, and the finished tree.

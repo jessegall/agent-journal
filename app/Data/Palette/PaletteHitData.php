@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data\Palette;
 
-use App\Search\Values\EmittedHit;
+use App\Search\Data\EmittedHit;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

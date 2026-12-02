@@ -8,9 +8,9 @@ use App\Api\Processes\OutputSummary;
 use App\Api\Processes\PartSummary;
 use App\Api\Processes\ProcessApi;
 use App\Bus\Contracts\Pipe;
+use App\Processes\Data\CommandReport;
 use App\Processes\Run\PartResult;
 use App\Support\Run\SupervisedRun;
-use App\Values\CommandReport;
 
 /**
  * Reports the output number and each part's result as the receipt gate answers it, never a pass read from the exit.

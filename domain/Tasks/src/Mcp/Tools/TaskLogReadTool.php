@@ -7,7 +7,7 @@ namespace Domain\Tasks\Mcp\Tools;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
-use App\Values\ReadRequest;
+use App\Reads\Data\ReadRequest;
 use Domain\Tasks\Support\Mcp\TaskLogReadResult;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

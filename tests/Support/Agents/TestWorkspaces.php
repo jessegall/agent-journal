@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Support\Agents;
 
-use App\Agents\Values\SessionWorkspace;
+use App\Agents\Data\SessionWorkspace;
+use App\Projects\Data\ProjectWorkspace;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Values\ProjectWorkspace;
 use PhpOption\Option;
 use PhpOption\Some;
 

@@ -8,7 +8,7 @@ use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\Pipelines\ReadRedirectPipeline;
 use App\Processes\Grammar\SimpleCommandDraft;
 use App\Processes\Grammar\UnparsedRedirect;
-use App\Values\Redirect;
+use App\Web\Data\Redirect;
 
 /**
  * Reads a redirect of a simple command through the redirect pipeline.

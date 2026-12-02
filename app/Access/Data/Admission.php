@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Access\Data;
+
+use App\Access\Exceptions\AdmissionStartedNoRun;
+use Spatie\LaravelData\Dto;
+
+/**
+ * One shell admission's decision for a whole line: the admitted run with the id of its queued run, or the refusal
+ * that started nothing.
+ */
+final class Admission extends Dto
+{
+    private function __construct(
+        public readonly AdmittedRun|AdmissionRefusal $decision,
+        private readonly string|null $queuedRunId,
+    ) {}
+
+    public static function allowed(AdmittedRun $run, string $runId): self
+    {
+        return new self($run, $runId);
+    }
+
+    public static function refused(AdmissionRefusal $refusal): self
+    {
+        return new self($refusal, null);
+    }
+
+    public function isAllowed(): bool
+    {
+        return $this->decision instanceof AdmittedRun;
+    }
+
+    /**
+     * The id of the run the admission queued.
+     *
+     * @throws AdmissionStartedNoRun
+     */
+    public function runId(): string
+    {
+        return $this->queuedRunId ?? throw AdmissionStartedNoRun::refused();
+    }
+}

@@ -9,7 +9,7 @@ use App\Concerns\Linkable;
 use App\Models\Support\HasUlidKey;
 use App\Records\Concerns\CountsPivotLoads;
 use App\Records\Contracts\ReadableModel;
-use App\Records\Values\ReadOrder;
+use App\Records\Data\ReadOrder;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;

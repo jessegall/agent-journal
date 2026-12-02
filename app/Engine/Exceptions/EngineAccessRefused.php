@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Exceptions;
 
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use RuntimeException;
 
 final class EngineAccessRefused extends RuntimeException

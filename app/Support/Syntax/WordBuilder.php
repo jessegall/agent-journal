@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Support\Syntax;
 
 use App\CommandRules\Enums\WordSegmentType;
-use App\Processes\Grammar\Values\SourceRange;
-use App\Processes\Grammar\Values\WordSegment;
-use App\Values\Word;
+use App\Processes\Data\Word;
+use App\Processes\Grammar\Data\SourceRange;
+use App\Processes\Grammar\Data\WordSegment;
 
 /**
  * Gathers one word while the lexer reads it: plain characters run together into a Literal segment, which ends where a

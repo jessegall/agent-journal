@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data\Pages;
 
-use App\CommandRules\Values\RuleExample;
-use App\CommandRules\Values\RuleReference;
+use App\CommandRules\Data\CommandClassSet;
+use App\CommandRules\Data\RuleExample;
+use App\CommandRules\Data\RuleReference;
 use App\Models\CommandRules\RuleProposalRevision;
 use App\Processes\Declarations\VerificationContract;
-use App\Values\CommandClassSet;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

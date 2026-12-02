@@ -8,10 +8,10 @@ use App\Concerns\BoundedReads;
 use App\Concerns\InsertsAbsentRows;
 use App\Concerns\Linkable;
 use App\Models\Support\JournalModel;
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Records\Contracts\ReadableModel;
-use App\Values\ProfileKey;
-use App\Values\ScriptSource;
+use App\Scripts\Data\ScriptSource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -114,7 +114,7 @@ final class ProfileDraft extends JournalModel implements ReadableModel
     private function assertAtRevision(int $expected): void
     {
         if ($expected !== $this->revision) {
-            throw ProfileDraftRefused::stale(ProfileKey::from($this->profile_key), $expected, $this->revision);
+            throw ProfileDraftRefused::stale(ProfileKey::fromString($this->profile_key), $expected, $this->revision);
         }
     }
 

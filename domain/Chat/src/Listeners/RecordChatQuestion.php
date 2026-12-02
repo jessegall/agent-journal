@@ -9,8 +9,8 @@ use App\Bus\Contracts\CommandBus;
 use App\Contracts\Events\Listener;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
+use Domain\Questions\Data\QuestionNotificationKeys;
 use Domain\Questions\Events\QuestionAsked;
-use Domain\Questions\Values\QuestionNotificationKeys;
 
 /**
  * Every question asked in an inbox shows in its chat as a question card.

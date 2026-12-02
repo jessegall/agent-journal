@@ -8,8 +8,8 @@ use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Attributes\Commands\RetainedActorRequestKey;
 use App\Policies\ProblemPolicy;
-use App\Problems\Values\ProblemHelpRecipient;
-use App\Problems\Values\ProblemVersion;
+use App\Problems\Data\ProblemHelpRecipient;
+use App\Problems\Data\ProblemVersion;
 use App\Support\Command;
 
 /**

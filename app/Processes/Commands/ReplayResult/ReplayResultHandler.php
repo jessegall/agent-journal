@@ -9,12 +9,12 @@ use App\Models\CommandRules\RuleRevision;
 use App\Models\Runs\OutputAssessment;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
+use App\Processes\Data\ApprovedPair;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunMode;
 use App\Processes\Exceptions\ReplayRefused;
 use App\Processes\PartAssessments;
 use App\Processes\ProcessAdministration;
-use App\Processes\Values\ApprovedPair;
 
 /**
  * Replays only a finished normal part whose operation's contract is still the one it ran under, so a repaired reader

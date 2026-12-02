@@ -6,8 +6,8 @@ namespace App\CommandRules\Commands\SaveCommandRule;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\CommandRules\Values\ApprovalReceipt;
-use App\CommandRules\Values\ProposedRule;
+use App\CommandRules\Data\ApprovalReceipt;
+use App\CommandRules\Data\ProposedRule;
 use App\Policies\ProcessAdministrationPolicy;
 use App\Support\Command;
 

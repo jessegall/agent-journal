@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\CommandRules;
 
 use App\Processes\Contracts\ProgramClassifier;
-use App\Processes\Values\ProgramIdentity;
+use App\Processes\Data\ProgramIdentity;
 
 /**
  * The trusted program classifiers, each taking over the programs too complex for a declarative rule.

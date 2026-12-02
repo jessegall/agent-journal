@@ -6,8 +6,8 @@ namespace Domain\Rules\Tests\Commands\Settings;
 
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Contracts\SettingsResolver;
+use App\Settings\Data\SettingsChange;
 use App\Settings\Enums\SettingsOutcome;
-use App\Settings\Values\SettingsChange;
 use Domain\Rules\RulesDomain;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;

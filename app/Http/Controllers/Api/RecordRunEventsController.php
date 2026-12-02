@@ -10,7 +10,7 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
-use App\Processes\Values\RunEventBatch;
+use App\Processes\Data\RunEventBatch;
 
 /**
  * Records a batch of a run's events for the holder of its event key, assesses the parts that ended and settles them

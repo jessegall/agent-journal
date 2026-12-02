@@ -11,6 +11,8 @@ declare(strict_types=1);
  */
 
 use App\Files\ClosedFolders;
+use App\Files\Data\Depth;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
 use App\Files\Exceptions\DepthTooDeep;
 use App\Files\FileContents;
@@ -19,10 +21,8 @@ use App\Files\FolderWalker;
 use App\Files\PathConfinement;
 use App\Files\PlaceRoots;
 use App\Files\PlaceRootSettings;
-use App\Files\Values\Depth;
 use App\Support\Files;
 use App\Support\ProjectCode;
-use App\Values\FilePath;
 use Illuminate\Config\Repository;
 use Illuminate\Filesystem\Filesystem;
 

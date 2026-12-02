@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Access\Values\Admission;
+use App\Access\Data\Admission;
+use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
-use App\Values\ExecutionContext;
 
 /**
  * Decides a whole shell line for the calling actor before anything starts: every part must be known, permitted, timed

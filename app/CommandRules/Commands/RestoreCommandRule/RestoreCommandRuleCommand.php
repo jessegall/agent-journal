@@ -6,7 +6,7 @@ namespace App\CommandRules\Commands\RestoreCommandRule;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\CommandRules\Values\ProposalReceipt;
+use App\CommandRules\Data\ProposalReceipt;
 use App\Policies\ProcessAdministrationPolicy;
 use App\Support\Command;
 

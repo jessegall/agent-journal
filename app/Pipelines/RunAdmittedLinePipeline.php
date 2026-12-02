@@ -10,8 +10,8 @@ use App\Pipes\Run\NotifyPartResults;
 use App\Pipes\Run\NotifyRunEnd;
 use App\Pipes\Run\OpenRunChannel;
 use App\Pipes\Run\SuperviseRun;
+use App\Processes\Data\CommandReport;
 use App\Support\Run\FetchedAdmission;
-use App\Values\CommandReport;
 
 /**
  * Checks the plan against the admitted tree, runs it and reports its output and each part's result.

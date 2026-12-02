@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Hooks\StackPersistence;
 use App\Models\Agents\AgentStackRow;
 use App\Support\Storage\FrameRecords;
 use App\Support\Ticks\TickingTypes;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * A new action that saves a stack's frames itself, around the shared path, which the stack persistence check refuses.

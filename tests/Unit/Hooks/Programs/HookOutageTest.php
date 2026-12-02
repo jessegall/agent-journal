@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Hooks\Programs;
 
+use App\Agents\Data\AgentText;
 use App\Drivers\Hooks\Enums\CallFailure;
-use App\Values\AgentText;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\TestText;
 use Tests\TestCase;

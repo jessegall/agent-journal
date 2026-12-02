@@ -7,10 +7,10 @@ namespace App\Processes\Resolvers\Support;
 use App\Models\Runs\OutputChunk;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
+use App\Processes\Data\PartActivity;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\OutputRecorder;
 use App\Processes\StoredOutput;
-use App\Processes\Values\PartActivity;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Filesystem\Factory;
 

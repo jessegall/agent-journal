@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Api;
 use App\Api\Text\ListTextSectionsPayload;
 use App\Data\Pages\TextSections;
 use App\Reads\Contracts\TextResolver;
-use App\Reads\Values\PageSize;
+use App\Reads\Data\PageSize;
 use App\Records\Contracts\RecordResolver;
 use App\Support\RecordReference;
 
@@ -20,6 +20,6 @@ final readonly class ListTextSectionsController
     {
         $target = $records->identify(RecordReference::parse($call->target));
 
-        return $text->sections($target, $call->version, $call->afterSection, PageSize::from($call->perPage));
+        return $text->sections($target, $call->version, $call->afterSection, PageSize::of($call->perPage));
     }
 }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Contracts;
 
+use App\Processes\Data\ShellCommand;
 use App\Processes\Enums\ShellDialect;
-use App\Values\ShellCommand;
 
 /**
  * Reads a shell line into its parsed parts and facts; the Processes domain supplies the parser.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Run;
 
-use App\Values\CommandReport;
+use App\Processes\Data\CommandReport;
 
 /**
  * A run the supervisor finished, with the report printed for it so far.

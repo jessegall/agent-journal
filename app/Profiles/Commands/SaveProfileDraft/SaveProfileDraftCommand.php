@@ -7,9 +7,9 @@ namespace App\Profiles\Commands\SaveProfileDraft;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Policies\ProfileDraftPolicy;
+use App\Profiles\Data\ProfileKey;
+use App\Scripts\Data\ScriptSource;
 use App\Support\Command;
-use App\Values\ProfileKey;
-use App\Values\ScriptSource;
 
 /**
  * @extends Command<int>

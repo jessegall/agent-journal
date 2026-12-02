@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks;
 
 use App\Drivers\Claude\Enums\ClaudeTool;
-use App\Agents\Inputs\Values\CompactionDetails;
-use App\Agents\Inputs\Values\FileChange;
-use App\Agents\Inputs\Values\FileChanges;
-use App\Agents\Inputs\Values\PromptDetails;
-use App\Agents\Inputs\Values\SessionEndDetails;
-use App\Agents\Inputs\Values\SessionStartDetails;
-use App\Agents\Inputs\Values\StopDetails;
-use App\Agents\Values\CommandPart;
+use App\Agents\Inputs\Data\CompactionDetails;
+use App\Agents\Inputs\Data\FileChange;
+use App\Agents\Inputs\Data\FileChanges;
+use App\Agents\Inputs\Data\PromptDetails;
+use App\Agents\Inputs\Data\SessionEndDetails;
+use App\Agents\Inputs\Data\SessionStartDetails;
+use App\Agents\Inputs\Data\StopDetails;
+use App\Agents\Data\CommandPart;
 use App\CommandRules\Enums\CommandEffect;
 use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\ParseOutcome;
@@ -31,10 +31,10 @@ use App\Support\Inputs\ShellCommandRequested;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\ToolFinished;
 use App\Support\Inputs\ToolRequested;
-use App\Support\Inputs\Values\DriverToolInput;
-use App\Support\Inputs\Values\HookIdentity;
-use App\Support\Inputs\Values\ToolResult;
-use App\Values\ShellCommand;
+use App\Support\Inputs\Data\DriverToolInput;
+use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Data\ToolResult;
+use App\Processes\Data\ShellCommand;
 
 /**
  * One input of every hook, for tests that must cover them all.

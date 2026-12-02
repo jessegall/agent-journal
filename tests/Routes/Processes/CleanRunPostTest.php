@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Processes;
 
 use App\Processes\Commands\CleanProcessOutput\CleanProcessOutputCommand;
-use App\Processes\Values\CleanPreview;
+use App\Processes\Data\CleanPreview;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

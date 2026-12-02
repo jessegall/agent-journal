@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Skills\Values\ExcludedSkill;
-use App\Skills\Values\SelectedSkills;
-use App\Skills\Values\SkillContext;
-use App\Skills\Values\SkillEntry;
+use App\Skills\Data\ExcludedSkill;
+use App\Skills\Data\SelectedSkills;
+use App\Skills\Data\SkillContext;
+use App\Skills\Data\SkillEntry;
 
 /**
  * Selects the skills of one context: only skills whose condition matches, that are switched on and that the start

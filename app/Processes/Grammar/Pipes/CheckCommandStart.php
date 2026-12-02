@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\CommandRules\Enums\TokenType;
 use App\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\UnparsedCommand;
 use App\Support\Syntax\TokenCursor;
-use App\Values\AgentText;
 
 /**
  * Checks the time budget before a command, refuses a missing one, and steps past 'time' before a subshell or group.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Web\Concerns;
 
-use App\Reads\Values\PageSize;
+use App\Reads\Data\PageSize;
 use App\Support\IdListPage;
 
 /**
@@ -17,6 +17,6 @@ trait ReadsCommentsPage
     {
         $after = $this->filled('commentsAfter') ? $this->string('commentsAfter')->toString() : null;
 
-        return new IdListPage($after, PageSize::from(null)->rows);
+        return new IdListPage($after, PageSize::of(null)->rows);
     }
 }

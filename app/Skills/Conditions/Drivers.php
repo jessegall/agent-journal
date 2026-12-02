@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Skills\Conditions;
 
+use App\Drivers\Data\DriverKey;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Values\ConditionResult;
-use App\Skills\Values\SkillContext;
-use App\Values\DriverKey;
+use App\Skills\Data\ConditionResult;
+use App\Skills\Data\SkillContext;
 
 /**
  * Matches a session started with one of these drivers; a start with no known driver is unavailable.

@@ -10,7 +10,7 @@ use App\Http\Requests\Settings\SwitchSettingsGroupRequest;
 use App\Http\Responses\PageActionAnswers;
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
 use App\Settings\Commands\EnableSettingGroup\EnableSettingGroupCommand;
-use App\Settings\Values\GroupReference;
+use App\Settings\Data\GroupReference;
 use Illuminate\Http\RedirectResponse;
 
 /**

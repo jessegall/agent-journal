@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Support;
 
 use App\Exceptions\RecordUnavailable;
+use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
 use App\Skills\Exceptions\ContentTooLarge;
@@ -12,7 +13,6 @@ use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
-use App\Values\ProjectOwner;
 use Domain\Comments\Contracts\PublicCommentResolver;
 use Domain\Documents\Concerns\SharesPublishedRecords;
 use Domain\Documents\Models\Report;

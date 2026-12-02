@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Problems\Sources;
 
 use App\Models\Problems\Problem;
+use App\Problems\Data\InstallationFailure;
+use App\Problems\Data\InstallationService;
+use App\Problems\Data\ProblemCheck;
+use App\Problems\Data\ProblemObservation;
+use App\Problems\Data\ProblemSubject;
 use App\Problems\Enums\InstallationFaultCode;
 use App\Problems\Enums\ProblemReason;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemType;
 use App\Problems\ProblemScanContext;
-use App\Problems\Values\InstallationFailure;
-use App\Problems\Values\InstallationService;
-use App\Problems\Values\ProblemCheck;
-use App\Problems\Values\ProblemObservation;
-use App\Problems\Values\ProblemSubject;
 
 /**
  * Turns the updater's snapshot into problems: a service the supervisor gave up on is an error with its log command

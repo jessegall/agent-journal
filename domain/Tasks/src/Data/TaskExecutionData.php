@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Data;
 
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Values\TaskExecution;
 use Spatie\LaravelData\Data;
 
 /**

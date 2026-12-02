@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Exceptions\InboxUnavailable;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxLookup as InboxLookupContract;
-use App\Inboxes\Values\InboxMembers;
+use App\Inboxes\Data\InboxMembers;
 use App\Messages\Enums\InboxPermission;
 use App\Models\Inboxes\Inbox;
 use App\Models\Inboxes\InboxMember;

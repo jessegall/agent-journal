@@ -6,8 +6,8 @@ namespace Domain\Documents\Tests\Routes;
 
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
+use Domain\Documents\Data\DraftReference;
 use Domain\Documents\DocumentsDomain;
-use Domain\Documents\Values\DraftReference;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

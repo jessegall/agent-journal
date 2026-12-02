@@ -2778,7 +2778,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Values\\TextAnchor",
+        "class": "App\\Text\\Data\\TextAnchor",
         "owner": "core",
         "symbol": "TextAnchor",
         "module": "generated/types/core/index.ts"

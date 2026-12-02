@@ -30,7 +30,7 @@ final readonly class DirectFileAccess
         'app/Files/FolderWalker.php',
         'app/Files/PathConfinement.php',
         'app/Files/PlaceRoots.php',
-        'app/Files/Values/FileStat.php',
+        'app/Files/Data/FileStat.php',
     ];
 
     /**

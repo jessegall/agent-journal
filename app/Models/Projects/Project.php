@@ -11,7 +11,7 @@ use App\Exceptions\ModelMissing;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
-use App\Sessions\Values\FrozenGrant;
+use App\Sessions\Data\FrozenGrant;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;

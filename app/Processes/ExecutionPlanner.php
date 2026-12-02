@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
+use App\CommandRules\Data\Classification;
 use App\CommandRules\Enums\ParseOutcome;
 use App\Exceptions\ExecutionPlanRefused;
+use App\Processes\Data\ExecutionPlan;
+use App\Processes\Data\ShellTree;
 use App\Support\Syntax\TreeParser;
-use App\Values\Classification;
-use App\Values\ExecutionPlan;
-use App\Values\ShellTree;
 
 /**
  * Lowers a completely read and fully known command line into its execution plan.

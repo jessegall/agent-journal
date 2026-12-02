@@ -6,10 +6,10 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\CommandRules\Enums\NodeType;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\SimpleCommandDraft;
 use App\Processes\Grammar\SimpleCommandParts;
 use App\Processes\Grammar\UnparsedCommand;
-use App\Processes\Grammar\Values\SourceRange;
 
 /**
  * Opens the node of a simple command at the cursor and counts it as an executable part.

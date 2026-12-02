@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Pipes\Run;
 
 use App\Bus\Contracts\Pipe;
+use App\Processes\Data\CommandReport;
 use App\Support\Run\ChannelRunEnded;
 use App\Support\Run\SupervisedRun;
-use App\Values\CommandReport;
 
 /**
  * Reports the root status over the channel last, spooled before the local report; the report keeps the end of the

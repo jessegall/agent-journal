@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\View\Scripts;
 
 use App\Processes\Readers\ProfileDraftReader;
+use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileScriptData;
 use App\Sessions\Contracts\ProfileLanguage;
-use App\Values\ProfileKey;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
@@ -42,7 +42,7 @@ final class ProfileScriptPage extends Data
     private function resolveScript(): ProfileScriptData
     {
         return ProfileScriptData::build()
-            ->draft($this->drafts->draft(ProfileKey::from($this->profile)))
+            ->draft($this->drafts->draft(ProfileKey::fromString($this->profile)))
             ->language($this->language->language())
             ->finish();
     }

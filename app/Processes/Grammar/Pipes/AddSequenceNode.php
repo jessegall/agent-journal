@@ -6,10 +6,10 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\CommandRules\Enums\NodeType;
+use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\GrammarContext;
 use App\Processes\Grammar\Lines\ScannedSource;
 use App\Processes\Grammar\UnparsedList;
-use App\Processes\Grammar\Values\SourceRange;
 use App\Support\Syntax\TokenCursor;
 
 /**

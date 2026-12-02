@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Files\Contracts;
 
+use App\Files\Data\Depth;
+use App\Files\Data\FilePath;
+use App\Files\Data\FileStat;
+use App\Files\Data\FolderEntries;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
-use App\Files\Values\Depth;
-use App\Files\Values\FileStat;
-use App\Files\Values\FolderEntries;
-use App\Values\FilePath;
 use Closure;
 
 /**

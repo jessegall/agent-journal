@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Actors;
 
 use App\Access\Contracts\AuthoritySource;
+use App\Access\Data\StartProfileAuthority;
+use App\Access\Data\TrustedEntryAuthority;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorRunner;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\Exceptions\ActorContextMissing;
 use App\Support\ActorReference;
-use App\Values\StartProfileAuthority;
-use App\Values\TrustedEntryAuthority;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\None;

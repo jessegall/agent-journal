@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Profiles;
 
 use App\Agents\Enums\ExecutionModeType;
+use App\Profiles\Data\DelegationPolicy;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Data\RefusedGrant;
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\ModelTier;
-use App\Profiles\Values\RefusedGrant;
-use App\Values\DelegationPolicy;
-use App\Values\ProfileBase;
-use App\Values\ProfileKey;
-use App\Values\StopCondition;
+use App\Scripts\Data\StopCondition;
 
 /**
  * One profile as a proposal describes it, before its policy is resolved: its key, label, type, instructions, model

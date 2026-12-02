@@ -8,8 +8,8 @@ use App\Actors\Contracts\CurrentActor;
 use App\Data\Palette\PaletteSourcesData;
 use App\Data\Palette\SearchSourcesInput;
 use App\Search\Contracts\SearchSources;
+use App\Search\Data\SearchReader;
 use App\Search\Enums\SearchSurface;
-use App\Search\Values\SearchReader;
 
 /**
  * A page of the sources the palette's scope picker offers the viewer, which works before two characters are typed.

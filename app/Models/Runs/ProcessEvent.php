@@ -7,7 +7,7 @@ namespace App\Models\Runs;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Models\Support\JournalModel;
-use App\Processes\Values\ProcessEventFacts;
+use App\Processes\Data\ProcessEventFacts;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

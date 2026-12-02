@@ -7,9 +7,9 @@ namespace Domain\Memory\Resolvers;
 use App\Actors\Contracts\CurrentActor;
 use App\Exceptions\RecordUnavailable;
 use Domain\Memory\Contracts\MemoryResolver as MemoryResolverContract;
+use Domain\Memory\Data\MemoryCard;
+use Domain\Memory\Data\MemoryPage;
 use Domain\Memory\Models\Memory;
-use Domain\Memory\Values\MemoryCard;
-use Domain\Memory\Values\MemoryPage;
 
 /**
  * Reads one page of the memories of this request's actor, heaviest first.

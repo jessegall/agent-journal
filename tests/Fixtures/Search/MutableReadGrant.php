@@ -6,8 +6,8 @@ namespace Tests\Fixtures\Search;
 
 use App\Access\Contracts\ReadGrant;
 use App\Reads\Exceptions\ReadGrantRefused;
-use App\Values\AllowedNames;
-use App\Values\ReadRequest;
+use App\CommandRules\Data\AllowedNames;
+use App\Reads\Data\ReadRequest;
 
 /**
  * An agent's tasks_read grant scoped to the task ids it holds now, allowing every other read; a test revokes a

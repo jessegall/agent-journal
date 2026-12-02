@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts\Docking;
 
-use App\Values\ProjectOwner;
+use App\Projects\Data\ProjectOwner;
+use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Support\Cards\ComposedCard;
-use Domain\Chat\Values\DockDefinition;
 
 /**
  * Reads the sources of one dockable type for the current actor: one source to dock, refused alike when it is missing

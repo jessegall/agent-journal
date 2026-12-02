@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Documents\Support;
 
 use Domain\Documents\Concerns\RefusesOtherDrafts;
+use Domain\Documents\Data\DraftReference;
+use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
-use Domain\Documents\Values\DraftReference;
-use Domain\Documents\Values\DraftTarget;
 
 /**
  * The one flow every draft edit follows: lock the document, find this editor's draft by its token, check the

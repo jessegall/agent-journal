@@ -7,8 +7,8 @@ namespace App\States;
 use App\Actors\Contracts\CurrentActor;
 use App\Contracts\Work\ActorStackSessions;
 use App\Models\Agents\AgentStackRow;
+use App\States\Data\StackTarget;
 use App\Support\ActorReference;
-use App\Values\StackTarget;
 
 /**
  * The stacks of the acting actor, the sessions its operation is admitted to, and the open stacks of another actor's

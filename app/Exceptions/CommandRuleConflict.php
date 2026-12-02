@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
-use App\Values\AgentText;
-use App\Values\CommandRule;
+use App\Agents\Data\AgentText;
+use App\CommandRules\Data\CommandRule;
 use LogicException;
 
 /**

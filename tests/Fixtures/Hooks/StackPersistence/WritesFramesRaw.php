@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Hooks\StackPersistence;
 
 use App\Models\Agents\AgentStackRow;
 use App\Support\Storage\FrameRecords;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * A writer that sets a stack row's frames column itself, which the stack persistence check refuses.

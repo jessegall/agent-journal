@@ -6,9 +6,9 @@ namespace App\CommandRules\Commands\ProposeReader;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
+use App\CommandRules\Data\ReaderDefinition;
 use App\Policies\ProcessPolicy;
 use App\Support\Command;
-use App\Values\ReaderDefinition;
 
 /**
  * An agent, or a user, proposes the reader for a request's declaration revision; it is stored as a draft that never

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Processes\Contracts\StopPreparer;
-use App\Processes\Values\StopPreparation;
-use App\Processes\Values\StopPreparationRequest;
+use App\Processes\Data\StopPreparation;
+use App\Processes\Data\StopPreparationRequest;
 
 /**
  * Without scripts a stop needs no preparation and goes straight to its final checks.

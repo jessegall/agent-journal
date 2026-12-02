@@ -7,6 +7,7 @@ namespace App\Settings\Declarations;
 use App\Settings\Contracts\CatalogueConstraints;
 use App\Settings\Contracts\CatalogueValue;
 use App\Settings\Contracts\Setting;
+use App\Settings\Data\Decimal;
 use App\Settings\Data\DecimalConstraintsData;
 use App\Settings\Data\DecimalValueData;
 use App\Settings\Enums\SettingType;
@@ -15,7 +16,6 @@ use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\SettingCodec;
 use App\Settings\SettingKey;
 use App\Settings\Storage\EncodedValue;
-use App\Settings\Values\Decimal;
 use BackedEnum;
 use Spatie\LaravelData\Optional;
 

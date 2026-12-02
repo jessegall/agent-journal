@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Accounts\Data\SignInCard;
+use App\Accounts\Data\SignInChallenge;
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\Contracts\ContainerSignIn;
-use App\Values\SignInCard;
-use App\Values\SignInChallenge;
 
 /**
  * Signs in with Claude: Claude Code's own login prints the address of Claude's sign-in page and takes back the code

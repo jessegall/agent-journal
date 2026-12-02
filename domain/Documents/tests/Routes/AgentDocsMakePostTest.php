@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Routes;
 
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\DocumentsDomain;
-use Domain\Documents\Values\CreatedRecord;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;

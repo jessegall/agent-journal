@@ -9,9 +9,9 @@ use App\Bus\Contracts\CommandBus;
 use Domain\Chat\Api\DockRemovePayload;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
 use Domain\Chat\Data\DockAnswerData;
+use Domain\Chat\Data\DockResult;
 use Domain\Chat\Models\DockPlacement;
 use Domain\Chat\Support\DockRequests;
-use Domain\Chat\Values\DockResult;
 
 /**
  * Undocks a placement for a journal caller through the same command the chat uses; a placement that is not in the

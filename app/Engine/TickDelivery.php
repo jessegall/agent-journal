@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Engine;
 
-use App\Access\Values\FrameGrant;
+use App\Access\Data\FrameGrant;
 use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
-use App\Agents\Values\FrameSettlement;
+use App\Agents\Data\FrameSettlement;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
+use App\Engine\Data\TickCandidate;
+use App\Engine\Data\WorkLockSet;
 use App\Engine\References\Exceptions\WorkOccurrenceStale;
 use App\Engine\Ticks\ElapsedTime;
 use App\Engine\Ticks\TickContext;
-use App\Engine\Values\TickCandidate;
-use App\Engine\Values\WorkLockSet;
 use App\Models\Agents\EngineFrameTime;
 use App\Time\Contracts\MonotonicClock;
 use App\Time\Contracts\ServerClock;

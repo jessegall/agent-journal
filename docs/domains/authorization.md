@@ -48,7 +48,7 @@ public function policies(): array
 
 One owner guards a model; several grant-only policies of that owner may share it. A built-in profile holds a pair when
 the registration accepts the access, its restrictions allow it for the profile's base, and the base's own access list
-(`App\Values\ProfileBase`) includes it.
+(`App\Profiles\Data\ProfileBase`) includes it.
 
 ## 3. Declaring a command
 

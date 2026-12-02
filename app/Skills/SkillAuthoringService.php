@@ -9,19 +9,19 @@ use App\Exceptions\ConsoleOwnerMissing;
 use App\Models\Skills\Skill;
 use App\Models\Skills\SkillRevision;
 use App\Skills\Contracts\SkillResolver;
+use App\Skills\Data\SectionDraft;
+use App\Skills\Data\SkillDraft;
+use App\Skills\Data\SkillKey;
+use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Data\SkillRevisionRow;
 use App\Skills\Data\SkillRevisionView;
+use App\Skills\Data\SkillSection;
 use App\Skills\Data\SkillWriteReceipt;
 use App\Skills\Enums\SkillOrigin;
 use App\Skills\Exceptions\ShippedSkillReadOnly;
 use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillMissing;
-use App\Skills\Values\SectionDraft;
-use App\Skills\Values\SkillDraft;
-use App\Skills\Values\SkillRevisionResult;
 use App\Support\MarkdownText;
-use App\Values\SkillKey;
-use App\Values\SkillSection;
 use Closure;
 use Illuminate\Support\Str;
 
@@ -72,7 +72,7 @@ final readonly class SkillAuthoringService
             return Skill::query()->whereKey($id)->firstOrFail();
         }
 
-        $key = SkillKey::from($numberOrKey);
+        $key = SkillKey::fromString($numberOrKey);
         $stored = Skill::query()->withKey($key)->first();
 
         if ($stored !== null) {

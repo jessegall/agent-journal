@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Support\Classification;
 
-use App\Access\Values\ClassFact;
+use App\Access\Data\ClassFact;
+use App\CommandRules\Data\PartClassification;
+use App\CommandRules\Data\UnresolvedFact;
 use App\CommandRules\Enums\CommandType;
-use App\Processes\Values\ProgramIdentity;
-use App\Values\PartClassification;
-use App\Values\UnresolvedFact;
+use App\Processes\Data\ProgramIdentity;
 
 /**
  * Joins what a wrapper does by itself with what its child command does, on the wrapper's node: the facts and

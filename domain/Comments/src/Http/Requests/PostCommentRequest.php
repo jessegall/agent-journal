@@ -7,7 +7,7 @@ namespace Domain\Comments\Http\Requests;
 use App\Http\Requests\RecordTargetRequest;
 use App\Records\Contracts\RecordResolver;
 use App\Records\Enums\TextAnchorType;
-use App\Values\TextRange;
+use App\Text\Data\TextRange;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
 use Illuminate\Validation\Validator;

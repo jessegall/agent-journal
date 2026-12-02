@@ -6,12 +6,12 @@ namespace App\Profiles;
 
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Contracts\StartProfileAdmission as StartProfileAdmissionContract;
+use App\Access\Data\StartProfileAuthority;
 use App\Exceptions\CredentialRefused;
 use App\Exceptions\ProfileMissing;
+use App\Profiles\Data\ProfileKey;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Sessions\Exceptions\ProfileRetired;
-use App\Values\ProfileKey;
-use App\Values\StartProfileAuthority;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
@@ -26,7 +26,7 @@ final readonly class StartProfileAdmission implements StartProfileAdmissionContr
     {
         try {
             return new StartProfileAuthority(
-                $this->profiles->admittedPin(ProfileKey::from($profileKey), $revision),
+                $this->profiles->admittedPin(ProfileKey::fromString($profileKey), $revision),
             );
         } catch (ProfileRetired|ProfileMissing|ModelNotFoundException $cause) {
             throw CredentialRefused::profileMismatched(previous: $cause);

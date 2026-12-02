@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Problems\Contracts;
 
 use App\Events\Problems\ProblemEvent;
-use App\Problems\Values\ProblemTransition;
+use App\Problems\Data\ProblemTransition;
 
 /**
  * A committed change of a problem occurrence or of an owner's problem preferences: a listener typed on it receives

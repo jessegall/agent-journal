@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
+use App\Access\Data\PolicyDefinition;
 use App\Access\Exceptions\PolicyDefinitionConflict;
-use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Exceptions\GrantNotRegistered;
 

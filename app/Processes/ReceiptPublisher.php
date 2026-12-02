@@ -6,7 +6,7 @@ namespace App\Processes;
 
 use App\Models\Runs\OutputAssessment;
 use App\Models\Runs\ResultReceipt;
-use App\Processes\Values\VerifiedOutput;
+use App\Processes\Data\VerifiedOutput;
 
 /**
  * Writes a result receipt only after reading the stored assessment and its run again through the validator, and

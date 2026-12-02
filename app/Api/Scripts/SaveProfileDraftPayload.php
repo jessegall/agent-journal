@@ -10,10 +10,10 @@ use App\Contracts\Domains\ApiPayload;
 use App\Processes\Enums\ApiEffect;
 use App\Processes\Enums\ReceiptOwner;
 use App\Profiles\Data\ProfileDraftData;
+use App\Profiles\Data\ProfileKey;
+use App\Scripts\Data\ScriptSource;
 use App\Support\CallKey;
 use App\Support\Transformers\CallKeyTransformer;
-use App\Values\ProfileKey;
-use App\Values\ScriptSource;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\WithCast;
@@ -42,7 +42,7 @@ final class SaveProfileDraftPayload extends Data implements ApiPayload
 
     public function profileKey(): ProfileKey
     {
-        return ProfileKey::from($this->profile);
+        return ProfileKey::fromString($this->profile);
     }
 
     public function scriptSource(): ScriptSource

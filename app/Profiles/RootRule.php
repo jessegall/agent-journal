@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Profiles;
 
+use App\Access\Data\AccessPolicy;
+use App\Access\Data\ResourceRequest;
 use App\Agents\Enums\AccessType;
 use App\Profiles\Enums\ResourceType;
 use App\Profiles\Exceptions\ProfileProposalRefused;
-use App\Values\AccessPolicy;
-use App\Values\ResourceRequest;
 use ValueError;
 
 /**

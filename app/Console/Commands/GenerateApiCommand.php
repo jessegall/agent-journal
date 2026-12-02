@@ -7,8 +7,8 @@ namespace App\Console\Commands;
 use App\Api\ApiGroups;
 use App\Console\Support\PintFormatter;
 use App\Files\Contracts\Files;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
-use App\Values\FilePath;
 use Illuminate\Console\Command;
 
 /**

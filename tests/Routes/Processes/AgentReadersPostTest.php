@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Routes\Processes;
 
 use App\CommandRules\Commands\ProposeReader\ProposeReaderCommand;
-use App\CommandRules\Values\RecordRule;
+use App\CommandRules\Data\ReaderDefinition;
+use App\CommandRules\Data\RecordRule;
 use App\Records\Enums\RecordRole;
-use App\Values\ReaderDefinition;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

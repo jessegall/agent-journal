@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Values\ProfileKey;
+use App\Profiles\Data\ProfileKey;
 use RuntimeException;
 use Throwable;
 

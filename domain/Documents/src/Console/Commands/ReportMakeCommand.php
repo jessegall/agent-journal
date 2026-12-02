@@ -9,7 +9,7 @@ use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
 use App\Files\Contracts\Files;
-use App\Values\CommandReport;
+use App\Processes\Data\CommandReport;
 use Domain\Documents\Api\DocumentApi;
 use Domain\Documents\Console\Concerns\ReadsRecordBody;
 use Illuminate\Console\Command;

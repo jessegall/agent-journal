@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Agents\Data\EvidenceRange;
 use App\Api\Processes\OutputBytes;
 use App\Api\Processes\ReadOutputBytesPayload;
 use App\Bus\Attributes\Dispatches;
@@ -14,7 +15,6 @@ use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
 use App\Models\Runs\RunOutcome;
 use App\Processes\StoredOutput;
-use App\Values\EvidenceRange;
 
 /**
  * Answers a bounded range of a part's stream and records exactly those bytes as evidence read.

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Unit\Files;
 
 use App\Exceptions\PlaceUnavailable;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
 use App\Files\PlaceRoots;
 use App\Navigation\Exceptions\FileOutsidePlaces;
 use App\Navigation\Exceptions\FolderClosed;
-use App\Values\FilePath;
 use Tests\TestCase;
 
 /**
@@ -94,8 +94,8 @@ final class PlaceRootsTest extends TestCase
     public function test_an_absolute_project_path_is_placed_in_the_project(): void
     {
         $this->assertEquals(
-            FilePath::in(Place::Project, 'app/Values/FilePath.php'),
-            $this->roots()->filePathOf(base_path('app/Support/../Values/FilePath.php')),
+            FilePath::in(Place::Project, 'app/Files/Data/FilePath.php'),
+            $this->roots()->filePathOf(base_path('app/Support/../Files/Data/FilePath.php')),
         );
         $this->assertEquals(
             FilePath::in(Place::Project, 'notes-not-written-yet.md'),

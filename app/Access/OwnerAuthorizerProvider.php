@@ -7,14 +7,14 @@ namespace App\Access;
 use App\Access\Contracts\Authorizer;
 use App\Access\Contracts\AuthorizerProvider;
 use App\Access\Contracts\JournalAdmission;
-use App\Access\Values\OwnerAuthority;
+use App\Access\Data\InboxMemberAuthority;
+use App\Access\Data\OwnerAuthority;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
 use App\Exceptions\ActorNotAllowed;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxMemberPolicies;
 use App\Support\ActorReference;
-use App\Values\InboxMemberAuthority;
 
 /**
  * A user's authorizer: an owner the journal's access policy admits may do anything; anyone else may do nothing. A

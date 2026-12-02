@@ -6,7 +6,6 @@ namespace Domain\Tasks\Data;
 
 use App\Support\AssignmentData;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Values\TaskCard;
 use Spatie\LaravelData\Data;
 
 /**

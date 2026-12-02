@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Reads;
 
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Data\DocumentPanelInput;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Http\Loaders\DocumentPanelLoader;
 use Domain\Documents\Tests\TestCase;
-use Domain\Documents\Values\CreatedRecord;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;

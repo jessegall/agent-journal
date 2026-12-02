@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Run;
 
-use App\Values\CommandReport;
+use App\Processes\Data\CommandReport;
 
 /**
  * How a run the custodian owned ended: what it printed and its own exit code.

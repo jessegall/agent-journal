@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Profiles;
 
-use App\Values\DelegationPolicy;
+use App\Profiles\Data\DelegationPolicy;
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\PolicyOverride;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProposedProfile;
-use App\Profiles\Values\RefusedGrant;
-use App\Values\ProfileBase;
-use App\Values\ProfileKey;
+use App\Profiles\Data\RefusedGrant;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileKey;
 
 /**
  * Proposals of profiles that take every policy field from their type's defaults, as tests that only need some
@@ -34,7 +34,7 @@ final class TestProposals
         DelegationPolicy $delegation = new DelegationPolicy(),
     ): ProposedProfile {
         return new ProposedProfile(
-            ProfileKey::from($key),
+            ProfileKey::fromString($key),
             $key,
             $type,
             $instructions,

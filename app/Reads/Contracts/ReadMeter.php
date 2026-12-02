@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Reads\Contracts;
 
-use App\Reads\Values\Measurement;
-use App\Reads\Values\ReadCounts;
+use App\Reads\Data\Measurement;
+use App\Reads\Data\ReadCounts;
 
 /**
  * Counts the queries and models of the work it measures. A measurement inside another is counted in both; each event

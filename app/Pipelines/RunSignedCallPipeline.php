@@ -7,8 +7,8 @@ namespace App\Pipelines;
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipes\NotifyAnswer;
 use App\Pipes\SendPayload;
-use App\Values\CommandReport;
-use App\Values\PendingPayload;
+use App\Processes\Data\CommandReport;
+use App\Processes\Data\PendingPayload;
 
 /**
  * Runs one signed call for a console command: sends it and reports its answer.

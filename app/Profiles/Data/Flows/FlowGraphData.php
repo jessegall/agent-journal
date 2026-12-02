@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Profiles\Data\Flows;
 
 use App\Profiles\Enums\FlowNodeType;
-use App\Scripts\Values\Instruction;
-use App\Values\CompiledScript;
+use App\Scripts\Data\CompiledScript;
+use App\Scripts\Data\Instruction;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Search;
 
+use App\Search\Data\SearchOwner;
+use App\Search\Data\SearchPosition;
 use App\Search\Exceptions\SearchHandleRefused;
 use App\Search\Exceptions\SearchRestartRequired;
 use App\Search\Exceptions\SearchStateFull;
 use App\Search\Exceptions\SearchStoreLocksMissing;
 use App\Search\Stored\StoredSearch;
 use App\Search\Stored\StoredSearchPosition;
-use App\Search\Values\SearchOwner;
-use App\Search\Values\SearchPosition;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Repository;

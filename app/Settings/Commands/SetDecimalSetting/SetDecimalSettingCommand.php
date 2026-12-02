@@ -7,9 +7,9 @@ namespace App\Settings\Commands\SetDecimalSetting;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Policies\SettingPolicy;
-use App\Settings\Values\Decimal;
-use App\Settings\Values\SettingReference;
-use App\Settings\Values\SettingsChange;
+use App\Settings\Data\Decimal;
+use App\Settings\Data\SettingReference;
+use App\Settings\Data\SettingsChange;
 use App\Support\Command;
 
 /**

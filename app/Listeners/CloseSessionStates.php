@@ -8,7 +8,7 @@ use App\Attributes\Listeners\InCommandTransaction;
 use App\Contracts\Events\Listener;
 use App\Events\Sessions\SessionClosed;
 use App\Sessions\States\Support\SessionStateLifecycle;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * Closes a session's stack when the session ends. The closed stack is kept, frames and all, so the ended session's

@@ -12,7 +12,7 @@ use App\States\AgentState;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
 use App\Support\Decisions\Decision;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use Closure;
 
 /**

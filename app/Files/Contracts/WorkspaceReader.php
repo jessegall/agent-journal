@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Files\Contracts;
 
+use App\Projects\Data\WorkspaceFacts;
+use App\Projects\Data\WorkspaceReadReference;
+use App\States\Data\WorkReference;
 use App\Support\ActorReference;
-use App\Values\WorkReference;
-use App\Values\WorkspaceFacts;
-use App\Values\WorkspaceReadReference;
 
 interface WorkspaceReader
 {

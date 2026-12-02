@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Skills\Resolvers\Support;
 
+use App\Drivers\Data\DriverKey;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
+use App\Profiles\Data\ProfileKey;
 use App\Sessions\Contracts\AgentResolver;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\ProfileResolver;
+use App\Skills\Data\SkillContext;
+use App\Skills\Data\StartProfile;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillContextUnavailable;
 use App\Skills\SkillAvailabilities;
-use App\Skills\Values\SkillContext;
-use App\Skills\Values\StartProfile;
 use App\Support\ActorReference;
-use App\Values\DriverKey;
-use App\Values\ProfileKey;
 
 /**
  * Reads the facts skill conditions decide on for one agent's session: the profile revision it was started with,
@@ -107,7 +107,7 @@ final readonly class SkillContextReader
             sessionId: $session->id,
             environment: self::ENVIRONMENT,
             profile: $profile,
-            driver: DriverKey::from($session->driver_key),
+            driver: DriverKey::fromString($session->driver_key),
             provider: null,
         );
     }
@@ -117,7 +117,7 @@ final readonly class SkillContextReader
      */
     private function profileOf(AgentSession $session): StartProfile
     {
-        $key = ProfileKey::from($session->profile_key);
+        $key = ProfileKey::fromString($session->profile_key);
 
         return StartProfile::of(
             $this->profiles->snapshotAt($key, $session->profile_revision),

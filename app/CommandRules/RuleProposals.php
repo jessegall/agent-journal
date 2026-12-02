@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\CommandRules;
 
+use App\CommandRules\Data\ProposedRule;
 use App\CommandRules\Exceptions\RuleProposalRefused;
-use App\CommandRules\Values\ProposedRule;
 use App\Models\CommandRules\CommandRequest;
 use App\Models\CommandRules\RuleProposal;
 use App\Models\CommandRules\RuleProposalRevision;

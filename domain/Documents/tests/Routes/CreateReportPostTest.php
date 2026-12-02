@@ -6,8 +6,8 @@ namespace Domain\Documents\Tests\Routes;
 
 use App\Http\Middleware\Web\SelectProject;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
+use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\DocumentsDomain;
-use Domain\Documents\Values\CreatedRecord;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;

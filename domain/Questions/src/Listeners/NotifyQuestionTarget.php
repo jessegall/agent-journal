@@ -9,8 +9,8 @@ use App\Contracts\Events\Listener;
 use App\Notifications\Contracts\NotificationDelivery;
 use App\Notifications\Data\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
+use Domain\Questions\Data\QuestionNotificationKeys;
 use Domain\Questions\Events\QuestionAsked;
-use Domain\Questions\Values\QuestionNotificationKeys;
 
 /**
  * A question asked of an actor becomes one notification for that actor alone.

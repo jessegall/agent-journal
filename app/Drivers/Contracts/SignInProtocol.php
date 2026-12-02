@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers\Contracts;
 
+use App\Accounts\Data\SignInCard;
 use App\Accounts\Enums\SignInMethod;
-use App\Values\SignInCard;
 
 /**
  * One way a driver signs an account in, as its sign-in card shows it.

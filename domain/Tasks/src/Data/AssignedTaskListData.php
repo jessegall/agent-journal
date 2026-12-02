@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
-use Domain\Tasks\Values\TaskList;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 

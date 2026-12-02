@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Responses;
 
+use App\Access\Data\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandRefusal;
 use App\Declarations\RegisteredLoader;
@@ -12,10 +13,9 @@ use App\Navigation\Contracts\ClientOwnerAvailability;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
 use App\Support\ClientDeclarations;
 use App\Support\VisibilityCheckRunner;
-use App\Values\InboxMemberAuthority;
+use App\Web\Data\LoaderInput;
 use App\Web\Data\LoaderReplyData;
 use App\Web\Exceptions\LoaderInputUnreadable;
-use App\Web\Values\LoaderInput;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;

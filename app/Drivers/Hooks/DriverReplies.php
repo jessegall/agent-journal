@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks;
 
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Data\AgentText;
 use App\Agents\Exceptions\InvalidObservationAnswer;
 use App\Agents\Exceptions\InvalidShellAnswer;
 use App\Agents\Exceptions\InvalidStopAnswer;
@@ -15,8 +16,7 @@ use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
 use App\States\HookAnswer;
-use App\Support\Inputs\Values\DriverToolInput;
-use App\Values\AgentText;
+use App\Support\Inputs\Data\DriverToolInput;
 
 /**
  * The reply shapes Claude Code and Codex share for a pre-tool call and a stop. Shapes only: the walk already decided.

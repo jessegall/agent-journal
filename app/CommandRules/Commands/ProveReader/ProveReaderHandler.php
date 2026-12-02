@@ -6,12 +6,13 @@ namespace App\CommandRules\Commands\ProveReader;
 
 use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\ActiveRules;
+use App\CommandRules\Data\CommandRule;
+use App\CommandRules\Data\OwnerApproval;
+use App\CommandRules\Data\ReaderApproval;
 use App\CommandRules\Exceptions\ReaderProofFailed;
 use App\CommandRules\Exceptions\ReaderProposalRefused;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
 use App\CommandRules\RuleApprovals;
-use App\CommandRules\Values\OwnerApproval;
-use App\CommandRules\Values\ReaderApproval;
 use App\Models\CommandRules\ClassificationRule;
 use App\Models\CommandRules\CommandRequest;
 use App\Models\CommandRules\RuleProposal;
@@ -19,7 +20,6 @@ use App\Models\CommandRules\RuleProposalRevision;
 use App\Models\Runs\ReaderProof;
 use App\Models\Runs\ReaderRevision;
 use App\Processes\ReaderProofCheck;
-use App\Values\CommandRule;
 
 /**
  * Proves the request's draft reader against its sample runs, records the proof and moves the request on to the owner's

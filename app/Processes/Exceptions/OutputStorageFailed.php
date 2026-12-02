@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Exceptions;
 
-use App\Values\FilePath;
+use App\Files\Data\FilePath;
 use RuntimeException;
 use Throwable;
 

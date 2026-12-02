@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
+use App\CommandRules\Data\EmptyRunPolicy;
+use App\CommandRules\Data\ExitBranch;
+use App\CommandRules\Data\ExitPolicy;
+use App\CommandRules\Data\OutputContract;
+use App\CommandRules\Data\ProgressPolicy;
+use App\CommandRules\Data\ReaderReference;
 use App\CommandRules\Enums\EmptySelection;
 use App\CommandRules\Enums\FramingType;
 use App\CommandRules\Enums\Outcome;
@@ -12,14 +18,8 @@ use App\CommandRules\Enums\StreamUse;
 use App\CommandRules\Enums\SummaryRule;
 use App\CommandRules\Enums\ToolType;
 use App\CommandRules\Exceptions\VerificationContractInvalid;
-use App\CommandRules\Values\EmptyRunPolicy;
-use App\CommandRules\Values\ExitBranch;
-use App\CommandRules\Values\ExitPolicy;
+use App\Processes\Data\ExecutableBinding;
 use App\Processes\Declarations\VerificationContract;
-use App\Processes\Values\ExecutableBinding;
-use App\Values\OutputContract;
-use App\Values\ProgressPolicy;
-use App\Values\ReaderReference;
 use PHPUnit\Framework\TestCase;
 
 /**

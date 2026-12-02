@@ -6,9 +6,9 @@ namespace Domain\Documents\Tests\Mcp;
 
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
+use Domain\Documents\Data\DraftReference;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Mcp\Tools\OpenDocumentTool;
-use Domain\Documents\Values\DraftReference;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;

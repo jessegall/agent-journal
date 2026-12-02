@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\CommandRules\Commands\SaveCommandRule;
 
 use App\Bus\Contracts\CommandHandler;
+use App\CommandRules\Data\ApprovalReceipt;
+use App\CommandRules\Data\OwnerApproval;
 use App\CommandRules\Enums\ProposalStatus;
 use App\CommandRules\Exceptions\ApprovalRefused;
 use App\CommandRules\ProposalChecks;
 use App\CommandRules\RuleApprovals;
 use App\CommandRules\RuleProposals;
-use App\CommandRules\Values\ApprovalReceipt;
-use App\CommandRules\Values\OwnerApproval;
 use App\Models\CommandRules\RuleRevision;
 use App\Projects\SelectedProject;
 

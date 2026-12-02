@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\CommandRules\Declarations;
 
-use App\CommandRules\Values\DeclaredProposal;
+use App\CommandRules\Data\DeclaredProposal;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 

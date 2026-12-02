@@ -6,7 +6,7 @@ namespace App\Skills\Exceptions;
 
 use App\Contracts\Refusals\CodedRefusal;
 use App\Engine\Enums\RefusalCode;
-use App\Values\SkillKey;
+use App\Skills\Data\SkillKey;
 use RuntimeException;
 
 final class SkillMissing extends RuntimeException implements CodedRefusal

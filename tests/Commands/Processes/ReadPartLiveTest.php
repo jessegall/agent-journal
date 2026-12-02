@@ -14,6 +14,7 @@ use App\Processes\Resolvers\Support\ActivityProjection;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**
@@ -47,6 +48,7 @@ final class ReadPartLiveTest extends TestCase
         $this->assertSame(70_001 + strlen(self::PASSED_OUTPUT), $activity->bytes['stdout']);
     }
 
+    #[TimeLimit(5, 'It writes and reads back an output longer than a slice, one slice at a time, which passes two seconds under a parallel run.')]
     public function test_an_output_longer_than_a_slice_is_read_to_its_end_in_slices(): void
     {
         $output = str_repeat("checking a line of the output\n", 7_000).self::PASSED_OUTPUT;

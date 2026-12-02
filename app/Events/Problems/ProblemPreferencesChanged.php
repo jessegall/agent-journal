@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Events\Problems;
 
 use App\Problems\Contracts\ProblemTransitionEvent;
+use App\Problems\Data\ProblemTransition;
 use App\Problems\Enums\ProblemTransitionType;
-use App\Problems\Values\ProblemTransition;
 use App\Support\ActorReference;
 
 /**

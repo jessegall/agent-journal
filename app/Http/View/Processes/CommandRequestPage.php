@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\View\Processes;
 
+use App\CommandRules\Data\CommandClassSet;
+use App\CommandRules\Data\CommandRule;
 use App\Data\Pages\RequestWindowData;
 use App\Models\CommandRules\ClassificationRule;
 use App\Models\CommandRules\CommandRequest;
@@ -13,14 +15,12 @@ use App\Models\CommandRules\RuleProposalRevision;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ReaderProof;
 use App\Models\Runs\ReaderRevision;
+use App\Processes\Data\ProvenBranch;
 use App\Processes\Data\ReaderProofData;
 use App\Processes\Data\RequestRowData;
 use App\Processes\Data\SampleData;
-use App\Processes\Values\ProvenBranch;
 use App\Profiles\Data\Pages\DeclarationData;
 use App\Profiles\Data\ProposalData;
-use App\Values\CommandClassSet;
-use App\Values\CommandRule;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

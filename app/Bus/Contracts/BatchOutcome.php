@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Values\SourcePosition;
+use App\Search\Data\SourcePosition;
 
 /**
  * How a provider's batch ends: the range exhausted, more after these hits, still scanning, failed, or refreshed.

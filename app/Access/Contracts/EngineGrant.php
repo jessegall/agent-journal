@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 
 /**
  * What the engine may address right now: the target of the frame it delivers to, or one declared maintenance scope.

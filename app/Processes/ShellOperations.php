@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Access\Values\ClassFact;
-use App\Access\Values\ShellNode;
+use App\Access\Data\ClassFact;
+use App\Access\Data\Operation;
+use App\Access\Data\ResourceRequest;
+use App\Access\Data\ShellNode;
 use App\Agents\Enums\AccessType;
+use App\CommandRules\Data\Classification;
+use App\CommandRules\Data\PartClassification;
 use App\CommandRules\Enums\RedirectType;
-use App\Processes\Values\RuleOrigin;
-use App\Processes\Values\SyntaxOrigin;
-use App\Values\Classification;
-use App\Values\Operation;
-use App\Values\PartClassification;
-use App\Values\Redirect;
-use App\Values\ResourceRequest;
-use App\Values\Word;
+use App\Processes\Data\RuleOrigin;
+use App\Processes\Data\SyntaxOrigin;
+use App\Processes\Data\Word;
+use App\Web\Data\Redirect;
 
 /**
  * Turns the classification of one shell line into the operations an access policy decides: one per executable part,

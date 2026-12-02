@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Settings;
 
 use App\Settings\Contracts\OptionSetting;
+use App\Settings\Data\SettingReference;
+use App\Settings\Data\SettingsChange;
 use App\Settings\Enums\SettingType;
 use App\Settings\Exceptions\SettingsAccessRefused;
 use App\Settings\Exceptions\SettingUnavailable;
 use App\Settings\Exceptions\SettingValueInvalid;
-use App\Settings\Values\SettingReference;
-use App\Settings\Values\SettingsChange;
 
 /**
  * Stores the chosen option of a choice or backed enum setting after checking who asks, what it names and that the

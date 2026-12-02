@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Sharing\Support\Gateways;
 
 use App\Files\Contracts\Files;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
 use App\Sharing\Exceptions\GatewaySecretRefused;
-use App\Values\FilePath;
 
 /**
  * The gateways' secrets, each kept as a file named by its reference in the journal's private secrets folder, so a

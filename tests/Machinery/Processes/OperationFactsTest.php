@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
+use App\Access\Data\Operation;
+use App\Access\Data\ResourceRequest;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandClassifier;
+use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\ShellOperations;
 use App\Support\DomainRegistry;
 use App\Support\Syntax\TreeParser;
-use App\Values\ExecutionContext;
-use App\Values\Operation;
-use App\Values\ResourceRequest;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Reads;
 
 use App\Access\Contracts\ReadEntitlements as ReadEntitlementsContract;
-use App\Access\Values\ReadEntitlement;
+use App\Access\Data\ReadEntitlement;
 use App\Reads\Exceptions\ReadEntitlementMissing;
 use App\Support\Registry;
 

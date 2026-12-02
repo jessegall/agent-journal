@@ -6,11 +6,11 @@ namespace App\Access;
 
 use App\Access\Contracts\Authorizer;
 use App\Access\Contracts\AuthorizerProvider;
+use App\Access\Data\TrustedEntryAuthority;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
 use App\Engine\EngineAccess;
 use App\Exceptions\ActorNotAllowed;
-use App\Values\TrustedEntryAuthority;
 
 /**
  * The journal itself acts as the system through several trusted entries; each entry may act only on the subjects of

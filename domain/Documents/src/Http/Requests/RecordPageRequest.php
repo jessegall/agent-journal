@@ -7,7 +7,7 @@ namespace Domain\Documents\Http\Requests;
 use App\Http\Requests\Concerns\ReadsChosenTab;
 use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
-use App\Reads\Values\PageSize;
+use App\Reads\Data\PageSize;
 use Domain\Documents\Http\Requests\Concerns\ReadsLibraryFilters;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -104,7 +104,7 @@ final class RecordPageRequest extends FormRequest
      */
     public function sectionsPageSize(): PageSize
     {
-        return PageSize::from(100);
+        return PageSize::of(100);
     }
 
     /**

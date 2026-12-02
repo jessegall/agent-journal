@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Contracts\Work;
 
-use App\Connections\Values\EnvironmentTaskList;
+use App\Connections\Data\EnvironmentTaskList;
 
 /**
  * The tasks assigned to the acting user that were made through a binding of one environment. Core owns it; the

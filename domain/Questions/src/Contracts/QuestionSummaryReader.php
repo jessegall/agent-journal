@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Contracts;
 
+use Domain\Questions\Data\QuestionSummary;
 use Domain\Questions\Support\ShownQuestion;
-use Domain\Questions\Values\QuestionSummary;
 
 /**
  * Reads questions as summaries for the domains that show them, without handing out the question rows.

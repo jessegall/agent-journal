@@ -6,9 +6,9 @@ namespace Domain\Tasks\Support;
 
 use App\Support\AssignmentHolder;
 use Domain\Tasks\Data\TaskDetails;
+use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Data\TaskText;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Values\TaskExecution;
 use PhpOption\Option;
 
 /**

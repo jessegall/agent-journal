@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States\References\Exceptions;
 
 use App\States\AgentState;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use LogicException;
 
 /**

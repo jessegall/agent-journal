@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Unit\Skills;
 
 use App\Exceptions\SkillSourceInvalid;
-use App\Reads\Values\MarkdownPart;
+use App\Reads\Data\MarkdownPart;
 use App\Skills\CanonicalRenderer;
+use App\Skills\Data\SkillOwner;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\MarkdownParts;
-use App\Values\SkillOwner;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Skills\Guide\GuideSkill;

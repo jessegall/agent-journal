@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReadOutputTail;
 
+use App\Agents\Data\EvidenceRange;
 use App\Api\Processes\OutputTail;
 use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\Enums\EvidenceSource;
@@ -12,7 +13,6 @@ use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
 use App\Models\Runs\RunOutcome;
 use App\Processes\StoredOutput;
-use App\Values\EvidenceRange;
 
 final readonly class ReadOutputTailHandler implements CommandHandler
 {

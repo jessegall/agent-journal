@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills\Contracts;
 
-use App\Skills\Values\SkillEntry;
-use App\Values\SkillKey;
+use App\Skills\Data\SkillEntry;
+use App\Skills\Data\SkillKey;
 
 /**
  * Reads the checked skill catalogue: every skill with its owner and rendered text.

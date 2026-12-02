@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ChooseNextStart;
 
+use App\Accounts\Data\ChosenAccount;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Policies\ProfileAdministrationPolicy;
 use App\Support\Command;
-use App\Values\ChosenAccount;
 
 /**
  * The owner switches the driver of an agent that runs no session: nothing starts now, and the agent's next message

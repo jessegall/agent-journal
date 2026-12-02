@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\CommandRules\Commands\RecordEvidenceReads;
 
+use App\Agents\Data\EvidenceRange;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Policies\ProcessPolicy;
 use App\Support\Command;
-use App\Values\EvidenceRange;
 
 /**
  * Records what an output read showed the current actor of one run, one receipt per envelope or byte range.

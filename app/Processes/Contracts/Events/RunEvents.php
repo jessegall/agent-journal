@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Contracts\Events;
 
+use App\Processes\Data\PartEnd;
+use App\Processes\Data\PartKey;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Values\PartKey;
-use App\Values\PartEnd;
 
 /**
  * Where a supervisor reports what happens in its run: on the server they become

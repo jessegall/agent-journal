@@ -12,8 +12,8 @@ use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
 use App\Files\Enums\PlaceExemption;
+use App\Processes\Data\CommandReport;
 use App\Processes\Enums\OutputStream;
-use App\Values\CommandReport;
 use Illuminate\Console\Command;
 
 /**

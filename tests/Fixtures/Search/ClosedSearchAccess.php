@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Search;
 
 use App\Search\Contracts\SearchAccess;
-use App\Search\Values\AdmittedConstraints;
-use App\Search\Values\OpenAction;
-use App\Search\Values\RecordLocation;
-use App\Search\Values\SearchReader;
+use App\Search\Data\AdmittedConstraints;
+use App\Search\Data\OpenAction;
+use App\Search\Data\RecordLocation;
+use App\Search\Data\SearchReader;
 use App\Support\ActorReference;
-use App\Values\ReadRequest;
+use App\Reads\Data\ReadRequest;
 
 /**
  * A search policy that asks agents for logs_read and lets no signed-in user search.

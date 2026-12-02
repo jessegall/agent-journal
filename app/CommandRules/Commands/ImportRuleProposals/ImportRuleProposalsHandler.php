@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\CommandRules\Commands\ImportRuleProposals;
 
 use App\Bus\Contracts\CommandHandler;
+use App\CommandRules\Data\DeclaredProposal;
+use App\CommandRules\Data\ImportedProposals;
+use App\CommandRules\Data\ProposalReceipt;
 use App\CommandRules\Declarations\RuleDeclarations;
 use App\CommandRules\Exceptions\DeclarationInvalid;
 use App\CommandRules\Exceptions\RuleProposalRefused;
 use App\CommandRules\ProposalChecks;
 use App\CommandRules\RuleProposals;
-use App\CommandRules\Values\DeclaredProposal;
-use App\CommandRules\Values\ImportedProposals;
-use App\CommandRules\Values\ProposalReceipt;
 use App\Projects\SelectedProject;
 
 /**

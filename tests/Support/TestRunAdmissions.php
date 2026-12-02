@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\CommandRules\Enums\StepType;
+use App\Processes\Data\ExecutionPlan;
+use App\Processes\Data\RunAdmission;
+use App\Processes\Data\WaitDecision;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
-use App\Processes\Values\WaitDecision;
-use App\Values\ExecutionPlan;
-use App\Values\RunAdmission;
 
 /**
  * Admissions for tests that store a run, of the local project unless one is named: the given plan and line, or an

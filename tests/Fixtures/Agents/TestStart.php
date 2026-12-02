@@ -13,7 +13,7 @@ use App\Sessions\Contracts\StartTransaction;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Application;
 use Tests\Support\TestStartAuthority;

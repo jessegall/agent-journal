@@ -7,8 +7,8 @@ namespace App\Mcp\Support;
 use App\Mcp\Exceptions\ContinuationInvalid;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Exceptions\ToolArgumentUnknown;
+use App\Profiles\Data\ProfileKey;
 use App\Support\RecordReference;
-use App\Values\ProfileKey;
 use BackedEnum;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
@@ -327,7 +327,7 @@ final readonly class ToolArguments
      */
     public function profileKey(string $name): ProfileKey
     {
-        return ProfileKey::from($this->text($name));
+        return ProfileKey::fromString($this->text($name));
     }
 
     /**

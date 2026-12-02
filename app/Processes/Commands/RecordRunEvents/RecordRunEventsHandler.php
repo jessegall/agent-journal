@@ -9,11 +9,11 @@ use App\Bus\Contracts\CommandHandler;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Commands\AssessPartOutput\AssessPartOutputCommand;
+use App\Processes\Data\RunEvent;
+use App\Processes\Data\RunEventBatch;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Execution\RecordedRunEvents;
 use App\Processes\RunUpdates;
-use App\Processes\Values\RunEvent;
-use App\Processes\Values\RunEventBatch;
 use App\Reads\Contracts\OutputRecorder;
 use Generator;
 

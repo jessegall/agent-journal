@@ -9,16 +9,16 @@ use App\Agents\Exceptions\FileUnwritable;
 use App\Bus\Answers\AnswerFrames;
 use App\Events\Processes\OutputChunkCommitted;
 use App\Files\Contracts\Files;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
 use App\Models\Runs\OutputChunk;
 use App\Models\Runs\PartRun;
+use App\Processes\Data\CapturedChunk;
+use App\Processes\Data\PartEnd;
 use App\Processes\Exceptions\OutputStorageFailed;
 use App\Reads\Contracts\OutputRecorder as OutputRecorderContract;
-use App\Reads\Values\OutputPosition;
-use App\Values\CapturedChunk;
-use App\Values\FilePath;
-use App\Values\PartEnd;
+use App\Reads\Data\OutputPosition;
 
 /**
  * Keeps every byte a part writes on the private process-output disk: each piece is

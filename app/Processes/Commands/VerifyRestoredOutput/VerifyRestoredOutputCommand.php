@@ -7,7 +7,7 @@ namespace App\Processes\Commands\VerifyRestoredOutput;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Policies\ProcessAdministrationPolicy;
-use App\Processes\Values\RestoredCaptures;
+use App\Processes\Data\RestoredCaptures;
 use App\Support\Command;
 
 /**

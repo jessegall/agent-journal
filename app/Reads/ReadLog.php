@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Reads;
 
 use App\Reads\Contracts\ReadLog as ReadLogContract;
-use App\Reads\Values\ReadCounts;
+use App\Reads\Data\ReadCounts;
 use Psr\Log\LoggerInterface;
 
 /**

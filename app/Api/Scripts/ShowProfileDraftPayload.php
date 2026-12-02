@@ -8,7 +8,7 @@ use App\Attributes\Api\Endpoint;
 use App\Contracts\Domains\ApiPayload;
 use App\Processes\Enums\ApiEffect;
 use App\Profiles\Data\ProfileDraftData;
-use App\Values\ProfileKey;
+use App\Profiles\Data\ProfileKey;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Data;
 
@@ -25,6 +25,6 @@ final class ShowProfileDraftPayload extends Data implements ApiPayload
 
     public function profileKey(): ProfileKey
     {
-        return ProfileKey::from($this->profile);
+        return ProfileKey::fromString($this->profile);
     }
 }

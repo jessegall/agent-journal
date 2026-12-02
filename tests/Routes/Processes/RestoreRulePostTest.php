@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Processes;
 
 use App\CommandRules\Commands\RestoreCommandRule\RestoreCommandRuleCommand;
-use App\CommandRules\Values\ProposalReceipt;
-use App\CommandRules\Values\ProposedRule;
+use App\CommandRules\Data\ProposalReceipt;
+use App\CommandRules\Data\ProposedRule;
 use App\Models\CommandRules\ClassificationRule;
 use App\Models\CommandRules\RuleProposal;
 use Tests\Support\Entries\Attributes\TestsRoute;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Processes;
 
 use App\CommandRules\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
-use App\CommandRules\Values\ApprovalReceipt;
+use App\CommandRules\Data\ApprovalReceipt;
 use App\Models\CommandRules\RuleProposal;
 use App\Models\CommandRules\RuleRevision;
 use Tests\Support\Entries\Attributes\TestsRoute;

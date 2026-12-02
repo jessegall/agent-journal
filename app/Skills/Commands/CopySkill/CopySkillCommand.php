@@ -7,7 +7,7 @@ namespace App\Skills\Commands\CopySkill;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Policies\SkillAuthoringPolicy;
-use App\Skills\Values\SkillRevisionResult;
+use App\Skills\Data\SkillRevisionResult;
 use App\Support\Command;
 
 /**

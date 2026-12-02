@@ -6,9 +6,9 @@ namespace App\CommandRules\Commands\ProposeRuleDeclaration;
 
 use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
+use App\CommandRules\Data\ProposalReceipt;
 use App\CommandRules\Declarations\RuleDeclarations;
 use App\CommandRules\Exceptions\DeclarationInvalid;
-use App\CommandRules\Values\ProposalReceipt;
 use Generator;
 
 final readonly class ProposeRuleDeclarationHandler implements CommandHandler

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\CommandRules\Commands\ApproveRuleProposal;
 
 use App\Bus\Contracts\CommandHandler;
+use App\CommandRules\Data\ApprovalReceipt;
 use App\CommandRules\RuleApprovals;
-use App\CommandRules\Values\ApprovalReceipt;
 use App\Models\CommandRules\RuleProposal;
 
 final readonly class ApproveRuleProposalHandler implements CommandHandler

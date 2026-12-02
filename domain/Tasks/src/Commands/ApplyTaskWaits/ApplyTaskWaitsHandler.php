@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\ApplyTaskWaits;
 
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
+use Domain\Tasks\Data\TaskWaitPair;
 use Domain\Tasks\Enums\TaskWaitChange;
 use Domain\Tasks\Exceptions\TaskGraphChanged;
 use Domain\Tasks\Exceptions\TaskMissing;
@@ -15,7 +16,6 @@ use Domain\Tasks\Models\TaskWaitHistory;
 use Domain\Tasks\Support\TaskGraphLock;
 use Domain\Tasks\Support\TaskGraphVersion;
 use Domain\Tasks\Support\TaskWaitGuard;
-use Domain\Tasks\Values\TaskWaitPair;
 
 final readonly class ApplyTaskWaitsHandler extends TaskCommandHandler
 {

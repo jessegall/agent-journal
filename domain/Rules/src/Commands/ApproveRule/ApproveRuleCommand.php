@@ -7,8 +7,8 @@ namespace Domain\Rules\Commands\ApproveRule;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Projects\Contracts\ProjectCommand;
+use App\Projects\Data\ProjectOwner;
 use App\Support\Command;
-use App\Values\ProjectOwner;
 use Domain\Rules\Policies\RulePolicy;
 
 /**

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
+use App\CommandRules\Data\ToolVersions;
 use App\CommandRules\ShippedReaderInstaller;
-use App\CommandRules\Values\ToolVersions;
 use App\Console\Concerns\ReadsProjectOption;
 use App\Exceptions\ConsoleOwnerMissing;
 use Illuminate\Console\Command;

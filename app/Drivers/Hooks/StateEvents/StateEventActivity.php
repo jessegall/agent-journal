@@ -6,7 +6,7 @@ namespace App\Drivers\Hooks\StateEvents;
 
 use App\Drivers\Hooks\Exceptions\StateEventReentry;
 use App\Projects\CurrentProject;
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 

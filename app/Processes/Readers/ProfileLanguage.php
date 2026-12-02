@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Processes\Readers;
 
-use App\Processes\Readers\Values\RegisteredKeyword;
+use App\Processes\Readers\Data\RegisteredKeyword;
 use App\Profiles\Data\ProfileLanguageData;
 use App\Profiles\Data\ScriptKeywordData;
 use App\Profiles\Data\ScriptObjectData;
+use App\Scripts\Data\ObjectDefinition;
+use App\Scripts\Data\ScriptKeywordDefinition;
 use App\Scripts\ScriptChecks;
 use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;
 use App\Sessions\Contracts\ProfileLanguage as ProfileLanguageContract;
-use App\Values\ObjectDefinition;
-use App\Values\ScriptKeywordDefinition;
 
 /**
  * Reads the script language from the registered keywords and objects, so a new keyword or object reaches every

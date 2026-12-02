@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
-use App\Records\Values\RecognizedReference;
+use App\Records\Data\RecognizedReference;
 
 /**
  * Recognizes a source's own complete reference in the whole input, such as task 2241. It reads nothing and

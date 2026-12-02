@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Settings\Commands\SetIntegerChoice;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Settings\Data\SettingsChange;
 use App\Settings\OptionChanges;
-use App\Settings\Values\SettingsChange;
 
 /**
  * Stores the chosen option of a choice or backed enum setting that holds whole numbers.

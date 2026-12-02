@@ -9,6 +9,9 @@ use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillResolver;
+use App\Skills\Data\SkillEntry;
+use App\Skills\Data\SkillKey;
+use App\Skills\Data\SkillOwner;
 use App\Skills\Enums\SkillOrigin;
 use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillConflict;
@@ -16,9 +19,6 @@ use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillMissing;
 use App\Skills\SkillRegistry;
 use App\Skills\StoredSkillSource;
-use App\Skills\Values\SkillEntry;
-use App\Values\SkillKey;
-use App\Values\SkillOwner;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -54,7 +54,7 @@ final readonly class SkillCatalogue implements SkillResolver
                  * @var Skill $skill
                  */
                 $skill = $container->make($class);
-                $key = SkillKey::from($skill->key());
+                $key = SkillKey::fromString($skill->key());
                 $owner->checkKey($key);
 
                 if (array_key_exists($key->key, $skillsByKey)) {
@@ -81,7 +81,7 @@ final readonly class SkillCatalogue implements SkillResolver
         $storedOwner = SkillOwner::stored();
 
         foreach ($stored->skills() as $storedSkill) {
-            $key = SkillKey::from($storedSkill->key());
+            $key = SkillKey::fromString($storedSkill->key());
 
             if (array_key_exists($key->key, $skillsByKey)) {
                 throw SkillConflict::between($key->key, $skillsByKey[$key->key]->owner, $storedOwner->name);

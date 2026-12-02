@@ -6,14 +6,15 @@ namespace App\CommandRules;
 
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Answers\AnswerFrames;
+use App\CommandRules\Data\ApprovalReceipt;
+use App\CommandRules\Data\CommandRule;
+use App\CommandRules\Data\ExitBranch;
+use App\CommandRules\Data\OwnerApproval;
+use App\CommandRules\Data\ReaderApproval;
 use App\CommandRules\Exceptions\ApprovalRefused;
 use App\CommandRules\Exceptions\ClassificationRuleRefused;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
 use App\CommandRules\Exceptions\RuleProposalRefused;
-use App\CommandRules\Values\ApprovalReceipt;
-use App\CommandRules\Values\ExitBranch;
-use App\CommandRules\Values\OwnerApproval;
-use App\CommandRules\Values\ReaderApproval;
 use App\Events\Processes\RuleActivated;
 use App\Exceptions\CommandRuleConflict;
 use App\Models\CommandRules\ClassificationRule;
@@ -21,9 +22,8 @@ use App\Models\CommandRules\RuleProposal;
 use App\Models\CommandRules\RuleProposalRevision;
 use App\Models\CommandRules\RuleRevision;
 use App\Models\Runs\ReaderProof;
-use App\Processes\Values\ProvenBranch;
+use App\Processes\Data\ProvenBranch;
 use App\Support\ActorReference;
-use App\Values\CommandRule;
 
 /**
  * An owner's approval of a proposal's current revision, all in the bus's one transaction: the exact revision, no conflict with Core, module or active project rules, a proof that binds

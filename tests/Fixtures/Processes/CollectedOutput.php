@@ -6,9 +6,9 @@ namespace Tests\Fixtures\Processes;
 
 use App\Models\Runs\PartRun;
 use App\Reads\Contracts\OutputRecorder;
-use App\Reads\Values\OutputPosition;
-use App\Values\CapturedChunk;
-use App\Values\PartEnd;
+use App\Reads\Data\OutputPosition;
+use App\Processes\Data\CapturedChunk;
+use App\Processes\Data\PartEnd;
 
 /**
  * An output recorder for tests: it keeps each part's bytes per stream in memory.

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Support\Syntax;
 
-use App\Access\Values\ShellNode;
+use App\Access\Data\ShellNode;
 use App\Bus\Contracts\PipelineRunner;
 use App\CommandRules\Enums\NodeType;
 use App\Exceptions\ShellGrammarStopped;
 use App\Pipelines\BuildShellTreePipeline;
+use App\Processes\Data\ShellTree;
 use App\Processes\Enums\ShellDialect;
-use App\Processes\Grammar\Values\SourceRange;
-use App\Processes\Grammar\Values\TreeDiagnostic;
+use App\Processes\Grammar\Data\SourceRange;
+use App\Processes\Grammar\Data\TreeDiagnostic;
 use App\Support\Lines\ShellLine;
-use App\Values\ShellTree;
 
 /**
  * Core's shell syntax: runs the line through the shell analysis pipeline. Invalid syntax or a limit keeps only a

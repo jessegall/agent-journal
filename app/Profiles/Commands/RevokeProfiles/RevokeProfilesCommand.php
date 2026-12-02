@@ -7,8 +7,8 @@ namespace App\Profiles\Commands\RevokeProfiles;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Policies\ProfileAdministrationPolicy;
+use App\Profiles\Data\ProfileKey;
 use App\Support\Command;
-use App\Values\ProfileKey;
 
 /**
  * The owner retires profiles: new starts can no longer choose them, while their keys and revisions stay readable.

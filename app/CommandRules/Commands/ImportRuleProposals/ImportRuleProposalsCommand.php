@@ -6,7 +6,7 @@ namespace App\CommandRules\Commands\ImportRuleProposals;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\CommandRules\Values\ImportedProposals;
+use App\CommandRules\Data\ImportedProposals;
 use App\Policies\ProcessPolicy;
 use App\Support\Command;
 

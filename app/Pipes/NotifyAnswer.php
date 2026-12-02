@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\Values\ApiAnswer;
-use App\Values\CommandReport;
+use App\Bus\Data\ApiAnswer;
+use App\Processes\Data\CommandReport;
 
 /**
  * Reports a call's answer as JSON: pretty by default, on one line when asked.

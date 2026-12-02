@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tools\ModelDocs;
 
 use App\Files\Contracts\Files;
+use App\Files\Data\Depth;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
-use App\Files\Values\Depth;
 use App\Support\DeclaredType;
 use App\Support\ReflectedMethod;
 use App\Support\ReflectedParameter;
 use App\Support\Reflector;
-use App\Values\FilePath;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

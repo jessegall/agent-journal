@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Sequences\Resolvers\Support;
 
 use App\Actors\Exceptions\CrossOwnerReadRefused;
+use App\States\Data\StackTarget;
 use App\Support\ActorReference;
 use App\Support\NumberedPage;
-use App\Values\StackTarget;
+use Domain\Sequences\Data\SequenceRunPage;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Models\SequenceRun;
-use Domain\Sequences\Values\SequenceRunPage;
 
 /**
  * The named reads of sequence runs the Sequences domain answers for: the calling agent's own, and one the journal

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Agents\Data\AgentText;
 use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\Pipelines\ReadWordPipeline;
 use App\Processes\Grammar\SimpleCommandDraft;
 use App\Processes\Grammar\UnparsedWord;
-use App\Values\AgentText;
 
 /**
  * Reads a word of a simple command through the word pipeline; a word that starts an array assignment turns the

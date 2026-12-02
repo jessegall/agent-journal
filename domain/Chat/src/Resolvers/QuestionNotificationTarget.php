@@ -9,9 +9,9 @@ use App\Models\Inboxes\InboxMember;
 use App\Navigation\Contracts\DeclaredPages;
 use App\Notifications\Contracts\NotificationTargetResolver;
 use App\Notifications\Data\NotificationLink;
-use App\Values\ProjectSelection;
+use App\Projects\Data\ProjectSelection;
 use Domain\Questions\Contracts\QuestionSummaryReader;
-use Domain\Questions\Values\QuestionSummary;
+use Domain\Questions\Data\QuestionSummary;
 
 /**
  * A question's notification opens the chat of the inbox it was asked in, where its card waits for the answer.

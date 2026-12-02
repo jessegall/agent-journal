@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Settings;
 
 use App\Settings\Contracts\OptionSetting;
+use App\Settings\Data\Decimal;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;
@@ -16,7 +17,6 @@ use App\Settings\Exceptions\DecimalInvalid;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Exceptions\SettingValueInvalid;
 use App\Settings\Storage\EncodedValue;
-use App\Settings\Values\Decimal;
 use App\Support\Reflector;
 use BackedEnum;
 use PhpOption\Option;

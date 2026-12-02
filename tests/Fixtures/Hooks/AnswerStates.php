@@ -8,7 +8,7 @@ use App\Events\Messages\MessageSent;
 use App\Models\Messages\Message;
 use App\States\AnswerMessageState;
 use App\States\StartPayloads\AnswerMessageStart;
-use App\States\Values\AnswerBudget;
+use App\States\Data\AnswerBudget;
 use Tests\Support\TestActors;
 
 /**

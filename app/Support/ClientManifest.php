@@ -6,8 +6,8 @@ namespace App\Support;
 
 use App\Exceptions\ClientManifestInvalid;
 use App\Files\Contracts\Files;
+use App\Files\Data\FilePath;
 use App\Support\Types\LoaderTypes;
-use App\Values\FilePath;
 use Illuminate\Contracts\View\Factory;
 use Throwable;
 

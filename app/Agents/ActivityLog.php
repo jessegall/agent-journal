@@ -10,8 +10,8 @@ use App\Events\Sessions\ActivityRecorded;
 use App\Models\Agents\ActivityEntry;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\ServedEnvironment;
+use App\Projects\Data\ProjectOwner;
 use App\Support\ActorReference;
-use App\Values\ProjectOwner;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**

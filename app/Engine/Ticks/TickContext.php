@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Ticks;
 
-use App\Values\StackTarget;
+use App\States\Data\StackTarget;
 use Carbon\CarbonImmutable;
 
 /**

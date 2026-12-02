@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Console\Commands\Support;
 
 use App\Files\Contracts\Files;
+use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
-use App\Values\FilePath;
 
 /**
  * The token and version of the drafts this agent holds, kept in a file beside the agent so an edit can name the

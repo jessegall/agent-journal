@@ -8,9 +8,9 @@ use App\Models\Agents\AgentStackRow;
 use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Contracts\FrameFactory;
+use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
 use App\States\StackRestorer;
-use App\Values\StackTarget;
 use Illuminate\Contracts\Foundation\Application;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 

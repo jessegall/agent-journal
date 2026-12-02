@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Api\Processes;
 
-use App\Processes\Values\PartKey;
+use App\Processes\Data\PartKey;
 use Spatie\LaravelData\Data;
 
 /**

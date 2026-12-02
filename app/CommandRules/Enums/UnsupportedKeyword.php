@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\CommandRules\Enums;
 
+use App\Agents\Data\AgentText;
 use App\Exceptions\ShellGrammarStopped;
 use App\Support\Syntax\TokenCursor;
-use App\Values\AgentText;
 
 /**
  * A shell keyword that opens a construct the grammar does not support, with the word that closes it.

@@ -6,8 +6,8 @@ namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipes\Run\AdmitLine;
+use App\Processes\Data\CommandReport;
 use App\Support\Run\RunStart;
-use App\Values\CommandReport;
 
 /**
  * Admits a direct line through the one shell admission and runs it; a refusal stops it before anything starts.

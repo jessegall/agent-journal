@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Contracts;
 
+use Domain\Tasks\Data\TaskHistoryPage;
+use Domain\Tasks\Data\TaskLogPage;
+use Domain\Tasks\Data\TaskProofPage;
 use Domain\Tasks\Exceptions\TaskMissing;
-use Domain\Tasks\Values\TaskHistoryPage;
-use Domain\Tasks\Values\TaskLogPage;
-use Domain\Tasks\Values\TaskProofPage;
 
 /**
  * Reads a task's activity for whoever may read the task, a bounded page at a time: the newest log lines, the lines

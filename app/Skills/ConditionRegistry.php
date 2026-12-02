@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
+use App\Skills\Data\SkillConditionDefinition;
 use App\Skills\Exceptions\SkillConditionConflict;
-use App\Skills\Values\SkillConditionDefinition;
 
 /**
  * Every named condition type the installed domains and modules register, by key, with the owner that registered it.

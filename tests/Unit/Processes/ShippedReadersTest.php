@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
+use App\CommandRules\Data\ShippedReader;
+use App\CommandRules\Data\ToolVersions;
 use App\CommandRules\Enums\Outcome;
 use App\CommandRules\Rules\ShippedReaders;
-use App\CommandRules\Values\ShippedReader;
-use App\CommandRules\Values\ToolVersions;
+use App\Processes\Data\OutputFrame;
+use App\Processes\Data\ProofSample;
+use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\DeclarativeReader;
 use App\Processes\Enums\OutputStream;
-use App\Processes\Values\OutputFrame;
-use App\Processes\Values\ProofSample;
-use App\Processes\Values\ReaderCheckpoint;
 use Tests\TestCase;
 
 /**

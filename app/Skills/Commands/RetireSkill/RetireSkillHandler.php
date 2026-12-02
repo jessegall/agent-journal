@@ -7,8 +7,8 @@ namespace App\Skills\Commands\RetireSkill;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Skills\Skill;
 use App\Models\Skills\SkillRevision;
+use App\Skills\Data\SkillRevisionResult;
 use App\Skills\StoredSkillWrites;
-use App\Skills\Values\SkillRevisionResult;
 
 final readonly class RetireSkillHandler implements CommandHandler
 {
