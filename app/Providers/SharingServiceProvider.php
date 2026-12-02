@@ -13,6 +13,7 @@ use App\Policies\ShareRequestPolicy;
 use App\Policies\SharingPolicy;
 use App\Sharing\Contracts\ShareGatewayProvider;
 use App\Sharing\Contracts\ShareStatusLookup as ShareStatusResolverContract;
+use App\Sharing\Resolvers\ShareResolver;
 use App\Sharing\Support\Gateways\NgrokGateway;
 use App\Sharing\Support\Gateways\TunlerGateway;
 use App\Sharing\Support\OwnerSharePolicy;
@@ -35,6 +36,7 @@ final class SharingServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->scoped(ShareResolver::class);
         $this->app->bind(ShareStatusResolverContract::class, ShareStatusLookup::class);
         $this->app->singleton(ShareGatewayRegistry::class);
 

@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Sharing\Resolvers;
+
+use App\Actors\Contracts\CurrentActor;
+use App\Http\Requests\Sharing\SharePreviewPageRequest;
+use App\Models\Sharing\Share;
+use App\Models\Sharing\ShareMember;
+use App\Models\Sharing\SharePreview;
+use App\Reads\Contracts\ReadMeter;
+use App\Records\Contracts\RecordLookup;
+use App\Resolvers\Resolver;
+use App\Sharing\Data\RootShareData;
+use App\Sharing\Data\SavedSharePreviewData;
+use App\Sharing\Data\ShareCandidateData;
+use App\Sharing\Data\SharePreviewData;
+use App\Sharing\Support\ShareBudget;
+use App\Sharing\Support\ShareLinkedCandidate;
+use App\Sharing\Support\ShareScopeFinder;
+
+/**
+ * The owner's preview of sharing the record the page names: its linked candidates found now, each marked shared when
+ * the record's live share approves its link, the owner's last open preview of it, its live share and open proposals.
+ *
+ * @extends Resolver<SharePreviewData>
+ */
+final class SharePreviewResolver extends Resolver
+{
+    public function __construct(
+        private readonly SharePreviewPageRequest $request,
+        private readonly ShareScopeFinder $scope,
+        private readonly ReadMeter $meter,
+        private readonly CurrentActor $actors,
+        private readonly RecordLookup $records,
+    ) {}
+
+    public function resolve(): SharePreviewData
+    {
+        $root = $this->request->shareRoot($this->records);
+        $candidates = $this->scope->discover($root, ShareBudget::forPreview($this->meter));
+        $live = Share::findLiveFor($root);
+        $approved = $live->map(fn (Share $share) => ShareMember::resolveApprovedLinkIdsOf($share))->getOrElse([]);
+        $saved = SharePreview::findOpenFor($this->actors->actor()->actorId(), $root);
+
+        return SharePreviewData::build()
+            ->rootReference($this->request->rootReference())
+            ->rootTitle($candidates->root->title)
+            ->candidates(array_map(
+                fn (ShareLinkedCandidate $candidate) => ShareCandidateData::fromCandidate($candidate, $approved),
+                $candidates->linked,
+            ))
+            ->savedPreview(SavedSharePreviewData::optionalOrMissing($saved->getOrElse(null)))
+            ->liveShare(RootShareData::optionalOrMissing($live->getOrElse(null)))
+            ->openProposals(array_map(RootShareData::fromShare(...), Share::findOpenProposalsFor($root)))
+            ->finish();
+    }
+}
