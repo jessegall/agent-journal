@@ -22,4 +22,9 @@ final readonly class SubagentOutcome
     {
         return new self(SubagentOutcomeType::Reported, null, $messageId);
     }
+
+    public static function failed(string $reason): self
+    {
+        return new self(SubagentOutcomeType::Failed, $reason, null);
+    }
 }

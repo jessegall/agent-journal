@@ -267,6 +267,17 @@ final class AgentSession extends JournalModel implements ReadableModel
         return $this->status === SessionStatus::Ended;
     }
 
+    /**
+     * Whether the session has ended or given no sign of life since the moment: no heartbeat after it, or none at all
+     * since it was made before it.
+     */
+    public function isQuietSince(CarbonImmutable $moment): bool
+    {
+        $lastSign = $this->last_heartbeat_at ?? $this->created_at;
+
+        return $this->hasEnded() || ($lastSign instanceof CarbonImmutable && $lastSign->lessThan($moment));
+    }
+
     public function isActive(): bool
     {
         return $this->status->isRunning();
@@ -357,6 +368,16 @@ final class AgentSession extends JournalModel implements ReadableModel
     public static function hasEndedWithId(string $id): bool
     {
         return self::query()->whereKey($id)->ended()->exists();
+    }
+
+    /**
+     * Whether the session of this id has ended or given no sign of life since the moment.
+     */
+    public static function isQuietWithIdSince(string $id, CarbonImmutable $moment): bool
+    {
+        $session = self::findById($id);
+
+        return $session->isQuietSince($moment);
     }
 
     /**

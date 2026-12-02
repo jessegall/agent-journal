@@ -21,6 +21,7 @@ final class SystemEntryPolicies implements SystemEntryPoliciesContract
         'host enrolment' => [],
         'host revocation' => [],
         'process reconcile' => [],
+        'subagent lease' => [],
         'share read' => [],
         'sharing supervisor' => [],
         'skill publishing' => [],

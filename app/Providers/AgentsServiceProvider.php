@@ -147,6 +147,12 @@ final class AgentsServiceProvider extends ServiceProvider
                 ->hourly(),
         );
 
+        // A child of a parent that went quiet is stopped within the lease and one pass of this check.
+        $this->callAfterResolving(
+            Schedule::class,
+            fn (Schedule $schedule) => $schedule->command('agents:stop-lapsed-subagents')->everyThirtySeconds(),
+        );
+
         $policies->register('Core', new PolicyDefinition(ActivityPolicy::class, [AccessType::Read]));
 
         $policies->register('Core', new PolicyDefinition(

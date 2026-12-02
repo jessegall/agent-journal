@@ -14,6 +14,8 @@ use App\Events\Agents\SubagentJobSettled;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 /**
@@ -125,5 +127,18 @@ final class SubagentJob extends JournalModel implements ReadableModel
         if ($this->settled_at !== null) {
             throw SubagentJobClosed::forJob($this->id);
         }
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Jobs that have not ended yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function open(Builder $query): void
+    {
+        $query->whereNull('settled_at');
     }
 }
