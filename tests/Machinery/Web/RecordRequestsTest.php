@@ -7,8 +7,11 @@ namespace Tests\Machinery\Web;
 use App\Http\Middleware\RecordRequests;
 use App\Models\Requests\RequestLogEntry;
 use App\Requests\RequestMask;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Schema;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -42,6 +45,18 @@ final class RecordRequestsTest extends TestCase
         );
         $answer = json_decode((string) $entry->response_body, true);
         $this->assertSame(['token' => RequestMask::MASKED, 'id' => 7], $answer);
+    }
+
+    public function test_a_failing_write_is_reported_and_never_escapes_the_request(): void
+    {
+        Exceptions::fake();
+        Schema::drop('request_logs');
+        $request = $this->jsonRequest(['title' => 'Plan']);
+        $middleware = $this->app->make(RecordRequests::class);
+
+        $middleware->terminate($request, $middleware->handle($request, fn () => new JsonResponse([])));
+
+        Exceptions::assertReported(QueryException::class);
     }
 
     public function test_the_log_keeps_only_its_newest_requests(): void

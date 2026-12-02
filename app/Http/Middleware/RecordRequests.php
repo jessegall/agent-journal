@@ -13,8 +13,10 @@ use App\Requests\RequestMask;
 use App\Requests\Values\RecordedRequest;
 use Closure;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * The first middleware of every request: it times the request and counts what it read and, once the response has gone
@@ -33,6 +35,7 @@ final readonly class RecordRequests
         private ReadMeter $meter,
         private RequestMask $mask,
         private RequestLogRetention $retention,
+        private ExceptionHandler $exceptions,
         #[Config('journal.request_log.body_character_limit')]
         private int $bodyLimit,
     ) {}
@@ -49,7 +52,8 @@ final readonly class RecordRequests
     }
 
     /**
-     * Runs after the response was sent, so the write never holds the request.
+     * Runs after the response was sent, so the write never holds the request. A write that fails is reported and goes
+     * no further: on a long-running worker an escaping failure would leave the next request without its actor.
      */
     public function terminate(Request $request, Response $response): void
     {
@@ -61,15 +65,20 @@ final readonly class RecordRequests
         }
 
         $durationMs = intdiv(hrtime(true) - $startedAt, 1_000_000);
-        RequestLogEntry::create(RecordedRequest::of(
-            $request,
-            $response,
-            $durationMs,
-            $reads,
-            $request->attributes->get(self::ACTOR),
-            $this->mask,
-            $this->bodyLimit,
-        ));
-        $this->retention->prune();
+
+        try {
+            RequestLogEntry::create(RecordedRequest::of(
+                $request,
+                $response,
+                $durationMs,
+                $reads,
+                $request->attributes->get(self::ACTOR),
+                $this->mask,
+                $this->bodyLimit,
+            ));
+            $this->retention->prune();
+        } catch (Throwable $failure) {
+            $this->exceptions->report($failure);
+        }
     }
 }
