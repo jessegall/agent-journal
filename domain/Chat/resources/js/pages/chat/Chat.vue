@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AgentsAtWorkButton from "../../components/agentsAtWork/AgentsAtWorkButton.vue";
+import AgentsAtWorkButton from "./partials/AgentsAtWorkButton.vue";
 import { setLayoutProps } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
 import type { ChatWindowData } from "@generated/types/chat";

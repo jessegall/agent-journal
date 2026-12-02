@@ -4,7 +4,7 @@ import Dot from "@library/Dot";
 import { load, webSubagentBranch } from "@library/loaders";
 import type { SubagentBranchData } from "@library/CoreTypes";
 import { ref, watch } from "vue";
-import { stateOf } from "./agentsAtWork";
+import { stateOf } from "../../../components/agentsAtWork/agentsAtWork";
 
 /**
  * The chat bar's way to the agents the chosen agent delegated work to, with the badge of their standing; hidden while

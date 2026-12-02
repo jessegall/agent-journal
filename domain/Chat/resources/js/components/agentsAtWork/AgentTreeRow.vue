@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from "@library/Button";
 import Dot from "@library/Dot";
 import { load, webSubagentBranch } from "@library/loaders";
 import type { SubagentBranchData, SubagentSummaryData } from "@library/CoreTypes";
@@ -37,16 +38,22 @@ function toggle(): void {
             :data-agent-row="child.jobId"
         >
             <template v-if="child.descendantCount > 0">
-                <button type="button" class="w-4 text-text-3" :aria-expanded="isOpen" :aria-label="`Children of ${child.childName}`" @click="toggle">
+                <Button
+                    variant="bare"
+                    class="w-4 text-text-3"
+                    :aria-expanded="isOpen"
+                    :aria-label="`Children of ${child.childName}`"
+                    @click="toggle"
+                >
                     {{ isOpen ? "▾" : "▸" }}
-                </button>
+                </Button>
             </template>
             <template v-else><span class="w-4" /></template>
-            <button type="button" class="flex min-w-0 flex-1 items-center gap-2 text-left" @click="emit('select', child.jobId)">
+            <Button variant="bare" class="flex min-w-0 flex-1 items-center gap-2 text-left" @click="emit('select', child.jobId)">
                 <Dot :state="stateOf(child.status)" />
                 <span class="truncate">{{ child.childName }}</span>
                 <span class="ml-auto flex-none text-badge text-text-3">{{ STATUS_WORDS[child.status] }}</span>
-            </button>
+            </Button>
         </div>
         <template v-if="isOpen && branch">
             <ul role="group">

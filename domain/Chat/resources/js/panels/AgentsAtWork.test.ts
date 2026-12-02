@@ -35,7 +35,7 @@ vi.mock("@library/loaders", () => ({
 }));
 
 const { default: AgentsAtWork } = await import("./AgentsAtWork.vue");
-const { default: AgentsAtWorkButton } = await import("../components/agentsAtWork/AgentsAtWorkButton.vue");
+const { default: AgentsAtWorkButton } = await import("../pages/chat/partials/AgentsAtWorkButton.vue");
 
 describe("AgentsAtWork", () => {
     it("lists the agent's children with their standing and opens a job when one is chosen", async () => {
