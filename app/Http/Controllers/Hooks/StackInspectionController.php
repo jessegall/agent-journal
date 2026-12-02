@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Hooks;
 
+use App\States\Contracts\StackInspectionQuery;
 use App\States\Data\StackTarget;
-use App\Support\Inspection\Contracts\StackInspectionQuery;
 use Illuminate\Http\JsonResponse;
 
 /**

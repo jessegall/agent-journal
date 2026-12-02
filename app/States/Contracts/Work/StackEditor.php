@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Contracts\Work;
+namespace App\States\Contracts\Work;
 
 use App\States\AgentState;
 

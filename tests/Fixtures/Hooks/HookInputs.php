@@ -22,7 +22,7 @@ use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Processes\Enums\ShellDialect;
 use App\Sessions\Enums\SessionEndReason;
 use App\Support\Inputs\ContextCompacted;
-use App\Support\Inputs\Contracts\HookInput;
+use App\Agents\Contracts\HookInput;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\PromptSubmitted;
 use App\Support\Inputs\SessionEnded;

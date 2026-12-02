@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Contracts\Refusals;
+namespace App\Bus\Contracts\Refusals;
 
 use App\Bus\Contracts\CommandRefusal;
 

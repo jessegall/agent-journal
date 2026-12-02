@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Contracts\Work;
-
-use App\States\Contracts\Work\IncomingWork;
+namespace App\States\Contracts\Work;
 
 /**
  * A domain whose incoming work every hook accepts before the agent's stack is restored.

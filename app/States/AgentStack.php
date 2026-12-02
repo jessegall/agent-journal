@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Contracts\HookInput;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Contracts\HookDecider;
@@ -28,7 +29,6 @@ use App\States\Exceptions\MissingBottomState;
 use App\States\Exceptions\StackTooDeep;
 use App\States\Frames\Frame;
 use App\Support\Decisions\Decision;
-use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Storage\FrameRecords;
 use PhpOption\None;
 use PhpOption\Option;

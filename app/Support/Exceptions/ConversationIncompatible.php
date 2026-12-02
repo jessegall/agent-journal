@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Exceptions;
 
+use App\Bus\Contracts\Refusals\StartRefusal;
 use App\Sessions\Enums\StartRefusalType;
-use App\Support\Contracts\Refusals\StartRefusal;
 use RuntimeException;
 
 /**

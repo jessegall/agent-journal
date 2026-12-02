@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Inputs\Contracts;
+namespace App\Agents\Contracts;
 
-use App\Agents\Contracts\RunningTools;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\Drivers\Hooks\Enums\ContextStartType;

@@ -81189,10 +81189,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "dafb016e5b501d0ca242dc8ee03d637f66e8f508",
-        "old_path": "app/Support/Inputs/Contracts/HookInput.php",
-        "old_class": "App\\Support\\Inputs\\Contracts\\HookInput",
-        "final_path": "app/Support/Inputs/Contracts/HookInput.php",
-        "final_class": "App\\Support\\Inputs\\Contracts\\HookInput",
+        "old_path": "app/Agents/Contracts/HookInput.php",
+        "old_class": "App\\Agents\\Contracts\\HookInput",
+        "final_path": "app/Agents/Contracts/HookInput.php",
+        "final_class": "App\\Agents\\Contracts\\HookInput",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -81607,10 +81607,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d8af1f7b49de8003260398a1c0d9e082ec70ed51",
-        "old_path": "app/Support/Inspection/Contracts/StackInspectionQuery.php",
-        "old_class": "App\\Support\\Inspection\\Contracts\\StackInspectionQuery",
-        "final_path": "app/Support/Inspection/Contracts/StackInspectionQuery.php",
-        "final_class": "App\\Support\\Inspection\\Contracts\\StackInspectionQuery",
+        "old_path": "app/States/Contracts/StackInspectionQuery.php",
+        "old_class": "App\\States\\Contracts\\StackInspectionQuery",
+        "final_path": "app/States/Contracts/StackInspectionQuery.php",
+        "final_class": "App\\States\\Contracts\\StackInspectionQuery",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -91468,10 +91468,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "74883063ea124b50dc382dfbda167ed4a43bbf98",
-        "old_path": "app/Support/StateCatalog/Contracts/StateTypes.php",
-        "old_class": "App\\Support\\StateCatalog\\Contracts\\StateTypes",
-        "final_path": "app/Support/StateCatalog/Contracts/StateTypes.php",
-        "final_class": "App\\Support\\StateCatalog\\Contracts\\StateTypes",
+        "old_path": "app/States/Contracts/StateTypes.php",
+        "old_class": "App\\States\\Contracts\\StateTypes",
+        "final_path": "app/States/Contracts/StateTypes.php",
+        "final_class": "App\\States\\Contracts\\StateTypes",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -91487,10 +91487,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "1622da7fa1167edc36858676d56116b9ddb2b593",
-        "old_path": "app/Support/StateCatalog/Registration/Contracts/StateRegistration.php",
-        "old_class": "App\\Support\\StateCatalog\\Registration\\Contracts\\StateRegistration",
-        "final_path": "app/Support/StateCatalog/Registration/Contracts/StateRegistration.php",
-        "final_class": "App\\Support\\StateCatalog\\Registration\\Contracts\\StateRegistration",
+        "old_path": "app/States/StateCatalog/Registration/Contracts/StateRegistration.php",
+        "old_class": "App\\States\\StateCatalog\\Registration\\Contracts\\StateRegistration",
+        "final_path": "app/States/StateCatalog/Registration/Contracts/StateRegistration.php",
+        "final_class": "App\\States\\StateCatalog\\Registration\\Contracts\\StateRegistration",
         "status": "stay",
         "kind": "class",
         "generator": {

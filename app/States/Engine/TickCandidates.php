@@ -6,6 +6,7 @@ namespace App\States\Engine;
 
 use App\Agents\Models\AgentStackRow;
 use App\States\AgentState;
+use App\States\Contracts\StateTypes;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Engine\Contracts\Work\TickableState;
 use App\States\Engine\Data\ScanProgress;
@@ -15,7 +16,6 @@ use App\States\Engine\Exceptions\TickableStateMissing;
 use App\States\Exceptions\StateSchemaUnknown;
 use App\States\Support\StateLoading\StateBuilder;
 use App\Support\References\WorkOccurrence;
-use App\Support\StateCatalog\Contracts\StateTypes;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

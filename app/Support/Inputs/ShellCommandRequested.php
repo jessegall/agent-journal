@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Inputs;
 
+use App\Agents\Contracts\HookInput;
 use App\Agents\Contracts\RunningTools;
 use App\Agents\Data\ToolLine;
 use App\Bus\Contracts\Command;
@@ -15,7 +16,6 @@ use App\States\Data\StackTarget;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Decisions\Decision;
-use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\Data\HookIdentity;
 use Generator;
 use PhpOption\None;

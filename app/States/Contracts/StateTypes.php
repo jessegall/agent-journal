@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\StateCatalog\Contracts;
+namespace App\States\Contracts;
 
 use App\States\Contracts\Work\WorkOccurrenceGuard;
 use App\States\StateCatalog\StateTypeRegistry;

@@ -6,8 +6,8 @@ namespace App\Support\Decisions;
 
 use App\Agents\Data\AgentText;
 use App\Drivers\Hooks\Enums\AnswerType;
+use App\States\Contracts\Answer;
 use App\States\Decisions\Contracts\AnswerPart;
-use App\Support\Decisions\Contracts\Answer;
 use App\Support\Decisions\Enums\SimpleAnswer;
 use App\Support\Decisions\Exceptions\NoRefusalReason;
 use App\Support\Decisions\Exceptions\NoReplacementLine;

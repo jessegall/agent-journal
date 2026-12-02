@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Agents\Contracts\HookInput;
 use App\States\Contracts\Events\Event;
 use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethods;
-use App\Support\Inputs\Contracts\HookInput;
 use Closure;
 use PhpOption\Option;
 

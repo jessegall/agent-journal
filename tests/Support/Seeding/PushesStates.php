@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use App\Agents\Contracts\HookInput;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\Enums\RewriteSupport;
@@ -14,7 +15,6 @@ use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
 use App\States\HookAnswer;
-use App\Support\Inputs\Contracts\HookInput;
 use Closure;
 use PHPUnit\Framework\Assert;
 

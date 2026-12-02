@@ -17,9 +17,9 @@ use App\Skills\Exceptions\SkillSessionHidden;
 use App\Skills\Models\SkillGeneration;
 use App\Skills\Models\SkillReadEntry;
 use App\Skills\SkillSelection;
+use App\States\Contracts\StackInspectionQuery;
 use App\States\ReadSkillState;
 use App\States\StateTypes;
-use App\Support\Inspection\Contracts\StackInspectionQuery;
 
 /**
  * Reads what skills the acting actor's sessions were handed: a user sees every session, an agent only its own.

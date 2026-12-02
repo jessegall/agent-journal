@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Inspection\Contracts;
+namespace App\States\Contracts;
 
 use App\States\Data\StackTarget;
 use App\Support\Inspection\StackInspection;

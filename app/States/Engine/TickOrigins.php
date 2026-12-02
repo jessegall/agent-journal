@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\States\Engine;
 
+use App\States\Contracts\StateTypes;
 use App\States\Engine\Data\WorkLockSet;
 use App\States\Engine\Exceptions\TickSubjectUndeclared;
 use App\States\Engine\References\Exceptions\WorkOccurrenceStale;
-use App\Support\StateCatalog\Contracts\StateTypes;
 use Closure;
 
 /**

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Drivers\Contracts;
 
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Contracts\HookInput;
 use App\Drivers\Hooks\DriverReply;
 use App\States\HookAnswer;
-use App\Support\Inputs\Contracts\HookInput;
 use Closure;
 
 /**

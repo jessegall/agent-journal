@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks;
 
+use App\Agents\Contracts\HookInput;
 use App\Agents\Events\ToolCallFinished;
 use App\States\Data\StackTarget;
-use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\ToolFinished;
 use Illuminate\Contracts\Events\Dispatcher;
 

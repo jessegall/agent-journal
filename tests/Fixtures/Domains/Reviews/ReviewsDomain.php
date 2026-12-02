@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Reviews;
 
 use App\Support\Concerns\HasIncomingWork;
 use App\Support\Eloquent\Concerns\HasStates;
-use App\Support\Contracts\Work\IncomingWorkProvider;
+use App\States\Contracts\Work\IncomingWorkProvider;
 use App\Records\Contracts\StateProvider;
 use App\Settings\Contracts\SettingsProvider;
 use App\Support\Domain;

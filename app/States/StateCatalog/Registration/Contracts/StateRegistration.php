@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\StateCatalog\Registration\Contracts;
+namespace App\States\StateCatalog\Registration\Contracts;
 
 use App\States\Exceptions\StateTypeRepeated;
 use App\States\Exceptions\StateTypesFrozen;

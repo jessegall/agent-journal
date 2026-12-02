@@ -9,11 +9,11 @@ use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRow;
 use App\States\AgentStack;
 use App\States\Contracts\Events\Event;
+use App\States\Contracts\StateTypes;
 use App\States\Data\StackTarget;
 use App\States\Declarations\StateMethods;
 use App\States\StackRestorer;
 use App\States\StateLoading\RegisteredStateType;
-use App\Support\StateCatalog\Contracts\StateTypes;
 use PhpOption\None;
 use PhpOption\Option;
 

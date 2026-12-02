@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use App\Agents\Contracts\HookInput;
 use App\Agents\Inputs\Data\FileChange;
 use App\Agents\Inputs\Data\FileChanges;
 use App\Drivers\Hooks\Enums\ContextStartType;
@@ -16,7 +17,6 @@ use App\Processes\Enums\ShellDialect;
 use App\States\Data\StackTarget;
 use App\Support\Files\Enums\FileOperation;
 use App\Support\Inputs\ContextCompacted;
-use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
 use App\Support\Inputs\Data\ToolResult;

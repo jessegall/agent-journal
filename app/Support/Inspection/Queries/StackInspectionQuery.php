@@ -6,9 +6,9 @@ namespace App\Support\Inspection\Queries;
 
 use App\Agents\Models\AgentStackRow;
 use App\Drivers\Models\HookCall;
+use App\States\Contracts\StackInspectionQuery as StackInspectionQueryContract;
 use App\States\Data\StackTarget;
 use App\States\StackRestorer;
-use App\Support\Inspection\Contracts\StackInspectionQuery as StackInspectionQueryContract;
 use App\Support\Inspection\InspectedCall;
 use App\Support\Inspection\StackInspection;
 

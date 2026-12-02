@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Contracts\HookInput;
 use App\Agents\Hooks\Exceptions\HookDeadlineExpired;
 use App\Bus\Contracts\PipelineRunner;
 use App\Drivers\Hooks\CallStages\HookCallStage;
@@ -15,7 +16,6 @@ use App\Drivers\Hooks\StateEvents\StateEventActivity;
 use App\States\HookAnswer;
 use App\States\IncomingWorkRegistry;
 use App\States\StackAccess;
-use App\Support\Inputs\Contracts\HookInput;
 use App\Support\StackOperationDeadline;
 use App\Support\StackTransaction;
 use Closure;

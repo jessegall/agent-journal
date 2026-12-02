@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Events;
 
 use App\Bus\Contracts\Events\AnsweredAtOnce;
-use App\Support\StateCatalog\Registration\Contracts\StateRegistration;
+use App\States\StateCatalog\Registration\Contracts\StateRegistration;
 
 /**
  * Raised while collecting state declarations: a domain listener registers its own state types here, at

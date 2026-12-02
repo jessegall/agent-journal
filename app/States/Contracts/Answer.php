@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Decisions\Contracts;
+namespace App\States\Contracts;
 
 use App\Drivers\Hooks\Enums\AnswerType;
 
