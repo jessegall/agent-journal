@@ -6,6 +6,7 @@ namespace Tests\Machinery\Seeding;
 
 use App\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
 use App\Actors\Contracts\CurrentActor;
+use App\Mcp\Servers\JournalServer;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -49,27 +50,13 @@ final class JournalRoutesTest extends TestCase
 
     public function test_an_agent_call_signs_with_its_start_and_an_old_start_is_refused(): void
     {
+        $frame = json_encode(['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'], JSON_THROW_ON_ERROR);
         $this->journal->owner()->idleAgent('Writer')->startSession('Writer', 'First');
-        $this->journal->agentCall(
-            'First',
-            'POST',
-            '/agent/heartbeat',
-            ['request_key' => bin2hex(random_bytes(8))],
-        )->assertSuccessful();
+        $this->journal->agentCall('First', 'POST', JournalServer::PATH, $frame)->assertOk();
 
         $this->journal->startSession('Writer', 'Second');
 
-        $this->journal->agentCall(
-            'First',
-            'POST',
-            '/agent/heartbeat',
-            ['request_key' => bin2hex(random_bytes(8))],
-        )->assertUnauthorized();
-        $this->journal->agentCall(
-            'Second',
-            'POST',
-            '/agent/heartbeat',
-            ['request_key' => bin2hex(random_bytes(8))],
-        )->assertSuccessful();
+        $this->journal->agentCall('First', 'POST', JournalServer::PATH, $frame)->assertUnauthorized();
+        $this->journal->agentCall('Second', 'POST', JournalServer::PATH, $frame)->assertOk();
     }
 }

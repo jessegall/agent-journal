@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Api\Data\ProfileRunData;
-use App\Api\Scripts\ShowProfileRunPayload;
+use App\Profiles\Data\ProfileRunData;
+use App\Profiles\Data\ShowProfileRunPayload;
 use App\Profiles\Models\ProfileRun;
 
 /**

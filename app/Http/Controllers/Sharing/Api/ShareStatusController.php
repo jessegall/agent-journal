@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing\Api;
 
-use App\Api\Data\ShareProposalStatusData;
-use App\Api\Sharing\ShareProposals;
-use App\Api\Sharing\ShareStatusPayload;
+use App\Sharing\Data\ShareProposals;
+use App\Sharing\Data\ShareProposalStatusData;
+use App\Sharing\Data\ShareStatusPayload;
 use App\Sharing\Support\ShareProposalReader;
 
 /**

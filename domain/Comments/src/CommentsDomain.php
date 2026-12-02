@@ -14,7 +14,6 @@ use App\Support\Domain;
 use App\Support\Eloquent\Concerns\HasLinkRecords;
 use App\Support\Exports;
 use Domain\Chat\ChatDomain;
-use Domain\Comments\Api\ListCommentsPayload;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
 use Domain\Comments\Contracts\CommentLookup;
@@ -77,7 +76,6 @@ final class CommentsDomain extends Domain implements
                 PublicCommentPage::class,
                 CommentType::class,
                 CommentPolicy::class,
-                ListCommentsPayload::class,
                 RecordReadsData::class,
                 RecordCommentsPartData::class,
             )

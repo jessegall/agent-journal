@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Agents;
 
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Api\SignedCall;
+use App\Agents\SignedCall;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Profiles\StartProfilePin;

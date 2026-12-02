@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Lookups\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Api\Data\MessageView;
 use App\Inboxes\Models\InboxMember;
+use App\Messages\Data\MessageView;
 use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Support\Exceptions\MessageMissing;

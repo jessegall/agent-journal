@@ -8,8 +8,6 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Data\PolicyDefinition;
 use App\Actors\Contracts\IdentityLinks as IdentityLinksContract;
 use App\Agents\Enums\AccessType;
-use App\Console\Commands\LinkAddCommand;
-use App\Console\Commands\LinkRemoveCommand;
 use App\Records\Contracts\RecordHolderLabel;
 use App\Records\Contracts\RecordLinker as RecordLinkerContract;
 use App\Records\Contracts\RecordLookup;
@@ -50,9 +48,5 @@ final class RecordsServiceProvider extends ServiceProvider
         );
 
         $this->loadCoreRoutes('records/links.php');
-
-        if ($this->app->runningInConsole()) {
-            $this->commands([LinkAddCommand::class, LinkRemoveCommand::class]);
-        }
     }
 }

@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\Agents\AuthenticateAgent;
-use App\Http\Middleware\Agents\ReadRequestKey;
 use App\Http\Middleware\AuthenticateUser;
 use App\Http\Middleware\RecordRequests;
 use App\Http\Middleware\Web\HandleInertiaRequests;
@@ -48,17 +47,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'journal.check' => RequireCheck::class,
             'journal.domain' => RequireDomain::class,
         ]);
-        // A signed agent call is authenticated first; its body's request_key then keys the write it carries.
-        $middleware->group('journal.agent', [
-            AuthenticateAgent::class,
-            ReadRequestKey::class,
-        ]);
         // A message body is kept exactly as typed, and a project file's text exactly as its host read it, its leading and
         // trailing spaces and newlines included.
         $middleware->trimStrings(except: ['body', fn (Request $request) => $request->is('host/reports/project-reads/*')]);
-        // Signed calls keep empty strings such as the response from a silent shell command.
+        // Host and hook calls keep empty strings such as the response from a silent shell command.
         $middleware->convertEmptyStringsToNull(except: [
-            fn (Request $request) => $request->is('agent/*', 'host/*')
+            fn (Request $request) => $request->is('host/*')
                 || ($request->isMethod('POST') && $request->is('hooks/*')),
         ]);
         // A user's write is receipted under the Idempotency-Key header it carries.

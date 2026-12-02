@@ -189,24 +189,6 @@ final class RequestShareTest extends SharingTestCase
         $this->assertSame(ShareStatus::Proposed, $this->request('01JD8X0G9M3QZ6V4K2PROPOSE3')->status);
     }
 
-    public function test_the_agent_cli_requests_a_share_and_prints_number_and_status_only(): void
-    {
-        $this->owner = $this->journal->ownerUser();
-        $this->document = Document::query()->where('number', 1)->sole();
-
-        $start = $this->journal->signedStart('Main agent', 'agent');
-        $this->journal->relayAgentCommands($start);
-
-        $this->artisan('share:request', ['alias' => 'doc', 'number' => '1', '--json' => true])
-            ->expectsOutputToContain('"status":"proposed"')
-            ->doesntExpectOutputToContain('http')
-            ->assertExitCode(0);
-
-        $this->artisan('share:status', ['--json' => true])->expectsOutputToContain('"proposals"')->assertExitCode(0);
-
-        $this->assertSame(ShareStatus::Proposed, Share::query()->sole()->status);
-    }
-
     private function request(string $key): ShareProposalStatus
     {
         $this->app->forgetScopedInstances();

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Assignments;
 
-use App\Api\Data\AutoAssignmentChangeData;
 use App\Assignments\Commands\DisableAutoAssignment\DisableAutoAssignmentCommand;
+use App\Assignments\Data\AutoAssignmentChangeData;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Assignments\DisableAutoAssignmentRequest;

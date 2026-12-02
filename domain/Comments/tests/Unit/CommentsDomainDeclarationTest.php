@@ -25,7 +25,6 @@ final class CommentsDomainDeclarationTest extends TestCase
             'CommentPolicy',
             'CommentPosted',
             'CommentType',
-            'ListCommentsPayload',
             'PostCommentCommand',
             'PostTextCommentCommand',
             'PublicComment',

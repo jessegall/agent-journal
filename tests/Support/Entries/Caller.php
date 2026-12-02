@@ -18,7 +18,7 @@ enum Caller: string
     case Public = 'public';
 
     /**
-     * The caller the gathered middleware lets in: an agent (by its group or its middleware alone), a guest, a user,
+     * The caller the gathered middleware lets in: an agent, a guest, a user,
      * and otherwise anyone.
      *
      * @param  list<string>  $middleware
@@ -28,7 +28,7 @@ enum Caller: string
         $named = fn (string $name) => in_array($name, $middleware, true);
 
         return match (true) {
-            $named('journal.agent'), $named(AuthenticateAgent::class) => self::Agent,
+            $named(AuthenticateAgent::class) => self::Agent,
             $named('guest') => self::Guest,
             $named('auth'), $named('journal.user') => self::User,
             default => self::Public,

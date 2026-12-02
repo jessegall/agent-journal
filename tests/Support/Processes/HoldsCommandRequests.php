@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Support\Processes;
 
+use App\Shell\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\Shell\Data\RuleExample;
 use App\Shell\Declarations\RuleDeclaration;
+use App\Shell\Enums\RequestPauseReason;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Seeding\TestJournal;
@@ -17,12 +19,17 @@ use Tests\Support\Seeding\TestJournal;
 trait HoldsCommandRequests
 {
     /**
-     * The id of the request held when the start asks the journal to explain acme verify.
+     * The id of the request held when the start's line acme verify is an unknown command.
      */
     private function heldRequest(TestJournal $journal, TestStart $start): string
     {
-        return (string) $journal->agentCall($start, 'POST', '/agent/processes/explain', ['line' => 'acme verify'])
-            ->json('held.0.requestId');
+        return $journal->actAsAgentIds($start->agent->id, $start->session->id)->runUnkeyed(new OpenCommandRequestCommand(
+            'acme verify',
+            hash('sha256', 'acme verify'),
+            'acme verify',
+            base_path(),
+            RequestPauseReason::UnknownCommand,
+        ));
     }
 
     private function declarationFile(string $requestKey): string

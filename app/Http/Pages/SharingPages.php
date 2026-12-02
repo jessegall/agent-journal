@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use App\Api\Data\ShareProposalStatusData;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -23,6 +22,7 @@ use App\Sharing\Data\ShareFiltersData;
 use App\Sharing\Data\ShareLinkData;
 use App\Sharing\Data\ShareMemberData;
 use App\Sharing\Data\SharePreviewData;
+use App\Sharing\Data\ShareProposalStatusData;
 use App\Sharing\Data\ShareRowData;
 use App\Sharing\Data\ShareRuntimeData;
 use App\Sharing\Enums\GatewayEndpointStatus;

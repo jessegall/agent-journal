@@ -100,40 +100,6 @@ final class EnableAutoAssignmentTest extends TestCase
         $this->assertTrue($this->resolver()->forActor($this->key)->isEmpty());
     }
 
-    public function test_a_main_agent_enables_named_tasks_by_number_and_shows_the_status(): void
-    {
-        $owner = $this->journal->ownerUser();
-        $this->main = $this->journal->signedStart('Main');
-        $this->journal->relayAgentCommands($this->main);
-
-        $tasks = array_map(fn () => Task::factory()->create(), range(1, 3));
-        $worker = "agent:{$this->worker->agent->id}";
-
-        $this->artisan('assignment:auto-enable', [
-            'actor' => $worker,
-            'type' => 'tasks.task',
-            '--pool' => 'tasks.named',
-            '--task' => [$tasks[2]->number, $tasks[0]->number, $tasks[1]->number],
-            '--size' => 3,
-            '--json' => true,
-        ])->expectsOutputToContain('"revision":1')->assertExitCode(0);
-
-        $this->artisan('assignment:auto-show', ['actor' => $worker, 'type' => 'tasks.task', '--json' => true])
-            ->expectsOutputToContain('"state":"ready","stateLabel":"Ready","revision":1,"candidates":"Named tasks","size":3')
-            ->assertExitCode(0);
-
-        $this->artisan('assignment:auto-list', ['actor' => $worker, '--json' => true])
-            ->expectsOutputToContain('"candidates":"tasks.named"')
-            ->assertExitCode(0);
-
-        $this->artisan('assignment:auto-enable', [
-            'actor' => $worker,
-            'type' => 'tasks.task',
-            '--pool' => 'tasks.open',
-            '--revision' => 0,
-        ])->expectsOutputToContain('revision 1, not 0')->assertExitCode(1);
-    }
-
     /**
      * @param  Command<AutoAssignmentChange>  $command
      */

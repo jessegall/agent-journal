@@ -37,11 +37,15 @@ const NO_SUBJECTS = [
     'Api',
 ];
 
+// A folder with more loose classes than this is grouped.
+const GROUP_FOLDER_MINIMUM = 8;
+
 // A folder this many subjects use serves them all.
 const HELPER_USER_MINIMUM = 4;
 
 $isListing = in_array('--list', $argv, true);
 $isListingFolders = in_array('--folders', $argv, true);
+$isListingGroups = in_array('--groups', $argv, true);
 $root = array_values(array_filter(array_slice($argv, 1), fn (string $argument) => ! str_starts_with($argument, '--')))[0]
     ?? dirname(__DIR__, 2);
 
@@ -73,6 +77,26 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/a
             }
         }
     }
+}
+
+if ($isListingGroups) {
+    $lines = [];
+
+    foreach ([
+        "{$root}/app",
+        ...(glob("{$root}/domain/*/src") ?: []),
+    ] as $codeRoot) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($codeRoot, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST) as $folder) {
+            if ($folder->isDir()) {
+                array_push($lines, ...groupsIn($folder->getPathname(), $texts, $isListing, $root));
+            }
+        }
+
+        array_push($lines, ...groupsIn($codeRoot, $texts, $isListing, $root));
+    }
+
+    echo implode("\n", $lines), $lines === [] ? '' : "\n";
+    exit(0);
 }
 
 if ($isListingFolders) {
@@ -174,4 +198,110 @@ function folderFindings(array $classes, array $users, string $root): array
     sort($findings);
 
     return $findings;
+}
+
+/**
+ * The groups of loose classes in a folder that use each other: every group of three or more, named by the first word
+ * of its centre, the class the others use most; with $isListing, the move lines into that nested folder.
+ *
+ * @param  array<string, string>  $texts
+ * @return list<string>
+ */
+function groupsIn(string $folder, array $texts, bool $isListing, string $root): array
+{
+    $loose = array_values(array_filter(glob("{$folder}/*.php") ?: [], fn (string $file) => isset($texts[$file])));
+
+    $kindFolders = [
+        'Contracts',
+        'Data',
+        'Enums',
+        'Events',
+        'Exceptions',
+        'Models',
+        'Listeners',
+        'Commands',
+        'Policies',
+        'Jobs',
+        'States',
+        'Lookups',
+        'Resolvers',
+        'Attributes',
+        'Concerns',
+        'Controllers',
+        'Requests',
+        'Middleware',
+        'Pipes',
+        'Tools',
+    ];
+
+    if (count($loose) <= GROUP_FOLDER_MINIMUM || in_array(basename($folder), $kindFolders, true)) {
+        return [];
+    }
+
+    $names = array_map(fn (string $file) => basename($file, '.php'), $loose);
+    $parents = array_combine($names, $names);
+    $usedBy = array_fill_keys($names, 0);
+
+    foreach ($loose as $index => $file) {
+        foreach ($names as $other) {
+            if ($other !== $names[$index] && preg_match('/\\b'.preg_quote($other, '/').'\\b/', $texts[$file]) === 1) {
+                $usedBy[$other]++;
+                $parents[rootOf($parents, $names[$index])] = rootOf($parents, $other);
+            }
+        }
+    }
+
+    $groups = [];
+
+    foreach ($names as $name) {
+        $groups[rootOf($parents, $name)][] = $name;
+    }
+
+    $lines = [];
+
+    foreach ($groups as $members) {
+        // A group that is most of the folder is the folder itself: nothing to nest.
+        if (count($members) < 3 || count($members) > count($names) / 2) {
+            continue;
+        }
+
+        usort($members, fn (string $one, string $two) => $usedBy[$two] <=> $usedBy[$one]);
+        preg_match('/^[A-Z][a-z]+/', $members[0], $word);
+        $relative = substr($folder, strlen($root) + 1);
+        $namespace = namespaceOf($relative);
+
+        foreach ($members as $member) {
+            $lines[] = $isListing
+                ? "{$namespace}\\{$member} {$namespace}\\{$word[0]}\\{$member} # a group of loose classes that use each other"
+                : "{$relative}: {$word[0]}/ <- {$member}";
+        }
+    }
+
+    return $lines;
+}
+
+/**
+ * @param  array<string, string>  $parents
+ */
+function rootOf(array &$parents, string $name): string
+{
+    while ($parents[$name] !== $name) {
+        $name = $parents[$name] = $parents[$parents[$name]];
+    }
+
+    return $name;
+}
+
+/**
+ * The namespace of a folder of app or of a domain's src.
+ */
+function namespaceOf(string $relative): string
+{
+    if (str_starts_with($relative, 'app')) {
+        return rtrim('App\\'.str_replace('/', '\\', substr($relative, 4)), '\\');
+    }
+
+    $parts = explode('/', $relative);
+
+    return rtrim('Domain\\'.$parts[1].'\\'.implode('\\', array_slice($parts, 3)), '\\');
 }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Records\Lookups;
 
-use App\Http\Pages\Data\TextSections;
-use App\Http\Pages\Data\TextVersionSummary;
 use App\Records\Contracts\RecordLookup;
+use App\Records\Data\TextSections;
+use App\Records\Data\TextVersionSummary;
 use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Exceptions\TextSelectionRefused;
 use App\Records\Reads\Contracts\TextContent;

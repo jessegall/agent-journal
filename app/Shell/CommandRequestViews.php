@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shell;
 
-use App\Api\Processes\CommandRequestShown;
 use App\Processes\Models\ReaderRevision;
+use App\Shell\Data\CommandRequestShown;
 use App\Shell\Models\CommandRequest;
 use App\Shell\Models\RuleProposal;
 

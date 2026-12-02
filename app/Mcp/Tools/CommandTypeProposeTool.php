@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Api\Processes\ProposalReceived;
 use App\Bus\Attributes\Dispatches;
 use App\Mcp\Attributes\VisibleToProfiles;
+use App\Mcp\Data\ProposalReceived;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;

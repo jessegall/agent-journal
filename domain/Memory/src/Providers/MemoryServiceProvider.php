@@ -6,10 +6,6 @@ namespace Domain\Memory\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Data\ReadEntitlement;
-use Domain\Memory\Console\Commands\MemoryEditCommand;
-use Domain\Memory\Console\Commands\MemoryListCommand;
-use Domain\Memory\Console\Commands\MemoryRemoveCommand;
-use Domain\Memory\Console\Commands\MemorySaveCommand;
 use Domain\Memory\Contracts\MemoryLookup as MemoryResolverContract;
 use Domain\Memory\Lookups\MemoryLookup;
 use Domain\Memory\Models\Memory;
@@ -33,11 +29,6 @@ final class MemoryServiceProvider extends ServiceProvider
 
         $reads->declare('memories_read', $readGrant);
         $reads->declare('memories_list', $readGrant);
-        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/agent.php');
-
-        $this->commands(
-            [MemorySaveCommand::class, MemoryEditCommand::class, MemoryRemoveCommand::class, MemoryListCommand::class],
-        );
 
     }
 }

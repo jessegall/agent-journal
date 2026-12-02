@@ -12,7 +12,7 @@ use App\Actors\Contracts\AgentTexts;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\AgentStateMachine;
 use App\Agents\Contracts\HookInput;
-use App\Api\SignedCall;
+use App\Agents\SignedCall;
 use App\Bus\OutsideCommandAllowance;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReplies;

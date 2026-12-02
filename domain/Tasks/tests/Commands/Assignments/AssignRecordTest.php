@@ -27,7 +27,6 @@ use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
@@ -145,28 +144,6 @@ final class AssignRecordTest extends TestCase
         );
     }
 
-    public function test_a_failed_cli_write_prints_its_request_key_to_retry_with(): void
-    {
-        $owner = $this->journal->ownerUser();
-        $this->main = $this->journal->signedStart('Main');
-        $this->helper = $this->journal->signedStart('Helper', 'read-only-helper');
-        $this->task = $this->tasks()->createTask('Keyed work');
-
-        $this->journal->relayAgentCommands($this->helper);
-
-        $this->artisan(
-            'assignment:assign',
-            [
-                'type' => 'tasks.task',
-                'id' => $this->task->id,
-                '--to' => "agent:{$this->main->agent->id}",
-                '--request-key' => self::KEY,
-            ],
-        )
-            ->expectsOutputToContain('--request-key='.self::KEY)
-            ->assertExitCode(1);
-    }
-
     public function test_the_admitted_user_assigns_as_itself_without_an_agent_session(): void
     {
         $this->owner = $this->journal->ownerUser();
@@ -181,44 +158,6 @@ final class AssignRecordTest extends TestCase
         $this->assertTrue($this->holderOf($ownTask)->isSameAs(AssigneeIdentity::of($this->owner)));
         $this->assertTrue($this->holderOf($helperTask)->isSameAs(AssigneeIdentity::of($this->helper->agent)));
         $this->assertSame($sessions, AgentSession::query()->withoutGlobalScopes()->count());
-    }
-
-    public function test_the_commands_send_the_same_calls_and_fail_on_a_refusal(): void
-    {
-        $this->owner = $this->journal->ownerUser();
-        $this->main = $this->journal->signedStart('Main');
-        $this->helper = $this->journal->signedStart('Helper', 'read-only-helper');
-        $this->task = $this->tasks()->createTask('Write the commands');
-
-        $this->journal->relayAgentCommands($this->main);
-
-        $this->artisan(
-            'assignment:assign',
-            [
-                'type' => 'tasks.task',
-                'id' => $this->task->id,
-                '--to' => "agent:{$this->helper->agent->id}",
-                '--json' => true,
-            ],
-        )
-            ->expectsOutputToContain('"changed":1')->assertExitCode(0);
-
-        $this->artisan('assignment:show', ['type' => 'tasks.task', 'id' => $this->task->id, '--json' => true])
-            ->expectsOutputToContain('"reference"')->assertExitCode(0);
-
-        $this->artisan(
-            'assignment:unassign',
-            [
-                'type' => 'tasks.task',
-                'id' => $this->task->id,
-                '--assignment' => TestIds::of(999999),
-                '--holder' => "agent:{$this->helper->agent->id}",
-            ],
-        )
-            ->expectsOutputToContain('The journal refused the call (')->assertExitCode(1);
-
-        $this->artisan('assignment:assign', ['type' => 'tasks.task', 'id' => $this->task->id, '--to' => 'somebody'])
-            ->expectsOutputToContain('type:id')->assertExitCode(1);
     }
 
     public function test_a_completed_assignment_write_keeps_its_completed_receipt(): void

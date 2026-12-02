@@ -84,7 +84,6 @@ return [
         'no_rule_for_program' => 'No rule declares the program {program}.',
         'no_rule_accepts' => 'No rule of {program} accepts these words.',
         'program_dynamic' => 'The program name is only known when the command runs.',
-        'not_this_journal' => "{program} is not this installation's journal.",
         'no_journal_route' => 'The journal is not run from a shell: use its MCP tools.',
         'option_undeclared' => 'The option {option} is not declared.',
         'operand_refused' => 'The word {word} is not an accepted operand.',

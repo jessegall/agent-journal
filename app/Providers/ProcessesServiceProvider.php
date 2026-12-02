@@ -12,22 +12,7 @@ use App\Access\SystemEntryPolicies;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
 use App\Bus\Contracts\ResultReceipts as ResultReceiptsContract;
-use App\Bus\JournalRoutes;
-use App\Console\Commands\CommandTypeCancelCommand;
-use App\Console\Commands\CommandTypeImportCommand;
-use App\Console\Commands\CommandTypeListCommand;
-use App\Console\Commands\CommandTypeProposeCommand;
-use App\Console\Commands\CommandTypeReviseCommand;
-use App\Console\Commands\CommandTypeShowCommand;
-use App\Console\Commands\ExplainCommandTypeCommand;
-use App\Console\Commands\OutputReadCommand;
-use App\Console\Commands\ProcessExportCommand;
 use App\Console\Commands\ProcessReconcileCommand;
-use App\Console\Commands\ProcessShowCommand;
-use App\Console\Commands\ReaderProposeCommand;
-use App\Console\Commands\ReaderProveCommand;
-use App\Console\Commands\ReaderSampleRunCommand;
-use App\Console\Commands\RunProcessCommand;
 use App\Notifications\Contracts\NotificationTargets;
 use App\Processes\Contracts\ProcessRunLookup as ProcessRunResolverContract;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
@@ -59,7 +44,6 @@ use App\Support\Time\Contracts\VerificationTiming;
 use App\Support\Time\OpenTiming;
 use Closure;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
@@ -99,14 +83,8 @@ final class ProcessesServiceProvider extends ServiceProvider
 
         $this->app->scoped(OutputRecorderContract::class, OutputRecorder::class);
 
-        $this->app->singleton(
-            JournalRoutes::class,
-            fn (Application $app) => JournalRoutes::fromCommands($app->make(ConsoleKernel::class)->all()),
-        );
+        $this->app->scoped(ProgramClassifiers::class, fn () => new ProgramClassifiers([new ProgramClassifier()]));
 
-        $this->app->scoped(ProgramClassifiers::class, fn (Application $app) => new ProgramClassifiers([
-            new ProgramClassifier($app->make(JournalRoutes::class), $app->basePath('bin/journal')),
-        ]));
     }
 
     public function boot(
@@ -145,22 +123,6 @@ final class ProcessesServiceProvider extends ServiceProvider
 
         $this->loadCoreRoutes('processes/processes.php');
 
-        $this->commands([
-            ExplainCommandTypeCommand::class,
-            CommandTypeImportCommand::class,
-            CommandTypeListCommand::class,
-            CommandTypeProposeCommand::class,
-            CommandTypeReviseCommand::class,
-            CommandTypeShowCommand::class,
-            CommandTypeCancelCommand::class,
-            RunProcessCommand::class,
-            OutputReadCommand::class,
-            ProcessShowCommand::class,
-            ProcessExportCommand::class,
-            ReaderProposeCommand::class,
-            ReaderProveCommand::class,
-            ProcessReconcileCommand::class,
-            ReaderSampleRunCommand::class,
-        ]);
+        $this->commands([ProcessReconcileCommand::class]);
     }
 }

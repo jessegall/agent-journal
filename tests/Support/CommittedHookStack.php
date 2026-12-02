@@ -13,7 +13,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProjectGrant;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRow;
-use App\Api\SignedCall;
+use App\Agents\SignedCall;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReplies;
 use App\Drivers\Hooks\Enums\RewriteSupport;

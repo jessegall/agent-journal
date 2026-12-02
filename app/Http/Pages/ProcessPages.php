@@ -64,7 +64,6 @@ use App\Shell\Enums\EmptySelection;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Enums\ExampleType;
 use App\Shell\Enums\FramingType;
-use App\Shell\Enums\JournalRouteType;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\OperandType;
 use App\Shell\Enums\Outcome;
@@ -152,7 +151,6 @@ final class ProcessPages implements NavigationProvider, TypeProvider
             ExampleType::class,
             FramingType::class,
             InterpretationStatus::class,
-            JournalRouteType::class,
             LifecycleStatus::class,
             NodeType::class,
             OperandType::class,

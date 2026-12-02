@@ -57,9 +57,6 @@ final class ExportValidator
         'App\Mcp\Resources\JournalResource',
         'App\Mcp\Tools\Concerns\ReadsAssignmentArguments',
         'App\Sharing\Concerns\RendersRefusal',
-        'App\Console\Concerns\RunsApiPipelines',
-        'App\Api\Assignments\Concerns\NamesRecipient',
-        'App\Api\Assignments\Concerns\NamesExpectedAssignment',
         'App\Support\Command',
         'App\Support\Reflector',
     ];

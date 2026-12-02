@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Assignments;
 
-use App\Api\Data\CandidatesDefinitionData;
 use App\Assignments\Contracts\AssignmentProviders;
+use App\Assignments\Data\CandidatesDefinitionData;
 use App\Http\Requests\Assignments\AutoAssignmentCandidatesRequest;
 use Illuminate\Http\JsonResponse;
 

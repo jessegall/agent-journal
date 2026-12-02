@@ -80,13 +80,6 @@ final class OperationFactsTest extends TestCase
         $this->assertContains(AccessType::Delete, $operations[0]->accessTypes);
     }
 
-    public function test_a_journal_call_is_named_by_its_journal_route(): void
-    {
-        [$operation] = $this->operations('journal task assigned');
-
-        $this->assertStringStartsWith('shell:core.journal.', $operation->name);
-    }
-
     /**
      * @return list<Operation>
      */

@@ -6,9 +6,6 @@ namespace App\Providers;
 
 use App\Actors\Contracts\AgentTexts as AgentTextsContract;
 use App\Agents\AgentTexts;
-use App\Console\Commands\TextReadCommand;
-use App\Console\Commands\TextSectionsCommand;
-use App\Console\Commands\TextVersionCommand;
 use App\Records\Lookups\RecordTextReader;
 use App\Records\Reads\Contracts\TextLookup as TextResolverContract;
 use App\Support\Concerns\LoadsCoreRoutes;
@@ -30,9 +27,5 @@ final class TextServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadCoreRoutes('text/text.php');
-
-        if ($this->app->runningInConsole()) {
-            $this->commands([TextVersionCommand::class, TextSectionsCommand::class, TextReadCommand::class]);
-        }
     }
 }

@@ -11,7 +11,6 @@ use App\Support\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\RecordIdentity;
 use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
-use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
@@ -163,49 +162,6 @@ final class AssignPlanWorkTest extends TestCase
         $this->assertFalse(
             $assignmentRecord,
         );
-    }
-
-    public function test_the_commands_say_they_covered_the_whole_plan(): void
-    {
-        $owner = $this->journal->ownerUser();
-        $this->main = $this->journal->signedStart('Main agent', 'agent');
-        $this->helper = $this->journal->signedStart('Reader', 'read-only-helper');
-
-        $plan = Plan::factory()->create(['title' => 'Release', 'type' => PlanType::Build]);
-
-        $open = $this->tasks()->createTask('Open command');
-        $finished = $this->tasks()->createTask('Finished command');
-        $finished->finish('Done.');
-        $this->planStructure()->addTasks($this->planStructure()->addPhase($plan, 'Working'), [$open->id]);
-        $this->planStructure()->addTasks($this->planStructure()->addPhase($plan, 'Over'), [$finished->id]);
-
-        $this->journal->relayAgentCommands($this->main);
-
-        $this->artisan(
-            'plan:assign-work',
-            ['type' => Plan::linkType(), 'id' => $plan->id, '--to' => "agent:{$this->helper->agent->id}"],
-        )
-            ->expectsOutputToContain(
-                sprintf(
-                    'Cascade over plans.plan %s and its unfinished work: 3 changed, 0 unchanged, 2 skipped as finished.',
-                    $plan->id,
-                ),
-            )
-            ->assertExitCode(0);
-
-        $this->artisan(
-            'plan:unassign-work',
-            [
-                'type' => Plan::linkType(),
-                'id' => $plan->id,
-                '--assignment' => TestIds::of(999999),
-                '--holder' => "agent:{$this->helper->agent->id}",
-            ],
-        )
-            ->expectsOutputToContain('The journal refused the call (')->assertExitCode(1);
-
-        $this->artisan('plan:assign-work', ['type' => Plan::linkType(), 'id' => $plan->id, '--to' => 'nobody'])
-            ->expectsOutputToContain('type:id')->assertExitCode(1);
     }
 
     private function assignWork(RecordIdentity $root, AssigneeIdentity $recipient): AssignmentResult

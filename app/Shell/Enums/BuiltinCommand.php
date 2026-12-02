@@ -5,14 +5,6 @@ declare(strict_types=1);
 namespace App\Shell\Enums;
 
 use App\Bus\Contracts\Pipe;
-use App\Shell\Pipes\Supervision\Builtins\ChangeFolder;
-use App\Shell\Pipes\Supervision\Builtins\EchoWords;
-use App\Shell\Pipes\Supervision\Builtins\ExportVariables;
-use App\Shell\Pipes\Supervision\Builtins\Fail;
-use App\Shell\Pipes\Supervision\Builtins\PrintFormatted;
-use App\Shell\Pipes\Supervision\Builtins\PrintWorkingFolder;
-use App\Shell\Pipes\Supervision\Builtins\Succeed;
-use App\Shell\Pipes\Supervision\Builtins\UnsetVariables;
 
 /**
  * A shell builtin the supervisor runs itself, and the pipe that runs it.
@@ -37,23 +29,6 @@ enum BuiltinCommand: string
         return match ($this) {
             self::Echo, self::Printf => true,
             default => false,
-        };
-    }
-
-    /**
-     * @return class-string<Pipe>
-     */
-    public function pipe(): string
-    {
-        return match ($this) {
-            self::ChangeFolder => ChangeFolder::class,
-            self::PrintWorkingFolder => PrintWorkingFolder::class,
-            self::True, self::NoOperation => Succeed::class,
-            self::False => Fail::class,
-            self::Export => ExportVariables::class,
-            self::Unset => UnsetVariables::class,
-            self::Echo => EchoWords::class,
-            self::Printf => PrintFormatted::class,
         };
     }
 }

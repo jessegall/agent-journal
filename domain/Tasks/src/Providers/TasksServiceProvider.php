@@ -10,7 +10,6 @@ use App\Access\Data\ReadEntitlement;
 use App\Agents\Contracts\SubagentWorkEvidence;
 use App\Projects\Contracts\Work\EnvironmentTasks as EnvironmentTasksContract;
 use App\Records\Contracts\RecordSummaries;
-use Domain\Tasks\Console\Commands\AssignedTasksCommand;
 use Domain\Tasks\Contracts\TaskActivityLookup as TaskActivityResolverContract;
 use Domain\Tasks\Contracts\TaskAssignmentLookup as TaskAssignmentResolverContract;
 use Domain\Tasks\Contracts\TaskGraphLookup as TaskGraphResolverContract;
@@ -64,9 +63,7 @@ final class TasksServiceProvider extends ServiceProvider
         $reads->declare('tasks_list', $readGrant);
         $reads->declare('tasks_assigned', $readGrant);
         $systemEntries->allow(BindTaskCheckResults::ENTRY, TaskPolicy::class);
-        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/agent.php');
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
-        $this->commands([AssignedTasksCommand::class]);
 
     }
 }

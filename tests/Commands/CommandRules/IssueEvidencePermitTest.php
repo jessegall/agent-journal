@@ -34,7 +34,6 @@ final class IssueEvidencePermitTest extends TestCase
         ProcessOutputDisk::fake();
         config(['journal.processes.runner' => true]);
         $this->start = $this->journal->signedStart('Test agent');
-        $this->journal->relayAgentCommands($this->start);
         $this->folder = sys_get_temp_dir().'/evidence-'.bin2hex(random_bytes(4));
         mkdir($this->folder.'/project', recursive: true);
         touch($this->folder.'/project/notes.txt');

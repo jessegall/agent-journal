@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\Api\Processes\NumberedOutputRead;
-use App\Api\Processes\OutputTail;
 use App\Mcp\Tools\OutputsReadTool;
 use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
+use App\Processes\Data\NumberedOutputRead;
+use App\Processes\Data\OutputTail;
 use App\Processes\Data\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessOutput;

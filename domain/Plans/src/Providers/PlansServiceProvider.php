@@ -62,7 +62,6 @@ final class PlansServiceProvider extends ServiceProvider
                 ->withErrors(['start' => $refused->getMessage()]));
         }
 
-        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/agent.php');
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsIn(dirname(__DIR__)));
 

@@ -13,8 +13,8 @@ use App\Profiles\StartProfilePin;
 final readonly class AgentClientSettings
 {
     /**
-     * The variables a started process reads its credentials from, the same for every entry point: journal-hook,
-     * the MCP endpoint and the journal command.
+     * The variables a started process reads its credentials from, the same for both entry points: journal-hook and
+     * the MCP endpoint.
      */
     public const string JOURNAL_URL = 'JOURNAL_URL';
 

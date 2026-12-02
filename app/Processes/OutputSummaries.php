@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Agents\Data\EvidenceRange;
-use App\Api\Processes\OutputSummary;
-use App\Api\Processes\PartSummary;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\ResultReceipts;
 use App\Processes\Data\OutputProblem;
+use App\Processes\Data\OutputSummary;
+use App\Processes\Data\PartSummary;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;

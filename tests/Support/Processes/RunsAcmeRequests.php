@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Processes;
 
 use App\Agents\Models\Agent;
+use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Data\CapturedChunk;
 use App\Processes\Data\PartEnd;
 use App\Processes\Data\PartKey;
@@ -13,6 +14,7 @@ use App\Processes\Enums\RunMode;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\OutputRecorder;
+use App\Processes\OutputSummaries;
 use App\Records\Enums\RecordRole;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
@@ -117,19 +119,7 @@ trait RunsAcmeRequests
         $recorder->finish($part, PartEnd::exited($status));
 
         if ($isRead) {
-            $this->journal->agentCall(
-                $this->start,
-                'POST',
-                "/agent/processes/runs/{$runId}/output/summary",
-                [],
-            )->assertOk();
-            $tail = ['part' => 1, 'stream' => 'stdout', 'lines' => 50];
-            $this->journal->agentCall(
-                $this->start,
-                'POST',
-                "/agent/processes/runs/{$runId}/output/tail",
-                $tail,
-            )->assertOk();
+            $this->readAsAuthor($runId);
         }
 
         $this->journal->actAsAgentIds(
@@ -138,6 +128,17 @@ trait RunsAcmeRequests
         )->runUnkeyed(new SettleSampleCommand($this->requestId));
 
         return $runId;
+    }
+
+    /**
+     * The sample's author reads its summary and the last lines of its output, as the outputs tool reads them.
+     */
+    private function readAsAuthor(string $runId): void
+    {
+        $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
+        $run = ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId);
+        $this->app->make(OutputSummaries::class)->of($run);
+        $this->journal->runAsStart($this->start, new ReadOutputTailCommand($runId, 1, OutputStream::Stdout, 50));
     }
 
     private function request(): CommandRequest

@@ -6,7 +6,6 @@ namespace App\Providers;
 
 use App\Access\Contracts\OperationLookup as OperationResolverContract;
 use App\Access\Lookups\OperationLookup;
-use App\Api\SignedApiRefusal;
 use App\Bus\AcceptedReceipt;
 use App\Bus\CommandEnd;
 use App\Bus\CommandOriginChecks;
@@ -48,7 +47,6 @@ use App\Support\CallerReceipts;
 use App\Support\CommandRegistry;
 use App\Support\Reads\Contracts\RowCapture as RowCaptureContract;
 use Illuminate\Container\Container;
-use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
@@ -56,7 +54,6 @@ use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
-use Throwable;
 
 /**
  * Binds the command bus for each request, and refuses any transaction a handler or middleware opens itself while a
@@ -112,7 +109,6 @@ final class CommandBusServiceProvider extends ServiceProvider
     public function boot(DatabaseManager $databases, Dispatcher $events): void
     {
         $this->commands([PruneReceiptsCommand::class]);
-        $this->callAfterResolving(ExceptionHandler::class, self::renderSignedCallRefusals(...));
         self::refuseExplicitTransactionsOn($databases->connection());
 
         $events->listen(
@@ -130,17 +126,5 @@ final class CommandBusServiceProvider extends ServiceProvider
         $connection->beforeStartingTransaction(
             static fn () => Container::getInstance()->make(CurrentTransaction::class)->assertNoExplicitTransaction(),
         );
-    }
-
-    /**
-     * A failure on a signed agent route renders as a coded refusal, the way MCP shows it.
-     */
-    private static function renderSignedCallRefusals(ExceptionHandler $handler): void
-    {
-        if ($handler instanceof Handler) {
-            $handler->renderable(
-                fn (Throwable $failure, Request $request) => SignedApiRefusal::render($failure, $request),
-            );
-        }
     }
 }

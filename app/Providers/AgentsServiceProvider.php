@@ -35,8 +35,6 @@ use App\Agents\Policies\AgentPolicy;
 use App\Agents\Policies\AgentTerminalControlPolicy;
 use App\Agents\RequestSession;
 use App\Agents\RunningTools;
-use App\Api\ApiSender;
-use App\Api\Contracts\Domains\ApiSender as ApiSenderContract;
 use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
@@ -59,9 +57,7 @@ use App\Sessions\SessionProvenance;
 use App\Sessions\SessionTokenSource;
 use App\Sessions\StartEnvironment;
 use App\Support\AgentContext;
-use App\Support\ApiRegistrar;
 use App\Support\Concerns\LoadsCoreRoutes;
-use App\Support\Contracts\Domains\ApiRegistrar as ApiRegistrarContract;
 use App\Support\Reads\ReadGrant;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
@@ -114,8 +110,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->scoped(AgentContext::class, AgentContextMissing::throwing()->forRequest());
         $this->app->scoped(AgentAssignees::class);
         $this->app->bind(AgentAuthorityContract::class, AgentAuthority::class);
-        $this->app->bind(ApiSenderContract::class, ApiSender::class);
-        $this->app->bind(ApiRegistrarContract::class, ApiRegistrar::class);
 
         $this->app->bind(SessionPolicyReaderContract::class, SessionPolicyReader::class);
         $this->app->bind(SessionProvenanceContract::class, SessionProvenance::class);

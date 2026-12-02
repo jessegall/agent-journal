@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Agents;
 
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
-use App\Api\Data\AssignmentResultData;
+use App\Assignments\Data\AssignmentResultData;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Agents\RetireAgentRequest;
