@@ -139,7 +139,10 @@ final readonly class StartPolicy
         ];
 
         return hash('sha256', json_encode(
-            $this->delegation === null ? $values : [...$values, $this->delegation],
+            $this->delegation === null ? $values : [
+                ...$values,
+                $this->delegation,
+            ],
             JSON_THROW_ON_ERROR,
         ));
     }
