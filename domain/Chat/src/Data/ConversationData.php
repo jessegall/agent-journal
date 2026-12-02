@@ -38,6 +38,7 @@ final class ConversationData extends Data
         public readonly DockPageData $dock,
         // The tool call the chat's agent runs or ran last, as its line above the composer; none before its first call.
         public readonly RunningCommandData|null $runningCommand,
+        public readonly string|null $sendRefusal,
         // What happened around the chat's agent in its newest start, oldest first, as quiet lines in the chat.
         #[DataCollectionOf(AgentLogLineData::class)]
         public readonly array $debugLines = [],

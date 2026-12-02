@@ -306,6 +306,14 @@ final class SubagentJob extends JournalModel implements ReadableModel
     }
 
     /**
+     * Whether the agent worked on delegated jobs and every one of them ended.
+     */
+    public static function isEndedChild(string $agentId): bool
+    {
+        return self::query()->ofChild($agentId)->exists() && ! self::query()->ofChild($agentId)->open()->exists();
+    }
+
+    /**
      * How many jobs the parent delegated, ended or not.
      */
     public static function countOfParent(string $agentId): int

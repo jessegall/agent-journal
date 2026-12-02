@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Messages;
 
+use App\Agents\Commands\SubmitSubagentReport\SubmitSubagentReportCommand;
 use App\Agents\Enums\ActivityType;
+use App\Agents\Exceptions\SubagentMessageRefused;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Events\Messages\DelegationMessageSent;
 use App\Events\Messages\MessageSent;
@@ -269,6 +271,18 @@ final class SendMessageTest extends TestCase
         $messageId = $this->journal->actAs('Owner')->run(new SendMessageCommand($chat->id, 'To both.'));
 
         $this->assertSame($chat->id, Message::query()->withoutGlobalScopes()->findOrFail($messageId)->inbox_id);
+    }
+
+    public function test_a_child_whose_delegated_work_ended_takes_no_more_messages(): void
+    {
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $this->journal->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
+            ->delegatedJob('Lead', 'Reader', 'Read the code.');
+        $job = $this->journal->jobOf('Reader');
+        $this->journal->runAs('Reader', new SubmitSubagentReportCommand($job->id, 'Done.'));
+        $this->expectExceptionObject(SubagentMessageRefused::jobEnded($job->child_agent_id));
+
+        $this->journal->runAs('Lead', new SendMessageCommand($job->inbox_id, self::BUILD_NOTICE));
     }
 
     public function test_a_childs_message_into_its_open_jobs_pair_is_progress_on_the_job(): void

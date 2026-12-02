@@ -35,7 +35,8 @@ final readonly class SendMessageHandler implements CommandHandler
     /**
      * @throws InboxUnavailable
      * @throws CrossProjectEdge when an agent writes to the personal inbox of an agent of another project
-     * @throws SubagentMessageRefused when a child writes about its job from a session not bound to it
+     * @throws SubagentMessageRefused when a child writes about its job from a session not bound to it, or anyone writes
+     *                                to a child whose delegated work ended
      * @throws SubagentJobClosed
      */
     public function handle(SendMessageCommand $command): string
@@ -45,6 +46,12 @@ final readonly class SendMessageHandler implements CommandHandler
 
         if ($job !== null) {
             return $this->reports->progress($sender, $job, $command->body);
+        }
+
+        $refusal = $this->reports->sendRefusalIn($command->inboxId);
+
+        if ($refusal !== null && ! $sender->isSameAs(ActorReference::system())) {
+            throw $refusal;
         }
 
         $inbox = $this->inboxFor($command->inboxId, $sender);

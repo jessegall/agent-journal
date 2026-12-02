@@ -15,7 +15,9 @@ use App\Actors\Contracts\PersonalInboxProvisioner as PersonalInboxProvisionerCon
 use App\Actors\PersonalInboxProvisioner;
 use App\Agents\AgentNotices;
 use App\Agents\Contracts\AgentNotices as AgentNoticesContract;
+use App\Agents\Contracts\SubagentReportService as SubagentReportServiceContract;
 use App\Agents\Enums\AccessType;
+use App\Agents\SubagentReportService;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\AssignmentDestinationResolver;
 use App\Assignments\Contracts\AssignmentDestinationResolver as AssignmentDestinationResolverContract;
@@ -68,6 +70,7 @@ final class CommunicationServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AgentNoticesContract::class, AgentNotices::class);
+        $this->app->bind(SubagentReportServiceContract::class, SubagentReportService::class);
         $this->app->bind(NotificationDeliveryContract::class, NotificationDelivery::class);
         $this->app->scoped(MessageParticipants::class);
         $this->app->bind(MessageParticipantsContract::class, MessageParticipants::class);

@@ -9,6 +9,7 @@ use App\Requests\Data\RequestHeaderData;
 use App\Requests\RequestMask;
 use App\Support\ActorReference;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -44,11 +45,12 @@ final readonly class RecordedRequest
         int $bodyLimit,
     ): self {
         $contentType = $response->headers->get('Content-Type');
+        $route = $request->route();
 
         return new self(
             $request->method(),
             $mask->path('/'.ltrim($request->path(), '/')),
-            $request->route()?->getName(),
+            $route instanceof Route ? $route->getName() : null,
             $response->getStatusCode(),
             $durationMs,
             $reads,

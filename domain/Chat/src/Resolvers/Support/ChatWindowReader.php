@@ -7,6 +7,7 @@ namespace Domain\Chat\Resolvers\Support;
 use App\Actors\Contracts\ActorLabels;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Contracts\AgentDrivers;
+use App\Agents\Contracts\SubagentReportService;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Contracts\MessageParticipants;
@@ -55,6 +56,7 @@ final readonly class ChatWindowReader
         private InboxEligibility $eligibility,
         private MessageParticipants $participants,
         private QuestionSummaryReader $questions,
+        private SubagentReportService $reports,
     ) {}
 
     public function pageFor(HomeAgent|null $agent, Inbox $inbox, string|null $dockToken): ConversationData
@@ -71,6 +73,7 @@ final readonly class ChatWindowReader
         $capabilities = $this->capabilitiesOf($viewer, count($members));
         $reader = $this->viewerModel();
         $page = $this->entriesOfPage($inbox->id, null, $reader);
+        $refusal = $this->reports->sendRefusalIn($inbox->id);
 
         return ConversationData::from([
             'inboxId' => $inbox->id,
@@ -90,6 +93,7 @@ final readonly class ChatWindowReader
             'entries' => $page->entries,
             'dock' => $this->dock->page($inbox, $dockToken),
             'runningCommand' => $agent === null ? null : $this->runningCommandOf($agent),
+            'sendRefusal' => $refusal === null ? null : $refusal->getMessage(),
         ]);
     }
 
