@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Requests\Values;
 
 use App\Reads\Values\ReadCounts;
+use App\Requests\Data\RequestHeaderData;
 use App\Requests\RequestMask;
 use App\Support\ActorReference;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 final readonly class RecordedRequest
 {
     /**
-     * @param  array<string, list<string|null>|string>  $requestHeaders
+     * @param  list<RequestHeaderData>  $requestHeaders
      */
     public function __construct(
         public string $method,

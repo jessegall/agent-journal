@@ -77,6 +77,13 @@ export function timeOfDayToTheSecond(at: Moment): string {
 }
 
 /**
+ * A moment's time of day to the millisecond on a 24-hour clock in the viewer's zone, such as 14:32:07.412.
+ */
+export function timeOfDayToTheMillisecond(at: Moment): string {
+    return `${timeOfDayToTheSecond(at)}.${String(dateOf(at).getMilliseconds()).padStart(3, "0")}`;
+}
+
+/**
  * A moment's short weekday in the viewer's zone, such as Tue.
  */
 export function weekday(at: Moment): string {
@@ -127,6 +134,13 @@ export function seconds(value: number): string {
  */
 export function count(value: number): string {
     return value.toLocaleString("en-US");
+}
+
+/**
+ * A duration in whole milliseconds with its thousands grouped, such as 1,284 ms.
+ */
+export function milliseconds(value: number): string {
+    return `${count(value)} ms`;
 }
 
 /**

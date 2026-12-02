@@ -34,7 +34,8 @@ final class RecordRequestsTest extends TestCase
 
         $this->assertSame(0, $keptBeforeTheResponse);
         $this->assertSame(['POST', '/agent/plans', 201], [$entry->method, $entry->path, $entry->status]);
-        $this->assertSame(RequestMask::MASKED, $entry->request_headers['authorization']);
+        $authorization = $entry->request_headers->toCollection()->firstWhere('name', 'authorization');
+        $this->assertSame([true, null], [$authorization?->isMasked, $authorization?->value]);
         $this->assertSame(
             ['title' => 'Plan', 'account' => ['api_key' => RequestMask::MASKED, 'label' => 'Main']],
             json_decode((string) $entry->request_body, true),

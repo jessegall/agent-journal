@@ -4,11 +4,21 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Http\Loaders\Settings\RequestLogEntryLoader;
+use App\Http\Loaders\Settings\RequestLogPageLoader;
+use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Declarations\DomainClient;
+use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
 use App\Records\Contracts\TypeProvider;
+use App\Requests\Data\RequestHeaderData;
+use App\Requests\Data\RequestLogEntryData;
+use App\Requests\Data\RequestLogEntryInput;
+use App\Requests\Data\RequestLogPageData;
+use App\Requests\Data\RequestLogPageInput;
+use App\Requests\Data\RequestLogRowData;
 use App\Settings\Data\BooleanValueData;
 use App\Settings\Data\DecimalConstraintsData;
 use App\Settings\Data\DecimalValueData;
@@ -41,7 +51,7 @@ use App\Settings\SettingsOwnerCheck;
  * The page Core's Settings declares, for the owner alone, at /settings: every owner's settings as groups, with saving a
  * group's edited values, resetting its changed ones and switching a group on or off.
  */
-final class SettingsPages implements NavigationProvider, TypeProvider
+final class SettingsPages implements LoaderProvider, NavigationProvider, TypeProvider
 {
     public function navigation(): array
     {
@@ -83,6 +93,23 @@ final class SettingsPages implements NavigationProvider, TypeProvider
             SettingTarget::class,
             SettingType::class,
             SettingsOutcome::class,
+            RequestHeaderData::class,
+            RequestLogEntryData::class,
+            RequestLogEntryInput::class,
+            RequestLogPageData::class,
+            RequestLogPageInput::class,
+            RequestLogRowData::class,
+        ];
+    }
+
+    /**
+     * The request log's reads, for the owner alone, as the Settings page's Diagnostics section shows them.
+     */
+    public function loaders(): array
+    {
+        return [
+            Loader::make('request-log', RequestLogPageLoader::class)->visibleWhen(SettingsOwnerCheck::class),
+            Loader::make('request-log-entry', RequestLogEntryLoader::class)->visibleWhen(SettingsOwnerCheck::class),
         ];
     }
 

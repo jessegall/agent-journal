@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Requests;
 
+use App\Requests\Data\RequestHeaderData;
+
 /**
  * Masks what a request log must never keep: the secret in an install or share path, and a header or a field whose
  * name says it holds a secret, such as a password, a token, a key, a cookie, a signature or a sign-in code.
@@ -23,18 +25,25 @@ final readonly class RequestMask
     private const string SECRET_NAME = '/pass|token|secret|key|credential|cookie|auth|signature|code|ticket|stdin/i';
 
     /**
+     * Each header with its values joined, or only marked as masked when its name says it holds a secret.
+     *
      * @param  array<string, list<string|null>>  $headers
-     * @return array<string, list<string|null>|string>
+     * @return list<RequestHeaderData>
      */
     public function headers(array $headers): array
     {
-        $masked = [];
+        $rows = [];
 
         foreach ($headers as $name => $values) {
-            $masked[$name] = $this->isSecretName($name) ? self::MASKED : $values;
+            $isMasked = $this->isSecretName($name);
+            $rows[] = RequestHeaderData::from([
+                'name' => $name,
+                'value' => $isMasked ? null : implode(', ', array_filter($values, 'is_string')),
+                'isMasked' => $isMasked,
+            ]);
         }
 
-        return $masked;
+        return $rows;
     }
 
     /**

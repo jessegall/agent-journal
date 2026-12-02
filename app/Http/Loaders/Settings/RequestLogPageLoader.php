@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Loaders\Settings;
+
+use App\Models\Requests\RequestLogEntry;
+use App\Requests\Data\RequestLogPageData;
+use App\Requests\Data\RequestLogPageInput;
+use App\Requests\Values\RequestLogFilter;
+use Illuminate\Container\Attributes\Config;
+
+/**
+ * A page of the request log for the Settings page, newest first, under the filters the page shows.
+ */
+final readonly class RequestLogPageLoader
+{
+    /**
+     * The most requests one page holds.
+     */
+    public const int PAGE_LIMIT = 50;
+
+    public function __construct(#[Config('journal.request_log.limit')] private int $limit) {}
+
+    public function __invoke(RequestLogPageInput $input): RequestLogPageData
+    {
+        $filter = RequestLogFilter::of($input);
+        $entries = RequestLogEntry::findPage($filter, $input->beforeId, self::PAGE_LIMIT + 1);
+        $page = array_slice($entries, 0, self::PAGE_LIMIT);
+        $hasOlder = count($entries) > self::PAGE_LIMIT && $page !== [];
+
+        return RequestLogPageData::from([
+            'rows' => $page,
+            'total' => RequestLogEntry::countAll(),
+            'matching' => RequestLogEntry::countMatching($filter),
+            'limit' => $this->limit,
+            'slowMs' => RequestLogFilter::SLOW_MS,
+            'nextBeforeId' => $hasOlder ? $page[count($page) - 1]->id : null,
+        ]);
+    }
+}
