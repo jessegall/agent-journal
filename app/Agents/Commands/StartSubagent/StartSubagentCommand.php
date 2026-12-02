@@ -7,6 +7,7 @@ namespace App\Agents\Commands\StartSubagent;
 use App\Agents\Data\StartedSubagentData;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
+use App\Attributes\Commands\RepeatableRead;
 use App\Attributes\Commands\RetainedActorRequestKey;
 use App\Policies\AgentPolicy;
 use App\Support\Command;
@@ -20,6 +21,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends Command<StartedSubagentData>
  */
+#[RepeatableRead]
 #[RetainedActorRequestKey]
 #[Authorize(AgentPolicy::class, AccessType::Create)]
 final readonly class StartSubagentCommand extends Command

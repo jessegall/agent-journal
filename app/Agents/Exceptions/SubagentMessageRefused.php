@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Exceptions;
+
+use App\Bus\Contracts\CommandRefusal;
+use RuntimeException;
+
+/**
+ * A message about a delegated job was refused: only the child's session bound to the job writes its progress and
+ * its report.
+ */
+final class SubagentMessageRefused extends RuntimeException implements CommandRefusal
+{
+    public static function notBoundToJob(string $jobId): self
+    {
+        return new self("Your session does not work on job {$jobId}, so it cannot write about it.");
+    }
+}

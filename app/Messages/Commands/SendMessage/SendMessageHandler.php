@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\SendMessage;
 
+use App\Agents\Exceptions\SubagentJobClosed;
+use App\Agents\Exceptions\SubagentMessageRefused;
+use App\Agents\SubagentReportService;
 use App\Bus\Contracts\CommandHandler;
 use App\Exceptions\CrossProjectEdge;
 use App\Exceptions\InboxUnavailable;
@@ -18,19 +21,32 @@ use App\Support\ActorReference;
 
 /**
  * Sends the message as the actor in hand, who must be attached to the inbox unless it is the journal itself; a target
- * must be a message of the same inbox, and an agent writes only to its own project's agents' personal inboxes.
+ * must be a message of the same inbox, and an agent writes only to its own project's agents' personal inboxes. A child
+ * writing into the pair of its open job sends progress on that job.
  */
 final readonly class SendMessageHandler implements CommandHandler
 {
-    public function __construct(private MessageParticipants $participants, private ProjectEdges $edges) {}
+    public function __construct(
+        private MessageParticipants $participants,
+        private ProjectEdges $edges,
+        private SubagentReportService $reports,
+    ) {}
 
     /**
      * @throws InboxUnavailable
      * @throws CrossProjectEdge when an agent writes to the personal inbox of an agent of another project
+     * @throws SubagentMessageRefused when a child writes about its job from a session not bound to it
+     * @throws SubagentJobClosed
      */
     public function handle(SendMessageCommand $command): string
     {
         $sender = $command->dispatchedBy();
+        $job = $this->reports->openJobOf($sender, $command->inboxId);
+
+        if ($job !== null) {
+            return $this->reports->progress($sender, $job, $command->body);
+        }
+
         $inbox = $this->inboxFor($command->inboxId, $sender);
 
         $target = $command->targetMessageNumber === null

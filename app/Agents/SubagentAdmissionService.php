@@ -62,10 +62,11 @@ final readonly class SubagentAdmissionService
         $assignment->chargeBrief();
 
         $child = $this->createChild($parent, $command->name, $profile->key->key);
-        $pair = new InboxMembers([ActorReference::of($parent), ActorReference::of($child)]);
+        $sender = ActorReference::of($parent);
+        $pair = new InboxMembers([$sender, ActorReference::of($child)]);
         $inbox = $this->inboxes->open($pair, null);
         $number = $inbox->takeMessageNumber();
-        $brief = Message::create($inbox, $number, ActorReference::of($parent), $command->brief);
+        $brief = Message::create($inbox, $number, $sender, $command->brief);
 
         $job = SubagentJob::create(
             $assignment,
@@ -84,6 +85,7 @@ final readonly class SubagentAdmissionService
             ),
             $this->deadlineOf($assignment, $rights, $now),
         );
+        $brief->tagJob($job->id);
         SubagentOrigin::create($job, "brief:{$job->id}", SubagentOriginType::Brief, $command->brief, $issuing->id);
 
         return $job;

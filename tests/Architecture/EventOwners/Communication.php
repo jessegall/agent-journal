@@ -8,6 +8,7 @@ use App\Events\Inboxes\InboxLeft;
 use App\Events\Inboxes\InboxMessageNumberTaken;
 use App\Events\Inboxes\InboxNameBound;
 use App\Events\Inboxes\InboxOpened;
+use App\Events\Messages\DelegationMessageSent;
 use App\Events\Messages\MessageClaimed;
 use App\Events\Messages\MessageDeliveryChanged;
 use App\Events\Messages\MessageHandlingAdvanced;
@@ -66,6 +67,13 @@ return [
             'inbox',
             ActorReference::ofClass(Agent::class, 'agent'),
         ),
+    ],
+    DelegationMessageSent::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Message::createForJob',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new DelegationMessageSent('message', 'inbox', 'job', 'brief', ActorReference::ofClass(Agent::class, 'agent')),
     ],
     MessageSent::class => [
         'role' => EventRole::RowFact,

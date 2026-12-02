@@ -6,6 +6,7 @@ namespace App\Models\Messages;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
+use App\Events\Messages\DelegationMessageSent;
 use App\Events\Messages\MessageDeliveryChanged;
 use App\Events\Messages\MessageHandlingAdvanced;
 use App\Events\Messages\MessageSent;
@@ -32,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $body
  * @property int $number
  * @property string|null $target_message_id
+ * @property string|null $subagent_job_id
  * @property int $handling_revision
  * @property CarbonImmutable|null $delivered_at
  * @property CarbonImmutable|null $delivery_failed_at
@@ -90,6 +92,33 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         $message->raise(
             new MessageSent($message->id, $inbox->id, $message->number, $target?->id, $from),
         );
+
+        return $message;
+    }
+
+    /**
+     * Sends a message of the delegated job into the pair's inbox, under the number taken from the locked inbox and
+     * tagged with the job, as a reply to the target; it asks no ordinary attention.
+     */
+    public static function createForJob(
+        Inbox $inbox,
+        int $number,
+        ActorReference $from,
+        string $body,
+        string $jobId,
+        self $target,
+    ): self {
+        $message = new self();
+        $message->inbox_id = $inbox->id;
+        $message->number = $number;
+        $message->sender_type = $from->type;
+        $message->sender_id = $from->id;
+        $message->body = $body;
+        $message->target_message_id = $target->id;
+        $message->subagent_job_id = $jobId;
+        $message->saveAndAssert();
+
+        $message->raise(new DelegationMessageSent($message->id, $inbox->id, $jobId, $target->id, $from));
 
         return $message;
     }
@@ -165,6 +194,15 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         self::findLockedInIdOrder($messages);
     }
 
+    /**
+     * Names the delegated job this message opened, as its brief.
+     */
+    public function tagJob(string $jobId): void
+    {
+        $this->subagent_job_id = $jobId;
+        $this->saveAndAssert();
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -220,6 +258,14 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * The message of this id.
+     */
+    public static function findWithId(string $id): self
+    {
+        return self::query()->whereKey($id)->firstOrFail();
+    }
 
     /**
      * The words of the message of this id.
@@ -332,6 +378,17 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
             ->whereNotRepliedBy($reader)
             ->orderBy('inbox_id')
             ->orderBy('number');
+    }
+
+    /**
+     * Messages of no delegated job, the ones ordinary reading and answering work on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function outsideJobs(Builder $query): void
+    {
+        $query->whereNull('subagent_job_id');
     }
 
     /**

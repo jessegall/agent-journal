@@ -140,6 +140,23 @@ final class SubagentJob extends JournalModel implements ReadableModel
     }
 
     /**
+     * The job of this id, locked until the change in hand commits.
+     */
+    public static function findLockedForUpdate(string $id): self
+    {
+        return self::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+    }
+
+    /**
+     * The open job whose pair talks in this inbox and whose child is the agent, or null when the agent works on none
+     * there.
+     */
+    public static function findOpenOfChildInInbox(string $agentId, string $inboxId): self|null
+    {
+        return self::query()->ofChild($agentId)->inInbox($inboxId)->open()->first();
+    }
+
+    /**
      * How many jobs the parent delegated that have not ended yet.
      */
     public static function countOpenOfParent(string $agentId): int
@@ -175,6 +192,24 @@ final class SubagentJob extends JournalModel implements ReadableModel
     protected function ofParent(Builder $query, string $agentId): void
     {
         $query->where('parent_agent_id', $agentId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofChild(Builder $query, string $agentId): void
+    {
+        $query->where('child_agent_id', $agentId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inInbox(Builder $query, string $inboxId): void
+    {
+        $query->where('inbox_id', $inboxId);
     }
 
     /**
