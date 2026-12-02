@@ -4,25 +4,28 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
 use App\Agents\Commands\QueueTurn\QueueTurnCommand;
 use App\Contracts\Events\Event;
+use App\Events\Sessions\SessionTurnPromptAccepted;
 use App\Events\Sessions\SessionTurnRecorded;
 use App\Events\Sessions\TurnWorkArrived;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Data\TurnRequest;
-use App\Sessions\Enums\SessionTurnStatus;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\BaseState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
+use App\Support\Decisions\Decision;
+use App\Support\Inputs\PromptSubmitted;
 use Generator;
 use Illuminate\Support\Str;
 
 /**
  * The session's turns, for its whole life: it keeps every piece of work waiting for the agent by its origin until a
- * turn has answered it, claims one turn at a time, and when a turn fails puts its work back to try again, at most
- * twice for each origin, then parks it so it holds up nothing else.
+ * turn's prompt reached the driver, claims one turn at a time, and when a turn ends without its prompt handed in puts
+ * its work back to try again, at most twice for each origin, then parks it so it holds up nothing else.
  */
 #[StateType('core.sessions.turn', schemaVersion: 1)]
 final class TurnState extends AgentState implements BaseState, UniqueState
@@ -38,6 +41,15 @@ final class TurnState extends AgentState implements BaseState, UniqueState
     private array $pending = [];
 
     private TurnRequest|null $attempt = null;
+
+    /**
+     * The text of each origin the claimed turn carries, so a retry sends each one once.
+     *
+     * @var array<string, string>
+     */
+    private array $attemptTexts = [];
+
+    private bool $isAttemptDelivered = false;
 
     /**
      * @var array<string, int>
@@ -74,6 +86,22 @@ final class TurnState extends AgentState implements BaseState, UniqueState
         return ! $event instanceof SessionFact || $event->sessionId === $this->sessionId;
     }
 
+    // ----------[ Hooks ]----------
+
+    /**
+     * The driver hands in a prompt while a turn runs: whether it is that turn's own is checked against its digest.
+     *
+     * @return Generator<int, AcceptTurnPromptCommand|Decision>
+     */
+    public function onPrompt(PromptSubmitted $input): Generator
+    {
+        if ($this->attempt !== null) {
+            yield new AcceptTurnPromptCommand($this->sessionId, $this->attempt->id, $input->prompt->text);
+        }
+
+        yield Decision::delegate();
+    }
+
     // ----------[ Events ]----------
 
     /**
@@ -96,7 +124,18 @@ final class TurnState extends AgentState implements BaseState, UniqueState
     }
 
     /**
-     * The claimed turn ended: its work is answered when it exited, and put back or parked when it failed.
+     * The claimed turn's prompt reached the driver, so its work counts as delivered whatever the turn's end.
+     */
+    public function onSessionTurnPromptAccepted(SessionTurnPromptAccepted $event): void
+    {
+        if ($this->attempt !== null && $event->turnId === $this->attempt->id) {
+            $this->isAttemptDelivered = true;
+        }
+    }
+
+    /**
+     * The claimed turn ended: its work is answered when its prompt reached the driver, and put back or parked when it
+     * never did.
      *
      * @return Generator<int, QueueTurnCommand>
      */
@@ -106,11 +145,13 @@ final class TurnState extends AgentState implements BaseState, UniqueState
             return;
         }
 
-        if ($event->status === SessionTurnStatus::Failed) {
-            $this->putBack($this->attempt);
+        if (! $this->isAttemptDelivered) {
+            $this->putBack();
         }
 
         $this->attempt = null;
+        $this->attemptTexts = [];
+        $this->isAttemptDelivered = false;
         $queued = $this->claim();
 
         if ($queued !== null) {
@@ -139,14 +180,15 @@ final class TurnState extends AgentState implements BaseState, UniqueState
             array_keys($this->pending),
         );
 
+        $this->attemptTexts = $this->pending;
         $this->pending = [];
 
         return new QueueTurnCommand($this->attempt);
     }
 
-    private function putBack(TurnRequest $failed): void
+    private function putBack(): void
     {
-        foreach ($failed->originKeys as $originKey) {
+        foreach ($this->attemptTexts as $originKey => $text) {
             $tries = $this->retries[$originKey] ?? 0;
 
             if ($tries >= self::RETRY_LIMIT) {
@@ -156,7 +198,7 @@ final class TurnState extends AgentState implements BaseState, UniqueState
             }
 
             $this->retries[$originKey] = $tries + 1;
-            $this->pending[$originKey] = $failed->prompt;
+            $this->pending[$originKey] = $text;
         }
     }
 }

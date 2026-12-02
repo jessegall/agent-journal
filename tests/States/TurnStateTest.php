@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Agents\Jobs\RunSession;
+use App\Events\Sessions\SessionTurnPromptAccepted;
 use App\Events\Sessions\SessionTurnRecorded;
 use App\Events\Sessions\TurnWorkArrived;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -60,6 +61,33 @@ final class TurnStateTest extends TestCase
         }
 
         Bus::assertDispatchedTimes(RunSession::class, TurnState::RETRY_LIMIT + 1);
+    }
+
+    public function test_a_turn_that_exits_without_its_prompt_handed_in_tries_its_work_again(): void
+    {
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive())
+            ->event($this->ended($this->lastRequestId()), fn (StateAssert $state) => $state->isLive()));
+
+        Bus::assertDispatchedTimes(RunSession::class, 2);
+    }
+
+    public function test_a_turn_whose_prompt_was_handed_in_is_done_with_its_work(): void
+    {
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive())
+            ->event(
+                new SessionTurnPromptAccepted($this->lastRequestId(), $this->journal->sessionCalled('Writer')->id),
+                fn (StateAssert $state) => $state->isLive(),
+            )
+            ->event($this->ended($this->lastRequestId()), fn (StateAssert $state) => $state->isLive()));
+
+        Bus::assertDispatchedTimes(RunSession::class, 1);
+    }
+
+    private function ended(string $turnId): SessionTurnRecorded
+    {
+        return new SessionTurnRecorded($turnId, $this->journal->sessionCalled('Writer')->id, SessionTurnStatus::Exited);
     }
 
     private function work(string $originKey): TurnWorkArrived

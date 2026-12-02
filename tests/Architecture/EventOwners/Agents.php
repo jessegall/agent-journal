@@ -37,6 +37,7 @@ use App\Events\Sessions\SessionTokenIssued;
 use App\Events\Sessions\SessionTokenRevoked;
 use App\Events\Sessions\SessionTokenRotated;
 use App\Events\Sessions\SessionTurnChanged;
+use App\Events\Sessions\SessionTurnPromptAccepted;
 use App\Events\Sessions\SessionTurnRecorded;
 use App\Events\Sessions\StartSettingsRequested;
 use App\Events\Sessions\StopCheckCertified;
@@ -219,6 +220,13 @@ return [
         'producers' => [
             'app/Sessions/Commands/ReleaseStopHold/ReleaseStopHoldHandler.php',
         ],
+    ],
+    SessionTurnPromptAccepted::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SessionTurn::acceptPrompt',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionTurnPromptAccepted('turn', 'session'),
     ],
     SessionTurnRecorded::class => [
         'role' => EventRole::RowFact,

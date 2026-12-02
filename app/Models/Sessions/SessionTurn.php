@@ -7,6 +7,7 @@ namespace App\Models\Sessions;
 use App\Concerns\BoundedReads;
 use App\Concerns\InsertsAbsentRows;
 use App\Concerns\Linkable;
+use App\Events\Sessions\SessionTurnPromptAccepted;
 use App\Events\Sessions\SessionTurnRecorded;
 use App\Exceptions\StartRefused;
 use App\Models\Agents\AgentSession;
@@ -32,6 +33,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string|null $live_session_claim
  * @property SessionTurnStatus $status
  * @property string $prompt
+ * @property string|null $prompt_digest
+ * @property CarbonImmutable|null $prompt_accepted_at
  * @property string|null $container_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -54,6 +57,7 @@ final class SessionTurn extends JournalModel implements ReadableModel
             'runtime_generation' => 'integer',
             'folder_generation' => 'integer',
             'status' => SessionTurnStatus::class,
+            'prompt_accepted_at' => 'immutable_datetime',
         ];
     }
 
@@ -79,6 +83,7 @@ final class SessionTurn extends JournalModel implements ReadableModel
         $turn->live_session_claim = $request->sessionId;
         $turn->status = SessionTurnStatus::Reserved;
         $turn->prompt = $request->prompt;
+        $turn->prompt_digest = self::digestOf($request->prompt);
 
         if ($turn->insertIfAbsent()) {
             $turn->raise(new SessionTurnRecorded($turn->id, $turn->session_id, SessionTurnStatus::Reserved));
@@ -103,6 +108,21 @@ final class SessionTurn extends JournalModel implements ReadableModel
     }
 
     /**
+     * The driver's prompt hook handed in this prompt: when it is exactly the turn's own, the turn's work reached the
+     * agent. Another prompt, or the same one again, changes nothing.
+     */
+    public function acceptPrompt(string $submitted): void
+    {
+        if ($this->prompt_accepted_at !== null || $this->prompt_digest !== self::digestOf($submitted)) {
+            return;
+        }
+
+        $this->prompt_accepted_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+        $this->raise(new SessionTurnPromptAccepted($this->id, $this->session_id));
+    }
+
+    /**
      * The attempt's container exited; the session may take its next turn.
      */
     public function exit(): void
@@ -116,6 +136,14 @@ final class SessionTurn extends JournalModel implements ReadableModel
     public function fail(): void
     {
         $this->closeAs(SessionTurnStatus::Failed);
+    }
+
+    /**
+     * The digest a prompt is compared by: its text without the line breaks a driver may add around it.
+     */
+    private static function digestOf(string $prompt): string
+    {
+        return hash('sha256', trim($prompt));
     }
 
     // ----------[ Asserts ]----------
