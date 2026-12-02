@@ -9,12 +9,16 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The account read beside the list, with the page of its usage readings shown and how many there are.
+ * The account read beside the list, and the account new starts of its driver run on: the default, or with none
+ * chosen the first signed-in one.
  */
 #[TypeScript]
 final class AccountReader extends Data
 {
     public function __construct(
         public readonly AccountRowData $account,
+        public readonly string|null $startAccountId,
+        public readonly string|null $startAccountLabel,
+        public readonly bool $hasStartDefault,
     ) {}
 }

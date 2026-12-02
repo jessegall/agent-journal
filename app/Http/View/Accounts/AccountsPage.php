@@ -83,6 +83,13 @@ final class AccountsPage extends Data
             throw new HttpResponseException($this->redirects->route('accounts.accounts'));
         }
 
-        return AccountReader::from(['account' => $row]);
+        $start = $this->list->startAccountOf($row->driver);
+
+        return AccountReader::from([
+            'account' => $row,
+            'startAccountId' => $start?->id,
+            'startAccountLabel' => $start?->label,
+            'hasStartDefault' => $start !== null && $start->is_start_default,
+        ]);
     }
 }

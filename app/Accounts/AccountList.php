@@ -66,6 +66,21 @@ final readonly class AccountList
     }
 
     /**
+     * The account new starts of the driver run on: its default, or with none chosen the first signed-in account by
+     * label, as a start lists them; none when no account of the driver is signed in.
+     */
+    public function startAccountOf(string $driver): Account|null
+    {
+        $own = array_values(array_filter(
+            Account::findListed(),
+            fn (Account $account) => $account->driver === $driver && $this->hasLogin($account),
+        ));
+        $defaults = array_values(array_filter($own, fn (Account $account) => $account->is_start_default));
+
+        return $defaults[0] ?? $own[0] ?? null;
+    }
+
+    /**
      * Each driver's accounts a new agent may start on, with the model and effort each starts at; an account whose login
      * is gone says it needs signing in again.
      *

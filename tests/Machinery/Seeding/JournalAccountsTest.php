@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
+use App\Accounts\AccountList;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
@@ -24,6 +25,17 @@ final class JournalAccountsTest extends TestCase
         $account = $this->journal->owner()->createAccount('Work', 'codex');
 
         $this->assertSame(['Work', 'codex'], [$account->label, $account->driver]);
+    }
+
+    public function test_a_signed_in_account_has_its_login_and_a_chosen_default_is_its_drivers_start_account(): void
+    {
+        $journal = $this->journal->owner()->account('Home')->account('Work')->signInAccount('Home')->signInAccount('Work');
+
+        $this->assertSame('Home', $journal->service(AccountList::class)->startAccountOf('claude')?->label);
+
+        $journal->chooseStartDefault('Work');
+
+        $this->assertSame('Work', $journal->service(AccountList::class)->startAccountOf('claude')?->label);
     }
 
     public function test_a_label_added_twice_is_refused(): void

@@ -10,6 +10,7 @@ use App\Accounts\Enums\SignInMethod;
 use App\Agents\AgentCreation;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Bus\Enums\CommandEntry;
+use App\Drivers\DriverService;
 use App\Files\Contracts\Files;
 use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
@@ -409,6 +410,28 @@ final class TestJournal
         }
 
         $this->accounts[$label] = Account::create($driver, $label, SignInMethod::ApiKey);
+
+        return $this;
+    }
+
+    /**
+     * The labelled account signed in: its driver's login file is in its folder, as a finished sign-in leaves it.
+     */
+    public function signInAccount(string $label): self
+    {
+        $account = $this->accountCalled($label);
+        $file = basename($this->app->make(DriverService::class)->get($account->driver)->credentialsFile());
+        $this->app->make(Files::class)->write(FilePath::in(Place::Accounts, "{$account->id}/{$file}"), '{}');
+
+        return $this;
+    }
+
+    /**
+     * The labelled account made its driver's default for new starts, as the owner switches it on in its detail.
+     */
+    public function chooseStartDefault(string $label): self
+    {
+        $this->accountCalled($label)->setStartDefaults(null, null, true);
 
         return $this;
     }
