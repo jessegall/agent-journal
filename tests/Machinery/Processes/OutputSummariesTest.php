@@ -14,18 +14,20 @@ use App\Processes\Values\PartKey;
 use App\Values\PartEnd;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ProcessOutputDisk;
+use Tests\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TestRunAdmissions;
 use Tests\TestCase;
 
 /**
  * A test, check or build that ran with no reader says so, so its agent adds one; a part no reader is meant for, such
- * as an echo, states no result at all.
+ * as an echo, states no result at all; and a part whose reader has not given its result yet is still being read.
  */
 #[TestsMachinery(OutputSummaries::class)]
 final class OutputSummariesTest extends TestCase
 {
     use RefreshHookDatabase;
+    use StartsWithApprovedAcmePair;
 
     protected function setUp(): void
     {
@@ -55,6 +57,17 @@ final class OutputSummariesTest extends TestCase
             [PartResultType::NoReader->value, PartResultType::Unread->value],
             [$parts[0]->partSummary['type'], $parts[1]->partSummary['type']],
         );
+    }
+
+    public function test_a_part_whose_reader_has_not_given_its_result_yet_is_still_being_read(): void
+    {
+        $part = $this->normalRun(0, self::PASSED_OUTPUT);
+        $run = ProcessRun::findForAnyActor($part->process_run_id);
+        $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
+
+        $parts = $this->app->make(OutputSummaries::class)->of($run)->parts;
+
+        $this->assertSame(PartResultType::Reading->value, $parts[0]->partSummary['type']);
     }
 
     private function endedPart(ProcessRun $run, int $node, string $operation): void

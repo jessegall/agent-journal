@@ -14,4 +14,5 @@ enum PartResultType: string
     case Unavailable = 'unavailable';
     case NoReader = 'no_reader';
     case Unread = 'unread';
+    case Reading = 'reading';
 }

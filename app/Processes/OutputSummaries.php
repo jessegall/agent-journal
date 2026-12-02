@@ -80,7 +80,11 @@ final readonly class OutputSummaries
         $result = OutputAssessment::findLatestOf($part);
 
         if ($result === null) {
-            $request = $this->assessments->pairOf($part) === [] ? CommandRequest::findOpenOfOperation($part->operation) : null;
+            if ($this->assessments->pairOf($part) !== []) {
+                return PartResult::reading();
+            }
+
+            $request = CommandRequest::findOpenOfOperation($part->operation);
 
             if ($this->rules->registry()->needsReader($part->operation) && $request !== null) {
                 return PartResult::noReader($request->id);

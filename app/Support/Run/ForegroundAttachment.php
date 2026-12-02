@@ -6,6 +6,7 @@ namespace App\Support\Run;
 
 use App\Api\Processes\ProcessApi;
 use App\Mcp\Tools\OutputsReadTool;
+use App\Processes\AgentRunReplyService;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\RunWithoutPart;
 use App\Values\CommandReport;
@@ -18,11 +19,11 @@ final readonly class ForegroundAttachment
 {
     public const string CUSTODIAN_VARIABLE = 'JOURNAL_RUN_CUSTODIAN';
 
-    private const int PREVIEW_LINES = 20;
-
-    private const int PREVIEW_BYTES = 4096;
-
-    public function __construct(private ProcessApi $processes, private RunCustodian $custodian) {}
+    public function __construct(
+        private ProcessApi $processes,
+        private RunCustodian $custodian,
+        private AgentRunReplyService $replies,
+    ) {}
 
     public function report(string $runId): CommandReport
     {
@@ -69,13 +70,11 @@ final readonly class ForegroundAttachment
             $runId,
             $this->newestPartOf($runId),
             OutputStream::Merged,
-            self::PREVIEW_LINES,
+            AgentRunReplyService::LINE_LIMIT,
         )->text;
 
-        $preview = substr($tail, -self::PREVIEW_BYTES);
-
         return CommandReport::ending(0)
-            ->output(addcslashes($preview, "\0..\10\13..\37\177"))
+            ->output($this->replies->preview($tail))
             ->line("Still running as output {$number}. You are told when it ends: read it then with "
                 .OutputsReadTool::NAME.', and go on with other work meanwhile.');
     }

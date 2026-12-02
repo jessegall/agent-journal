@@ -42,6 +42,20 @@ final readonly class PartResult
     }
 
     /**
+     * A part whose reader has not given its result yet: the waiting agent may wait for it until the run's reader
+     * deadline.
+     */
+    public function isReading(): bool
+    {
+        return $this->type === PartResultType::Reading;
+    }
+
+    public static function reading(): self
+    {
+        return new self(PartResultType::Reading, null, null, []);
+    }
+
+    /**
      * A part whose output no reader reads, such as an echo: it has no result to state.
      */
     public static function unread(): self
@@ -97,6 +111,7 @@ final readonly class PartResult
             PartResultType::NoReader => "no reader reads this command's output: propose one for request {$this->requestId} "
                 .'with command_requests_propose_reader and prove it on this run with command_requests_prove',
             PartResultType::Unread => '',
+            PartResultType::Reading => 'its reader is still reading the output: its result reaches you when it is read',
         };
     }
 }
