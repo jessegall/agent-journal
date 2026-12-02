@@ -14,6 +14,8 @@ const emit = defineEmits<{ open: [lineId: string] }>();
 const openStep = ref<number>();
 const state = computed(() => props.agent.status.sessionState);
 const failed = computed(() => state.value === "failed" || state.value === "refused");
+// Why the start failed, in the words its status gives, or its label when it names no reason.
+const failure = computed(() => props.agent.status.reason || props.agent.status.label);
 const steps = computed(() => [
     { label: "Preparing", lines: props.lines.filter((line) => line.type === "start-asked") },
     {
@@ -42,44 +44,54 @@ function toggle(index: number): void {
         />
         <h3 class="mt-3 mb-3 text-title font-medium text-text">Starting {{ agent.name }}</h3>
         <ol class="flex flex-col items-start gap-2">
-            <li v-for="(step, index) in steps" :key="step.label">
-                <Button
-                    variant="bare"
-                    class="group relative flex items-center gap-2.5 rounded-control text-small"
-                    :class="index === current ? 'text-text' : 'text-text-4'"
-                    :disabled="index > current"
-                    :aria-current="index === current ? 'step' : undefined"
-                    :aria-expanded="index <= current ? openStep === index : undefined"
-                    @click="toggle(index)"
-                >
-                    <span class="flex w-3.5 shrink-0 items-center justify-center" aria-hidden="true">
-                        <Icon v-if="index < current" name="tick" :size="12" />
-                        <Dot v-else :tone="index === current && !failed ? 'brand' : 'hollow'" />
-                    </span>
-                    <span class="chat-starting-label relative inline-flex items-center">
-                        <WorkingLabel :active="index === current && !failed">{{ step.label }}</WorkingLabel>
-                        <Icon
-                            v-if="index <= current"
-                            name="caret"
-                            :size="10"
-                            class="absolute left-full ml-1.5 text-text-4 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-                            :class="{ 'rotate-180 opacity-100': openStep === index }"
-                        />
-                    </span>
-                </Button>
-                <div v-if="openStep === index" class="chat-starting-lines pt-1 pl-6">
-                    <AgentLogLines
-                        v-if="step.lines.length > 0"
-                        :lines="step.lines"
-                        :failed="failed"
-                        @open="emit('open', $event)"
-                    />
-                    <p v-else class="text-meta text-text-4">Working on it</p>
-                </div>
-            </li>
+            <template v-for="(step, index) in steps" :key="step.label">
+                <li>
+                    <Button
+                        variant="bare"
+                        class="group relative flex items-center gap-2.5 rounded-control text-small"
+                        :class="index === current ? 'text-text' : 'text-text-4'"
+                        :disabled="index > current"
+                        :aria-current="index === current ? 'step' : undefined"
+                        :aria-expanded="index <= current ? openStep === index : undefined"
+                        @click="toggle(index)"
+                    >
+                        <span class="flex w-3.5 shrink-0 items-center justify-center" aria-hidden="true">
+                            <template v-if="index < current">
+                                <Icon name="tick" :size="12" />
+                            </template>
+                            <template v-else>
+                                <Dot :tone="index === current && !failed ? 'brand' : 'hollow'" />
+                            </template>
+                        </span>
+                        <span class="chat-starting-label relative inline-flex items-center">
+                            <WorkingLabel :active="index === current && !failed">{{ step.label }}</WorkingLabel>
+                            <template v-if="index <= current">
+                                <Icon
+                                    name="caret"
+                                    :size="10"
+                                    class="absolute left-full ml-1.5 text-text-4 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                                    :class="{ 'rotate-180 opacity-100': openStep === index }"
+                                />
+                            </template>
+                        </span>
+                    </Button>
+                    <template v-if="openStep === index">
+                        <div class="chat-starting-lines pt-1 pl-6">
+                            <template v-if="step.lines.length > 0">
+                                <AgentLogLines :lines="step.lines" :failed="failed" @open="emit('open', $event)" />
+                            </template>
+                            <template v-else>
+                                <p class="text-meta text-text-4">Working on it</p>
+                            </template>
+                        </div>
+                    </template>
+                </li>
+            </template>
         </ol>
-        <p v-if="failed" class="mt-3 text-small text-danger" role="alert">
-            {{ agent.status.reason || agent.status.label }}
-        </p>
+        <template v-if="failed">
+            <p class="mt-3 text-small text-danger" role="alert">
+                {{ failure }}
+            </p>
+        </template>
     </section>
 </template>

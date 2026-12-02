@@ -239,12 +239,9 @@ const isEmpty = computed(
                 </template>
                 <div class="flex flex-col gap-2" data-turn>
                     <template v-for="({ entry, time }, index) in turn.rows" :key="entry.id">
-                        <DebugLines
-                            v-for="run in runsByRow.get(entry.id)"
-                            :key="run.id"
-                            :run="run"
-                            @open="emit('openLog', $event)"
-                        />
+                        <template v-for="run in runsByRow.get(entry.id)" :key="run.id">
+                            <DebugLines :run="run" @open="emit('openLog', $event)" />
+                        </template>
                         <template v-if="entry.event !== undefined">
                             <QuietLine
                                 icon="sequence"
@@ -299,7 +296,9 @@ const isEmpty = computed(
                     </template>
                 </div>
             </template>
-            <DebugLines v-for="run in runsByRow.get('')" :key="run.id" :run="run" @open="emit('openLog', $event)" />
+            <template v-for="run in runsByRow.get('')" :key="run.id">
+                <DebugLines :run="run" @open="emit('openLog', $event)" />
+            </template>
             <template v-for="intent in pending" :key="intent.key">
                 <PendingMessage
                     :intent="intent"

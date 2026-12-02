@@ -65,18 +65,20 @@ function detailOf(row: { stepCount: number; summary: string }): string {
                     <Button :href="newSequence.url()" variant="primary" size="small">New sequence</Button>
                 </EmptyState>
             </template>
-            <ul v-else role="list" data-sequences>
-                <template v-for="row in sequences" :key="row.id">
-                    <li>
-                        <Link :href="sequenceRoute.url(row.id)" class="block" preserve-scroll>
-                            <ListRow variant="two" opens :selected="row.id === sequenceId">
-                                <template #title>{{ row.name }}</template>
-                                <template #subline>{{ detailOf(row) }}</template>
-                            </ListRow>
-                        </Link>
-                    </li>
-                </template>
-            </ul>
+            <template v-else>
+                <ul role="list" data-sequences>
+                    <template v-for="row in sequences" :key="row.id">
+                        <li>
+                            <Link :href="sequenceRoute.url(row.id)" class="block" preserve-scroll>
+                                <ListRow variant="two" opens :selected="row.id === sequenceId">
+                                    <template #title>{{ row.name }}</template>
+                                    <template #subline>{{ detailOf(row) }}</template>
+                                </ListRow>
+                            </Link>
+                        </li>
+                    </template>
+                </ul>
+            </template>
         </template>
         <template #reader>
             <template v-if="editor">
@@ -109,7 +111,11 @@ function detailOf(row: { stepCount: number; summary: string }): string {
                 </article>
             </template>
             <template v-else>
-                <ReaderStart icon="sequence" title="Sequences" text="A sequence is steps an agent follows one at a time. Choose one to read it.">
+                <ReaderStart
+                    icon="sequence"
+                    title="Sequences"
+                    text="A sequence is steps an agent follows one at a time. Choose one to read it."
+                >
                     <Button size="small" :href="newSequence()">New sequence</Button>
                 </ReaderStart>
             </template>
