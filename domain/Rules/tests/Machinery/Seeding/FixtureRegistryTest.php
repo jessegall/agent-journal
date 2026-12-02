@@ -91,7 +91,7 @@ final class FixtureRegistryTest extends TestCase
         });
 
         $this->assertThrows(
-            fn () => $this->journal->fixtures('Domain\\Plans\\Tests\\Fixtures\\PlanFixtures'),
+            fn () => $this->journal->fixtures('Domain\\Unbooted\\Tests\\Fixtures\\UnbootedFixtures'),
             fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::DomainNotBooted,
         );
         $this->assertSame(0, $queries);
@@ -100,7 +100,7 @@ final class FixtureRegistryTest extends TestCase
     public function test_a_fixture_scope_reaches_the_builder_the_getter_reaches(): void
     {
         $this->assertThrows(
-            fn () => $this->journal->withFixtures('Domain\\Plans\\Tests\\Fixtures\\PlanFixtures', fn () => null),
+            fn () => $this->journal->withFixtures('Domain\\Unbooted\\Tests\\Fixtures\\UnbootedFixtures', fn () => null),
             fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::DomainNotBooted,
         );
     }

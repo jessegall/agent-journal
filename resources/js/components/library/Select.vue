@@ -7,10 +7,9 @@ import ListBox from "./ListBox.vue";
 import MenuItem from "./MenuItem.vue";
 
 /**
- * A choice of one value from a short list: a button with the chosen label that opens a list box, keeping the focus
- * while Enter, Space and the arrows open, move and choose, and Escape closes. Its attributes go to the button, and a
- * disabled option is shown dimmed and passed by. The list is fixed to the window beside the button, so a scrolling
- * panel around it never clips it, and a scroll closes it.
+ * A choice of one value from a short list: a button that opens a list box fixed beside it, so no scrolling panel clips
+ * it; Enter, Space and the arrows open, move and choose, Escape and a scroll close. Its attributes go to the button,
+ * and a disabled option is shown dimmed and passed by.
  */
 const props = withDefaults(
     defineProps<{

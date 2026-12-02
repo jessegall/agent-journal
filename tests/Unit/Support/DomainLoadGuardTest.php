@@ -18,11 +18,11 @@ final class DomainLoadGuardTest extends TestCase
     {
         $this->expectException(DomainNotBooted::class);
 
-        Reflector::exists('Domain\\Reminders\\'.'NotBootedHere');
+        Reflector::exists('Domain\\Unbooted\\'.'NotBootedHere');
     }
 
     public function test_a_domains_own_tests_folder_still_loads(): void
     {
-        $this->assertFalse(Reflector::exists('Domain\\Reminders\\Tests\\'.'NotBootedHere'));
+        $this->assertFalse(Reflector::exists('Domain\\Unbooted\\Tests\\'.'NotBootedHere'));
     }
 }
