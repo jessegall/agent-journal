@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted } from "vue";
+import { OVERLAY_LAYER_ID } from "@/composables/overlayLayer";
 import { useSidePanels } from "@/composables/sidePanels";
+import Scrim from "@/components/library/Scrim.vue";
 import SidePanelFrame from "./SidePanelFrame.vue";
 
 /**
- * The shell's side panels, over the page from the right without blocking it: Escape closes the top one, and going to
- * another page closes them all.
+ * The shell's opened panels as full-height sheets from the right in the overlay layer, each over its own backdrop, a
+ * later one over an earlier one: a backdrop's click or Escape closes the top one, and another page closes them all.
  */
 const { panels, closeFrom, closeTop, closeAll } = useSidePanels();
 
@@ -46,15 +48,20 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="pointer-events-none absolute inset-x-0 top-10 bottom-0 z-30" data-side-panels>
-        <template v-for="(panel, index) in panels" :key="panel.id">
-            <SidePanelFrame
-                :panel="panel"
-                :index="index"
-                :total="panels.length"
-                :below="index > 0 ? (panels[index - 1] ?? null) : null"
-                @close-from="closeFrom"
-            />
-        </template>
-    </div>
+    <Teleport :to="`#${OVERLAY_LAYER_ID}`" defer>
+        <div class="pointer-events-none fixed inset-0 z-(--z-scrim)" data-side-panels>
+            <template v-for="(panel, index) in panels" :key="panel.id">
+                <div class="pointer-events-auto absolute inset-0 isolate" data-side-panel-layer>
+                    <Scrim @close="closeFrom(index)" />
+                    <SidePanelFrame
+                        :panel="panel"
+                        :index="index"
+                        :total="panels.length"
+                        :below="index > 0 ? (panels[index - 1] ?? null) : null"
+                        @close-from="closeFrom"
+                    />
+                </div>
+            </template>
+        </div>
+    </Teleport>
 </template>

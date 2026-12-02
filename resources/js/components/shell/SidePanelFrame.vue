@@ -1,26 +1,17 @@
 <script setup lang="ts">
-import Button from "@library/Button";
-import { computed, onMounted, useTemplateRef } from "vue";
+import { onMounted, useTemplateRef } from "vue";
 import PanelContent from "@/components/library/PanelContent.vue";
 import { useBesideHost } from "@/composables/sidePanels";
 import type { SidePanel } from "@/composables/sidePanels";
 import { provideSidePanel } from "./sidePanelContext";
 
 /**
- * One side panel of the stack, showing its record's content. A panel under the top one moves left and in and dims,
- * and clicking its edge returns to it; past the third it waits hidden.
+ * One opened panel as a full-height sheet from the right, showing its record's content over the backdrop beneath it;
+ * focus moves into it when it opens.
  */
 const props = defineProps<{ panel: SidePanel; index: number; total: number; below: SidePanel | null }>();
 const emit = defineEmits<{ closeFrom: [index: number] }>();
 
-
-const depth = computed(() => props.total - 1 - props.index);
-const step = computed(() => Math.min(depth.value, 2));
-const place = computed(() => ({
-    right: `${8 + step.value * 22}px`,
-    top: `${8 + step.value * 7}px`,
-    bottom: `${8 + step.value * 7}px`,
-}));
 
 const section = useTemplateRef<HTMLElement>("section");
 
@@ -52,21 +43,12 @@ onMounted(() => section.value?.focus());
     <section
         ref="section"
         tabindex="-1"
-        role="region"
-        :aria-label="`${panel.label}, side panel ${index + 1} of ${total}`"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="`${panel.label}, sheet ${index + 1} of ${total}`"
         :data-side-panel="panel.recordType"
-        class="pointer-events-auto absolute flex w-[min(560px,calc(100%-16px))] flex-col overflow-hidden rounded-card border border-border-2 bg-raised shadow-lg transition-[right,top,bottom,opacity] duration-200 outline-none"
-        :class="[depth > 0 && 'opacity-80', depth > 2 && 'invisible']"
-        :style="place"
+        class="absolute inset-y-0 right-0 z-[calc(var(--z-scrim)+1)] flex w-[min(560px,calc(100%-16px))] flex-col overflow-hidden border-l border-border-2 bg-raised shadow-lg outline-none transition-transform duration-(--duration-pop) starting:translate-x-full motion-reduce:transition-none"
     >
-        <template v-if="depth > 0">
-            <Button
-                variant="bare"
-                class="absolute inset-y-0 left-0 z-10 w-[22px] cursor-pointer"
-                :aria-label="`Back to ${panel.label}`"
-                @click="emit('closeFrom', index + 1)"
-            />
-        </template>
         <PanelContent :record-type="panel.recordType" :record-key="panel.recordKey" />
     </section>
 </template>

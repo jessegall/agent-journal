@@ -11,22 +11,22 @@ const { open, closeAll, panels } = useSidePanels();
 describe("the side panels", () => {
     afterEach(() => closeAll());
 
-    it("stacks each panel on the one before, moving the lower one left", async () => {
-        const view = mount(SidePanelStack, { attachTo: document.body });
+    it("stacks each opened panel as a sheet over the one before, each over a backdrop of its own", async () => {
+        const view = mount(SidePanelStack, { attachTo: document.body, global: { stubs: { teleport: true } } });
 
         open("nobody.thing", "1", "First");
         open("nobody.thing", "2", "Second");
         await flushPromises();
 
-        const shown = view.findAll("[data-side-panel]");
-        expect(shown).toHaveLength(2);
-        expect(shown[0]?.attributes("style")).toContain("right: 30px");
-        expect(shown[1]?.attributes("style")).toContain("right: 8px");
+        const layers = view.findAll("[data-side-panel-layer]");
+        expect(layers).toHaveLength(2);
+        expect(layers.map((layer) => layer.findAll("[aria-hidden='true']").length)).toEqual([1, 1]);
+        expect(layers[1]?.get("[data-side-panel]").attributes("aria-label")).toContain("Second");
         view.unmount();
     });
 
-    it("closes the top panel on Escape and returns to a lower one from its edge", async () => {
-        const view = mount(SidePanelStack, { attachTo: document.body });
+    it("closes the top sheet on Escape and a lower one, with those over it, on its backdrop", async () => {
+        const view = mount(SidePanelStack, { attachTo: document.body, global: { stubs: { teleport: true } } });
 
         open("nobody.thing", "1", "First");
         open("nobody.thing", "2", "Second");
@@ -37,7 +37,7 @@ describe("the side panels", () => {
         await flushPromises();
         expect(panels.value.map((panel) => panel.label)).toEqual(["First", "Second"]);
 
-        await view.get("[aria-label='Back to First']").trigger("click");
+        await view.findAll("[data-side-panel-layer]")[1]?.get("[aria-hidden='true']").trigger("click");
         expect(panels.value.map((panel) => panel.label)).toEqual(["First"]);
         view.unmount();
     });
