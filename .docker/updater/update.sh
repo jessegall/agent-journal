@@ -53,7 +53,7 @@ fetch_commit() {
 extract_files() {
     cp "$images" "$state/images-built-here.json" 2>/dev/null || rm -f "$state/images-built-here.json"
     git -C "$mirror" archive "$newest" | tar -x -C "$root"
-    python3 .docker/updater/keep-built-images.py "$state/images-built-here.json" "$images"
+    php .docker/updater/php/keep-built-images.php "$state/images-built-here.json" "$images"
     remove_deleted_files
     remove_stray_code
     write_version_file
@@ -210,7 +210,7 @@ restart_changed_mounts() {
     has_installed_commit || return 0
     changed_files > "$state/changed-files"
     services=$(docker compose $profiles config --format json |
-        python3 .docker/updater/services-mounting.py "$root" "$state/changed-files")
+        php .docker/updater/php/services-mounting.php "$root" "$state/changed-files")
     [ -z "$services" ] || docker compose $profiles restart $services
 }
 

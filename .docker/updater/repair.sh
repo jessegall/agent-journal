@@ -22,7 +22,7 @@ main() {
 # The configuration and the container list are two checked probes; a failed or malformed one ends the pass.
 find_faults() {
     run_probe "$1" &&
-        python3 .docker/updater/service-faults.py "$1/configured.json" "$1/containers.json" "$1" "$(repair_tries)"
+        php .docker/updater/php/service-faults.php "$1/configured.json" "$1/containers.json" "$1" "$(repair_tries)"
 }
 
 # The complete compose configuration and container list, each written whole by its own checked command.
@@ -90,7 +90,7 @@ start_again() {
 # previous snapshot in place.
 write_unrepaired() {
     run_probe "$1" || return
-    python3 .docker/updater/write-faults.py "$1/configured.json" "$1/containers.json" "$1" "$(repair_tries)"
+    php .docker/updater/php/write-faults.php "$1/configured.json" "$1/containers.json" "$1" "$(repair_tries)"
 }
 
 main "$@"
