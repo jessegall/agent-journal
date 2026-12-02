@@ -115,6 +115,19 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
+     * A turn of the running session is queued: it shows starting from now, before a worker takes it up, so nobody
+     * sees it idle meanwhile. A session that ended shows nothing until a new one starts.
+     */
+    public function queueTurn(): void
+    {
+        if (! $this->isActive()) {
+            return;
+        }
+
+        $this->startTurn();
+    }
+
+    /**
      * A turn of the session begins: its container is being made.
      */
     public function startTurn(): void

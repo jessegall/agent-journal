@@ -6,6 +6,7 @@ namespace App\Agents\Commands\QueueTurn;
 
 use App\Agents\Jobs\RunSession;
 use App\Bus\Contracts\CommandHandler;
+use App\Models\Agents\AgentSession;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 final readonly class QueueTurnHandler implements CommandHandler
@@ -14,6 +15,7 @@ final readonly class QueueTurnHandler implements CommandHandler
 
     public function handle(QueueTurnCommand $command): void
     {
+        AgentSession::findById($command->request->sessionId)->queueTurn();
         $this->jobs->dispatch(new RunSession($command->request));
     }
 }
