@@ -10,6 +10,7 @@ use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
 use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Drivers\Hooks\Enums\AnswerType;
+use App\States\Values\ContextReceipt;
 use App\Support\Decisions\Decision;
 use App\Support\Storage\WalkStep;
 use App\Values\AgentText;
@@ -40,6 +41,7 @@ final readonly class HookAnswer
      * @param  list<WalkStep>  $steps
      * @param  list<string>  $messages
      * @param  list<Command<mixed>|Event>  $effects
+     * @param  list<ContextReceipt>  $receipts  the context lines whose states hear back once the reply holds them
      */
     public function __construct(
         public Decision $decision,
@@ -48,6 +50,7 @@ final readonly class HookAnswer
         public AgentStack $stack,
         public array $messages = [],
         public array $effects = [],
+        public array $receipts = [],
     ) {
         $this->walkedDecision = $decision;
         $this->reservation = None::create();

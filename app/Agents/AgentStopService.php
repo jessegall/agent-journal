@@ -7,6 +7,7 @@ namespace App\Agents;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Models\Agents\AgentSession;
 use App\Models\Sessions\SessionTurn;
+use App\Projects\ProjectService;
 use App\Sessions\AgentSessions;
 use App\Sessions\SessionTokens;
 use Carbon\CarbonImmutable;
@@ -20,6 +21,7 @@ final readonly class AgentStopService
         private Docker $docker,
         private AgentSessions $sessions,
         private SessionTokens $tokens,
+        private ProjectService $projects,
     ) {}
 
     /**
@@ -36,6 +38,8 @@ final readonly class AgentStopService
 
         $this->settleLiveTurnOf($session);
 
+        // The container is confirmed gone, so the session no longer holds its project; the stack still runs to take it.
+        $this->projects->release($session);
         $this->sessions->end($session);
 
         // A session that never ran was never given a token, so it has none to revoke.

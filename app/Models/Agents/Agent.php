@@ -332,11 +332,43 @@ final class Agent extends JournalModel implements
     }
 
     /**
+     * Each agent's name with its id, in id order, in one query; an id with no agent keeps the bare id.
+     *
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    public static function resolveNamesOf(array $ids): array
+    {
+        $found = self::findByIds($ids);
+        sort($ids, SORT_STRING);
+
+        return array_map(function (string $id) use ($found): string {
+            $agent = $found[$id] ?? null;
+
+            if ($agent === null) {
+                return $id;
+            }
+
+            return "{$agent->name} ({$id})";
+        }, $ids);
+    }
+
+    /**
      * @return LengthAwarePaginator<int, self>
      */
     public static function findListedInProject(string $projectId, int $page): LengthAwarePaginator
     {
         return self::listedPage(self::query()->inSelection(ProjectSelection::of($projectId)), $page);
+    }
+
+    /**
+     * One page of the agents that work in another project or in none, for the owner to grant the project.
+     *
+     * @return LengthAwarePaginator<int, self>
+     */
+    public static function findListedOutsideProject(string $projectId, int $page): LengthAwarePaginator
+    {
+        return self::listedPage(self::query()->outsideProject($projectId), $page);
     }
 
     /**

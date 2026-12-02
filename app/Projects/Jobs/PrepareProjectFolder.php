@@ -11,7 +11,7 @@ use App\Projects\Commands\SettleProjectFolder\SettleProjectFolderCommand;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\ProjectExportCatalogue;
-use App\Projects\ProjectFolderManagerService;
+use App\Projects\ProjectFolderService;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -26,7 +26,7 @@ final class PrepareProjectFolder implements ShouldQueueAfterCommit
     public function __construct(public readonly string $folderId) {}
 
     public function handle(
-        ProjectFolderManagerService $manager,
+        ProjectFolderService $manager,
         ProjectExportCatalogue $exports,
         JournalCommands $commands,
     ): void {

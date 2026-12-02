@@ -10,6 +10,7 @@ use App\Drivers\DriverService;
 use App\Drivers\Values\AgentRun;
 use App\Models\Agents\AgentSession;
 use App\Models\Sessions\SessionTurn;
+use App\Projects\ProjectService;
 use App\Sessions\SessionTokens;
 use App\Skills\SessionSkillService;
 
@@ -25,6 +26,7 @@ final readonly class AgentRunService
         private AgentContainerService $containers,
         private SessionTokens $tokens,
         private SessionSkillService $skills,
+        private ProjectService $projects,
     ) {}
 
     public function run(AgentSession $session, SessionTurn $turn): Container
@@ -49,6 +51,7 @@ final readonly class AgentRunService
             $turn->id,
             $turn->container_name,
             $token,
+            $this->projects->mountsOf($session),
         );
     }
 }

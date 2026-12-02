@@ -17,6 +17,11 @@ final class FixtureRefused extends LogicException
         parent::__construct($message);
     }
 
+    public static function exportTaken(string $exportId): self
+    {
+        return new self(FixtureRefusalType::ExportTaken, "The exported folder {$exportId} already belongs to a project of this test.");
+    }
+
     public static function noOwner(): self
     {
         return new self(FixtureRefusalType::NoOwner, 'The journal has no owner: call owner() first.');

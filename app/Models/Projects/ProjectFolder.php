@@ -10,6 +10,9 @@ use App\Concerns\Linkable;
 use App\Events\Connections\ProjectFolderPrepared;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ProjectFolderStatus;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -174,7 +177,46 @@ final class ProjectFolder extends JournalModel implements ReadableModel
         return self::query()->ofProject($projectId)->ofExport($export)->first();
     }
 
+    /**
+     * The folder as a workspace an agent works in directly, in its project's default environment.
+     */
+    public function resolveWorkspace(): ProjectWorkspace
+    {
+        return new ProjectWorkspace(
+            $this->project_id,
+            Environment::findDefaultOf($this->project_id)->id,
+            ProjectSourceType::Folder,
+            $this->id,
+            WorkspaceMode::Direct,
+        );
+    }
+
+    /**
+     * The folder under its id when it is verified and ready.
+     */
+    public static function findReady(string $id): self|null
+    {
+        return self::query()->whereKey($id)->ready()->first();
+    }
+
+    /**
+     * The project's folder an agent may read now: verified and ready; none while it prepares, failed or was removed.
+     */
+    public static function findReadyOfProject(string $projectId): self|null
+    {
+        return self::query()->ofProject($projectId)->ready()->first();
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ready(Builder $query): void
+    {
+        $query->where('status', ProjectFolderStatus::Ready);
+    }
 
     /**
      * @param  Builder<self>  $query

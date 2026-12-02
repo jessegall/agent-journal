@@ -16,6 +16,7 @@ final readonly class ContainerStart
      * @param  array<string, string>  $hosts  each host name with the address it resolves to
      * @param  list<Mount>  $mounts
      * @param  array<string, string>  $labels  what the container is for, so it can be found by it again
+     * @param  string|null  $workingFolder  where the command starts, or the image's own when none is given
      */
     public function __construct(
         public string $image,
@@ -25,5 +26,6 @@ final readonly class ContainerStart
         public array $hosts = [],
         public array $mounts = [],
         public array $labels = [],
+        public string|null $workingFolder = null,
     ) {}
 }

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\View\Projects;
 
 use App\Agents\Enums\ProjectAccess;
+use App\Agents\Enums\ProjectAccessSetting;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
+use App\Models\Agents\AgentProjectGrant;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -21,6 +23,7 @@ final class ProjectAgentRow extends Data
         public readonly string $id,
         public readonly string $name,
         public readonly string $line,
+        public readonly ProjectAccessSetting $access,
     ) {}
 
     /**
@@ -32,6 +35,17 @@ final class ProjectAgentRow extends Data
             $agent->id,
             $agent->name,
             $change?->waitingLine() ?? $access->label(),
+            ProjectAccessSetting::from($access->value),
         );
+    }
+
+    /**
+     * An agent that works elsewhere or nowhere, with the access its grant in the shown project holds, off for none.
+     */
+    public static function outsideProject(Agent $agent, AgentProjectGrant|null $grant): self
+    {
+        $access = ProjectAccessSetting::ofGrant($grant);
+
+        return new self($agent->id, $agent->name, $grant?->access->label() ?? 'Off', $access);
     }
 }

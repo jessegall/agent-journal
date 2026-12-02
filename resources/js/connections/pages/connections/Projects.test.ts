@@ -20,10 +20,16 @@ const shop = { id: "p-shop", key: "shop", label: "Shop" };
 const reader: ProjectReader = {
     project: shop,
     assigned: {
-        agents: [{ id: "a-reader", name: "Reader", line: "Read only" }],
+        agents: [{ id: "a-reader", name: "Reader", line: "Read only", access: "read_only" }],
         page: 1,
         lastPage: 1,
     },
+    others: {
+        agents: [{ id: "a-writer", name: "Writer", line: "Off", access: "off" }],
+        page: 1,
+        lastPage: 1,
+    },
+    isGrantable: false,
 };
 
 describe("the Projects page", () => {
@@ -33,6 +39,14 @@ describe("the Projects page", () => {
         expect(view.get("[data-project-reader]").text()).toContain("Agents in this project");
         expect(view.get("[data-project-agent]").text()).toContain("Reader");
         expect(view.get("[data-project-agent]").text()).toContain("Read only");
+    });
+
+    it("lets the owner set each agent's access once the project's folder is verified", () => {
+        const view = mount(Projects, { props: { projects: [shop], shown: { ...reader, isGrantable: true }, exports: [] } });
+
+        expect(view.get("[data-project-others]").text()).toContain("Writer");
+        expect(view.find("[data-project-grant='a-writer']").exists()).toBe(true);
+        expect(view.find("[data-project-grant='a-reader']").exists()).toBe(true);
     });
 
     it("shows that there is no project yet", () => {

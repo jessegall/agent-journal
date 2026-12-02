@@ -488,6 +488,15 @@ final class AgentSession extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
+    protected function staying(Builder $query): void
+    {
+        $query->where('status', SessionStatus::Active)->whereNull('departure_requested_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
     protected function ids(Builder $query): void
     {
         $query->select('id');

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Docker;
 
 use App\Projects\Enums\ProjectFolderOperationType;
-use App\Projects\ProjectFolderManagerService;
+use App\Projects\ProjectFolderService;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -16,7 +16,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  * when the folder is read back after a lost answer.
  */
 #[TimeLimit(seconds: 600, reason: 'A first run builds the project manager image; later runs reuse its cache.')]
-final class ProjectFolderManagerServiceTest extends DockerTestCase
+final class ProjectFolderServiceTest extends DockerTestCase
 {
     private string $volume;
 
@@ -38,7 +38,7 @@ final class ProjectFolderManagerServiceTest extends DockerTestCase
     #[Test]
     public function a_prepared_folder_is_read_back_with_the_same_receipt(): void
     {
-        $manager = $this->app->make(ProjectFolderManagerService::class);
+        $manager = $this->app->make(ProjectFolderService::class);
 
         $prepared = $manager->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
         $readBack = $manager->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-1', 'operation-1', 1);
@@ -54,7 +54,7 @@ final class ProjectFolderManagerServiceTest extends DockerTestCase
     #[Test]
     public function a_folder_marked_for_another_folder_is_refused(): void
     {
-        $manager = $this->app->make(ProjectFolderManagerService::class);
+        $manager = $this->app->make(ProjectFolderService::class);
         $manager->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
 
         $other = $manager->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-2', 'operation-2', 1);
@@ -65,7 +65,7 @@ final class ProjectFolderManagerServiceTest extends DockerTestCase
     #[Test]
     public function a_folder_never_prepared_reads_back_as_unmarked(): void
     {
-        $readBack = $this->app->make(ProjectFolderManagerService::class)
+        $readBack = $this->app->make(ProjectFolderService::class)
             ->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-1', 'operation-1', 1);
 
         $this->assertSame('marker_missing', $readBack->diagnostic);

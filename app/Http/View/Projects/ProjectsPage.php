@@ -79,6 +79,11 @@ final class ProjectsPage extends Data
         return ProjectReader::from([
             'project' => $project,
             'assigned' => ProjectAgentList::inProject($assigned, $changes, $project->id),
+            'others' => ProjectAgentList::outsideProject(
+                Agent::findListedOutsideProject($project->id, $this->request->otherPage()),
+                $project->id,
+            ),
+            'isGrantable' => ProjectFolder::findReadyOfProject($project->id) !== null,
         ]);
     }
 

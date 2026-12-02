@@ -4,13 +4,16 @@ import ListPager from "@library/ListPager";
 import SettingGroup from "@library/SettingGroup";
 import SettingRow from "@library/SettingRow";
 import type { ProjectReader } from "@library/CoreTypes";
+import ProjectWorkspacePicker from "./ProjectWorkspacePicker.vue";
 
 /**
- * One project read beside the list: the agents working in it, each with how it holds the project.
+ * One project read beside the list: the agents working in it and the other agents, each page on its own; on a project
+ * whose folder is verified the owner sets each agent's access there.
  */
 const props = defineProps<{ reader: ProjectReader }>();
 const project = computed(() => props.reader.project);
 const assigned = computed(() => props.reader.assigned);
+const others = computed(() => props.reader.others);
 </script>
 
 <template>
@@ -23,10 +26,29 @@ const assigned = computed(() => props.reader.assigned);
             </template>
             <SettingGroup label="Agents in this project">
                 <template v-for="agent in assigned.agents" :key="agent.id">
-                    <SettingRow :title="agent.name" :hint="agent.line" data-project-agent />
+                    <template v-if="reader.isGrantable">
+                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" />
+                    </template>
+                    <template v-else>
+                        <SettingRow :title="agent.name" :hint="agent.line" data-project-agent />
+                    </template>
                 </template>
             </SettingGroup>
             <ListPager :page="assigned.page" :last-page="assigned.lastPage" parameter="assignedPage" />
         </section>
+        <template v-if="reader.isGrantable">
+            <section data-project-others>
+                <h3 class="mb-2 font-medium">Other agents</h3>
+                <template v-if="others.agents.length === 0">
+                    <p class="text-small text-text-3">Every agent works in this project.</p>
+                </template>
+                <SettingGroup label="Other agents">
+                    <template v-for="agent in others.agents" :key="agent.id">
+                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" />
+                    </template>
+                </SettingGroup>
+                <ListPager :page="others.page" :last-page="others.lastPage" parameter="otherPage" />
+            </section>
+        </template>
     </article>
 </template>

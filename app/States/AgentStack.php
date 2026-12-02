@@ -9,9 +9,12 @@ use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
 use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Drivers\Hooks\Enums\AnswerType;
+use App\States\Contracts\AcknowledgesContextLines;
 use App\States\Contracts\FrameFactory;
 use App\States\Contracts\Work\BaseState;
+use App\States\Contracts\Work\PassiveState;
 use App\States\Contracts\Work\WorkHold;
+use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
 use App\States\Declarations\StateMethods;
 use App\States\Exceptions\BottomStateCannotFinish;
@@ -19,6 +22,7 @@ use App\States\Exceptions\InvalidHookAnswer;
 use App\States\Exceptions\MissingBottomState;
 use App\States\Exceptions\StackTooDeep;
 use App\States\Frames\Frame;
+use App\States\Values\ContextReceipt;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Storage\FrameRecords;
@@ -66,6 +70,7 @@ final readonly class AgentStack implements HookDecider
         $context = [];
         $messages = [];
         $effects = [];
+        $receipts = [];
         $stack = $this;
         $highest = null;
 
@@ -96,6 +101,10 @@ final readonly class AgentStack implements HookDecider
                 if ($line instanceof MessageLine) {
                     $messages[] = $words;
                 }
+
+                if ($line instanceof ContextLine && $line->receiptKey !== null) {
+                    $receipts[] = new ContextReceipt($words, $line->receiptKey);
+                }
             }
 
             if ($decision->answerType() === AnswerType::Delegate) {
@@ -110,7 +119,7 @@ final readonly class AgentStack implements HookDecider
                 return new HookAnswer($decision, $context, $steps, $stack, $messages, [
                     ...$effects,
                     ...$stack->lifecycleEffectsSince($before),
-                ]);
+                ], $receipts);
             }
 
             $highest ??= $decision;
@@ -119,17 +128,33 @@ final readonly class AgentStack implements HookDecider
         return new HookAnswer($highest ?? Decision::allow(), $context, $steps, $stack, $messages, [
             ...$effects,
             ...$stack->lifecycleEffectsSince($before),
-        ]);
+        ], $receipts);
     }
 
     /**
-     * Whether the agent rests: nothing above its base, the base states every session holds.
+     * Whether the agent rests: nothing live above its base but passive states, such as the project it works in.
      */
     public function isResting(): bool
     {
-        $top = $this->top();
+        foreach (array_reverse($this->frames) as $frame) {
+            if ($frame->isLive() && ! $frame->state instanceof PassiveState) {
+                return $frame->isBottom() || $frame->state instanceof BaseState;
+            }
+        }
 
-        return $top->isBottom() || $top->state instanceof BaseState;
+        return true;
+    }
+
+    /**
+     * Notifies each live state that gives context lines with receipts that the reply held the line of this key.
+     */
+    public function acknowledgeContextLine(string $receiptKey): void
+    {
+        foreach ($this->frames as $frame) {
+            if ($frame->isLive() && $frame->state instanceof AcknowledgesContextLines) {
+                $frame->state->acknowledgeContextLine($receiptKey);
+            }
+        }
     }
 
     /**

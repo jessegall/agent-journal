@@ -23,6 +23,15 @@ final readonly class SaveCall implements Pipe
     public function handle(RenderedCall $rendered): DriverReply
     {
         $answer = $rendered->answer;
+
+        // Only a line the reply really holds is acknowledged, on this same stack before it is saved; a replay of the
+        // call returns the saved reply and never reaches here, so nothing is acknowledged twice.
+        foreach ($answer->receipts as $receipt) {
+            if ($receipt->isHeldBy($rendered->reply->stdout)) {
+                $answer->stack->acknowledgeContextLine($receipt->receiptKey);
+            }
+        }
+
         $rendered->row->saveFrames($answer->stack->records(), $this->types->ticking());
         $call = new HookCall();
 

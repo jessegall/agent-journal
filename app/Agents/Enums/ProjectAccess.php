@@ -18,6 +18,17 @@ enum ProjectAccess: string
     }
 
     /**
+     * The access as words in a sentence the agent reads, such as "Your access is read only".
+     */
+    public function words(): string
+    {
+        return match ($this) {
+            self::ReadOnly => 'read only',
+            self::Writable => 'writable',
+        };
+    }
+
+    /**
      * The words the user reads for it beside the agent that holds it, as the Assign choice names it.
      */
     public function label(): string

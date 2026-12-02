@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Commands\EditProjectGrant;
+
+use App\Agents\AgentCreation;
+use App\Agents\Enums\ProjectAccessSetting;
+use App\Bus\Contracts\CommandHandler;
+use App\Events\Connections\ProjectAccessChangeRequested;
+use App\Exceptions\ModelMissing;
+use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectGrant;
+use App\Models\Projects\ProjectFolder;
+use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\ProjectService;
+
+/**
+ * Sets the agent's access to the project once every holder let the change pass: off revokes its grant, read only
+ * grants the verified folder, and an agent with no project works in it from then on.
+ */
+final readonly class EditProjectGrantHandler implements CommandHandler
+{
+    public function __construct(private ProjectService $projects) {}
+
+    public function handle(EditProjectGrantCommand $command): void
+    {
+        if ($command->access === ProjectAccessSetting::Writable) {
+            throw ProjectFolderRefused::writesNotOffered();
+        }
+
+        $folder = ProjectFolder::findReadyOfProject($command->projectId)
+            ?? throw ProjectFolderRefused::notReady($command->projectId);
+
+        $agent = Agent::findWithId($command->agentId)->getOrThrow(ModelMissing::for(Agent::class, $command->agentId));
+        $grant = AgentProjectGrant::findOneOfAgentIn($agent->id, $command->projectId);
+
+        if (ProjectAccessSetting::ofGrant($grant) === $command->access) {
+            return;
+        }
+
+        $this->projects->ask(new ProjectAccessChangeRequested($command->projectId, $agent->id, $command->access));
+
+        if ($command->access === ProjectAccessSetting::Off) {
+            $grant?->revoke();
+
+            return;
+        }
+
+        AgentCreation::grant($agent, $folder->resolveWorkspace(), $command->access->grantedAccess());
+    }
+}

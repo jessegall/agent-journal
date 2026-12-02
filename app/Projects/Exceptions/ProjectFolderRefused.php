@@ -11,7 +11,8 @@ use App\Engine\Enums\RefusalCode;
 use RuntimeException;
 
 /**
- * A folder that cannot be connected: the installation does not export it, or another project holds it.
+ * A folder that cannot be connected or granted: the installation does not export it, another project holds it, it is
+ * not verified and ready yet, or the access asked for is not offered yet.
  */
 final class ProjectFolderRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {
@@ -30,6 +31,16 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
     public static function exportTaken(string $export): self
     {
         return new self("The exported folder {$export} already belongs to another project.", RefusalCode::Conflict);
+    }
+
+    public static function notReady(string $projectId): self
+    {
+        return new self("The folder of project {$projectId} is not verified and ready, so no agent may be granted it yet.", RefusalCode::Unavailable);
+    }
+
+    public static function writesNotOffered(): self
+    {
+        return new self('An exported folder is offered read only for now: writable access comes once it is qualified.', RefusalCode::Unavailable);
     }
 
     public function refusalCode(): RefusalCode

@@ -9,6 +9,7 @@ use App\Concerns\InsertsAbsentRows;
 use App\Concerns\Linkable;
 use App\Events\Sessions\SessionTurnRecorded;
 use App\Exceptions\StartRefused;
+use App\Models\Agents\AgentSession;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Data\TurnRequest;
@@ -164,7 +165,47 @@ final class SessionTurn extends JournalModel implements ReadableModel
         return self::query()->liveOf($sessionId)->first();
     }
 
+    /**
+     * Whether the session had a turn admitted.
+     */
+    public static function hasTurnsOf(string $sessionId): bool
+    {
+        return self::query()->ofSession($sessionId)->exists();
+    }
+
+    /**
+     * The ids of the sessions that had a turn admitted, are still running and were not asked to leave.
+     *
+     * @return list<string>
+     */
+    public static function resolveAdmittedLiveSessionIds(): array
+    {
+        $ids = self::query()->inLiveSessions()->pluck('session_id')->map(strval(...))->all();
+
+        return array_values(array_unique($ids));
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofSession(Builder $query, string $sessionId): void
+    {
+        $query->where('session_id', $sessionId);
+    }
+
+    /**
+     * Turns of sessions that are still running and were not asked to leave.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inLiveSessions(Builder $query): void
+    {
+        $query->whereIn('session_id', AgentSession::query()->staying()->ids());
+    }
 
     /**
      * @param  Builder<self>  $query

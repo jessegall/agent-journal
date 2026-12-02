@@ -25,6 +25,7 @@ use App\Models\Messages\Message;
 use App\Models\Profiles\Profile;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
+use App\Models\Projects\ProjectFolder;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
@@ -467,6 +468,20 @@ final class TestJournal
         $this->app['config']->set('project-exports.list', $list);
 
         return $this;
+    }
+
+    /**
+     * The exported folder connected as a project under the label and verified ready, as its preparation settles it;
+     * it is given back, its project named by the label.
+     */
+    public function readyFolder(string $exportId, string $label): ProjectFolder
+    {
+        $project = Project::create("folder-{$exportId}", $label);
+        Environment::createForDefault($project);
+        $folder = ProjectFolder::create($project, $exportId) ?? throw FixtureRefused::exportTaken($exportId);
+        $folder->verify($folder->operation_id, $folder->generation, "identity-{$exportId}");
+
+        return $folder;
     }
 
     /**

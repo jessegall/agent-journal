@@ -253,10 +253,10 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     public static function findBeforeOf(
         MessageParticipant $reader,
         string $inboxId,
-        int $beforeNumber,
+        int $number,
         int $limit,
     ): Collection {
-        return self::query()->historyOf($reader, $inboxId)->numberedBelow($beforeNumber)->limit($limit)->get();
+        return self::query()->historyOf($reader, $inboxId)->numberedBelow($number)->limit($limit)->get();
     }
 
     // ----------[ Scopes ]----------

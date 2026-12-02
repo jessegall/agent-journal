@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Connections\ConnectionsOwnerCheck;
 use App\Http\Controllers\Connections\ConnectProjectFolderController;
+use App\Http\Controllers\Connections\EditProjectGrantController;
 use App\Http\Controllers\Connections\ProjectsController;
 use App\Navigation\DeclaredPages;
 use Illuminate\Support\Facades\Route;
@@ -15,5 +16,8 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::post('connections/projects/connect', ConnectProjectFolderController::class)
         ->name('connections.projects.connect')
+        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+    Route::patch('connections/projects/{project}/grants/{agent}', EditProjectGrantController::class)
+        ->name('connections.projects.grants.edit')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
 });

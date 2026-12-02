@@ -36,7 +36,7 @@ final class ProjectAgentList extends Data
      */
     public static function inProject(LengthAwarePaginator $page, array $changes, string $projectId): self
     {
-        $grants = AgentProjectGrant::findOfAgents(array_values(array_map(fn (Agent $agent) => $agent->id, $page->items())));
+        $grants = self::grantsOf($page);
 
         return new self(
             array_map(
@@ -50,5 +50,37 @@ final class ProjectAgentList extends Data
             $page->currentPage(),
             $page->lastPage(),
         );
+    }
+
+    /**
+     * The agents that work elsewhere or nowhere, each with its grant in the project, off where it holds none.
+     *
+     * @param  LengthAwarePaginator<int, Agent>  $page
+     */
+    public static function outsideProject(LengthAwarePaginator $page, string $projectId): self
+    {
+        $grants = self::grantsOf($page);
+
+        return new self(
+            array_map(
+                fn (Agent $agent) => ProjectAgentRow::outsideProject($agent, $grants[$agent->id][$projectId] ?? null),
+                array_values($page->items()),
+            ),
+            $page->currentPage(),
+            $page->lastPage(),
+        );
+    }
+
+    /**
+     * The grants of the page's agents, by agent and then by project.
+     *
+     * @param  LengthAwarePaginator<int, Agent>  $page
+     * @return array<string, array<string, AgentProjectGrant>>
+     */
+    private static function grantsOf(LengthAwarePaginator $page): array
+    {
+        $ids = array_values(array_map(fn (Agent $agent) => $agent->id, $page->items()));
+
+        return AgentProjectGrant::findOfAgents($ids);
     }
 }

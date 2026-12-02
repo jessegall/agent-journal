@@ -9,6 +9,7 @@ use App\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Docker\Data\BuildStepData;
 use App\Docker\Data\ContainerStateData;
 use App\Docker\Exceptions\ImageBuildFailed;
+use App\Docker\Exceptions\MountsRefused;
 use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
 use App\Docker\Values\Mount;
@@ -66,15 +67,17 @@ final readonly class DockerService implements DockerServiceContract
                 'Cmd' => $start->command,
                 'Env' => self::joined($start->environment, '='),
                 'Labels' => (object) $start->labels,
+                'WorkingDir' => $start->workingFolder ?? '',
                 'HostConfig' => [
                     'Init' => true,
                     'ExtraHosts' => self::joined($start->hosts, ':'),
-                    'Binds' => array_map(fn (Mount $mount) => $mount->bind(), $start->mounts),
+                    'Mounts' => array_map(fn (Mount $mount) => $mount->toEngine(), $start->mounts),
                 ],
             ])
             ->throw();
 
         $container = new Container($created->json('Id'), $start->name);
+        $this->assertMountsAsAsked($container, $start->mounts);
 
         $this->engine()->post("/containers/{$container->id}/start")->throw();
 
@@ -127,6 +130,26 @@ final readonly class DockerService implements DockerServiceContract
     public function removeContainer(string $containerId): void
     {
         $this->engine()->withQueryParameters(['force' => 'true'])->delete("/containers/{$containerId}")->throw();
+    }
+
+    /**
+     * Compares the mounts Docker made with the ones asked for before the container starts; a missing or unexpected one
+     * removes the container, so a command never runs with a folder it was not given or without one it was.
+     *
+     * @param  list<Mount>  $asked
+     *
+     * @throws MountsRefused
+     */
+    private function assertMountsAsAsked(Container $container, array $asked): void
+    {
+        $reported = $this->engine()->get("/containers/{$container->id}/json")->throw()->json('Mounts') ?? [];
+        $isEveryAskedMade = array_all($asked, fn (Mount $mount) => array_any($reported, $mount->isReportedAs(...)));
+
+        if (count($reported) !== count($asked) || ! $isEveryAskedMade) {
+            $this->removeContainer($container->id);
+
+            throw MountsRefused::forContainer($container->name);
+        }
     }
 
     /**

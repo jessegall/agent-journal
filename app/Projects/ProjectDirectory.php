@@ -11,6 +11,7 @@ use App\Agents\Enums\AccessType;
 use App\Models\Agents\Agent;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
+use App\Models\Projects\ProjectFolder;
 use App\Policies\AgentPolicy;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\ProjectDirectory as ProjectDirectoryContract;
@@ -203,7 +204,24 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
     ): ProjectWorkspace {
         return match ($sourceType) {
             ProjectSourceType::Installation => $this->installationWorkspace($sourceId, $mode, $admits),
+            ProjectSourceType::Folder => $this->folderWorkspace($sourceId, $mode, $admits),
         };
+    }
+
+    /**
+     * The verified folder of an exported project, worked in directly; its worktrees come once they are qualified.
+     *
+     * @throws ProjectLocationRefused
+     */
+    private function folderWorkspace(string $folderId, WorkspaceMode $mode, callable $admits): ProjectWorkspace
+    {
+        $folder = ProjectFolder::findReady($folderId);
+
+        if ($folder === null || $mode !== WorkspaceMode::Direct || ! $admits($folder->project_id)) {
+            throw ProjectLocationRefused::inaccessible();
+        }
+
+        return $folder->resolveWorkspace();
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\AgentSession;
 use App\Models\Sessions\SessionTurn;
 use App\Models\Sessions\TurnOriginReceipt;
+use App\Projects\ProjectService;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
 
@@ -17,6 +18,8 @@ use App\Sessions\Enums\TurnAdmission;
  */
 final readonly class StartTurnHandler implements CommandHandler
 {
+    public function __construct(private ProjectService $projects) {}
+
     public function handle(StartTurnCommand $command): TurnAdmission
     {
         $request = $command->request;
@@ -42,6 +45,7 @@ final readonly class StartTurnHandler implements CommandHandler
         }
 
         $session->startTurn();
+        $this->projects->admit($session);
 
         return TurnAdmission::Admitted;
     }
