@@ -35,12 +35,18 @@ final class EditPlanTool extends PlanWriteTool
 
     protected function command(ToolArguments $arguments): EditPlanCommand
     {
+        $planId = $arguments->ulid('plan_id');
+        $expectedRevision = $arguments->positiveInteger('expected_revision');
+        $title = $arguments->optionalText('title');
+        $brief = $arguments->optionalText('brief');
+        $type = $arguments->optionalEnum('type', PlanType::class);
+
         return new EditPlanCommand(
-            $arguments->ulid('plan_id'),
-            $arguments->positiveInteger('expected_revision'),
-            $arguments->optionalText('title'),
-            $arguments->optionalText('brief'),
-            $arguments->optionalEnum('type', PlanType::class),
+            $planId,
+            $expectedRevision,
+            $title,
+            $brief,
+            $type,
         );
     }
 

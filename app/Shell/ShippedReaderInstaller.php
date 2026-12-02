@@ -73,8 +73,10 @@ final readonly class ShippedReaderInstaller
      */
     public function install(ToolVersions $installed, string $folder, Project $project): array
     {
+        $selection = ProjectSelection::of($project->id);
+
         return $this->projects->within(
-            ProjectSelection::of($project->id),
+            $selection,
             fn () => $this->installMatching($installed, $folder),
         );
     }
@@ -102,16 +104,20 @@ final readonly class ShippedReaderInstaller
     {
         $core = $this->coreRule($reader);
 
+        $bindingDigest = hash('sha256', $reader->invocation);
+
         $requestId = $this->commands->run(new OpenCommandRequestCommand(
             $reader->invocation,
-            hash('sha256', $reader->invocation),
+            $bindingDigest,
             $reader->invocation,
             $folder,
             RequestPauseReason::ReaderRequired,
         ));
 
+        $rule = $this->replacingRule($reader, $core);
+
         $proposed = new ProposedRule(
-            $this->replacingRule($reader, $core),
+            $rule,
             "Core ships a reader proven on {$reader->tool} {$reader->version} ({$reader->versionSource}).",
             [RuleExample::positive($reader->invocation, $core->classes)],
         );

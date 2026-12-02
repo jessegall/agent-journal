@@ -43,8 +43,10 @@ final readonly class ScriptCompiler
                 $policy,
             );
 
+            $entry = $context->compileBlock($handler->statements);
+
             $handlerEntries[$trigger->token] = new ScriptHandler(
-                $context->compileBlock($handler->statements),
+                $entry,
                 $policy,
                 $handler->source,
             );

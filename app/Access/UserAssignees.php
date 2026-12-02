@@ -92,9 +92,12 @@ final readonly class UserAssignees implements AssigneeProvider
         sort($ids);
         $shownIds = array_slice($ids, 0, $page->limit);
 
+        $names = $this->names(array_map(fn (string $id) => new AssigneeIdentity(User::storedType(), $id), $shownIds));
+        $nextAfterId = $this->nextAfterId($shownIds, count($ids) > $page->limit);
+
         return new CursorPage(
-            $this->names(array_map(fn (string $id) => new AssigneeIdentity(User::storedType(), $id), $shownIds)),
-            $this->nextAfterId($shownIds, count($ids) > $page->limit),
+            $names,
+            $nextAfterId,
         );
     }
 

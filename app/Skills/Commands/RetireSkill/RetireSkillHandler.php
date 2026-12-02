@@ -18,10 +18,9 @@ final readonly class RetireSkillHandler implements CommandHandler
     {
         $skillId = $command->skill;
 
-        return $this->writes->once($command->requestId, hash(
-            'sha256',
-            "retire|{$skillId}|{$command->expectedRevision}",
-        ), function () use ($command, $skillId) {
+        $inputDigest = hash('sha256', "retire|{$skillId}|{$command->expectedRevision}");
+
+        return $this->writes->once($command->requestId, $inputDigest, function () use ($command, $skillId) {
             $skill = Skill::findLockedVisible($skillId);
             $skill->assertWritableAt($command->expectedRevision);
 

@@ -26,10 +26,9 @@ final readonly class CopySkillHandler implements CommandHandler
     {
         $key = SkillKey::fromString($command->key);
 
-        return $this->writes->once($command->requestId, hash(
-            'sha256',
-            "copy|{$command->sourceKey}|{$key->key}",
-        ), function () use ($key, $command) {
+        $inputDigest = hash('sha256', "copy|{$command->sourceKey}|{$key->key}");
+
+        return $this->writes->once($command->requestId, $inputDigest, function () use ($key, $command) {
             if (! $key->isUserAuthored()) {
                 throw SkillDeclarationInvalid::reservedKey(SkillOwner::STORED, $key->key);
             }
@@ -42,10 +41,13 @@ final readonly class CopySkillHandler implements CommandHandler
             $draft = $source->copyDraft();
             $author = $this->writes->author();
 
+            $skill = Skill::create($key, $author, SkillContextReader::ENVIRONMENT);
+            $condition = $this->writes->checkedCondition($key->key, $draft);
+
             return $this->writes->appendRevision(
-                Skill::create($key, $author, SkillContextReader::ENVIRONMENT),
+                $skill,
                 $draft,
-                $this->writes->checkedCondition($key->key, $draft),
+                $condition,
                 $author,
                 $source->key->key,
                 $source->rendered->digest,

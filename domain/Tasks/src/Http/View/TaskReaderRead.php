@@ -57,14 +57,22 @@ final readonly class TaskReaderRead
 
     public function read(string $taskId, TaskRequest $input): TaskReaderData
     {
+        $details = $this->tasks->details($taskId, ReadView::Context);
+        $actions = $this->actionsOf($taskId);
+        $comments = $this->comments->list(new RecordIdentity(Task::linkType(), $taskId), $input->commentsPage());
+        $planLabel = $this->holders->labelOf(new RecordIdentity(Task::linkType(), $taskId));
+        $logs = $this->logsOf($input, $taskId);
+        $proofs = $this->proofsOf($input, $taskId);
+        $waits = $this->waitsOf($taskId);
+
         return TaskReaderData::fromDetails(
-            $this->tasks->details($taskId, ReadView::Context),
-            $this->actionsOf($taskId),
-            $this->comments->list(new RecordIdentity(Task::linkType(), $taskId), $input->commentsPage()),
-            $this->holders->labelOf(new RecordIdentity(Task::linkType(), $taskId)),
-            $this->logsOf($input, $taskId),
-            $this->proofsOf($input, $taskId),
-            $this->waitsOf($taskId),
+            $details,
+            $actions,
+            $comments,
+            $planLabel,
+            $logs,
+            $proofs,
+            $waits,
             $input->isAskingForWaits() ? $this->waitActionsOf($input, $taskId) : Optional::create(),
         );
     }
@@ -190,7 +198,7 @@ final readonly class TaskReaderRead
             default => null,
         };
 
-        return TaskActionsData::from(array_filter([
+        $payloads = array_filter([
             'offersStart' => $offersStart,
             'canStart' => $offersStart && $startReason === null,
             'canBlock' => $canEditRun && $task->status === TaskStatus::Started,
@@ -198,6 +206,8 @@ final readonly class TaskReaderRead
             'canFinish' => $canEditRun && $task->status === TaskStatus::Started,
             'runNumber' => $task->run_number,
             'startReason' => $startReason,
-        ], fn (mixed $actionValue) => $actionValue !== null));
+        ], fn (mixed $actionValue) => $actionValue !== null);
+
+        return TaskActionsData::from($payloads);
     }
 }

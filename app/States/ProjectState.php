@@ -133,9 +133,11 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
             return Decision::delegate();
         }
 
-        return new ContextLine(AgentText::of('core.projects.arrived', [
+        $agentText = AgentText::of('core.projects.arrived', [
             'folder' => $this->folder,
             'access' => ProjectAccess::from($this->access)->words(),
-        ]), self::RECEIPT_KEY);
+        ]);
+
+        return new ContextLine($agentText, self::RECEIPT_KEY);
     }
 }

@@ -22,9 +22,11 @@ final readonly class AgentToolCallLoader
             Agent::findWithId($input->agentId)->getOrThrow(ModelMissing::for(Agent::class, $input->agentId)),
         );
 
+        $orThrow = AgentToolCall::findOf($agent, $input->callId)
+            ->getOrThrow(ModelMissing::for(AgentToolCall::class, $input->callId));
+
         return AgentToolCallDetailData::fromAgentToolCall(
-            AgentToolCall::findOf($agent, $input->callId)
-                ->getOrThrow(ModelMissing::for(AgentToolCall::class, $input->callId)),
+            $orThrow,
         );
     }
 }

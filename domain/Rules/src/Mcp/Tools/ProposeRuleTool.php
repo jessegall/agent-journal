@@ -41,9 +41,12 @@ final class ProposeRuleTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): ProposeRuleCommand
     {
+        $text = $arguments->text('text');
+        $reason = $arguments->text('reason');
+
         return new ProposeRuleCommand(
-            $arguments->text('text'),
-            $arguments->text('reason'),
+            $text,
+            $reason,
             $this->projectId(),
             $arguments->optionalUlid('replaces_rule_id'),
         );

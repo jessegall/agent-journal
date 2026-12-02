@@ -23,10 +23,9 @@ final readonly class CreateSkillHandler implements CommandHandler
         $key = SkillKey::fromString($command->key);
         $draft = $command->draft;
 
-        return $this->writes->once($command->requestId, hash(
-            'sha256',
-            $key->key.'|'.$draft->digest(),
-        ), function () use ($key, $draft) {
+        $inputDigest = hash('sha256', $key->key.'|'.$draft->digest());
+
+        return $this->writes->once($command->requestId, $inputDigest, function () use ($key, $draft) {
             if (! $key->isUserAuthored()) {
                 throw SkillDeclarationInvalid::reservedKey(SkillOwner::STORED, $key->key);
             }
@@ -38,8 +37,10 @@ final readonly class CreateSkillHandler implements CommandHandler
             $condition = $this->writes->checkedCondition($key->key, $draft);
             $author = $this->writes->author();
 
+            $skill = Skill::create($key, $author, SkillContextReader::ENVIRONMENT);
+
             return $this->writes->appendRevision(
-                Skill::create($key, $author, SkillContextReader::ENVIRONMENT),
+                $skill,
                 $draft,
                 $condition,
                 $author,

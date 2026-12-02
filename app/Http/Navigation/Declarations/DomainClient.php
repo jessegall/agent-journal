@@ -162,8 +162,10 @@ final readonly class DomainClient
             ->map(fn (DeclaredType $type) => $type->name())
             ->getOrElse('');
 
+        $ownedDataClass = $this->ownedDataClass($declaration, $reader, $input);
+
         return new LoaderTypes(
-            $this->ownedDataClass($declaration, $reader, $input),
+            $ownedDataClass,
             $this->ownedDataClass($declaration, $reader, $answer),
         );
     }

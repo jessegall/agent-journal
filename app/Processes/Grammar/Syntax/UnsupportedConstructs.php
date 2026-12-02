@@ -44,8 +44,10 @@ final readonly class UnsupportedConstructs
         }
 
         if ($construct->needsClosing()) {
+            $agentText = AgentText::of('core.shell.not_closed_by', ['opener' => $opener, 'terminator' => $terminator]);
+
             throw ShellGrammarStopped::invalid(
-                AgentText::of('core.shell.not_closed_by', ['opener' => $opener, 'terminator' => $terminator]),
+                $agentText,
                 $start,
             );
         }

@@ -24,10 +24,12 @@ final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
         $this->runs->hold($command->runId);
         $configurations = ShareGatewayConfiguration::findLockedAllById(Share::resolveReopenableConfigurations());
 
-        $waiting = ShareGatewayOperation::resolveConfigurationsWaitingToOpen(array_map(
+        $ids = array_map(
             fn (ShareGatewayConfiguration $configuration) => $configuration->id,
             $configurations,
-        ));
+        );
+
+        $waiting = ShareGatewayOperation::resolveConfigurationsWaitingToOpen($ids);
 
         $reopenable = [];
 

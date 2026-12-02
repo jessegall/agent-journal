@@ -32,9 +32,11 @@ final readonly class ReportNotificationTarget implements NotificationTargetLooku
         $numbers = array_map(intval(...), array_values(array_filter($ids, ctype_digit(...))));
         $reports = Report::query()->sharedPublished()->withAnyNumber($numbers)->get();
 
-        $filers = $this->labels->labelsFor(array_values($reports->map(
+        $actors = array_values($reports->map(
             fn (Report $report) => ActorReference::fromStored($report->creator_type, $report->creator_id),
-        )->all()));
+        )->all());
+
+        $filers = $this->labels->labelsFor($actors);
 
         $links = [];
 

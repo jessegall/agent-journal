@@ -51,12 +51,14 @@ final readonly class QuestionNotificationTarget implements NotificationTargetLoo
                 continue;
             }
 
+            $url = $this->pages->addressOf(self::CHAT_PAGE, [
+                'inbox' => $question->inboxId,
+                ProjectSelection::ADDRESS_PARAMETER => $question->projectId,
+            ]);
+
             $links[$question->id] = new NotificationLink(
                 $question->firstLine,
-                $this->pages->addressOf(self::CHAT_PAGE, [
-                    'inbox' => $question->inboxId,
-                    ProjectSelection::ADDRESS_PARAMETER => $question->projectId,
-                ]),
+                $url,
             );
         }
 

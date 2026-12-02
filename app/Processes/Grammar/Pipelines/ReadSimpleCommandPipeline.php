@@ -36,14 +36,16 @@ final readonly class ReadSimpleCommandPipeline implements CommandReader, Pipelin
 
     public function pipes(): array
     {
+        $steps = Step::conditional(
+            fn (SimpleCommandDraft $command) => $command->isAtRedirect(),
+            then: AttachRedirectToSimpleCommand::class,
+            else: AttachWordToSimpleCommand::class
+        );
+
         return [
             OpenSimpleCommandNode::class,
             Step::repeated(
-                Step::conditional(
-                    fn (SimpleCommandDraft $command) => $command->isAtRedirect(),
-                    then: AttachRedirectToSimpleCommand::class,
-                    else: AttachWordToSimpleCommand::class
-                ),
+                $steps,
                 while: fn (SimpleCommandDraft $command) => $command->continues()
             ),
             CloseSimpleCommandNode::class,

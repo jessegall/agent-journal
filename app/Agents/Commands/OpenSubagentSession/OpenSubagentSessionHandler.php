@@ -29,11 +29,14 @@ final readonly class OpenSubagentSessionHandler implements CommandHandler
         $session = AgentSession::findLiveOfJob($job->id) ?? $this->open($job);
         $job->markSessionOpened();
 
+        $originKey = SubagentOriginType::Brief->keyFor($job->id);
+        $prompt = Message::resolveBody($job->brief_message_id);
+
         $this->events->dispatch(new TurnWorkArrived(
             $job->child_agent_id,
             $session->id,
-            SubagentOriginType::Brief->keyFor($job->id),
-            Message::resolveBody($job->brief_message_id),
+            $originKey,
+            $prompt,
         ));
 
         return $session->id;

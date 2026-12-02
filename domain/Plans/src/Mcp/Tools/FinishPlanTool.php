@@ -33,10 +33,14 @@ final class FinishPlanTool extends PlanWriteTool
 
     protected function command(ToolArguments $arguments): FinishPlanCommand
     {
+        $planId = $arguments->ulid('plan_id');
+        $expectedRevision = $arguments->positiveInteger('expected_revision');
+        $note = $arguments->text('note');
+
         return new FinishPlanCommand(
-            $arguments->ulid('plan_id'),
-            $arguments->positiveInteger('expected_revision'),
-            $arguments->text('note'),
+            $planId,
+            $expectedRevision,
+            $note,
         );
     }
 

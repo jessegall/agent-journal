@@ -24,9 +24,11 @@ final readonly class ReadOutputTailHandler implements CommandHandler
         $attempt = PartRun::findLatestAttemptAt($run, $command->part);
         $tail = $this->output->tail($attempt, $command->stream, $command->lines);
 
+        $source = EvidenceSource::of($command->stream);
+
         $range = EvidenceRange::bytes(
             $attempt->id,
-            EvidenceSource::of($command->stream),
+            $source,
             $tail['before'],
             $tail['end'],
         );

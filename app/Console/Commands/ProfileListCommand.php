@@ -22,16 +22,18 @@ final class ProfileListCommand extends Command
     {
         $profiles = Profile::findListed(self::ROWS);
 
+        $rows = array_map(
+            fn (Profile $profile) => [
+                $profile->key,
+                $profile->label,
+                $profile->isRetired() ? 'retired' : 'current',
+            ],
+            $profiles,
+        );
+
         $this->table(
             ['Key', 'Label', 'State'],
-            array_map(
-                fn (Profile $profile) => [
-                    $profile->key,
-                    $profile->label,
-                    $profile->isRetired() ? 'retired' : 'current',
-                ],
-                $profiles,
-            ),
+            $rows,
         );
 
         return self::SUCCESS;

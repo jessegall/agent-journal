@@ -90,9 +90,11 @@ final readonly class TaskSearchProvider implements SearchProvider
      */
     private static function briefHit(Task $task, BodyMatch $match): SearchResult
     {
+        $excerpt = $match->excerpt(self::EXCERPT_CONTEXT_CHARACTERS);
+
         return SearchResult::shortened(
             "Task {$task->number} · {$task->title}",
-            $match->excerpt(self::EXCERPT_CONTEXT_CHARACTERS),
+            $excerpt,
             new RecordIdentity(Task::linkType(), $task->id),
             ScoreTier::BodyContains,
             new TaskBriefLocation($task->revision, $match->characterOffset)->location(),

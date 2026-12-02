@@ -29,18 +29,22 @@ final class TaskListResolver extends Resolver
     {
         $page = $this->tasks->list($this->request->filters()->toDomain());
 
+        $rows = array_map(fn (TaskCard $card) => new TaskRow(
+            $card->id,
+            $card->number,
+            $card->title,
+            $card->status,
+            $card->execution?->focusedBy->getOrElse(null),
+            $this->projects->labelFor($card->owner),
+        ), $page->cards);
+
+        $lastPage = max(1, (int) ceil($page->total / $page->page->size));
+
         return new TaskListView(
-            array_map(fn (TaskCard $card) => new TaskRow(
-                $card->id,
-                $card->number,
-                $card->title,
-                $card->status,
-                $card->execution?->focusedBy->getOrElse(null),
-                $this->projects->labelFor($card->owner),
-            ), $page->cards),
+            $rows,
             $page->total,
             $page->page->number,
-            max(1, (int) ceil($page->total / $page->page->size)),
+            $lastPage,
         );
     }
 }

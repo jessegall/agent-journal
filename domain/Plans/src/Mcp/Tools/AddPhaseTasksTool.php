@@ -36,10 +36,14 @@ final class AddPhaseTasksTool extends PlanWriteTool
 
     protected function command(ToolArguments $arguments): AddPhaseTasksCommand
     {
+        $phaseId = $arguments->ulid('phase_id');
+        $expectedRevision = $arguments->positiveInteger('expected_revision');
+        $taskIds = $arguments->ulids('task_ids');
+
         return new AddPhaseTasksCommand(
-            $arguments->ulid('phase_id'),
-            $arguments->positiveInteger('expected_revision'),
-            $arguments->ulids('task_ids'),
+            $phaseId,
+            $expectedRevision,
+            $taskIds,
         );
     }
 

@@ -88,10 +88,12 @@ final readonly class PlanOutline
     {
         $waiting = array_flip($this->waits->withWaitsAmong($taskIds));
 
+        $summaries = $this->tasks->summaries($taskIds);
+
         return array_map(
             fn (string $taskId, TaskSummary $summary) => PhaseTaskData::ofSummary($summary, isset($waiting[$taskId])),
             $taskIds,
-            $this->tasks->summaries($taskIds),
+            $summaries,
         );
     }
 }

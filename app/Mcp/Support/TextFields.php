@@ -63,13 +63,15 @@ final readonly class TextFields implements TextFieldsContract
         $name = array_keys($text)[$field];
         $chunk = TextChunk::of($text[$name], $position->offset, $position->characterOffset, self::CHUNK_BYTES);
 
+        $nextActions = $this->next($position, $chunk, $field, count($text), $selectorName);
+
         return ToolResult::succeeded([
             ...$summary,
             $name => $chunk->text,
             'text_field' => $name,
             'line_start' => $chunk->lineStart,
             'character_offset' => $chunk->characterStart,
-        ], $this->next($position, $chunk, $field, count($text), $selectorName));
+        ], $nextActions);
     }
 
     /**

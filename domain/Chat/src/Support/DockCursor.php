@@ -75,13 +75,15 @@ final readonly class DockCursor
 
     public function token(Encrypter $encrypter): string
     {
-        return $encrypter->encryptString(DockCursorData::from([
+        $toJson = DockCursorData::from([
             'viewer' => $this->viewer,
             'conversation' => $this->conversation,
             'assignedAt' => $this->assignedAt,
             'placementId' => $this->placementId,
             'hasEnded' => $this->hasEnded,
             'expires' => CarbonImmutable::now()->addMinutes(self::LIFETIME_MINUTES)->getTimestamp(),
-        ])->toJson());
+        ])->toJson();
+
+        return $encrypter->encryptString($toJson);
     }
 }

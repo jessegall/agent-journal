@@ -32,7 +32,7 @@ final class TaskWaitItemData extends Data
 
     public static function ofLink(TaskWaitLink $link, ActorNames $names): self
     {
-        return self::from(array_filter([
+        $payloads = array_filter([
             'type' => $link->number === null ? TaskWaitTargetType::Removed : TaskWaitTargetType::Task,
             'isSatisfied' => $link->isSatisfied,
             'number' => $link->number === null ? null : (string) $link->number,
@@ -41,6 +41,8 @@ final class TaskWaitItemData extends Data
             'skippedAt' => $link->skippedAt?->toIso8601String(),
             'skippedBy' => $link->skippedBy === null ? null : $names->nameOf($link->skippedBy) ?? 'Someone who is gone',
             'skipReason' => $link->skipReason,
-        ], fn (mixed $itemValue) => $itemValue !== null));
+        ], fn (mixed $itemValue) => $itemValue !== null);
+
+        return self::from($payloads);
     }
 }

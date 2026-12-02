@@ -41,10 +41,13 @@ final readonly class ShareGrants
         $consumed = $this->consume($owner, $previewId, $previewDigest);
         $this->assertLiveSlotFree();
 
+        $rootOwner = $this->shareable->ownerOf($consumed->root);
+        $expiresAt = $duration->deadlineFrom(CarbonImmutable::now());
+
         $share = Share::create(
             $consumed->root,
-            $this->shareable->ownerOf($consumed->root),
-            $duration->deadlineFrom(CarbonImmutable::now()),
+            $rootOwner,
+            $expiresAt,
             new ShareGrant(
                 $owner->actorId(),
                 $consumed->configuration->id,

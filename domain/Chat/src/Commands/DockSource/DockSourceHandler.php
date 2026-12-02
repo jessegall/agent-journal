@@ -30,10 +30,12 @@ final readonly class DockSourceHandler extends ChatCommandHandler
             return DockResult::of(DockOutcome::Present, $existing->id);
         }
 
+        $sourceOwner = $this->requests->ownerOf($source);
+
         $placement = DockPlacement::create(
             $inbox,
             $source,
-            $this->requests->ownerOf($source),
+            $sourceOwner,
             $command->presentation,
             $command->dispatchedBy(),
         );

@@ -48,38 +48,48 @@ final readonly class PolicyLookup
         $project = $proposal->overrideFor($profile->base);
         $this->assertKnownOperations($profile, $project);
 
+        $access = $this->access($profile, $project);
+        $stopConditions = $this->stopConditions($profile);
+        $execution = $this->execution($profile);
+
+        $provenance = ProfileProvenance::from([
+            'configuration_digest' => $configurationDigest,
+            'origins' => [
+                ['field' => 'preferredDriver', 'origin' => PolicyOriginType::Profile],
+                ['field' => 'access', 'origin' => self::originOf($project, $profile->override)],
+                [
+                    'field' => 'stopConditions',
+                    'origin' => $profile->stopConditions === []
+                    ? PolicyOriginType::GlobalDefault
+                    : PolicyOriginType::Profile,
+                ],
+                [
+                    'field' => 'execution',
+                    'origin' => $profile->container === null
+                    ? PolicyOriginType::GlobalDefault
+                    : PolicyOriginType::Profile,
+                ],
+                [
+                    'field' => 'delegation',
+                    'origin' => $profile->delegation->isDisabled()
+                    ? PolicyOriginType::GlobalDefault
+                    : PolicyOriginType::Profile,
+                ],
+            ],
+        ]);
+
         $start = new ProfileStartPolicy(
             $profile->preferredDriver,
-            $this->access($profile, $project),
-            $this->stopConditions($profile),
-            $this->execution($profile),
-            ProfileProvenance::from([
-                'configuration_digest' => $configurationDigest,
-                'origins' => [
-                    ['field' => 'preferredDriver', 'origin' => PolicyOriginType::Profile],
-                    ['field' => 'access', 'origin' => self::originOf($project, $profile->override)],
-                    [
-                        'field' => 'stopConditions',
-                        'origin' => $profile->stopConditions === []
-                        ? PolicyOriginType::GlobalDefault
-                        : PolicyOriginType::Profile,
-                    ],
-                    [
-                        'field' => 'execution',
-                        'origin' => $profile->container === null
-                        ? PolicyOriginType::GlobalDefault
-                        : PolicyOriginType::Profile,
-                    ],
-                    [
-                        'field' => 'delegation',
-                        'origin' => $profile->delegation->isDisabled()
-                        ? PolicyOriginType::GlobalDefault
-                        : PolicyOriginType::Profile,
-                    ],
-                ],
-            ]),
+            $access,
+            $stopConditions,
+            $execution,
+            $provenance,
             $profile->delegation,
         );
+
+        $authorization = BuiltInAuthorizations::for($profile->base, $this->policies->grantable())
+            ->without($profile->refusedGrants)
+            ->denying($this->applicationCommands($profile->key, $profile->refusedCommands));
 
         return new ProfileDefinition(
             $profile->key,
@@ -88,9 +98,7 @@ final readonly class PolicyLookup
             $profile->instructions,
             $profile->tier,
             $start,
-            BuiltInAuthorizations::for($profile->base, $this->policies->grantable())
-                ->without($profile->refusedGrants)
-                ->denying($this->applicationCommands($profile->key, $profile->refusedCommands)),
+            $authorization,
             $profile->instances,
             $profile->description,
         );
@@ -136,8 +144,10 @@ final readonly class PolicyLookup
 
         $this->assertWithinCeiling($profile, $rules);
 
+        $paths = self::roots($rules);
+
         return new AccessPolicy(
-            self::roots($rules),
+            $paths,
             $defaults->destinations,
             $defaults->processes,
             $grants,

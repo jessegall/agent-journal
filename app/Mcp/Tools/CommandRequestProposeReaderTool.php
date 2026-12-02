@@ -42,10 +42,14 @@ final class CommandRequestProposeReaderTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): ProposeReaderCommand
     {
+        $commandRequestId = $arguments->ulid('request');
+        $declarationRevision = $arguments->positiveInteger('declaration_revision');
+        $definition = $arguments->data('definition', ReaderDefinition::class);
+
         return new ProposeReaderCommand(
-            $arguments->ulid('request'),
-            $arguments->positiveInteger('declaration_revision'),
-            $arguments->data('definition', ReaderDefinition::class),
+            $commandRequestId,
+            $declarationRevision,
+            $definition,
         );
     }
 

@@ -24,9 +24,11 @@ final class BodyMatch extends Dto
      */
     public function excerpt(int $contextCharacters): string
     {
+        $start = max(0, $this->column - $contextCharacters);
+
         return mb_substr(
             $this->segment,
-            max(0, $this->column - $contextCharacters),
+            $start,
             SearchResult::EXCERPT_CHARACTER_LIMIT,
         );
     }

@@ -70,9 +70,11 @@ final readonly class ShellWordScanner
                 && ($character === '<' || $character === '>')
                 && $cursor->at($cursor->position + 1) === '('
                 && $cursor->position === $start) {
+                $readBalanced = $this->expansions->readBalanced($cursor, 'a process substitution');
+
                 $word->add(
                     $cursor->position,
-                    $this->expansions->readBalanced($cursor, 'a process substitution'),
+                    $readBalanced,
                 );
 
                 continue;

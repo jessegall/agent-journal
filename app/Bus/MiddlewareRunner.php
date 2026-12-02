@@ -47,11 +47,14 @@ final readonly class MiddlewareRunner
                 $name = $command::class;
                 $owner = $this->registry->ownerOf($name);
 
+                $isExported = $this->registry->isExported($name);
+                $isRepeatableRead = $this->registry->isRepeatableReadNeeded($name);
+
                 $call = CommandCall::of(
                     $command,
                     $owner,
-                    $this->registry->isExported($name),
-                    $this->registry->isRepeatableReadNeeded($name),
+                    $isExported,
+                    $isRepeatableRead,
                     $this->actors->hasActor() ? $this->actors->actor() : null,
                 );
 
@@ -159,8 +162,10 @@ final readonly class MiddlewareRunner
      */
     private function module(string $command, MiddlewareStage $stage): array
     {
+        $middleware = $this->registry->middlewareFor($command);
+
         $middlewareRegistrations = array_filter(
-            $this->registry->middlewareFor($command),
+            $middleware,
             fn (RegisteredMiddleware $entry) => $entry->runsIn($stage) && $this->isAvailable($entry->owner),
         );
 

@@ -73,8 +73,10 @@ final readonly class TaskActivityLookup implements TaskActivityResolverContract
         $checks = TaskCheck::findPageOf($taskId, $afterId, $size + 1);
         $shown = $checks->take($size);
 
+        $proofs = array_values($shown->map(fn (TaskCheck $check) => $check->proof)->all());
+
         return new TaskProofPage(
-            array_values($shown->map(fn (TaskCheck $check) => $check->proof)->all()),
+            $proofs,
             $checks->count() > $size ? $checks[$size - 1]->id : null,
         );
     }

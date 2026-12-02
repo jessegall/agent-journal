@@ -94,10 +94,12 @@ final class WorkAllowance implements WorkAllowanceContract
      */
     public function chargePolicyChecks(array $recordIds): void
     {
+        $count = count($recordIds);
+
         $this->spentPolicyChecks = self::charged(
             'policy checks',
             $this->spentPolicyChecks,
-            count($recordIds),
+            $count,
             $this->policyChecks,
         );
     }

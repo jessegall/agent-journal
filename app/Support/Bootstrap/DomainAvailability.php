@@ -52,9 +52,12 @@ final readonly class DomainAvailability implements DomainAvailabilityContract
             return new DomainStatus($owner, true, true, []);
         }
 
+        $snapshot = $this->currentSettings->resolver()->snapshot($this->settings->definition(SettingRegistry::CORE));
+        $domain = $this->domains->get($owner);
+
         return $this->statusIn(
-            $this->currentSettings->resolver()->snapshot($this->settings->definition(SettingRegistry::CORE)),
-            $this->domains->get($owner),
+            $snapshot,
+            $domain,
         );
     }
 

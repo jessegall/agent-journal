@@ -59,9 +59,11 @@ final readonly class SettingsWriter
             return $this->unchanged($record);
         }
 
+        $document = $record->document->withSetting(new EncodedEntry($setting->key(), $encodedSetting));
+
         return $this->revise(
             $record,
-            $record->document->withSetting(new EncodedEntry($setting->key(), $encodedSetting)),
+            $document,
             SettingTarget::Setting,
             $setting->key(),
         );
@@ -85,9 +87,11 @@ final readonly class SettingsWriter
             return $this->unchanged($record);
         }
 
+        $document = $record->document->withoutSetting($setting->key());
+
         return $this->revise(
             $record,
-            $record->document->withoutSetting($setting->key()),
+            $document,
             SettingTarget::Setting,
             $setting->key(),
         );
@@ -113,9 +117,11 @@ final readonly class SettingsWriter
             return $this->unchanged($record);
         }
 
+        $document = $record->document->withToggle(new EncodedEntry($group->key, $encodedToggle));
+
         return $this->revise(
             $record,
-            $record->document->withToggle(new EncodedEntry($group->key, $encodedToggle)),
+            $document,
             SettingTarget::Group,
             $group->key,
         );

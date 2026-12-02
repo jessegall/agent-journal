@@ -57,10 +57,12 @@ final readonly class RedirectFacts
                     AgentText::of('core.shell.redirect_target_dynamic'),
                 );
             } elseif ($endpoint !== null && $this->isUnknownDevice($endpoint)) {
+                $agentText = AgentText::of('core.shell.special_file', ['endpoint' => $endpoint]);
+
                 $unresolved[] = new UnresolvedFact(
                     UnresolvedType::UnsupportedSyntax,
                     $node->id,
-                    AgentText::of('core.shell.special_file', ['endpoint' => $endpoint]),
+                    $agentText,
                 );
             }
         }
@@ -93,6 +95,8 @@ final readonly class RedirectFacts
             ];
         }
 
+        $classes = $this->classesOf($redirect->type);
+
         return array_map(
             fn (CommandClass $class) => new ClassFact(
                 $class,
@@ -100,7 +104,7 @@ final readonly class RedirectFacts
                 new SyntaxOrigin('redirect'),
                 "The {$redirect->type->value} redirect uses {$endpoint}.",
             ),
-            $this->classesOf($redirect->type),
+            $classes,
         );
     }
 

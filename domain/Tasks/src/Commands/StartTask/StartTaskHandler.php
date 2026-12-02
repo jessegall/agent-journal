@@ -81,10 +81,12 @@ final readonly class StartTaskHandler extends TaskCommandHandler
             return;
         }
 
-        throw TaskWaitsUnmet::forTask($task->number, array_map(
+        $prerequisites = array_map(
             fn (TaskWaitLink $link) => $link->number === null ? 'a removed task' : "task {$link->number}",
             $unmet,
-        ));
+        );
+
+        throw TaskWaitsUnmet::forTask($task->number, $prerequisites);
     }
 
     /**

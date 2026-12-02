@@ -16,13 +16,17 @@ final readonly class TextSectionsController
 {
     public function __invoke(TextSectionsRequest $request, TextLookup $text, RecordLookup $records): JsonResponse
     {
+        $target = $request->target($records);
+
+        $sections = $text->sections(
+            $target,
+            $request->version(),
+            $request->afterSection(),
+            $request->pageSize(),
+        );
+
         return new JsonResponse(
-            $text->sections(
-                $request->target($records),
-                $request->version(),
-                $request->afterSection(),
-                $request->pageSize(),
-            ),
+            $sections,
         );
     }
 }

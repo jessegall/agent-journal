@@ -37,9 +37,12 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
         $parts = PartRun::query()->ofRuns($runs->modelKeys())->limit(5_000)->get();
         $chunks = OutputChunk::query()->ofPartRuns($parts->modelKeys())->limit(100_000)->get();
 
+        $runIds = array_values($runs->modelKeys());
+        $partRunIds = array_values($parts->modelKeys());
+
         $preview = new CleanPreview(
-            array_values($runs->modelKeys()),
-            array_values($parts->modelKeys()),
+            $runIds,
+            $partRunIds,
             (int) $chunks->sum('length'),
             ! $command->isPreview,
         );

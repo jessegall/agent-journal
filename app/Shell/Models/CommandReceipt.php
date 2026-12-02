@@ -225,8 +225,10 @@ final class CommandReceipt extends JournalModel implements ReadableModel
         }
 
         if ($this->status === ReceiptStatus::Refused) {
+            $code = RefusalCode::from((string) $this->refusal_code);
+
             throw RefusalReplayed::of(
-                RefusalCode::from((string) $this->refusal_code),
+                $code,
                 (string) $this->refusal_message,
                 $this->refusal_recovery,
             );

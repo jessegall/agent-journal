@@ -77,8 +77,10 @@ final class StopHoldState extends AgentState implements FinishingState, SubjectS
 
     private function isInInbox(string $inboxId): bool
     {
+        $resolveAttachedTo = InboxMember::resolveAttachedTo([$inboxId], Agent::class);
+
         return array_any(
-            InboxMember::resolveAttachedTo([$inboxId], Agent::class),
+            $resolveAttachedTo,
             fn (ActorReference $member) => $member->id === $this->agentId,
         );
     }

@@ -66,11 +66,14 @@ final readonly class ShellOperations
             array_push($access, ...$fact->class->accessTypes());
         }
 
+        $accessTypes = array_values(array_unique($access, SORT_REGULAR));
+        $resources = self::operandsOf($node);
+
         return new Operation(
             self::SURFACE,
             $name,
-            array_values(array_unique($access, SORT_REGULAR)),
-            self::operandsOf($node),
+            $accessTypes,
+            $resources,
             $words,
             self::DECLARATION_REVISION,
         );

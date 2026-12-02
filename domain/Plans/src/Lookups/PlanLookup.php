@@ -63,14 +63,17 @@ final readonly class PlanLookup implements PlanResolverContract
         $page = min(max(1, $filters->page), $lastPage);
         $plans = $this->listed($filters)->listOrder($focused)->forPage($page, $size)->get();
 
+        $cards = $this->cardsOf($plans, $focused);
+        $selection = $this->selection($filters, $focused);
+
         return new PlanList(
-            $this->cardsOf($plans, $focused),
+            $cards,
             $filters,
             $page,
             $size,
             $lastPage,
             $total,
-            $this->selection($filters, $focused),
+            $selection,
         );
     }
 

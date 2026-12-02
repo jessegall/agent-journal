@@ -110,12 +110,15 @@ final readonly class AgentSessions
         ): AgentSession {
             $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin, $jobBinding);
 
+            $workspace = FrozenWorkspace::ofAgent($agent);
+            $grants = AgentProjectGrant::resolveFrozenOfAgent($agent);
+
             SessionPolicy::create(
                 $session,
-                FrozenWorkspace::ofAgent($agent),
+                $workspace,
                 $policy,
                 $agent->project_revision,
-                AgentProjectGrant::resolveFrozenOfAgent($agent),
+                $grants,
             );
 
             $agent->adoptRuntime($session);

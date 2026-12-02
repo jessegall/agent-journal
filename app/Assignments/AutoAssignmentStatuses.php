@@ -114,14 +114,17 @@ final readonly class AutoAssignmentStatuses
         Option $candidates,
         Option $totals,
     ): AutoAssignmentView {
+        $size = Some::create($fact->size);
+        $lastAssignedAt = Option::fromValue($fact->lastServedAt);
+
         return new AutoAssignmentView(
             $fact->isEnabled,
             $status,
             $fact->revision,
             $candidates,
-            Some::create($fact->size),
+            $size,
             $totals,
-            Option::fromValue($fact->lastServedAt),
+            $lastAssignedAt,
         );
     }
 }

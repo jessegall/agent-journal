@@ -59,9 +59,9 @@ final readonly class AnswerFrames
         $declaring = $this->reflectors->make($listener)->method($method)->declaringClass()->name();
         $origin = ProducerAnswerOrigin::forListener("{$declaring}::{$method}", $this->children);
 
-        return new AnswerFrame($origin, $this->units->workOf($unit)->getOrThrow(
-            EventUnitRefused::answerOutsideUnit($origin->method()),
-        ));
+        $work = $this->units->workOf($unit)->getOrThrow(EventUnitRefused::answerOutsideUnit($origin->method()));
+
+        return new AnswerFrame($origin, $work);
     }
 
     /**
@@ -81,8 +81,10 @@ final readonly class AnswerFrames
             return $returned;
         }
 
+        $frame = $this->forOrigin(ProducerAnswerOrigin::forListener('held work', $this->children));
+
         return HandlerAnswer::drive(
-            $this->forOrigin(ProducerAnswerOrigin::forListener('held work', $this->children)),
+            $frame,
             $returned,
         );
     }

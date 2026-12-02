@@ -81,10 +81,12 @@ final readonly class MarkdownParts implements MarkdownPartsContract
                 throw SkillSourceInvalid::headingWithoutKey($file, $heading->heading);
             }
 
+            $part = MarkdownPart::heading($file, [$name, $heading->heading]);
+
             $sections[] = SkillSection::markdown(
                 $key,
                 $heading->heading,
-                MarkdownPart::heading($file, [$name, $heading->heading]),
+                $part,
             );
         }
 

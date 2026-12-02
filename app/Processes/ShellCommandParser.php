@@ -116,8 +116,10 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
             return CommandEffect::Unknown;
         }
 
+        $facts = $classification->factsOf($part);
+
         $changesFiles = array_any(
-            $classification->factsOf($part),
+            $facts,
             fn (ClassFact $fact) => $fact->class->isFileChange(),
         );
 

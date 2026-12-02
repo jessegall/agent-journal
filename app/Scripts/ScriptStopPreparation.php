@@ -171,9 +171,11 @@ final readonly class ScriptStopPreparation implements StopPreparer
         StopPreparationRequest $request,
         string $instructionId,
     ): StepOutcome {
+        $context = $this->context($run, $request, $instructionId);
+
         $execution = new ScriptExecution(
             $this->reader,
-            $this->context($run, $request, $instructionId),
+            $context,
             $request->access,
             "{$run->id}:{$instructionId}",
             $this->texts,

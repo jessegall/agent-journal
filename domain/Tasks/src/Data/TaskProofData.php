@@ -30,7 +30,7 @@ final class TaskProofData extends Data
 
     public static function fromTaskProof(TaskProof $proof): self
     {
-        return self::from(array_filter([
+        $payloads = array_filter([
             'id' => $proof->id,
             'operation' => $proof->operation,
             'runNumber' => $proof->runNumber,
@@ -41,6 +41,8 @@ final class TaskProofData extends Data
             'receiptId' => $proof->receiptId,
             'outcome' => $proof->outcome,
             'boundAt' => $proof->boundAt?->toIso8601String(),
-        ], fn (mixed $proofValue) => $proofValue !== null));
+        ], fn (mixed $proofValue) => $proofValue !== null);
+
+        return self::from($payloads);
     }
 }

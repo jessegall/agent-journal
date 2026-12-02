@@ -192,8 +192,10 @@ final class DomainEventServiceProvider extends EventServiceProvider
 
     private function listenerOwnership(): ListenerOwnership
     {
+        $registry = $this->app->make(DomainRegistry::class);
+
         return new ListenerOwnership(
-            $this->app->make(DomainRegistry::class),
+            $registry,
             $this->coreListenerFolders(),
             $this->app->make(ReflectorFactory::class),
             $this->app->path(),

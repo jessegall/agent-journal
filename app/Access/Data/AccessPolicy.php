@@ -69,9 +69,11 @@ final class AccessPolicy extends Data
     public function decide(Operation $operation): AccessDecision
     {
         if (in_array($operation->name, $this->denials, true)) {
+            $agentText = AgentText::of('core.access.policy_denies', ['operation' => $operation->name]);
+
             return AccessDecision::refused(
                 AccessRuleType::ExplicitDenial,
-                AgentText::of('core.access.policy_denies', ['operation' => $operation->name]),
+                $agentText,
             );
         }
 

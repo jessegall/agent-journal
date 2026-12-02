@@ -109,15 +109,17 @@ final class PlansPage extends Data
     {
         $page = $this->resolver->list($this->filters->toDomain());
 
-        return new PlanListView(
-            array_map(fn (PlanCard $card) => new PlanRow(
-                PlanCardData::fromPlanCard($card),
-                $this->projectLabels->labelFor($card->owner),
-            ), $page->cards),
-            $page->total,
-            $page->page,
-            max(1, $page->lastPage),
-        );
+        $rows = array_map(fn (PlanCard $card) => PlanRow::from([
+            'card' => PlanCardData::fromPlanCard($card),
+            'project' => $this->projectLabels->labelFor($card->owner),
+        ]), $page->cards);
+
+        return PlanListView::from([
+            'rows' => $rows,
+            'total' => $page->total,
+            'page' => $page->page,
+            'lastPage' => max(1, $page->lastPage),
+        ]);
     }
 
     private function resolveReader(): PlanReaderView|null
@@ -131,8 +133,10 @@ final class PlansPage extends Data
         $tab = $this->planRequest->chosenTab();
         $number = (string) $card->number;
 
+        $planCardData = PlanCardData::fromPlanCard($card);
+
         return new PlanReaderView(
-            PlanCardData::fromPlanCard($card),
+            $planCardData,
             $tab,
             $tab === 'tasks' ? PlanReaderData::forPlan(
                 $card,

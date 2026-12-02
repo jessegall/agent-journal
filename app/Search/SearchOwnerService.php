@@ -19,10 +19,12 @@ final readonly class SearchOwnerService
 
     public function of(string $sessionId, ActorReference $actor, string $tool, SearchSurface $surface): SearchOwner
     {
+        $environmentId = implode(',', $this->environment->environmentIds());
+
         return new SearchOwner(
             $sessionId,
             $actor,
-            implode(',', $this->environment->environmentIds()),
+            $environmentId,
             $this->projects->selection()->key(),
             $tool,
             $surface,

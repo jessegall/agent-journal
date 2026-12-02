@@ -132,11 +132,13 @@ final readonly class WriteAssignments implements
             throw AssignmentConflict::heldByAnother($group->root);
         }
 
-        return $this->published(AssignmentReason::Assigned, $this->each(
+        $change = $this->each(
             $group,
             $finished,
             fn (RecordIdentity $record) => $this->batch->giveTo($record, $admitted->resolved),
-        ))->forRequest($admitted->request());
+        );
+
+        return $this->published(AssignmentReason::Assigned, $change)->forRequest($admitted->request());
     }
 
     public function reassignUnfinished(
@@ -149,11 +151,13 @@ final readonly class WriteAssignments implements
         $admitted = $this->admission->admitPublic($group->root, $recipient);
         $this->store->lockExpected($group->root, $expectedRoot);
 
-        return $this->published(AssignmentReason::Reassigned, $this->each(
+        $change = $this->each(
             $group,
             $finished,
             fn (RecordIdentity $record) => $this->batch->giveTo($record, $admitted->resolved),
-        ))->forRequest($admitted->request());
+        );
+
+        return $this->published(AssignmentReason::Reassigned, $change)->forRequest($admitted->request());
     }
 
     public function unassignUnfinished(AssignmentReference $expectedRoot, Closure $records): AssignmentResult
@@ -163,9 +167,11 @@ final readonly class WriteAssignments implements
         [$group, $finished] = $this->checkedGroup($records);
         $this->store->lockExpected($group->root, $expectedRoot);
 
+        $change = $this->each($group, $finished, fn (RecordIdentity $record) => $this->batch->clear($record));
+
         return $this->published(
             AssignmentReason::Unassigned,
-            $this->each($group, $finished, fn (RecordIdentity $record) => $this->batch->clear($record)),
+            $change,
         );
     }
 
@@ -197,12 +203,14 @@ final readonly class WriteAssignments implements
      */
     private function each(AssignmentGroup $group, array $finished, Closure $change): AssignmentResult
     {
-        return AssignmentResult::combined(array_map(
+        $batches = array_map(
             fn (
                 RecordIdentity $record,
             ) => $this->batch->isFinished($record, $finished) ? $this->batch->skip($record) : $change($record),
             $group->records,
-        ));
+        );
+
+        return AssignmentResult::combined($batches);
     }
 
     private function published(AssignmentReason $reason, AssignmentResult $change): AssignmentResult

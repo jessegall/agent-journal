@@ -45,9 +45,12 @@ final class TaskLogReadTool extends JournalReadTool
 
     protected function read(ToolArguments $arguments): ToolResult
     {
+        $taskId = $arguments->ulid(TaskReadResult::ID_ARGUMENT);
+        $entryId = $arguments->ulid(TaskLogReadResult::ENTRY_ARGUMENT);
+
         return $this->lines->read(
-            $arguments->ulid(TaskReadResult::ID_ARGUMENT),
-            $arguments->ulid(TaskLogReadResult::ENTRY_ARGUMENT),
+            $taskId,
+            $entryId,
         );
     }
 }

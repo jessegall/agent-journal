@@ -42,15 +42,17 @@ final readonly class RunCommandTransactionPipeline implements PipelineDefinition
 
     public function pipes(): array
     {
+        $else = Step::attempted(
+            StartTransaction::class,
+            fn (CommandTransactionRun $run, int $attempt) => $run->forAttempt($attempt),
+            $this->shouldRetry(...),
+        );
+
         return [
             Step::conditional(
                 fn (CommandTransactionRun $run) => $run->isJoining,
                 then: JoinOpenTransaction::class,
-                else: Step::attempted(
-                    StartTransaction::class,
-                    fn (CommandTransactionRun $run, int $attempt) => $run->forAttempt($attempt),
-                    $this->shouldRetry(...),
-                ),
+                else: $else,
             ),
             EnterTransaction::class,
             RunCommand::class,

@@ -51,10 +51,9 @@ final class DockedOutput extends Dto implements Dockable
         $label = "Part {$this->part} · {$this->stream->value}{$attempt}";
 
         if ($this->lines === []) {
-            return DockCard::named($label, Stack::root(
-                new Title('title', $label),
-                new StateLabel('state', 'Waiting for output', Tone::Muted),
-            ));
+            $root = Stack::root(new Title('title', $label), new StateLabel('state', 'Waiting for output', Tone::Muted));
+
+            return DockCard::named($label, $root);
         }
 
         return DockCard::named($label, Stack::root(

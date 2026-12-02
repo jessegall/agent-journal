@@ -22,9 +22,13 @@ final readonly class PushTaskStartWaitState implements Listener
 
     public function handle(StartWaitRecorded $event): void
     {
+        $state = $this->states->make(
+            new TaskStartWaitStart($event->waitId, $event->taskId, $event->number, $event->unmet),
+        );
+
         $this->stacks->pushFor(
             $event->actor,
-            $this->states->make(new TaskStartWaitStart($event->waitId, $event->taskId, $event->number, $event->unmet)),
+            $state,
         );
     }
 }

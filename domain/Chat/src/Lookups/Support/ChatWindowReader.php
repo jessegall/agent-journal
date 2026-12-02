@@ -163,10 +163,12 @@ final readonly class ChatWindowReader
         $authors = array_values($rows->map(fn (ChatMessage $row) => $row->author)->all());
         $names = $this->labels->labelsFor($authors);
 
-        $events = $this->dock->cardsOf($rows
+        $sources = $rows
             ->filter(fn (ChatMessage $row) => $row->type === ChatMessageType::Event)
             ->mapWithKeys(fn (ChatMessage $row) => [$row->id => new DockIdentity($row->source_type, $row->source_id)])
-            ->all());
+            ->all();
+
+        $events = $this->dock->cardsOf($sources);
 
         $viewer = $this->actors->actor();
         $readIds = $this->readIdsAmong($rows, $reader);

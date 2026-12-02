@@ -39,10 +39,14 @@ final class MessageSendTool extends MessageWriteTool
 
     protected function command(ToolArguments $arguments): Command
     {
+        $inboxId = $arguments->text('inbox_id');
+        $body = $arguments->text('body');
+        $targetMessageNumber = $arguments->optionalPositiveInteger('target_message_number');
+
         return new SendMessageCommand(
-            $arguments->text('inbox_id'),
-            $arguments->text('body'),
-            $arguments->optionalPositiveInteger('target_message_number'),
+            $inboxId,
+            $body,
+            $targetMessageNumber,
         );
     }
 

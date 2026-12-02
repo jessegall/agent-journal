@@ -35,11 +35,16 @@ final class EditTaskTool extends TaskWriteTool
 
     protected function command(ToolArguments $arguments): EditTaskCommand
     {
+        $taskId = $arguments->ulid(TaskReadResult::ID_ARGUMENT);
+        $expectedRevision = $arguments->positiveInteger('expected_revision');
+        $title = $arguments->optionalText('title');
+        $brief = $arguments->optionalText('brief');
+
         return new EditTaskCommand(
-            $arguments->ulid(TaskReadResult::ID_ARGUMENT),
-            $arguments->positiveInteger('expected_revision'),
-            $arguments->optionalText('title'),
-            $arguments->optionalText('brief'),
+            $taskId,
+            $expectedRevision,
+            $title,
+            $brief,
         );
     }
 

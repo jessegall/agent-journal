@@ -34,11 +34,16 @@ final class EditDocumentTool extends DraftWriteTool
 
     protected function command(ToolArguments $arguments): EditDocumentCommand
     {
+        $draft = $this->target($arguments, $arguments->positiveInteger('expected_revision'));
+        $section = $arguments->text('section');
+        $body = $arguments->optionalText('body');
+        $uploadId = $arguments->optionalUlid('upload_id');
+
         return new EditDocumentCommand(
-            $this->target($arguments, $arguments->positiveInteger('expected_revision')),
-            $arguments->text('section'),
-            $arguments->optionalText('body'),
-            $arguments->optionalUlid('upload_id'),
+            $draft,
+            $section,
+            $body,
+            $uploadId,
         );
     }
 }

@@ -38,10 +38,12 @@ final readonly class ActivityProjection
         $started = $part->started_at ?? $part->created_at;
         $until = $part->ended_at ?? CarbonImmutable::now();
 
+        $lifecycle = $this->lifecycleOf($part->lifecycle);
+
         return new PartActivity(
             $part->id,
             $part->operation,
-            $this->lifecycleOf($part->lifecycle),
+            $lifecycle,
             $started === null ? 0 : (int) abs($until->diffInSeconds($started)),
             $part->stream_offsets,
             $newest === null ? '' : $newest->captured_at->toIso8601String(),

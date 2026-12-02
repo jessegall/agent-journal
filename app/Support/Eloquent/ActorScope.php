@@ -30,8 +30,10 @@ final readonly class ActorScope implements Scope
     {
         $actor = ($this->actors)()->actor();
 
+        $actorType = $model->qualifyColumn('actor_type');
+
         $builder->where(
-            $model->qualifyColumn('actor_type'),
+            $actorType,
             $actor->actorType(),
         )->where($model->qualifyColumn('actor_id'), $actor->actorId());
     }

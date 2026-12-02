@@ -115,11 +115,13 @@ final readonly class AssignmentBatch
 
     public function skip(RecordIdentity $record): AssignmentResult
     {
+        $current = $this->store->lockCurrent($record)->getOrElse(null);
+
         return new AssignmentResult(
             [
                 new AssignmentOutcome(
                     $record,
-                    $this->store->lockCurrent($record)->getOrElse(null),
+                    $current,
                     AssignmentOutcomeType::SkippedFinished,
                 ),
             ],

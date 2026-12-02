@@ -37,10 +37,14 @@ final class FinishTaskTool extends TaskWriteTool
 
     protected function command(ToolArguments $arguments): FinishTaskCommand
     {
+        $taskId = $arguments->ulid(TaskReadResult::ID_ARGUMENT);
+        $runNumber = $arguments->positiveInteger('run_number');
+        $note = $arguments->text('note');
+
         return new FinishTaskCommand(
-            $arguments->ulid(TaskReadResult::ID_ARGUMENT),
-            $arguments->positiveInteger('run_number'),
-            $arguments->text('note'),
+            $taskId,
+            $runNumber,
+            $note,
         );
     }
 

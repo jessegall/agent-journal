@@ -60,10 +60,12 @@ final readonly class SeparateTransactionListeners implements Pipe
             }
         }
 
+        $inCommandTransaction = array_map(self::sorted(...), $inTransaction);
+
         return new ListenerDeclarations(
             $ordinary,
             $declarations->ownership,
-            array_map(self::sorted(...), $inTransaction),
+            $inCommandTransaction,
         );
     }
 

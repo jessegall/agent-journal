@@ -31,9 +31,11 @@ final readonly class ChatCandidatesLoader
     {
         $this->chats->assertManages($input->inboxId);
 
+        $resolveAttachedTo = InboxMember::resolveAttachedTo([$input->inboxId], User::class);
+
         $members = array_map(
             fn (ActorReference $member) => $member->id,
-            InboxMember::resolveAttachedTo([$input->inboxId], User::class),
+            $resolveAttachedTo,
         );
 
         $candidates = array_values(array_map(

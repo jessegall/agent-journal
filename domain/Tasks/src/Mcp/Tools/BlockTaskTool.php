@@ -34,10 +34,14 @@ final class BlockTaskTool extends TaskWriteTool
 
     protected function command(ToolArguments $arguments): BlockTaskCommand
     {
+        $taskId = $arguments->ulid(TaskReadResult::ID_ARGUMENT);
+        $runNumber = $arguments->positiveInteger('run_number');
+        $reason = $arguments->text('reason');
+
         return new BlockTaskCommand(
-            $arguments->ulid(TaskReadResult::ID_ARGUMENT),
-            $arguments->positiveInteger('run_number'),
-            $arguments->text('reason'),
+            $taskId,
+            $runNumber,
+            $reason,
         );
     }
 

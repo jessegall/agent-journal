@@ -182,6 +182,8 @@ final readonly class AccountList
     {
         $file = basename($this->drivers->get($account->driver)->credentialsFile());
 
-        return $this->files->exists(FilePath::in(Place::Accounts, "{$account->id}/{$file}"));
+        $in = FilePath::in(Place::Accounts, "{$account->id}/{$file}");
+
+        return $this->files->exists($in);
     }
 }

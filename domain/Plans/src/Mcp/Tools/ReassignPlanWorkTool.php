@@ -31,10 +31,14 @@ final class ReassignPlanWorkTool extends PlanCascadeTool
 
     protected function command(ToolArguments $arguments): ReassignPlanWorkCommand
     {
+        $root = $this->root($arguments);
+        $expectedRoot = $this->expected($arguments);
+        $recipient = $this->recipient($arguments);
+
         return new ReassignPlanWorkCommand(
-            $this->root($arguments),
-            $this->expected($arguments),
-            $this->recipient($arguments),
+            $root,
+            $expectedRoot,
+            $recipient,
         );
     }
 }

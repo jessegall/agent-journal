@@ -37,10 +37,14 @@ final class CommandRequestSampleTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): StartSampleCommand
     {
+        $commandRequestId = $arguments->ulid('request');
+        $permitId = $arguments->text('permit');
+        $requestKey = $arguments->text('request_key');
+
         return new StartSampleCommand(
-            $arguments->ulid('request'),
-            $arguments->text('permit'),
-            $arguments->text('request_key'),
+            $commandRequestId,
+            $permitId,
+            $requestKey,
         );
     }
 

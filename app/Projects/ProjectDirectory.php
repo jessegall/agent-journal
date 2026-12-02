@@ -178,8 +178,10 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
     public function assertUsable(ProjectWorkspace $workspace): void
     {
+        $selection = ProjectSelection::of($workspace->projectId);
+
         $current = $this->projects->within(
-            ProjectSelection::of($workspace->projectId),
+            $selection,
             fn () => $this->workspaceAt(
                 $workspace->sourceId,
                 $workspace->sourceType,

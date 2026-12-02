@@ -65,9 +65,11 @@ final readonly class PlanSummaries implements SummaryProvider
             $titles["{$phase->plan_id}:{$phase->number}"] = $phase->title;
         }
 
+        $cardsOfPlans = $this->plans->cardsOfPlans($plans);
+
         return array_map(
             fn (PlanCard $card) => self::summary($card, $titles["{$card->id}:{$card->currentPhase}"] ?? null),
-            $this->plans->cardsOfPlans($plans),
+            $cardsOfPlans,
         );
     }
 

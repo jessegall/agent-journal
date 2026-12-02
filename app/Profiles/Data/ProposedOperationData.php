@@ -24,9 +24,11 @@ final class ProposedOperationData extends Data
 
     public function toOperationRule(): OperationRule
     {
+        $resources = array_map(fn (ProposedResourceData $resource) => $resource->toResourceRequest(), $this->resources);
+
         return new OperationRule(
             $this->name,
-            array_map(fn (ProposedResourceData $resource) => $resource->toResourceRequest(), $this->resources),
+            $resources,
         );
     }
 }

@@ -42,9 +42,12 @@ trait PublicationArguments
      */
     protected function target(ToolArguments $arguments, int|null $expectedRevision = null): DraftTarget
     {
+        $documentNumber = $arguments->recordReferenceText('doc_id');
+        $token = $arguments->text('edit_id');
+
         return new DraftTarget(
-            $arguments->recordReferenceText('doc_id'),
-            $arguments->text('edit_id'),
+            $documentNumber,
+            $token,
             $expectedRevision,
         );
     }

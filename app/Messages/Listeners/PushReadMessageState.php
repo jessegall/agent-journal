@@ -27,9 +27,11 @@ final readonly class PushReadMessageState implements Listener
     {
         foreach (InboxMember::resolveAttachedTo([$event->inboxId], Agent::class) as $agent) {
             if (! $event->sender->isSameAs($agent)) {
+                $state = $this->states->make(new InboxReading($event->inboxId, $agent->id));
+
                 $this->stacks->pushFor(
                     $agent,
-                    $this->states->make(new InboxReading($event->inboxId, $agent->id)),
+                    $state,
                 );
             }
         }

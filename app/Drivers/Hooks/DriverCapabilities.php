@@ -40,10 +40,10 @@ final readonly class DriverCapabilities implements HookDecider
             return $answer;
         }
 
-        return $answer->replacedBy($this, Decision::deny(AgentText::of(
-            'core.drivers.rewrite_refused',
-            ['line' => $answer->decision->replacementLine()],
-        )), $stackBefore);
+        $agentText = AgentText::of('core.drivers.rewrite_refused', ['line' => $answer->decision->replacementLine()]);
+        $deny = Decision::deny($agentText);
+
+        return $answer->replacedBy($this, $deny, $stackBefore);
     }
 
     public function supports(string $hookMethod): bool

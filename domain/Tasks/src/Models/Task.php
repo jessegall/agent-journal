@@ -268,10 +268,12 @@ final class Task extends JournalModel implements
         bool $isClaimed,
         Option $focuser,
     ): TaskExecution {
+        $actorLabel = $labels->nameOf($runner);
+
         return new TaskExecution(
             $runner->type,
             $runner->id,
-            $labels->nameOf($runner),
+            $actorLabel,
             $this->run_number,
             $this->status,
             $isClaimed && $this->status === TaskStatus::Started,

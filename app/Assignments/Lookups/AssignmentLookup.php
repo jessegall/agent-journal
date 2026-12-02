@@ -90,12 +90,16 @@ final readonly class AssignmentLookup implements AssignmentResolverContract
                 return new RecordIds($ids, null);
             }
 
+            $records = array_values(array_map(fn (string $id) => new RecordIdentity($type, $id), $candidates));
+
+            $visibleAmong = $this->visibleAmong(
+                $type,
+                $records,
+            );
+
             $visible = array_map(
                 fn (RecordIdentity $record) => $record->id,
-                $this->visibleAmong(
-                    $type,
-                    array_values(array_map(fn (string $id) => new RecordIdentity($type, $id), $candidates)),
-                ),
+                $visibleAmong,
             );
 
             foreach ($candidates as $candidate) {

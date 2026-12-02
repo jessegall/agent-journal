@@ -46,10 +46,13 @@ final readonly class DocumentRecordRead
         $tab = $input->chosenTab('text');
         $feedback = $this->feedbackOf($number);
 
+        $editing = $this->drafts->stateOf($number);
+        $actions = $this->menus->onRecord(DocumentsDomain::DOCUMENT_ACTIONS, (string) $number);
+
         return new DocumentRecordView(
             $document,
-            $this->drafts->stateOf($number),
-            $this->menus->onRecord(DocumentsDomain::DOCUMENT_ACTIONS, (string) $number),
+            $editing,
+            $actions,
             $feedback,
             $tab,
             $tab === 'text' ? $this->textOf($document, $input, $feedback) : null,
@@ -79,23 +82,29 @@ final readonly class DocumentRecordRead
         $label = "doc {$document->number}";
         $comments = $this->comments->list($identity, $input->commentsPage());
 
+        $isPublic = $this->shares->isPubliclyShared($identity);
+
+        $documentCommentsPartData = DocumentCommentsPartData::of(
+            $document->revision,
+            $label,
+            $this->comments->commentAddress(),
+            $document->body,
+            $comments,
+            $feedback->recipients,
+            $feedback->address,
+        );
+
+        $recordCommentsPartData = RecordCommentsPartData::from([
+            'comments' => $comments,
+            'target' => $label,
+            'reads' => $this->reads->of($identity),
+            'version' => $document->revision,
+        ]);
+
         return new DocumentTextView(
-            $this->shares->isPubliclyShared($identity),
-            DocumentCommentsPartData::of(
-                $document->revision,
-                $label,
-                $this->comments->commentAddress(),
-                $document->body,
-                $comments,
-                $feedback->recipients,
-                $feedback->address,
-            ),
-            RecordCommentsPartData::from([
-                'comments' => $comments,
-                'target' => $label,
-                'reads' => $this->reads->of($identity),
-                'version' => $document->revision,
-            ]),
+            $isPublic,
+            $documentCommentsPartData,
+            $recordCommentsPartData,
         );
     }
 }

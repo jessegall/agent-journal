@@ -41,9 +41,12 @@ final class CommandTypeProposeTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): ProposeRuleDeclarationCommand
     {
+        $commandRequestId = $arguments->ulid('request');
+        $declarationFile = $arguments->text('declaration_file');
+
         return new ProposeRuleDeclarationCommand(
-            $arguments->ulid('request'),
-            $arguments->text('declaration_file'),
+            $commandRequestId,
+            $declarationFile,
         );
     }
 

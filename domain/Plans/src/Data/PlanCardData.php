@@ -44,7 +44,7 @@ final class PlanCardData extends Data
      */
     public static function fromPlanCard(PlanCard $card): self
     {
-        return self::from(array_filter([
+        $payloads = array_filter([
             'id' => (string) $card->id,
             'number' => (string) $card->number,
             'title' => $card->title,
@@ -60,6 +60,8 @@ final class PlanCardData extends Data
             'start' => $card->canStart
                 ? StartPlanData::from(['planId' => (string) $card->id, 'planNumber' => (string) $card->number])
                 : null,
-        ], fn (mixed $fieldValue) => $fieldValue !== null));
+        ], fn (mixed $fieldValue) => $fieldValue !== null);
+
+        return self::from($payloads);
     }
 }

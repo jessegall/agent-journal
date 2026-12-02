@@ -33,11 +33,16 @@ final class RunTaskCheckTool extends TaskWriteTool
 
     protected function command(ToolArguments $arguments): RunTaskCheckCommand
     {
+        $taskId = $arguments->ulid(TaskReadResult::ID_ARGUMENT);
+        $runNumber = $arguments->positiveInteger('run_number');
+        $processRunId = $arguments->ulid('process_run_id');
+        $operation = $arguments->text('operation');
+
         return new RunTaskCheckCommand(
-            $arguments->ulid(TaskReadResult::ID_ARGUMENT),
-            $arguments->positiveInteger('run_number'),
-            $arguments->ulid('process_run_id'),
-            $arguments->text('operation'),
+            $taskId,
+            $runNumber,
+            $processRunId,
+            $operation,
         );
     }
 

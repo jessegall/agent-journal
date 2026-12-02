@@ -321,9 +321,11 @@ final readonly class CommandClassifier implements CommandClassifierContract
             return new PartClassification($node, [], [$rule], CommandType::Unknown, $program);
         }
 
+        $facts = $this->ruleFacts($rule, $node);
+
         return new PartClassification(
             $node,
-            $this->ruleFacts($rule, $node),
+            $facts,
             [],
             $rule->purpose,
             $program,
@@ -356,11 +358,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 || preg_match('/^--(git-dir|work-tree|namespace)=/', $option) === 1) {
                 $index++;
             } else {
+                $agentText = AgentText::of('core.shell.git_option', ['option' => $option]);
+
                 return $this->unknown(
                     $node,
                     $program,
                     UnresolvedType::UnknownOption,
-                    AgentText::of('core.shell.git_option', ['option' => $option]),
+                    $agentText,
                 );
             }
         }
@@ -390,14 +394,16 @@ final readonly class CommandClassifier implements CommandClassifierContract
             }
 
             if (preg_match('/^[A-Za-z_\\\\]+::[A-Za-z_]+$/', $line) === 1) {
+                $agentText = AgentText::of(
+                    'core.shell.composer_callback',
+                    ['callback' => $line, 'binding' => $script->binding->reference()],
+                );
+
                 $children[] = $this->unknown(
                     $node,
                     $program,
                     UnresolvedType::UnknownProgram,
-                    AgentText::of(
-                        'core.shell.composer_callback',
-                        ['callback' => $line, 'binding' => $script->binding->reference()],
-                    ),
+                    $agentText,
                 );
 
                 continue;
@@ -524,11 +530,16 @@ final readonly class CommandClassifier implements CommandClassifierContract
             $option = $wrapper->optionFor($text);
 
             if ($option === []) {
+                $agentText = AgentText::of('core.shell.wrapper_option', [
+                    'wrapper' => $wrapper->family,
+                    'option' => $text,
+                ]);
+
                 return $this->unknown(
                     $node,
                     $program,
                     UnresolvedType::UnknownWrapperOption,
-                    AgentText::of('core.shell.wrapper_option', ['wrapper' => $wrapper->family, 'option' => $text]),
+                    $agentText,
                 );
             }
 
@@ -610,11 +621,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
         }
 
         if (($words[$index] ?? null)?->literal() !== '-c') {
+            $agentText = AgentText::of('core.shell.script_unread', ['program' => $program->family]);
+
             return $this->unknown(
                 $node,
                 $program,
                 UnresolvedType::InterpretedSource,
-                AgentText::of('core.shell.script_unread', ['program' => $program->family]),
+                $agentText,
             );
         }
 
@@ -629,8 +642,10 @@ final readonly class CommandClassifier implements CommandClassifierContract
             );
         }
 
+        $tree = $this->syntax->parse($source, self::SHELL_DIALECTS[$program->family]);
+
         $inner = $this->classifyTree(
-            $this->syntax->parse($source, self::SHELL_DIALECTS[$program->family]),
+            $tree,
             $depth + 1,
             $context,
         );
@@ -670,11 +685,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 $end = $this->findChildEnd($words, $index + 1);
 
                 if ($end < 0 || $end === $index + 1) {
+                    $agentText = AgentText::of('core.shell.find_without_end', ['option' => $text]);
+
                     return $this->unknown(
                         $node,
                         $program,
                         UnresolvedType::UnknownWrapperOption,
-                        AgentText::of('core.shell.find_without_end', ['option' => $text]),
+                        $agentText,
                     );
                 }
 
@@ -796,11 +813,13 @@ final readonly class CommandClassifier implements CommandClassifierContract
             return [];
         }
 
+        $agentText = AgentText::of('core.shell.setting_changes_program', ['name' => $name]);
+
         return [
             new UnresolvedFact(
                 UnresolvedType::UnresolvedExecutable,
                 $node,
-                AgentText::of('core.shell.setting_changes_program', ['name' => $name]),
+                $agentText,
             ),
         ];
     }

@@ -39,10 +39,13 @@ final readonly class SaveCall implements Pipe
         $rendered->row->saveFrames($answer->stack->records(), $this->types->ticking());
         $call = new HookCall();
 
+        $recordedAs = $rendered->reply->recordedAs($answer->decision->answerType());
+        $recordedSteps = RecordedSteps::of($answer->steps);
+
         $call->recordFor(
             $rendered->call->identity,
-            $rendered->reply->recordedAs($answer->decision->answerType()),
-            RecordedSteps::of($answer->steps),
+            $recordedAs,
+            $recordedSteps,
         );
 
         Link::createForModels($rendered->row, $call);

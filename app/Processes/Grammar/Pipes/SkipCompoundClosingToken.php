@@ -25,8 +25,10 @@ final readonly class SkipCompoundClosingToken implements Pipe
         $start = $parts->range->start + $cursor->offset();
 
         if (! $cursor->is($reading->closing)) {
+            $agentText = AgentText::of('core.shell.not_closed', ['construct' => $reading->name()]);
+
             throw ShellGrammarStopped::invalid(
-                AgentText::of('core.shell.not_closed', ['construct' => $reading->name()]),
+                $agentText,
                 $start,
             );
         }

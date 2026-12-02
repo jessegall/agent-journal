@@ -30,14 +30,20 @@ final readonly class HookHistoryRetention
         $this->periods->assertLongerThan($this->retryWindow);
         $now = CarbonImmutable::now();
 
+        $hookCalls = $this->deleteInBatches(
+            fn () => HookCall::query()->prunableBefore($now->subDays($this->periods->hookCallDays)),
+        );
+
+        $closedStacks = $this->deleteInBatches(
+            fn () => AgentStackRow::query()->prunableBefore($now->subDays($this->periods->closedStackDays)),
+        );
+
+        $stopOutputs = $this->forgetOutputBefore($now->subDays($this->periods->stopOutputDays));
+
         return new PrunedHistory(
-            $this->deleteInBatches(
-                fn () => HookCall::query()->prunableBefore($now->subDays($this->periods->hookCallDays)),
-            ),
-            $this->deleteInBatches(
-                fn () => AgentStackRow::query()->prunableBefore($now->subDays($this->periods->closedStackDays)),
-            ),
-            $this->forgetOutputBefore($now->subDays($this->periods->stopOutputDays)),
+            $hookCalls,
+            $closedStacks,
+            $stopOutputs,
         );
     }
 

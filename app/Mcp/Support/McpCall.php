@@ -46,7 +46,9 @@ final readonly class McpCall implements McpCallContract
             fn (Refusal $refusal) => $refusal->toolResponse(),
         );
 
-        $this->toolCalls->record(ActorReference::forAgent($this->agent->agentId), new RecordedToolCall(
+        $agent = ActorReference::forAgent($this->agent->agentId);
+
+        $this->toolCalls->record($agent, new RecordedToolCall(
             $tool,
             json_encode((object) $arguments, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
             $answered->response->responses()->map(fn (Response $part) => (string) $part->content())->implode("\n"),

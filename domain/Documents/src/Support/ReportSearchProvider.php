@@ -78,9 +78,11 @@ final readonly class ReportSearchProvider implements SearchProvider
 
     private static function bodyHit(Report $report, BodyMatch $match): SearchResult
     {
+        $excerpt = $match->excerpt(self::EXCERPT_CONTEXT_CHARACTERS);
+
         return SearchResult::shortened(
             "Report {$report->number} · {$report->title}",
-            $match->excerpt(self::EXCERPT_CONTEXT_CHARACTERS),
+            $excerpt,
             new RecordIdentity(Report::linkType(), $report->id),
             ScoreTier::BodyContains,
             new PublicationLocation(null, $match->line)->location(),

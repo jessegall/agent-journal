@@ -231,11 +231,15 @@ final readonly class StateEventDelivery
 
         $listener = implode('@', self::LISTENER);
 
-        $this->publication->fail(CommittedFactListenerFailed::of(
+        $during = StateEventAfterCommitFailed::during($dispatch->event::class, $stage, $failure);
+
+        $committedFactListenerFailed = CommittedFactListenerFailed::of(
             $dispatch->event::class,
             $listener,
-            StateEventAfterCommitFailed::during($dispatch->event::class, $stage, $failure),
+            $during,
             new ListenerRun($listener, $dispatch->event),
-        ));
+        );
+
+        $this->publication->fail($committedFactListenerFailed);
     }
 }

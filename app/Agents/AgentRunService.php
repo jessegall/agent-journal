@@ -45,13 +45,16 @@ final readonly class AgentRunService
             $session->id,
         );
 
+        $driver = $this->drivers->get($session->driver_key);
+        $project = $this->projects->mountsOf($session);
+
         return $this->containers->start(
-            $this->drivers->get($session->driver_key),
+            $driver,
             $run,
             $turn->id,
             $turn->container_name,
             $token,
-            $this->projects->mountsOf($session),
+            $project,
         );
     }
 }

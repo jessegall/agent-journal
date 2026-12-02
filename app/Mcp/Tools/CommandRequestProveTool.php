@@ -47,10 +47,14 @@ final class CommandRequestProveTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): ProveReaderCommand
     {
+        $commandRequestId = $arguments->ulid('request');
+        $readerRevisionId = $arguments->text('reader_revision');
+        $runIds = $arguments->ulids('runs');
+
         return new ProveReaderCommand(
-            $arguments->ulid('request'),
-            $arguments->text('reader_revision'),
-            $arguments->ulids('runs'),
+            $commandRequestId,
+            $readerRevisionId,
+            $runIds,
         );
     }
 

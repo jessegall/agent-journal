@@ -23,8 +23,10 @@ final readonly class RequireEndOfSource implements Pipe
         $cursor = $listRead->context->cursor;
 
         if (! $cursor->isAtEnd()) {
+            $agentText = AgentText::of('core.shell.unexpected', ['token' => $cursor->currentType()->value]);
+
             throw ShellGrammarStopped::invalid(
-                AgentText::of('core.shell.unexpected', ['token' => $cursor->currentType()->value]),
+                $agentText,
                 $cursor->position(),
             );
         }

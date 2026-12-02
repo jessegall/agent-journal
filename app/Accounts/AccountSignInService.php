@@ -234,7 +234,8 @@ final readonly class AccountSignInService
             $this->docker->removeContainer($attempt->container_id);
         }
 
-        $this->files->deleteFolder(FilePath::in(Place::Accounts, self::SIGN_INS."/{$attempt->id}"), Depth::levels(8));
+        $folder = FilePath::in(Place::Accounts, self::SIGN_INS."/{$attempt->id}");
+        $this->files->deleteFolder($folder, Depth::levels(8));
     }
 
     private function configFolder(SignInAttempt $attempt): FilePath

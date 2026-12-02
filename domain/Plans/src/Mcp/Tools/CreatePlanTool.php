@@ -38,10 +38,14 @@ final class CreatePlanTool extends PlanWriteTool
 
     protected function command(ToolArguments $arguments): CreatePlanCommand
     {
+        $title = $arguments->text('title');
+        $brief = $arguments->text('brief');
+        $type = $arguments->enum('type', PlanType::class);
+
         return new CreatePlanCommand(
-            $arguments->text('title'),
-            $arguments->text('brief'),
-            $arguments->enum('type', PlanType::class),
+            $title,
+            $brief,
+            $type,
             $this->projectId(),
         );
     }

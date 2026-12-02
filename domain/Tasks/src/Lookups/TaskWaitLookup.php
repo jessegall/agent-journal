@@ -33,26 +33,32 @@ final readonly class TaskWaitLookup implements TaskWaitResolverContract
         $waits = TaskWait::findWaitsOf($taskId, self::MOST_WAITS_SHOWN);
         $holds = TaskWait::findHoldersOf($taskId, self::MOST_WAITS_SHOWN);
 
-        $others = Task::findForIds(array_values([
+        $ids = array_values([
             ...array_map(strval(...), $waits->pluck('prerequisite_task_id')->all()),
             ...array_map(strval(...), $holds->pluck('dependent_task_id')->all()),
-        ]));
+        ]);
+
+        $others = Task::findForIds($ids);
 
         $self = Task::findForId($taskId);
 
+        $waitsFor = array_values($waits->map(fn (TaskWait $wait) => self::linkOf(
+            $wait,
+            $others[$wait->prerequisite_task_id] ?? null,
+            $wait->prerequisite_task_id,
+            $others[$wait->prerequisite_task_id] ?? null,
+        ))->all());
+
+        $holdsUp = array_values($holds->map(fn (TaskWait $wait) => self::linkOf(
+            $wait,
+            $others[$wait->dependent_task_id] ?? null,
+            $wait->dependent_task_id,
+            $self,
+        ))->all());
+
         return new TaskWaits(
-            array_values($waits->map(fn (TaskWait $wait) => self::linkOf(
-                $wait,
-                $others[$wait->prerequisite_task_id] ?? null,
-                $wait->prerequisite_task_id,
-                $others[$wait->prerequisite_task_id] ?? null,
-            ))->all()),
-            array_values($holds->map(fn (TaskWait $wait) => self::linkOf(
-                $wait,
-                $others[$wait->dependent_task_id] ?? null,
-                $wait->dependent_task_id,
-                $self,
-            ))->all()),
+            $waitsFor,
+            $holdsUp,
         );
     }
 

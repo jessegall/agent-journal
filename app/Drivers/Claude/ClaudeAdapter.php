@@ -249,10 +249,12 @@ final readonly class ClaudeAdapter implements DriverAdapter
         }
 
         if ($tool->isFileReader()) {
+            $paths = $hookInput->toolArguments()->presentTexts('file_path', 'path');
+
             return $this->files->callUnlessRefused(
                 $hook,
                 FileAccess::Read,
-                $hookInput->toolArguments()->presentTexts('file_path', 'path'),
+                $paths,
                 fn () => $this->judgedTool($hook, $tool->operation($hookInput->toolArguments()), $hookInput),
             );
         }

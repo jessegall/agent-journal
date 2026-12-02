@@ -32,10 +32,13 @@ final class ImportProfileDraftCommand extends Command
             $source = self::read($files, (string) $this->argument('source'));
             $definitions = self::readCommands($files, (string) $this->argument('commands'));
 
+            $expectedRevision = $expected->revisionOf($profile);
+            $scriptSource = ScriptSource::fromDefinitions($source, $definitions);
+
             $revision = $commands->run(new SaveProfileDraftCommand(
                 $profile,
-                $expected->revisionOf($profile),
-                ScriptSource::fromDefinitions($source, $definitions),
+                $expectedRevision,
+                $scriptSource,
             ));
 
             $this->line("{$profile}: draft revision {$revision}");

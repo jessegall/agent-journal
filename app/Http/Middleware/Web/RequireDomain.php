@@ -34,8 +34,10 @@ final readonly class RequireDomain
             throw new NotFoundHttpException();
         }
 
+        $url = route('settings.settings', ['section' => DomainRegistry::switchKeyOf($domain)], false);
+
         return $this->answers->toWithNotice(
-            route('settings.settings', ['section' => DomainRegistry::switchKeyOf($domain)], false),
+            $url,
             "{$domain} is switched off. Switch it on here to open its pages.",
         );
     }

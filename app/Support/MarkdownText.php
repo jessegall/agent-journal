@@ -386,10 +386,12 @@ final readonly class MarkdownText
      */
     public static function publicHtmlOf(string $text): string
     {
+        $rendered = self::rendered($text, null);
+
         return (string) preg_replace_callback(
             '/<a rel="noopener noreferrer" href="([^"]*)">(.*?)<\/a>/s',
             fn (array $link) => preg_match('/^https?:\/\//i', html_entity_decode($link[1])) === 1 ? $link[0] : $link[2],
-            self::rendered($text, null),
+            $rendered,
         );
     }
 

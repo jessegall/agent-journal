@@ -47,13 +47,19 @@ final readonly class DeclaredSearch
             return $this->signedCursor($continuation);
         }
 
+        $query = $arguments->optionalText('query');
+        $within = $arguments->optionalText('within');
+        $limit = $arguments->optionalPositiveInteger('limit');
+        $shouldDiscover = $arguments->flag('discover');
+        $prefix = $arguments->optionalText('prefix');
+
         $request = SearchRequest::parse(
-            query: $arguments->optionalText('query'),
-            within: $arguments->optionalText('within'),
-            limit: $arguments->optionalPositiveInteger('limit'),
+            query: $query,
+            within: $within,
+            limit: $limit,
             continuation: $continuation,
-            shouldDiscover: $arguments->flag('discover'),
-            prefix: $arguments->optionalText('prefix'),
+            shouldDiscover: $shouldDiscover,
+            prefix: $prefix,
         );
 
         if ($request->isDiscovery()) {
@@ -160,9 +166,11 @@ final readonly class DeclaredSearch
 
     private function owner(): SearchOwner
     {
+        $actor = ActorReference::forAgent($this->agent->agentId);
+
         return $this->owners->of(
             $this->agent->sessionId,
-            ActorReference::forAgent($this->agent->agentId),
+            $actor,
             self::TOOL,
             SearchSurface::AgentTool,
         );

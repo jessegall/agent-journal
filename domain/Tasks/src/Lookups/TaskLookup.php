@@ -105,15 +105,17 @@ final readonly class TaskLookup implements TaskResolverContract
 
         $executions = $this->executions->of($tasks);
 
+        $cards = array_values(
+            $tasks->map(
+                fn (Task $task) => $task->card(
+                    $holders->forRecord($task->assignmentIdentity()),
+                    $executions[$task->id],
+                ),
+            )->all(),
+        );
+
         return new TaskList(
-            array_values(
-                $tasks->map(
-                    fn (Task $task) => $task->card(
-                        $holders->forRecord($task->assignmentIdentity()),
-                        $executions[$task->id],
-                    ),
-                )->all(),
-            ),
+            $cards,
             $filters->page,
             $total,
         );
@@ -126,9 +128,11 @@ final readonly class TaskLookup implements TaskResolverContract
     {
         $caller = AssigneeIdentity::of($this->actors->actor());
 
+        $tasks = Task::query()->matching($filters->search)->inStates($filters->states)
+            ->inEnvironments($filters->environmentIds);
+
         return $this->heldAs(
-            Task::query()->matching($filters->search)->inStates($filters->states)
-                ->inEnvironments($filters->environmentIds),
+            $tasks,
             $filters->holder,
             $caller,
         );

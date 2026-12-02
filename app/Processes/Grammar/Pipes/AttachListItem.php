@@ -39,8 +39,10 @@ final readonly class AttachListItem implements Pipe
         if (! $this->endsCommand($cursor)) {
             $unexpected = $cursor->currentType()->value;
 
+            $agentText = AgentText::of('core.shell.unexpected_after_command', ['token' => $unexpected]);
+
             throw ShellGrammarStopped::invalid(
-                AgentText::of('core.shell.unexpected_after_command', ['token' => $unexpected]),
+                $agentText,
                 $cursor->position(),
             );
         }

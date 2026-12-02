@@ -30,10 +30,12 @@ final class DriverReplies
      */
     public static function allowTool(array $context, ToolAllowance $allowance): DriverReply
     {
-        return DriverReply::json(PreToolBody::from(['hookSpecificOutput' => [
+        $preToolBody = PreToolBody::from(['hookSpecificOutput' => [
             ...$allowance->decisionFields(),
             'additionalContext' => PreToolOutput::contextText($context),
-        ]]));
+        ]]);
+
+        return DriverReply::json($preToolBody);
     }
 
     /**
@@ -50,11 +52,13 @@ final class DriverReplies
      */
     public static function denyTool(string $reason, array $context): DriverReply
     {
-        return DriverReply::json(PreToolBody::from(['hookSpecificOutput' => [
+        $preToolBody = PreToolBody::from(['hookSpecificOutput' => [
             'permissionDecision' => DriverPermission::Deny,
             'permissionDecisionReason' => $reason,
             'additionalContext' => PreToolOutput::contextText($context),
-        ]]));
+        ]]);
+
+        return DriverReply::json($preToolBody);
     }
 
     /**
@@ -63,11 +67,13 @@ final class DriverReplies
      */
     public static function rewriteTool(array $updatedInput, array $context): DriverReply
     {
-        return DriverReply::json(PreToolBody::from(['hookSpecificOutput' => [
+        $preToolBody = PreToolBody::from(['hookSpecificOutput' => [
             'permissionDecision' => DriverPermission::Allow,
             'additionalContext' => PreToolOutput::contextText($context),
             'updatedInput' => $updatedInput,
-        ]]));
+        ]]);
+
+        return DriverReply::json($preToolBody);
     }
 
     /**
@@ -167,9 +173,11 @@ final class DriverReplies
             return DriverReply::emptyObject();
         }
 
-        return DriverReply::json(ContextBody::from(['hookSpecificOutput' => [
+        $contextBody = ContextBody::from(['hookSpecificOutput' => [
             'hookEventName' => $event->value,
             'additionalContext' => implode("\n", $answer->shownContext($texts)),
-        ]]));
+        ]]);
+
+        return DriverReply::json($contextBody);
     }
 }

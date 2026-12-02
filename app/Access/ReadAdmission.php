@@ -42,9 +42,11 @@ final readonly class ReadAdmission implements ReadAdmissionContract
     {
 
         if ($profile->deniesOperation($request->name)) {
+            $agentText = AgentText::of('core.access.profile_denies', ['name' => $request->name]);
+
             return AccessDecision::refused(
                 AccessRuleType::ExplicitDenial,
-                AgentText::of('core.access.profile_denies', ['name' => $request->name]),
+                $agentText,
             );
         }
 
@@ -101,9 +103,11 @@ final readonly class ReadAdmission implements ReadAdmissionContract
     private function scoped(ReadRequest $request, ProfileAuthorization $authorization): AccessDecision
     {
         if (self::holds($authorization->readTargets($request->name), $request)) {
+            $agentText = AgentText::of('core.access.profile_holds_for_it', ['name' => $request->name]);
+
             return AccessDecision::allowed(
                 AccessRuleType::OperationGrant,
-                AgentText::of('core.access.profile_holds_for_it', ['name' => $request->name]),
+                $agentText,
             );
         }
 
@@ -129,9 +133,11 @@ final readonly class ReadAdmission implements ReadAdmissionContract
     private function named(ReadRequest $request, bool $isHeld): AccessDecision
     {
         if ($isHeld) {
+            $agentText = AgentText::of('core.access.profile_holds', ['name' => $request->name]);
+
             return AccessDecision::allowed(
                 AccessRuleType::OperationGrant,
-                AgentText::of('core.access.profile_holds', ['name' => $request->name]),
+                $agentText,
             );
         }
 

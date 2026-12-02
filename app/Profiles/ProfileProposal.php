@@ -120,8 +120,10 @@ final readonly class ProfileProposal
         $fields = ProposedProfileData::from($profile);
         $base = ProfileBase::of($fields->base);
 
+        $profileKey = ProfileKey::fromString($key);
+
         return new ProposedProfile(
-            ProfileKey::fromString($key),
+            $profileKey,
             $fields->label ?? $key,
             $base,
             $fields->instructions,

@@ -19,8 +19,10 @@ final readonly class DisableSettingGroupHandler implements CommandHandler
     public function handle(DisableSettingGroupCommand $command): SettingsChange
     {
 
+        $group = $this->targets->toggleGroup($command->group);
+
         return $this->writer->setToggle(
-            $this->targets->toggleGroup($command->group),
+            $group,
             false,
             $command->expectedRevision,
         );

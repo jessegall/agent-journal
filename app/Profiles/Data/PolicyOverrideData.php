@@ -35,10 +35,17 @@ final class PolicyOverrideData extends Data
 
     public function toPolicyOverride(): PolicyOverride
     {
+        $allowPaths = array_map(RootRule::parse(...), $this->allowPaths);
+        $removePaths = array_map(RootRule::parse(...), $this->removePaths);
+        $allowOperations = array_map(
+            fn (ProposedOperationData $operation) => $operation->toOperationRule(),
+            $this->allowOperations,
+        );
+
         return new PolicyOverride(
-            array_map(RootRule::parse(...), $this->allowPaths),
-            array_map(RootRule::parse(...), $this->removePaths),
-            array_map(fn (ProposedOperationData $operation) => $operation->toOperationRule(), $this->allowOperations),
+            $allowPaths,
+            $removePaths,
+            $allowOperations,
             $this->removeOperations,
             $this->denyOperations,
         );

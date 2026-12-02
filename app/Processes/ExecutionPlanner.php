@@ -31,15 +31,19 @@ final readonly class ExecutionPlanner
             throw ExecutionPlanRefused::unknown();
         }
 
+        $root = new PlanBuilder(
+            $tree,
+            $this->syntax,
+            [],
+            new PartNumbers(count($tree->nodes)),
+            $classification->verifiedOperations(),
+        )->root();
+
+        $treeDigest = hash('sha256', $tree->dialect->value."\x00".$tree->source);
+
         return new ExecutionPlan(
-            new PlanBuilder(
-                $tree,
-                $this->syntax,
-                [],
-                new PartNumbers(count($tree->nodes)),
-                $classification->verifiedOperations(),
-            )->root(),
-            hash('sha256', $tree->dialect->value."\0".$tree->source),
+            $root,
+            $treeDigest,
         );
     }
 }

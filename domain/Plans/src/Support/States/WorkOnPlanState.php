@@ -74,11 +74,13 @@ final class WorkOnPlanState extends AgentState implements DurableState, Finishin
      */
     public function instruction(): Option
     {
-        return new Some(AgentText::of('plans.working_on', [
+        $agentText = AgentText::of('plans.working_on', [
             'plan' => $this->number,
             'finished' => $this->hasFinished,
             'total' => $this->total,
-        ]));
+        ]);
+
+        return new Some($agentText);
     }
 
     public function listensTo(Event $event): bool

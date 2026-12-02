@@ -47,10 +47,12 @@ final readonly class Refusal
             ...array_intersect_key($this->details, ['next_action' => true]),
         ];
 
+        $responses = Response::error(
+            json_encode($structured, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+        );
+
         return Response::make(
-            Response::error(
-                json_encode($structured, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-            ),
+            $responses,
         )
             ->withStructuredContent($structured);
     }

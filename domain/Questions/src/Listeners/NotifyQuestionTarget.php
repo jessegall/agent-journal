@@ -22,8 +22,10 @@ final readonly class NotifyQuestionTarget implements Listener
 
     public function handle(QuestionAsked $event): void
     {
+        $occurrenceKey = QuestionNotificationKeys::occurrenceKey($event->questionId);
+
         $this->delivery->deliver(
-            QuestionNotificationKeys::occurrenceKey($event->questionId),
+            $occurrenceKey,
             NotificationSourceType::Question,
             new NotificationTarget(QuestionNotificationKeys::target(), $event->questionId),
             [$event->target],

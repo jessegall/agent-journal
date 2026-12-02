@@ -49,8 +49,10 @@ final readonly class RestoreCommandRuleHandler implements CommandHandler
         $proposed = new ProposedRule($declaration->payload, $evidence, $declaration->examples->items());
         $owner = $command->dispatchedBy();
 
+        $proposal = $this->proposals->open($rule->project, $owner, $command->requestId, $proposed, null);
+
         return ProposalReceipt::of(
-            $this->proposals->open($rule->project, $owner, $command->requestId, $proposed, null),
+            $proposal,
             $proposed,
         );
     }

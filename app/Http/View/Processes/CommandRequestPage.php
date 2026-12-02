@@ -68,10 +68,12 @@ final class CommandRequestPage extends Data
         $latest = $this->latestRuleOf($proposals->first());
         $active = $this->activeRule($request, $latest);
 
+        $href = route('processes.command-request', ['request' => $request->id], false);
+
         return RequestWindowData::from([
             'request' => RequestRowData::fromRequest(
                 $request,
-                route('processes.command-request', ['request' => $request->id], false),
+                $href,
             ),
             'steps' => $request->nextStep->steps,
             'proposals' => array_values(

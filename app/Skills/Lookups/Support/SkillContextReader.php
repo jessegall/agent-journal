@@ -47,10 +47,12 @@ final readonly class SkillContextReader
 
         $agent = Agent::query()->whereKey($session->agent_id)->firstOrFail();
 
+        $profile = $this->profileOf($session);
+
         return $this->contextOf(
             $agent,
             $session,
-            $this->profileOf($session),
+            $profile,
         );
     }
 
@@ -93,21 +95,26 @@ final readonly class SkillContextReader
     {
         $agent = Agent::query()->whereKey($session->agent_id)->firstOrFail();
 
+        $profile = $this->profileOf($session);
+
         return $this->contextOf(
             $agent,
             $session,
-            $this->profileOf($session),
+            $profile,
         );
     }
 
     private function contextOf(Agent $agent, AgentSession $session, StartProfile $profile): SkillContext
     {
+        $actor = ActorReference::ofClass(Agent::class, $agent->id);
+        $driver = DriverKey::fromString($session->driver_key);
+
         return new SkillContext(
-            actor: ActorReference::ofClass(Agent::class, $agent->id),
+            actor: $actor,
             sessionId: $session->id,
             environment: self::ENVIRONMENT,
             profile: $profile,
-            driver: DriverKey::fromString($session->driver_key),
+            driver: $driver,
             provider: null,
         );
     }
@@ -119,9 +126,12 @@ final readonly class SkillContextReader
     {
         $key = ProfileKey::fromString($session->profile_key);
 
+        $snapshot = $this->profiles->snapshotAt($key, $session->profile_revision);
+        $availability = $this->availabilities->forProfile($key);
+
         return StartProfile::of(
-            $this->profiles->snapshotAt($key, $session->profile_revision),
-            $this->availabilities->forProfile($key),
+            $snapshot,
+            $availability,
         );
     }
 }

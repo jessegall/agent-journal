@@ -41,10 +41,12 @@ trait ReadsRuleFilters
      */
     protected function ruleFilters(string $keyPrefix = ''): RuleFiltersData
     {
-        return RuleFiltersData::from(array_filter([
+        $payloads = array_filter([
             'q' => $this->string("{$keyPrefix}q")->toString(),
             'page' => $this->integer("{$keyPrefix}page", 1),
             'rule' => $this->filled('rule') ? $this->string('rule')->toString() : null,
-        ], fn (mixed $filterValue) => $filterValue !== null));
+        ], fn (mixed $filterValue) => $filterValue !== null);
+
+        return RuleFiltersData::from($payloads);
     }
 }

@@ -55,8 +55,10 @@ abstract readonly class ReadToolSearchAccess implements SearchAccess
             return AdmittedConstraints::unrestricted();
         }
 
+        $recordIds = $this->reads->allowedTargets($this->readName());
+
         return new AdmittedConstraints(
-            $this->reads->allowedTargets($this->readName()),
+            $recordIds,
             AllowedNames::all(),
             AllowedNames::all(),
             AllowedNames::all(),

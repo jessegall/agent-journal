@@ -40,13 +40,20 @@ final class StartSubagentTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): Command
     {
+        $profileKey = $arguments->text('profile_key');
+        $name = $arguments->text('name');
+        $brief = $arguments->text('brief');
+        $model = $arguments->optionalText('model');
+        $effort = $arguments->optionalText('effort');
+        $reuseChildId = $arguments->optionalText('reuse_child_id');
+
         return new StartSubagentCommand(
-            $arguments->text('profile_key'),
-            $arguments->text('name'),
-            $arguments->text('brief'),
-            $arguments->optionalText('model'),
-            $arguments->optionalText('effort'),
-            $arguments->optionalText('reuse_child_id'),
+            $profileKey,
+            $name,
+            $brief,
+            $model,
+            $effort,
+            $reuseChildId,
         );
     }
 

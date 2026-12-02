@@ -96,13 +96,15 @@ final readonly class PackageScripts
             return [];
         }
 
+        $binding = ScriptBinding::from([
+            'package_file' => $file,
+            'script' => $name,
+            'digest' => hash('sha256', json_encode($lines, JSON_THROW_ON_ERROR)),
+        ]);
+
         return [
             new ScriptBody(
-                ScriptBinding::from([
-                    'package_file' => $file,
-                    'script' => $name,
-                    'digest' => hash('sha256', json_encode($lines, JSON_THROW_ON_ERROR)),
-                ]),
+                $binding,
                 $lines,
             ),
         ];

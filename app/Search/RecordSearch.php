@@ -132,9 +132,12 @@ final readonly class RecordSearch implements RecordSearchContract
             }
         }
 
+        $run = $this->run($reader, $progress, $sources, $deadline, $meter, $fresh);
+        $measured = $this->measured($progress, $meter, $run);
+
         return $this->started(
             $owner,
-            $this->measured($progress, $meter, $this->run($reader, $progress, $sources, $deadline, $meter, $fresh)),
+            $measured,
             $progress,
         );
     }
@@ -275,13 +278,17 @@ final readonly class RecordSearch implements RecordSearchContract
         $source = $progress->sources[$declared->qualifiedKey];
         $milliseconds = min(self::SOURCE_MILLISECONDS, self::remainingMilliseconds($deadline));
 
+        $scope = self::scopeOf($progress);
+        $pageAllowance = min(SearchQuery::HIT_LIMIT, $progress->limit + 1);
+        $budget = WorkAllowance::forBatch($milliseconds);
+
         $query = new SearchQuery(
             $reader,
             $progress->words,
-            self::scopeOf($progress),
+            $scope,
             $declared->qualifiedKey,
-            min(SearchQuery::HIT_LIMIT, $progress->limit + 1),
-            WorkAllowance::forBatch($milliseconds),
+            $pageAllowance,
+            $budget,
             $source->position,
         );
 
@@ -524,10 +531,12 @@ final readonly class RecordSearch implements RecordSearchContract
         DeclaredSearchable $declared,
         array $held,
     ): SearchBatch {
+        $scope = self::scopeOf($progress);
+
         $query = new SearchQuery(
             $reader,
             $progress->words,
-            self::scopeOf($progress),
+            $scope,
             $declared->qualifiedKey,
             1,
             WorkAllowance::forBatch(self::SOURCE_MILLISECONDS),

@@ -31,11 +31,9 @@ final readonly class CloseSimpleCommandNode implements Pipe
             $context->draft->undoExecutablePartCount();
             $context->draft->remove($parts->node);
 
-            return new NodeRead($this->unsupported->skip(
-                $context,
-                AgentText::of('core.shell.array_assignment_unsupported'),
-                null,
-            ));
+            $node = $this->unsupported->skip($context, AgentText::of('core.shell.array_assignment_unsupported'), null);
+
+            return new NodeRead($node);
         }
 
         if ($parts->isEmpty() && ! $context->draft->hasChildren($parts->node)) {

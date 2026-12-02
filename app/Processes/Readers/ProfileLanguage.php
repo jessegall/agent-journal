@@ -57,10 +57,13 @@ final readonly class ProfileLanguage implements ProfileLanguageContract
             return null;
         }
 
+        $ports = $this->keywords->portsOf($definition);
+        $isAvailable = $this->keywords->isAvailable($registered);
+
         return ScriptKeywordData::fromDefinition(
             $definition,
-            $this->keywords->portsOf($definition),
-            $this->keywords->isAvailable($registered),
+            $ports,
+            $isAvailable,
         );
     }
 }

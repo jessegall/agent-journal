@@ -40,10 +40,12 @@ final readonly class SkillReadRequests
         $this->transactions->run(function () use ($target, $keys): void {
             $this->stacks->push($target, $this->states->makeAs(ReadSkillState::class, new SessionStart($target)));
 
+            $askId = strtolower((string) Str::ulid());
+
             $this->answers->afterCommit(new SkillReadAsked(
                 $target->sessionId,
                 $keys,
-                strtolower((string) Str::ulid()),
+                $askId,
                 (int) CarbonImmutable::now()->format('Uu'),
             ));
         });

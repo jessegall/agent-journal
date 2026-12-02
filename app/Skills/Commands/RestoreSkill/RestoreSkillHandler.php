@@ -18,18 +18,19 @@ final readonly class RestoreSkillHandler implements CommandHandler
     {
         $skillId = $command->skill;
 
-        return $this->writes->once($command->requestId, hash(
-            'sha256',
-            "{$skillId}|{$command->revision}|{$command->expectedRevision}",
-        ), function () use ($command, $skillId) {
+        $inputDigest = hash('sha256', "{$skillId}|{$command->revision}|{$command->expectedRevision}");
+
+        return $this->writes->once($command->requestId, $inputDigest, function () use ($command, $skillId) {
             $skill = Skill::findLockedVisible($skillId);
             $skill->assertWritableAt($command->expectedRevision);
             $earlier = SkillRevision::findNumbered($skill, $command->revision);
 
+            $condition = $this->writes->checkedCondition($skill->key, $earlier->draft);
+
             return $this->writes->restoreFrom(
                 $skill,
                 $earlier,
-                $this->writes->checkedCondition($skill->key, $earlier->draft),
+                $condition,
                 $this->writes->author(),
             );
         });

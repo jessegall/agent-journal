@@ -395,11 +395,13 @@ final readonly class DomainEntry
     {
         $sourceRoot = $this->isPackage() ? dirname($this->folder) : $this->folder;
 
+        $isFirstParty = str_starts_with($sourceRoot, base_path('domain').DIRECTORY_SEPARATOR);
+
         return new SkillOwner(
             $this->name,
             $sourceRoot,
             $this->skills,
-            str_starts_with($sourceRoot, base_path('domain').DIRECTORY_SEPARATOR),
+            $isFirstParty,
         );
     }
 

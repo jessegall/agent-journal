@@ -159,8 +159,10 @@ final readonly class SubagentReader
         $job = $this->jobInTree($root, $jobId);
         $child = Agent::findWithId($job->child_agent_id)->getOrThrow(SubagentReadRefused::outsideTree($job->id));
 
+        $agent = ActorReference::of($child);
+
         $calls = AgentToolCall::findNewestOfDuring(
-            ActorReference::of($child),
+            $agent,
             $job->created_at,
             $job->settled_at ?? CarbonImmutable::now(),
         );

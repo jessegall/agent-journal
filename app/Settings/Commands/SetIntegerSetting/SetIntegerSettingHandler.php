@@ -27,9 +27,11 @@ final readonly class SetIntegerSettingHandler implements CommandHandler
     {
         $setting = $this->targets->setting($command->setting, IntegerSetting::class, SettingType::Integer);
 
+        $encodedSetting = $this->codec->encodeInteger($command->setting->owner, $setting, $command->settingNumber);
+
         return $this->writer->setValue(
             $setting,
-            $this->codec->encodeInteger($command->setting->owner, $setting, $command->settingNumber),
+            $encodedSetting,
             $command->expectedRevision,
         );
     }

@@ -61,9 +61,11 @@ final class StateTypeRegistry implements StateRegistrationContract
         }
 
         if (count($types) > 1) {
+            $typeKeys = array_map(fn (RegisteredStateType $type) => $type->key, $types);
+
             throw StateTypeUnknown::sharedClass(
                 $state::class,
-                array_map(fn (RegisteredStateType $type) => $type->key, $types),
+                $typeKeys,
             );
         }
 

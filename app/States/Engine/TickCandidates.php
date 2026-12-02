@@ -165,6 +165,8 @@ final class TickCandidates
             throw TickableStateMissing::forType($frame->typeKey(), $state::class);
         }
 
+        $occurrence = WorkOccurrence::of($frame->record->typeKey, $frame->record->subject);
+
         return new TickCandidate(
             $frame->row->target,
             $frame->row->id,
@@ -173,7 +175,7 @@ final class TickCandidates
             $frame->position,
             $frame->record->enteredAt,
             $state,
-            WorkOccurrence::of($frame->record->typeKey, $frame->record->subject),
+            $occurrence,
         );
     }
 }

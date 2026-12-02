@@ -233,8 +233,10 @@ final readonly class DomainRegistry
         $groups = [];
 
         foreach ($this->all() as $entry) {
+            $switchKey = self::switchKeyOf($entry->name);
+
             $groups[$entry->name] = ToggleGroup::make(
-                self::switchKeyOf($entry->name),
+                $switchKey,
                 $entry->name,
                 true,
                 [],

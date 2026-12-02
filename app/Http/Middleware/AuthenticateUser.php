@@ -42,9 +42,12 @@ final readonly class AuthenticateUser
             throw JournalAccessRefused::forUser();
         }
 
+        $actor = ActorReference::of($user);
+        $authority = $this->authorityOf($user, $request);
+
         return $this->actors->within(
-            ActorReference::of($user),
-            $this->authorityOf($user, $request),
+            $actor,
+            $authority,
             fn (): Response => $next($request),
         );
     }

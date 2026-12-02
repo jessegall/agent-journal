@@ -300,12 +300,14 @@ final readonly class ConditionTree
             throw SkillConditionInvalid::field($node->at('parameters'), $problem, previous: $refusal);
         }
 
+        $evaluator = $this->container->make($definition->evaluator);
+
         return new RegisteredCondition(
             $key,
             $definition->version,
             $parameters,
             $conditionParameters,
-            $this->container->make($definition->evaluator),
+            $evaluator,
             $this->stretch,
             $this->failures,
         );

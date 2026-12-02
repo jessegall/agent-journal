@@ -358,9 +358,11 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
             $operation = $part->contracts[0]->operation;
 
+            $bindingDigest = hash('sha256', $operation);
+
             $this->commands->run(new OpenCommandRequestCommand(
                 $operation,
-                hash('sha256', $operation),
+                $bindingDigest,
                 $tree->source,
                 $context->workingFolder,
                 RequestPauseReason::ReaderRequired,
@@ -440,10 +442,12 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         }
 
         if ($earlier->isStale()) {
+            $agentText = AgentText::of('core.shell.run_stale', ['reason' => $earlier->stale_reason]);
+
             return $this->refused(
                 AdmissionRefusalCode::RuleRevisionChanged,
                 $tree,
-                AgentText::of('core.shell.run_stale', ['reason' => $earlier->stale_reason]),
+                $agentText,
                 $this->newKey(),
             );
         }
@@ -463,11 +467,13 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ActorReference $actor,
         array $references,
     ): AdmittedRun {
+        $contextDigest = hash('sha256', $stored->working_folder);
+
         return AdmittedRun::admitted(
             $stored->admission_id,
             $plan,
             $stored->source_digest,
-            hash('sha256', $stored->working_folder),
+            $contextDigest,
             $stored->registry_revision,
             $stored->policy_revision,
             $references,

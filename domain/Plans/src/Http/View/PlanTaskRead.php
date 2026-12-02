@@ -32,10 +32,13 @@ final readonly class PlanTaskRead
 
         $task = $this->tasks->details($ids[$position], ReadView::Context);
 
+        $planUrl = route('plans.plan', ['plan' => $plan->number, ...$input->returnQuery()], false);
+        $taskUrl = route('tasks.task', ['task' => $task->number], false);
+
         return new PlanTaskView(
             (string) $plan->number,
-            route('plans.plan', ['plan' => $plan->number, ...$input->returnQuery()], false),
-            route('tasks.task', ['task' => $task->number], false),
+            $planUrl,
+            $taskUrl,
             (string) $task->number,
             $task->title,
             $task->text instanceof TaskText ? $task->text->brief : '',

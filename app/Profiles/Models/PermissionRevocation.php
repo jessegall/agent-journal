@@ -95,12 +95,19 @@ final class PermissionRevocation extends JournalModel implements ReadableModel
             Collection $revocations,
         ) use (&$permissions): void {
             foreach ($revocations as $revocation) {
+                $revokedClasses = array_map(CommandClass::from(...), $revocation->revoked_classes);
+                $commandClassSet = CommandClassSet::of(...$revokedClasses);
+
+                $patterns = array_map(
+                    fn (RevokedPatternData $pattern) => CommandPattern::ofWords($pattern->words),
+                    $revocation->revoked_patterns->items(),
+                );
+
+                $commandPatternSet = CommandPatternSet::of(...$patterns);
+
                 $permissions = $permissions->revoking(
-                    CommandClassSet::of(...array_map(CommandClass::from(...), $revocation->revoked_classes)),
-                    CommandPatternSet::of(...array_map(
-                        fn (RevokedPatternData $pattern) => CommandPattern::ofWords($pattern->words),
-                        $revocation->revoked_patterns->items(),
-                    )),
+                    $commandClassSet,
+                    $commandPatternSet,
                 );
             }
         });

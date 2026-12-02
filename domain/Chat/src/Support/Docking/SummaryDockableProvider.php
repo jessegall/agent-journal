@@ -43,13 +43,15 @@ final readonly class SummaryDockableProvider implements DockableProvider
 
     public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array
     {
+        $visibleSummaries = $this->summaries->providerOf($definition->type)->visibleSummaries($ids);
+
         return array_map(
             function (RecordSummary $summary) use ($definition, $context) {
                 $dockable = new SummaryDockable($summary);
 
                 return new ComposedCard($dockable->identifyFor($definition), $dockable->composeDockCard($context));
             },
-            $this->summaries->providerOf($definition->type)->visibleSummaries($ids),
+            $visibleSummaries,
         );
     }
 }

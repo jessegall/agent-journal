@@ -124,19 +124,23 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
             $this->answers->afterCommit(new AssignmentsEnded($endedIds));
         }
 
+        $outcomes = array_map(
+            fn (Assignment $assignment) => new AssignmentOutcome(
+                $assignment->record,
+                null,
+                AssignmentOutcomeType::Changed,
+            ),
+            $released,
+        );
+
+        $changes = array_map(
+            fn (Assignment $assignment) => new AssignmentChange($assignment->record, $assignment, null),
+            $released,
+        );
+
         return new AssignmentResult(
-            array_map(
-                fn (Assignment $assignment) => new AssignmentOutcome(
-                    $assignment->record,
-                    null,
-                    AssignmentOutcomeType::Changed,
-                ),
-                $released,
-            ),
-            array_map(
-                fn (Assignment $assignment) => new AssignmentChange($assignment->record, $assignment, null),
-                $released,
-            ),
+            $outcomes,
+            $changes,
         );
     }
 

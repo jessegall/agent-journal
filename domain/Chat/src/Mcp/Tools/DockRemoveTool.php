@@ -36,11 +36,16 @@ final class DockRemoveTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): UndockSourceCommand
     {
+        $chat = $arguments->optionalText('chat');
+        $placementId = $arguments->ulid('placement_id');
+        $type = $arguments->text('type');
+        $sourceId = $arguments->text('source_id');
+
         return new UndockSourceCommand(
-            $arguments->optionalText('chat'),
-            $arguments->ulid('placement_id'),
-            $arguments->text('type'),
-            $arguments->text('source_id'),
+            $chat,
+            $placementId,
+            $type,
+            $sourceId,
         );
     }
 

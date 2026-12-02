@@ -75,10 +75,12 @@ final class OutputState extends AgentState implements DurableState, FinishingSta
      */
     public function instruction(): Option
     {
-        return new Some(AgentText::of('core.processes.output_ended', [
+        $agentText = AgentText::of('core.processes.output_ended', [
             'number' => $this->number,
             'result' => $this->result,
-        ]));
+        ]);
+
+        return new Some($agentText);
     }
 
     // ----------[ Events ]----------

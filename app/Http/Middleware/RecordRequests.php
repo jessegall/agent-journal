@@ -67,15 +67,19 @@ final readonly class RecordRequests
         $durationMs = intdiv(hrtime(true) - $startedAt, 1_000_000);
 
         try {
-            RequestLogEntry::create(RecordedRequest::of(
+            $actor = $request->attributes->get(self::ACTOR);
+
+            $recordedRequest = RecordedRequest::of(
                 $request,
                 $response,
                 $durationMs,
                 $reads,
-                $request->attributes->get(self::ACTOR),
+                $actor,
                 $this->mask,
                 $this->bodyLimit,
-            ));
+            );
+
+            RequestLogEntry::create($recordedRequest);
 
             $this->retention->prune();
         } catch (Throwable $failure) {

@@ -83,7 +83,7 @@ final readonly class NotificationFeed
             return None::create();
         }
 
-        return new Some(NotificationItem::from([
+        $notificationItem = NotificationItem::from([
             'id' => $receipt->id,
             'sequence' => $receipt->sequence,
             'readAt' => $receipt->read_at?->toIso8601String(),
@@ -94,7 +94,9 @@ final readonly class NotificationFeed
                 $occurrence->target_id,
                 $found->url,
             ))->getOrElse(Optional::create()),
-        ]));
+        ]);
+
+        return new Some($notificationItem);
     }
 
     /**

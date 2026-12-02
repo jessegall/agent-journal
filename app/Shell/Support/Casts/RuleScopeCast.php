@@ -21,8 +21,10 @@ final class RuleScopeCast implements CastsAttributes
      */
     public function get(Model $model, string $key, mixed $value, array $attributes): RuleScope
     {
+        $scopeType = ScopeType::from($attributes['scope_type']);
+
         return RuleScope::stored(
-            ScopeType::from($attributes['scope_type']),
+            $scopeType,
             $attributes['scope_owner'],
             $attributes['scope_version'],
         );

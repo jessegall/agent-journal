@@ -51,15 +51,21 @@ final class SettingsDocumentCast implements CastsAttributes
             throw SettingsDocumentInvalid::wrongWrapper($owner);
         }
 
+        $entries = $this->entries($owner, 'settings', $wrapper->settings);
+
+        $settings = array_map(
+            fn (array $entry) => new EncodedEntry($entry['key'], $entry['value']),
+            $entries,
+        );
+
+        $toggles = array_map(
+            fn (array $entry) => new EncodedEntry($entry['key'], $entry['value']),
+            $this->entries($owner, 'toggles', $wrapper->toggles),
+        );
+
         return new SettingsDocument(
-            array_map(
-                fn (array $entry) => new EncodedEntry($entry['key'], $entry['value']),
-                $this->entries($owner, 'settings', $wrapper->settings),
-            ),
-            array_map(
-                fn (array $entry) => new EncodedEntry($entry['key'], $entry['value']),
-                $this->entries($owner, 'toggles', $wrapper->toggles),
-            ),
+            $settings,
+            $toggles,
         );
     }
 

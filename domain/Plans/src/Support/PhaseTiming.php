@@ -113,8 +113,10 @@ final readonly class PhaseTiming implements VerificationTiming
      */
     private function verdictForPhase(int $planNumber, int $phaseNumber, array $taskIds): TimingVerdict
     {
+        $summaries = $this->tasks->summaries($taskIds);
+
         $holding = array_filter(
-            $this->tasks->summaries($taskIds),
+            $summaries,
             fn (TaskSummary $task) => $task->status->isHoldingChecks(),
         );
 

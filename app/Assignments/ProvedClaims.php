@@ -28,10 +28,12 @@ final readonly class ProvedClaims
         $claims = AssignmentRecord::findForRecords($type, $recordIds);
         $proofs = ClaimAuthorization::findForClaims(array_map(fn (AssignmentRecord $claim) => $claim->id, $claims));
 
-        $liveHolders = AssignmentRecord::resolveHoldersOf(array_merge(...array_map(
+        $ids = array_merge(...array_map(
             fn (ClaimAuthorization $proof) => $proof->sourceIds(),
             array_values($proofs),
-        )));
+        ));
+
+        $liveHolders = AssignmentRecord::resolveHoldersOf($ids);
 
         $activeMemberIds = InboxMember::resolveActiveIdsAmong(array_values(array_filter(array_map(
             fn (ClaimAuthorization $proof) => $proof->inbox_member_id,

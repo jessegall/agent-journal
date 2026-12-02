@@ -88,8 +88,10 @@ final readonly class OwnerAutoAssignmentAccess implements AutoAssignmentAccess
     private function requireStoredAuthority(Actor $actor, AutoAssignmentRefused $denial): void
     {
         try {
+            $target = ActorReference::of($actor);
+
             $this->authorizer->filterActions(
-                ActorReference::of($actor),
+                $target,
                 AssignmentPolicy::class,
                 AssignmentRecord::class,
                 [],

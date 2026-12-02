@@ -75,6 +75,17 @@ final class SkillStatusCommand extends Command
             return;
         }
 
+        $rows = array_map(fn (SessionSkillStatus $skill) => [
+            $skill->key,
+            $skill->storedRevision === null ? 'shipped' : (string) $skill->storedRevision,
+            $skill->generatedDigest === null ? 'not generated' : substr($skill->generatedDigest, 0, 12),
+            $skill->isSelected ? 'yes' : "no: {$skill->selectionReason}",
+            $skill->handedText(),
+            $skill->hasChanged ? 'yes' : 'no',
+            $skill->lastReadText(),
+            $skill->isStillToRead ? 'yes' : 'no',
+        ], $skills);
+
         $this->table(
             [
                 'Skill',
@@ -86,16 +97,7 @@ final class SkillStatusCommand extends Command
                 'Last read',
                 'Still to read',
             ],
-            array_map(fn (SessionSkillStatus $skill) => [
-                $skill->key,
-                $skill->storedRevision === null ? 'shipped' : (string) $skill->storedRevision,
-                $skill->generatedDigest === null ? 'not generated' : substr($skill->generatedDigest, 0, 12),
-                $skill->isSelected ? 'yes' : "no: {$skill->selectionReason}",
-                $skill->handedText(),
-                $skill->hasChanged ? 'yes' : 'no',
-                $skill->lastReadText(),
-                $skill->isStillToRead ? 'yes' : 'no',
-            ], $skills),
+            $rows,
         );
     }
 
@@ -109,13 +111,15 @@ final class SkillStatusCommand extends Command
             return;
         }
 
+        $rows = array_map(fn (HandedSkillsReport $handed) => [
+            $handed->sessionId,
+            $handed->generationId ?? 'none',
+            $handed->skillKeys === [] ? 'none' : implode(', ', $handed->skillKeys),
+        ], $status->sessions);
+
         $this->table(
             ['Session', 'Generation', 'Handed skills'],
-            array_map(fn (HandedSkillsReport $handed) => [
-                $handed->sessionId,
-                $handed->generationId ?? 'none',
-                $handed->skillKeys === [] ? 'none' : implode(', ', $handed->skillKeys),
-            ], $status->sessions),
+            $rows,
         );
     }
 

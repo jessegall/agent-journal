@@ -14,10 +14,13 @@ final readonly class RevokeCommandPermissionsHandler implements CommandHandler
     public function handle(RevokeCommandPermissionsCommand $command): string
     {
 
+        $classes = CommandClassSet::of(...$command->classes);
+        $patterns = CommandPatternSet::of(...$command->patterns);
+
         return PermissionRevocation::create(
             $command->source,
-            CommandClassSet::of(...$command->classes),
-            CommandPatternSet::of(...$command->patterns),
+            $classes,
+            $patterns,
             $command->dispatchedBy(),
         )->getKey();
     }

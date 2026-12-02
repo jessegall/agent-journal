@@ -91,7 +91,7 @@ final readonly class ActivateProfilesHandler implements CommandHandler
             $sources,
         );
 
-        return new ProfileActivation(array_map(
+        $profiles = array_map(
             fn (
                 ProfileDefinition $definition,
                 ProfileChangeType $change,
@@ -108,7 +108,9 @@ final readonly class ActivateProfilesHandler implements CommandHandler
             $changes,
             $sources,
             $compiled,
-        ), $digest);
+        );
+
+        return new ProfileActivation($profiles, $digest);
     }
 
     /**

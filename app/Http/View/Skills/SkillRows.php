@@ -44,10 +44,12 @@ final readonly class SkillRows
     {
         $isAlwaysOn = $entry->key->key === new JournalSkill()->key();
 
+        $source = $this->sourceOf($entry);
+
         return new SkillRow(
             $entry->key->key,
             $entry->description,
-            $this->sourceOf($entry),
+            $source,
             $profileCount,
             $isAlwaysOn || ! in_array($entry->key->key, $disabled, true),
             $isAlwaysOn,

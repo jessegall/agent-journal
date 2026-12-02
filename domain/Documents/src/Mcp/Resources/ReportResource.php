@@ -40,8 +40,10 @@ final class ReportResource extends PublicationResource implements HasUriTemplate
         $id = $this->pathArguments($request, ['id'])->recordReference('id');
         $this->reads->assertAllowed(new ReadRequest(ReportReader::TOOL));
 
+        $page = $this->reports->report($id, $this->bodyArguments($request, ReportReader::TOOL));
+
         return $this->markdown(
-            $this->reports->report($id, $this->bodyArguments($request, ReportReader::TOOL)),
+            $page,
             $request,
         );
     }

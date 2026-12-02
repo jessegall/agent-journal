@@ -58,9 +58,11 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
             $endpoint->moveTo(GatewayEndpointStatus::Closing);
         }
 
+        $claim = $operation->claimFor($command->runId, $endpoint, $configuration->toConfiguration);
+
         return new ClaimedGatewayOperation(
             $operation->type,
-            $operation->claimFor($command->runId, $endpoint, $configuration->toConfiguration),
+            $claim,
         );
     }
 }

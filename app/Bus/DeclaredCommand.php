@@ -116,9 +116,11 @@ final readonly class DeclaredCommand
         }
 
         if ($retainsKey) {
+            $attribute = $declaration->attribute(RetainedActorRequestKey::class);
+
             return ReceiptRetention::retainedForActor(
                 $this->command,
-                $declaration->attribute(RetainedActorRequestKey::class),
+                $attribute,
             );
         }
 

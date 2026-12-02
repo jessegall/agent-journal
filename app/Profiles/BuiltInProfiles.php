@@ -30,8 +30,10 @@ final class BuiltInProfiles
 
     private static function profile(ProfileBase $base): ProposedProfile
     {
+        $profileKey = ProfileKey::fromString($base->key);
+
         return new ProposedProfile(
-            ProfileKey::fromString($base->key),
+            $profileKey,
             $base->label,
             $base,
             '',

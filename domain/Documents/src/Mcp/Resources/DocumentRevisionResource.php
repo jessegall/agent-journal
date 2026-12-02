@@ -52,8 +52,10 @@ final class DocumentRevisionResource extends PublicationResource implements HasU
 
         $this->reads->assertAllowed(new ReadRequest(DocumentReader::TOOL));
 
+        $page = $this->documents->document($id, $this->bodyArguments($request, DocumentReader::TOOL, $revision));
+
         return $this->markdown(
-            $this->documents->document($id, $this->bodyArguments($request, DocumentReader::TOOL, $revision)),
+            $page,
             $request,
         );
     }

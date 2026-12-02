@@ -64,8 +64,10 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
             ?? throw ActorNotAllowed::withoutStoredAuthority('agent without a live session');
 
         try {
+            $profileKey = ProfileKey::fromString($session->profile_key);
+
             $profile = $this->profiles->admittedPin(
-                ProfileKey::fromString($session->profile_key),
+                $profileKey,
                 $session->profile_revision,
             );
         } catch (ProfileRetired|ProfileMissing $cause) {

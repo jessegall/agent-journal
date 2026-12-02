@@ -32,13 +32,15 @@ final readonly class ContractSnapshot
         $refusals = array_column(RefusalCode::cases(), 'value');
         sort($refusals);
 
-        return json_encode(self::sorted([
+        $sorted = self::sorted([
             'contract_version' => JournalServer::contractVersion(),
             'protocol_versions' => $versions,
             'profiles' => $profiles,
             'resources' => $this->catalogue->resourceDefinitions(),
             'refusal_codes' => $refusals,
-        ]), self::JSON_FLAGS | JSON_PRETTY_PRINT)."\n";
+        ]);
+
+        return json_encode($sorted, self::JSON_FLAGS | JSON_PRETTY_PRINT)."\n";
     }
 
     /**

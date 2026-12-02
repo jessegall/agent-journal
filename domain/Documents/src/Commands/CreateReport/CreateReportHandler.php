@@ -26,10 +26,12 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
         $actor = $command->dispatchedBy();
         $body = $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::ReportBody);
 
+        $publication = MarkdownCheck::publication($body);
+
         $report = Report::create(
             $command->title,
             $command->abstract,
-            MarkdownCheck::publication($body),
+            $publication,
             $actor,
             $command->owner(),
         );

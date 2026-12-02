@@ -87,9 +87,11 @@ final class ProfileAuthorization extends Data
     public function admits(string $command, Authorize $authorization): AccessDecision
     {
         if (in_array($command, $this->refusedCommands, true)) {
+            $agentText = AgentText::of('core.access.profile_denies', ['name' => $command]);
+
             return AccessDecision::refused(
                 AccessRuleType::ExplicitDenial,
-                AgentText::of('core.access.profile_denies', ['name' => $command]),
+                $agentText,
             );
         }
 

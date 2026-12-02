@@ -76,11 +76,13 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
             ...$byState,
         ];
 
+        $total = array_sum($taskCounts);
+
         return new TaskProgress(
             done: $taskCounts[TaskStatus::Finished->value],
             started: $taskCounts[TaskStatus::Started->value],
             blocked: $taskCounts[TaskStatus::Blocked->value],
-            total: array_sum($taskCounts),
+            total: $total,
             cancelled: $taskCounts[TaskStatus::Cancelled->value],
         );
     }

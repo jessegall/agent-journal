@@ -127,11 +127,13 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
         }
 
         try {
+            $options = TransactionOptions::limitedBy($deadline);
+
             return $this->lifecycle->run(
                 $this->database,
                 'the stack transaction',
                 $work,
-                TransactionOptions::limitedBy($deadline),
+                $options,
             );
         } catch (QueryException $failure) {
             if (in_array($failure->getCode(), [self::LOCK_NOT_AVAILABLE, self::QUERY_CANCELLED], true)) {

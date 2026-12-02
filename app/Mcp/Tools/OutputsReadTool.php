@@ -44,10 +44,14 @@ final class OutputsReadTool extends JournalWriteTool
 
     protected function command(ToolArguments $arguments): Command
     {
+        $number = $arguments->positiveInteger('output');
+        $stream = $arguments->enum('stream', OutputStream::class);
+        $lines = $arguments->positiveIntegerOr('lines', 200, self::LINE_LIMIT);
+
         return new ReadNumberedOutputCommand(
-            $arguments->positiveInteger('output'),
-            $arguments->enum('stream', OutputStream::class),
-            $arguments->positiveIntegerOr('lines', 200, self::LINE_LIMIT),
+            $number,
+            $stream,
+            $lines,
         );
     }
 
