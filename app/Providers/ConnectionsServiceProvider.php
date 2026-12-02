@@ -19,6 +19,7 @@ use App\Projects\CurrentProject;
 use App\Projects\ProjectDestination;
 use App\Projects\ProjectDirectory;
 use App\Projects\ProjectEdges;
+use App\Projects\Resolvers\ListedProjectsResolver;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -32,6 +33,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(ProjectDirectoryContract::class, ProjectDirectory::class);
+        $this->app->scoped(ListedProjectsResolver::class);
         $this->app->bind(ProjectEdgesContract::class, ProjectEdges::class);
         $this->app->bind(CurrentProjectContract::class, CurrentProject::class);
         $this->app->bind(AgentProjects::class, AgentProjectService::class);

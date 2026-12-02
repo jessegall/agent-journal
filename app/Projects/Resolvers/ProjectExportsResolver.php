@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Resolvers;
+
+use App\Models\Projects\ProjectFolder;
+use App\Projects\Data\ProjectExport;
+use App\Projects\Data\ProjectExportRowData;
+use App\Projects\ProjectExportCatalogue;
+use App\Resolvers\Resolver;
+
+/**
+ * Every folder the installation exports, with the project each belongs to once connected; the page is the owner's
+ * alone, so its machine paths reach no one else.
+ *
+ * @extends Resolver<list<ProjectExportRowData>>
+ */
+final class ProjectExportsResolver extends Resolver
+{
+    public function __construct(private readonly ProjectExportCatalogue $catalogue) {}
+
+    /**
+     * @return list<ProjectExportRowData>
+     */
+    public function resolve(): array
+    {
+        $exports = $this->catalogue->all();
+        $folders = ProjectFolder::findOfExports(array_map(fn (ProjectExport $export) => $export->id, $exports));
+
+        return array_map(
+            fn (ProjectExport $export) => ProjectExportRowData::fromExport($export, $folders[$export->id] ?? null),
+            $exports,
+        );
+    }
+}
