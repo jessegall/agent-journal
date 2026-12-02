@@ -63,7 +63,27 @@ export function followProjectChoice(): void {
 function choose(projectId: string | null): void {
     chosen.value = projectId;
     router.cancelAll();
-    router.visit(addressWith(window.location.pathname, projectId), { preserveState: false, preserveScroll: false });
+    router.visit(addressWith(window.location.pathname, projectId), {
+        preserveState: false,
+        preserveScroll: false,
+        // A record outside the chosen project is not found in it: the switch opens its section's list instead.
+        onHttpException: (response) => {
+            if (response.status !== 404) {
+                return;
+            }
+
+            router.visit(addressWith(sectionOf(window.location.pathname), projectId), { preserveState: false });
+
+            return false;
+        },
+    });
+}
+
+/**
+ * The list a page belongs to, the first part of its path: /tasks for /tasks/2, /documents for /documents/docs/2.
+ */
+function sectionOf(path: string): string {
+    return `/${path.split("/").filter((part) => part !== "")[0] ?? ""}`;
 }
 
 /**

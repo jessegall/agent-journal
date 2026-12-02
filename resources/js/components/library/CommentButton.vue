@@ -3,10 +3,9 @@ import { onBeforeUnmount, onMounted, useTemplateRef } from "vue";
 import Button from "./Button.vue";
 
 /**
- * The floating primary sm button that opens a comment on the selected lines. Its right edge sits at the end of the
- * selection (top and left, from its container's edge), so it stays inside a line as wide as its container, and it goes
- * away when anything scrolls: it emits dismiss. It follows the
- * selection in the tab order, so after a keyboard selection Tab reaches it; focus() puts the focus on it.
+ * The floating button that opens a comment on the selected lines, its right edge at the selection's end (top and left
+ * from its container), so it stays inside a full-width line. It emits dismiss when anything scrolls, and follows the
+ * selection in the tab order; focus() puts the focus on it.
  */
 defineProps<{ top: number; left: number }>();
 
