@@ -7,7 +7,7 @@ import { isSessionMark, turnLog, type ChatRun } from "../../../chatRuns";
 import DebugLines from "./DebugLines.vue";
 import type { DockCardEnvelope } from "@library/dockCards";
 import { ACTING_AGENT, groupTurns } from "../../../chatTurns";
-import { entriesByMessage, reactionsByMessage } from "../../../chatEntries";
+import { entriesByMessage, reactionsByMessage, type ReactionCount } from "../../../chatEntries";
 import type { ChatEntryData, MessageEntryData, ParticipantData } from "@generated/types/chat";
 import type { ConversationIntent, ReplyTarget } from "../../../composables/useConversationIntents";
 import type { RecoveryEntry } from "../../../composables/useMessageDrafts";
@@ -138,6 +138,15 @@ const runsByRow = computed(() => {
 
 const reactions = computed(() => reactionsByMessage(props.entries, props.viewer));
 const messages = computed(() => entriesByMessage(props.entries));
+
+// The message a reply answers, when it answers one this conversation shows.
+function originalOf(message: MessageEntryData): ChatEntryData | undefined {
+    return message.targetMessageId === null ? undefined : messages.value.get(message.targetMessageId);
+}
+
+function reactionsOf(message: MessageEntryData): ReactionCount[] {
+    return reactions.value.get(message.id) ?? [];
+}
 
 /**
  * The agent whose turn a row belongs to: an agent's own entry names it, an event belongs to whichever agent is
@@ -277,12 +286,8 @@ const isEmpty = computed(
                                     :label="rowLabel(entry)"
                                     :name="nameOf(entry)"
                                     :driver="driverOf(entry)"
-                                    :original="
-                                        entry.message.targetMessageId === null
-                                            ? undefined
-                                            : messages.get(entry.message.targetMessageId)
-                                    "
-                                    :reactions="reactions.get(entry.message.id) ?? []"
+                                    :original="originalOf(entry.message)"
+                                    :reactions="reactionsOf(entry.message)"
                                     :viewer="viewer"
                                     :inbox-id="inboxId"
                                     :conversation-prop="conversationProp"
