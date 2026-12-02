@@ -1,29 +1,25 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import Notice from "@library/Notice";
 import Reader from "@library/Reader";
 import RecordMenu from "@library/RecordMenu";
-import Tabs from "@library/Tabs";
 import TextLink from "@library/TextLink";
 import { dateTime } from "@library/format";
-import { useRecordQuery } from "@library/useRecordQuery";
 import RecordComments from "@domain/comments/exports/RecordComments";
 import { revision as revisionRoute, settleDocument } from "@generated/routes/documents";
 import type { DocumentRecordView } from "@generated/types/documents";
 import DocumentComments from "../DocumentComments.vue";
 import DocumentFeedback from "../DocumentFeedback.vue";
 import DraftEditor from "../DraftEditor.vue";
-import RecordLinks from "../RecordLinks.vue";
 import RecoverForm from "../RecoverForm.vue";
 import RecordDetails from "./RecordDetails.vue";
+import RecordTabs from "./RecordTabs.vue";
 
 /**
  * A document on its own page: its number and revision, title, abstract and actions, Ask for feedback, its draft when
  * someone edits it, and its Text, History, Links and Details tabs, each read when it is chosen.
  */
 const props = defineProps<{ view: DocumentRecordView }>();
-const tab = ref(props.view.tab);
-const ask = useRecordQuery();
 // The parts of the view the page reads most: the document, who edits it, and its text.
 const record = computed(() => props.view.document);
 const editing = computed(() => props.view.editing);
@@ -40,11 +36,6 @@ const TABS = [
     { key: "links", label: "Links" },
     { key: "details", label: "Details" },
 ];
-
-function choose(chosen: string): void {
-    tab.value = chosen;
-    ask({ tab: chosen });
-}
 </script>
 
 <template>
@@ -63,7 +54,7 @@ function choose(chosen: string): void {
                 <Notice>{{ holder }} is editing this document.</Notice>
             </template>
         </div>
-        <Tabs :model-value="tab" :tabs="TABS" label="Document" @update:model-value="choose">
+        <RecordTabs :tab="view.tab" :tabs="TABS" label="Document" :source="label" :links="view.links">
             <template #text>
                 <template v-if="text">
                     <div class="flex flex-col gap-3">
@@ -93,9 +84,6 @@ function choose(chosen: string): void {
                     </ul>
                 </template>
             </template>
-            <template #links>
-                <template v-if="view.links"><RecordLinks :source="label" :links="view.links" /></template>
-            </template>
             <template #details>
                 <template v-if="view.details">
                     <RecordDetails
@@ -108,6 +96,6 @@ function choose(chosen: string): void {
                     />
                 </template>
             </template>
-        </Tabs>
+        </RecordTabs>
     </Reader>
 </template>
