@@ -18,6 +18,7 @@ final class SubagentDetailData extends Data
 {
     /**
      * @param  list<SubagentMessageData>  $messages
+     * @param  list<SubagentEvidenceData>  $evidence  the work the job left, from each domain that has some
      */
     public function __construct(
         public readonly SubagentSummaryData $summary,
@@ -28,5 +29,7 @@ final class SubagentDetailData extends Data
         public readonly int $wallSeconds,
         public readonly int $runSeconds,
         public readonly bool $isBillingObserved,
+        #[DataCollectionOf(SubagentEvidenceData::class)]
+        public readonly array $evidence,
     ) {}
 }

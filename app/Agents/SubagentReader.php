@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Agents\Contracts\SubagentWorkEvidence;
 use App\Agents\Data\SubagentActivityData;
 use App\Agents\Data\SubagentBranchData;
 use App\Agents\Data\SubagentCursorData;
 use App\Agents\Data\SubagentDetailData;
+use App\Agents\Data\SubagentEvidenceData;
 use App\Agents\Data\SubagentSummaryData;
 use App\Agents\Enums\SubagentStatus;
 use App\Agents\Exceptions\SubagentReadRefused;
@@ -22,6 +24,7 @@ use App\Models\Sessions\SessionTurn;
 use App\Sessions\Enums\TurnStatus;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
+use Illuminate\Container\Attributes\Tag;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Encryption\Encrypter;
 use JsonException;
@@ -42,7 +45,14 @@ final readonly class SubagentReader
      */
     private const int DETAIL_LIMIT = 200;
 
-    public function __construct(private Encrypter $encrypter) {}
+    /**
+     * @param  iterable<SubagentWorkEvidence>  $evidence
+     */
+    public function __construct(
+        private Encrypter $encrypter,
+        #[Tag(SubagentWorkEvidence::TAG)]
+        private iterable $evidence,
+    ) {}
 
     /**
      * A page of the children the parent delegated to in the root's tree, oldest first; a cursor made for another
@@ -83,6 +93,20 @@ final readonly class SubagentReader
     }
 
     /**
+     * @return list<SubagentEvidenceData>
+     */
+    private function evidenceOf(SubagentJob $job): array
+    {
+        $evidence = [];
+
+        foreach ($this->evidence as $source) {
+            $evidence = [...$evidence, ...$source->evidenceOf($job)];
+        }
+
+        return $evidence;
+    }
+
+    /**
      * One job of the root's tree: its messages, brief first, its times and why it ended.
      *
      * @throws SubagentReadRefused
@@ -100,6 +124,7 @@ final readonly class SubagentReader
             'wallSeconds' => (int) $job->created_at->diffInSeconds($until),
             'runSeconds' => $this->runSecondsOf($job, $until),
             'isBillingObserved' => false,
+            'evidence' => $this->evidenceOf($job),
         ]);
     }
 

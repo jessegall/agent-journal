@@ -440,6 +440,22 @@ final class Task extends JournalModel implements
     }
 
     /**
+     * The tasks the actor made in the time given, oldest first, as far as the reader may see them.
+     *
+     * @return list<self>
+     */
+    public static function findMadeByDuring(
+        ActorReference $maker,
+        CarbonImmutable $from,
+        CarbonImmutable $until,
+        int $limit,
+    ): array {
+        $tasks = self::query()->madeBy($maker)->createdBetween($from, $until)->oldestMadeFirst()->limit($limit)->get();
+
+        return array_values($tasks->all());
+    }
+
+    /**
      * The task with this id, unlocked; none is refused as missing.
      *
      * @throws TaskMissing
@@ -544,6 +560,33 @@ final class Task extends JournalModel implements
     protected function outsideSelectedIds(Builder $query, QueryBuilder $ids): void
     {
         $query->whereNotIn('id', $ids);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function madeBy(Builder $query, ActorReference $maker): void
+    {
+        $query->where('creator_type', $maker->type)->where('creator_id', $maker->id);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestMadeFirst(Builder $query): void
+    {
+        $query->oldest('id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function createdBetween(Builder $query, CarbonImmutable $from, CarbonImmutable $until): void
+    {
+        $query->whereBetween('created_at', [$from, $until]);
     }
 
     /**

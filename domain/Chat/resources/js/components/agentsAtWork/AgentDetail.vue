@@ -103,9 +103,21 @@ function openChat(): void {
                     </template>
                 </template>
                 <template #work>
-                    <div class="p-6">
-                        <EmptyState title="Work is unavailable" text="This job left no task, checkout or merge to show." />
-                    </div>
+                    <template v-if="detail.evidence.length === 0">
+                        <div class="p-6">
+                            <EmptyState title="Work is unavailable" text="This job left no task, checkout or merge to show." />
+                        </div>
+                    </template>
+                    <template v-else>
+                        <ul class="divide-y divide-line">
+                            <template v-for="item in detail.evidence" :key="item.title">
+                                <li class="flex items-baseline justify-between gap-4 px-3 py-2 text-small">
+                                    <span class="min-w-0 flex-1 truncate">{{ item.title }}</span>
+                                    <span class="flex-none text-badge text-text-3">{{ item.standing }}</span>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
                 </template>
             </Tabs>
         </template>
