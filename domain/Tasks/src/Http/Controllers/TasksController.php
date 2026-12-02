@@ -25,6 +25,6 @@ final readonly class TasksController
 
     public function task(TaskRequest $request): Response
     {
-        return $this->inertia->render(self::PAGE, TasksPage::from(['taskId' => $request->taskId()]));
+        return $this->inertia->render(self::PAGE, TasksPage::from());
     }
 }

@@ -171,6 +171,14 @@ final class TaskRequest extends FormRequest
         return $this->string('entry')->toString();
     }
 
+    /**
+     * Whether the page's route names a task to read beside the list.
+     */
+    public function isForTask(): bool
+    {
+        return $this->route('task') !== null;
+    }
+
     public function taskId(): string
     {
         return Task::resolveIdOfNumber($this->routeNumber('task')) ?? throw new NotFoundHttpException();
