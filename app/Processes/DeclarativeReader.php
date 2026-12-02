@@ -311,14 +311,7 @@ final readonly class DeclarativeReader
         ReaderCheckpoint $checkpoint,
         OutputRecord|null $summary,
     ): ReadProgress {
-        $records = $checkpoint->recordsOf(RecordRole::Progress);
-
-        if ($records === []) {
-            return ReadProgress::none();
-        }
-
-        $last = $records[array_key_last($records)];
-        $progress = new ReadProgress($last->count('completed') ?? count($records), $last->count('total'));
+        $progress = $checkpoint->progress();
 
         if ($progress->isPastItsTotal()) {
             $builder->problemOfWholeOutput(ProblemCode::CountsInvalid, 'Progress counts more steps than its total.');

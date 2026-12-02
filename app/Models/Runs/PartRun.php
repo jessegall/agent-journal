@@ -500,6 +500,18 @@ final class PartRun extends JournalModel implements ReadableModel
     }
 
     /**
+     * The part runs that committed output since a moment, the newest first: the ones a live reader may still be
+     * behind on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withOutputSince(Builder $query, CarbonImmutable $since): void
+    {
+        $query->where('updated_at', '>=', $since)->orderByDesc('updated_at');
+    }
+
+    /**
      * The part runs by their syntax node, then their attempt.
      *
      * @param  Builder<self>  $query
