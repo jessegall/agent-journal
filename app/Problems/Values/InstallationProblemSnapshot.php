@@ -128,10 +128,13 @@ final readonly class InstallationProblemSnapshot
     {
         try {
             return InstallationSnapshotData::from(json_decode($bytes, true, 8, JSON_THROW_ON_ERROR));
-        } catch (JsonException) {
-            throw InvalidInstallationSnapshot::because('it is not JSON');
-        } catch (CannotCreateData|TypeError) {
-            throw InvalidInstallationSnapshot::because('it does not hold a version, an observedAt time and its services');
+        } catch (JsonException $notJson) {
+            throw InvalidInstallationSnapshot::because('it is not JSON', $notJson);
+        } catch (CannotCreateData|TypeError $unreadable) {
+            throw InvalidInstallationSnapshot::because(
+                'it does not hold a version, an observedAt time and its services',
+                $unreadable,
+            );
         }
     }
 

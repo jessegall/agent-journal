@@ -6,6 +6,7 @@ namespace App\Inboxes\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
 use RuntimeException;
+use Throwable;
 
 /**
  * Refuses an inbox's member set: an empty one, one that names an actor twice, an actor the journal does not know or
@@ -18,9 +19,12 @@ final class InvalidInboxMembers extends RuntimeException implements CommandRefus
         return new self('An inbox needs at least one member, and each member once.');
     }
 
-    public static function unknownMember(string $actor): self
+    /**
+     * An actor the journal does not know or admit, with the failure that said so when there was one.
+     */
+    public static function unknownMember(string $actor, Throwable|null $cause = null): self
     {
-        return new self("{$actor} cannot be a member of an inbox.");
+        return new self("{$actor} cannot be a member of an inbox.", 0, $cause);
     }
 
     public static function openerNotAMember(): self

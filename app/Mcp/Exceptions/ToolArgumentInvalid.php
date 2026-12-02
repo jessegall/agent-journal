@@ -8,15 +8,19 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Contracts\Refusals\CodedRefusal;
 use App\Engine\Enums\RefusalCode;
 use RuntimeException;
+use Throwable;
 
 /**
  * A tool argument that is missing or not of the type its tool reads.
  */
 final class ToolArgumentInvalid extends RuntimeException implements CodedRefusal, CommandRefusal
 {
-    public static function for(string $argument, string $expected): self
+    /**
+     * The argument and what it must be, with the failure that read it when there was one.
+     */
+    public static function for(string $argument, string $expected, Throwable|null $cause = null): self
     {
-        return new self("The argument {$argument} must be {$expected}.");
+        return new self("The argument {$argument} must be {$expected}.", 0, $cause);
     }
 
     public function refusalCode(): RefusalCode

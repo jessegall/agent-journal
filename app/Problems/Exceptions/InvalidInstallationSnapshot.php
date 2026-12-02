@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Problems\Exceptions;
 
 use RuntimeException;
+use Throwable;
 
 /**
  * The updater's faults.json cannot be trusted as a whole: the journal treats the installation as unavailable.
  */
 final class InvalidInstallationSnapshot extends RuntimeException
 {
-    public static function because(string $reason): self
+    /**
+     * Why the snapshot cannot be trusted, with the failure that read it when there was one.
+     */
+    public static function because(string $reason, Throwable|null $cause = null): self
     {
-        return new self("The installation snapshot is invalid: {$reason}.");
+        return new self("The installation snapshot is invalid: {$reason}.", 0, $cause);
     }
 }

@@ -121,7 +121,7 @@ final readonly class AnswerFrame
 
     private function acceptControl(Decision|ContextLine|MessageLine $control, AnswerSlot $slot): null
     {
-        if ($slot === AnswerSlot::Deferred || $slot === AnswerSlot::Business) {
+        if (! $slot->acceptsControl()) {
             throw $this->refuse($control, 'a hook control is no deferred effect or business result');
         }
 
@@ -132,7 +132,7 @@ final readonly class AnswerFrame
 
     private function acceptValue(mixed $value, AnswerSlot $slot): mixed
     {
-        if ($slot === AnswerSlot::Returned || $slot === AnswerSlot::Business) {
+        if ($slot->givesResult()) {
             return $this->origin->result($value);
         }
 
