@@ -19,8 +19,4 @@ final class HandedFlagState extends AgentState implements FinishingState
         return ! $this->isOpen;
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

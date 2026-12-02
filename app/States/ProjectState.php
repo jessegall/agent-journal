@@ -10,6 +10,7 @@ use App\Events\Connections\ProjectRemovalRequested;
 use App\States\Attributes\StateType;
 use App\States\Contracts\AcknowledgesContextLines;
 use App\States\Contracts\Work\PassiveState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Decisions\ContextLine;
 use App\States\References\SubjectReference;
@@ -27,7 +28,7 @@ use App\Values\StackTarget;
  * access while the session holds it. It never wakes the agent and leaves it resting.
  */
 #[StateType('core.projects.project', schemaVersion: 1)]
-final class ProjectState extends AgentState implements AcknowledgesContextLines, PassiveState, UniqueState
+final class ProjectState extends AgentState implements AcknowledgesContextLines, PassiveState, SubjectState, UniqueState
 {
     private const string RECEIPT_KEY = 'core.projects.arrived';
 
@@ -58,11 +59,6 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
     public function subject(): SubjectReference
     {
         return new SubjectReference($this->projectId, 0);
-    }
-
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
     }
 
     public function acknowledgeContextLine(string $receiptKey): void

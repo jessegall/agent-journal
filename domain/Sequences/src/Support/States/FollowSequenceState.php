@@ -9,6 +9,9 @@ use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\SubjectState;
+use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
@@ -25,7 +28,7 @@ use PhpOption\Some;
  * on when it receives the next step reached, and ends when it receives the run ended; a stop waits on the step in hand.
  */
 #[StateType('sequences.follow', schemaVersion: 1)]
-final class FollowSequenceState extends AgentState implements DurableState, FinishingState
+final class FollowSequenceState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, WaitingState
 {
     private bool $isFollowing = true;
 

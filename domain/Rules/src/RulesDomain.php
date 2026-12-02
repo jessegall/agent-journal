@@ -8,12 +8,16 @@ use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Concerns\HasLinkRecords;
+use App\Concerns\HasStates;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
+use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\LinkRecordProvider;
+use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
+use App\States\AgentState;
 use App\Support\Domain;
 use App\Support\Exports;
 use App\Support\SearchSource;
@@ -40,17 +44,37 @@ use Domain\Rules\Support\RuleReferenceRecognizer;
 use Domain\Rules\Support\RuleSearchAccess;
 use Domain\Rules\Support\RuleSearchProvider;
 use Domain\Rules\Support\Skills\RulesSkill;
+use Domain\Rules\Support\States\RulesState;
 use Domain\Rules\Values\RuleDetails;
 use Domain\Rules\Values\RuleFilters;
 
 final class RulesDomain extends Domain implements
+    BaseStateProvider,
     LinkRecordProvider,
     McpToolProvider,
     NavigationProvider,
     PolicyProvider,
-    SkillProvider
+    SkillProvider,
+    StateProvider
 {
     use HasLinkRecords;
+    use HasStates;
+
+    /**
+     * @return list<class-string<AgentState>>
+     */
+    public function baseStates(): array
+    {
+        return [RulesState::class];
+    }
+
+    /**
+     * @return list<class-string<AgentState>>
+     */
+    public function states(): array
+    {
+        return [RulesState::class];
+    }
 
     public function description(): string
     {

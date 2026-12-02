@@ -15,6 +15,7 @@ use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\Values\HookIdentity;
 use App\Values\StackTarget;
+use Generator;
 use PhpOption\Option;
 
 /**
@@ -40,9 +41,9 @@ interface HookInput
     /**
      * Asks the state for its answer to this hook, by the one method of the state that belongs to it.
      *
-     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>
+     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>
      */
-    public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|iterable;
+    public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|Generator;
 
     /**
      * Whether an answer of that type leaves the agent idle, so the reply's context reaches nobody: only an allowed stop

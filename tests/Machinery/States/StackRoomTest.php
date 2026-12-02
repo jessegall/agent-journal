@@ -18,14 +18,14 @@ use Tests\Support\Seeding\StateStack;
 use Tests\TestCase;
 
 /**
- * A full stack keeps its top places free: ordinary work stops two short of the limit, and a hold still goes on.
+ * A stack holds at most its depth limit of frames: the push past it is refused, whatever state it pushes.
  */
 #[TestsMachinery(AgentStack::class)]
 final class StackRoomTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_ordinary_work_leaves_the_last_places_free_for_a_hold(): void
+    public function test_a_push_onto_a_full_stack_is_refused(): void
     {
         $this->journal->owner()->agent('Writer');
         $writer = $this->journal->agentCalled('Writer');
@@ -33,17 +33,13 @@ final class StackRoomTest extends TestCase
         $states = $this->app->make(StateBuilder::class);
         $stack = new StateStack($this->app, $target)->stack();
 
-        while (count($stack->frames()) < AgentStack::DEPTH_LIMIT - 2) {
+        while (count($stack->frames()) < AgentStack::DEPTH_LIMIT) {
             $stack = $stack->withStateOnTop($states->make(new OutputStart(strtolower((string) Str::ulid()), $writer->id, 1)));
         }
 
         $this->assertThrows(
-            fn () => $stack->withStateOnTop($states->make(new OutputStart(strtolower((string) Str::ulid()), $writer->id, 1))),
+            fn () => $stack->withStateOnTop($states->makeAs(StopHoldState::class, new StopHoldStart($target, 'hold-1'))),
             StackTooDeep::class,
         );
-
-        $held = $stack->withStateOnTop($states->makeAs(StopHoldState::class, new StopHoldStart($target, 'hold-1')));
-
-        $this->assertCount(AgentStack::DEPTH_LIMIT - 1, $held->frames());
     }
 }

@@ -13,18 +13,14 @@ use App\States\HookAnswer;
  */
 final readonly class RestoredCall
 {
-    /**
-     * @param  list<string>  $reminders
-     */
     public function __construct(
         public HookCallStage $call,
         public AgentStackRow $row,
-        public array $reminders,
         public AgentStack $stackBefore,
     ) {}
 
     /**
-     * The call with the walk's final answer, the reminders put first in its context.
+     * The call with the walk's final answer.
      */
     public function walked(HookAnswer $answer): WalkedCall
     {
@@ -32,7 +28,7 @@ final readonly class RestoredCall
             $this->call,
             $this->row,
             $this->stackBefore,
-            $answer->withRemindersFirst($this->reminders),
+            $answer,
         );
     }
 }

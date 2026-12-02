@@ -27,8 +27,4 @@ final class RunsTheBus extends AgentState
         return Decision::delegate();
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

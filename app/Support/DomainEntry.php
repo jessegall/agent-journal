@@ -41,6 +41,7 @@ use App\Navigation\Declarations\Menu;
 use App\Navigation\Declarations\MenuItem;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
+use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
@@ -598,6 +599,19 @@ final readonly class DomainEntry
     {
         return $this->provided(StateProvider::class)
             ->map(fn (StateProvider $domain) => $domain->states())
+            ->getOrElse([]);
+    }
+
+    /**
+     * The states every session opens with right above the root, from this domain; none when it declares no
+     * BaseStateProvider.
+     *
+     * @return list<class-string<AgentState>>
+     */
+    public function baseStates(): array
+    {
+        return $this->provided(BaseStateProvider::class)
+            ->map(fn (BaseStateProvider $domain) => $domain->baseStates())
             ->getOrElse([]);
     }
 

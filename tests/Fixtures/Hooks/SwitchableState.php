@@ -23,8 +23,4 @@ final class SwitchableState extends AgentState implements ConditionalState
         return $this->isEnabled;
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

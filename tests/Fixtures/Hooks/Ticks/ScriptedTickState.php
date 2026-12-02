@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\Ticks;
 
+use App\States\Contracts\Work\SubjectState;
 use App\Contracts\Work\TickableState;
 use App\Engine\Ticks\TickContext;
 use App\States\AgentState;
@@ -15,7 +16,7 @@ use App\Support\Ticks\TickCommands;
  * A ticking state whose tick answers what the test's script says for its subject.
  */
 #[Ticks(guard: ScriptedOccurrenceGuard::class)]
-final class ScriptedTickState extends AgentState implements TickableState
+final class ScriptedTickState extends AgentState implements TickableState, SubjectState
 {
     public function __construct(private readonly string $subject, private readonly TickScript $script) {}
 
@@ -29,8 +30,4 @@ final class ScriptedTickState extends AgentState implements TickableState
         return $this->script->tick($this->subject, $tick);
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

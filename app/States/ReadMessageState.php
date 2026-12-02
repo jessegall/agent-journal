@@ -14,7 +14,10 @@ use App\States\Attributes\StateType;
 use App\States\Concerns\ToolBudgetDecisions;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
+use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\InboxReading;
 use App\States\Values\AnswerBudget;
@@ -34,7 +37,7 @@ use PhpOption\Some;
  * the answering state for that message; it finishes when nothing is unread.
  */
 #[StateType('core.messages.read', schemaVersion: 1)]
-final class ReadMessageState extends AgentState implements DurableState, FinishingState, UniqueSubjectState
+final class ReadMessageState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
 {
     use ToolBudgetDecisions;
 

@@ -20,7 +20,7 @@ return [
         'role' => EventRole::Request,
         'migrated' => false,
         'producers' => [
-            'app/Drivers/Hooks/ContextCollection.php',
+            'app/Drivers/Hooks/Pipes/Answer/PrepareCall.php',
         ],
     ],
     StateCommandAnswered::class => [

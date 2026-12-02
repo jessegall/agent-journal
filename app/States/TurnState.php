@@ -15,6 +15,7 @@ use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Data\TurnRequest;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\BaseState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
@@ -29,7 +30,7 @@ use Illuminate\Support\Str;
  * its work back to try again, at most twice for each origin, then parks it so it holds up nothing else.
  */
 #[StateType('core.sessions.turn', schemaVersion: 1)]
-final class TurnState extends AgentState implements BaseState, UniqueState
+final class TurnState extends AgentState implements BaseState, SubjectState, UniqueState
 {
     /**
      * How many times work is tried again after the turn that carried it failed.
@@ -75,11 +76,6 @@ final class TurnState extends AgentState implements BaseState, UniqueState
     public function subject(): SubjectReference
     {
         return new SubjectReference($this->sessionId, 0);
-    }
-
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
     }
 
     public function listensTo(Event $event): bool

@@ -16,11 +16,14 @@ final class HookAnswerRefused extends LogicException
         return new self("{$state} answered {$hook} with allow. A state that lets the hook through returns nothing.");
     }
 
-    public static function notAnAnswer(string $state, string $hook, string $answer): self
+    public static function notAnAnswer(string $state, string $hook, mixed $answer): self
     {
+        $type = get_debug_type($answer);
+
         return new self(
-            "{$state} answered {$hook} with {$answer}. A state answers with nothing, a decision, a command, an event,"
-            .' a pending state, a context line or a message line, or yields several with one decision among them.',
+            "{$state} answered {$hook} with {$type}. A state answers with nothing, a decision, a command, an event,"
+            .' a pending state, a context line or a message line, or yields several with one decision among them, never'
+            .' returns them as a list.',
         );
     }
 

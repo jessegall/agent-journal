@@ -12,8 +12,4 @@ use App\States\Contracts\Work\UniqueState;
  */
 final class SingleState extends AgentState implements UniqueState
 {
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

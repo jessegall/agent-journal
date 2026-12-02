@@ -9,6 +9,9 @@ use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\SubjectState;
+use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\WorkState;
 use App\States\References\SubjectReference;
 use App\Support\RecordIdentity;
@@ -27,7 +30,7 @@ use PhpOption\Some;
  * the newest counts it received for the plan and shows them in its instruction.
  */
 #[StateType('plans.work', schemaVersion: 1)]
-final class WorkOnPlanState extends AgentState implements DurableState, FinishingState, WorkState
+final class WorkOnPlanState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, WaitingState, WorkState
 {
     private bool $isOpen = true;
 
@@ -59,14 +62,6 @@ final class WorkOnPlanState extends AgentState implements DurableState, Finishin
     public function isFinished(): bool
     {
         return ! $this->isOpen;
-    }
-
-    /**
-     * Foreground work may take the place before the last of a full stack.
-     */
-    public function placesLeftFree(): int
-    {
-        return 1;
     }
 
     public function isWaitingOnAgent(): bool

@@ -21,7 +21,6 @@ use App\Values\StackTarget;
 use Closure;
 use Generator;
 use PhpOption\Option;
-use Traversable;
 
 /**
  * One state's hook method as an answer origin and its answer: it keeps its one decision, if it gave one,
@@ -119,7 +118,7 @@ final class HookAnswerOrigin implements AnswerOrigin
     public function result(mixed $value): mixed
     {
         if ($value !== null) {
-            throw HookAnswerRefused::notAnAnswer($this->state, $this->hook, get_debug_type($value));
+            throw HookAnswerRefused::notAnAnswer($this->state, $this->hook, $value);
         }
 
         return null;
@@ -137,21 +136,21 @@ final class HookAnswerOrigin implements AnswerOrigin
 
     /**
      * The origin of the state's hook method after its answer was driven through the answer frame: nothing, one part,
-     * or the parts it yielded, one decision among them. A traversable that is no generator is read as one, lazily,
-     * here at the state's entry.
+     * or the parts it yielded, one decision among them. Several parts are only ever yielded: an array or another
+     * iterable that is no generator is refused.
      *
      * @throws HookAnswerRefused
-     * @throws HandlerAnswerRefused when it answered an array or a part no hook gives
+     * @throws HandlerAnswerRefused when it answered an array, another iterable or a part no hook gives
      */
     public static function answering(mixed $returned, string $state, string $hook, StackTarget $target): self
     {
+        if (is_iterable($returned) && ! $returned instanceof Generator) {
+            throw HookAnswerRefused::notAnAnswer($state, $hook, $returned);
+        }
+
         $origin = new self($state, $hook, $target);
 
-        $parts = $returned instanceof Traversable && ! $returned instanceof Generator
-            ? self::stateParts($returned)
-            : $returned;
-
-        HandlerAnswer::drive(new AnswerFrame($origin, AnswerWork::keptByOrigin()), $parts);
+        HandlerAnswer::drive(new AnswerFrame($origin, AnswerWork::keptByOrigin()), $returned);
 
         return $origin;
     }
@@ -190,18 +189,5 @@ final class HookAnswerOrigin implements AnswerOrigin
     public function pushes(): array
     {
         return $this->pushes;
-    }
-
-    /**
-     * @param  Traversable<mixed>  $parts
-     * @return Generator<int, mixed, mixed, null>
-     */
-    private static function stateParts(Traversable $parts): Generator
-    {
-        foreach ($parts as $part) {
-            yield $part;
-        }
-
-        return null;
     }
 }

@@ -16,6 +16,7 @@ use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\Values\HookIdentity;
 use App\Support\Inputs\Values\ToolResult;
 use App\Values\StackTarget;
+use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -42,9 +43,9 @@ final readonly class ToolFinished implements HookInput
     }
 
     /**
-     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>
+     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>
      */
-    public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|iterable
+    public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|Generator
     {
         return $state->onToolFinished($this);
     }

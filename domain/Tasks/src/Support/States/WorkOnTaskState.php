@@ -11,6 +11,9 @@ use App\States\Attributes\StateType;
 use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\SubjectState;
+use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\WorkState;
 use App\States\References\SubjectReference;
 use App\Support\Decisions\Decision;
@@ -38,7 +41,7 @@ use PhpOption\Some;
  * the task in focus while its frame is the live top.
  */
 #[StateType('tasks.work', schemaVersion: 1)]
-final class WorkOnTaskState extends AgentState implements DurableState, FinishingState, WorkState
+final class WorkOnTaskState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, WaitingState, WorkState
 {
     /**
      * The tool uses after which a log on the task is due.
@@ -84,14 +87,6 @@ final class WorkOnTaskState extends AgentState implements DurableState, Finishin
     public function isFinished(): bool
     {
         return ! $this->isWorking;
-    }
-
-    /**
-     * Foreground work may take the place before the last of a full stack.
-     */
-    public function placesLeftFree(): int
-    {
-        return 1;
     }
 
     public function isWaitingOnAgent(): bool

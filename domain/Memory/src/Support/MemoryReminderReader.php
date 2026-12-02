@@ -18,15 +18,9 @@ final readonly class MemoryReminderReader
      */
     public function remindersFor(ActorReference $actor): array
     {
-        $texts = Memory::query()
-            ->ownedBy($actor)
-            ->byWeightDescendingThenId()
-            ->pluck('text')
-            ->all();
-
-        return array_values(array_map(
+        return array_map(
             fn (string $text) => AgentText::of('memory.reminder', ['text' => $text]),
-            $texts,
-        ));
+            Memory::resolveTextsOf($actor),
+        );
     }
 }

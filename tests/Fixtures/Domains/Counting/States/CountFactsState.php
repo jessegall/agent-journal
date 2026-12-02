@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Counting\States;
 
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
@@ -18,7 +19,7 @@ use Tests\Support\TestText;
  * its limit, and is finished then.
  */
 #[StateType('counting.count_facts', schemaVersion: 1)]
-final class CountFactsState extends AgentState implements FinishingState
+final class CountFactsState extends AgentState implements FinishingState, SubjectState
 {
     private int $received = 0;
 
@@ -34,10 +35,6 @@ final class CountFactsState extends AgentState implements FinishingState
         return $this->received >= $this->limit;
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 
     // ----------[ Hooks ]----------
 

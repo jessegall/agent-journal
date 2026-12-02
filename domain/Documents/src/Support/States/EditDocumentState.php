@@ -8,6 +8,8 @@ use App\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Decisions\ContextLine;
 use App\States\References\SubjectReference;
@@ -31,7 +33,7 @@ use PhpOption\Some;
  * stop passes), and ends once that draft is closed or kept for repair.
  */
 #[StateType('documents.edit', schemaVersion: 1)]
-final class EditDocumentState extends AgentState implements FinishingState, UniqueSubjectState
+final class EditDocumentState extends AgentState implements FinishingState, InstructingState, SubjectState, UniqueSubjectState
 {
     private bool $isClosed = false;
 
@@ -61,11 +63,6 @@ final class EditDocumentState extends AgentState implements FinishingState, Uniq
     public function isFinished(): bool
     {
         return $this->isClosed;
-    }
-
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
     }
 
     /**

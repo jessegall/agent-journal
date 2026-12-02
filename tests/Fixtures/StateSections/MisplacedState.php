@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\StateSections;
 
+use App\States\Contracts\Work\InstructingState;
 use App\States\AgentState;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\SessionStarted;
@@ -15,12 +16,8 @@ use PhpOption\Option;
 /**
  * A state whose own answer sits among its hooks, with its hooks against the contract's order.
  */
-final class MisplacedState extends AgentState
+final class MisplacedState extends AgentState implements InstructingState
 {
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 
     // ----------[ Hooks ]----------
 

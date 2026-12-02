@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\Ticks;
 
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\FinishingState;
 use App\Contracts\Work\TickableState;
 use App\Engine\Ticks\TickContext;
@@ -17,7 +18,7 @@ use Tests\Fixtures\Hooks\States\FinishedSubjects;
  * A ticking state about one subject that asks for nothing, finished once the test has finished that subject.
  */
 #[Ticks(guard: ScriptedOccurrenceGuard::class)]
-final class TickState extends AgentState implements TickableState, FinishingState
+final class TickState extends AgentState implements TickableState, FinishingState, SubjectState
 {
     public function __construct(private readonly string $subject, private readonly FinishedSubjects $hasFinished) {}
 
@@ -31,10 +32,6 @@ final class TickState extends AgentState implements TickableState, FinishingStat
         return $this->hasFinished->has($this->subject);
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 
     public function onTick(TickContext $tick): TickCommands
     {

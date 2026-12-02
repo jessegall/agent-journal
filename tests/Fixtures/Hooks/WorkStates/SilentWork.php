@@ -19,8 +19,4 @@ final class SilentWork extends AgentState implements WorkState
         return new RecordIdentity('tests.work', SubjectIds::of('silent'));
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

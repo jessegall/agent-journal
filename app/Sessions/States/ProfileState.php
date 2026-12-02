@@ -25,6 +25,7 @@ use App\Sessions\Values\StopIdentity;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\BaseState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Decisions\MessageLine;
 use App\States\References\SubjectReference;
@@ -46,7 +47,7 @@ use Generator;
  * access, runs the stop script and final stop conditions at a stop, and refuses every tool once the revision is retired.
  */
 #[StateType('core.profile', schemaVersion: 1)]
-final class ProfileState extends AgentState implements BaseState, UniqueState
+final class ProfileState extends AgentState implements BaseState, SubjectState, UniqueState
 {
     /**
      * How many failed stops in a row, with the same failures and no change between them, hold the work.
@@ -80,11 +81,6 @@ final class ProfileState extends AgentState implements BaseState, UniqueState
     public function subject(): SubjectReference
     {
         return new SubjectReference($this->sessionId, 0);
-    }
-
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
     }
 
     public function listensTo(Event $event): bool

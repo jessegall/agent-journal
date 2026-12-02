@@ -13,8 +13,4 @@ use App\States\Attributes\StateType;
 #[StateType('notes.guide', schemaVersion: 1)]
 final class GuideNoteState extends AgentState
 {
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

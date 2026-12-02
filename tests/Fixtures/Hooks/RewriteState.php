@@ -32,8 +32,4 @@ final class RewriteState extends AgentState
         return Decision::rewrite($replacement);
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

@@ -6,6 +6,7 @@ namespace App\States;
 
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\BaseState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Decisions\ContextLine;
 use App\States\References\SubjectReference;
@@ -18,7 +19,7 @@ use App\Support\Inputs\SessionStarted;
  * commands, at each session start and after each compaction, so the agent knows it again whatever its context lost.
  */
 #[StateType('core.root', schemaVersion: 1)]
-final class RootState extends AgentState implements BaseState, UniqueState
+final class RootState extends AgentState implements BaseState, SubjectState, UniqueState
 {
     private readonly string $sessionId;
 
@@ -30,11 +31,6 @@ final class RootState extends AgentState implements BaseState, UniqueState
     public function subject(): SubjectReference
     {
         return new SubjectReference($this->sessionId, 0);
-    }
-
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
     }
 
     // ----------[ Hooks ]----------

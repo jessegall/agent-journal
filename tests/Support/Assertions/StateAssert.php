@@ -180,11 +180,11 @@ final class StateAssert extends Assert
     }
 
     /**
-     * The answer carries the agent text of this key as one of its context lines.
+     * The answer carries this agent text, or the text of this key, as one of its context lines.
      */
-    public function notifies(string $textKey): static
+    public function notifies(AgentText|string $text): static
     {
-        $text = Container::getInstance()->make(AgentTexts::class)->render(AgentText::of($textKey));
+        $text = Container::getInstance()->make(AgentTexts::class)->render(AgentText::from($text));
         PHPUnit::assertContains($text, $this->hookAnswer()->context);
 
         return $this;

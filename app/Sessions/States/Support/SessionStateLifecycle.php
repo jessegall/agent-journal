@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Sessions\States\Support;
 
+use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Events\Sessions\SessionOpened;
 use App\Models\Agents\AgentStackRow;
 use App\States\AgentState;
+use App\States\Frames\Frame;
 use App\States\RootState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use App\States\StateLoading\StateValues;
 use App\States\StateTypes;
+use App\Support\DomainRegistry;
 use App\Support\StackTransaction;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
@@ -35,6 +38,8 @@ final readonly class SessionStateLifecycle
         private ServerClock $clock,
         private StateTypes $types,
         private StateBuilder $states,
+        private DomainRegistry $domains,
+        private DomainAvailability $availability,
         private array $baseStates,
     ) {}
 
@@ -56,13 +61,15 @@ final readonly class SessionStateLifecycle
 
         $start = new SessionStart($target);
 
+        $baseStates = $this->baseStateClasses();
+
         $base = array_map(
             fn (string $baseState, int $place) => $this->baseFrameOf(
                 $this->states->makeAs($baseState, $start),
                 $place === 0,
             ),
-            $this->baseStates,
-            array_keys($this->baseStates),
+            $baseStates,
+            array_keys($baseStates),
         );
 
         $frames = new FrameRecords($base);
@@ -78,11 +85,58 @@ final readonly class SessionStateLifecycle
      */
     public function rooted(FrameRecords $records, StackTarget $target): FrameRecords
     {
-        if ($records->hasBottomOf(StateTypes::keyOf(RootState::class))) {
-            return $records;
+        $start = new SessionStart($target);
+
+        $rooted = $records->hasBottomOf(StateTypes::keyOf(RootState::class))
+            ? $records
+            : $records->withRootBelow($this->baseFrameOf($this->states->makeAs(RootState::class, $start), true));
+
+        $missing = array_filter(
+            $this->contributedBaseStates(),
+            fn (string $baseState) => ! $rooted->holdAnyOf([StateTypes::keyOf($baseState)]),
+        );
+
+        if ($missing === []) {
+            return $rooted;
         }
 
-        return $records->withRootBelow($this->baseFrameOf($this->states->makeAs(RootState::class, new SessionStart($target)), true));
+        return $rooted->withAboveBottom(array_values(array_map(
+            fn (string $baseState) => $this->baseFrameOf($this->states->makeAs($baseState, $start), false),
+            $missing,
+        )));
+    }
+
+    /**
+     * The root first, then the base states the enabled domains contribute, then the rest of the configured ones.
+     *
+     * @return list<class-string<AgentState>>
+     */
+    private function baseStateClasses(): array
+    {
+        return [
+            $this->baseStates[0],
+            ...$this->contributedBaseStates(),
+            ...array_slice($this->baseStates, 1),
+        ];
+    }
+
+    /**
+     * @return list<class-string<AgentState>>
+     */
+    private function contributedBaseStates(): array
+    {
+        $contributed = [];
+
+        foreach ($this->domains->all() as $domain) {
+            if ($this->availability->isEnabled($domain->name)) {
+                $contributed = [
+                    ...$contributed,
+                    ...$domain->baseStates(),
+                ];
+            }
+        }
+
+        return $contributed;
     }
 
     public function close(StackTarget $target): void
@@ -104,7 +158,7 @@ final readonly class SessionStateLifecycle
         return new FrameRecord(
             (string) Str::ulid(),
             $type->key,
-            $state->subject(),
+            Frame::subjectOf($state),
             $isBottom,
             $type->schemaVersion,
             $this->clock->now(),

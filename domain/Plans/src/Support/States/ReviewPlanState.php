@@ -9,7 +9,10 @@ use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
+use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
@@ -28,7 +31,7 @@ use PhpOption\Some;
  * cancelled. It only nudges; the plan itself refuses changes while it is under review.
  */
 #[StateType('plans.review', schemaVersion: 1)]
-final class ReviewPlanState extends AgentState implements DurableState, FinishingState, UniqueSubjectState
+final class ReviewPlanState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
 {
     private bool $isReviewing = true;
 

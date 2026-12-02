@@ -8,7 +8,10 @@ use App\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
+use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\FileEditRequested;
@@ -29,7 +32,7 @@ use PhpOption\Some;
  * journal's own tools, until it logs on the task. It finishes the moment it receives the task logged.
  */
 #[StateType('tasks.log_due', schemaVersion: 1)]
-final class LogDueState extends AgentState implements FinishingState, UniqueSubjectState
+final class LogDueState extends AgentState implements FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
 {
     /**
      * The tool uses left before other work is refused.

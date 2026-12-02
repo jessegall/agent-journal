@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\WaitingState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use App\States\Contracts\Work\UniqueSubjectState;
@@ -20,7 +23,7 @@ use Tests\Support\TestText;
  * A pretend task state for hook tests: it works on one task of the in-memory tasks and is finished once that task is
  * no longer started.
  */
-final class InMemoryTaskState extends AgentState implements UniqueSubjectState, FinishingState
+final class InMemoryTaskState extends AgentState implements UniqueSubjectState, FinishingState, SubjectState, WaitingState, InstructingState
 {
     public function __construct(private readonly int $number, private readonly int $runNumber, private readonly InMemoryTasks $tasks) {}
 

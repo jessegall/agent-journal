@@ -10,6 +10,7 @@ use App\Models\Agents\Agent;
 use App\Models\Inboxes\InboxMember;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\WorkHold;
 use App\States\References\SubjectReference;
@@ -21,7 +22,7 @@ use App\Support\ActorReference;
  * retry runs. A user's message in the agent's conversation, a Resume, or the owner's release of this exact hold ends it.
  */
 #[StateType(self::TYPE, schemaVersion: 1)]
-final class StopHoldState extends AgentState implements FinishingState, UniqueState, WorkHold
+final class StopHoldState extends AgentState implements FinishingState, SubjectState, UniqueState, WorkHold
 {
     public const string TYPE = 'core.agents.stop-hold';
 
@@ -48,19 +49,6 @@ final class StopHoldState extends AgentState implements FinishingState, UniqueSt
     public function isFinished(): bool
     {
         return $this->isReleased;
-    }
-
-    /**
-     * A hold may take the last place of a full stack.
-     */
-    public function placesLeftFree(): int
-    {
-        return 0;
-    }
-
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
     }
 
     // ----------[ Events ]----------
