@@ -16,6 +16,16 @@
                 "outputSchema": null,
                 "title": "List Subagents Tool"
             },
+            "agents_profiles": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {},
+                    "type": "object"
+                },
+                "name": "agents_profiles",
+                "outputSchema": null,
+                "title": "List Startable Profiles Tool"
+            },
             "agents_report": {
                 "inputSchema": {
                     "additionalProperties": false,

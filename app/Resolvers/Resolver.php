@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers;
 
 /**
- * A class that resolves exactly one thing: resolve() takes no arguments and gets all it needs through the constructor,
+ * A class that resolves exactly one value: resolve() takes no arguments and gets all it needs through the constructor,
  * so it can be injected anywhere, or named on a page object's property with the Resolver attribute.
  *
  * @template T

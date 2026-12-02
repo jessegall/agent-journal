@@ -12,8 +12,8 @@ use Tests\Architecture\Support\ProjectRoots;
 
 /**
  * Tests point the way the code does: a test of the tests folder names no domain, and a domain's test, kept in its own
- * tests folder, names only its own domain and the domains it requires (user 44273, 44274). The architecture suite and
- * its fixtures read the whole project, so they stay out of the scan.
+ * tests folder, names only its own domain and the domains it requires. The architecture suite and its fixtures read
+ * the whole project, so they stay out of the scan.
  */
 final class TestsBoundaryTest extends TestCase
 {
