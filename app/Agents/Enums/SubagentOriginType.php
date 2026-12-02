@@ -21,4 +21,12 @@ enum SubagentOriginType: string
     {
         return "{$this->value}:{$jobId}";
     }
+
+    /**
+     * The work key of one message of the job, for an origin a job has many of, such as its clarifications.
+     */
+    public function keyForMessage(string $jobId, string $messageId): string
+    {
+        return "{$this->keyFor($jobId)}:{$messageId}";
+    }
 }
