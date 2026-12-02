@@ -61,9 +61,11 @@ final readonly class ProcessOutputCopy
             $this->files->create($target, $this->files->read($source), Permissions::OwnerOnly);
         }
 
-        return $this->matches($chunk, $this->files->read($target))
-            ? ''
-            : "{$chunk->storage_path}: the stored bytes differ from its record in size or digest";
+        if ($this->matches($chunk, $this->files->read($target))) {
+            return '';
+        }
+
+        return "{$chunk->storage_path}: the stored bytes differ from its record in size or digest";
     }
 
     private function matches(OutputChunk $chunk, string $bytes): bool

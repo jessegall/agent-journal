@@ -72,7 +72,10 @@ final class ExecFrameDecoder
             throw DockerStreamFailed::prematureEnd($this->execId, $bytes);
         }
 
-        return [(int) $header['stream'], (int) $header['length']];
+        return [
+            (int) $header['stream'],
+            (int) $header['length'],
+        ];
     }
 
     private function streamOf(int $number): OutputStream

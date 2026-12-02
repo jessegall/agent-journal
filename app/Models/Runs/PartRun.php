@@ -268,7 +268,11 @@ final class PartRun extends JournalModel implements ReadableModel
      */
     public function committedLengthOf(OutputStream $stream): int
     {
-        return array_key_exists($stream->value, $this->stream_offsets) ? $this->stream_offsets[$stream->value] : 0;
+        if (array_key_exists($stream->value, $this->stream_offsets)) {
+            return $this->stream_offsets[$stream->value];
+        }
+
+        return 0;
     }
 
     /**
