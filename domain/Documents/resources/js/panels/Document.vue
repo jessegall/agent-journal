@@ -9,6 +9,9 @@ import { documentsDocumentPanel, load } from "@library/loaders";
 import { useSidePanels } from "@library/sidePanels";
 import { document as documentRoute } from "@generated/routes/documents";
 import type { DocumentPanelData } from "@generated/types/documents";
+import { useCopy } from "@library/clipboard";
+
+const { copy: copyText } = useCopy();
 
 /**
  * A document in a side panel or beside the chat: its title, number and revision, Copy link, its Documents page and
@@ -41,10 +44,9 @@ watch(() => props.recordKey, read, { immediate: true });
 
 function copyLink(number: string): void {
     const address = new URL(documentRoute.url(number), window.location.origin).toString();
-    navigator.clipboard.writeText(address).then(
-        () => (copied.value = `Copied the link to doc ${number}`),
-        () => (copied.value = `The link to doc ${number} is ${address}`),
-    );
+    void copyText(address).then((result) => {
+        copied.value = result === "copied" ? `Copied the link to doc ${number}` : `The link to doc ${number} is ${address}`;
+    });
 }
 
 /**

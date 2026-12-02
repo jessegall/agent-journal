@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingState from "@library/LoadingState";
 import SwitchCase from "@library/SwitchCase";
 import type { SignInAttemptData, SignInMethodData } from "@generated/types/accounts";
 import Button from "@library/Button";
@@ -9,6 +10,9 @@ import ChosenSignIn from "./ChosenSignIn.vue";
 import { useAppContext } from "@library/appContext";
 import { codeDirection } from "../../../signIn";
 import type { SignInActions } from "../../../signInActions";
+import { useCopy } from "@library/clipboard";
+
+const { copy: copyText } = useCopy();
 
 /**
  * The wizard's second step, the chosen method's own task: the provider's sign-in page and its code, a code to enter
@@ -64,12 +68,7 @@ async function copy(text: string | null): Promise<void> {
         return;
     }
 
-    try {
-        await navigator.clipboard.writeText(text);
-        copied.value = "copied";
-    } catch {
-        copied.value = "refused";
-    }
+    copied.value = (await copyText(text)) === "copied" ? "copied" : "refused";
 }
 
 /**
@@ -117,12 +116,7 @@ const openLink =
         </div>
     </template>
     <template v-else-if="isStarting">
-        <div class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center" role="status">
-            <Spinner large class="text-brand" />
-            <p class="text-field text-text-2">
-                Starting the sign-in…
-            </p>
-        </div>
+        <LoadingState>Starting the sign-in…</LoadingState>
     </template>
     <template v-else-if="method.isSecret">
         <form :id="formId" class="flex flex-1 flex-col gap-4" @submit.prevent="send">

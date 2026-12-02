@@ -4,6 +4,9 @@ import { computed, ref } from "vue";
 import Button from "@/components/library/Button.vue";
 import Icon from "@/components/library/Icon.vue";
 import type { ProblemAction, ProblemRowData, ProblemSection } from "@/types/generated";
+import { useCopy } from "@library/clipboard";
+
+const { copy: copyText } = useCopy();
 
 /**
  * One problem in the console, by interpolation only: its title, source and since; an open one with why, what to do, its
@@ -44,12 +47,8 @@ async function copy(): Promise<void> {
         return;
     }
 
-    try {
-        await navigator.clipboard.writeText(props.problem.command);
-        copied.value = "Copied the command";
-    } catch {
-        copied.value = "Select the command to copy it.";
-    }
+    const result = await copyText(props.problem.command);
+    copied.value = result === "copied" ? "Copied the command" : "Select the command to copy it.";
 }
 </script>
 

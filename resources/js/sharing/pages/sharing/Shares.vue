@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import ChipButton from "@library/ChipButton";
-import { Link, router, setLayoutProps } from "@inertiajs/vue3";
+import { router, setLayoutProps } from "@inertiajs/vue3";
 import { ref, watch } from "vue";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import Input from "@library/Input";
-import ListRow from "@library/ListRow";
+import LinkedListRow from "@library/LinkedListRow";
 import PageHeader from "@library/PageHeader";
 import { useListQuery } from "@library/useListQuery";
 import { share as shareRoute } from "@generated/routes/sharing";
@@ -100,17 +100,10 @@ function showMore(): void {
         <template v-else>
             <ul role="list" data-shares>
                 <template v-for="row in shown" :key="row.id">
-                    <li>
-                        <Link :href="shareRoute.url(row.id)" class="block">
-                            <ListRow variant="two" opens>
-                                <template #title>{{ row.isProposal ? "Proposal" : "Share" }} {{ row.number }}</template>
-                                <template #subline>{{ detailOf(row) }}</template>
-                                <template #trail
-                                    ><span class="text-text-3">{{ row.status }}</span></template
-                                >
-                            </ListRow>
-                        </Link>
-                    </li>
+                    <LinkedListRow :href="shareRoute.url(row.id)" :status="row.status">
+                        <template #title>{{ row.isProposal ? "Proposal" : "Share" }} {{ row.number }}</template>
+                        <template #subline>{{ detailOf(row) }}</template>
+                    </LinkedListRow>
                 </template>
             </ul>
             <template v-if="shares.after !== null">

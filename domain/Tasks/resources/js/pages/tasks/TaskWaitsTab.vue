@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import InlineLoading from "@library/InlineLoading";
+import { dateTime } from "@library/format";
 import { Link } from "@inertiajs/vue3";
 import { nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import Button from "@library/Button";
@@ -78,7 +80,7 @@ function stateText(item: TaskWaitItemData): string {
 
 function metText(item: TaskWaitItemData): string {
     if (item.skippedAt !== undefined) {
-        const when = new Date(item.skippedAt).toLocaleString();
+        const when = dateTime(item.skippedAt);
 
         return `Skipped by ${item.skippedBy} on ${when}: ${item.skipReason}`;
     }
@@ -109,7 +111,7 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
             </p>
         </template>
         <template v-else-if="status === 'loading' && shown === undefined">
-            <p role="status" class="text-small text-text-3">Loading the waits</p>
+            <InlineLoading>Loading the waits</InlineLoading>
         </template>
         <template v-if="actions?.reason !== undefined">
             <p class="text-small text-text-3">{{ actions.reason }}</p>

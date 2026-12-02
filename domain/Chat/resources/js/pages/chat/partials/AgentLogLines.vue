@@ -2,7 +2,7 @@
 import Button from "@library/Button";
 import { onMounted, onUnmounted, ref } from "vue";
 import type { AgentLogLineData } from "@generated/types/chat";
-import { clockOf } from "../../../agentLogTimes";
+import { timeOfDay } from "@library/format";
 
 defineProps<{ lines: AgentLogLineData[]; failed: boolean }>();
 
@@ -33,7 +33,7 @@ function countdownOf(retryAt: string): string {
                     :title="`Log: ${line.title}`"
                     @click="emit('open', line.id)"
                 >
-                    <span class="shrink-0 font-mono">{{ clockOf(line.at) }}</span>
+                    <span class="shrink-0 font-mono">{{ timeOfDay(line.at) }}</span>
                     <span aria-hidden="true">·</span>
                     <span class="shrink-0 font-medium">{{ line.title }}</span>
                     <template v-if="line.retryAt !== null">

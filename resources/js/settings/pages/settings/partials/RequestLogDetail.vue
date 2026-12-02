@@ -7,6 +7,9 @@ import type { RequestLogEntryData } from "@generated/types/settings";
 import { computed, ref } from "vue";
 import { count, milliseconds, timeOfDayToTheMillisecond } from "@library/format";
 import { actorLabel, statusTone } from "./requestLog";
+import { useCopy } from "@library/clipboard";
+
+const { copy: copyText } = useCopy();
 
 /**
  * One request opened beside the log: its method, path, status and time, then its headers, payload, response and
@@ -27,7 +30,7 @@ const row = computed(() => props.entry.row);
 const slowBy = computed(() => row.value.durationMs - props.slowMs);
 
 function copyWhole(): void {
-    void navigator.clipboard.writeText(JSON.stringify(props.entry, null, 2));
+    void copyText(JSON.stringify(props.entry, null, 2));
 }
 </script>
 

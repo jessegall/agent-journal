@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingState from "@library/LoadingState";
 import { useAppContext } from "@library/appContext";
 import type {
     AccountRowData,
@@ -10,7 +11,6 @@ import type {
 import Button from "@library/Button";
 import Dialog from "@library/Dialog";
 import DialogHeader from "@library/DialogHeader";
-import Spinner from "@library/Spinner";
 import StepBars from "@library/StepBars";
 import { computed, ref, useId, watch } from "vue";
 import ChooseSignIn from "./ChooseSignIn.vue";
@@ -376,10 +376,7 @@ function cancelAndClose(): void {
                 </template>
             </template>
             <template v-else-if="step === 2 && cancellingForm.processing">
-                <div class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center" role="status">
-                    <Spinner large class="text-brand" />
-                    <p class="text-field text-text-2">Cancelling the sign-in…</p>
-                </div>
+                <LoadingState>Cancelling the sign-in…</LoadingState>
             </template>
             <template v-else-if="step === 2 && isOtherMethodRunning">
                 <ChosenSignIn :driver="shownDriver" :method="shownMethod!" />
@@ -392,10 +389,7 @@ function cancelAndClose(): void {
                 </div>
             </template>
             <template v-else-if="step === 2 && actions.isReconnecting.value">
-                <div class="flex flex-1 flex-col items-center justify-center gap-3 pb-3 text-center" role="status">
-                    <Spinner large class="text-brand" />
-                    <p class="text-field text-text-2">Reconnecting to the sign-in…</p>
-                </div>
+                <LoadingState>Reconnecting to the sign-in…</LoadingState>
             </template>
             <template v-else-if="step === 2 && shownMethod !== undefined">
                 <SignInTask
