@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import InlineLoading from "@library/InlineLoading";
+import { dateTime } from "@library/format";
 import { onMounted, reactive, watch } from "vue";
 import Button from "@library/Button";
 import SwitchCase from "@library/SwitchCase";
@@ -80,7 +82,7 @@ onMounted(() => {
                 </p>
             </template>
             <template v-if="state.proofs.length === 0" #loading>
-                <p role="status" class="text-small text-text-3">Loading the proofs</p>
+                <InlineLoading>Loading the proofs</InlineLoading>
             </template>
             <template v-if="state.proofs.length === 0" #shown>
                 <p class="text-body text-text-3">No proofs yet</p>
@@ -96,7 +98,7 @@ onMounted(() => {
                     <span class="flex flex-wrap gap-x-2 text-text-3">
                         <span class="tabular-nums">Run {{ proof.runNumber }}</span>
                         <span>{{ proof.producerType }} {{ proof.producerId }}</span>
-                        <time :datetime="proof.registeredAt">{{ new Date(proof.registeredAt).toLocaleString() }}</time>
+                        <time :datetime="proof.registeredAt">{{ dateTime(proof.registeredAt) }}</time>
                     </span>
                     <span class="text-text-3">{{
                         proof.receiptId === undefined

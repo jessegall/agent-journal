@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import InlineLoading from "@library/InlineLoading";
 import { computed, nextTick, ref, watch } from "vue";
 import Button from "@/components/library/Button.vue";
 import ChipButton from "@/components/library/ChipButton.vue";
 import Dialog from "@/components/library/Dialog.vue";
-import Spinner from "@/components/library/Spinner.vue";
 import Textarea from "@/components/library/Textarea.vue";
 import type { DraftQuestionData } from "@/generated/types/core";
 import type { DraftedRecordData } from "@/types/generated";
@@ -137,7 +137,7 @@ function openDraft(): void {
     >
         <div ref="root" class="flex flex-col gap-3" :aria-busy="stage === 'drafting' || stage === 'loading'">
             <template v-if="stage === 'loading'">
-                <p role="status" class="flex items-center gap-2 text-text-3"><Spinner /> Reading the questions</p>
+                <InlineLoading>Reading the questions</InlineLoading>
             </template>
             <template v-else-if="stage === 'asking' && question !== undefined">
                 <p class="text-small text-text-3">Question {{ step + 1 }} of {{ questions.length }}</p>
@@ -162,7 +162,7 @@ function openDraft(): void {
                 </div>
             </template>
             <template v-else-if="stage === 'drafting'">
-                <p role="status" class="flex items-center gap-2 text-text-2"><Spinner /> Drafting</p>
+                <InlineLoading>Drafting</InlineLoading>
             </template>
             <template v-else-if="stage === 'failed'">
                 <p role="alert" class="text-text">

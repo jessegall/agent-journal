@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import InlineLoading from "@library/InlineLoading";
+import { dateTime } from "@library/format";
 import { computed, onMounted } from "vue";
 import Button from "@library/Button";
 import SwitchCase from "@library/SwitchCase";
@@ -59,7 +61,7 @@ function changeText(entry: TaskStreamEntryData): string {
             </template>
         </SwitchCase>
         <template v-if="logs.status === 'loading' && logs.entries.length === 0">
-            <p role="status" class="text-small text-text-3">Loading the logs</p>
+            <InlineLoading>Loading the logs</InlineLoading>
         </template>
         <template v-else-if="logs.status === 'shown' && logs.entries.length === 0">
             <p class="text-body text-text-3">No log entries yet</p>
@@ -79,7 +81,7 @@ function changeText(entry: TaskStreamEntryData): string {
                 <template v-for="entry in logs.entries" :key="entry.id">
                     <li class="flex flex-col gap-0.5 border-l-2 border-border pl-2">
                         <span class="flex flex-wrap gap-x-2 text-small text-text-3">
-                            <time :datetime="entry.at">{{ new Date(entry.at).toLocaleString() }}</time>
+                            <time :datetime="entry.at">{{ dateTime(entry.at) }}</time>
                             <span>{{ entry.actorType }} {{ entry.actorId }}</span>
                             <span class="tabular-nums">{{ runText(entry) }}</span>
                         </span>

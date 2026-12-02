@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Link, setLayoutProps } from "@inertiajs/vue3";
+import { setLayoutProps } from "@inertiajs/vue3";
 import EmptyState from "@library/EmptyState";
-import ListRow from "@library/ListRow";
+import LinkedListRow from "@library/LinkedListRow";
 import PageHeader from "@library/PageHeader";
 import { run as runRoute } from "@generated/routes/processes";
 import type { RunListPage } from "@library/CoreTypes";
@@ -23,21 +23,14 @@ setLayoutProps({ title: "Runs" });
         <template v-else>
             <ul role="list" data-process-runs>
                 <template v-for="run in runs" :key="run.id">
-                    <li>
-                        <Link :href="runRoute.url(run.id)" class="block">
-                            <ListRow variant="two" opens>
-                                <template #title>Run {{ run.id }}</template>
-                                <template #subline
-                                    >{{ run.operations.join(", ") }} ·
-                                    {{ run.mode === "evidence" ? "evidence only" : "normal" }} · started
-                                    {{ run.startedAt }}</template
-                                >
-                                <template #trail
-                                    ><span class="text-text-3">{{ run.lifecycle }}</span></template
-                                >
-                            </ListRow>
-                        </Link>
-                    </li>
+                    <LinkedListRow :href="runRoute.url(run.id)" :status="run.lifecycle">
+                        <template #title>Run {{ run.id }}</template>
+                        <template #subline
+                            >{{ run.operations.join(", ") }} ·
+                            {{ run.mode === "evidence" ? "evidence only" : "normal" }} · started
+                            {{ run.startedAt }}</template
+                        >
+                    </LinkedListRow>
                 </template>
             </ul>
         </template>

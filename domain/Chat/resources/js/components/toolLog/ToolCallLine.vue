@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import InlineLoading from "@library/InlineLoading";
 import Button from "@library/Button";
 import Icon from "@library/Icon";
-import Spinner from "@library/Spinner";
 import SwitchCase from "@library/SwitchCase";
 import { milliseconds, timeOfDayToTheSecond } from "@library/format";
 import { load, LoaderCancelled, webAgentToolCall } from "@library/loaders";
@@ -96,9 +96,7 @@ function toggle(): void {
                                 </template>
                             </div>
                         </div>
-                        <p class="flex items-center gap-1.5 text-small text-text-3" role="status">
-                            <Spinner />Reading the call…
-                        </p>
+                        <InlineLoading>Reading the call…</InlineLoading>
                     </template>
                     <template #unreadable>
                         <p class="text-small text-danger" role="alert">This call could not be read.</p>

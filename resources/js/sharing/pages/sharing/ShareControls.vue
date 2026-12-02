@@ -6,6 +6,9 @@ import { router, usePage } from "@inertiajs/vue3";
 import FormErrors from "@library/FormErrors";
 import Button from "@library/Button";
 import { ref, watch } from "vue";
+import { useCopy } from "@library/clipboard";
+
+const { copy: copyText } = useCopy();
 
 /**
  * A share's direct controls as a native part of its page: reveal and copy its address, retry and revoke. The address
@@ -49,8 +52,7 @@ async function copy(): Promise<void> {
         return;
     }
 
-    await navigator.clipboard.writeText(revealed.value);
-    copied.value = true;
+    copied.value = (await copyText(revealed.value)) === "copied";
 }
 
 function retry(): void {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dateTime } from "@library/format";
 import Textarea from "@library/Textarea";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import Button from "@library/Button";
@@ -83,7 +84,7 @@ async function askForChanges(reviewNumber: number): Promise<void> {
 }
 
 function decidedText(decidedById: string, decidedByType: string, decidedAt: string): string {
-    return `${decidedByType} ${decidedById} on ${new Date(decidedAt).toLocaleString()}`;
+    return `${decidedByType} ${decidedById} on ${dateTime(decidedAt)}`;
 }
 </script>
 

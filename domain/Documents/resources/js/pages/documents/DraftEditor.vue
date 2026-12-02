@@ -8,6 +8,9 @@ import { useRecordProps } from "@library/useRecordQuery";
 import Button from "@library/Button";
 import FormErrors from "@library/FormErrors";
 import { formSendingHooks } from "@library/usePageChanges";
+import { useCopy } from "@library/clipboard";
+
+const { copy: copyText } = useCopy();
 
 /**
  * The editor of the viewer's own draft, mounted across the document's tabs. A refused save keeps the unsent text and
@@ -75,7 +78,7 @@ function refresh(): void {
 }
 
 function copy(): void {
-    void navigator.clipboard.writeText(form.body);
+    void copyText(form.body);
 }
 
 function disposesThisEditor(visit: { method: string; url: URL; only: string[] }): boolean {

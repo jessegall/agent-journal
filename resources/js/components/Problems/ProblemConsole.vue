@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import InlineLoading from "@library/InlineLoading";
 import { Link } from "@inertiajs/vue3";
 import { computed, nextTick, useTemplateRef } from "vue";
 import Button from "@/components/library/Button.vue";
 import Dialog from "@/components/library/Dialog.vue";
-import Spinner from "@/components/library/Spinner.vue";
 import type { ProblemRowData, ProblemSeverity } from "@/types/generated";
 import ProblemHelpPicker from "./ProblemHelpPicker.vue";
 import ProblemPill from "./ProblemPill.vue";
@@ -146,9 +146,7 @@ function ask(choice: ProblemHelpChoice, note: string): void {
                     <Link :href="conversationUrl" class="text-small">Open the chat</Link>
                 </template>
                 <template v-if="!open">
-                    <p role="status" class="m-0 flex items-center gap-2 text-small text-text-3">
-                        <Spinner /> Reading problems
-                    </p>
+                    <InlineLoading>Reading problems</InlineLoading>
                 </template>
                 <template v-else>
                     <div ref="rows">
@@ -202,9 +200,7 @@ function ask(choice: ProblemHelpChoice, note: string): void {
                                     </Button>
                                     <template v-if="openHistory && openSection === group.value">
                                         <template v-if="!history">
-                                            <p role="status" class="m-0 flex items-center gap-2 text-small text-text-3">
-                                                <Spinner /> Reading {{ group.label }}
-                                            </p>
+                                            <InlineLoading>Reading {{ group.label }}</InlineLoading>
                                         </template>
                                         <template v-else>
                                             <ProblemHistoryList
