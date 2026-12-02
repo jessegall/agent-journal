@@ -77,9 +77,6 @@ final readonly class ToolVersions
     }
 
     /**
-     * Whether the tool read from the source is installed at exactly that version.
-     */
-    /**
      * Whether the project names a version of the tool at all, such as a Go project's go.mod.
      */
     public function names(string $source): bool

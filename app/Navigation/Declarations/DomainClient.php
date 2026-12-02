@@ -49,9 +49,6 @@ final readonly class DomainClient
     ) {}
 
     /**
-     * Reads what one of Core's page modules declares, its scripts in its own folder under Core's resources/js.
-     */
-    /**
      * Core's own owner of the types every page draws with, in the project's script folder.
      *
      * @param  list<class-string>  $types

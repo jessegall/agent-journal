@@ -136,9 +136,6 @@ final class CommandRule extends Data
     }
 
     /**
-     * The digest of the stored rule, which binds a proposal's request id and an approved revision to this payload.
-     */
-    /**
      * Whether the other rule lets run exactly what this one does: the same program, words, classes, purpose, binding
      * and wait; only how its output is read may differ.
      */

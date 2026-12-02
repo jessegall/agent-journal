@@ -88,10 +88,9 @@ final class WorkAllowance implements WorkAllowanceContract
     }
 
     /**
-     * @throws WorkBudgetSpent
-     */
-    /**
      * @param  list<string>  $recordIds
+     *
+     * @throws WorkBudgetSpent
      */
     public function chargePolicyChecks(array $recordIds): void
     {

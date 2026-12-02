@@ -67,14 +67,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 final class AgentSession extends JournalModel implements ReadableModel
 {
+    use BoundedReads;
+    use Linkable;
+    use OrdersById;
+
     /**
      * The most characters of a failed turn's reason a session keeps.
      */
     private const int TURN_FAILURE_LIMIT = 500;
-
-    use BoundedReads;
-    use Linkable;
-    use OrdersById;
 
     /**
      * A session's skills are none until its start records the keys it handed.

@@ -43,13 +43,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 final class AgentProjectGrant extends JournalModel implements ReadableModel
 {
+    use BoundedReads;
+    use Linkable;
+
     /**
      * The most grants a removed project ends at once.
      */
     private const int PROJECT_GRANT_LIMIT = 500;
-
-    use BoundedReads;
-    use Linkable;
 
     /**
      * The most projects one agent's start reaches.
