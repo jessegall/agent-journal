@@ -10,7 +10,6 @@ use App\CommandRules\Execution\BuiltinCall;
 use App\CommandRules\Execution\BuiltinEnded;
 use App\Files\Enums\PlaceExemption;
 use App\Processes\Enums\ExitStatus;
-use App\Processes\Execution\ContainerFolders;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -20,8 +19,6 @@ use PhpOption\Some;
  */
 final readonly class ChangeFolder implements Pipe
 {
-    public function __construct(private ContainerFolders $containers) {}
-
     public function handle(BuiltinCall $call): BuiltinEnded
     {
         $context = $call->context();
@@ -36,17 +33,13 @@ final readonly class ChangeFolder implements Pipe
     }
 
     /**
-     * The real folder the target names, where the line's commands run: in its session's container, when it has one.
+     * The real folder the target names, from the working folder.
      *
      * @return Option<string>
      */
     #[OutsideThePlaces(PlaceExemption::CommandFileSystem)]
     private function folderOf(string $target, string $workingFolder): Option
     {
-        if ($this->containers->isContained()) {
-            return $this->containers->folderOf($target, $workingFolder);
-        }
-
         $folder = realpath(str_starts_with($target, '/') ? $target : rtrim($workingFolder, '/').'/'.$target);
 
         if ($folder !== false && is_dir($folder)) {

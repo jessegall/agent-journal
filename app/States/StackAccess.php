@@ -25,14 +25,6 @@ final readonly class StackAccess
         private HookRetryWindow $retryWindow,
     ) {}
 
-    /**
-     * Whether the call comes from an agent's request, which has a stack of its own.
-     */
-    public function isAgentCall(): bool
-    {
-        return $this->calls->context()->isDefined();
-    }
-
     public function target(): StackTarget
     {
         return new StackTarget($this->context()->agentId, $this->context()->sessionId);

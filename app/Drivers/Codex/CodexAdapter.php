@@ -12,7 +12,6 @@ use App\Agents\Inputs\Values\StopDetails;
 use App\Drivers\Codex\Enums\CodexTool;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverCall;
-use App\Drivers\Hooks\BackgroundCommandGuard;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReplies;
 use App\Drivers\Hooks\DriverReply;
@@ -73,7 +72,6 @@ final readonly class CodexAdapter implements DriverAdapter
         private ShellCommandParser $parser,
         private JournalTools $journalTools,
         private GuardedFiles $files,
-        private BackgroundCommandGuard $backgrounding,
     ) {}
 
     public static function hookProtocol(): string
@@ -208,8 +206,9 @@ final readonly class CodexAdapter implements DriverAdapter
 
         $tool = CodexTool::named($hookInput->toolNameText());
 
-        if ($tool->drivesBackgroundTerminal()) {
-            return $this->backgrounding->refusal();
+        // Typing into the agent's own running terminal starts nothing new, so it passes as the journal's tools do.
+        if ($tool->writesToOwnTerminal()) {
+            return $journalCall;
         }
 
         if ($tool->canReadResources()) {
@@ -224,10 +223,6 @@ final readonly class CodexAdapter implements DriverAdapter
 
         if ($tool->isShell()) {
             $command = $this->parser->parse($hookInput->argument('command'), ShellDialect::Bash);
-
-            if ($this->backgrounding->isInLine($command)) {
-                return $this->backgrounding->refusal();
-            }
 
             return $this->files->guardShell($hook, $command, fn () => new JudgedCall(
                 new ShellCommandRequested($hook, $command, $hookInput->workFolder()),

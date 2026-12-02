@@ -22,7 +22,6 @@ final readonly class SpawnedPart
     public function __construct(
         public QueuedPart $queued,
         public SpawnedProcess $process,
-        public bool $isRelayedToExecutor,
     ) {}
 
     /**
@@ -66,13 +65,6 @@ final readonly class SpawnedPart
         );
 
         $end = $this->process->wait();
-
-        // A relayed part whose executor ended before it answered never reached an end of its own: it is lost.
-        if ($this->isRelayedToExecutor && $end->isExecutorLoss()) {
-            $state->events->lost($part);
-
-            return ExitStatus::Interrupted->status();
-        }
 
         $state->events->ended($part, $end, $isDrained);
 

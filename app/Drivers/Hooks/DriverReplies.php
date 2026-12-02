@@ -83,7 +83,7 @@ final class DriverReplies
         $type = $answer->decision->answerType();
 
         return match ($type) {
-            AnswerType::Allow => self::allowTool($answer->shownContext($texts), $allowance)->carrying($answer->reservation),
+            AnswerType::Allow => self::allowTool($answer->shownContext($texts), $allowance),
             AnswerType::Deny => self::denyTool(
                 $texts->render($answer->decision->refusalReason()),
                 $answer->shownContext($texts),

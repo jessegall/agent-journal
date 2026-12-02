@@ -57,10 +57,9 @@ enum CodexTool: string
     }
 
     /**
-     * Whether the tool drives a terminal Codex keeps running in its own background, which no process of the journal's
-     * may be.
+     * Whether the tool only types into a terminal the agent already runs in its own container.
      */
-    public function drivesBackgroundTerminal(): bool
+    public function writesToOwnTerminal(): bool
     {
         return $this === self::WriteStdin;
     }

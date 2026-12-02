@@ -14,7 +14,6 @@ use App\Agents\Inputs\Values\StopDetails;
 use App\Drivers\Claude\Enums\ClaudeTool;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverCall;
-use App\Drivers\Hooks\BackgroundCommandGuard;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReplies;
 use App\Drivers\Hooks\DriverReply;
@@ -86,7 +85,6 @@ final readonly class ClaudeAdapter implements DriverAdapter
         private ShellCommandParser $parser,
         private JournalTools $journalTools,
         private GuardedFiles $files,
-        private BackgroundCommandGuard $backgrounding,
     ) {}
 
     public static function hookProtocol(): string
@@ -262,11 +260,6 @@ final readonly class ClaudeAdapter implements DriverAdapter
         if ($tool === ClaudeTool::Bash) {
             $original = $hookInput->toolArguments();
             $command = $this->parser->parse($hookInput->argument('command'), ShellDialect::Bash);
-
-            // Bash's own run_in_background starts a shell the journal never sees, as a backgrounding line does.
-            if ($original->isSet('run_in_background') || $this->backgrounding->isInLine($command)) {
-                return $this->backgrounding->refusal();
-            }
 
             return $this->files->guardShell($hook, $command, fn () => new JudgedCall(
                 new ShellCommandRequested($hook, $command, $hookInput->workFolder()),

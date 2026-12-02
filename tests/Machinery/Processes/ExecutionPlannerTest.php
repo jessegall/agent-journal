@@ -47,8 +47,8 @@ final class ExecutionPlannerTest extends TestCase
     }
 
     /**
-     * A printf that writes to a file runs as the printf program, so its file is written where its commands run, a
-     * session's container too; without a redirect it stays the shell's own.
+     * A printf that writes to a file runs as the printf program, so its file is written where its commands run;
+     * without a redirect it stays the shell's own.
      */
     public function test_a_printf_into_a_file_runs_as_its_program(): void
     {
