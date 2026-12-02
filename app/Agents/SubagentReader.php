@@ -12,6 +12,7 @@ use App\Agents\Data\SubagentSummaryData;
 use App\Agents\Enums\SubagentStatus;
 use App\Agents\Exceptions\SubagentReadRefused;
 use App\Agents\Values\SubagentPosition;
+use App\Exceptions\ModelMissing;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentToolCall;
@@ -51,10 +52,11 @@ final readonly class SubagentReader
      */
     public function branch(
         ActorReference $viewer,
-        Agent $root,
+        string $rootId,
         string $parentId,
         string|null $cursor,
     ): SubagentBranchData {
+        $root = Agent::findWithId($rootId)->getOrThrow(ModelMissing::for(Agent::class, $rootId));
         $after = $cursor === null ? SubagentPosition::start() : $this->positionOf($cursor, $viewer, $root, $parentId);
         $jobs = SubagentJob::findPageOfParent($root->id, $parentId, $after, self::PAGE_LIMIT + 1);
         $page = array_slice($jobs, 0, self::PAGE_LIMIT);
@@ -67,6 +69,17 @@ final readonly class SubagentReader
             'badge' => SubagentStatus::badgeOf(array_map(fn (SubagentSummaryData $child) => $child->status, $children)),
             'nextCursor' => $hasMore ? $this->cursorAfter($page[count($page) - 1], $viewer, $root, $parentId) : null,
         ]);
+    }
+
+    /**
+     * A page of the jobs the agent itself delegated, oldest first, read again for the agent on every page under its
+     * own root, so a cursor of another agent or tree is refused.
+     *
+     * @throws SubagentReadRefused
+     */
+    public function ownBranch(Agent $parent, string|null $cursor): SubagentBranchData
+    {
+        return $this->branch(ActorReference::of($parent), $parent->root_id, $parent->id, $cursor);
     }
 
     /**
@@ -188,8 +201,9 @@ final readonly class SubagentReader
     private function positionOf(string $cursor, ActorReference $viewer, Agent $root, string $parentId): SubagentPosition
     {
         try {
-            $sealed = json_decode($this->encrypter->decryptString($cursor), true, 4, JSON_THROW_ON_ERROR);
-            $fields = SubagentCursorData::from($sealed);
+            $fields = SubagentCursorData::from(
+                json_decode($this->encrypter->decryptString($cursor), true, 4, JSON_THROW_ON_ERROR),
+            );
         } catch (DecryptException|JsonException $unreadable) {
             throw SubagentReadRefused::foreignCursor($unreadable);
         }

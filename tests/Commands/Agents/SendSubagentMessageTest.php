@@ -19,7 +19,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * A parent tells the child of its open job what it forgot: the message replies to the brief and is kept as the child's
+ * A parent writes to the child of its open job what it forgot: the message replies to the brief and is kept as the child's
  * turn work; a job that ended refuses a late message, and an agent that did not delegate the job is refused.
  */
 #[TestsCommand(SendSubagentMessageCommand::class)]

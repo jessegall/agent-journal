@@ -12,7 +12,7 @@ use App\Support\Command;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
- * A parent tells the child of a job it delegated, while the job is open, what it forgot or what it means: the message
+ * A parent writes to the child of a job it delegated, while the job is open, what it forgot or what it means: the message
  * replies to the brief in the pair's inbox and reaches the child's running session as its turn work. It answers the
  * message's id, the same again for the same request key.
  *

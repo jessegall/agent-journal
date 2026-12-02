@@ -214,6 +214,7 @@ return [
             'app/Agents/AgentNotices.php',
             'app/Agents/Commands/OpenSubagentSession/OpenSubagentSessionHandler.php',
             'app/Agents/Commands/DeliverSubagentOutcome/DeliverSubagentOutcomeHandler.php',
+            'app/Agents/SubagentReportService.php',
         ],
     ],
     StopHoldReleased::class => [
