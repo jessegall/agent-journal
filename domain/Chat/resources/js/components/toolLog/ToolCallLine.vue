@@ -3,11 +3,11 @@ import Button from "@library/Button";
 import Icon from "@library/Icon";
 import Spinner from "@library/Spinner";
 import SwitchCase from "@library/SwitchCase";
-import { timeOfDayToTheSecond } from "@library/format";
+import { milliseconds, timeOfDayToTheSecond } from "@library/format";
 import { load, LoaderCancelled, webAgentToolCall } from "@library/loaders";
 import type { AgentToolCallDetailData, AgentToolCallRowData } from "@library/CoreTypes";
 import { computed, ref } from "vue";
-import ToolCallJson from "./ToolCallJson.vue";
+import JsonView from "@library/JsonView";
 
 /**
  * One line of the tool call log, 34 px high: the tool, a refusal's code, how long the call took and when. Opening it
@@ -25,7 +25,7 @@ const detail = ref<AgentToolCallDetailData | "reading" | "unreadable">("reading"
 const detailStatus = computed(() => (typeof detail.value === "string" ? detail.value : "read"));
 const readDetail = computed(() => detail.value as AgentToolCallDetailData);
 const isLongName = computed(() => props.call.tool.length > LONGEST_NAME_ON_THE_LINE);
-const duration = computed(() => `${props.call.milliseconds.toLocaleString("en-US")} ms`);
+const duration = computed(() => milliseconds(props.call.milliseconds));
 const detailId = computed(() => `tool-call-${props.call.id}`);
 
 function toggle(): void {
@@ -104,8 +104,8 @@ function toggle(): void {
                         <p class="text-small text-danger" role="alert">This call could not be read.</p>
                     </template>
                     <template #read>
-                        <ToolCallJson heading="Arguments" :text="readDetail.arguments" />
-                        <ToolCallJson heading="Answer" :text="readDetail.answer" />
+                        <JsonView heading="Arguments" :text="readDetail.arguments" />
+                        <JsonView heading="Answer" :text="readDetail.answer" />
                     </template>
                 </SwitchCase>
             </div>

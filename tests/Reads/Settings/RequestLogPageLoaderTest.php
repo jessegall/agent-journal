@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Reads\Settings;
+
+use App\Http\Loaders\Settings\RequestLogPageLoader;
+use App\Requests\Data\RequestLogPageData;
+use App\Requests\Data\RequestLogPageInput;
+use App\Requests\Data\RequestLogRowData;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsRead;
+use Tests\TestCase;
+
+/**
+ * The request log reads newest first and keeps only what its filters ask for, counting the whole log beside the
+ * matching requests.
+ */
+#[TestsRead(RequestLogPageLoader::class)]
+final class RequestLogPageLoaderTest extends TestCase
+{
+    use CommitsHookRows;
+
+    private const array TABLES = ['request_logs'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->journal->owner()->actAs('Owner');
+        $this->get('/login');
+        $this->get('/no-such-page');
+    }
+
+    public function test_the_log_reads_newest_first(): void
+    {
+        $page = $this->read([]);
+
+        $paths = array_map(fn (RequestLogRowData $row) => $row->path, $page->rows);
+
+        $this->assertSame(['/no-such-page', '/login'], $paths);
+        $this->assertSame([2, 2, null], [$page->total, $page->matching, $page->nextBeforeId]);
+    }
+
+    public function test_a_status_class_keeps_only_its_requests(): void
+    {
+        $page = $this->read(['statusClass' => 4]);
+
+        $this->assertSame(['/no-such-page'], array_map(fn (RequestLogRowData $row) => $row->path, $page->rows));
+        $this->assertSame([2, 1], [$page->total, $page->matching]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function read(array $filters): RequestLogPageData
+    {
+        return $this->app->make(RequestLogPageLoader::class)(RequestLogPageInput::validateAndCreate($filters));
+    }
+}
