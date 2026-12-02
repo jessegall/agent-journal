@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Data;
 
 use App\Agents\Enums\ProjectAccess;
-use App\Support\Docker\Data\Mount;
+use App\Docker\Data\Mount;
 use Spatie\LaravelData\Dto;
 
 /**

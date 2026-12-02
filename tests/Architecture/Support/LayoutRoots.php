@@ -61,6 +61,7 @@ final readonly class LayoutRoots
         'Agents',
         'Assignments',
         'Bus',
+        'Docker',
         'Drivers',
         'Inboxes',
         'Messages',

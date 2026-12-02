@@ -8,7 +8,7 @@ use App\Agents\Events\RunningToolChanged;
 use App\Http\Events\RunningCommandChanged;
 use App\Http\UserChannel;
 use App\Inboxes\Models\InboxMember;
-use App\Support\Listeners\BroadcastRunningCommand;
+use App\Sessions\Listeners\BroadcastRunningCommand;
 use Carbon\CarbonImmutable;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Support\Facades\Event;

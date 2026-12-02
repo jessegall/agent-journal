@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Watched;
 
+use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\Data\ExecStart;
+use App\Docker\Enums\GroupSignal;
 use App\Processes\Models\ProcessRun;
-use App\Support\Docker\Contracts\DockerService as Docker;
-use App\Support\Docker\Data\ExecStart;
-use App\Support\Docker\Enums\GroupSignal;
 
 /**
  * Ends a watched command's process group once its run is asked to stop: terminate first, then kill when the group

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Machinery\Hooks;
 
 use App\Access\StateEvents\StateEventScope;
+use App\Agents\States\Delivery\StateEventDelivery;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\ListenerRegistry;
 use App\States\Data\StackTarget;
-use App\Support\Delivery\StateEventDelivery;
 use App\Support\StackTransaction;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Schema\Blueprint;

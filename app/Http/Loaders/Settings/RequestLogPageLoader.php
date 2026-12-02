@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Settings;
 
 use App\Http\Models\RequestLogEntry;
-use App\Support\Requests\Data\RequestLogFilter;
-use App\Support\Requests\Data\RequestLogPageData;
-use App\Support\Requests\Data\RequestLogPageInput;
+use App\Http\RequestLog\Data\RequestLogFilter;
+use App\Http\RequestLog\Data\RequestLogPageData;
+use App\Http\RequestLog\Data\RequestLogPageInput;
 use Illuminate\Container\Attributes\Config;
 
 /**

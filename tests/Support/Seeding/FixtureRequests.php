@@ -10,7 +10,7 @@ use App\Access\Data\OwnerAuthority;
 use App\Access\Models\User;
 use App\Actors\Contracts\AgentTexts;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Api\Hooks\AgentStateMachine;
+use App\Agents\AgentStateMachine;
 use App\Api\SignedCall;
 use App\Bus\OutsideCommandAllowance;
 use App\Drivers\Hooks\DriverCapabilities;

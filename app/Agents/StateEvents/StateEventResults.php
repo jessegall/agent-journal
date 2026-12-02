@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\StateEvents;
+
+use App\States\Data\StackTarget;
+
+/**
+ * The selected results for one target, in call order.
+ */
+final readonly class StateEventResults
+{
+    /**
+     * @param  list<StateEventResult>  $listenerResults
+     */
+    public function __construct(public StackTarget $target, public array $listenerResults) {}
+
+}

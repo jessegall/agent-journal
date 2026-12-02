@@ -57,7 +57,7 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'producers' => [
-            'app/Support/Listeners/BroadcastRunningCommand.php',
+            'app/Sessions/Listeners/BroadcastRunningCommand.php',
         ],
     ],
 ];

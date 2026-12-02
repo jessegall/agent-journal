@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Text;
 
 use App\Http\Requests\Text\ReadTextRequest;
 use App\Records\Contracts\RecordLookup;
-use App\Support\Reads\Contracts\TextLookup;
+use App\Records\Reads\Contracts\TextLookup;
 use Illuminate\Http\JsonResponse;
 
 /**

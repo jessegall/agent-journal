@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Docker\Contracts\DockerImage;
+use App\Docker\Data\DockerfileImage;
 use App\Drivers\Contracts\AgentDriver;
-use App\Support\Docker\Contracts\DockerImage;
-use App\Support\Docker\Data\DockerfileImage;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Data\Depth;
 use App\Support\Files\Data\FilePath;

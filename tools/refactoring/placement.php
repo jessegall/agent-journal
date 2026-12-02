@@ -94,10 +94,14 @@ foreach (array_keys($declared) as $class) {
         continue;
     }
 
-    $home = $parts[1] === 'Support' ? [
-        $parts[1],
-        ...array_slice($parts, 2),
-    ] : array_slice($parts, 2);
+    // A class leaving Support goes into the subject's own kind folder, such as Exceptions or Data.
+    $home = array_slice($parts, 2);
+    $kindAt = array_key_first(array_filter($home, fn (string $part) => in_array($part, [
+        'Data',
+        'Exceptions',
+        'Lookups',
+    ], true)));
+    $home = $parts[1] === 'Support' && $kindAt !== null ? array_slice($home, $kindAt) : $home;
     $target = implode('\\', ['App', $subjects[0], ...$home]);
     $faults[] = $isListing ? "{$class} {$target} # used by {$subjects[0]} alone" : "{$class} is used by {$subjects[0]} alone: move it to {$target}";
 }

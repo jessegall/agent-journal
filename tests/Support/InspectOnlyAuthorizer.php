@@ -7,7 +7,7 @@ namespace Tests\Support;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Agents\Enums\AccessType;
-use App\Support\Policies\AgentTerminalControlPolicy;
+use App\Agents\Policies\AgentTerminalControlPolicy;
 
 /**
  * An authorizer that lets the actor inspect anything and control nothing, as an inspect-only grant does.

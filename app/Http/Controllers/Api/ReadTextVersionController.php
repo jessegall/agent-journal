@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Api;
 use App\Api\Text\ReadTextVersionPayload;
 use App\Http\Pages\Data\TextVersionSummary;
 use App\Records\Contracts\RecordLookup;
-use App\Support\Reads\Contracts\TextLookup;
+use App\Records\Reads\Contracts\TextLookup;
 use App\Support\RecordReference;
 
 /**

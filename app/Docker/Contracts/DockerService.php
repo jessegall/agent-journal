@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Docker\Contracts;
+
+use App\Docker\Data\Container;
+use App\Docker\Data\ContainerStart;
+use App\Docker\Data\ExecStart;
+use App\Docker\Data\ExecStateData;
+use App\Docker\Exceptions\ExecStreamFailed;
+use App\Docker\ExecOutput;
+
+/**
+ * The journal's way to Docker: it builds the images agents run on, and starts and stops their containers.
+ */
+interface DockerService
+{
+    /**
+     * Builds the image from its Dockerfile, with the Dockerfile's folder as the build's context.
+     */
+    public function buildImage(DockerImage $image): void;
+
+    /**
+     * Starts a container from the image under the name, and returns the running container.
+     */
+    public function startContainer(ContainerStart $start): Container;
+
+    /**
+     * The container under the name, running or not, if Docker holds one.
+     */
+    public function findNamed(string $name): Container|null;
+
+    /**
+     * Whether the container of the id still runs.
+     */
+    public function isRunning(string $containerId): bool;
+
+    /**
+     * Stops the container of the id; a container that is already stopped stays stopped.
+     */
+    public function stopContainer(string $containerId): void;
+
+    /**
+     * What the container printed so far, its output and its errors in the order they came.
+     */
+    public function outputOf(string $containerId): string;
+
+    /**
+     * Waits until the container's command ends, at most the seconds given, and answers its exit code.
+     */
+    public function waitForExit(string $containerId, int $seconds): int;
+
+    /**
+     * The exit code of a container that stopped; none while it runs.
+     */
+    public function exitCodeOf(string $containerId): int|null;
+
+    /**
+     * Removes the container of the id, stopping it first when it still runs.
+     */
+    public function removeContainer(string $containerId): void;
+
+    /**
+     * Prepares a command to run inside the running container, and answers the run's id.
+     */
+    public function createExec(string $containerId, ExecStart $start): string;
+
+    /**
+     * Starts the prepared run with its output attached, and answers the raw stream: frames of an eight-byte header
+     * (the stream, then the length) and that many bytes. A read waits at most a second, so it may answer no bytes
+     * while the run is silent; the stream ends when the run does.
+     *
+     * @throws ExecStreamFailed
+     */
+    public function streamExec(string $execId): ExecOutput;
+
+    /**
+     * Starts the prepared run with nothing attached, such as a signal to another run's process group.
+     */
+    public function runDetachedExec(string $execId): void;
+
+    /**
+     * Whether the command still runs inside its container, and its exit code once it ended.
+     */
+    public function execState(string $execId): ExecStateData;
+}

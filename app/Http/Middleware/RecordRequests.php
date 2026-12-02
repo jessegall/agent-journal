@@ -6,11 +6,11 @@ namespace App\Http\Middleware;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Models\RequestLogEntry;
+use App\Http\RequestLog\Data\RecordedRequest;
+use App\Http\RequestLog\RequestLogRetention;
+use App\Http\RequestLog\RequestMask;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\Reads\Data\ReadCounts;
-use App\Support\Requests\Data\RecordedRequest;
-use App\Support\Requests\RequestLogRetention;
-use App\Support\Requests\RequestMask;
 use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Debug\ExceptionHandler;

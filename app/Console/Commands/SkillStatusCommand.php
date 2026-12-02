@@ -9,9 +9,9 @@ use App\Skills\Data\GenerationReport;
 use App\Skills\Data\HandedSkillsReport;
 use App\Skills\Data\SessionSkillStatus;
 use App\Skills\Data\SkillStatus;
+use App\Skills\Exceptions\SkillSessionHidden;
+use App\Skills\Lookups\Support\SessionSkillStatusReader;
 use App\Skills\SkillAuthoringService;
-use App\Support\Exceptions\SkillSessionHidden;
-use App\Support\Lookups\Support\SessionSkillStatusReader;
 use Illuminate\Console\Command;
 
 /**

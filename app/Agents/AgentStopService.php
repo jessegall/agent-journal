@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Models\AgentSession;
+use App\Docker\Contracts\DockerService as Docker;
 use App\Projects\ProjectService;
 use App\Sessions\AgentSessions;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokens;
-use App\Support\Docker\Contracts\DockerService as Docker;
 use Carbon\CarbonImmutable;
 
 /**

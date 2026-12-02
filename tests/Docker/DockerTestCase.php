@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Support\Docker\Contracts\DockerService as Docker;
-use App\Support\Docker\Data\Container;
-use App\Support\Docker\Data\ContainerStart;
+use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\Data\Container;
+use App\Docker\Data\ContainerStart;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Data\Depth;
 use App\Support\Files\Data\FilePath;

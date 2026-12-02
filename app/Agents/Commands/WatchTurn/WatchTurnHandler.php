@@ -6,9 +6,9 @@ namespace App\Agents\Commands\WatchTurn;
 
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
+use App\Docker\Contracts\DockerService as Docker;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
-use App\Support\Docker\Contracts\DockerService as Docker;
 
 /**
  * Settles this very turn when its container exits, never another: a later turn of the session is its own.

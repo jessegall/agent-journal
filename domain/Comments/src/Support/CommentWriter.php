@@ -6,11 +6,11 @@ namespace Domain\Comments\Support;
 
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\RecordLookup;
+use App\Records\Exceptions\TargetHasNoText;
+use App\Records\Reads\Contracts\TextContent;
 use App\Support\ActorReference;
 use App\Support\Exceptions\SubmissionKeyConflict;
-use App\Support\Exceptions\TargetHasNoText;
 use App\Support\MarkdownText;
-use App\Support\Reads\Contracts\TextContent;
 use App\Support\RecordIdentity;
 use App\Support\Text\Data\TextRange;
 use Domain\Comments\Enums\WholeRecord;

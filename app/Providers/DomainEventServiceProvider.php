@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Agents\States\Delivery\StateEventDelivery;
 use App\Bus\AvailableListener;
 use App\Bus\Contracts\PipelineRunner;
 use App\Bus\Exceptions\InvalidListener;
@@ -15,7 +16,6 @@ use App\States\Engine\Enums\ListenerLane;
 use App\States\StateListenerDeclarations;
 use App\States\StateTypes;
 use App\Support\Bootstrap\CoreListenerFolders;
-use App\Support\Delivery\StateEventDelivery;
 use App\Support\DomainRegistry;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Registration\ListenerRegistration;

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Settings;
 
 use App\Http\Models\RequestLogEntry;
-use App\Support\Requests\Data\RequestLogEntryData;
-use App\Support\Requests\Data\RequestLogEntryInput;
-use App\Support\Requests\RequestMask;
+use App\Http\RequestLog\Data\RequestLogEntryData;
+use App\Http\RequestLog\Data\RequestLogEntryInput;
+use App\Http\RequestLog\RequestMask;
 
 /**
  * One request of the log opened whole for the Settings page, with the mark its masked values carry.

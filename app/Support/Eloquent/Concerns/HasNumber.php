@@ -6,8 +6,8 @@ namespace App\Support\Eloquent\Concerns;
 
 use App\Records\Models\GlobalGroup;
 use App\Records\Models\NumberGroup;
+use App\Records\Observers\NumberObserver;
 use App\Support\Exceptions\NumberChanged;
-use App\Support\Observers\NumberObserver;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

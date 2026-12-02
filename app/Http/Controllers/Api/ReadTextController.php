@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Api\Text\ReadTextPayload;
 use App\Records\Contracts\RecordLookup;
-use App\Support\Reads\Contracts\TextLookup;
+use App\Records\Reads\Contracts\TextLookup;
 use App\Support\RecordReference;
 use App\Support\TextPart;
 

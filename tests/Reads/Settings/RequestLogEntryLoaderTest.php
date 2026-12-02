@@ -6,8 +6,8 @@ namespace Tests\Reads\Settings;
 
 use App\Http\Loaders\Settings\RequestLogEntryLoader;
 use App\Http\Models\RequestLogEntry;
-use App\Support\Requests\Data\RequestLogEntryInput;
-use App\Support\Requests\RequestMask;
+use App\Http\RequestLog\Data\RequestLogEntryInput;
+use App\Http\RequestLog\RequestMask;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\TestCase;

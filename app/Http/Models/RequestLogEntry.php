@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Models;
 
+use App\Http\RequestLog\Data\RecordedRequest;
+use App\Http\RequestLog\Data\RequestHeaderData;
+use App\Http\RequestLog\Data\RequestLogFilter;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Requests\Data\RecordedRequest;
-use App\Support\Requests\Data\RequestHeaderData;
-use App\Support\Requests\Data\RequestLogFilter;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
