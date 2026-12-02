@@ -17,6 +17,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskBlocked;
 use Domain\Tasks\Events\TaskCancelled;
 use Domain\Tasks\Events\TaskFinished;
+use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
@@ -77,6 +78,18 @@ final class FinishTaskTest extends TestCase
         );
 
         $this->assertTrue($this->app->make(TaskResolver::class)->currentForCaller()->isEmpty());
+    }
+
+    public function test_a_finish_read_at_an_older_revision_is_refused_and_the_task_still_runs(): void
+    {
+        $shown = $this->task->refresh()->revision - 1;
+
+        $this->assertThrows(
+            fn () => $this->journal->run(new FinishTaskCommand($this->task->id, $this->run, 'Done.', $shown)),
+            TaskChangedSinceRead::class,
+        );
+
+        $this->assertSame(TaskStatus::Started, $this->task->refresh()->status);
     }
 
     public function test_another_agent_and_a_note_past_its_limit_are_refused_and_the_task_still_runs(): void

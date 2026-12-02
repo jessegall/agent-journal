@@ -54,7 +54,7 @@ final class TaskGetTest extends GuardedRouteEntryTestCase
         $this->assertSame([true, false], [str_contains($html, '<strong>ready</strong>'), str_contains($html, '<b>')]);
     }
 
-    public function test_a_task_being_worked_on_offers_no_start_and_no_reason_for_one(): void
+    public function test_a_task_being_worked_on_offers_its_finish_and_no_start(): void
     {
         $journal = $this->journal->owner()->installProfiles();
         $tasks = $journal->fixtures(TaskFixtures::class)->taskIn('Ship the dock', TaskStatus::Started);
@@ -64,6 +64,7 @@ final class TaskGetTest extends GuardedRouteEntryTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('reader.task.actions.offersStart', false)
                 ->where('reader.task.actions.canStart', false)
+                ->where('reader.task.actions.canFinish', true)
                 ->missing('reader.task.actions.startReason')
                 ->etc());
     }

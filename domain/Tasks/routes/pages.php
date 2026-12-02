@@ -7,6 +7,7 @@ use Domain\Tasks\Http\Controllers\AddTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\BlockTaskPageController;
 use Domain\Tasks\Http\Controllers\CancelTaskPageController;
 use Domain\Tasks\Http\Controllers\CreateTaskPageController;
+use Domain\Tasks\Http\Controllers\FinishTaskPageController;
 use Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\SkipTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\StartTaskPageController;
@@ -33,6 +34,9 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Tasks'])->grou
 
     Route::post('tasks/{task}/cancel', CancelTaskPageController::class)
         ->name('tasks.cancel');
+
+    Route::post('tasks/{task}/finish', FinishTaskPageController::class)
+        ->name('tasks.finish');
 
     Route::post('tasks/{task}/waits', AddTaskWaitPageController::class)
         ->name('tasks.add-wait');

@@ -123,7 +123,8 @@ function save(): void {
 </script>
 
 <template>
-    <form ref="root" class="flex flex-col gap-3" @submit.prevent="save">
+    <form ref="root" class="flex min-w-0 flex-col gap-3 p-4" data-sequence-editor @submit.prevent="save">
+        <h2 class="text-title font-semibold">{{ method === "PATCH" ? "Edit sequence" : "New sequence" }}</h2>
         <template v-if="draftedBy !== undefined">
             <DraftedBanner :agent="draftedBy" />
         </template>

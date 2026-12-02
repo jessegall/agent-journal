@@ -186,6 +186,7 @@ final readonly class TaskReaderRead
             'canStart' => $offersStart && $startReason === null,
             'canBlock' => $canEditRun && $task->status === TaskStatus::Started,
             'canCancel' => $canEditRun && ! $task->status->hasEnded(),
+            'canFinish' => $canEditRun && $task->status === TaskStatus::Started,
             'runNumber' => $task->run_number,
             'startReason' => $startReason,
         ], fn (mixed $actionValue) => $actionValue !== null));

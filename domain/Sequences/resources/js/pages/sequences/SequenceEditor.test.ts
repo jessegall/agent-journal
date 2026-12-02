@@ -33,6 +33,13 @@ function mountEditor(props: SequenceEditorPartData) {
 }
 
 describe("the sequence editor", () => {
+    it("heads a new sequence and the edit of a saved one by what it is", () => {
+        expect(mountEditor(definition({ method: "POST", saveAddress: "/sequences/create", version: undefined })).get("h2").text()).toBe(
+            "New sequence",
+        );
+        expect(mountEditor(definition()).get("h2").text()).toBe("Edit sequence");
+    });
+
     it("adds a step and focuses its title", async () => {
         const view = mountEditor(definition({ steps: [] }));
 

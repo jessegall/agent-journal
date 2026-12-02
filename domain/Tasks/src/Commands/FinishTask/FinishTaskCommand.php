@@ -25,6 +25,7 @@ final readonly class FinishTaskCommand extends Command implements RecordCommand
         public int $runNumber,
         #[Max(Task::NOTE_CHARACTER_LIMIT)]
         public string $note,
+        public int|null $expectedRevision = null,
     ) {}
 
     public function subject(): Task
