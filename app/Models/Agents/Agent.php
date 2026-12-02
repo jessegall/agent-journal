@@ -290,9 +290,6 @@ final class Agent extends JournalModel implements
     // ----------[ Queries ]----------
 
     /**
-     * @throws AgentProjectChangeRefused
-     */
-    /**
      * The project the agent of this id works in now, or none.
      */
     public static function resolveProjectOf(string $id): string|null

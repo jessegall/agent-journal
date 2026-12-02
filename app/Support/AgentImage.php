@@ -12,8 +12,6 @@ use App\Values\ProfileStartPolicy;
  */
 final readonly class AgentImage
 {
-    private function __construct(public string $reference) {}
-
     /**
      * The repository the agent images loader names the agent image under in the agent daemon, tagged with its id.
      */
@@ -23,6 +21,8 @@ final readonly class AgentImage
      * How a bare image id begins, which names no repository.
      */
     private const string BARE_ID_PREFIX = 'sha256:';
+
+    private function __construct(public string $reference) {}
 
     public static function fromConfig(string $configured): self
     {

@@ -155,9 +155,6 @@ final class CommandRequest extends JournalModel implements ProjectOwned, Readabl
     }
 
     /**
-     * The request with that id, locked for the change about to be made to it.
-     */
-    /**
      * The caller's open request of the operation, such as the one a run without a reader opened, if there is one.
      */
     public static function findOpenOfOperation(string $operation): self|null
