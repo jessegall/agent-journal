@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\CommandRules\Data\ExitBranch;
-use App\CommandRules\Exceptions\ReaderProofFailed;
-use App\CommandRules\Models\CommandRequest;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Declarations\VerificationContract;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderRevision;
+use App\Shell\Data\ExitBranch;
+use App\Shell\Exceptions\ReaderProofFailed;
+use App\Shell\Models\CommandRequest;
 
 /**
  * The journal's own proof of a draft reader: every run is a complete run of the request's actor, a permitted sample or

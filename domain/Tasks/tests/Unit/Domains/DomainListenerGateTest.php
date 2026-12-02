@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Unit\Domains;
 
-use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Bus\AvailableListener;
 use App\Bus\ListenerRegistry;
-use App\Engine\Enums\ListenerLane;
 use App\Providers\DomainEventServiceProvider;
+use App\States\Engine\Enums\ListenerLane;
+use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use Domain\Tasks\Listeners\BindTaskCheckResults;
 use Domain\Tasks\TasksDomain;
 use stdClass;

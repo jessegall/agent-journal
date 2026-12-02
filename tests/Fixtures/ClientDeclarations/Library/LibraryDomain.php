@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Library;
 
-use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Contracts\SidebarGroupProvider;
-use App\Navigation\Declarations\NavigationItem;
-use App\Navigation\Declarations\SidebarGroup;
-use App\Navigation\Enums\Icon;
+use App\Http\Navigation\Contracts\NavigationProvider;
+use App\Http\Navigation\Contracts\SidebarGroupProvider;
+use App\Http\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Declarations\SidebarGroup;
+use App\Http\Navigation\Enums\Icon;
 use App\Support\Domain;
 use App\Support\Exports;
 

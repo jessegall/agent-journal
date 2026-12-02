@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Unit\Hooks;
 
-use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Declarations\StateMethods;

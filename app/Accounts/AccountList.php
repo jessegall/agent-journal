@@ -18,10 +18,10 @@ use App\Accounts\Models\SignInAttempt;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
-use App\Files\Contracts\Files;
-use App\Files\Data\FilePath;
-use App\Files\Enums\Place;
 use App\Sessions\Enums\StartUnavailableReason;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
 use Spatie\LaravelData\Optional;
 
 /**

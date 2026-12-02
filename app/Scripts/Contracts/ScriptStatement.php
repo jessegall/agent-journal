@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Scripts\Contracts;
 
-use App\Engine\Data\StepOutcome;
 use App\Scripts\CompileContext;
 use App\Scripts\Data\FlowShape;
 use App\Scripts\Data\Instruction;
 use App\Scripts\Data\ParsedStatement;
 use App\Scripts\Data\RunContext;
+use App\States\Engine\Data\StepOutcome;
 
 interface ScriptStatement
 {

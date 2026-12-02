@@ -9,7 +9,7 @@ use App\Processes\Data\PartKey;
 use App\Processes\Exceptions\ChunkRefused;
 use App\Processes\Execution\RecordedRunEvents;
 use App\Processes\Models\ProcessRun;
-use App\Reads\Contracts\OutputRecorder;
+use App\Processes\Support\Reads\Contracts\OutputRecorder;
 
 final readonly class RecordRunChunkHandler implements CommandHandler
 {

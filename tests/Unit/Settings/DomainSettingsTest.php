@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Settings;
 
-use App\Navigation\Contracts\GroupDeclaration;
+use App\Http\Navigation\Contracts\GroupDeclaration;
 use App\Settings\CoreSettings;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\SettingRegistry;

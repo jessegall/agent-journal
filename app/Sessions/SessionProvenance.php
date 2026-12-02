@@ -6,7 +6,7 @@ namespace App\Sessions;
 
 use App\Actors\Contracts\IdentityLinks;
 use App\Agents\Models\AgentSession;
-use App\Links\LinkRemoval;
+use App\Records\LinkRemoval;
 use App\Records\Models\Link;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;

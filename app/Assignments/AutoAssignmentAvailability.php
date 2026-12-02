@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Assignments;
 
 use App\Assignments\Contracts\AssignmentProviders;
-use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Support\AutoAssignmentFact;
+use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 
 final readonly class AutoAssignmentAvailability
 {

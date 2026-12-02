@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Keywords;
 
-use App\CommandRules\Enums\SyntaxForm;
-use App\Engine\Data\StepOutcome;
 use App\Scripts\CompileContext;
 use App\Scripts\Contracts\ScriptStatement;
 use App\Scripts\Data\FlowShape;
@@ -13,6 +11,8 @@ use App\Scripts\Data\Instruction;
 use App\Scripts\Data\ParsedStatement;
 use App\Scripts\Data\RunContext;
 use App\Scripts\Data\ScriptKeywordDefinition;
+use App\Shell\Enums\SyntaxForm;
+use App\States\Engine\Data\StepOutcome;
 
 final readonly class RunKeyword implements ScriptStatement
 {

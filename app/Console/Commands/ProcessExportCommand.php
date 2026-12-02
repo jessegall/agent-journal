@@ -7,13 +7,13 @@ namespace App\Console\Commands;
 use App\Api\Processes\ProcessApi;
 use App\Api\Processes\ReadOutputBytesPayload;
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Attributes\OutsideThePlaces;
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
-use App\Files\Enums\PlaceExemption;
 use App\Processes\Data\CommandReport;
 use App\Processes\Enums\OutputStream;
+use App\Shell\Attributes\OutsideThePlaces;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\JournalRouteType;
+use App\Support\Files\Enums\PlaceExemption;
 use Illuminate\Console\Command;
 
 /**

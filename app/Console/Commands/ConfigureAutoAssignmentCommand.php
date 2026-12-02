@@ -6,8 +6,8 @@ namespace App\Console\Commands;
 
 use App\Api\Assignments\ConfigureAutoAssignmentPayload;
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\ReadsAutoAssignmentChange;
+use App\Shell\Enums\JournalRouteType;
 use Illuminate\Console\Command;
 
 /**

@@ -6,13 +6,13 @@ namespace App\Support\Lookups;
 
 use App\Http\Pages\Data\TextSections;
 use App\Http\Pages\Data\TextVersionSummary;
-use App\Reads\Contracts\TextContent;
-use App\Reads\Contracts\TextLookup as TextResolverContract;
-use App\Reads\Data\PageSize;
 use App\Records\Contracts\RecordLookup;
 use App\Support\Exceptions\TargetHasNoText;
 use App\Support\Exceptions\TextSelectionRefused;
 use App\Support\MarkdownText;
+use App\Support\Reads\Contracts\TextContent;
+use App\Support\Reads\Contracts\TextLookup as TextResolverContract;
+use App\Support\Reads\Data\PageSize;
 use App\Support\RecordIdentity;
 use App\Support\Text\Data\TextVersion;
 use App\Support\TextPart;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Support\Rules;
 
-use App\CommandRules\Data\ArgumentGrammar;
-use App\CommandRules\Data\CommandClassSet;
-use App\CommandRules\Data\CommandRule;
-use App\CommandRules\Data\OptionGrammar;
-use App\CommandRules\Data\ProgramSpellings;
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\OperandType;
+use App\Shell\Data\ArgumentGrammar;
+use App\Shell\Data\CommandClassSet;
+use App\Shell\Data\CommandRule;
+use App\Shell\Data\OptionGrammar;
+use App\Shell\Data\ProgramSpellings;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\OperandType;
 
 /**
  * Programs that control other processes: kill, wait and jobs.

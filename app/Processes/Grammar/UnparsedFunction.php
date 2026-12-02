@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Grammar;
 
 use App\Agents\Data\AgentText;
-use App\CommandRules\Enums\TokenType;
 use App\Processes\Exceptions\ShellGrammarStopped;
+use App\Shell\Enums\TokenType;
 
 /**
  * A function definition with its header stepped past and its body at the cursor; the definition becomes one

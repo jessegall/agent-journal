@@ -7,12 +7,12 @@ namespace App\Processes\Commands\ReadOutputTail;
 use App\Agents\Data\EvidenceRange;
 use App\Api\Processes\OutputTail;
 use App\Bus\Contracts\CommandHandler;
-use App\CommandRules\Enums\EvidenceSource;
-use App\CommandRules\Models\EvidenceRead;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
 use App\Processes\StoredOutput;
+use App\Shell\Enums\EvidenceSource;
+use App\Shell\Models\EvidenceRead;
 
 final readonly class ReadOutputTailHandler implements CommandHandler
 {

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Support\Execution;
 
 use App\Bus\Contracts\Pipable;
-use App\CommandRules\Enums\StepType;
-use App\Pipelines\RunBuiltinPipeline;
-use App\Pipelines\RunExternalPartPipeline;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\PlanStep;
 use App\Processes\Data\PlanWord;
 use App\Processes\Execution\RunState;
 use App\Processes\Pipes\Supervision\AssignVariables;
+use App\Shell\Enums\StepType;
+use App\Support\Pipelines\RunBuiltinPipeline;
+use App\Support\Pipelines\RunExternalPartPipeline;
 
 /**
  * One builtin or external part: its command substitutions run first, each output kept under its syntax node to stand

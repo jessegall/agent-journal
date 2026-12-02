@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Contracts;
 
 use App\Agents\Data\AgentText;
-use App\Files\Enums\FileAccess;
+use App\Support\Files\Enums\FileAccess;
 use PhpOption\Option;
 
 /**

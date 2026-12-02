@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
-use App\CommandRules\Models\RuleProposal;
+use App\Shell\Models\RuleProposal;
 
 /**
  * A project owner refused a proposal; its author is told the reason, and the proposal and its request stay readable.

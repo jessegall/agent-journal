@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Pages\ConnectionsPages;
 use App\Http\Pages\ProcessPages;
 use App\Http\Pages\ProfilesPages;
@@ -12,7 +13,6 @@ use App\Http\Pages\SettingsPages;
 use App\Http\Pages\SharingPages;
 use App\Http\Pages\ShellLoaders;
 use App\Http\Pages\WebPages;
-use App\Navigation\Declarations\DomainClient;
 
 /**
  * Core's own page declarations, served beside the domains': Web's, Connections', Processes', Profiles', Scripts',

@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
 use App\Bus\Contracts\CommandEnd as CommandEndContract;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\DomainDisabled;
-use App\Engine\Enums\CommandAdmissionStage;
-use App\Engine\Enums\MiddlewareStage;
+use App\States\Engine\Enums\CommandAdmissionStage;
+use App\States\Engine\Enums\MiddlewareStage;
+use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Support\CommandRegistry;
 use Closure;
 use Illuminate\Contracts\Container\Container;

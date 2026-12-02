@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Engine;
 
-use App\Engine\Exceptions\MonotonicClockWentBack;
-use App\Engine\Ticks\ElapsedTime;
+use App\States\Engine\Exceptions\MonotonicClockWentBack;
+use App\States\Engine\Ticks\ElapsedTime;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\FakeMonotonicClock;
 

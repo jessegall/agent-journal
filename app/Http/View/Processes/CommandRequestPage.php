@@ -4,13 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\View\Processes;
 
-use App\CommandRules\Data\CommandClassSet;
-use App\CommandRules\Data\CommandRule;
-use App\CommandRules\Models\ClassificationRule;
-use App\CommandRules\Models\CommandRequest;
-use App\CommandRules\Models\EvidencePermit;
-use App\CommandRules\Models\RuleProposal;
-use App\CommandRules\Models\RuleProposalRevision;
 use App\Http\Pages\Data\RequestWindowData;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Data\ReaderProofData;
@@ -21,6 +14,13 @@ use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Profiles\Data\Pages\DeclarationData;
 use App\Profiles\Data\ProposalData;
+use App\Shell\Data\CommandClassSet;
+use App\Shell\Data\CommandRule;
+use App\Shell\Models\ClassificationRule;
+use App\Shell\Models\CommandRequest;
+use App\Shell\Models\EvidencePermit;
+use App\Shell\Models\RuleProposal;
+use App\Shell\Models\RuleProposalRevision;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

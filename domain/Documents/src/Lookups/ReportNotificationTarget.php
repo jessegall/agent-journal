@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Lookups;
 
 use App\Actors\Contracts\ActorLabels;
-use App\Navigation\Contracts\DeclaredPages;
+use App\Http\Navigation\Contracts\DeclaredPages;
 use App\Notifications\Contracts\NotificationTargetLookup;
 use App\Notifications\Data\NotificationLink;
 use App\Projects\Data\ProjectSelection;

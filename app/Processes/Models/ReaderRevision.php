@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\CommandRules\Data\ReaderDefinition;
-use App\CommandRules\Models\CommandRequest;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
+use App\Shell\Data\ReaderDefinition;
+use App\Shell\Models\CommandRequest;
 use App\Support\ActorReference;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\ProjectMembership;

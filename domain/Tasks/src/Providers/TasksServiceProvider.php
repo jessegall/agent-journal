@@ -8,7 +8,7 @@ use App\Access\Contracts\ReadEntitlements;
 use App\Access\Contracts\SystemEntryPolicies;
 use App\Access\Data\ReadEntitlement;
 use App\Agents\Contracts\SubagentWorkEvidence;
-use App\Connections\Contracts\Work\EnvironmentTasks as EnvironmentTasksContract;
+use App\Projects\Contracts\Work\EnvironmentTasks as EnvironmentTasksContract;
 use App\Records\Contracts\RecordSummaries;
 use Domain\Tasks\Console\Commands\AssignedTasksCommand;
 use Domain\Tasks\Contracts\TaskActivityLookup as TaskActivityResolverContract;

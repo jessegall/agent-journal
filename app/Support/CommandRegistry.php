@@ -19,8 +19,8 @@ use App\Bus\Pipes\ReadCommandHandlers;
 use App\Bus\Pipes\RegisterCommands;
 use App\Bus\RegisteredCommand;
 use App\Bus\RegisteredMiddleware;
-use App\Engine\Enums\CommandAdmissionStage;
-use App\Engine\Enums\CommandEffectType;
+use App\States\Engine\Enums\CommandAdmissionStage;
+use App\States\Engine\Enums\CommandEffectType;
 use PhpOption\None;
 use PhpOption\Option;
 

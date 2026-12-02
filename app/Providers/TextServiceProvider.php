@@ -9,9 +9,9 @@ use App\Agents\AgentTexts;
 use App\Console\Commands\TextReadCommand;
 use App\Console\Commands\TextSectionsCommand;
 use App\Console\Commands\TextVersionCommand;
-use App\Reads\Contracts\TextLookup as TextResolverContract;
 use App\Support\Concerns\LoadsCoreRoutes;
 use App\Support\Lookups\RecordTextReader;
+use App\Support\Reads\Contracts\TextLookup as TextResolverContract;
 use Illuminate\Support\ServiceProvider;
 
 /**

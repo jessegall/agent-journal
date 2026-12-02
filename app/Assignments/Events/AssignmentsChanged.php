@@ -6,7 +6,7 @@ namespace App\Assignments\Events;
 
 use App\Assignments\AssignmentChange;
 use App\Assignments\Enums\AssignmentReason;
-use App\Navigation\Contracts\ClientUpdate;
+use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Support\ActorReference;
 use App\Support\AssignmentResult;
 use Carbon\CarbonImmutable;

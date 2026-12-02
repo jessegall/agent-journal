@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPages;
 use Illuminate\Routing\Router;
 use ReflectionClass;
 use Tests\Architecture\Support\DomainFiles;

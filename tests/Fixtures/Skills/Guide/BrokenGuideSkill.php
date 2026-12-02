@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Skills\Guide;
 
-use App\Reads\Data\MarkdownPart;
+use App\Skills\Support\Reads\Data\MarkdownPart;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;

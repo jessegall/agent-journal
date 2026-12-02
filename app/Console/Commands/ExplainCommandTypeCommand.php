@@ -7,9 +7,9 @@ namespace App\Console\Commands;
 use App\Api\Exceptions\CommandStopped;
 use App\Api\Processes\ProcessApi;
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Processes\Data\ExplainedNodeData;
 use App\Processes\Enums\ShellDialect;
+use App\Shell\Enums\JournalRouteType;
 use Illuminate\Console\Command;
 
 /**

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Api\Text\ReadTextPayload;
-use App\Reads\Contracts\TextLookup;
 use App\Records\Contracts\RecordLookup;
+use App\Support\Reads\Contracts\TextLookup;
 use App\Support\RecordReference;
 use App\Support\TextPart;
 

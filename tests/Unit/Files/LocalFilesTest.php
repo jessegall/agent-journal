@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Files\Data\FilePath;
-use App\Files\Enums\Place;
-use App\Files\Exceptions\FileJsonInvalid;
-use App\Files\Exceptions\FileMissing;
-use App\Files\Exceptions\FileReadReentered;
-use App\Files\Exceptions\FileUnreadable;
-use App\Files\Files;
-use App\Navigation\Exceptions\LinkLeavesPlace;
+use App\Skills\Navigation\Exceptions\LinkLeavesPlace;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\Exceptions\FileJsonInvalid;
+use App\Support\Files\Exceptions\FileMissing;
+use App\Support\Files\Exceptions\FileReadReentered;
+use App\Support\Files\Exceptions\FileUnreadable;
+use App\Support\Files\Files;
 use App\Support\Reflector;
 use Carbon\CarbonImmutable;
 use Closure;

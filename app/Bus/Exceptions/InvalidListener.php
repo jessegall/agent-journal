@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Exceptions;
 
-use App\Bootstrap\Exceptions\DomainDeclarationError;
+use App\Support\Bootstrap\Exceptions\DomainDeclarationError;
 
 /**
  * A listener the application may not register: it listens to an event its domain may not see, or the event cache no

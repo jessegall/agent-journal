@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Support\Rules;
 
-use App\CommandRules\Data\CommandClassSet;
-use App\CommandRules\Data\OptionGrammar;
-use App\CommandRules\Data\WrapperRule;
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\OperandType;
+use App\Shell\Data\CommandClassSet;
+use App\Shell\Data\OptionGrammar;
+use App\Shell\Data\WrapperRule;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\OperandType;
 
 /**
  * Core's wrappers: programs whose child command is classified as its own command, each

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes;
 
-use App\Engine\Enums\NoSubject;
+use App\States\Engine\Enums\NoSubject;
 use App\States\Contracts\StartPayload;
 use App\States\References\SubjectReference;
 

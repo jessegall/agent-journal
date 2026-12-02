@@ -6,10 +6,10 @@ namespace App\Console\Commands;
 
 use App\Api\Processes\ImportProposalsPayload;
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
-use App\Files\Contracts\Files;
-use App\Files\Exceptions\FileMissing;
+use App\Shell\Enums\JournalRouteType;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Exceptions\FileMissing;
 use Illuminate\Console\Command;
 
 /**

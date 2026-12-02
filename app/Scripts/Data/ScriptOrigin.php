@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts\Data;
 
 use App\Access\Contracts\Events\FactOrigin;
-use App\CommandRules\Data\ScriptBinding;
+use App\Shell\Data\ScriptBinding;
 use Spatie\LaravelData\Dto;
 
 /**

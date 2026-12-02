@@ -11,7 +11,7 @@ use App\States\Declarations\StateMethods;
 use App\States\Exceptions\StackTooDeep;
 use App\States\Exceptions\StateSchemaUnknown;
 use App\States\Frames\Frame;
-use App\Support\StateLoading\StateBuilder;
+use App\States\Support\StateLoading\StateBuilder;
 use App\Support\Storage\FrameRecords;
 
 /**

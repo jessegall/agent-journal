@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains;
 
-use App\Navigation\Declarations\NavigationItem;
-use App\Navigation\Declarations\SidebarGroup;
-use App\Navigation\Exceptions\ClientKeyInvalid;
-use App\Navigation\Exceptions\InvalidNavigationDeclaration;
+use App\Http\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Declarations\SidebarGroup;
+use App\Http\Navigation\Exceptions\ClientKeyInvalid;
+use App\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
 use App\Support\ClientDeclarations;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;

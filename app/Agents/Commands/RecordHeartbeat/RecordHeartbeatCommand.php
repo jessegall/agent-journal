@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Effect;
-use App\Engine\Enums\CommandEffectType;
+use App\States\Engine\Enums\CommandEffectType;
 use App\Support\Command;
 
 /**

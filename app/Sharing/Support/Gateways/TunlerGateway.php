@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support\Gateways;
 
-use App\CommandRules\Attributes\OutsideThePlaces;
-use App\Files\Contracts\Files;
-use App\Files\Enums\Place;
-use App\Files\Enums\PlaceExemption;
 use App\Sharing\Contracts\ShareGateway;
 use App\Sharing\Enums\GatewayAddressCheck;
 use App\Sharing\Exceptions\GatewayOpenFailed;
 use App\Sharing\Exceptions\TunlerStatusUnreadable;
+use App\Shell\Attributes\OutsideThePlaces;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\Enums\PlaceExemption;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Process\Factory as Processes;

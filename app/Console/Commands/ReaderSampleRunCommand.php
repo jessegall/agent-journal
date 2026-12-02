@@ -6,11 +6,11 @@ namespace App\Console\Commands;
 
 use App\Api\Processes\ProcessApi;
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
-use App\Pipelines\RunAdmissionPipeline;
-use App\Pipelines\Support\PipelineRunner;
 use App\Processes\Data\CommandReport;
+use App\Shell\Enums\JournalRouteType;
+use App\Support\Pipelines\RunAdmissionPipeline;
+use App\Support\Pipelines\Support\PipelineRunner;
 use App\Support\Run\PendingAdmission;
 use Illuminate\Console\Command;
 

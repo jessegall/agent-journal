@@ -7,18 +7,18 @@ namespace App\Support\Rules;
 use App\Access\Data\ClassFact;
 use App\Agents\Data\AgentText;
 use App\Bus\JournalRoutes;
-use App\CommandRules\Attributes\OutsideThePlaces;
-use App\CommandRules\Data\PartClassification;
-use App\CommandRules\Data\UnresolvedFact;
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\CommandType;
-use App\CommandRules\Enums\UnresolvedType;
-use App\Files\Enums\PlaceExemption;
 use App\Processes\Contracts\ProgramClassifier as ProgramClassifierContract;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\ProgramIdentity;
 use App\Processes\Data\RuleOrigin;
 use App\Processes\Data\Word;
+use App\Shell\Attributes\OutsideThePlaces;
+use App\Shell\Data\PartClassification;
+use App\Shell\Data\UnresolvedFact;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\CommandType;
+use App\Shell\Enums\UnresolvedType;
+use App\Support\Files\Enums\PlaceExemption;
 
 /**
  * Classifies a journal command by the exact route it calls: journal <subject> <verb>

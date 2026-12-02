@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks;
 
 use App\Agents\Data\CommandPart;
-use App\CommandRules\Enums\CommandEffect;
-use App\CommandRules\Enums\CommandType;
-use App\CommandRules\Enums\ParseOutcome;
+use App\Shell\Enums\CommandEffect;
+use App\Shell\Enums\CommandType;
+use App\Shell\Enums\ParseOutcome;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\PartJoin;
 use App\Processes\Enums\ShellDialect;

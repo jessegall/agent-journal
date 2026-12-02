@@ -13,7 +13,7 @@ use App\Bus\Pipes\EnterTransaction;
 use App\Bus\Pipes\JoinOpenTransaction;
 use App\Bus\Pipes\RunCommand;
 use App\Bus\Pipes\StartTransaction;
-use App\Pipelines\Support\Step;
+use App\Support\Pipelines\Support\Step;
 use App\Support\StackOperationDeadline;
 use Illuminate\Database\QueryException;
 use Throwable;

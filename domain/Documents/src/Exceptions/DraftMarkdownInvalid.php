@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Engine\Enums\RefusalCode;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\Skills\Exceptions\MarkdownInvalid;
+use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 
 final class DraftMarkdownInvalid extends RuntimeException implements CodedRefusal, CommandRefusal

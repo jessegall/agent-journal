@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Declarations;
+
+use App\Access\Contracts\VisibilityCheck;
+use App\Http\Navigation\Declarations\DomainClient;
+use App\Http\Navigation\Declarations\Loader;
+use Spatie\LaravelData\Data;
+
+/**
+ * A checked loader of an installed owner: its full key, such as plans.rows, the browser prop its answer comes back
+ * under, its reader with the input and answer Data it declares, and the check that guards it, if any.
+ */
+final readonly class RegisteredLoader
+{
+    /**
+     * @param  class-string  $reader
+     * @param  class-string<Data>  $inputClass
+     * @param  class-string<Data>  $answerClass
+     * @param  class-string<VisibilityCheck>|null  $visibility  null when only the member gate guards it
+     */
+    private function __construct(
+        public DomainClient $owner,
+        public string $key,
+        public string $prop,
+        public string $reader,
+        public string $inputClass,
+        public string $answerClass,
+        public string|null $visibility,
+    ) {}
+
+    public static function of(DomainClient $owner, Loader $loader): self
+    {
+        $key = $owner->fullKey('loader', $loader->name);
+        $types = $owner->typesOfLoader($key, $loader->reader);
+
+        return new self(
+            owner: $owner,
+            key: $key,
+            prop: 'load_'.str_replace(['.', '-'], '_', $key),
+            reader: $loader->reader,
+            inputClass: $types->input,
+            answerClass: $types->answer,
+            visibility: $loader->visibility,
+        );
+    }
+}

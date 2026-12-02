@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Scripts\Data;
 
-use App\CommandRules\Enums\SyntaxForm;
 use App\Profiles\Enums\KeywordCategory;
 use App\Profiles\Enums\ScriptEffect;
 use App\Scripts\Contracts\ScriptKeywordDefinition as ScriptKeywordDefinitionContract;
 use App\Scripts\Contracts\ScriptStatement;
 use App\Scripts\Contracts\ScriptTrigger;
+use App\Shell\Enums\SyntaxForm;
 use Spatie\LaravelData\Dto;
 
 final class ScriptKeywordDefinition extends Dto implements ScriptKeywordDefinitionContract

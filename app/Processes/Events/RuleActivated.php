@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
-use App\CommandRules\Models\RuleRevision;
 use App\Processes\Contracts\Events\ActiveRuleChange;
+use App\Shell\Models\RuleRevision;
 
 /**
  * A project owner made an approved revision of a command rule the active one; raised after the change is committed.

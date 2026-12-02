@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Scripts;
 
-use App\CommandRules\Enums\SyntaxForm;
+use App\Shell\Enums\SyntaxForm;
 use App\Profiles\Enums\ScriptEffect;
 use App\Scripts\CompileContext;
 use App\Scripts\Contracts\ScriptStatement;
@@ -13,7 +13,7 @@ use App\Scripts\Data\Instruction;
 use App\Scripts\Data\ParsedStatement;
 use App\Scripts\Data\RunContext;
 use App\Scripts\Data\ScriptKeywordDefinition;
-use App\Engine\Data\StepOutcome;
+use App\States\Engine\Data\StepOutcome;
 
 final readonly class ExampleScriptKeyword implements ScriptStatement
 {

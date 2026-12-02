@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\CommandRules\Data\Classification;
-use App\CommandRules\Enums\ParseOutcome;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Data\ShellTree;
 use App\Processes\Exceptions\ExecutionPlanRefused;
+use App\Shell\Data\Classification;
+use App\Shell\Enums\ParseOutcome;
 use App\Support\Syntax\TreeParser;
 
 /**

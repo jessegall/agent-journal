@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
-use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
-use App\CommandRules\Data\ProposalReceipt;
-use App\CommandRules\Models\RuleProposal;
+use App\Shell\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
+use App\Shell\Data\ProposalReceipt;
+use App\Shell\Models\RuleProposal;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

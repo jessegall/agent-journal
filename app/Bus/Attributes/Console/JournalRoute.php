@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus\Attributes\Console;
 
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\JournalRouteType;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\JournalRouteType;
 use Attribute;
 
 /**

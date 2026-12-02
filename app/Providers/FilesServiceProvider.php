@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Files\Contracts\Files as FilesContract;
-use App\Files\Files;
+use App\Support\Files\Contracts\Files as FilesContract;
+use App\Support\Files\Files;
 use App\Support\ProjectCode;
 use Illuminate\Support\ServiceProvider;
 

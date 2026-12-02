@@ -6,12 +6,12 @@ namespace Tests\Architecture;
 
 use App\Bus\Contracts\Pipe;
 use App\Bus\Contracts\PipelineDefinition;
-use App\Pipelines\Support\PipelineRunner;
 use App\Processes\Support\PipelineAdapter;
+use App\States\Support\StateLoading\StateBuilder;
 use App\Support\DeclaredType;
+use App\Support\Pipelines\Support\PipelineRunner;
 use App\Support\ReflectedMethod;
 use App\Support\Reflector;
-use App\Support\StateLoading\StateBuilder;
 use Illuminate\Contracts\Container\Container;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Support\TimeLimits\TimeLimit;

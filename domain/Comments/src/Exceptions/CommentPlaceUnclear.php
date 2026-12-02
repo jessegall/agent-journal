@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Exceptions;
 
-use App\Engine\Enums\RefusalCode;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
+use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 
 /**

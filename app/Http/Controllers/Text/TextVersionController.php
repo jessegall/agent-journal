@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Text;
 
 use App\Http\Requests\Text\TextVersionRequest;
-use App\Reads\Contracts\TextLookup;
 use App\Records\Contracts\RecordLookup;
+use App\Support\Reads\Contracts\TextLookup;
 use Illuminate\Http\JsonResponse;
 
 /**

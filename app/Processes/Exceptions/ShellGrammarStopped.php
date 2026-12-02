@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Exceptions;
 
 use App\Agents\Data\AgentText;
-use App\CommandRules\Enums\AnalysisLimit;
-use App\CommandRules\Enums\ParseOutcome;
 use App\Processes\Grammar\Data\TreeDiagnostic;
 use App\Processes\Grammar\Syntax\LexedLine;
+use App\Shell\Enums\AnalysisLimit;
+use App\Shell\Enums\ParseOutcome;
 use RuntimeException;
 
 /**

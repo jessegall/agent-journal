@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Sequences\Support;
 
 use App\Http\Drafts\DraftAnswers;
+use App\Http\Navigation\Contracts\DraftProducer;
 use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
-use App\Navigation\Contracts\DraftProducer;
 use Domain\Sequences\Http\Requests\SaveSequenceRequest;
 
 /**

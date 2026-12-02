@@ -8,13 +8,6 @@ use App\Access\Data\ClassFact;
 use App\Access\Data\ShellNode;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\CommandClassifier;
-use App\CommandRules\ActiveRules;
-use App\CommandRules\Data\Classification;
-use App\CommandRules\Data\PartClassification;
-use App\CommandRules\Data\UnresolvedFact;
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\RequestPauseReason;
 use App\Http\Data\Redirect;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\ExplainedNodeData;
@@ -25,6 +18,13 @@ use App\Processes\Data\ShellTree;
 use App\Processes\Declarations\VerificationContract;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Grammar\Data\SourceRange;
+use App\Shell\ActiveRules;
+use App\Shell\Data\Classification;
+use App\Shell\Data\PartClassification;
+use App\Shell\Data\UnresolvedFact;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\RequestPauseReason;
 use App\Support\Syntax\TreeParser;
 
 /**

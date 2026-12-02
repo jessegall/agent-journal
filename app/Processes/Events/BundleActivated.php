@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
-use App\CommandRules\Models\ModuleRuleBundle;
 use App\Processes\Contracts\Events\ActiveRuleChange;
+use App\Shell\Models\ModuleRuleBundle;
 
 /**
  * A project owner activated a module's rule bundle at one digest; raised after the change is committed.

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\CommandRules\Models\RuleRevision;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Shell\Models\RuleRevision;
 use Spatie\LaravelData\Dto;
 
 /**

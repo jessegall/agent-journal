@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\Mcp;
 
-use App\CommandRules\Enums\ReadView;
 use App\Mcp\Contracts\Continuations;
 use App\Mcp\Contracts\TextFields;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
-use App\Reads\Data\ReadRequest;
+use App\Shell\Enums\ReadView;
 use App\Support\AssignmentData;
 use App\Support\AssignmentHolder;
+use App\Support\Reads\Data\ReadRequest;
 use Domain\Tasks\Contracts\TaskLookup;
 use Domain\Tasks\Data\TaskBriefLocation;
 use Domain\Tasks\Data\TaskDetails;

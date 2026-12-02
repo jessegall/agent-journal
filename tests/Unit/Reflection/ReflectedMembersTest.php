@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Reflection;
 
-use App\Engine\Enums\TypeShape;
+use App\States\Engine\Enums\TypeShape;
 use App\Support\Exceptions\MethodMissing;
 use App\Support\Exceptions\TypeNotNamed;
 use App\Support\Reflection\ReflectedProperty;

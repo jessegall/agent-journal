@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Records\Support\Casts;
 
-use App\CommandRules\Attributes\DecodesAnyJson;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
 use App\Settings\SettingKey;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
+use App\Shell\Attributes\DecodesAnyJson;
 use App\Support\Storage\SettingsDocument;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;

@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Links;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Links\LinkRecordsRequest;
-use App\Links\Commands\LinkRecords\LinkRecordsCommand;
+use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Records\Contracts\RecordLookup;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Support\Run;
 
 use App\Bus\Contracts\PipelineDefinition;
-use App\Pipelines\RunLinePipeline;
-use App\Pipelines\RunNamedAdmissionPipeline;
-use App\Pipelines\RunPermitPipeline;
 use App\Support\CallKey;
+use App\Support\Pipelines\RunLinePipeline;
+use App\Support\Pipelines\RunNamedAdmissionPipeline;
+use App\Support\Pipelines\RunPermitPipeline;
 
 /**
  * What the run command was asked: a line to admit, a permit to run, or an admission to start, with the request key

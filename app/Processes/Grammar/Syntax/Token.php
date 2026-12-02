@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax;
 
-use App\CommandRules\Enums\RedirectType;
-use App\CommandRules\Enums\TokenType;
 use App\Processes\Data\HereDocument;
 use App\Processes\Data\Word;
 use App\Processes\Grammar\Data\SourceRange;
+use App\Shell\Enums\RedirectType;
+use App\Shell\Enums\TokenType;
 
 /**
  * One token of a shell line. A word carries its Word; a redirect its type and descriptor; a here-document body its

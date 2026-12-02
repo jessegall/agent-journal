@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\View;
 
-use App\Navigation\Contracts\RecordMenus;
+use App\Http\Navigation\Contracts\RecordMenus;
 use App\Records\Contracts\RecordLookup;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Sharing\Contracts\ShareStatusLookup;

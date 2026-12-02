@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Profiles;
 
-use App\Bootstrap\Contracts\Domains\DomainAvailability;
-use App\Files\Contracts\WorkspaceReader;
 use App\Profiles\Data\ProfileKey;
-use App\Projects\Data\WorkspaceReadReference;
 use App\Scripts\Data\ProfileRevisionReference;
 use App\Scripts\Data\ScriptContext;
+use App\Scripts\Data\WorkspaceReadReference;
 use App\Scripts\Exceptions\ScriptDefinitionRefused;
 use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;
 use App\States\Data\WorkReference;
 use App\Support\ActorReference;
+use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Support\Bootstrappers\ScriptDefinitionsBootstrapper;
 use App\Support\DomainEntry;
+use App\Support\Files\Contracts\WorkspaceReader;
 use App\Support\Objects\WorkspaceScriptObject;
 use Tests\Fixtures\Scripts\ExampleScriptObject;
 use Tests\Fixtures\Scripts\InvalidScriptObject;

@@ -8,7 +8,7 @@ use App\Api\Processes\ProveReaderPayload;
 use App\Api\Processes\ReaderProofStarted;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\CommandRules\Commands\ProveReader\ProveReaderCommand;
+use App\Shell\Commands\ProveReader\ProveReaderCommand;
 
 /**
  * Proves a reader over sample runs and answers its proof.

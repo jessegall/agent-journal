@@ -20,14 +20,14 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'producers' => [
-            'app/Navigation/Listeners/BroadcastPageChange.php',
+            'app/Http/Listeners/BroadcastPageChange.php',
         ],
     ],
     PageChanged::class => [
         'role' => EventRole::Projection,
         'migrated' => false,
         'producers' => [
-            'app/Navigation/Listeners/BroadcastPageChange.php',
+            'app/Http/Listeners/BroadcastPageChange.php',
             'app/Problems/Listeners/NotifyProblemHandoffRead.php',
             'app/Problems/Listeners/NotifyProblemOwner.php',
         ],

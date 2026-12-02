@@ -6,9 +6,9 @@ namespace App\Console\Commands;
 
 use App\Api\Assignments\ShowAssignmentPayload;
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\ReadsAssignmentArguments;
 use App\Console\Concerns\RunsApiPipelines;
+use App\Shell\Enums\JournalRouteType;
 use Illuminate\Console\Command;
 
 /**

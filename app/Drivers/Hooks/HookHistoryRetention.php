@@ -6,7 +6,7 @@ namespace App\Drivers\Hooks;
 
 use App\Agents\Models\AgentStackRow;
 use App\Drivers\Models\HookCall;
-use App\Links\LinkRemoval;
+use App\Records\LinkRemoval;
 use App\Sessions\Models\StopConditionResult;
 use App\Support\BoundedReadBuilder;
 use Carbon\CarbonImmutable;

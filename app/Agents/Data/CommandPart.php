@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
-use App\CommandRules\Enums\CommandEffect;
-use App\CommandRules\Enums\CommandType;
 use App\Processes\Enums\PartJoin;
+use App\Shell\Enums\CommandEffect;
+use App\Shell\Enums\CommandType;
 use Spatie\LaravelData\Dto;
 
 /**

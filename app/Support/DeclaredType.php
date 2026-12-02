@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Engine\Enums\TypeShape;
+use App\States\Engine\Enums\TypeShape;
 use App\Support\Exceptions\TypeNotNamed;
 use ReflectionIntersectionType;
 use ReflectionNamedType;

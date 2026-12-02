@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
-use App\CommandRules\Enums\EvidenceSource;
+use App\Shell\Enums\EvidenceSource;
 use Spatie\LaravelData\Dto;
 
 /**

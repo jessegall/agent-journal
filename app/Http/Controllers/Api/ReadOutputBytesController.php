@@ -9,12 +9,12 @@ use App\Api\Processes\OutputBytes;
 use App\Api\Processes\ReadOutputBytesPayload;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
-use App\CommandRules\Enums\EvidenceSource;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
 use App\Processes\StoredOutput;
+use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
+use App\Shell\Enums\EvidenceSource;
 
 /**
  * Answers a bounded range of a part's stream and records exactly those bytes as evidence read.

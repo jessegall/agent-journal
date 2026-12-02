@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages;
 
 use App\Api\Data\ProfileRunData;
-use App\CommandRules\Enums\SyntaxForm;
-use App\Navigation\Declarations\DomainClient;
+use App\Http\Navigation\Declarations\DomainClient;
 use App\Profiles\Data\Flows\FlowEdgeData;
 use App\Profiles\Data\Flows\FlowGraphData;
 use App\Profiles\Data\Flows\FlowNodeData;
@@ -22,6 +21,7 @@ use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Enums\ScriptEffect;
 use App\Records\Contracts\TypeProvider;
 use App\Scripts\Enums\StepStatus;
+use App\Shell\Enums\SyntaxForm;
 
 /**
  * The pages Core's Scripts declares, for the owner alone, under /scripts: the script editor of one profile.

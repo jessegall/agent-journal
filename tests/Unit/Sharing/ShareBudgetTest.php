@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Sharing;
 
-use App\Reads\Contracts\ReadMeter as ReadMeterContract;
 use App\Records\Exceptions\ShareBudgetExceeded;
 use App\Sharing\Support\ShareBudget;
+use App\Support\Reads\Contracts\ReadMeter as ReadMeterContract;
 use Carbon\CarbonImmutable;
 use Tests\Commands\Sharing\SharingTestCase;
 

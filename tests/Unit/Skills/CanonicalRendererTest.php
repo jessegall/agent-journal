@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Skills;
 
-use App\Reads\Data\MarkdownPart;
 use App\Skills\CanonicalRenderer;
 use App\Skills\Data\SkillOwner;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillSourceInvalid;
 use App\Skills\MarkdownParts;
+use App\Skills\Support\Reads\Data\MarkdownPart;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Skills\Guide\GuideSkill;

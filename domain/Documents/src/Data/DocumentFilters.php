@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
-use App\Reads\Data\PageSize;
+use App\Support\Reads\Data\PageSize;
 use Domain\Documents\Enums\AttentionFilter;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Max;

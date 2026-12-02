@@ -8,9 +8,9 @@ use App\Api\Processes\RecordShownOutputPayload;
 use App\Api\Processes\ShownOutputRecorded;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
+use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 
 /**
  * Records every stream a run printed as read by the caller, who was shown it whole.

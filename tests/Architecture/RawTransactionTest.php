@@ -32,7 +32,7 @@ final class RawTransactionTest extends TestCase
      * Places that write such SQL for a reason the owners do not cover, each with that reason.
      */
     private const array ALLOWED = [
-        'app/Engine/AdvisoryEngineLock.php' => 'the engine\'s lock on its own connection, held for its whole life and checked for loss',
+        'app/States/Engine/AdvisoryEngineLock.php' => 'the engine\'s lock on its own connection, held for its whole life and checked for loss',
     ];
 
     public function test_no_code_outside_the_owners_touches_a_transaction_or_its_sql(): void

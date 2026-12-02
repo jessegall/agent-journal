@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Policies;
 
 use App\Access\Contracts\Policy;
-use App\CommandRules\Models\CommandRequest;
+use App\Shell\Models\CommandRequest;
 
 /**
  * Who may act on CommandRequest records; the grant decides, and the handlers keep their own checks.

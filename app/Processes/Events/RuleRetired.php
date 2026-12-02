@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
-use App\CommandRules\Models\ClassificationRule;
 use App\Processes\Contracts\Events\ActiveRuleChange;
+use App\Shell\Models\ClassificationRule;
 
 /**
  * A project owner retired a command rule: new admissions stop relying on it, processes already started run on.

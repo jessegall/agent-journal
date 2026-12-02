@@ -289,7 +289,7 @@
         "app/Actors/Models/Support/BelongsToOneActor.php": "app/Support/Eloquent/BelongsToOneActor.php",
         "app/Http/Data/Support/OptionalOrMissing.php": "app/Accounts/Data/Support/OptionalOrMissing.php",
         "app/Exports/Support/Exports.php": "app/Support/Exports.php",
-        "app/Domains/Support/Exports.php": "app/Bootstrap/ExportValidator.php",
+        "app/Domains/Support/Exports.php": "app/Support/Bootstrap/ExportValidator.php",
         "app/Web/Support/NavigationRecords.php": "app/Support/WebNavigationRecords.php",
         "app/Agents/Support/NavigationRecords.php": "app/Support/AgentNavigationRecords.php"
     }

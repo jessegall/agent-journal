@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
-use App\Navigation\Enums\Icon;
+use App\Http\Navigation\Enums\Icon;
 use PHPUnit\Framework\TestCase;
 
 /**

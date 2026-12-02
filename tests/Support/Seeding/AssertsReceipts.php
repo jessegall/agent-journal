@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Actors\Contracts\CurrentActor;
-use App\CommandRules\Enums\ReceiptStatus;
-use App\CommandRules\Models\CommandReceipt;
-use App\CommandRules\ReceiptCallers;
+use App\Shell\Enums\ReceiptStatus;
+use App\Shell\Models\CommandReceipt;
+use App\Shell\ReceiptCallers;
 use PHPUnit\Framework\Assert;
 
 /**

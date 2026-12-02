@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Data;
 
 use App\Access\Contracts\Events\FactOrigin;
-use App\CommandRules\Enums\CommandClass;
+use App\Shell\Enums\CommandClass;
 use Spatie\LaravelData\Dto;
 
 /**

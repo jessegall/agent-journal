@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\CommandRules\Enums\RedirectType;
+use App\Shell\Enums\RedirectType;
 use Spatie\LaravelData\Data;
 
 /**

@@ -6,8 +6,8 @@ namespace App\Http\Middleware;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Models\RequestLogEntry;
-use App\Reads\Contracts\ReadMeter;
-use App\Reads\Data\ReadCounts;
+use App\Support\Reads\Contracts\ReadMeter;
+use App\Support\Reads\Data\ReadCounts;
 use App\Support\Requests\Data\RecordedRequest;
 use App\Support\Requests\RequestLogRetention;
 use App\Support\Requests\RequestMask;

@@ -17,7 +17,7 @@ use App\Http\Controllers\Skills\TurnSkillOffController;
 use App\Http\Controllers\Skills\TurnSkillOnController;
 use App\Http\Controllers\StartSignInController;
 use App\Http\Controllers\SubmitSignInCodeController;
-use App\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPages;
 use App\Support\Text\StableKey;
 use Illuminate\Support\Facades\Route;
 

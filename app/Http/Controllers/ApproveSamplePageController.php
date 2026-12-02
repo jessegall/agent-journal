@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
-use App\CommandRules\Commands\ApproveSample\ApproveSampleCommand;
 use App\Http\Requests\Processes\ApproveSampleRequest;
 use App\Http\Responses\Processes\ReviewResponses;
+use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use Illuminate\Http\RedirectResponse;
 
 /**

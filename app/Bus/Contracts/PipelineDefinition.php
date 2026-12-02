@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Pipelines\Support\Step;
+use App\Support\Pipelines\Support\Step;
 
 /**
  * A pipeline written down: its steps in order, each a pipe, another pipeline or an inline Step. It declares what it

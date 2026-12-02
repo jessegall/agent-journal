@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
-use App\Http\Pages\Data\RecordCard;
+use App\Records\Pages\Data\RecordCard;
 use App\Support\Text\Data\TextAnchor;
 use Domain\Comments\Contracts\CommentView;
 use Domain\Comments\Enums\CommentType;

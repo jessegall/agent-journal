@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Files\Data\Depth;
-use App\Files\Exceptions\DepthTooDeep;
+use App\Support\Files\Data\Depth;
+use App\Support\Files\Exceptions\DepthTooDeep;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

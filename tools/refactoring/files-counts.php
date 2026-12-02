@@ -10,18 +10,18 @@ declare(strict_types=1);
  *   php tools/refactoring/files-counts.php
  */
 
-use App\Files\ClosedFolders;
-use App\Files\Data\Depth;
-use App\Files\Data\FilePath;
-use App\Files\Enums\Place;
-use App\Files\Exceptions\DepthTooDeep;
-use App\Files\FileContents;
-use App\Files\FileWriter;
-use App\Files\FolderWalker;
-use App\Files\PathConfinement;
-use App\Files\PlaceRoots;
-use App\Files\PlaceRootSettings;
 use App\Support\Files;
+use App\Support\Files\ClosedFolders;
+use App\Support\Files\Data\Depth;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\Exceptions\DepthTooDeep;
+use App\Support\Files\FileContents;
+use App\Support\Files\FileWriter;
+use App\Support\Files\FolderWalker;
+use App\Support\Files\PathConfinement;
+use App\Support\Files\PlaceRoots;
+use App\Support\Files\PlaceRootSettings;
 use App\Support\ProjectCode;
 use Illuminate\Config\Repository;
 use Illuminate\Filesystem\Filesystem;

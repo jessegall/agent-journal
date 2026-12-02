@@ -6,10 +6,10 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\TokenType;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\UnparsedCommand;
 use App\Processes\Grammar\UnparsedFunction;
+use App\Shell\Enums\TokenType;
 
 /**
  * Steps past function name, or function name (), before a function body; arguments after the name make the line

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Memory\Console\Commands;
 
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
+use App\Shell\Enums\JournalRouteType;
 use Domain\Memory\Api\EditMemoryPayload;
 use Illuminate\Console\Command;
 

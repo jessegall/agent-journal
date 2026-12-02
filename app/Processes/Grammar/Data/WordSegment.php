@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Data;
 
-use App\CommandRules\Enums\WordSegmentType;
+use App\Shell\Enums\WordSegmentType;
 use Spatie\LaravelData\Dto;
 
 /**

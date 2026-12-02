@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Execution;
 
-use App\CommandRules\Enums\BuiltinCommand;
-use App\CommandRules\Enums\StepType;
 use App\Processes\Contracts\Events\RunEvents;
 use App\Processes\Contracts\StopSignal as StopSignalContract;
 use App\Processes\Data\ExecutionContext;
@@ -13,6 +11,8 @@ use App\Processes\Data\ExecutionPlan;
 use App\Processes\Data\PlanWord;
 use App\Processes\Execution\RunState;
 use App\Processes\Execution\StopSignal;
+use App\Shell\Enums\BuiltinCommand;
+use App\Shell\Enums\StepType;
 
 /**
  * An execution plan handed to the supervisor: where its events go, the plan, the shell context it starts in and the

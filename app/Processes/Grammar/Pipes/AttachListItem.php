@@ -6,12 +6,12 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\TokenType;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\ListItem;
 use App\Processes\Grammar\ListItems;
 use App\Processes\Grammar\UnparsedList;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\TokenType;
 use App\Support\Syntax\TokenCursor;
 
 /**

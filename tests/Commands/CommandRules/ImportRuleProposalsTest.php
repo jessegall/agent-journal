@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
-use App\CommandRules\Commands\ImportRuleProposals\ImportRuleProposalsCommand;
-use App\CommandRules\Data\CommandClassSet;
-use App\CommandRules\Data\RuleExample;
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\ProposalStatus;
-use App\CommandRules\Exceptions\DeclarationInvalid;
-use App\CommandRules\Models\ClassificationRule;
-use App\CommandRules\Models\RuleProposal;
-use App\CommandRules\Models\RuleRevision;
+use App\Shell\Commands\ImportRuleProposals\ImportRuleProposalsCommand;
+use App\Shell\Data\CommandClassSet;
+use App\Shell\Data\RuleExample;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\ProposalStatus;
+use App\Shell\Exceptions\DeclarationInvalid;
+use App\Shell\Models\ClassificationRule;
+use App\Shell\Models\RuleProposal;
+use App\Shell\Models\RuleRevision;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

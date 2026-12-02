@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Library;
 
-use App\Navigation\Contracts\NavigationChildren;
+use App\Http\Navigation\Contracts\NavigationChildren;
 
 /**
  * Lists the items a test put in ListedNavigation.

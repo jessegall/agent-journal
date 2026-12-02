@@ -1998,7 +1998,7 @@
             "result": "314b376b6e85f7f5740f6bcffdb11240c0f2543a",
             "move": "batch"
         },
-        "app/Bootstrap/ExportValidator.php": {
+        "app/Support/Bootstrap/ExportValidator.php": {
             "prior": "926a27d808ddb58c5ec7a4f16cf1d493c7d4c9d2",
             "result": "f813b6fb54e8a3018280f9652055477fb3f12e08",
             "move": "batch"
@@ -2073,7 +2073,7 @@
             "result": "b416216cd13c7a0452188bbf28d35b5899ea3f60",
             "move": "batch"
         },
-        "app/CommandRules/ShippedReaderInstaller.php": {
+        "app/Shell/ShippedReaderInstaller.php": {
             "prior": "dda863a69755dc2bc30e8c0512b6317aec26d883",
             "result": "284759b7ebe40a4eba02cd530731c6ad880e70a6",
             "move": "batch"
@@ -2098,7 +2098,7 @@
             "result": "0b7d78ed8fa9a25573e1b19639aca94122a4d08d",
             "move": "batch"
         },
-        "app/Engine/TickDelivery.php": {
+        "app/States/Engine/TickDelivery.php": {
             "prior": "669a35cc733ee325d54003794710cc1f11938d57",
             "result": "1d87088ce4c9b805466f7806381229054a7f1f1e",
             "move": "batch"

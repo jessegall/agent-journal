@@ -9,9 +9,7 @@ use App\Agents\Events\ContextStarted;
 use App\Agents\Events\StateTypesRequested;
 use App\Agents\Events\ToolCallFinished;
 use App\Assignments\Events\AssignmentsChanged;
-use App\Engine\Events\EngineTicked;
 use App\Http\Events\PageChanged;
-use App\Links\Events\LinksRemoved;
 use App\Messages\Events\MessageClaimed;
 use App\Messages\Events\MessageHandlingGranted;
 use App\Messages\Events\MessageRead;
@@ -23,6 +21,7 @@ use App\Processes\Events\ProposedRuleRefused;
 use App\Processes\Events\RuleActivated;
 use App\Processes\Events\RuleRetired;
 use App\Processes\Events\RunChanged;
+use App\Records\Events\LinksRemoved;
 use App\Sessions\Events\SessionClosed;
 use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionSkillsHanded;
@@ -38,6 +37,7 @@ use App\Sharing\Events\ShareRevoked;
 use App\Sharing\Events\ShareScopeChanged;
 use App\Skills\Events\SkillReadAsked;
 use App\Skills\Events\SkillsChanged;
+use App\States\Events\EngineTicked;
 
 /**
  * The published shape of every core event, each domain pinning its own in its tests: whether it is delivered
@@ -113,7 +113,7 @@ final class EventPayloads
             EngineTicked::class => [
                 'fields' => [
                     'now' => 'Carbon\CarbonImmutable',
-                    'sincePrevious' => 'App\Engine\Ticks\ElapsedTime',
+                    'sincePrevious' => 'App\States\Engine\Ticks\ElapsedTime',
                 ],
             ],
             LinksRemoved::class => [

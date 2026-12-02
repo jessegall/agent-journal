@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Contracts\Reports;
 
-use App\Http\Pages\Data\RecordCard;
+use App\Records\Pages\Data\RecordCard;
 use App\Support\Text\Exceptions\SectionMissing;
 use App\Support\TextSelection;
 use Domain\Documents\Data\DocumentFilters;

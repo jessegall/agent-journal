@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\CommandRules\Commands\ProposeReader\ProposeReaderCommand;
-use App\CommandRules\Data\ReaderDefinition;
-use App\CommandRules\Data\RecordRule;
 use App\Mcp\Tools\CommandRequestProposeReaderTool;
 use App\Records\Enums\RecordRole;
+use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
+use App\Shell\Data\ReaderDefinition;
+use App\Shell\Data\RecordRule;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;

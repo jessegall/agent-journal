@@ -6,7 +6,6 @@ namespace Tests\Commands\Sharing;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\CommandRules\Models\CommandReceipt;
 use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\GatewayNotSetUp;
@@ -17,6 +16,7 @@ use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\ShareGatewayRegistry;
+use App\Shell\Models\CommandReceipt;
 use App\Support\RecordIdentity;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Agents\Enums\ProjectAccess;
-use App\Connections\Events\ProjectRemovalRequested;
+use App\Projects\Events\ProjectRemovalRequested;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
 use App\States\ProjectState;

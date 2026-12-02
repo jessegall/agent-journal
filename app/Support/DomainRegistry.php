@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Bootstrap\DomainSwitches;
-use App\Bootstrap\Exceptions\DomainNotFound;
 use App\Bus\CheckedCommandRegistries;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
-use App\CommandRules\CommandRuleRegistry;
-use App\CommandRules\Data\CommandRule;
-use App\Files\Contracts\Files;
+use App\Http\Navigation\Declarations\DomainClient;
 use App\Mcp\Contracts\McpRegistration;
-use App\Navigation\Declarations\DomainClient;
 use App\Settings\CoreSettings;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\SettingRegistry;
+use App\Shell\CommandRuleRegistry;
+use App\Shell\Data\CommandRule;
 use App\Skills\Data\SkillConditionDefinition;
 use App\Skills\Data\SkillOwner;
+use App\Support\Bootstrap\DomainSwitches;
+use App\Support\Bootstrap\Exceptions\DomainNotFound;
 use App\Support\Exceptions\AmbiguousDomainRoot;
 use App\Support\Exceptions\DomainCycle;
 use App\Support\Exceptions\DomainListedTwice;
 use App\Support\Exceptions\RequiredDomainMissing;
+use App\Support\Files\Contracts\Files;
 
 /**
  * Every registered domain by name, checked once when the list is read and never changed after.

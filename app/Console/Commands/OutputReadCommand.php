@@ -8,8 +8,8 @@ use App\Api\Processes\ReadOutputSummaryPayload;
 use App\Api\Processes\ReadOutputTailPayload;
 use App\Api\Processes\SearchOutputPayload;
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
+use App\Shell\Enums\JournalRouteType;
 use Illuminate\Console\Command;
 
 /**

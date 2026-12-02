@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Mcp;
 
-use App\CommandRules\Enums\ReadView;
 use App\Mcp\Contracts\Continuations;
 use App\Mcp\Contracts\TextFields;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
+use App\Shell\Enums\ReadView;
 use Domain\Plans\Contracts\PlanLookup;
 use Domain\Plans\Data\PhaseDetails;
 use Domain\Plans\Data\PlanDetails;

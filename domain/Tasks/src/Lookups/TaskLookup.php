@@ -9,7 +9,7 @@ use App\Assignments\Contracts\AssigneeLookup;
 use App\Assignments\Contracts\AssignmentLookup;
 use App\Assignments\Contracts\AssignmentQuery;
 use App\Assignments\Contracts\AssignmentTransaction;
-use App\CommandRules\Enums\ReadView;
+use App\Shell\Enums\ReadView;
 use App\States\Contracts\Work\CurrentState;
 use App\States\Frames\Frame;
 use App\Support\AssigneeIdentity;

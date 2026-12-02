@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
-use App\CommandRules\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
-use App\CommandRules\Data\ApprovalReceipt;
-use App\CommandRules\Models\RuleProposal;
-use App\CommandRules\Models\RuleRevision;
+use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
+use App\Shell\Data\ApprovalReceipt;
+use App\Shell\Models\RuleProposal;
+use App\Shell\Models\RuleRevision;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands\Links;
 
-use App\Links\Commands\LinkRecords\LinkRecordsCommand;
-use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Commands\LinkRecords\LinkRecordsCommand;
+use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\Records\Models\Link;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;

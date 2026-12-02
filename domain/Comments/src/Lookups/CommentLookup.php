@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Domain\Comments\Lookups;
 
 use App\Actors\Contracts\ActorLabels;
-use App\Http\Pages\Data\RecordCard;
-use App\Reads\Contracts\TextContent;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\RecordLookup;
+use App\Records\Pages\Data\RecordCard;
 use App\Support\ActorNames;
 use App\Support\BoundedReadBuilder;
 use App\Support\Exceptions\TargetHasNoText;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
+use App\Support\Reads\Contracts\TextContent;
 use App\Support\RecordIdentity;
 use App\Support\TextSelection;
 use Domain\Comments\Contracts\CommentLookup as CommentResolverContract;

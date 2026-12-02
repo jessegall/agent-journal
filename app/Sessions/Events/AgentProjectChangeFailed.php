@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Events;
 
-use App\Navigation\Contracts\ClientUpdate;
+use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Sessions\Contracts\AgentProjectEvent;
 
 final readonly class AgentProjectChangeFailed implements AgentProjectEvent, ClientUpdate

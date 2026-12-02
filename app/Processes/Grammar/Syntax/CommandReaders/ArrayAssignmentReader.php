@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Syntax\CommandReaders;
 
 use App\Agents\Data\AgentText;
-use App\CommandRules\Enums\TokenType;
+use App\Shell\Enums\TokenType;
 use App\Support\Syntax\TokenCursor;
 
 /**

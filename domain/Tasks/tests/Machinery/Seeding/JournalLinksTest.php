@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Machinery\Seeding;
 
-use App\Links\Commands\LinkRecords\LinkRecordsCommand;
+use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\TestCase;

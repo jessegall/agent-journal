@@ -6,12 +6,12 @@ namespace App\Http\Pages;
 
 use App\Http\Loaders\Settings\RequestLogEntryLoader;
 use App\Http\Loaders\Settings\RequestLogPageLoader;
-use App\Navigation\Contracts\LoaderProvider;
-use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Declarations\DomainClient;
-use App\Navigation\Declarations\Loader;
-use App\Navigation\Declarations\NavigationItem;
-use App\Navigation\Enums\Icon;
+use App\Http\Navigation\Contracts\LoaderProvider;
+use App\Http\Navigation\Contracts\NavigationProvider;
+use App\Http\Navigation\Declarations\DomainClient;
+use App\Http\Navigation\Declarations\Loader;
+use App\Http\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Enums\Icon;
 use App\Records\Contracts\TypeProvider;
 use App\Settings\Data\BooleanValueData;
 use App\Settings\Data\DecimalConstraintsData;

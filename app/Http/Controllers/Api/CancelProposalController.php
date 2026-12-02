@@ -8,7 +8,7 @@ use App\Api\Processes\CancelProposalPayload;
 use App\Api\Processes\ProposalStateChanged;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\CommandRules\Commands\CancelRuleProposal\CancelRuleProposalCommand;
+use App\Shell\Commands\CancelRuleProposal\CancelRuleProposalCommand;
 
 /**
  * Withdraws a proposal.

@@ -7,7 +7,7 @@ namespace Domain\Documents\Http\Requests;
 use App\Http\Requests\Concerns\ReadsChosenTab;
 use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
-use App\Reads\Data\PageSize;
+use App\Support\Reads\Data\PageSize;
 use Domain\Documents\Http\Requests\Concerns\ReadsLibraryFilters;
 use Illuminate\Foundation\Http\FormRequest;
 

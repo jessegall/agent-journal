@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\CommandRules\Enums\SyntaxForm;
 use App\Profiles\Enums\DiagnosticCode;
 use App\Profiles\Enums\KeywordCategory;
 use App\Scripts\Data\BlockOperand;
@@ -16,6 +15,7 @@ use App\Scripts\Data\ScriptKeywordDefinition;
 use App\Scripts\Data\ScriptLine;
 use App\Scripts\Data\TextOperand;
 use App\Scripts\Exceptions\ScriptSyntaxError;
+use App\Shell\Enums\SyntaxForm;
 
 final readonly class ScriptParser
 {

@@ -22,7 +22,7 @@ use App\Assignments\Exceptions\AssigneeTypeRepeated;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
 use App\Assignments\Exceptions\AssignmentTypeInternal;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
-use App\Links\LinkTypeRegistry;
+use App\Records\LinkTypeRegistry;
 use App\Support\Exceptions\AssignmentTypeRepeated;
 use App\Support\Exceptions\AutoAssignmentDeclarationRefused;
 use App\Support\RecordIdentity;

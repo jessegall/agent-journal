@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\CommandRules\Enums\ReceiptStatus;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Data\SettingReference;
 use App\Settings\SettingRegistry;
+use App\Shell\Enums\ReceiptStatus;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\TestJournal;

@@ -7,10 +7,10 @@ namespace App\Access\Exceptions;
 use App\Actors\Contracts\AgentTexts;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandRefusal;
-use App\CommandRules\Exceptions\CommandRuleConflict;
-use App\Engine\Enums\RefusalCode;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
+use App\Shell\Exceptions\CommandRuleConflict;
+use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 use Throwable;
 

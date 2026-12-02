@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
-use App\Links\Events\LinkRemoved;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
@@ -12,6 +11,7 @@ use App\Projects\Data\ProjectOwner;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Concerns\CountsPivotLoads;
 use App\Records\Contracts\ReadableModel;
+use App\Records\Events\LinkRemoved;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\HasUlidKey;

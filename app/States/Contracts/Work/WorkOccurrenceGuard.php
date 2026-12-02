@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Contracts\Work;
 
-use App\Engine\References\Exceptions\WorkOccurrenceStale;
+use App\States\Engine\References\Exceptions\WorkOccurrenceStale;
 use App\Support\References\WorkOccurrence;
 
 /**

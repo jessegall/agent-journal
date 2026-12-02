@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Files\Contracts\Files;
-use App\Files\Data\FilePath;
-use App\Files\Enums\Permissions;
-use App\Files\Enums\Place;
 use App\Processes\Models\OutputChunk;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Place;
 
 /**
  * Brings every recorded chunk into the output disk's root and checks it there against its record, for a move of the

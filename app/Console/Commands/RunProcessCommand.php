@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
-use App\Pipelines\RunProcessPipeline;
+use App\Shell\Enums\JournalRouteType;
+use App\Support\Pipelines\RunProcessPipeline;
 use App\Support\Run\PendingAdmission;
 use App\Support\Run\RunStart;
 use Illuminate\Console\Command;

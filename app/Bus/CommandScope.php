@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Engine\Enums\CommandScopeType;
+use App\States\Engine\Enums\CommandScopeType;
 use App\Support\Domain;
 
 /**

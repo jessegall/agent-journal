@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Plans\Console\Commands;
 
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\ReadsActorText;
 use App\Console\Concerns\RunsApiPipelines;
+use App\Shell\Enums\JournalRouteType;
 use App\Support\Exceptions\InvalidActorText;
 use Domain\Plans\Api\AssignPlanWorkPayload;
 use Domain\Plans\Console\Concerns\ReportsPlanWork;

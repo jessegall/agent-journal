@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
-use App\CommandRules\Commands\ApproveRuleBundle\ApproveRuleBundleCommand;
 use App\Http\Requests\Processes\ApproveBundleRequest;
 use App\Http\Responses\Processes\ReviewResponses;
+use App\Shell\Commands\ApproveRuleBundle\ApproveRuleBundleCommand;
 use Illuminate\Http\RedirectResponse;
 
 /**

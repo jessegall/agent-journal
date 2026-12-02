@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Projects\Models;
 
-use App\Connections\Events\ProjectFolderFailed;
-use App\Connections\Events\ProjectFolderPreparationStarted;
-use App\Connections\Events\ProjectFolderPrepared;
-use App\Connections\Events\ProjectFolderRemoved;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\ProjectWorkspace;
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Events\ProjectFolderFailed;
+use App\Projects\Events\ProjectFolderPreparationStarted;
+use App\Projects\Events\ProjectFolderPrepared;
+use App\Projects\Events\ProjectFolderRemoved;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;

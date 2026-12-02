@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Support\StateEvents;
 
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
-use App\Engine\Enums\CommandOriginStatus;
 use App\States\AgentStack;
 use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethods;
+use App\States\Engine\Enums\CommandOriginStatus;
 use App\States\Frames\Frame;
 use App\States\SelectedStateMethod;
 use App\States\StateMethodSelector;

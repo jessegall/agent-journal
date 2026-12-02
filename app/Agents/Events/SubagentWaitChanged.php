@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Events;
 
-use App\Navigation\Contracts\AgentActivityUpdate;
+use App\Http\Navigation\Contracts\AgentActivityUpdate;
 
 /**
  * A parent's wait on its children was armed anew or released at a revision.

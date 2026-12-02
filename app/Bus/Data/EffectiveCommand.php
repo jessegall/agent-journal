@@ -6,8 +6,8 @@ namespace App\Bus\Data;
 
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
-use App\Engine\Enums\CommandAdmissionStage;
-use App\Engine\Enums\CommandEffectType;
+use App\States\Engine\Enums\CommandAdmissionStage;
+use App\States\Engine\Enums\CommandEffectType;
 use Spatie\LaravelData\Dto;
 
 final class EffectiveCommand extends Dto

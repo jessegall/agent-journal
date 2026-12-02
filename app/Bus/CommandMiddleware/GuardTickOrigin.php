@@ -6,7 +6,7 @@ namespace App\Bus\CommandMiddleware;
 
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
-use App\Engine\TickOrigins;
+use App\States\Engine\TickOrigins;
 use Closure;
 
 /**

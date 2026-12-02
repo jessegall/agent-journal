@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Processes\Readers\Data\RegisteredKeyword;
 use App\Profiles\Enums\KeywordCategory;
 use App\Scripts\Contracts\ScriptKeywordDefinition as ScriptKeywordDefinitionContract;
@@ -13,6 +12,7 @@ use App\Scripts\Contracts\ScriptStatement;
 use App\Scripts\Contracts\ScriptTrigger;
 use App\Scripts\Data\ScriptKeywordDefinition;
 use App\Scripts\Exceptions\ScriptDefinitionRefused;
+use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Registry;
 use Illuminate\Contracts\Container\Container;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Files\Contracts\Files;
 use App\Processes\ProcessOutputCopy;
+use App\Support\Files\Contracts\Files;
 use Illuminate\Console\Command;
 
 /**

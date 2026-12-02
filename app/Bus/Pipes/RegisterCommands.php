@@ -10,7 +10,7 @@ use App\Bus\DeclaredCommand;
 use App\Bus\PropertyRules;
 use App\Bus\RegisteredCommand;
 use App\Bus\RegisteredMiddleware;
-use App\Engine\Enums\MiddlewareStage;
+use App\States\Engine\Enums\MiddlewareStage;
 use App\Support\CommandRegistry;
 
 /**

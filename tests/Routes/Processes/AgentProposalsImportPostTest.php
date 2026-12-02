@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
-use App\CommandRules\Commands\ImportRuleProposals\ImportRuleProposalsCommand;
-use App\CommandRules\Data\ImportedProposals;
+use App\Shell\Commands\ImportRuleProposals\ImportRuleProposalsCommand;
+use App\Shell\Data\ImportedProposals;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Files\Data\FilePath;
-use App\Files\Enums\Place;
-use App\Files\Exceptions\FileMissing;
-use App\Files\PathConfinement;
-use App\Navigation\Exceptions\FolderClosed;
-use App\Navigation\Exceptions\LinkLeavesPlace;
-use App\Navigation\Exceptions\LinkLoop;
+use App\Skills\Navigation\Exceptions\FolderClosed;
+use App\Skills\Navigation\Exceptions\LinkLeavesPlace;
+use App\Skills\Navigation\Exceptions\LinkLoop;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\Exceptions\FileMissing;
+use App\Support\Files\PathConfinement;
 use Illuminate\Filesystem\Filesystem;
 use Tests\TestCase;
 

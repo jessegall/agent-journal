@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Architecture\Refusals;
 
 use App\Sharing\Concerns\RendersRefusal;
-use App\Engine\Enums\RefusalCode;
+use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 
 /**

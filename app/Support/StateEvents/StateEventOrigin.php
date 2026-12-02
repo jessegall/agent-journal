@@ -6,9 +6,9 @@ namespace App\Support\StateEvents;
 
 use App\Access\StateEvents\StateEventDispatch;
 use App\Bus\Contracts\Command;
-use App\Engine\Enums\CommandOriginStatus;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
+use App\States\Engine\Enums\CommandOriginStatus;
 use Psr\Log\LoggerInterface;
 
 /**

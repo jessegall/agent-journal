@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes\Links;
 
-use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\Support\RecordIdentity;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;

@@ -6,9 +6,9 @@ namespace Tests\Machinery\Processes;
 
 use App\Access\Data\ShellNode;
 use App\Bus\Contracts\CommandClassifier;
-use App\CommandRules\Enums\ParseOutcome;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
+use App\Shell\Enums\ParseOutcome;
 use App\Support\Syntax\TreeParser;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ShellCorpusCase;

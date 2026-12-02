@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes;
 
 use App\Bus\Contracts\Command;
-use App\Engine\Enums\NoSubject;
+use App\States\Engine\Enums\NoSubject;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\References\SubjectReference;

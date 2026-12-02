@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\TokenType;
 use App\Processes\Grammar\Concerns\UsesGrammarContext;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\TokenType;
 use App\Support\Syntax\TokenCursor;
 
 /**

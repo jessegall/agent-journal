@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Agents\Exceptions\FileExists;
 use App\Agents\Exceptions\FileUnwritable;
-use App\Files\Contracts\Files;
-use App\Files\Data\FilePath;
-use App\Files\Enums\Permissions;
-use App\Files\Enums\Place;
-use App\Navigation\Exceptions\FolderClosed;
-use App\Navigation\Exceptions\LinkLeavesPlace;
+use App\Processes\Exceptions\FileExists;
+use App\Skills\Navigation\Exceptions\FolderClosed;
+use App\Skills\Navigation\Exceptions\LinkLeavesPlace;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Place;
 use Carbon\CarbonImmutable;
 use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\TestCase;

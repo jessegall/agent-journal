@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-use App\Connections\Events\EnvironmentOpened;
-use App\Connections\Events\ProjectAccessChangeRequested;
-use App\Connections\Events\ProjectChangeRequested;
-use App\Connections\Events\ProjectCreated;
-use App\Connections\Events\ProjectFolderFailed;
-use App\Connections\Events\ProjectFolderPreparationStarted;
-use App\Connections\Events\ProjectFolderPrepared;
-use App\Connections\Events\ProjectFolderRemoved;
-use App\Connections\Events\ProjectRemovalRequested;
-use App\Connections\Events\ProjectWorktreeChanged;
 use App\Projects\Enums\ProjectWorktreeStatus;
+use App\Projects\Events\EnvironmentOpened;
+use App\Projects\Events\ProjectAccessChangeRequested;
+use App\Projects\Events\ProjectChangeRequested;
+use App\Projects\Events\ProjectCreated;
+use App\Projects\Events\ProjectFolderFailed;
+use App\Projects\Events\ProjectFolderPreparationStarted;
+use App\Projects\Events\ProjectFolderPrepared;
+use App\Projects\Events\ProjectFolderRemoved;
+use App\Projects\Events\ProjectRemovalRequested;
+use App\Projects\Events\ProjectWorktreeChanged;
 use Tests\Architecture\Support\EventRole;
 
 /**

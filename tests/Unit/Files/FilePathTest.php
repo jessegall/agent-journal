@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Files\Data\FilePath;
-use App\Files\Enums\Place;
-use App\Navigation\Exceptions\FilePathInvalid;
+use App\Skills\Navigation\Exceptions\FilePathInvalid;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Place;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

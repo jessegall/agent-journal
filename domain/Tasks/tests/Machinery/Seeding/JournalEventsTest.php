@@ -6,10 +6,10 @@ namespace Domain\Tasks\Tests\Machinery\Seeding;
 
 use App\Bus\Contracts\CommittedListenerFailures;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
-use App\Links\Commands\LinkRecords\LinkRecordsCommand;
-use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
-use App\Links\Events\LinkEvent;
-use App\Links\Events\LinkRemoved;
+use App\Records\Commands\LinkRecords\LinkRecordsCommand;
+use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Events\LinkEvent;
+use App\Records\Events\LinkRemoved;
 use App\Records\Models\Link;
 use App\Support\RecordIdentity;
 use Domain\Tasks\Models\Task;

@@ -14,9 +14,9 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
 use App\Bus\Data\CommandDecision;
 use App\Bus\Data\EffectiveCommand;
-use App\Engine\Enums\RefusalCode;
 use App\Profiles\Enums\AccessRuleType;
 use App\Sessions\Contracts\CurrentSession;
+use App\States\Engine\Enums\RefusalCode;
 use App\Support\CommandRegistry;
 
 /**

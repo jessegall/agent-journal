@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Processes\Declarations;
 
-use App\CommandRules\Data\ExitBranch;
-use App\CommandRules\Data\ExitPolicy;
-use App\CommandRules\Data\OutputContract;
-use App\CommandRules\Data\ProgressPolicy;
-use App\CommandRules\Data\ReaderReference;
-use App\CommandRules\Enums\ToolType;
 use App\Processes\Data\ExecutableBinding;
+use App\Shell\Data\ExitBranch;
+use App\Shell\Data\ExitPolicy;
+use App\Shell\Data\OutputContract;
+use App\Shell\Data\ProgressPolicy;
+use App\Shell\Data\ReaderReference;
+use App\Shell\Enums\ToolType;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;

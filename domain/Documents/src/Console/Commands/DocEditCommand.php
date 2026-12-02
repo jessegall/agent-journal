@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Documents\Console\Commands;
 
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
-use App\Files\Contracts\Files;
 use App\Processes\Data\CommandReport;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\JournalRouteType;
+use App\Support\Files\Contracts\Files;
 use Domain\Documents\Api\DocumentApi;
 use Domain\Documents\Console\Commands\Support\DraftTokens;
 use Domain\Documents\Console\Concerns\ReadsRecordBody;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes\Links;
 
-use App\Links\Commands\LinkRecords\LinkRecordsCommand;
+use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Support\RecordIdentity;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;

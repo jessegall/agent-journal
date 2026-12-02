@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes\Lexing;
 
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\TokenType;
-use App\CommandRules\Enums\WordSegmentType;
 use App\Processes\Data\HereDocument;
 use App\Processes\Data\Word;
 use App\Processes\Grammar\Data\SourceRange;
@@ -15,6 +13,8 @@ use App\Processes\Grammar\Exceptions\ShellLineUnreadable;
 use App\Processes\Grammar\Syntax\LexerCursor;
 use App\Processes\Grammar\Syntax\ShellExpansionScanner;
 use App\Processes\Grammar\Syntax\Token;
+use App\Shell\Enums\TokenType;
+use App\Shell\Enums\WordSegmentType;
 
 /**
  * Reads every body waiting after its delimiter word, in operator order.

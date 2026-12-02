@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
-use App\Reads\Contracts\MarkdownParts;
-use App\Reads\Data\MarkdownPart;
+use App\Skills\Support\Reads\Contracts\MarkdownParts;
+use App\Skills\Support\Reads\Data\MarkdownPart;
 use Spatie\LaravelData\Data;
 
 /**

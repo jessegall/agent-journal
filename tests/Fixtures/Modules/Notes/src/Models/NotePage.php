@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Modules\Notes\Models;
 use App\Mcp\Concerns\BoundedReads;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Mcp\Concerns\Linkable;
-use App\Reads\Contracts\TextContent;
+use App\Support\Reads\Contracts\TextContent;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;

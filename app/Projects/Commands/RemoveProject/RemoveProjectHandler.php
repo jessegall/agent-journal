@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Commands\RemoveProject;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Connections\Events\ProjectRemovalRequested;
+use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;

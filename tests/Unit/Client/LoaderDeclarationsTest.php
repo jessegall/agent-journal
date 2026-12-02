@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Client;
 
-use App\Navigation\Declarations\DomainClient;
-use App\Navigation\Declarations\Loader;
-use App\Navigation\Exceptions\ClientResolverInvalid;
+use App\Http\Navigation\Declarations\DomainClient;
+use App\Http\Navigation\Declarations\Loader;
+use App\Http\Navigation\Exceptions\ClientResolverInvalid;
 use App\Support\ClientDeclarations;
 use App\Support\Exceptions\ClientKeyRepeated;
 use PHPUnit\Framework\TestCase;

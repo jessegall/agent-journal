@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Links\LinkAccess;
+use App\Records\LinkAccess;
 use App\Support\BoundedReadBuilder;
 use App\Support\Exports;
 use App\Support\Reflection\ReflectedProperty;

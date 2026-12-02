@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Attributes;
 
-use App\Engine\Enums\CommandEffectType;
+use App\States\Engine\Enums\CommandEffectType;
 use Attribute;
 
 #[Attribute(Attribute::TARGET_CLASS)]

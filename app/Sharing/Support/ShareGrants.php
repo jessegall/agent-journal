@@ -6,7 +6,6 @@ namespace App\Sharing\Support;
 
 use App\Access\Contracts\SharePolicy;
 use App\Actors\Contracts\Actor;
-use App\Reads\Contracts\ReadMeter;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
@@ -20,6 +19,7 @@ use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Models\ShareMember;
 use App\Sharing\Models\SharePreview;
 use App\Support\ActorReference;
+use App\Support\Reads\Contracts\ReadMeter;
 use Carbon\CarbonImmutable;
 
 /**

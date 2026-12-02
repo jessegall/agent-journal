@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Projects\Models;
 
 use App\Agents\Models\Agent;
-use App\Connections\Events\ProjectWorktreeChanged;
-use App\Files\Data\RelativeWorkspacePath;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Enums\ProjectWorktreeStatus;
+use App\Projects\Events\ProjectWorktreeChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
+use App\Support\Files\Data\RelativeWorkspacePath;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

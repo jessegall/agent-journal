@@ -10,7 +10,7 @@ use App\Access\Data\TrustedEntryAuthority;
 use App\Access\StateEvents\StateEventScope;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
-use App\Engine\EngineAccess;
+use App\States\Engine\EngineAccess;
 use App\Support\Delivery\StateEventDelivery;
 use App\Support\StackOperationDeadline;
 use Illuminate\Database\ConnectionInterface;

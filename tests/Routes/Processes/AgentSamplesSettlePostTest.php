@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
-use App\CommandRules\Commands\SettleSample\SettleSampleCommand;
-use App\CommandRules\Data\SampleOutcome;
-use App\CommandRules\Enums\RequestStatus;
+use App\Shell\Commands\SettleSample\SettleSampleCommand;
+use App\Shell\Data\SampleOutcome;
+use App\Shell\Enums\RequestStatus;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

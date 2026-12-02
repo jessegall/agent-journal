@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Web;
 
-use App\Files\Contracts\Files;
-use App\Navigation\Declarations\DomainClient;
-use App\Navigation\Declarations\Loader;
+use App\Http\Navigation\Declarations\DomainClient;
+use App\Http\Navigation\Declarations\Loader;
 use App\Support\ClientDeclarations;
 use App\Support\ClientManifest;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;
+use App\Support\Files\Contracts\Files;
 use App\Support\Types\LoaderTypes;
 use App\Support\Types\TypeOwners;
 use Illuminate\Support\Facades\File;

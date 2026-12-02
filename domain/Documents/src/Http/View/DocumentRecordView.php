@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\View;
 
-use App\Http\Pages\Data\RecordCard;
-use App\Navigation\Layout\LayoutMenuData;
+use App\Http\Navigation\Layout\LayoutMenuData;
+use App\Records\Pages\Data\RecordCard;
 use Domain\Documents\Data\DocumentFeedbackPartData;
 use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Data\DraftState;

@@ -11,7 +11,7 @@ use App\Agents\Data\ToolLine;
 use App\Agents\Enums\AccessType;
 use App\Agents\Inputs\Data\FileChange;
 use App\Agents\Inputs\Data\FileChanges;
-use App\Files\Enums\FileOperation;
+use App\Support\Files\Enums\FileOperation;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 

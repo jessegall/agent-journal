@@ -8,7 +8,7 @@ use App\Api\Processes\SampleSettled;
 use App\Api\Processes\SettleSamplePayload;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\CommandRules\Commands\SettleSample\SettleSampleCommand;
+use App\Shell\Commands\SettleSample\SettleSampleCommand;
 
 /**
  * Settles a sample and answers where its request stands.

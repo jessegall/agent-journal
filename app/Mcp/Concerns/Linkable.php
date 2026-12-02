@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Concerns;
 
-use App\Links\LinkAccess;
+use App\Records\LinkAccess;
 use App\Records\Models\Link;
 use Illuminate\Database\Eloquent\Model;
 

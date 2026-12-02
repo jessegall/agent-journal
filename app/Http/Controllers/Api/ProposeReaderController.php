@@ -8,7 +8,7 @@ use App\Api\Processes\ProposeReaderPayload;
 use App\Api\Processes\ReaderProposed;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\CommandRules\Commands\ProposeReader\ProposeReaderCommand;
+use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
 
 /**
  * Proposes a draft reader for a held command.

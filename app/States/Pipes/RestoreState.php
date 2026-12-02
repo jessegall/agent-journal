@@ -8,8 +8,8 @@ use App\Bus\Contracts\Pipe;
 use App\States\AgentState;
 use App\States\Exceptions\StateValuesRefused;
 use App\States\StateLoading\StateValues;
+use App\States\Support\StateLoading\StateArguments;
 use App\Support\Reflector;
-use App\Support\StateLoading\StateArguments;
 use Illuminate\Container\Container;
 use TypeError;
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
-use App\CommandRules\Enums\TokenType;
 use App\Http\Data\Redirect;
 use App\Processes\Grammar\Data\SourceRange;
+use App\Shell\Enums\TokenType;
 
 /**
  * A subshell or group part-way through: its node, the range read so far and its trailing redirects.

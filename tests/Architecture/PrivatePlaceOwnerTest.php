@@ -47,7 +47,7 @@ final class PrivatePlaceOwnerTest extends TestCase
 
             namespace App\Probe;
 
-            use App\Files\Enums\Place;
+            use App\Support\Files\Enums\Place;
 
             function place(): Place
             {

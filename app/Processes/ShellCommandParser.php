@@ -8,12 +8,6 @@ use App\Access\Data\ClassFact;
 use App\Access\Data\ShellNode;
 use App\Agents\Data\CommandPart;
 use App\Bus\Contracts\CommandClassifier;
-use App\CommandRules\Data\Classification;
-use App\CommandRules\Data\PartClassification;
-use App\CommandRules\Enums\CommandEffect;
-use App\CommandRules\Enums\CommandType;
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\ParseOutcome;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\ShellCommand;
@@ -21,6 +15,12 @@ use App\Processes\Data\ShellTree;
 use App\Processes\Data\Word;
 use App\Processes\Enums\PartJoin;
 use App\Processes\Enums\ShellDialect;
+use App\Shell\Data\Classification;
+use App\Shell\Data\PartClassification;
+use App\Shell\Enums\CommandEffect;
+use App\Shell\Enums\CommandType;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\ParseOutcome;
 use App\Support\Syntax\TreeParser;
 
 /**

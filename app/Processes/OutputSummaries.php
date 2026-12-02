@@ -9,15 +9,15 @@ use App\Api\Processes\OutputSummary;
 use App\Api\Processes\PartSummary;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\ResultReceipts;
-use App\CommandRules\ActiveRules;
-use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
-use App\CommandRules\Models\CommandRequest;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
 use App\Processes\Run\PartResult;
+use App\Shell\ActiveRules;
+use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
+use App\Shell\Models\CommandRequest;
 
 /**
  * Builds a run's output summary and records it as evidence read: each part with how it ended and its result as the

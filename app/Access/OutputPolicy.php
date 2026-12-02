@@ -7,14 +7,14 @@ namespace App\Access;
 use App\Access\Data\HiddenOutput;
 use App\Access\Data\OutputVerdict;
 use App\Access\Data\ShellNode;
-use App\CommandRules\Data\Classification;
-use App\CommandRules\Data\PartClassification;
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\OutputRequirement;
-use App\CommandRules\Enums\RedirectType;
-use App\CommandRules\Enums\StreamUse;
 use App\Http\Data\Redirect;
 use App\Processes\Data\ShellTree;
+use App\Shell\Data\Classification;
+use App\Shell\Data\PartClassification;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\OutputRequirement;
+use App\Shell\Enums\RedirectType;
+use App\Shell\Enums\StreamUse;
 
 /**
  * Refuses a command line that would hide the output of a check or build before anything starts: a pipe out of the part or anything around it, a redirect of its output or errors to a file or

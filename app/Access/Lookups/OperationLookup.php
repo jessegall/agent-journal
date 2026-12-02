@@ -6,7 +6,7 @@ namespace App\Access\Lookups;
 
 use App\Access\Contracts\OperationLookup as OperationResolverContract;
 use App\Access\Exceptions\OperationUnavailable;
-use App\CommandRules\Models\CommandReceipt;
+use App\Shell\Models\CommandReceipt;
 use App\Support\ReceiptedWrite;
 
 /**

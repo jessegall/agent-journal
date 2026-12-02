@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Declarations\RegisteredNavigation;
+use App\Support\Declarations\RegisteredNavigation;
 
 /**
  * One navigation item in this request's index: its checked declaration, the keys from the root down to it, its

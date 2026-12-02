@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Unit\Web;
 
 use App\Http\Events\ProtectedViewInvalidated;
-use App\Navigation\Listeners\BroadcastPageChange;
+use App\Http\Listeners\BroadcastPageChange;
 use App\Providers\DomainEventServiceProvider;
 use App\Sharing\Events\ShareRevoked;
 use App\Sharing\Listeners\BroadcastProtectedViewInvalidation;

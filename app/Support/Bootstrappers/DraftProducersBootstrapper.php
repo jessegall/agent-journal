@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Bootstrappers;
 
-use App\Navigation\Contracts\DraftProducerProvider;
+use App\Http\Navigation\Contracts\DraftProducerProvider;
 use App\Support\Contracts\Domains\DomainBootstrapper;
 use App\Support\DomainEntry;
 use App\Support\DraftProducers;

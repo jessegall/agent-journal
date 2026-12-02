@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Machinery\Processes;
 
 use App\Bus\Contracts\CommandClassifier;
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\UnresolvedType;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\UnresolvedType;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ClassifiesLines;

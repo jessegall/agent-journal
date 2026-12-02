@@ -8,7 +8,7 @@ use App\Access\Contracts\ReadGrant;
 use App\Mcp\Contracts\JobPermissionReader;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Support\ToolArguments;
-use App\Reads\Data\ReadRequest;
+use App\Support\Reads\Data\ReadRequest;
 use Domain\Memory\Mcp\Tools\MemoryReadTool;
 use Domain\Memory\Support\Mcp\MemoryReadResult;
 use Laravel\Mcp\Request;

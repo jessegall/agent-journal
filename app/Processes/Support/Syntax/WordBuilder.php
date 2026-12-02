@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Support\Syntax;
 
-use App\CommandRules\Enums\WordSegmentType;
 use App\Processes\Data\Word;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\Data\WordSegment;
+use App\Shell\Enums\WordSegmentType;
 
 /**
  * Gathers one word while the lexer reads it: plain characters run together into a Literal segment, which ends where a

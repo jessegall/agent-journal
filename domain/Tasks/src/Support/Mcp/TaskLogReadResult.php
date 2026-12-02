@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\Mcp;
 
-use App\CommandRules\Enums\ReadView;
 use App\Mcp\Data\ToolResult;
+use App\Shell\Enums\ReadView;
 use Domain\Tasks\Contracts\TaskActivityLookup;
 use Domain\Tasks\Contracts\TaskLookup;
 use Domain\Tasks\Data\TaskLogLine;

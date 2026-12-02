@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Agents\Data\AgentText;
-use App\CommandRules\Enums\NodeType;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipelines\ReadCompoundPipeline;
 use App\Processes\Grammar\UnparsedCompound;
 use App\Processes\Grammar\UnparsedFunction;
 use App\Processes\Support\PipelineAdapter;
+use App\Shell\Enums\NodeType;
 
 /**
  * A function definition is not supported, but its body must still be a complete group or subshell: the body is read

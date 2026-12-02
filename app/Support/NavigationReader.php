@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Http\Contracts\HomeDestination;
-use App\Navigation\Contracts\NavigationRecords as NavigationRecordsContract;
-use App\Navigation\Data\NavigationCountsData;
-use App\Navigation\Data\NavigationData;
-use App\Navigation\Data\NavigationGroupData;
-use App\Navigation\Data\NavigationItemData;
+use App\Http\Navigation\Contracts\NavigationRecords as NavigationRecordsContract;
+use App\Http\Navigation\Data\NavigationCountsData;
+use App\Http\Navigation\Data\NavigationData;
+use App\Http\Navigation\Data\NavigationGroupData;
+use App\Http\Navigation\Data\NavigationItemData;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\Request;

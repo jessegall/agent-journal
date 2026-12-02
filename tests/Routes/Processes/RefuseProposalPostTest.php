@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
-use App\CommandRules\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
-use App\CommandRules\Models\RuleProposal;
+use App\Shell\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
+use App\Shell\Models\RuleProposal;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

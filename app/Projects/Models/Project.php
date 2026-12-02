@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Projects\Models;
 
-use App\Connections\Events\ProjectCreated;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
+use App\Projects\Events\ProjectCreated;
 use App\Projects\Exceptions\ModelMissing;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Data\FrozenGrant;

@@ -8,7 +8,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Data\GuardedReply;
-use App\Engine\Enums\CommandOriginStatus;
+use App\States\Engine\Enums\CommandOriginStatus;
 use Closure;
 use Tests\Support\Exceptions\BusUsedInUnitTest;
 

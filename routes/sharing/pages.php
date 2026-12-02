@@ -13,7 +13,7 @@ use App\Http\Controllers\Sharing\RevealShareLinkController;
 use App\Http\Controllers\Sharing\RevokeShareController;
 use App\Http\Controllers\Sharing\SharePreviewController;
 use App\Http\Controllers\Sharing\SharingPagesController;
-use App\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPages;
 use App\Sharing\Support\SharingOwnerCheck;
 use Illuminate\Support\Facades\Route;
 

@@ -12,10 +12,10 @@ declare(strict_types=1);
 
 use App\Access\Data\ShellNode;
 use App\Bus\Contracts\CommandClassifier;
-use App\CommandRules\Enums\ParseOutcome;
 use App\Processes\Contracts\AliasReader;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
+use App\Shell\Enums\ParseOutcome;
 use App\Support\Syntax\TreeParser;
 use Illuminate\Contracts\Console\Kernel;
 use Tests\Fixtures\Processes\NoAliases;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Lookups;
 
-use App\Navigation\Contracts\DeclaredPages;
+use App\Http\Navigation\Contracts\DeclaredPages;
 use App\Notifications\Contracts\NotificationTargetLookup;
 use App\Notifications\Data\NotificationLink;
 use App\Processes\Concerns\LinksTargetsOneByOne;

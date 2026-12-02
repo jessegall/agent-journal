@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Reads\Contracts\TextLookup;
+use App\Support\Reads\Contracts\TextLookup;
 use App\Support\RecordIdentity;
 use App\Support\TextSelection;
 use Domain\Comments\Contracts\CommentLookup;

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Unit\Domains;
 
 use App\Actors\Contracts\Actor;
-use App\Bootstrap\Exceptions\InvalidExports;
-use App\Bootstrap\ExportBuilder;
-use App\Bootstrap\ExportValidator;
 use App\States\Contracts\Events\Event;
+use App\Support\Bootstrap\Exceptions\InvalidExports;
+use App\Support\Bootstrap\ExportBuilder;
+use App\Support\Bootstrap\ExportValidator;
 use App\Support\DomainRegistry;
 use App\Support\Exceptions\AmbiguousDomainRoot;
 use App\Support\Exports as DeclaredExports;

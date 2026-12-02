@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Pipes\Supervision;
 
-use App\Pipelines\RunInOrderPipeline;
 use App\Processes\Support\PipelineAdapter;
 use App\Support\Execution\PendingStep;
 use App\Support\Execution\StepOutcome;
+use App\Support\Pipelines\RunInOrderPipeline;
 
 /**
  * Runs a subshell's steps in order; what they change in the shell context stays inside it.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent\Concerns;
 
-use App\Bootstrap\Attributes\Rules\RequiresInterface;
 use App\Records\Contracts\StateProvider;
+use App\Support\Bootstrap\Attributes\Rules\RequiresInterface;
 use App\Support\Bootstrappers\StatesBootstrapper;
 use App\Support\Contracts\Domains\DomainBootstrapper;
 

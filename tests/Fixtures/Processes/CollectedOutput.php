@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Processes;
 
 use App\Processes\Models\PartRun;
-use App\Reads\Contracts\OutputRecorder;
-use App\Reads\Data\OutputPosition;
+use App\Processes\Support\Reads\Contracts\OutputRecorder;
+use App\Processes\Support\Reads\Data\OutputPosition;
 use App\Processes\Data\CapturedChunk;
 use App\Processes\Data\PartEnd;
 

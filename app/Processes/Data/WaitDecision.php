@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\CommandRules\Enums\WaitPolicy;
+use App\Shell\Enums\WaitPolicy;
 use Spatie\LaravelData\Dto;
 
 /**

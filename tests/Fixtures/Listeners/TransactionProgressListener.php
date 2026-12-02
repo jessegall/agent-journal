@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
-use App\Navigation\Contracts\ClientUpdate;
+use App\Http\Navigation\Contracts\ClientUpdate;
 
 /**
  * A Core listener the command's transaction requires.

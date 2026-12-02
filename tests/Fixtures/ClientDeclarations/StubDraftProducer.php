@@ -6,7 +6,7 @@ namespace Tests\Fixtures\ClientDeclarations;
 
 use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
-use App\Navigation\Contracts\DraftProducer;
+use App\Http\Navigation\Contracts\DraftProducer;
 
 /**
  * A draft producer with three questions that drafts a title from the first answer.

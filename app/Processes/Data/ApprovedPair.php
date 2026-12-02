@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\CommandRules\Models\RuleRevision;
 use App\Processes\Declarations\VerificationContract;
 use App\Processes\Models\ReaderRevision;
+use App\Shell\Models\RuleRevision;
 use Spatie\LaravelData\Dto;
 
 /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent\Concerns;
 
-use App\Reads\Contracts\RowCapture;
 use App\Support\Eloquent\Contracts\EventSource;
+use App\Support\Reads\Contracts\RowCapture;
 use Illuminate\Container\Container;
 
 /**

@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Api\Processes\CommandRequestShown;
 use App\Api\Processes\ShowCommandRequestPayload;
-use App\CommandRules\CommandRequestViews;
+use App\Shell\CommandRequestViews;
 
 /**
  * Shows a held command request with its proposals and readers.

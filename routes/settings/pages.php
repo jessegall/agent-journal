@@ -6,7 +6,7 @@ use App\Http\Controllers\ResetSettingsPageController;
 use App\Http\Controllers\SaveSettingsPageController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SwitchSettingsGroupPageController;
-use App\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPages;
 use App\Settings\SettingsOwnerCheck;
 use Illuminate\Support\Facades\Route;
 

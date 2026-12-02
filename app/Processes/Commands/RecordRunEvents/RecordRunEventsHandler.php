@@ -14,7 +14,7 @@ use App\Processes\Execution\RecordedRunEvents;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\RunUpdates;
-use App\Reads\Contracts\OutputRecorder;
+use App\Processes\Support\Reads\Contracts\OutputRecorder;
 use Generator;
 
 #[AtomicChildren('An ended part is assessed in the transaction that records its end.')]

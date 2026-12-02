@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPages;
 use Domain\Plans\Http\Controllers\ApplyPlanGraphPageController;
 use Domain\Plans\Http\Controllers\ApprovePlanReviewPageController;
 use Domain\Plans\Http\Controllers\AssignPlanWorkPageController;

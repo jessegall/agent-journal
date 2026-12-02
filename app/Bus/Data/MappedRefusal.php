@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Data;
 
-use App\Engine\Enums\RefusalCode;
+use App\States\Engine\Enums\RefusalCode;
 use JsonSerializable;
 use Spatie\LaravelData\Dto;
 

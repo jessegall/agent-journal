@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Records\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Engine\Enums\RefusalCode;
 use App\Projects\Exceptions\ModelMissing;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
+use App\States\Engine\Enums\RefusalCode;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use App\Support\RecordIdentity;
 use Illuminate\Database\Eloquent\Model;

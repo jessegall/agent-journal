@@ -7,7 +7,6 @@ namespace App\Sharing\Resolvers;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\SharePreviewPageRequest;
-use App\Reads\Contracts\ReadMeter;
 use App\Records\Contracts\RecordLookup;
 use App\Sharing\Data\RootShareData;
 use App\Sharing\Data\SavedSharePreviewData;
@@ -19,6 +18,7 @@ use App\Sharing\Models\SharePreview;
 use App\Sharing\Support\ShareBudget;
 use App\Sharing\Support\ShareLinkedCandidate;
 use App\Sharing\Support\ShareScopeFinder;
+use App\Support\Reads\Contracts\ReadMeter;
 
 /**
  * The owner's preview of sharing the record the page names: its linked candidates found now, each marked shared when

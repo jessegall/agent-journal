@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains;
 
-use App\Navigation\Declarations\NavigationItem;
-use App\Navigation\Enums\Icon;
-use App\Navigation\Exceptions\InvalidNavigationDeclaration;
+use App\Http\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Enums\Icon;
+use App\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ClientDeclarations\Library\AddBook;
 use ValueError;

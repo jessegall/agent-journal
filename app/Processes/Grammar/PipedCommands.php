@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
-use App\CommandRules\Enums\TokenType;
 use App\Processes\Grammar\Syntax\TreeDraft;
+use App\Shell\Enums\TokenType;
 use App\Support\Syntax\TokenCursor;
 
 /**

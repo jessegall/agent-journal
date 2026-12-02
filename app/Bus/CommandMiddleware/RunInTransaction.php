@@ -10,7 +10,7 @@ use App\Bus\Data\CommandOutcome;
 use App\Bus\Data\CommandTransactionRun;
 use App\Bus\Pipelines\RunCommandTransactionPipeline;
 use App\Bus\Transaction;
-use App\Pipelines\Support\PipelineRunner;
+use App\Support\Pipelines\Support\PipelineRunner;
 use Closure;
 
 /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Machinery\Processes;
 
 use App\Bus\Contracts\CommandClassifier;
-use App\CommandRules\Enums\CommandClass;
+use App\Shell\Enums\CommandClass;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ClassifiesLines;

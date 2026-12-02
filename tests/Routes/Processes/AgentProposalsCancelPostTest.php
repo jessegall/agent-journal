@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
-use App\CommandRules\Commands\CancelRuleProposal\CancelRuleProposalCommand;
-use App\CommandRules\Models\RuleProposal;
+use App\Shell\Commands\CancelRuleProposal\CancelRuleProposalCommand;
+use App\Shell\Models\RuleProposal;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

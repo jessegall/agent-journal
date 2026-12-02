@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages\Events;
 
-use App\Navigation\Contracts\AgentActivityUpdate;
+use App\Http\Navigation\Contracts\AgentActivityUpdate;
 use App\Support\ActorReference;
 
 /**

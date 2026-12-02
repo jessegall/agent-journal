@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Documents\Console\Commands;
 
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
 use App\Processes\Data\CommandReport;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\JournalRouteType;
 use Domain\Documents\Api\DocumentApi;
 use Illuminate\Console\Command;
 

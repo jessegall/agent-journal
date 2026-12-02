@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Search\Data;
 
-use App\CommandRules\Data\AllowedNames;
+use App\Shell\Data\AllowedNames;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Dto;
 

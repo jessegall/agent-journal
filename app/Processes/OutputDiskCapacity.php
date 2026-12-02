@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Files\Contracts\Files;
-use App\Files\Enums\Place;
-use App\Files\Exceptions\PlaceUnavailable;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Enums\Place;
+use App\Support\Files\Exceptions\PlaceUnavailable;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\None;
 use PhpOption\Option;

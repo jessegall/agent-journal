@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Processes;
 
 use App\Access\Data\ShellNode;
-use App\CommandRules\Enums\AnalysisLimit;
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\ParseOutcome;
 use App\Processes\Data\ShellTree;
+use App\Shell\Enums\AnalysisLimit;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\ParseOutcome;
 use Tests\Support\Processes\ParsesBashLines;
 use Tests\Support\TestText;
 use Tests\TestCase;

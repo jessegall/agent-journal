@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
-use App\Engine\Data\StepOutcome;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Scripts\Enums\StepStatus;
+use App\States\Engine\Data\StepOutcome;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;

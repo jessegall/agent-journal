@@ -10,7 +10,7 @@ use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
 use App\Search\Data\SearchReader;
 use App\Support\ActorReference;
-use App\Reads\Data\ReadRequest;
+use App\Support\Reads\Data\ReadRequest;
 
 /**
  * A search policy that asks agents for logs_read and lets no signed-in user search.

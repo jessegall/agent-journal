@@ -17,7 +17,7 @@ use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessEvent;
 use App\Processes\Models\ProcessRun;
 use App\Processes\RunOutcomes;
-use App\Reads\Contracts\OutputRecorder;
+use App\Processes\Support\Reads\Contracts\OutputRecorder;
 use Carbon\CarbonImmutable;
 
 /**

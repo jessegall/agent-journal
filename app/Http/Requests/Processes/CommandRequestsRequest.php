@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Processes;
 
-use App\CommandRules\Enums\RequestStatus;
 use App\Processes\Enums\RequestSort;
+use App\Shell\Enums\RequestStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

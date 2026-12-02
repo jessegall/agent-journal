@@ -5,12 +5,6 @@ declare(strict_types=1);
 namespace App\Support\Execution;
 
 use App\Bus\Contracts\Pipable;
-use App\CommandRules\Enums\StepType;
-use App\Pipelines\RunConditionalPipeline;
-use App\Pipelines\RunInBackgroundPipeline;
-use App\Pipelines\RunInOrderPipeline;
-use App\Pipelines\RunPartPipeline;
-use App\Pipelines\RunPipedCommandsPipeline;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\PlanStep;
 use App\Processes\Enums\ExitStatus;
@@ -20,6 +14,12 @@ use App\Processes\Pipes\Supervision\RefuseStep;
 use App\Processes\Pipes\Supervision\RunShell;
 use App\Processes\Pipes\Supervision\RunSubshell;
 use App\Processes\Pipes\Supervision\SkipStoppedStep;
+use App\Shell\Enums\StepType;
+use App\Support\Pipelines\RunConditionalPipeline;
+use App\Support\Pipelines\RunInBackgroundPipeline;
+use App\Support\Pipelines\RunInOrderPipeline;
+use App\Support\Pipelines\RunPartPipeline;
+use App\Support\Pipelines\RunPipedCommandsPipeline;
 
 /**
  * One step of a plan about to run, in the shell context it runs in, with the run's state.

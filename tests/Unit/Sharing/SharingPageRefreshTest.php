@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Sharing;
 
-use App\Navigation\Listeners\BroadcastPageChange;
+use App\Http\Listeners\BroadcastPageChange;
 use App\Providers\DomainEventServiceProvider;
 use App\Sharing\Events\ShareActivated;
 use App\Sharing\Events\ShareCreated;

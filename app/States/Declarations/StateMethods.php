@@ -6,10 +6,10 @@ namespace App\States\Declarations;
 
 use App\Agents\Events\StateTypesRequested;
 use App\Bus\Contracts\Command;
-use App\Engine\Contracts\Work\TickableState;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\Contracts\AnswerPart;
+use App\States\Engine\Contracts\Work\TickableState;
 use App\States\Exceptions\InvalidStateClass;
 use App\States\Exceptions\InvalidStateMethod;
 use App\States\Inputs\Contracts\HookHandler;

@@ -4,13 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\CommandRules\Attributes\DecodesAnyJson;
-use App\CommandRules\Data\OutputContract;
-use App\CommandRules\Data\ReaderDefinition;
-use App\CommandRules\Enums\FramingType;
-use App\CommandRules\Enums\OutputEncoding;
-use App\CommandRules\Enums\StreamUse;
-use App\CommandRules\Enums\SummaryRule;
 use App\Processes\Data\OutputFrame;
 use App\Processes\Data\OutputRecord;
 use App\Processes\Data\PartEnd;
@@ -23,6 +16,13 @@ use App\Processes\Enums\ProblemCode;
 use App\Processes\Lookups\Support\CheckpointBuilder;
 use App\Processes\Lookups\Support\LineNormalizer;
 use App\Records\Enums\RecordRole;
+use App\Shell\Attributes\DecodesAnyJson;
+use App\Shell\Data\OutputContract;
+use App\Shell\Data\ReaderDefinition;
+use App\Shell\Enums\FramingType;
+use App\Shell\Enums\OutputEncoding;
+use App\Shell\Enums\StreamUse;
+use App\Shell\Enums\SummaryRule;
 
 /**
  * Reads a part's committed output with one declarative definition under its output contract. Each stream is decoded apart: a line is read once, when its newline arrives, so a line or a character

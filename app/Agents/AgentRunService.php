@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Models\AgentSession;
-use App\Docker\Data\Container;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Data\AgentRun;
 use App\Drivers\DriverService;
@@ -13,6 +12,7 @@ use App\Projects\ProjectService;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokens;
 use App\Skills\SessionSkillService;
+use App\Support\Docker\Data\Container;
 
 /**
  * Runs an agent's driver on one prompt, in a new container of its session's driver: the first run of a session

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\CommandRules\Data\AllowedNames;
-use App\Reads\Data\ReadRequest;
+use App\Shell\Data\AllowedNames;
+use App\Support\Reads\Data\ReadRequest;
 
 interface ReadGrant
 {

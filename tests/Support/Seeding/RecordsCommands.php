@@ -9,7 +9,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandEnd;
 use App\Bus\LaravelCommandBus;
 use App\Bus\RegisteredMiddleware;
-use App\Engine\Enums\MiddlewareStage;
+use App\States\Engine\Enums\MiddlewareStage;
 use App\Support\CommandRegistry;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Bus\CommandRecorder;

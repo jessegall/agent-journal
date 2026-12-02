@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\ParseOutcome;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Lines\ScannedSource;
 use App\Processes\Grammar\Lines\ShellSource;
 use App\Processes\Grammar\Syntax\ShellLexer;
+use App\Shell\Enums\ParseOutcome;
 
 /**
  * Splits a source into tokens and reads its here-document bodies; text that cannot be read stops the analysis with the

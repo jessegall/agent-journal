@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\CommandRules\Data\CommandPermissions;
+use App\Shell\Data\CommandPermissions;
 use App\Support\ActorReference;
 
 /**

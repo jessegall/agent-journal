@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Data;
 
-use App\CommandRules\Enums\ReceiptStatus;
+use App\Shell\Enums\ReceiptStatus;
 use Spatie\LaravelData\Dto;
 
 /**

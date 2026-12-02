@@ -6,7 +6,7 @@ namespace App\Sharing\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
-use App\Links\Events\LinksRemoved;
+use App\Records\Events\LinksRemoved;
 use App\Records\Models\Link;
 use App\Sharing\Models\ShareMember;
 use Carbon\CarbonImmutable;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Events;
 
-use App\Navigation\Contracts\AgentActivityUpdate;
+use App\Http\Navigation\Contracts\AgentActivityUpdate;
 
 /**
  * An agent's activity was recorded, so open Activity windows read their feed again.

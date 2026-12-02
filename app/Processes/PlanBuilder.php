@@ -5,11 +5,6 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Access\Data\ShellNode;
-use App\CommandRules\Enums\BuiltinCommand;
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\ParseOutcome;
-use App\CommandRules\Enums\StepType;
-use App\CommandRules\Enums\WordSegmentType;
 use App\Processes\Data\HereDocument;
 use App\Processes\Data\PlanRedirect;
 use App\Processes\Data\PlanStep;
@@ -18,6 +13,11 @@ use App\Processes\Data\ShellTree;
 use App\Processes\Data\Word;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\ExecutionPlanRefused;
+use App\Shell\Enums\BuiltinCommand;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\ParseOutcome;
+use App\Shell\Enums\StepType;
+use App\Shell\Enums\WordSegmentType;
 use App\Support\Syntax\TreeParser;
 
 /**

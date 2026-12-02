@@ -7,8 +7,8 @@ namespace App\Http\Controllers\Api;
 use App\Actors\Contracts\CurrentActor;
 use App\Api\Processes\EvidenceRunStarted;
 use App\Api\Processes\StartEvidenceRunPayload;
-use App\CommandRules\Models\EvidencePermit;
 use App\Processes\EvidenceRuns;
+use App\Shell\Models\EvidencePermit;
 
 /**
  * Starts the evidence run a permit allows under the call's request key and answers its run.

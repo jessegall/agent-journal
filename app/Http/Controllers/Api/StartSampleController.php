@@ -8,7 +8,7 @@ use App\Api\Processes\SampleStarted;
 use App\Api\Processes\StartSamplePayload;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\CommandRules\Commands\StartSample\StartSampleCommand;
+use App\Shell\Commands\StartSample\StartSampleCommand;
 
 /**
  * Starts a sample run and answers its run.

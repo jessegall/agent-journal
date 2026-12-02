@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Modules\Notes\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
-use App\Engine\Enums\RefusalCode;
+use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 
 final class NoteQuotaReached extends RuntimeException implements CodedRefusal, CommandRefusal

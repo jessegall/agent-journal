@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\CommandRules\Enums\Outcome;
-use App\CommandRules\Models\RuleRevision;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\OutputValidation;
 use App\Processes\Data\ReaderCheckpoint;
@@ -21,6 +19,8 @@ use App\Processes\Exceptions\EvidenceRefused;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Shell\Enums\Outcome;
+use App\Shell\Models\RuleRevision;
 
 /**
  * The one boundary between a run and a result: a normal run with its own exit, a complete verified capture, a reader

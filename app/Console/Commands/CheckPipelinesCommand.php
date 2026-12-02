@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Pipelines\Support\PipelineValidator;
+use App\Support\Pipelines\Support\PipelineValidator;
 use Illuminate\Console\Command;
 
 final class CheckPipelinesCommand extends Command

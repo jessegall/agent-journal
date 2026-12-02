@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Support\Processes;
 
 use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
-use App\Pipelines\Support\PipelineRunner;
 use App\Processes\Data\ShellTree;
 use App\Processes\Enums\ShellDialect;
+use App\Support\Pipelines\Support\PipelineRunner;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Syntax\TreeParser;

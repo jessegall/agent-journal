@@ -8,7 +8,7 @@ use App\Api\Records\LinkChanged;
 use App\Api\Records\RemoveLinkPayload;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
+use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\Records\Contracts\RecordLookup;
 use App\Support\RecordReference;
 

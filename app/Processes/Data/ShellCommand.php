@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Processes\Data;
 
 use App\Agents\Data\CommandPart;
-use App\CommandRules\Enums\CommandType;
-use App\CommandRules\Enums\ParseOutcome;
 use App\Processes\Enums\ShellDialect;
+use App\Shell\Enums\CommandType;
+use App\Shell\Enums\ParseOutcome;
 use Spatie\LaravelData\Dto;
 
 /**

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Engine\Enums\RefusalCode;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
+use App\States\Engine\Enums\RefusalCode;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 use Throwable;

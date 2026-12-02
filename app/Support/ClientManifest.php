@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Files\Contracts\Files;
-use App\Files\Data\FilePath;
 use App\Support\Exceptions\ClientManifestInvalid;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\FilePath;
 use App\Support\Types\LoaderTypes;
 use Illuminate\Contracts\View\Factory;
 use Throwable;

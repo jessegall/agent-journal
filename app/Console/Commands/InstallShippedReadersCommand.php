@@ -6,9 +6,9 @@ namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
-use App\CommandRules\Data\ToolVersions;
-use App\CommandRules\ShippedReaderInstaller;
 use App\Console\Concerns\ReadsProjectOption;
+use App\Shell\Data\ToolVersions;
+use App\Shell\ShippedReaderInstaller;
 use Illuminate\Console\Command;
 
 /**

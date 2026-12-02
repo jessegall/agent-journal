@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
-use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\TokenType;
+use App\Shell\Enums\NodeType;
+use App\Shell\Enums\TokenType;
 
 /**
  * An and-or chain part-way through: the node of what was read so far.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Data;
 
-use App\Engine\Data\StepOutcome;
+use App\States\Engine\Data\StepOutcome;
 use Spatie\LaravelData\Dto;
 
 /**

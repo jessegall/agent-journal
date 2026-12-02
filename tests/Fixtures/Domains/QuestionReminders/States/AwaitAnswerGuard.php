@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\QuestionReminders\States;
 
-use App\Engine\References\Exceptions\WorkOccurrenceStale;
+use App\States\Engine\References\Exceptions\WorkOccurrenceStale;
 use App\States\Contracts\Work\WorkOccurrenceGuard;
 use App\Support\References\WorkOccurrence;
 use Tests\Fixtures\Domains\QuestionReminders\Models\Question;

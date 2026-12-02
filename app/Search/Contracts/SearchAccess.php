@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Search\Contracts;
 
-use App\Reads\Data\ReadRequest;
 use App\Search\Data\AdmittedConstraints;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
 use App\Search\Data\SearchReader;
 use App\Support\ActorReference;
+use App\Support\Reads\Data\ReadRequest;
 
 /**
  * Who may search one source and what they may see of it: the read an agent needs, whether a signed-in user may

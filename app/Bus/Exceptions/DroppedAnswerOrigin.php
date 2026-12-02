@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Exceptions;
 
-use App\Engine\Enums\CommandOriginStatus;
+use App\States\Engine\Enums\CommandOriginStatus;
 use RuntimeException;
 
 /**

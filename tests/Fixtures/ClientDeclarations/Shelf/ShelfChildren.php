@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Shelf;
 
-use App\Navigation\Contracts\NavigationChildren;
-use App\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Contracts\NavigationChildren;
+use App\Http\Navigation\Declarations\NavigationItem;
 
 final readonly class ShelfChildren implements NavigationChildren
 {

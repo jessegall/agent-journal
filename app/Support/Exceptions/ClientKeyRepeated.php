@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Exceptions;
 
-use App\Navigation\Exceptions\ClientDeclarationError;
+use App\Http\Navigation\Exceptions\ClientDeclarationError;
 
 /**
  * Two declarations that share a key, or whose browser prop names come out the same.

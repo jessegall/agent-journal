@@ -6,9 +6,9 @@ namespace App\Console\Commands;
 
 use App\Api\Assignments\ShowAutoAssignmentPayload;
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\ReadsAutoAssignmentKey;
 use App\Console\Concerns\RunsApiPipelines;
+use App\Shell\Enums\JournalRouteType;
 use App\Support\Exceptions\InvalidActorText;
 use Illuminate\Console\Command;
 

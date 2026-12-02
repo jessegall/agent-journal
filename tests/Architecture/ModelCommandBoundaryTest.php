@@ -15,7 +15,7 @@ final class ModelCommandBoundaryTest extends TestCase
 {
     private const string COMMAND_IMPORT = '/^use (App\\\\Bus|App\\\\Contracts\\\\Bus|[A-Za-z\\\\]*\\\\Commands)\\\\/m';
 
-    private const string COMMAND_RECORDS = '/app/CommandRules/Models/';
+    private const string COMMAND_RECORDS = '/app/Shell/Models/';
 
     public function test_no_model_imports_from_the_bus_or_a_commands_namespace(): void
     {

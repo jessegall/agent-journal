@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Controllers\Api;
 
-use App\Reads\Data\PageSize;
 use App\Records\Contracts\RecordLookup;
 use App\Support\IdListPage;
+use App\Support\Reads\Data\PageSize;
 use App\Support\RecordReference;
 use Domain\Comments\Api\ListCommentsPayload;
 use Domain\Comments\Contracts\CommentLookup;

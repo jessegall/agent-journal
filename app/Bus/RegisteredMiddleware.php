@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Engine\Enums\CommandScopeType;
-use App\Engine\Enums\MiddlewareStage;
+use App\States\Engine\Enums\CommandScopeType;
+use App\States\Engine\Enums\MiddlewareStage;
 
 /**
  * A middleware as the registry ordered it for one command, with the owner that declared it.

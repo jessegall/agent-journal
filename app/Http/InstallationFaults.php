@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Files\Contracts\Files;
-use App\Files\Data\FilePath;
-use App\Files\Exceptions\FileMissing;
-use App\Files\Exceptions\FileUnreadable;
 use App\Problems\Data\InstallationProblemSnapshot;
 use App\Problems\Exceptions\InvalidInstallationSnapshot;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Exceptions\FileMissing;
+use App\Support\Files\Exceptions\FileUnreadable;
 use Carbon\CarbonImmutable;
 use Psr\Log\LoggerInterface;
 

@@ -10,7 +10,7 @@ use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Models\SignInAttempt;
-use App\Files\Enums\Place;
+use App\Support\Files\Enums\Place;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\Support\RefreshHookDatabase;

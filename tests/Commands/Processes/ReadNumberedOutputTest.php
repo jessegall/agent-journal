@@ -6,14 +6,14 @@ namespace Tests\Commands\Processes;
 
 use App\Api\Processes\OutputTail;
 use App\Bus\Contracts\CommandBus;
-use App\CommandRules\Enums\EvidenceSource;
-use App\CommandRules\Models\EvidenceRead;
 use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Data\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessOutput;
+use App\Shell\Enums\EvidenceSource;
+use App\Shell\Models\EvidenceRead;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

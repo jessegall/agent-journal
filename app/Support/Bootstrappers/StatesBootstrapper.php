@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Support\Bootstrappers;
 
 use App\Agents\Events\StateTypesRequested;
-use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\States\StateLoading\RegisteredStateType;
+use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Support\Contracts\Domains\DomainBootstrapper;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;

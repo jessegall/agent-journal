@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
-use App\CommandRules\Enums\TokenType;
 use App\Processes\Grammar\Concerns\UsesGrammarContext;
+use App\Shell\Enums\TokenType;
 
 /**
  * A list to read into a parent node: and-or chains split by ; & and newlines, up to a closing token or the end.

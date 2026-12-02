@@ -9,13 +9,13 @@ use App\Access\Data\Operation;
 use App\Access\Data\ResourceRequest;
 use App\Access\Data\ShellNode;
 use App\Agents\Enums\AccessType;
-use App\CommandRules\Data\Classification;
-use App\CommandRules\Data\PartClassification;
-use App\CommandRules\Enums\RedirectType;
 use App\Http\Data\Redirect;
 use App\Processes\Data\RuleOrigin;
 use App\Processes\Data\SyntaxOrigin;
 use App\Processes\Data\Word;
+use App\Shell\Data\Classification;
+use App\Shell\Data\PartClassification;
+use App\Shell\Enums\RedirectType;
 
 /**
  * Turns the classification of one shell line into the operations an access policy decides: one per executable part,

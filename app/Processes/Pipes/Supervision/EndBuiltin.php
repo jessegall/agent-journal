@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Processes\Pipes\Supervision;
 
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Execution\BuiltinEnded;
 use App\Processes\Data\PartEnd;
 use App\Processes\Enums\OutputStream;
+use App\Shell\Execution\BuiltinEnded;
 use App\Support\Execution\StepOutcome;
 
 /**

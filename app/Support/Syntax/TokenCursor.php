@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Support\Syntax;
 
 use App\Agents\Data\AgentText;
-use App\CommandRules\Enums\TokenType;
 use App\Processes\Data\Word;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Syntax\Token;
+use App\Shell\Enums\TokenType;
 
 /**
  * The grammar's place in one line's tokens. Here-document bodies are taken out of the stream and handed to the

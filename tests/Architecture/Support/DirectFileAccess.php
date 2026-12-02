@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Files\Enums\PlaceExemption;
+use App\Support\Files\Enums\PlaceExemption;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -20,17 +20,17 @@ final readonly class DirectFileAccess
      * The Files area's code that touches the disk, behind the Files contract.
      */
     public const array FILES_AREA = [
-        'app/Files/Enums/EntryType.php',
+        'app/Support/Files/Enums/EntryType.php',
         'app/Providers/FilesServiceProvider.php',
-        'app/Files/ClosedFolders.php',
+        'app/Support/Files/ClosedFolders.php',
         'app/Support/ProjectCode.php',
-        'app/Files/FileContents.php',
-        'app/Files/Files.php',
-        'app/Files/FileWriter.php',
-        'app/Files/FolderWalker.php',
-        'app/Files/PathConfinement.php',
-        'app/Files/PlaceRoots.php',
-        'app/Files/Data/FileStat.php',
+        'app/Support/Files/FileContents.php',
+        'app/Support/Files/Files.php',
+        'app/Support/Files/FileWriter.php',
+        'app/Support/Files/FolderWalker.php',
+        'app/Support/Files/PathConfinement.php',
+        'app/Support/Files/PlaceRoots.php',
+        'app/Support/Files/Data/FileStat.php',
     ];
 
     /**
@@ -149,7 +149,7 @@ final readonly class DirectFileAccess
         $waiting = count($sites) - $exempt;
 
         return <<<TEXT
-        # The direct file access sites outside the Files area: {$waiting} still waiting to move to App\\Files\\Contracts\\Files,
+        # The direct file access sites outside the Files area: {$waiting} still waiting to move to App\\Support\\Files\\Contracts\\Files,
         # and {$exempt} exempt. One line per file and form, without line numbers. A task that moves a site removes its own
         # lines here, in the same task; the waiting part only shrinks. An 'exempt' line names a method marked
         # #[OutsideThePlaces(PlaceExemption::...)], for a reason the user settled.

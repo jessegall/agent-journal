@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Pipelines\Support\Step;
+use App\Support\Pipelines\Support\Step;
 
 /**
  * What other Core areas use of the Pipelines area's Pipelines.

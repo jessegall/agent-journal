@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\CommandRules\Enums\StepType;
 use App\Processes\Exceptions\ExecutionPlanRefused;
 use App\Processes\Exceptions\StartProcessRefused;
+use App\Shell\Enums\StepType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 

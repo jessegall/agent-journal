@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Execution;
 
-use App\CommandRules\Enums\RedirectType;
 use App\Processes\Contracts\SpawnablePart;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\PartKey;
@@ -12,6 +11,7 @@ use App\Processes\Data\PlanRedirect;
 use App\Processes\Data\PlanStep;
 use App\Processes\Data\PlanWord;
 use App\Processes\Exceptions\SupervisorRefused;
+use App\Shell\Enums\RedirectType;
 
 /**
  * A part of a run that is queued and not yet run: its step, its key, the context it runs in, the outputs of its

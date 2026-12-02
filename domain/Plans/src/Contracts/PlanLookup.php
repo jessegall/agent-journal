@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Contracts;
 
-use App\CommandRules\Enums\ReadView;
+use App\Shell\Enums\ReadView;
 use App\Support\Exceptions\AgentActorRequired;
 use Domain\Plans\Data\AssignedPlanFilters;
 use Domain\Plans\Data\AssignedPlanList;

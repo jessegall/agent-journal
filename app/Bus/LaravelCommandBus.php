@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Data\GuardedReply;
 use App\Bus\Exceptions\CommandNotRegistered;
-use App\Engine\Enums\CommandOriginStatus;
+use App\States\Engine\Enums\CommandOriginStatus;
 use App\Support\CommandRegistry;
 use Closure;
 use Illuminate\Bus\Dispatcher;

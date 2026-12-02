@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
-use App\Files\Data\RelativeWorkspacePath;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Sessions\Data\FrozenWorkspace;
+use App\Support\Files\Data\RelativeWorkspacePath;
 use Spatie\LaravelData\Dto;
 
 /**

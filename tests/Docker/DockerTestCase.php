@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Docker\Contracts\DockerService as Docker;
-use App\Docker\Data\Container;
-use App\Docker\Data\ContainerStart;
-use App\Files\Contracts\Files;
-use App\Files\Data\Depth;
-use App\Files\Data\FilePath;
-use App\Files\Enums\Permissions;
-use App\Files\Enums\Place;
+use App\Support\Docker\Contracts\DockerService as Docker;
+use App\Support\Docker\Data\Container;
+use App\Support\Docker\Data\ContainerStart;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\Depth;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Place;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;

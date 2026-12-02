@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Mcp\Support;
 
 use App\Bus\Data\MappedRefusal;
-use App\Engine\Enums\RefusalCode;
 use App\Mcp\Support\Text\TextPreview;
+use App\States\Engine\Enums\RefusalCode;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 

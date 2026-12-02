@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Access\Data;
 
-use App\CommandRules\Enums\NodeType;
 use App\Http\Data\Redirect;
 use App\Processes\Data\Word;
 use App\Processes\Grammar\Data\SourceRange;
+use App\Shell\Enums\NodeType;
 use Spatie\LaravelData\Dto;
 
 /**

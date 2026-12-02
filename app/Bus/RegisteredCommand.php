@@ -7,7 +7,7 @@ namespace App\Bus;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\Enums\CommandEntry;
-use App\Engine\Enums\CommandEffectType;
+use App\States\Engine\Enums\CommandEffectType;
 use App\Support\ReceiptRetention;
 
 /**

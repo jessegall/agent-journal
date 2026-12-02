@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Settings;
 
-use App\Engine\Enums\TypeShape;
 use App\Settings\Data\BooleanValueData;
 use App\Settings\Data\DecimalConstraintsData;
 use App\Settings\Data\DecimalValueData;
@@ -19,6 +18,7 @@ use App\Settings\Enums\GroupAvailability;
 use App\Settings\Enums\SettingAvailability;
 use App\Settings\Enums\SettingSource;
 use App\Settings\Enums\SettingType;
+use App\States\Engine\Enums\TypeShape;
 use App\Support\DeclaredType;
 use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflector;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Engine\Enums\MiddlewareStage;
+use App\States\Engine\Enums\MiddlewareStage;
 
 /**
  * A middleware a module adds to the bus: its class, the commands it acts on and the stage it runs in.

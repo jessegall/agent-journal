@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Data;
 
-use App\Engine\Enums\CommandOriginStatus;
+use App\States\Engine\Enums\CommandOriginStatus;
 use Spatie\LaravelData\Dto;
 
 /**

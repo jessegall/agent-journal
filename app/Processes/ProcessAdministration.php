@@ -6,8 +6,8 @@ namespace App\Processes;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
-use App\CommandRules\Models\CommandRequest;
-use App\CommandRules\Policies\ProcessAdministrationPolicy;
+use App\Shell\Models\CommandRequest;
+use App\Shell\Policies\ProcessAdministrationPolicy;
 
 /**
  * Whether the caller administers processes, so it may act on another actor's runs, requests and proposals.

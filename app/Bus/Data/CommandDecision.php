@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Bus\Data;
 
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Engine\Enums\RefusalCode;
 use App\Processes\Data\RecoveryCall;
+use App\States\Engine\Enums\RefusalCode;
 use Spatie\LaravelData\Dto;
 
 final class CommandDecision extends Dto

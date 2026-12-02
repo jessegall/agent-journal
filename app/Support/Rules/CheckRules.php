@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Support\Rules;
 
-use App\CommandRules\Data\ArgumentGrammar;
-use App\CommandRules\Data\CommandClassSet;
-use App\CommandRules\Data\CommandRule;
-use App\CommandRules\Data\OptionGrammar;
-use App\CommandRules\Data\ProgramSpellings;
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\CommandType;
-use App\CommandRules\Enums\OperandType;
-use App\CommandRules\Enums\ToolType;
+use App\Shell\Data\ArgumentGrammar;
+use App\Shell\Data\CommandClassSet;
+use App\Shell\Data\CommandRule;
+use App\Shell\Data\OptionGrammar;
+use App\Shell\Data\ProgramSpellings;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\CommandType;
+use App\Shell\Enums\OperandType;
+use App\Shell\Enums\ToolType;
 
 /**
  * Tests and checks: one purpose, Verification, for test runners, static analysis, the formatter, the commandments judge

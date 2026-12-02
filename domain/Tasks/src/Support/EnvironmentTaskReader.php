@@ -6,9 +6,9 @@ namespace Domain\Tasks\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssignmentLookup;
-use App\Connections\Contracts\Work\EnvironmentTasks as EnvironmentTasksContract;
-use App\Connections\Data\EnvironmentTask;
-use App\Connections\Data\EnvironmentTaskList;
+use App\Projects\Contracts\Work\EnvironmentTasks as EnvironmentTasksContract;
+use App\Projects\Data\EnvironmentTask;
+use App\Projects\Data\EnvironmentTaskList;
 use App\Support\AssigneeIdentity;
 use Domain\Tasks\Models\Task;
 

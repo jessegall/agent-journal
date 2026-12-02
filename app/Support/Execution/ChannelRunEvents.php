@@ -8,15 +8,15 @@ use App\Api\Exceptions\ApiFailed;
 use App\Api\Processes\ProcessApi;
 use App\Api\Processes\RunChunk;
 use App\Api\Processes\RunPart;
-use App\Files\Contracts\Files;
-use App\Files\Data\FilePath;
-use App\Files\Enums\Permissions;
 use App\Processes\Contracts\Events\RunEvents;
 use App\Processes\Data\PartEnd;
 use App\Processes\Data\PartKey;
 use App\Processes\Data\RunEvent;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunEventType;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Permissions;
 use Psr\Log\LoggerInterface;
 
 /**

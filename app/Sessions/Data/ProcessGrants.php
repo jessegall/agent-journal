@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sessions\Data;
 
-use App\CommandRules\Data\CommandClassSet;
-use App\CommandRules\Data\CommandPatternSet;
-use App\CommandRules\Enums\CommandClass;
+use App\Shell\Data\CommandClassSet;
+use App\Shell\Data\CommandPatternSet;
+use App\Shell\Enums\CommandClass;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;

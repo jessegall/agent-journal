@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Pipes\Supervision\BuiltinChecks;
 
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\BuiltinCommand;
 use App\Processes\Exceptions\SupervisorRefused;
+use App\Shell\Enums\BuiltinCommand;
 use App\Support\Execution\PlannedRun;
 
 /**

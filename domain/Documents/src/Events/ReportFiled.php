@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Events;
 
-use App\Navigation\Contracts\ClientUpdate;
+use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Support\ActorReference;
 
 /**

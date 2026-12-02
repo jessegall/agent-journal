@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Agents\Models\AgentSession;
-use App\Files\Contracts\Files;
-use App\Files\Data\Depth;
-use App\Files\Data\FilePath;
-use App\Files\Enums\Permissions;
-use App\Files\Enums\Place;
 use App\Skills\Contracts\SkillLookup;
 use App\Skills\Lookups\Support\SkillContextReader;
 use App\Skills\Models\SkillGeneration;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\Depth;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Place;
 
 /**
  * Hands a session its skills once, at its first run: the skills its profile and context select from the newest ready

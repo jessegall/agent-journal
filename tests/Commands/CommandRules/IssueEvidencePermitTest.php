@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Commands\CommandRules;
 
 use App\Agents\Models\Agent;
-use App\CommandRules\Commands\IssueEvidencePermit\IssueEvidencePermitCommand;
-use App\CommandRules\Exceptions\EvidencePermitRefused;
-use App\CommandRules\Models\EvidencePermit;
+use App\Shell\Commands\IssueEvidencePermit\IssueEvidencePermitCommand;
+use App\Shell\Exceptions\EvidencePermitRefused;
+use App\Shell\Models\EvidencePermit;
 use App\Support\ActorReference;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsCommand;

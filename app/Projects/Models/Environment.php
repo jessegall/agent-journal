@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Projects\Models;
 
-use App\Connections\Events\EnvironmentOpened;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Data\ProjectWorkspace;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Events\EnvironmentOpened;
 use App\Projects\Exceptions\InvitationUnusable;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;

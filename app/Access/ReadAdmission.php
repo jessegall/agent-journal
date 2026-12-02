@@ -10,12 +10,12 @@ use App\Access\Data\AccessDecision;
 use App\Access\Data\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Data\AgentText;
-use App\CommandRules\Data\AllowedNames;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\ReadEntitlementType;
-use App\Reads\Data\ReadRequest;
+use App\Shell\Data\AllowedNames;
+use App\Support\Reads\Data\ReadRequest;
 
 /**
  * Whether the caller's profile may run a read: an explicit denial refuses, then the read's declared entitlement

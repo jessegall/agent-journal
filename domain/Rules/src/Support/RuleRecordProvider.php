@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Rules\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Pages\Data\RecordCard;
-use App\Links\Concerns\ProvidesModelRecords;
+use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
+use App\Records\Pages\Data\RecordCard;
 use App\Support\BoundedReadBuilder;
 use Domain\Rules\Models\Rule;
 use Illuminate\Container\Attributes\Scoped;

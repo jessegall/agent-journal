@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\View;
 
-use App\CommandRules\Enums\ReadView;
+use App\Shell\Enums\ReadView;
 use Domain\Plans\Http\Requests\PlanTaskRequest;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TaskLookup;

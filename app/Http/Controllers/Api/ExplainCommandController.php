@@ -7,12 +7,12 @@ namespace App\Http\Controllers\Api;
 use App\Api\Processes\ExplainCommandPayload;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
-use App\CommandRules\Enums\RequestPauseReason;
-use App\CommandRules\Models\CommandRequest;
 use App\Processes\Data\ExplanationData;
 use App\Processes\Data\HeldPartData;
 use App\Processes\Explanations;
+use App\Shell\Commands\OpenCommandRequest\OpenCommandRequestCommand;
+use App\Shell\Enums\RequestPauseReason;
+use App\Shell\Models\CommandRequest;
 
 /**
  * Explains a line, opening a request for each part it holds.

@@ -36,7 +36,7 @@ use App\Assignments\Storage\AssignmentStorage;
 use App\Assignments\Storage\AssignmentTransaction;
 use App\Assignments\Storage\DatabaseAutoAssignments;
 use App\Assignments\WriteAssignments;
-use App\Links\LinkTypeRegistry;
+use App\Records\LinkTypeRegistry;
 use App\Support\Concerns\LoadsCoreRoutes;
 use App\Support\DenyAllAutoAssignmentAccess;
 use App\Support\Lookups\ActorNameReader;

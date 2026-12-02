@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Machinery\Sharing;
 
-use App\Reads\Contracts\ReadMeter;
 use App\Sharing\Support\ShareBudget;
 use App\Sharing\Support\ShareRecordRegistry;
 use App\Sharing\Support\ShareScopeFinder;
+use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\ShareContentRequest;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;

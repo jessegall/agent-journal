@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Console\Commands;
 
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
+use App\Shell\Enums\JournalRouteType;
 use Domain\Chat\Api\DockAddPayload;
 use Domain\Chat\Console\Concerns\ChoosesChat;
 use Illuminate\Console\Command;

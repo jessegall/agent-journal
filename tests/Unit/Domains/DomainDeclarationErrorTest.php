@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains;
 
-use App\Bootstrap\Exceptions\DomainNotFound;
+use App\Support\Bootstrap\Exceptions\DomainNotFound;
 use App\Support\Exceptions\DomainCycle;
 use App\Support\Exceptions\DomainListedTwice;
 use App\Support\Exceptions\DomainRequiresItself;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Api;
 
-use App\Http\Pages\Data\RecordCard;
+use App\Records\Pages\Data\RecordCard;
 use Domain\Comments\Enums\CommentType;
 use Spatie\LaravelData\Data;
 

@@ -8,8 +8,8 @@ use App\Api\Exceptions\ApiRefused;
 use App\Api\Exceptions\CallKeyExpired;
 use App\Api\Exceptions\StateBlocked;
 use App\Api\RefusalExceptions;
-use App\Engine\Enums\RefusalCode;
 use App\Processes\Contracts\Refusals\ApiRefusal;
+use App\States\Engine\Enums\RefusalCode;
 use App\Support\CallKey;
 use PHPUnit\Framework\TestCase;
 

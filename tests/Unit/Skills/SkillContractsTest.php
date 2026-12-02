@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Skills;
 
 use App\Drivers\Data\DriverKey;
-use App\Reads\Data\MarkdownPart;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Data\ProviderKey;
 use App\Skills\Data\SkillAvailability;
@@ -15,6 +14,7 @@ use App\Skills\Data\SkillSection;
 use App\Skills\Data\StartProfile;
 use App\Skills\Enums\ConditionOutcome;
 use App\Skills\Exceptions\SkillKeyInvalid;
+use App\Skills\Support\Reads\Data\MarkdownPart;
 use Tests\Support\TestActors;
 use Tests\Support\TestIds;
 use Tests\TestCase;

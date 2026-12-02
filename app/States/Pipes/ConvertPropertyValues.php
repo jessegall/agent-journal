@@ -7,7 +7,7 @@ namespace App\States\Pipes;
 use App\Bus\Contracts\Pipe;
 use App\States\Exceptions\StateValuesRefused;
 use App\States\StateLoading\StateValues;
-use App\Support\StateLoading\StateArguments;
+use App\States\Support\StateLoading\StateArguments;
 
 /**
  * Casts the saved values of the state's data properties, written into it as it is restored.

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
-use App\CommandRules\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
-use App\CommandRules\Enums\ProposalStatus;
-use App\CommandRules\Enums\RequestStatus;
-use App\CommandRules\Models\ClassificationRule;
-use App\CommandRules\Models\RuleProposal;
 use App\Processes\Events\ProposedRuleRefused;
+use App\Shell\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
+use App\Shell\Enums\ProposalStatus;
+use App\Shell\Enums\RequestStatus;
+use App\Shell\Models\ClassificationRule;
+use App\Shell\Models\RuleProposal;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\RunsAcmeRequests;

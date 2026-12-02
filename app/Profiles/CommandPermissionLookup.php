@@ -9,7 +9,6 @@ use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandPermissionLookup as CommandPermissionResolverContract;
-use App\CommandRules\Data\CommandPermissions;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileMissing;
@@ -17,6 +16,7 @@ use App\Profiles\Models\PermissionRevocation;
 use App\Sessions\Contracts\ProfileLookup;
 use App\Sessions\Data\ProcessGrants;
 use App\Sessions\Exceptions\ProfileRetired;
+use App\Shell\Data\CommandPermissions;
 use App\Support\ActorReference;
 
 /**

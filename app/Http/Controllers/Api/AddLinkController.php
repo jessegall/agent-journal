@@ -8,7 +8,7 @@ use App\Api\Records\AddLinkPayload;
 use App\Api\Records\LinkChanged;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Links\Commands\LinkRecords\LinkRecordsCommand;
+use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Records\Contracts\RecordLookup;
 use App\Support\RecordReference;
 

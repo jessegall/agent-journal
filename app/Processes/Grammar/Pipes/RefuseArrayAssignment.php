@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\TokenType;
-use App\CommandRules\Enums\WordPlace;
 use App\Processes\Grammar\UnparsedWord;
+use App\Shell\Enums\TokenType;
+use App\Shell\Enums\WordPlace;
 
 /**
  * A word ending in = with a ( after it starts an array assignment, which makes its command unsupported.

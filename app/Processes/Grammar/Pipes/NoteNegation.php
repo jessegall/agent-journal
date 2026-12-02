@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\TokenType;
 use App\Processes\Grammar\UnparsedNode;
 use App\Processes\Grammar\UnparsedPipedCommands;
+use App\Shell\Enums\TokenType;
 
 /**
  * Steps past the ! that negates a shell pipeline, and notes where it stood.

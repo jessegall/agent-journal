@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support\Processes;
 
-use App\CommandRules\Data\RuleExample;
-use App\CommandRules\Declarations\RuleDeclaration;
+use App\Shell\Data\RuleExample;
+use App\Shell\Declarations\RuleDeclaration;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Seeding\TestJournal;

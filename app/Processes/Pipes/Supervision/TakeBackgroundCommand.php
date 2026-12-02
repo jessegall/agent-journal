@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Pipes\Supervision;
 
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\StepType;
 use App\Processes\Exceptions\SupervisorRefused;
+use App\Shell\Enums\StepType;
 use App\Support\Execution\PendingPart;
 use App\Support\Execution\PendingStep;
 

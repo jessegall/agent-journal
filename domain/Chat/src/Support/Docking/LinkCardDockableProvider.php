@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Http\Pages\Data\RecordCard;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\RecordLookup;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Records\Pages\Data\RecordCard;
 use App\Support\RecordIdentity;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;

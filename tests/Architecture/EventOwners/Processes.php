@@ -70,7 +70,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/CommandRules/Commands/ApproveRuleBundle/ApproveRuleBundleHandler.php',
+            'app/Shell/Commands/ApproveRuleBundle/ApproveRuleBundleHandler.php',
         ],
     ],
     EvidenceFoundInvalid::class => [
@@ -91,21 +91,21 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/CommandRules/RuleApprovals.php',
+            'app/Shell/RuleApprovals.php',
         ],
     ],
     ProposedRuleRefused::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/CommandRules/Commands/RefuseRuleProposal/RefuseRuleProposalHandler.php',
+            'app/Shell/Commands/RefuseRuleProposal/RefuseRuleProposalHandler.php',
         ],
     ],
     RuleRetired::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/CommandRules/Commands/RetireCommandRule/RetireCommandRuleHandler.php',
+            'app/Shell/Commands/RetireCommandRule/RetireCommandRuleHandler.php',
         ],
     ],
     RunChanged::class => [

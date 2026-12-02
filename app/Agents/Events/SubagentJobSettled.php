@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Events;
 
 use App\Agents\Contracts\SubagentJobEvent;
-use App\Navigation\Contracts\AgentActivityUpdate;
+use App\Http\Navigation\Contracts\AgentActivityUpdate;
 
 /**
  * A delegated job ended with its outcome, which its parent reads.

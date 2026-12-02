@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use App\Connections\ConnectionsOwnerCheck;
-use App\Navigation\Contracts\NavigationProvider;
-use App\Navigation\Declarations\DomainClient;
-use App\Navigation\Declarations\NavigationItem;
-use App\Navigation\Enums\Icon;
+use App\Http\Navigation\Contracts\NavigationProvider;
+use App\Http\Navigation\Declarations\DomainClient;
+use App\Http\Navigation\Declarations\NavigationItem;
+use App\Http\Navigation\Enums\Icon;
+use App\Projects\ConnectionsOwnerCheck;
 use App\Records\Contracts\TypeProvider;
 
 /**

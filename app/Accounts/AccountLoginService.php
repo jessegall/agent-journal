@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Accounts;
 
 use App\Drivers\Contracts\PastedSignIn;
-use App\Files\Contracts\Files;
-use App\Files\Data\Depth;
-use App\Files\Data\FilePath;
-use App\Files\Enums\Permissions;
-use App\Files\Enums\Place;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Data\Depth;
+use App\Support\Files\Data\FilePath;
+use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Place;
 use SensitiveParameter;
 
 /**

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Machinery\Processes;
 
 use App\Bus\Contracts\CommandBus;
-use App\Files\Contracts\Files;
-use App\Files\Enums\Place;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Data\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\ProcessOutputCopy;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Enums\Place;
 use Illuminate\Support\Facades\File;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Files\UsesTemporaryPlaces;

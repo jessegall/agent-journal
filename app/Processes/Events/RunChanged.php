@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Events;
 
-use App\Navigation\Contracts\AgentActivityUpdate;
+use App\Http\Navigation\Contracts\AgentActivityUpdate;
 use App\Processes\Data\PartProjection;
 
 /**

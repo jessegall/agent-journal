@@ -7,9 +7,9 @@ namespace App\Http\Controllers\Api;
 use App\Api\Processes\OutputSummary;
 use App\Api\Processes\ReadOutputSummaryPayload;
 use App\Bus\Attributes\Dispatches;
-use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Processes\Models\ProcessRun;
 use App\Processes\OutputSummaries;
+use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 
 /**
  * Answers a run's output summary and records the read.

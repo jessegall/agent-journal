@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Exceptions;
 
-use App\Navigation\Exceptions\ClientDeclarationError;
+use App\Http\Navigation\Exceptions\ClientDeclarationError;
 
 /**
  * A full key asked of the client declarations that no installed domain declares, such as a key of a stale route cache.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Text\Data;
 
-use App\Reads\Exceptions\TextVersionUnavailable;
 use App\Support\MarkdownText;
+use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use App\Support\Text\Section;
 use Spatie\LaravelData\Dto;
 

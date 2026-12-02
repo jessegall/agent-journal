@@ -12,7 +12,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\RequestKey;
-use App\Engine\Enums\CommandOriginStatus;
+use App\States\Engine\Enums\CommandOriginStatus;
 use App\States\Exceptions\StateAnswerRefused;
 use App\Support\CommandRegistry;
 use App\Support\StackOperationDeadline;

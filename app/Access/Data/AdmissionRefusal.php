@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Data;
 
 use App\Agents\Data\AgentText;
-use App\CommandRules\Enums\AdmissionRefusalCode;
+use App\Shell\Enums\AdmissionRefusalCode;
 use Spatie\LaravelData\Dto;
 
 /**

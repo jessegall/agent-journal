@@ -7,7 +7,7 @@ namespace App\Bus\CommandMiddleware;
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Exceptions\ReadOnlyWriteRefused;
-use App\Reads\ReadOnlyStretch;
+use App\Support\Reads\ReadOnlyStretch;
 use Closure;
 
 /**

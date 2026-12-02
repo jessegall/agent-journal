@@ -8,8 +8,8 @@ use App\Api\Processes\ProposalReceived;
 use App\Api\Processes\ProposeRulePayload;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
-use App\CommandRules\Declarations\RuleDeclarations;
+use App\Shell\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
+use App\Shell\Declarations\RuleDeclarations;
 
 /**
  * Proposes a rule from its declaration and answers the proposal.

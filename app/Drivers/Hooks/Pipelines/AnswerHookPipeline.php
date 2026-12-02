@@ -20,7 +20,7 @@ use App\Drivers\Hooks\Pipes\Answer\RenderReply;
 use App\Drivers\Hooks\Pipes\Answer\RestoreStack;
 use App\Drivers\Hooks\Pipes\Answer\SaveCall;
 use App\Drivers\Hooks\Pipes\Answer\WalkStack;
-use App\Pipelines\Support\Step;
+use App\Support\Pipelines\Support\Step;
 
 /**
  * Answers one hook call inside its stack transaction: lock the stack, leave with a recorded reply, prepare the call,

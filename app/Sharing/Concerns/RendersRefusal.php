@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Concerns;
 
-use App\Engine\Enums\RefusalCode;
+use App\States\Engine\Enums\RefusalCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

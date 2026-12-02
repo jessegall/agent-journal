@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\CommandRules\Enums\AnalysisLimit;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Lines\ShellSource;
+use App\Shell\Enums\AnalysisLimit;
 
 /**
  * Stops a source nested deeper than the analysis allows, before anything of it is read.

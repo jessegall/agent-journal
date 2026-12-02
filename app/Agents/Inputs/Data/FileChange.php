@@ -6,7 +6,7 @@ namespace App\Agents\Inputs\Data;
 
 use App\Access\Data\Operation;
 use App\Access\Data\ResourceRequest;
-use App\Files\Enums\FileOperation;
+use App\Support\Files\Enums\FileOperation;
 use Spatie\LaravelData\Dto;
 
 final class FileChange extends Dto

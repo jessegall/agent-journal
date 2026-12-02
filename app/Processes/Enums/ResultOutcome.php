@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Enums;
 
-use App\CommandRules\Enums\Outcome;
+use App\Shell\Enums\Outcome;
 
 /**
  * What an assessment concludes about a whole check run: no result, passed, findings, or an empty run its contract

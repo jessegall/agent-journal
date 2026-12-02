@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Bus\Pipes;
 
-use App\Bootstrap\SharedBindingCheck;
 use App\Bus\CommandDeclarations;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Contracts\Pipe;
 use App\Bus\MiddlewareDeclaration;
 use App\Bus\RegisteredMiddleware;
+use App\Bus\Support\Bootstrap\SharedBindingCheck;
 use App\Bus\Support\Exceptions\MiddlewareDeclarationInvalid;
 use App\Bus\Support\Exceptions\MiddlewareListedTwice;
-use App\Engine\Enums\CommandScopeType;
+use App\States\Engine\Enums\CommandScopeType;
 use App\Support\Reflector;
 
 /**

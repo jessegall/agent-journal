@@ -14,7 +14,7 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Concerns\Reflects;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
-use App\Engine\Enums\CommandEffectType;
+use App\States\Engine\Enums\CommandEffectType;
 use App\Support\ReceiptRetention;
 use App\Support\Reflector;
 

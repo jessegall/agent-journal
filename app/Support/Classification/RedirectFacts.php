@@ -7,13 +7,13 @@ namespace App\Support\Classification;
 use App\Access\Data\ClassFact;
 use App\Access\Data\ShellNode;
 use App\Agents\Data\AgentText;
-use App\CommandRules\Data\UnresolvedFact;
-use App\CommandRules\Enums\CommandClass;
-use App\CommandRules\Enums\RedirectType;
-use App\CommandRules\Enums\UnresolvedType;
 use App\Http\Data\Redirect;
 use App\Processes\Data\HereDocument;
 use App\Processes\Data\SyntaxOrigin;
+use App\Shell\Data\UnresolvedFact;
+use App\Shell\Enums\CommandClass;
+use App\Shell\Enums\RedirectType;
+use App\Shell\Enums\UnresolvedType;
 
 /**
  * What a node's redirects do by themselves: < reads its target, > >> >| write it, <>

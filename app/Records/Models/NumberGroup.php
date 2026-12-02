@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
-use App\Engine\Events\NumberGroupRetired;
-use App\Engine\Events\NumberTaken;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Exceptions\NumberLimitReached;
+use App\States\Events\NumberGroupRetired;
+use App\States\Events\NumberTaken;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

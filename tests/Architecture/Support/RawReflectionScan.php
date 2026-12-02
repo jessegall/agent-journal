@@ -27,7 +27,7 @@ final readonly class RawReflectionScan implements FileScan
      * The files that implement the wrapper on native reflection, relative to the project root.
      */
     public const array WRAPPER_FILES = [
-        'app/Engine/Enums/AttributeMatch.php',
+        'app/States/Engine/Enums/AttributeMatch.php',
         'app/Support/Reflection/AttributeEntry.php',
         'app/Support/Reflection/DeclarationAttributes.php',
         'app/Support/DeclaredType.php',

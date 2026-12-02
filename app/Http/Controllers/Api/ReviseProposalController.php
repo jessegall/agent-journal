@@ -8,8 +8,8 @@ use App\Api\Processes\ProposalReceived;
 use App\Api\Processes\ReviseProposalPayload;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\CommandRules\Commands\ReviseRuleProposal\ReviseRuleProposalCommand;
-use App\CommandRules\Declarations\RuleDeclarations;
+use App\Shell\Commands\ReviseRuleProposal\ReviseRuleProposalCommand;
+use App\Shell\Declarations\RuleDeclarations;
 
 /**
  * Revises a proposal from its declaration and answers it.

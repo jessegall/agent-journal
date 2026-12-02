@@ -6,8 +6,8 @@ namespace App\Console\Commands;
 
 use App\Api\Agents\RetireAgentPayload;
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
+use App\Shell\Enums\JournalRouteType;
 use Illuminate\Console\Command;
 
 /**

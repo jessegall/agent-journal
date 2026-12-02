@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Engine\Enums\ReportLineType;
+use App\States\Engine\Enums\ReportLineType;
 use Illuminate\Console\Command;
 use Spatie\LaravelData\Dto;
 

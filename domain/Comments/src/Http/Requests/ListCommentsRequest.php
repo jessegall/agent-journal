@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Comments\Http\Requests;
 
 use App\Http\Requests\RecordTargetRequest;
-use App\Reads\Data\PageSize;
 use App\Support\IdListPage;
+use App\Support\Reads\Data\PageSize;
 
 /**
  * A page of one record's comments, after a comment id when reading on.

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\CommandRules\Enums\WordSegmentType;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\Data\WordSegment;
+use App\Shell\Enums\WordSegmentType;
 use Spatie\LaravelData\Dto;
 
 /**

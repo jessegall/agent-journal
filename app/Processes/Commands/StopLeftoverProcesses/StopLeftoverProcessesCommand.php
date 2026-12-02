@@ -6,7 +6,7 @@ namespace App\Processes\Commands\StopLeftoverProcesses;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\CommandRules\Policies\ProcessAdministrationPolicy;
+use App\Shell\Policies\ProcessAdministrationPolicy;
 use App\Support\Command;
 
 /**

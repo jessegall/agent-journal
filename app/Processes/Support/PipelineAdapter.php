@@ -6,7 +6,7 @@ namespace App\Processes\Support;
 
 use App\Bus\Contracts\Pipe;
 use App\Bus\Contracts\PipelineDefinition;
-use App\Pipelines\Support\PipelineRunner;
+use App\Support\Pipelines\Support\PipelineRunner;
 
 /**
  * A pipe that runs another pipeline: it turns its own input into the inner pipeline's input, runs that pipeline, and

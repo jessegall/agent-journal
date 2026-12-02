@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Console\Commands;
 
 use App\Bus\Attributes\Console\JournalRoute;
-use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
+use App\Shell\Enums\JournalRouteType;
 use Domain\Documents\Api\DocumentApi;
 use Domain\Documents\Console\Concerns\PrintsRecordText;
 use Illuminate\Console\Command;
