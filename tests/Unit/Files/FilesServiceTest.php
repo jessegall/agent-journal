@@ -21,7 +21,7 @@ final class FilesServiceTest extends TestCase
 {
     use UsesTemporaryPlaces;
 
-    public function test_the_application_holds_one_files_for_every_class_that_asks(): void
+    public function test_the_application_holds_one_files_for_every_class_that_requests(): void
     {
         $files = $this->app->make(FilesContract::class);
 

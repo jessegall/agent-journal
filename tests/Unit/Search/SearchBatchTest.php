@@ -124,7 +124,7 @@ final class SearchBatchTest extends TestCase
         SearchBatch::refreshed('v2', $refresh, [$this->searchResult(self::SECOND_ID)]);
     }
 
-    public function test_a_refresh_asks_about_at_most_a_batch_of_candidates(): void
+    public function test_a_refresh_requests_about_at_most_a_batch_of_candidates(): void
     {
         $identity = new HitIdentity('tasks.task', 'tasks.task', self::FIRST_ID);
         $candidates = array_fill(0, SearchQuery::HIT_LIMIT + 1, $identity);

@@ -59,7 +59,7 @@ final readonly class RefreshCandidates
         return $this->original->words;
     }
 
-    public function asks(HitIdentity $identity): bool
+    public function requests(HitIdentity $identity): bool
     {
         return array_any($this->candidates, fn (HitIdentity $candidate) => $candidate->equals($identity));
     }

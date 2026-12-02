@@ -90,3 +90,4 @@ passage	one word for one thing (doc 161): say excerpt
 canceled	spelling (doc 161): say cancelled
 labeled	spelling (doc 161): say labelled
 normalized	spelling (doc 161): say normalised
+asks	vague: say what is requested or waited for (requests, reads, questions)

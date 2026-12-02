@@ -5,18 +5,18 @@ import { ref, watch } from "vue";
  * tabs.
  */
 
-const newChatAsks = ref(0);
-const chatChoiceAsks = ref<{ agentId: string; sessionId: string | null; count: number } | null>(null);
+const newChatRequests = ref(0);
+const chatChoiceRequests = ref<{ agentId: string; sessionId: string | null; count: number } | null>(null);
 
 /**
  * Asks Home's chat bar to choose this agent's chat, so its tabs and the chat window read it together.
  */
 export function requestChatChoice(agentId: string, sessionId: string | null): void {
-    chatChoiceAsks.value = { agentId, sessionId, count: (chatChoiceAsks.value?.count ?? 0) + 1 };
+    chatChoiceRequests.value = { agentId, sessionId, count: (chatChoiceRequests.value?.count ?? 0) + 1 };
 }
 
 export function onChatChoiceRequest(choose: (agentId: string, sessionId: string | null) => void): void {
-    watch(chatChoiceAsks, (ask) => {
+    watch(chatChoiceRequests, (ask) => {
         if (ask !== null) {
             choose(ask.agentId, ask.sessionId);
         }
@@ -24,9 +24,9 @@ export function onChatChoiceRequest(choose: (agentId: string, sessionId: string 
 }
 
 export function requestNewChat(): void {
-    newChatAsks.value++;
+    newChatRequests.value++;
 }
 
 export function onNewChatRequest(open: () => void): void {
-    watch(newChatAsks, open);
+    watch(newChatRequests, open);
 }

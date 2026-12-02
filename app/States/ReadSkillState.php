@@ -8,6 +8,8 @@ use App\Contracts\Events\Event;
 use App\Events\Skills\SkillRead;
 use App\Events\Skills\SkillReadAsked;
 use App\Skills\Contracts\SkillSessionEvent;
+use App\Skills\Values\PendingSkillRead;
+use App\Skills\Values\PendingSkillReads;
 use App\States\Attributes\StateType;
 use App\States\Concerns\ToolBudgetDecisions;
 use App\States\Contracts\Work\UniqueState;
@@ -44,18 +46,16 @@ final class ReadSkillState extends AgentState implements UniqueState
     private array $skillKeys = [];
 
     /**
-     * Each ask still waiting for its read, in the order asked: the ask and skill, and the moment it was asked.
-     *
-     * @var list<array{ask: string, skill: string, askedAt: int}>
+     * Each request still waiting for its read, in the order it was made.
      */
-    private array $pendingAsks = [];
+    private PendingSkillReads $pendingRequests;
 
     /**
      * The asks already fulfilled, so a late copy of one never asks again.
      *
      * @var list<string>
      */
-    private array $fulfilledAsks = [];
+    private array $fulfilledRequests = [];
 
     private int $toolUses = 0;
 
@@ -69,6 +69,7 @@ final class ReadSkillState extends AgentState implements UniqueState
     public function __construct(SessionStart $start)
     {
         $this->sessionId = $start->target->sessionId;
+        $this->pendingRequests = new PendingSkillReads();
     }
 
     public function subject(): SubjectReference
@@ -130,20 +131,18 @@ final class ReadSkillState extends AgentState implements UniqueState
         foreach ($event->skillKeys as $skillKey) {
             $ask = "{$event->askId}:{$skillKey}";
 
-            $isKnown = in_array($ask, array_column($this->pendingAsks, 'ask'), true)
-                || in_array($ask, $this->fulfilledAsks, true);
+            $isKnown = $this->pendingRequests->holds($ask)
+                || in_array($ask, $this->fulfilledRequests, true);
 
             if (! $isKnown) {
-                $this->pendingAsks[] = [
-                    'ask' => $ask,
-                    'skill' => $skillKey,
-                    'askedAt' => $event->askedAtMicroseconds,
-                ];
+                $this->pendingRequests = $this->pendingRequests->adding(
+                    new PendingSkillRead($ask, $skillKey, $event->askedAtMicroseconds),
+                );
             }
         }
 
         $before = $this->skillKeys;
-        $this->skillKeys = $this->pendingSkills();
+        $this->skillKeys = $this->pendingRequests->skills();
 
         if (array_diff($this->skillKeys, $before) !== []) {
             $this->toolUses = 0;
@@ -156,33 +155,14 @@ final class ReadSkillState extends AgentState implements UniqueState
      */
     public function onSkillRead(SkillRead $event): void
     {
-        $waiting = [];
-
-        foreach ($this->pendingAsks as $pending) {
-            if ($pending['skill'] !== $event->skillKey || $pending['askedAt'] > $event->readAtMicroseconds) {
-                $waiting[] = $pending;
-
-                continue;
-            }
-
-            $this->fulfilledAsks = array_slice([...$this->fulfilledAsks, $pending['ask']], -self::REMEMBERED_ASK_LIMIT);
-        }
-
-        $this->pendingAsks = $waiting;
-        $this->skillKeys = $this->pendingSkills();
+        $readAt = $event->readAtMicroseconds;
+        $fulfilled = [...$this->fulfilledRequests, ...$this->pendingRequests->answeredBy($event->skillKey, $readAt)];
+        $this->fulfilledRequests = array_slice($fulfilled, -self::REMEMBERED_ASK_LIMIT);
+        $this->pendingRequests = $this->pendingRequests->withoutAnsweredBy($event->skillKey, $readAt);
+        $this->skillKeys = $this->pendingRequests->skills();
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The skills of the asks still waiting, each once, in the order they were asked.
-     *
-     * @return list<string>
-     */
-    private function pendingSkills(): array
-    {
-        return array_values(array_unique(array_column($this->pendingAsks, 'skill')));
-    }
 
     private function mustActNow(): bool
     {

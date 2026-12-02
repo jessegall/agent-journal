@@ -15,7 +15,7 @@ use PhpOption\Some;
  */
 final class FollowInstructionState extends AgentState
 {
-    public int $instructionAsks = 0;
+    public int $instructionRequests = 0;
 
     public function __construct(private readonly bool $isWaiting, private readonly string $words) {}
 
@@ -34,7 +34,7 @@ final class FollowInstructionState extends AgentState
      */
     public function instruction(): Option
     {
-        $this->instructionAsks++;
+        $this->instructionRequests++;
 
         return new Some(AgentText::of('core.skills.read_now', ['skills' => $this->words]));
     }

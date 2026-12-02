@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
  * The one place that asks an agent to read skills whole: it puts the reading state on the agent's stack, which stays
  * as it is while one is active, and says which skills it takes on. An empty list asks nothing.
  */
-final readonly class SkillReadAsks
+final readonly class SkillReadRequests
 {
     public function __construct(
         private AgentStacks $stacks,

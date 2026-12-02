@@ -45,7 +45,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/Skills/SkillReadAsks.php',
+            'app/Skills/SkillReadRequests.php',
         ],
     ],
     SkillGenerationRetired::class => [
