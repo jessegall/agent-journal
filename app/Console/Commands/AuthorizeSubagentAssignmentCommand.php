@@ -27,6 +27,7 @@ final class AuthorizeSubagentAssignmentCommand extends Command
             (string) $this->argument('agent'),
             (string) $this->argument('message'),
         ));
+
         $assignment = SubagentAssignment::query()->findOrFail($assignmentId);
 
         $this->line("Assignment {$assignment->id} is open until {$assignment->deadline_at->toIso8601String()}.");

@@ -72,6 +72,7 @@ final class TaskGetTest extends GuardedRouteEntryTestCase
     public function test_a_skipped_wait_names_who_skipped_it_and_the_status_of_its_task(): void
     {
         $journal = $this->journal->owner()->installProfiles();
+
         $tasks = $journal->fixtures(TaskFixtures::class)
             ->taskIn('Design', TaskStatus::Open)
             ->taskIn('Ship', TaskStatus::Open)
