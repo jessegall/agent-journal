@@ -24,10 +24,12 @@ use App\Support\ActorReference;
 use App\Values\DelegationPolicy;
 use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
+use Illuminate\Container\Attributes\Config;
 
 /**
- * Admits a root's delegated job under its owner's open assignment and the limits its session froze, then keeps the
- * fresh read-only child, the pair's inbox, the brief as its first message and the job, all in the caller's transaction.
+ * Admits a root's delegated job while delegation is switched on, under its owner's open assignment and the limits its
+ * session froze, then keeps the fresh read-only child, the pair's inbox, the brief and the job in the caller's
+ * transaction.
  */
 final readonly class SubagentAdmissionService
 {
@@ -36,6 +38,8 @@ final readonly class SubagentAdmissionService
         private ProfileResolver $profiles,
         private PersonalInboxProvisioner $personalInboxes,
         private InboxAddresses $inboxes,
+        #[Config('journal.agents.delegation')]
+        private bool $isDelegationOn,
     ) {}
 
     /**
@@ -43,6 +47,10 @@ final readonly class SubagentAdmissionService
      */
     public function admit(Agent $parent, AgentSession $issuing, StartSubagentCommand $command): SubagentJob
     {
+        if (! $this->isDelegationOn) {
+            throw SubagentStartRefused::delegationOff();
+        }
+
         $rights = $this->policies->policyFor($issuing->id)->delegationRights();
         $profile = $this->profiles->snapshotFor(ProfileKey::from($command->profileKey));
 

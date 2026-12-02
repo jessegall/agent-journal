@@ -144,6 +144,12 @@ return [
         | token may travel to it without HTTPS, as to this machine.
         */
         'private_journal_url' => (string) env('AGENTS_JOURNAL_URL', 'http://app:8000'),
+
+        /*
+        | Whether a root agent may delegate jobs through agents_start. It ships off and is switched on only for the host
+        | and driver that passed the first read-only child's checkpoint (doc 192); off, every start is refused.
+        */
+        'delegation' => (bool) env('AGENTS_DELEGATION', false),
     ],
 
     'engine' => [

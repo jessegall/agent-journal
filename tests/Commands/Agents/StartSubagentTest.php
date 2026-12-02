@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Agents\Commands\AuthorizeSubagentAssignment\AuthorizeSubagentAssignmentCommand;
+use App\Agents\Commands\ReadSubagentResult\ReadSubagentResultCommand;
 use App\Agents\Commands\StartSubagent\StartSubagentCommand;
+use App\Agents\Commands\SubmitSubagentReport\SubmitSubagentReportCommand;
 use App\Agents\Data\StartedSubagentData;
+use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Exceptions\SubagentStartRefused;
 use App\Agents\Jobs\OpenSubagentSession;
 use App\Models\Agents\Agent;
@@ -27,9 +31,9 @@ use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
 
 /**
- * A root agent delegates a job under its owner's open assignment: the fresh child sits one level below it, the brief
- * is the pair's first message, the parent waits on the job and the child's session starts after the commit; a
- * profile it may not delegate to, a missing assignment and a reached limit are refused.
+ * A root delegates under its owner's leave: a fresh child one level below it gets the brief, the parent waits and the
+ * job runs through to the parent's result; a profile it may not delegate to, a missing assignment, a reached limit
+ * and delegation switched off are refused.
  */
 #[TestsCommand(StartSubagentCommand::class)]
 final class StartSubagentTest extends TestCase
@@ -40,6 +44,8 @@ final class StartSubagentTest extends TestCase
 
     private const string BRIEF = 'Read the code and report what you find.';
 
+    private const string REPORT = 'The code reads as described.';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -47,11 +53,11 @@ final class StartSubagentTest extends TestCase
         $rights = new DelegationPolicy(['agent'], directLimit: 1);
         $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: $rights);
         $this->journal->owner()->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead');
-        Bus::fake([OpenSubagentSession::class]);
     }
 
     public function test_a_root_delegates_a_fresh_child_with_its_brief_and_waits_on_the_job(): void
     {
+        Bus::fake([OpenSubagentSession::class]);
         $this->authorize();
 
         $started = $this->start('Reader');
@@ -92,6 +98,36 @@ final class StartSubagentTest extends TestCase
         $this->expectExceptionObject(SubagentStartRefused::limitReached('direct children', 1, 1));
 
         $this->start('Second reader');
+    }
+
+    public function test_with_delegation_switched_off_every_start_is_refused(): void
+    {
+        $this->authorize();
+        config(['journal.agents.delegation' => false]);
+        $this->expectExceptionObject(SubagentStartRefused::delegationOff());
+
+        $this->start('Reader');
+    }
+
+    public function test_the_owners_leave_carries_a_job_through_to_the_parents_result(): void
+    {
+        $this->journal->sharedInbox('Owner', 'Lead');
+        $ownerInbox = $this->journal->sharedInboxOf('Owner', 'Lead');
+        $leave = $this->journal->postMessage('Owner', $ownerInbox, 'Delegate the reading.');
+        $assignmentId = $this->journal->asOwner(
+            new AuthorizeSubagentAssignmentCommand($this->journal->agentCalled('Lead')->id, $leave->id),
+        );
+        $this->journal->delegatedJob('Lead', 'Reader', self::BRIEF);
+        $job = $this->journal->jobOf('Reader');
+
+        $this->journal->runAs('Reader', new SubmitSubagentReportCommand($job->id, self::REPORT));
+        $result = $this->journal->runAs('Lead', new ReadSubagentResultCommand($job->id));
+
+        $this->assertSame($assignmentId, $job->assignment_id);
+        $this->assertSame(
+            [SubagentOutcomeType::Reported->value, self::REPORT],
+            [$result->outcome, $result->reportBody],
+        );
     }
 
     private function start(string $name): StartedSubagentData

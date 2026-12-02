@@ -12,6 +12,11 @@ use RuntimeException;
  */
 final class SubagentStartRefused extends RuntimeException implements CommandRefusal
 {
+    public static function delegationOff(): self
+    {
+        return new self('Delegation through the journal is switched off on this installation.');
+    }
+
     public static function profileNotDelegable(string $profileKey): self
     {
         return new self("Your profile may not delegate to profile {$profileKey}.");
@@ -19,7 +24,7 @@ final class SubagentStartRefused extends RuntimeException implements CommandRefu
 
     public static function noOpenAssignment(string $rootId): self
     {
-        return new self("Root agent {$rootId} holds no open assignment from its owner: ask the owner to authorize one.");
+        return new self("Root agent {$rootId} holds no open assignment: ask its owner to authorize one.");
     }
 
     public static function nestedNotAdmitted(string $agentId): self
