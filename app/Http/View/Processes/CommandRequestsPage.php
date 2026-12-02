@@ -43,7 +43,9 @@ final class CommandRequestsPage extends Data
 
     public readonly Lazy|RequestList $requests;
 
-    /** @var list<ClassificationRuleRowData> */
+    /**
+     * @var list<ClassificationRuleRowData>
+     */
     #[DataCollectionOf(ClassificationRuleRowData::class)]
     public readonly Lazy|array $rules;
 

@@ -41,10 +41,14 @@ final class PlansPage extends Data
 
     public readonly Lazy|PlanListView $plans;
 
-    /** Whether an agent can plan new work after asking a few questions. */
+    /**
+     * Whether an agent can plan new work after asking a few questions.
+     */
     public readonly bool $canDraft;
 
-    /** @var list<PlanType> */
+    /**
+     * @var list<PlanType>
+     */
     public readonly array $types;
 
     public readonly Lazy|PlanReaderView|null $reader;

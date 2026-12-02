@@ -27,7 +27,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProjectsPage extends Data
 {
-    /** @var list<ProjectData> */
+    /**
+     * @var list<ProjectData>
+     */
     #[DataCollectionOf(ProjectData::class)]
     public readonly Lazy|array $projects;
 
@@ -39,7 +41,9 @@ final class ProjectsPage extends Data
     #[DataCollectionOf(ProjectExportRowData::class)]
     public readonly Lazy|array $exports;
 
-    /** @var list<ProjectData>|null */
+    /**
+     * @var list<ProjectData>|null
+     */
     #[Hidden]
     private array|null $listed = null;
 

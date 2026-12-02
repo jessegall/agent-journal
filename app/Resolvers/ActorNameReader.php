@@ -47,7 +47,9 @@ final readonly class ActorNameReader implements AssigneeResolverContract
         return $names;
     }
 
-    /** @return CursorPage<AssigneeName> */
+    /**
+     * @return CursorPage<AssigneeName>
+     */
     public function eligible(string $type, IdListPage $page): CursorPage
     {
         return $this->providers->assigneeProvider($type)->eligible($page);

@@ -20,6 +20,6 @@ final readonly class OwnerCommands implements OwnerCommandsContract
 
     public function run(Command $command): mixed
     {
-        return $this->owner->within(fn (): mixed => $this->commands->run($command));
+        return $this->owner->within(fn () => $this->commands->run($command));
     }
 }

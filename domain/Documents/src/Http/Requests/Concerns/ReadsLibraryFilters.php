@@ -14,7 +14,9 @@ trait ReadsLibraryFilters
 {
     use ReadsOptionalText;
 
-    /** @return array<string, list<mixed>> */
+    /**
+     * @return array<string, list<mixed>>
+     */
     protected function libraryRules(): array
     {
         return [

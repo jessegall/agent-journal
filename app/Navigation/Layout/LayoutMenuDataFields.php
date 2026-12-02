@@ -12,7 +12,9 @@ final class LayoutMenuDataFields
 
     private string $label;
 
-    /** @var list<LayoutMenuGroupData> */
+    /**
+     * @var list<LayoutMenuGroupData>
+     */
     private array $groups;
 
     public function key(string $key): self
@@ -29,7 +31,9 @@ final class LayoutMenuDataFields
         return $this;
     }
 
-    /** @param list<LayoutMenuGroupData> $groups */
+    /**
+     * @param  list<LayoutMenuGroupData>  $groups
+     */
     public function groups(array $groups): self
     {
         $this->groups = $groups;

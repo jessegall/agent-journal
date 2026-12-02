@@ -17,7 +17,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PhaseReaderData extends Data
 {
-    /** @use Buildable<PhaseReaderDataFields> */
+    /**
+     * @use Buildable<PhaseReaderDataFields>
+     */
     use Buildable;
 
     protected const string FIELDS = PhaseReaderDataFields::class;

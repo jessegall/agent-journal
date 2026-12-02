@@ -112,7 +112,9 @@ final class AppContextData extends Data
      */
     public readonly Lazy|ProjectLocationPageData|Optional $startLocations;
 
-    /** @var Option<CurrentUser> */
+    /**
+     * @var Option<CurrentUser>
+     */
     private readonly Option $user;
 
     private readonly ViewerType $type;

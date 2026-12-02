@@ -43,6 +43,6 @@ final readonly class InboxMembers
      */
     private static function namesOf(array $actors): array
     {
-        return array_map(static fn (ActorReference $actor): string => $actor->text(), $actors);
+        return array_map(static fn (ActorReference $actor) => $actor->text(), $actors);
     }
 }

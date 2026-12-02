@@ -118,7 +118,7 @@ final class AgentRunningTool extends JournalModel implements ReadableModel
      */
     protected function changedAtText(): Attribute
     {
-        return Accessor::get(fn (): string => $this->changed_at->setTimezone('UTC')->format(self::CHANGED_AT_FORMAT));
+        return Accessor::get(fn () => $this->changed_at->setTimezone('UTC')->format(self::CHANGED_AT_FORMAT));
     }
 
     // ----------[ Queries ]----------

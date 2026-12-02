@@ -13,10 +13,14 @@ final class SharePreviewDataFields
 
     private string $rootTitle;
 
-    /** @var list<ShareCandidateData> */
+    /**
+     * @var list<ShareCandidateData>
+     */
     private array $candidates;
 
-    /** @var list<RootShareData> */
+    /**
+     * @var list<RootShareData>
+     */
     private array $openProposals;
 
     private SavedSharePreviewData|Optional $savedPreview;
@@ -43,7 +47,9 @@ final class SharePreviewDataFields
         return $this;
     }
 
-    /** @param list<ShareCandidateData> $candidates */
+    /**
+     * @param  list<ShareCandidateData>  $candidates
+     */
     public function candidates(array $candidates): self
     {
         $this->candidates = $candidates;
@@ -51,7 +57,9 @@ final class SharePreviewDataFields
         return $this;
     }
 
-    /** @param  list<RootShareData>  $proposals */
+    /**
+     * @param  list<RootShareData>  $proposals
+     */
     public function openProposals(array $proposals): self
     {
         $this->openProposals = $proposals;

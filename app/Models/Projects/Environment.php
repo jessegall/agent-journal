@@ -83,7 +83,7 @@ final class Environment extends JournalModel implements ProjectOwned, ReadableMo
      */
     protected function installationWorkspace(): Attribute
     {
-        return Accessor::get(fn (): ProjectWorkspace => new ProjectWorkspace(
+        return Accessor::get(fn () => new ProjectWorkspace(
             $this->project_id,
             $this->id,
             ProjectSourceType::Installation,

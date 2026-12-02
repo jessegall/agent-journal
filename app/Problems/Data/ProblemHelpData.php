@@ -16,7 +16,9 @@ final class ProblemHelpData extends Data
 {
     public function __construct(
         public readonly string $readKey,
-        /** @var list<ProblemRecipientData> */
+        /**
+         * @var list<ProblemRecipientData>
+         */
         #[DataCollectionOf(ProblemRecipientData::class)]
         public readonly array $recipients,
         public readonly string|null $next,

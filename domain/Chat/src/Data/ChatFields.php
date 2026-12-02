@@ -9,14 +9,18 @@ use Spatie\LaravelData\Optional;
 
 abstract class ChatFields
 {
-    /** @var list<AgentOptionData> */
+    /**
+     * @var list<AgentOptionData>
+     */
     private array $agents;
 
     private string|Optional $selectedAgentId;
 
     private ConversationData|Optional $conversation;
 
-    /** @var list<ChatSummaryData> */
+    /**
+     * @var list<ChatSummaryData>
+     */
     private array $chats = [];
 
     private bool $canCreateChats = false;
@@ -27,7 +31,9 @@ abstract class ChatFields
 
     private AgentPageCursorData|null $nextAgents = null;
 
-    /** Starts with optional selection and conversation data absent. */
+    /**
+     * Starts with optional selection and conversation data absent.
+     */
     public function __construct()
     {
         $this->addAccountAddress = new Optional();
@@ -36,7 +42,9 @@ abstract class ChatFields
         $this->selectedInboxId = new Optional();
     }
 
-    /** @param list<AgentOptionData> $agents */
+    /**
+     * @param  list<AgentOptionData>  $agents
+     */
     public function agents(array $agents): static
     {
         $this->agents = $agents;
@@ -44,7 +52,9 @@ abstract class ChatFields
         return $this;
     }
 
-    /** The agent selected in the current visit. */
+    /**
+     * The agent selected in the current visit.
+     */
     public function selectedAgentId(string|Optional $agentId): static
     {
         $this->selectedAgentId = $agentId;
@@ -52,7 +62,9 @@ abstract class ChatFields
         return $this;
     }
 
-    /** The conversation selected for the current visit. */
+    /**
+     * The conversation selected for the current visit.
+     */
     public function conversation(ConversationData|Optional $conversation): static
     {
         $this->conversation = $conversation;
@@ -60,7 +72,9 @@ abstract class ChatFields
         return $this;
     }
 
-    /** @param list<ChatSummaryData> $chats */
+    /**
+     * @param  list<ChatSummaryData>  $chats
+     */
     public function chats(array $chats): static
     {
         $this->chats = $chats;
@@ -68,7 +82,9 @@ abstract class ChatFields
         return $this;
     }
 
-    /** Whether the viewer can open another conversation. */
+    /**
+     * Whether the viewer can open another conversation.
+     */
     public function canCreateChats(bool $canCreateChats): static
     {
         $this->canCreateChats = $canCreateChats;
@@ -76,7 +92,9 @@ abstract class ChatFields
         return $this;
     }
 
-    /** The inbox selected in the current visit. */
+    /**
+     * The inbox selected in the current visit.
+     */
     public function selectedInboxId(string|Optional $inboxId): static
     {
         $this->selectedInboxId = $inboxId;
@@ -84,7 +102,9 @@ abstract class ChatFields
         return $this;
     }
 
-    /** Where the account wizard opens, given only while no account is signed in. */
+    /**
+     * Where the account wizard opens, given only while no account is signed in.
+     */
     public function addAccountAddress(string|Optional $address): static
     {
         $this->addAccountAddress = $address;
@@ -92,7 +112,9 @@ abstract class ChatFields
         return $this;
     }
 
-    /** The cursor available when more agent choices remain. */
+    /**
+     * The cursor available when more agent choices remain.
+     */
     public function nextAgents(AgentPageCursorData|null $agents): static
     {
         $this->nextAgents = $agents;

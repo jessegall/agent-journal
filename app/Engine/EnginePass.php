@@ -45,10 +45,10 @@ final readonly class EnginePass
      */
     public function run(callable $work): mixed
     {
-        return $this->scope->fresh(fn (): mixed => $this->scope->binding(
+        return $this->scope->fresh(fn () => $this->scope->binding(
             StackOperationDeadline::class,
             $this->passDeadline($this->clock->nanoseconds()),
-            fn (): mixed => $this->runMeasured($work),
+            fn () => $this->runMeasured($work),
         ));
     }
 
@@ -67,7 +67,7 @@ final readonly class EnginePass
             return $this->app->make(CurrentActorSetter::class)->within(
                 ActorReference::of(new SystemActor()),
                 new TrustedEntryAuthority('engine pass'),
-                fn (): mixed => $this->app->make(CommandEntrance::class)
+                fn () => $this->app->make(CommandEntrance::class)
                     ->through(CommandEntry::EngineCleanup, $work(...)),
             );
         } finally {

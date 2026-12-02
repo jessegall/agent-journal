@@ -42,7 +42,7 @@ abstract class JournalWriteTool extends JournalTool
 
             return $key->within(
                 $arguments->text('request_key'),
-                fn (): ToolResult => $this->present($bus->run($this->command($arguments))),
+                fn () => $this->present($bus->run($this->command($arguments))),
             );
         });
     }

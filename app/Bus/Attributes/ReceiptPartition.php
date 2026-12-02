@@ -28,7 +28,7 @@ final readonly class ReceiptPartition
      */
     public function of(Command $command): string
     {
-        $values = array_map(fn (string $property): mixed => self::plain($command->{$property}), $this->properties);
+        $values = array_map(fn (string $property) => self::plain($command->{$property}), $this->properties);
 
         return $command::class.':'.json_encode($values, JSON_THROW_ON_ERROR);
     }

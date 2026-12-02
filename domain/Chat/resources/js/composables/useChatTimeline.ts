@@ -170,7 +170,7 @@ export function useChatTimeline(
     }, RUNNING_CARD_READ_MS);
     onBeforeUnmount(() => clearInterval(runningRead));
 
-    const isFromAnother = (entry: ChatEntryData): boolean => entry.author !== conversation.value?.viewer;
+    const isFromAnother = (entry: ChatEntryData) => entry.author !== conversation.value?.viewer;
     const unreadShown = computed(() =>
         entries.value.flatMap((entry) => {
             const message = entry.message;

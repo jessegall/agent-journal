@@ -66,7 +66,9 @@ final class CommandEntrance
      */
     public function opened(): Option
     {
-        /** @var Option<CommandEntry> $entry */
+        /**
+         * @var Option<CommandEntry> $entry
+         */
         $entry = Option::fromValue($this->entryStack[array_key_last($this->entryStack) ?? -1] ?? null);
 
         return $entry;

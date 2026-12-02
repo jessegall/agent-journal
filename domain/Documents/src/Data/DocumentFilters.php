@@ -43,7 +43,9 @@ final class DocumentFilters extends Data
      */
     public function searchWords(): Option
     {
-        /** @var Option<string> $words */
+        /**
+         * @var Option<string> $words
+         */
         $words = Option::fromValue($this->query);
 
         return $words->filter(fn (string $words) => trim($words) !== '');

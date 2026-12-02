@@ -11,7 +11,9 @@ final class ListRecordsRequest extends FormRequest
 {
     use ReadsLibraryFilters;
 
-    /** @return array<string, list<mixed>> */
+    /**
+     * @return array<string, list<mixed>>
+     */
     public function rules(): array
     {
         return $this->libraryRules();

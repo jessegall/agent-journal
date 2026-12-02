@@ -18,7 +18,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SharePreviewData extends Data
 {
-    /** @use Buildable<SharePreviewDataFields> */
+    /**
+     * @use Buildable<SharePreviewDataFields>
+     */
     use Buildable;
 
     protected const string FIELDS = SharePreviewDataFields::class;

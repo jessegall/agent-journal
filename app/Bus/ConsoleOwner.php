@@ -55,6 +55,6 @@ final readonly class ConsoleOwner
     {
         $key = $requestKey ?? (string) Str::ulid();
 
-        return $this->within(fn (): mixed => $this->key->within($key, fn (): mixed => $work($key)));
+        return $this->within(fn () => $this->key->within($key, fn () => $work($key)));
     }
 }

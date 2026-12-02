@@ -10,9 +10,13 @@ use Attribute;
 #[Attribute(Attribute::TARGET_CLASS | Attribute::TARGET_PROPERTY)]
 final readonly class Live
 {
-    /** The events of an agent's activity, which a window that shows it also listens for. */
+    /**
+     * The events of an agent's activity, which a window that shows it also listens for.
+     */
     public const array AGENT_ACTIVITY = [AgentActivityChanged::class];
 
-    /** @param list<class-string> $events */
+    /**
+     * @param  list<class-string>  $events
+     */
     public function __construct(public array $events = []) {}
 }

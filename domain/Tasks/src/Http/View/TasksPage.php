@@ -32,7 +32,9 @@ final class TasksPage extends Data
 
     public readonly Lazy|TaskListView $tasks;
 
-    /** Whether an agent can plan a new task after asking a few questions. */
+    /**
+     * Whether an agent can plan a new task after asking a few questions.
+     */
     public readonly bool $canDraft;
 
     public readonly Lazy|TaskReaderView|null $reader;

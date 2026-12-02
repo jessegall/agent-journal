@@ -39,7 +39,9 @@ final class AgentStartChoice extends JournalModel implements ReadableModel
 
     // ----------[ Constructors ]----------
 
-    /** Makes a row for the agent's first selected start, at the effort it was given or the profile's default. */
+    /**
+     * Makes a row for the agent's first selected start, at the effort it was given or the profile's default.
+     */
     public static function create(
         string $agentId,
         string $driver,
@@ -57,7 +59,9 @@ final class AgentStartChoice extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
-    /** Replaces the driver, model and account of the agent's next start; the effort it was given stays. */
+    /**
+     * Replaces the driver, model and account of the agent's next start; the effort it was given stays.
+     */
     public function choose(string $driver, string $model, ChosenAccount|null $account): void
     {
         $this->driver = $driver;

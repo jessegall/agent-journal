@@ -6,7 +6,9 @@ namespace App\Events\Sessions;
 
 use App\Sessions\Contracts\AgentProjectEvent;
 
-/** The agent works in another project now, whose folder in a start's container is the one named. */
+/**
+ * The agent works in another project now, whose folder in a start's container is the one named.
+ */
 final readonly class AgentProjectAssigned implements AgentProjectEvent
 {
     public function __construct(

@@ -36,7 +36,9 @@ final readonly class ReminderReader
         return new ReminderList(array_values($cards->all()), $page, self::PER_PAGE, $total);
     }
 
-    /** @return Builder<Reminder> */
+    /**
+     * @return Builder<Reminder>
+     */
     private function ordered(): Builder
     {
         $this->authorizer->authorize(ReminderPolicy::class, Reminder::class, AccessType::Read);

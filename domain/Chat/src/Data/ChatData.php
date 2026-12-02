@@ -11,7 +11,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatData extends Data
 {
-    /** @use Buildable<ChatDataFields> */
+    /**
+     * @use Buildable<ChatDataFields>
+     */
     use Buildable;
 
     use ChatProperties;

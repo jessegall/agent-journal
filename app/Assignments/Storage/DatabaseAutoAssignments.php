@@ -66,13 +66,17 @@ final readonly class DatabaseAutoAssignments implements AutoAssignmentResolver, 
         return $this->statuses->of($row);
     }
 
-    /** @return CursorPage<AutoAssignmentFact> */
+    /**
+     * @return CursorPage<AutoAssignmentFact>
+     */
     public function enabled(IdListPage $page): CursorPage
     {
         return AutoAssignment::resolveEnabledPage($page);
     }
 
-    /** @return CursorPage<AutoAssignmentFact> */
+    /**
+     * @return CursorPage<AutoAssignmentFact>
+     */
     public function listFor(ActorReference $actor, IdListPage $page): CursorPage
     {
         return AutoAssignment::resolvePageFor($actor, $page);
