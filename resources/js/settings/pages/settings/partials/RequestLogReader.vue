@@ -8,7 +8,7 @@ import { load, LoaderCancelled, settingsRequestLog, settingsRequestLogEntry } fr
 import type { RequestLogEntryData, RequestLogPageData, RequestLogPageInput, RequestLogRowData } from "@generated/types/settings";
 import { computed, onBeforeUnmount, reactive, ref, useTemplateRef, watch } from "vue";
 import RequestLogDetail from "./RequestLogDetail.vue";
-import { count, milliseconds, timeOfDayToTheMillisecond } from "@library/format";
+import { count, milliseconds, timeOfDayToTheSecond } from "@library/format";
 import { actorLabel, statusTone } from "./requestLog";
 
 /**
@@ -131,7 +131,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
 
 <template>
     <section class="flex h-full min-h-0 flex-col" data-setting-reader="request-log">
-        <header class="flex items-start gap-3 px-4 pt-4 pb-2">
+        <header class="flex shrink-0 items-start gap-3 px-4 pt-4 pb-2">
             <div class="flex-1">
                 <h2 class="text-[15px] font-semibold">Request log</h2>
                 <p class="text-xs text-text-2">Newest first. Secrets are masked and big bodies cut before they are kept.</p>
@@ -140,7 +140,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
                 {{ isPaused ? "Go live" : "Pause" }}
             </Button>
         </header>
-        <div class="flex flex-wrap items-center gap-2 border-b border-line px-4 pb-2">
+        <div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-4 pb-2">
             <SegmentedControl v-model="filters.statusClass" label="Status" :items="STATUS_CLASSES" />
             <Select v-model="filters.method" :options="METHODS" placeholder="Method" aria-label="Method" />
             <Input v-model="filters.search" type="search" placeholder="Path or route" aria-label="Path or route" class="min-w-40 flex-1" />
@@ -204,12 +204,14 @@ onBeforeUnmount(() => window.clearInterval(timer));
                     <table class="w-full text-xs">
                         <thead class="sticky top-0 bg-bg text-left text-badge text-text-3">
                             <tr>
-                                <th class="px-3 py-2 font-medium">Time</th>
-                                <th class="px-2 py-2 font-medium">Method</th>
+                                <th class="w-px px-3 py-2 font-medium whitespace-nowrap">Time</th>
+                                <th class="w-px px-2 py-2 font-medium whitespace-nowrap">Method</th>
                                 <th class="px-2 py-2 font-medium">Path</th>
-                                <th class="px-2 py-2 font-medium">Status</th>
-                                <th class="px-2 py-2 text-right font-medium">Duration</th>
-                                <th class="px-3 py-2 font-medium">Actor</th>
+                                <th class="w-px px-2 py-2 font-medium whitespace-nowrap">Status</th>
+                                <th class="w-px px-2 py-2 text-right font-medium whitespace-nowrap">Duration</th>
+                                <template v-if="opened === null">
+                                    <th class="w-px px-3 py-2 font-medium whitespace-nowrap">Actor</th>
+                                </template>
                             </tr>
                         </thead>
                         <tbody>
@@ -218,24 +220,21 @@ onBeforeUnmount(() => window.clearInterval(timer));
                                     :class="['cursor-pointer border-t border-line hover:bg-hover', opened?.row.id === row.id ? 'bg-sel' : '']"
                                     @click="open(row)"
                                 >
-                                    <td class="px-3 py-2 font-mono text-text-2 tabular-nums">{{ timeOfDayToTheMillisecond(row.createdAt) }}</td>
-                                    <td class="px-2 py-2 font-mono">{{ row.method }}</td>
-                                    <td class="max-w-0 px-2 py-2">
-                                        <div class="truncate font-mono">{{ row.path }}</div>
-                                        <template v-if="row.routeName">
-                                            <div class="truncate text-[11px] text-text-3">{{ row.routeName }}</div>
-                                        </template>
-                                    </td>
-                                    <td :class="['px-2 py-2 font-semibold tabular-nums', statusTone(row.status)]">{{ row.status }}</td>
+                                    <td class="px-3 py-2 font-mono whitespace-nowrap text-text-2 tabular-nums">{{ timeOfDayToTheSecond(row.createdAt) }}</td>
+                                    <td class="px-2 py-2 font-mono whitespace-nowrap">{{ row.method }}</td>
+                                    <td class="max-w-0 truncate px-2 py-2 font-mono">{{ row.path }}</td>
+                                    <td :class="['px-2 py-2 font-semibold whitespace-nowrap tabular-nums', statusTone(row.status)]">{{ row.status }}</td>
                                     <td
                                         :class="[
-                                            'px-2 py-2 text-right tabular-nums',
+                                            'px-2 py-2 text-right whitespace-nowrap tabular-nums',
                                             row.durationMs > page.slowMs ? 'font-medium text-warn' : 'text-text-2',
                                         ]"
                                     >
                                         {{ milliseconds(row.durationMs) }}
                                     </td>
-                                    <td :class="['px-3 py-2', row.actorType === null ? 'text-text-4' : '']">{{ actorLabel(row) }}</td>
+                                    <template v-if="opened === null">
+                                        <td :class="['px-3 py-2 whitespace-nowrap', row.actorType === null ? 'text-text-4' : '']">{{ actorLabel(row) }}</td>
+                                    </template>
                                 </tr>
                             </template>
                         </tbody>

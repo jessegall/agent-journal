@@ -5,7 +5,7 @@ import MaskedMark from "@library/MaskedMark";
 import Tabs from "@library/Tabs";
 import type { RequestLogEntryData } from "@generated/types/settings";
 import { computed, ref } from "vue";
-import { count, milliseconds, timeOfDayToTheMillisecond } from "@library/format";
+import { count, milliseconds, timeOfDayToTheSecond } from "@library/format";
 import { actorLabel, statusTone } from "./requestLog";
 import { useCopy } from "@library/clipboard";
 
@@ -35,8 +35,8 @@ function copyWhole(): void {
 </script>
 
 <template>
-    <aside class="flex w-full flex-col border-l border-line md:w-[470px]" data-request-detail>
-        <header class="flex flex-col gap-1 border-b border-line px-3 py-2">
+    <aside class="flex min-h-0 w-full flex-col overflow-y-auto border-l border-line md:w-[470px]" data-request-detail>
+        <header class="sticky top-0 z-10 flex flex-col gap-1 border-b border-line bg-bg px-3 py-2">
             <div class="flex items-center gap-2">
                 <b class="min-w-0 flex-1 font-mono font-medium break-all">{{ row.method }} {{ row.path }}</b>
                 <Button variant="word" size="sm" @click="copyWhole">Copy request</Button>
@@ -45,7 +45,7 @@ function copyWhole(): void {
             <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-2">
                 <span :class="['rounded border px-1.5 font-semibold', statusTone(row.status)]">{{ row.status }}</span>
                 <span>{{ milliseconds(row.durationMs) }}</span>
-                <span class="font-mono">{{ timeOfDayToTheMillisecond(row.createdAt) }}</span>
+                <span class="font-mono">{{ timeOfDayToTheSecond(row.createdAt) }}</span>
                 <span>{{ actorLabel(row) }}</span>
             </div>
             <template v-if="row.routeName">
@@ -97,7 +97,7 @@ function copyWhole(): void {
             <template #timing>
                 <dl class="grid grid-cols-[120px_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 p-3 text-xs">
                     <dt class="text-text-3">Received</dt>
-                    <dd class="font-mono">{{ timeOfDayToTheMillisecond(row.createdAt) }}</dd>
+                    <dd class="font-mono">{{ timeOfDayToTheSecond(row.createdAt) }}</dd>
                     <dt class="text-text-3">Duration</dt>
                     <dd>{{ milliseconds(row.durationMs) }}</dd>
                     <dt class="text-text-3">Queries run</dt>
