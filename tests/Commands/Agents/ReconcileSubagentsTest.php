@@ -12,6 +12,7 @@ use App\Agents\Jobs\OpenSubagentSession;
 use App\Agents\Jobs\StopSettledSubagentSession;
 use App\Bus\Enums\CommandEntry;
 use App\Console\Commands\ReconcileSubagentsConsoleCommand;
+use App\Events\Sessions\TurnWorkArrived;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\SubagentAssignment;
 use App\Models\Agents\SubagentJob;
@@ -19,6 +20,7 @@ use App\Values\DelegationPolicy;
 use App\Values\ProfileBase;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -73,6 +75,7 @@ final class ReconcileSubagentsTest extends TestCase
 
     public function test_an_ended_jobs_child_whose_stop_never_happened_is_stopped_again(): void
     {
+        Event::fake([TurnWorkArrived::class]);
         $this->journal->delegatedJob('Lead', 'Reader', 'Read the code.');
         $job = $this->journal->jobOf('Reader');
         Bus::fake([StopSettledSubagentSession::class]);

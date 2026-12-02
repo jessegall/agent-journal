@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\OpenSubagentSession;
 
+use App\Agents\Enums\SubagentOriginType;
 use App\Bus\Contracts\CommandHandler;
 use App\Events\Sessions\TurnWorkArrived;
 use App\Models\Agents\Agent;
@@ -31,7 +32,7 @@ final readonly class OpenSubagentSessionHandler implements CommandHandler
         $this->events->dispatch(new TurnWorkArrived(
             $job->child_agent_id,
             $session->id,
-            "brief:{$job->id}",
+            SubagentOriginType::Brief->keyFor($job->id),
             Message::resolveBody($job->brief_message_id),
         ));
 

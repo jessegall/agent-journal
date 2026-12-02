@@ -213,6 +213,7 @@ return [
             'app/Actors/ActorAttention.php',
             'app/Agents/AgentNotices.php',
             'app/Agents/Commands/OpenSubagentSession/OpenSubagentSessionHandler.php',
+            'app/Agents/Commands/DeliverSubagentOutcome/DeliverSubagentOutcomeHandler.php',
         ],
     ],
     StopHoldReleased::class => [

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
+use App\Agents\Commands\MarkSubagentOriginsDelivered\MarkSubagentOriginsDeliveredCommand;
 use App\Agents\Commands\QueueTurn\QueueTurnCommand;
 use App\Contracts\Events\Event;
 use App\Events\Sessions\SessionTurnPromptAccepted;
@@ -111,7 +112,9 @@ final class TurnState extends AgentState implements BaseState, UniqueState
      */
     public function onTurnWorkArrived(TurnWorkArrived $event): Generator
     {
-        if (isset($this->parked[$event->originKey]) || in_array($event->originKey, $this->attempt->originKeys ?? [], true)) {
+        $isClaimed = in_array($event->originKey, $this->attempt->originKeys ?? [], true);
+
+        if (isset($this->parked[$event->originKey]) || $isClaimed) {
             return;
         }
 
@@ -124,13 +127,20 @@ final class TurnState extends AgentState implements BaseState, UniqueState
     }
 
     /**
-     * The claimed turn's prompt reached the driver, so its work counts as delivered whatever the turn's end.
+     * The claimed turn's prompt reached the driver, so its work counts as delivered whatever the turn's end, and each
+     * delegated job's work among it is marked delivered.
+     *
+     * @return Generator<int, MarkSubagentOriginsDeliveredCommand>
      */
-    public function onSessionTurnPromptAccepted(SessionTurnPromptAccepted $event): void
+    public function onSessionTurnPromptAccepted(SessionTurnPromptAccepted $event): Generator
     {
-        if ($this->attempt !== null && $event->turnId === $this->attempt->id) {
-            $this->isAttemptDelivered = true;
+        if ($this->attempt === null || $event->turnId !== $this->attempt->id) {
+            return;
         }
+
+        $this->isAttemptDelivered = true;
+
+        yield new MarkSubagentOriginsDeliveredCommand($this->attempt->originKeys);
     }
 
     /**

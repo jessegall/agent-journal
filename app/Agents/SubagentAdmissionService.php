@@ -85,7 +85,8 @@ final readonly class SubagentAdmissionService
         );
         $brief->tagJob($job->id);
         $job->scheduleSessionStart($now->addMinute());
-        SubagentOrigin::create($job, "brief:{$job->id}", SubagentOriginType::Brief, $command->brief, $issuing->id);
+        $briefKey = SubagentOriginType::Brief->keyFor($job->id);
+        SubagentOrigin::create($job, $briefKey, SubagentOriginType::Brief, $command->brief, $issuing->id);
 
         return $job;
     }

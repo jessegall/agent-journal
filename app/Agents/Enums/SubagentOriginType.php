@@ -13,4 +13,12 @@ enum SubagentOriginType: string
     case Clarification = 'clarification';
     case Outcome = 'outcome';
     case Release = 'release';
+
+    /**
+     * The work key an origin of this type is kept under for the job, the same key its turn work carries.
+     */
+    public function keyFor(string $jobId): string
+    {
+        return "{$this->value}:{$jobId}";
+    }
 }

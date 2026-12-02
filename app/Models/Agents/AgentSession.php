@@ -371,6 +371,14 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
+     * Whether the session of this id still runs.
+     */
+    public static function isRunningWithId(string $id): bool
+    {
+        return self::query()->whereKey($id)->running()->exists();
+    }
+
+    /**
      * Whether the session of this id has ended or given no sign of life since the moment.
      */
     public static function isQuietWithIdSince(string $id, CarbonImmutable $moment): bool

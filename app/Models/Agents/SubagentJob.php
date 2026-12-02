@@ -115,6 +115,19 @@ final class SubagentJob extends JournalModel implements ReadableModel
     }
 
     /**
+     * The parent read the job's outcome; a later read keeps the first moment.
+     */
+    public function acknowledge(CarbonImmutable $at): void
+    {
+        if ($this->acknowledged_at !== null) {
+            return;
+        }
+
+        $this->acknowledged_at = $at;
+        $this->saveAndAssert();
+    }
+
+    /**
      * Its child's session start is tried again at that moment, unless the session opened before.
      */
     public function scheduleSessionStart(CarbonImmutable $at): void
