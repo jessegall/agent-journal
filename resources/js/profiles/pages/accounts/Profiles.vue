@@ -15,7 +15,7 @@ import ProfileReader from "./partials/ProfileReader.vue";
  */
 defineProps<{
     profiles: NonNullable<ProfilesPage["profiles"]>;
-    shown: ProfilesPage["shown"];
+    shown?: ProfilesPage["shown"];
     skills?: ProfilesPage["skills"];
 }>();
 

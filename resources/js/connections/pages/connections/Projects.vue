@@ -15,7 +15,7 @@ import ProjectReader from "./partials/ProjectReader.vue";
  */
 defineProps<{
     projects: NonNullable<ProjectsPage["projects"]>;
-    shown: ProjectsPage["shown"];
+    shown?: ProjectsPage["shown"];
     exports: NonNullable<ProjectsPage["exports"]>;
 }>();
 const { visit } = useListQuery();

@@ -23,8 +23,8 @@ const props = defineProps<{
     tab: SharePage["tab"];
     controls: NonNullable<SharePage["controls"]>;
     runtime: NonNullable<SharePage["runtime"]>;
-    details: SharePage["details"];
-    audit: SharePage["audit"];
+    details?: SharePage["details"];
+    audit?: SharePage["audit"];
 }>();
 const title = `${props.isProposal ? "Proposal" : "Share"} ${props.number}`;
 const chosen = ref(props.tab);
