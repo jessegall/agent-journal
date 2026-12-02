@@ -25,7 +25,7 @@ use Tests\Fixtures\Agents\TestStart;
  * Asks the started agent's profile state about a stop and reads its answer the way the stack gathers it: a delegate
  * lets the stop through. The commands and events it answers with run as the hook's answer runs them, as the agent.
  */
-trait AsksTheProfileState
+trait RequestsTheProfileState
 {
     /**
      * The profile state of each session asked, by session id, kept as its stack keeps it.

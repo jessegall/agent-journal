@@ -41,7 +41,7 @@ final class ProjectWorktreeTest extends TestCase
         $this->assertSame(["journal/{$environmentId}/{$agentId}", 'base-1'], [$tree->branch, $tree->base_commit]);
     }
 
-    public function test_a_failed_answer_keeps_its_diagnostic_and_asks_to_be_made_again(): void
+    public function test_a_failed_answer_keeps_its_diagnostic_and_requests_to_be_made_again(): void
     {
         $folder = $this->journal->owner()->exportFolders(['orchard' => '/srv/orchard'])->idleAgent('Writer')
             ->readyFolder('orchard', 'Orchard');

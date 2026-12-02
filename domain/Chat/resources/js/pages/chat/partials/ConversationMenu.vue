@@ -12,7 +12,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { CHAT_LIST_FILTERS, chatListRows, type ChatListFilter } from "../../../chatList";
 import ConversationRow from "./ConversationRow.vue";
-import { requestChatChoice } from "../../../composables/useChatBarAsks";
+import { requestChatChoice } from "../../../composables/useChatBarRequests";
 import { useAgentPages } from "../../../composables/useAgentPages";
 import { chooseChat } from "../../../chatChoice";
 import { carriesRecord, droppedRecord, handOverText, useHandOver } from "../../../composables/useHandOver";

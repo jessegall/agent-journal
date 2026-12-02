@@ -57,7 +57,7 @@ final class ReadSkillStateTest extends TestCase
         $this->journal->pushState('Writer', $this->reading);
     }
 
-    public function test_a_late_copy_of_a_fulfilled_ask_asks_nothing_and_a_new_ask_needs_its_own_read(): void
+    public function test_a_late_copy_of_a_fulfilled_ask_requests_nothing_and_a_new_ask_needs_its_own_read(): void
     {
         $first = $this->asked('alpha');
         $late = new SkillRead($this->session->id, 'alpha', ReadEvidence::FullFileRead, 0);
@@ -69,7 +69,7 @@ final class ReadSkillStateTest extends TestCase
             ->event($first, fn (StateAssert $state) => $state->where('skillKeys', [])));
     }
 
-    public function test_pushed_empty_it_stays_live_asks_nothing_and_refuses_nothing(): void
+    public function test_pushed_empty_it_stays_live_requests_nothing_and_refuses_nothing(): void
     {
         $this->journal->stateOn('Writer', $this->reading, fn (StateHandle $reading) => $reading
             ->fileEdit(

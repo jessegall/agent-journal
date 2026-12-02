@@ -7,13 +7,13 @@ namespace App\Skills\Commands\AskSkillRead;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\AgentSession;
 use App\Skills\Exceptions\SkillReadRefused;
-use App\Skills\SkillReadAsks;
+use App\Skills\SkillReadRequests;
 use App\Skills\Values\AskedSkillReads;
 
 final readonly class AskSkillReadHandler implements CommandHandler
 {
     public function __construct(
-        private SkillReadAsks $asks,
+        private SkillReadRequests $requests,
     ) {}
 
     /**
@@ -33,7 +33,7 @@ final readonly class AskSkillReadHandler implements CommandHandler
             }
         }
 
-        $this->asks->ask($session->target, $command->skillKeys);
+        $this->requests->ask($session->target, $command->skillKeys);
 
         return new AskedSkillReads($command->skillKeys);
     }

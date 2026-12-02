@@ -20,6 +20,6 @@ final readonly class NoteWritten implements Event
         public bool $doesListenerFail = false,
         public array $ordinary = [],
         public array $marked = [],
-        public bool $asksForGuide = false,
+        public bool $requestsForGuide = false,
     ) {}
 }

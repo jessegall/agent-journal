@@ -36,7 +36,7 @@ final class OutputSummariesTest extends TestCase
         ProcessOutputDisk::fake();
     }
 
-    public function test_a_check_with_no_reader_asks_for_one_and_an_echo_states_nothing(): void
+    public function test_a_check_with_no_reader_requests_for_one_and_an_echo_states_nothing(): void
     {
         $this->journal->owner('Kim');
         $run = ProcessRun::create($this->journal->actorCalled('Kim'), TestRunAdmissions::of());
