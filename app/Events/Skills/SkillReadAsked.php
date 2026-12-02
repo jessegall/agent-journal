@@ -7,7 +7,8 @@ namespace App\Events\Skills;
 use App\Skills\Contracts\SkillSessionEvent;
 
 /**
- * A session's agent was asked to read these skills whole.
+ * A session's agent was asked to read these skills whole, under the ask's own id and the moment it was asked, so each
+ * ask needs a read of its own made after it.
  */
 final readonly class SkillReadAsked implements SkillEvent, SkillSessionEvent
 {
@@ -17,5 +18,7 @@ final readonly class SkillReadAsked implements SkillEvent, SkillSessionEvent
     public function __construct(
         public string $sessionId,
         public array $skillKeys,
+        public string $askId,
+        public int $askedAtMicroseconds,
     ) {}
 }

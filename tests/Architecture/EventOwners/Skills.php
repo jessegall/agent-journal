@@ -32,7 +32,7 @@ return [
         'owner' => 'SkillReadEntry::create',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new SkillRead('session', 'journal', ReadEvidence::FullFileRead),
+        'sample' => fn () => new SkillRead('session', 'journal', ReadEvidence::FullFileRead, 1),
     ],
     SkillReadForgotten::class => [
         'role' => EventRole::RowFact,

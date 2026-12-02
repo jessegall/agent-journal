@@ -35,7 +35,8 @@ final class SkillReadEntryTest extends TestCase
 
         $raised = $entry->takeRaisedEvents();
         $this->assertCount(1, $raised);
-        $this->assertEquals(new SkillRead($session->id, 'journal', ReadEvidence::FullFileRead), $raised[0]);
+        $this->assertInstanceOf(SkillRead::class, $raised[0]);
+        $this->assertSame([$session->id, 'journal'], [$raised[0]->sessionId, $raised[0]->skillKey]);
     }
 
     public function test_a_second_read_is_a_second_row_and_the_newest_comes_first(): void

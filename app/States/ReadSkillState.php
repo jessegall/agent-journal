@@ -32,11 +32,30 @@ final class ReadSkillState extends AgentState implements UniqueState
     private const int MOST_TOOL_USES = 5;
 
     /**
+     * How many fulfilled asks the state remembers to turn away their late copies.
+     */
+    private const int REMEMBERED_ASK_LIMIT = 50;
+
+    /**
      * The skills the agent still has to read, in the order they were asked, each once.
      *
      * @var list<string>
      */
     private array $skillKeys = [];
+
+    /**
+     * Each ask still waiting for its read, in the order asked: the ask and skill, and the moment it was asked.
+     *
+     * @var list<array{ask: string, skill: string, askedAt: int}>
+     */
+    private array $pendingAsks = [];
+
+    /**
+     * The asks already fulfilled, so a late copy of one never asks again.
+     *
+     * @var list<string>
+     */
+    private array $fulfilledAsks = [];
 
     private int $toolUses = 0;
 
@@ -101,34 +120,69 @@ final class ReadSkillState extends AgentState implements UniqueState
     // ----------[ Events ]----------
 
     /**
-     * Skills the agent must read: those not on the list yet join it, and they start a fresh budget of tool uses.
+     * Skills the agent must read: each ask waits for a read of its own made after it, a copy of an ask already seen
+     * or fulfilled changes nothing, and skills new to the list start a fresh budget of tool uses.
      */
     public function onSkillReadAsked(SkillReadAsked $event): void
     {
         $this->hasBeenAsked = true;
-        $added = array_values(array_diff($event->skillKeys, $this->skillKeys));
 
-        if ($added === []) {
-            return;
+        foreach ($event->skillKeys as $skillKey) {
+            $ask = "{$event->askId}:{$skillKey}";
+
+            $isKnown = in_array($ask, array_column($this->pendingAsks, 'ask'), true)
+                || in_array($ask, $this->fulfilledAsks, true);
+
+            if (! $isKnown) {
+                $this->pendingAsks[] = [
+                    'ask' => $ask,
+                    'skill' => $skillKey,
+                    'askedAt' => $event->askedAtMicroseconds,
+                ];
+            }
         }
 
-        $this->skillKeys = [
-            ...$this->skillKeys,
-            ...$added,
-        ];
+        $before = $this->skillKeys;
+        $this->skillKeys = $this->pendingSkills();
 
-        $this->toolUses = 0;
+        if (array_diff($this->skillKeys, $before) !== []) {
+            $this->toolUses = 0;
+        }
     }
 
     /**
-     * The agent read a skill whole: it is no longer to read.
+     * The agent read a skill whole: every ask of that skill made before the read is fulfilled, and a later ask still
+     * waits for a read of its own.
      */
     public function onSkillRead(SkillRead $event): void
     {
-        $this->skillKeys = array_values(array_diff($this->skillKeys, [$event->skillKey]));
+        $waiting = [];
+
+        foreach ($this->pendingAsks as $pending) {
+            if ($pending['skill'] !== $event->skillKey || $pending['askedAt'] > $event->readAtMicroseconds) {
+                $waiting[] = $pending;
+
+                continue;
+            }
+
+            $this->fulfilledAsks = array_slice([...$this->fulfilledAsks, $pending['ask']], -self::REMEMBERED_ASK_LIMIT);
+        }
+
+        $this->pendingAsks = $waiting;
+        $this->skillKeys = $this->pendingSkills();
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The skills of the asks still waiting, each once, in the order they were asked.
+     *
+     * @return list<string>
+     */
+    private function pendingSkills(): array
+    {
+        return array_values(array_unique(array_column($this->pendingAsks, 'skill')));
+    }
 
     private function mustActNow(): bool
     {

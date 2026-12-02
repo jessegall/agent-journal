@@ -69,7 +69,8 @@ final class SkillReadEntry extends JournalModel implements ReadableModel
         $entry->skill_key = $skillKey;
         $entry->evidence = $evidence;
         $entry->saveAndAssert();
-        $entry->raise(new SkillRead($session->id, $skillKey, $evidence));
+        $readAt = (int) CarbonImmutable::now()->format('Uu');
+        $entry->raise(new SkillRead($session->id, $skillKey, $evidence, $readAt));
 
         return $entry;
     }

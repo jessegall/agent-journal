@@ -41,6 +41,11 @@ final class ReadSkillStateTest extends TestCase
 
     private AgentState $reading;
 
+    /**
+     * The moment of the next ask or read, counted up so each comes after the one before.
+     */
+    private int $moment = 0;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -50,6 +55,18 @@ final class ReadSkillStateTest extends TestCase
         $this->session = $this->journal->sessionOf('Writer');
         $this->reading = $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($this->session->target));
         $this->journal->pushState('Writer', $this->reading);
+    }
+
+    public function test_a_late_copy_of_a_fulfilled_ask_asks_nothing_and_a_new_ask_needs_its_own_read(): void
+    {
+        $first = $this->asked('alpha');
+        $late = new SkillRead($this->session->id, 'alpha', ReadEvidence::FullFileRead, 0);
+
+        $this->journal->stateOn('Writer', $this->reading, fn (StateHandle $reading) => $reading
+            ->event($first, fn (StateAssert $state) => $state->where('skillKeys', ['alpha']))
+            ->event($late, fn (StateAssert $state) => $state->where('skillKeys', ['alpha']))
+            ->event($this->read('alpha'), fn (StateAssert $state) => $state->where('skillKeys', []))
+            ->event($first, fn (StateAssert $state) => $state->where('skillKeys', [])));
     }
 
     public function test_pushed_empty_it_stays_live_asks_nothing_and_refuses_nothing(): void
@@ -98,8 +115,8 @@ final class ReadSkillStateTest extends TestCase
     {
         $this->journal->stateOn('Writer', $this->reading, fn (StateHandle $reading) => $reading->steps(
             [
-                new SkillReadAsked('another-session', ['alpha']),
-                new SkillRead('another-session', 'alpha', ReadEvidence::FullFileRead),
+                new SkillReadAsked('another-session', ['alpha'], 'ask-other', 1),
+                new SkillRead('another-session', 'alpha', ReadEvidence::FullFileRead, 2),
             ],
             fn (StateAssert $state) => $state->where('skillKeys', []),
         ));
@@ -155,11 +172,11 @@ final class ReadSkillStateTest extends TestCase
 
     private function asked(string ...$keys): SkillReadAsked
     {
-        return new SkillReadAsked($this->session->id, array_values($keys));
+        return new SkillReadAsked($this->session->id, array_values($keys), 'ask-'.++$this->moment, $this->moment);
     }
 
     private function read(string $key): SkillRead
     {
-        return new SkillRead($this->session->id, $key, ReadEvidence::FullFileRead);
+        return new SkillRead($this->session->id, $key, ReadEvidence::FullFileRead, ++$this->moment);
     }
 }
