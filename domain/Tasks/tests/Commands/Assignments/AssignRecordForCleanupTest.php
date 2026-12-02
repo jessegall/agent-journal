@@ -30,7 +30,12 @@ final class AssignRecordForCleanupTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['assignments', 'command_receipts', 'tasks', 'agents'];
+    private const array TABLES = [
+        'assignments',
+        'command_receipts',
+        'tasks',
+        'agents',
+    ];
 
     /**
      * The domains this test uses beside core.
@@ -43,14 +48,17 @@ final class AssignRecordForCleanupTest extends TestCase
     public function test_fill_scope_can_assign_but_cannot_reassign_or_unassign(): void
     {
         $record = Task::factory()->create()->assignmentIdentity();
+
         $holder = $this->journal->idleAgent(
             'Recipient',
             'writing-helper',
         )->agentCalled('Recipient')->assigneeIdentity();
+
         $this->actAsEngine();
         $this->app->make(EngineAccess::class)->grantCleanup(AssignRecordForCleanupCommand::FILL_SCOPE);
         $this->app->make(RequestKey::class)->set('engine-fill');
         $bus = $this->app->make(CommandBus::class);
+
         $this->assertThrows(
             fn () => $bus->run(new AssignRecordForCleanupCommand($record, $holder)),
             CommandNotRegistered::class,
@@ -65,10 +73,12 @@ final class AssignRecordForCleanupTest extends TestCase
             $assignment = $result->outcomes[0]->current;
             $this->assertNotNull($assignment);
             $this->assertTrue($assignment->holder()->isSameAs($holder));
+
             $this->assertThrows(
                 fn () => $bus->run(new ReassignRecordCommand($record, $assignment->reference, $holder)),
                 CommandNotRegistered::class,
             );
+
             $this->assertThrows(
                 fn () => $bus->run(new UnassignRecordCommand($record, $assignment->reference)),
                 CommandNotRegistered::class,
@@ -79,16 +89,20 @@ final class AssignRecordForCleanupTest extends TestCase
     public function test_a_missing_or_different_maintenance_scope_writes_nothing(): void
     {
         $record = Task::factory()->create()->assignmentIdentity();
+
         $holder = $this->journal->idleAgent(
             'Recipient',
             'writing-helper',
         )->agentCalled('Recipient')->assigneeIdentity();
+
         $this->actAsEngine();
         $bus = $this->app->make(CommandBus::class);
+
         $assign = fn () => $this->app->make(CommandEntrance::class)->through(
             CommandEntry::EngineCleanup,
             fn () => $bus->run(new AssignRecordForCleanupCommand($record, $holder)),
         );
+
         $this->app->make(RequestKey::class)->set('missing-scope');
         $this->assertThrows($assign, EngineAccessRefused::class);
         $this->app->make(EngineAccess::class)->grantCleanup('another.scope');

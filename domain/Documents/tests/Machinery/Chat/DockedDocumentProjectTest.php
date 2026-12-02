@@ -33,7 +33,13 @@ final class DockedDocumentProjectTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['dock_placements', 'links', 'document_revisions', 'documents', 'number_groups'];
+    private const array TABLES = [
+        'dock_placements',
+        'links',
+        'document_revisions',
+        'documents',
+        'number_groups',
+    ];
 
     private User $owner;
 
@@ -44,13 +50,16 @@ final class DockedDocumentProjectTest extends TestCase
         parent::setUp();
 
         $this->owner = $this->journal->owner()->ownerUser();
+
         $agentId = $this->journal->idleAgent('Builder')
             ->startSession('Builder', 'Builder')
             ->sessionCalled('Builder')->agent_id;
+
         $this->journal->fixtures(ChatFixtures::class)->pairChat(
             ActorReference::of($this->owner),
             ActorReference::ofClass(Agent::class, $agentId),
         );
+
         $this->journal->actAsUserId($this->owner->id);
         $this->conversationId = $this->app->make(DockRequests::class)->inboxWith($agentId)->id;
     }

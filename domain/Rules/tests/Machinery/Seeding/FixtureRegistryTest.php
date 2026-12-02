@@ -38,6 +38,7 @@ final class FixtureRegistryTest extends TestCase
     public function test_a_builder_is_made_once_and_handed_the_journal(): void
     {
         $registry = $this->registry();
+
         $registry->register(
             $this->notes(),
             NoteFixtures::class,
@@ -60,7 +61,9 @@ final class FixtureRegistryTest extends TestCase
             fn () => $registry->register($rules, NoteFixtures::class, $maker),
             fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::Foreign,
         );
+
         $registry->register($this->notes(), NoteFixtures::class, $maker);
+
         $this->assertThrows(
             fn () => $registry->register($this->notes(), NoteFixtures::class, $maker),
             FixtureRefused::class,
@@ -77,6 +80,7 @@ final class FixtureRegistryTest extends TestCase
             fn () => $registry->fixtures(NoteFixtures::class, $this->journal),
             fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::WrongResult,
         );
+
         $this->assertThrows(
             fn () => $registry->fixtures(NoteFixtures::class, $this->journal),
             fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::WrongResult,
@@ -86,6 +90,7 @@ final class FixtureRegistryTest extends TestCase
     public function test_a_builder_of_a_domain_not_booted_is_refused_by_name_without_a_query(): void
     {
         $queries = 0;
+
         DB::listen(function () use (&$queries): void {
             $queries++;
         });
@@ -94,6 +99,7 @@ final class FixtureRegistryTest extends TestCase
             fn () => $this->journal->fixtures('Domain\\Unbooted\\Tests\\Fixtures\\UnbootedFixtures'),
             fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::DomainNotBooted,
         );
+
         $this->assertSame(0, $queries);
     }
 

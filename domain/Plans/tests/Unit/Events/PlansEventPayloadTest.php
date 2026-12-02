@@ -27,38 +27,56 @@ final class PlansEventPayloadTest extends TestCase
      */
     public static function facts(): iterable
     {
-        yield 'PlanCancelled' => [PlanCancelled::class, [
-            'planId' => 'string',
-            'cancelledBy' => 'App\\Support\\ActorReference',
-        ]];
+        yield 'PlanCancelled' => [
+            PlanCancelled::class,
+            [
+                'planId' => 'string',
+                'cancelledBy' => 'App\\Support\\ActorReference',
+            ],
+        ];
 
-        yield 'PlanFinished' => [PlanFinished::class, [
-            'planId' => 'string',
-            'finishedBy' => 'App\\Support\\ActorReference',
-        ]];
+        yield 'PlanFinished' => [
+            PlanFinished::class,
+            [
+                'planId' => 'string',
+                'finishedBy' => 'App\\Support\\ActorReference',
+            ],
+        ];
 
-        yield 'PlanReviewCancelled' => [PlanReviewCancelled::class, [
-            'planId' => 'string',
-            'editionId' => 'string',
-        ]];
+        yield 'PlanReviewCancelled' => [
+            PlanReviewCancelled::class,
+            [
+                'planId' => 'string',
+                'editionId' => 'string',
+            ],
+        ];
 
-        yield 'PlanReviewDecided' => [PlanReviewDecided::class, [
-            'planId' => 'string',
-            'editionId' => 'string',
-            'decision' => 'Domain\\Plans\\Enums\\PlanReviewStatus',
-        ]];
+        yield 'PlanReviewDecided' => [
+            PlanReviewDecided::class,
+            [
+                'planId' => 'string',
+                'editionId' => 'string',
+                'decision' => 'Domain\\Plans\\Enums\\PlanReviewStatus',
+            ],
+        ];
 
-        yield 'PlanReviewRequested' => [PlanReviewRequested::class, [
-            'planId' => 'string',
-            'editionId' => 'string',
-            'reviewers' => 'array',
-            'planNumber' => 'int',
-        ]];
+        yield 'PlanReviewRequested' => [
+            PlanReviewRequested::class,
+            [
+                'planId' => 'string',
+                'editionId' => 'string',
+                'reviewers' => 'array',
+                'planNumber' => 'int',
+            ],
+        ];
 
-        yield 'PlanStarted' => [PlanStarted::class, [
-            'planId' => 'string',
-            'startedBy' => 'App\\Support\\ActorReference',
-        ]];
+        yield 'PlanStarted' => [
+            PlanStarted::class,
+            [
+                'planId' => 'string',
+                'startedBy' => 'App\\Support\\ActorReference',
+            ],
+        ];
     }
 
     /**

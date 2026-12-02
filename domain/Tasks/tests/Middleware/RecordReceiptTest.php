@@ -68,7 +68,10 @@ final class RecordReceiptTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return [...DomainBoot::withRequirements(TasksDomain::class), ...DomainBoot::requiredBy(NotesDomain::class)];
+        return [
+            ...DomainBoot::withRequirements(TasksDomain::class),
+            ...DomainBoot::requiredBy(NotesDomain::class),
+        ];
     }
 
     public function test_a_write_with_a_key_runs_once_and_a_repeat_returns_its_result_without_the_handler(): void
@@ -81,6 +84,7 @@ final class RecordReceiptTest extends TestCase
 
         $this->assertSame($first, $repeat);
         $this->assertSame(1, $this->rowCount());
+
         $this->assertSame(
             ReceiptStatus::Completed,
             $this->app->make(OperationResolver::class)->operation(self::KEY)->status,
@@ -193,10 +197,12 @@ final class RecordReceiptTest extends TestCase
     public function test_a_command_that_requires_a_key_is_refused_without_one(): void
     {
         $this->prepareOwnerReceipt();
+
         $this->assertThrows(
             fn () => $this->app->make(CommandBus::class)->run(new KeepNoteCommand('keyless')),
             RequestKeyMissing::class,
         );
+
         $this->assertSame(0, $this->rowCount());
         $this->assertSame(0, CommandReceipt::query()->count());
     }
@@ -322,6 +328,7 @@ final class RecordReceiptTest extends TestCase
         $replay = $bus->run(new RoomNoteCommand($this->members(), 'Room'));
 
         $this->assertSame([$first, 1], [$replay, $this->rowCount()]);
+
         $this->assertThrows(
             fn () => $bus->run(new RoomNoteCommand($this->members(), 'Renamed')),
             RequestKeyConflict::class,
@@ -336,6 +343,7 @@ final class RecordReceiptTest extends TestCase
         $rooms = $this->app->make(CommandBus::class)->run(new TwoRoomsNoteCommand($this->members(), $other));
 
         $this->assertCount(2, array_unique($rooms));
+
         $this->assertSame(
             2,
             CommandReceipt::query()->withoutGlobalScopes()->where('command', RoomNoteCommand::class)->count(),
@@ -347,7 +355,10 @@ final class RecordReceiptTest extends TestCase
      */
     private function members(): array
     {
-        return [ActorReference::forUser(TestIds::of(1)), ActorReference::forAgent($this->start->agent->id)];
+        return [
+            ActorReference::forUser(TestIds::of(1)),
+            ActorReference::forAgent($this->start->agent->id),
+        ];
     }
 
     private function prepareCommandReceipt(): void
@@ -356,6 +367,7 @@ final class RecordReceiptTest extends TestCase
         $this->start = $this->journal->signedStart('Main agent', 'agent');
         $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
         $this->app->make(RequestKey::class)->set(self::KEY);
+
         $this->beforeApplicationDestroyed(function (): void {
             $database = $this->app->make(ConnectionInterface::class);
 
@@ -378,10 +390,14 @@ final class RecordReceiptTest extends TestCase
     private function prepareRetainedRequestKey(): void
     {
         $this->installCommandModules();
+
         $this->beforeApplicationDestroyed(function (): void {
             $database = $this->app->make(ConnectionInterface::class);
 
-            foreach (['command_receipts', 'module_command_rows'] as $table) {
+            foreach ([
+                'command_receipts',
+                'module_command_rows',
+            ] as $table) {
                 $database->table($table)->delete();
             }
         });

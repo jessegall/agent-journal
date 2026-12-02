@@ -29,6 +29,7 @@ final class JournalTaskRoutesTest extends TestCase
             [CommandClass::Read, CommandClass::JournalOperation],
             $classification->requiredClasses()->classes,
         );
+
         $this->assertSame('rule:core.journal.task:assigned@1', $classification->facts()[0]->origin->reference());
     }
 
@@ -46,10 +47,12 @@ final class JournalTaskRoutesTest extends TestCase
             UnresolvedType::UnknownSubcommand,
             $this->classify('journal task frobnicate')->unresolved()[0]->type,
         );
+
         $this->assertSame(
             UnresolvedType::UnresolvedExecutable,
             $this->classify('./fake/journal task assigned')->unresolved()[0]->type,
         );
+
         $this->assertSame(
             UnresolvedType::UnknownSubcommand,
             $this->classify('journal engine tick')->unresolved()[0]->type,

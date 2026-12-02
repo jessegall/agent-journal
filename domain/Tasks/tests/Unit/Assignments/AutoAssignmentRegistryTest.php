@@ -61,10 +61,12 @@ final class AutoAssignmentRegistryTest extends TestCase
         $this->assertSame('Errands', $this->registry->recordOwner(ErrandsDomain::ERRAND));
         $this->assertSame('Errands', $this->registry->candidatesOwner('errands.open'));
         $this->assertSame('Rounds', $this->registry->candidatesOwner('rounds.errands'));
+
         $this->assertSame(
             ['errands.open', 'rounds.errands'],
             array_map(fn (CandidatesDefinition $candidates) => $candidates->key, $this->registry->candidates(ErrandsDomain::ERRAND)),
         );
+
         $this->assertSame([], $this->registry->candidates('tasks.task'));
     }
 
@@ -86,6 +88,7 @@ final class AutoAssignmentRegistryTest extends TestCase
                 return 7;
             }
         };
+
         $this->boot(ErrandsDomain::class);
 
         $this->app->scoped(ErrandWork::class, fn () => $other);
@@ -136,6 +139,7 @@ final class AutoAssignmentRegistryTest extends TestCase
     public function test_a_class_that_does_not_implement_its_contract_is_refused(): void
     {
         $this->boot(ErrandsDomain::class);
+
         $this->registry->registerRecord(
             'errands.chore',
             ErrandAssignables::class,
@@ -150,6 +154,7 @@ final class AutoAssignmentRegistryTest extends TestCase
             ),
             AssignmentProviderInvalid::class,
         );
+
         $this->assertThrows(
             fn () => $this->registry->registerAutoAssigner(
                 new AutoAssignerDefinition('errands.chore', ErrandAssigner::class, ErrandAssigner::class),
@@ -157,6 +162,7 @@ final class AutoAssignmentRegistryTest extends TestCase
             ),
             AssignmentProviderInvalid::class,
         );
+
         $this->assertThrows(
             fn () => $this->registry->registerCandidates(
                 new CandidatesDefinition('errands.wrong', ErrandsDomain::ERRAND, ErrandWork::class, 'Wrong'),
@@ -169,6 +175,7 @@ final class AutoAssignmentRegistryTest extends TestCase
     public function test_an_assigner_for_a_type_its_owner_did_not_register_is_refused(): void
     {
         $this->boot(ErrandsDomain::class, RoundsDomain::class);
+
         $this->registry->registerRecord(
             'errands.chore',
             ErrandAssignables::class,
@@ -184,6 +191,7 @@ final class AutoAssignmentRegistryTest extends TestCase
             AutoAssignmentDeclarationRefused::class,
             AutoAssignmentDeclarationRefused::typeNotAssignable('rounds.round', 'Rounds')->getMessage(),
         );
+
         $this->assertThrows(
             fn () => $this->registry->registerAutoAssigner(
                 new AutoAssignerDefinition('errands.chore', ErrandAssigner::class, ErrandWork::class),
@@ -227,6 +235,7 @@ final class AutoAssignmentRegistryTest extends TestCase
             AutoAssignmentDeclarationRefused::class,
             AutoAssignmentDeclarationRefused::ownerUnknown('Strays')->getMessage(),
         );
+
         $this->assertThrows(
             fn () => $this->registry->registerRecord(
                 ErrandsDomain::ERRAND,

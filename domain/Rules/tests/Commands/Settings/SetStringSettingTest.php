@@ -50,6 +50,7 @@ final class SetStringSettingTest extends TestCase
             1,
             $this->runCommand($this->commands->string($this->reviews->title, self::TITLE, 0)),
         );
+
         $this->assertChange(
             SettingsOutcome::Unchanged,
             1,

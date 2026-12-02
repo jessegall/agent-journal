@@ -30,7 +30,11 @@ final class ForegroundInstructionsTest extends TestCase
 
     public function test_a_task_frame_names_its_task_and_run(): void
     {
-        $state = new WorkOnTaskState(new TaskWorkStart(new Task()->forceFill(['id' => '01JD8X0G9M3QZ6V4K200000012', 'number' => 12, 'run_number' => 3])), app(StateBuilder::class));
+        $state = new WorkOnTaskState(new TaskWorkStart(new Task()->forceFill([
+            'id' => '01JD8X0G9M3QZ6V4K200000012',
+            'number' => 12,
+            'run_number' => 3,
+        ])), app(StateBuilder::class));
 
         $this->assertSame(Task::linkType(), $state->stateSubject()->type);
         $this->assertStringContainsString('12', TestText::words($state->instruction()->get()));

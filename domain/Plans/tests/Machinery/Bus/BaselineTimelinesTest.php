@@ -40,8 +40,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  * The order of writes, events and the commit in the flows whose order must hold, recorded through the real command entries with the real
  * listeners. An event's entry follows the writes of its synchronous listeners, which run before the recorder.
  */
-#[TimeLimit(seconds: 20, reason: 'Each flow commits through the bus and empties its tables around each test.')]
 #[TestsMachinery(JournalCommands::class)]
+#[TimeLimit(seconds: 20, reason: 'Each flow commits through the bus and empties its tables around each test.')]
 final class BaselineTimelinesTest extends TestCase
 {
     use CommitsHookRows;
@@ -313,6 +313,7 @@ final class BaselineTimelinesTest extends TestCase
 
         $this->app->make(StackTransaction::class)->run(function () use ($task, $other, $database): void {
             $this->finish($task);
+
             $database->connection('concurrent')->table('phase_tasks')->where('task_id', $task->id)->update(
                 ['phase_id' => $other->id],
             );
@@ -350,6 +351,7 @@ final class BaselineTimelinesTest extends TestCase
             ],
             $first,
         );
+
         $this->assertSame(['commit'], $this->timeline);
     }
 
@@ -376,6 +378,7 @@ final class BaselineTimelinesTest extends TestCase
     private function progressOfPlans(): callable
     {
         $plans = [];
+
         $this->app->make(Dispatcher::class)->listen(
             PlanProgressChanged::class,
             function (PlanProgressChanged $changed) use (&$plans): void {

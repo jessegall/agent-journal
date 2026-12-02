@@ -77,6 +77,7 @@ final class ConfigureAutoAssignmentTest extends TestCase
             fn () => $this->runCommand(new ConfigureAutoAssignmentCommand(new AutoAssignmentInput($this->key, $class, 4), 1)),
             AutoAssignmentCandidatesUnknown::class,
         );
+
         $this->assertThrows(
             fn () => $this->runCommand(new ConfigureAutoAssignmentCommand(
                 new AutoAssignmentInput($this->key, new CandidatesReference('plans.unknown', null, []), 4),
@@ -84,10 +85,12 @@ final class ConfigureAutoAssignmentTest extends TestCase
             )),
             AutoAssignmentCandidatesUnknown::class,
         );
+
         $this->assertThrows(
             fn () => new CandidatesReference('tasks.named', null, array_map(TestIds::of(...), range(1, 1001))),
             InvalidRecordIds::class,
         );
+
         $this->assertThrows(
             fn () => $this->runCommand(new ConfigureAutoAssignmentCommand(
                 new AutoAssignmentInput($this->key, new CandidatesReference('tasks.named', null, [TestIds::of(99)]), 4),

@@ -24,17 +24,26 @@ final class RulesEventPayloadTest extends TestCase
      */
     public static function facts(): iterable
     {
-        yield 'RuleApproved' => [RuleApproved::class, [
-            'ruleId' => 'string',
-        ]];
+        yield 'RuleApproved' => [
+            RuleApproved::class,
+            [
+                'ruleId' => 'string',
+            ],
+        ];
 
-        yield 'RuleRefused' => [RuleRefused::class, [
-            'ruleId' => 'string',
-        ]];
+        yield 'RuleRefused' => [
+            RuleRefused::class,
+            [
+                'ruleId' => 'string',
+            ],
+        ];
 
-        yield 'RuleRemoved' => [RuleRemoved::class, [
-            'ruleId' => 'string',
-        ]];
+        yield 'RuleRemoved' => [
+            RuleRemoved::class,
+            [
+                'ruleId' => 'string',
+            ],
+        ];
     }
 
     /**

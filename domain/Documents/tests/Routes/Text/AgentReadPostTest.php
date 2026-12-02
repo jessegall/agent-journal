@@ -29,6 +29,7 @@ final class AgentReadPostTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $start = $journal->owner()->signedStart('Writer');
+
         $document = $journal->fixtures(DocumentFixtures::class)
             ->publishedDocument('Design', 'Owner', self::BODY)
             ->documentCalled('Design');

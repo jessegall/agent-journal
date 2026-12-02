@@ -41,7 +41,10 @@ final class CommentFixturesTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return [...DomainBoot::withRequirements(CommentsDomain::class), ...DomainBoot::requiredBy(NotesDomain::class)];
+        return [
+            ...DomainBoot::withRequirements(CommentsDomain::class),
+            ...DomainBoot::requiredBy(NotesDomain::class),
+        ];
     }
 
     protected function setUp(): void

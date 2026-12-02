@@ -70,6 +70,7 @@ final class AssignmentRegistryTest extends TestCase
             fn () => $this->registry->registerRecord('Tasks', $provider, 'Tests', AssignmentPurpose::PublicWork),
             InvalidRecordIdentity::class,
         );
+
         // A module's descriptor is read at runtime, so a wrong class must be refused even though the types forbid it.
         $this->assertThrows(
             fn () => $this->registry->registerRecord(
@@ -80,6 +81,7 @@ final class AssignmentRegistryTest extends TestCase
             ),
             AssignmentProviderInvalid::class,
         );
+
         $this->assertThrows(
             fn () => $this->registry->registerAssignees(
                 new AssigneeDefinition(
@@ -95,6 +97,7 @@ final class AssignmentRegistryTest extends TestCase
     {
         $provider = $this->createStub(AssigneeProvider::class);
         $this->app->instance($provider::class, $provider);
+
         $this->registry->registerAssignees(
             new AssigneeDefinition(User::storedType(), $provider::class),
         );
@@ -110,6 +113,7 @@ final class AssignmentRegistryTest extends TestCase
     public function test_an_undeclared_type_or_type_is_unavailable(): void
     {
         $this->assertThrows(fn () => $this->registry->recordProvider('tests.record'), AssignmentTypeUnavailable::class);
+
         $this->assertThrows(
             fn () => $this->registry->assigneeProvider(Agent::storedType()),
             AssignmentTypeUnavailable::class,
@@ -129,6 +133,7 @@ final class AssignmentRegistryTest extends TestCase
         Relation::morphMap(['tests.late-record' => User::class]);
 
         $this->expectException(AssignmentProviderInvalid::class);
+
         $this->expectExceptionMessage(
             AssignmentProviderInvalid::forModel('tests.late-record', User::class)->getMessage(),
         );

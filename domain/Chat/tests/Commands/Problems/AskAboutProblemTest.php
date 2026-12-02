@@ -37,7 +37,14 @@ final class AskAboutProblemTest extends TestCase
      * A message numbers itself in a repeatable-read transaction of its own, which a wrapping test transaction would
      * refuse, so the test commits its rows.
      */
-    private const array TABLES = ['problems', 'problem_changes', 'messages', 'inboxes', 'inbox_members', 'agents'];
+    private const array TABLES = [
+        'problems',
+        'problem_changes',
+        'messages',
+        'inboxes',
+        'inbox_members',
+        'agents',
+    ];
 
     /**
      * The domains this test uses beside core: Chat binds the pair chat a handoff is written in.
@@ -89,6 +96,7 @@ final class AskAboutProblemTest extends TestCase
     public function test_a_stale_version_is_refused_and_commits_nothing(): void
     {
         $problem = $this->problem();
+
         $stale = new AskAboutProblemCommand(
             new ProblemVersion($problem->id, $problem->version + 1),
             $this->recipient(),

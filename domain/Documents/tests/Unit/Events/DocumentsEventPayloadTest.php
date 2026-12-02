@@ -29,55 +29,79 @@ final class DocumentsEventPayloadTest extends TestCase
      */
     public static function facts(): iterable
     {
-        yield 'DocumentClosed' => [DocumentClosed::class, [
-            'documentId' => 'string',
-            'number' => 'int',
-            'revisionNumber' => 'int',
-            'draftId' => 'string',
-        ]];
+        yield 'DocumentClosed' => [
+            DocumentClosed::class,
+            [
+                'documentId' => 'string',
+                'number' => 'int',
+                'revisionNumber' => 'int',
+                'draftId' => 'string',
+            ],
+        ];
 
-        yield 'DocumentCreated' => [DocumentCreated::class, [
-            'documentId' => 'string',
-            'number' => 'int',
-            'actor' => 'App\\Support\\ActorReference',
-        ]];
+        yield 'DocumentCreated' => [
+            DocumentCreated::class,
+            [
+                'documentId' => 'string',
+                'number' => 'int',
+                'actor' => 'App\\Support\\ActorReference',
+            ],
+        ];
 
-        yield 'DocumentDraftSaved' => [DocumentDraftSaved::class, [
-            'documentId' => 'string',
-            'version' => 'int',
-            'draftId' => 'string',
-        ]];
+        yield 'DocumentDraftSaved' => [
+            DocumentDraftSaved::class,
+            [
+                'documentId' => 'string',
+                'version' => 'int',
+                'draftId' => 'string',
+            ],
+        ];
 
-        yield 'DocumentOpened' => [DocumentOpened::class, [
-            'documentId' => 'string',
-            'number' => 'int',
-            'draftId' => 'string',
-            'author' => 'App\\Support\\ActorReference',
-            'version' => 'int',
-        ]];
+        yield 'DocumentOpened' => [
+            DocumentOpened::class,
+            [
+                'documentId' => 'string',
+                'number' => 'int',
+                'draftId' => 'string',
+                'author' => 'App\\Support\\ActorReference',
+                'version' => 'int',
+            ],
+        ];
 
-        yield 'DocumentPublished' => [DocumentPublished::class, [
-            'documentId' => 'string',
-            'number' => 'int',
-            'revisionNumber' => 'int',
-        ]];
+        yield 'DocumentPublished' => [
+            DocumentPublished::class,
+            [
+                'documentId' => 'string',
+                'number' => 'int',
+                'revisionNumber' => 'int',
+            ],
+        ];
 
-        yield 'DraftKept' => [DraftKept::class, [
-            'draftId' => 'string',
-            'documentId' => 'string',
-            'keptDraftId' => 'string',
-        ]];
+        yield 'DraftKept' => [
+            DraftKept::class,
+            [
+                'draftId' => 'string',
+                'documentId' => 'string',
+                'keptDraftId' => 'string',
+            ],
+        ];
 
-        yield 'RecordSettled' => [RecordSettled::class, [
-            'recordType' => 'string',
-            'recordId' => 'string',
-        ]];
+        yield 'RecordSettled' => [
+            RecordSettled::class,
+            [
+                'recordType' => 'string',
+                'recordId' => 'string',
+            ],
+        ];
 
-        yield 'ReportFiled' => [ReportFiled::class, [
-            'reportId' => 'string',
-            'number' => 'int',
-            'actor' => 'App\\Support\\ActorReference',
-        ]];
+        yield 'ReportFiled' => [
+            ReportFiled::class,
+            [
+                'reportId' => 'string',
+                'number' => 'int',
+                'actor' => 'App\\Support\\ActorReference',
+            ],
+        ];
     }
 
     /**

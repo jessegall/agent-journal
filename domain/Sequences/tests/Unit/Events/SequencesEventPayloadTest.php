@@ -22,10 +22,13 @@ final class SequencesEventPayloadTest extends TestCase
      */
     public static function facts(): iterable
     {
-        yield 'SequenceStarted' => [SequenceStarted::class, [
-            'runId' => 'string',
-            'target' => 'App\\Values\\StackTarget',
-        ]];
+        yield 'SequenceStarted' => [
+            SequenceStarted::class,
+            [
+                'runId' => 'string',
+                'target' => 'App\\Values\\StackTarget',
+            ],
+        ];
     }
 
     /**

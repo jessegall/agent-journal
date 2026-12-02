@@ -30,9 +30,6 @@ final class ShowGetTest extends GuardedRouteEntryTestCase
         $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
 
         return RouteCall::as(Caller::User)
-            ->query([
-                'recordType' => 'tasks.task',
-                'recordId' => $task->id,
-            ]);
+            ->query(['recordType' => 'tasks.task', 'recordId' => $task->id]);
     }
 }

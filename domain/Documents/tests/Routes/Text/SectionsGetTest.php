@@ -29,13 +29,11 @@ final class SectionsGetTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner();
+
         $document = $journal->fixtures(DocumentFixtures::class)
             ->publishedDocument('Design', 'Owner', self::BODY)
             ->documentCalled('Design');
 
-        return RouteCall::as(Caller::User)->query([
-            'target' => 'doc '.$document->number,
-            'version' => '1',
-        ]);
+        return RouteCall::as(Caller::User)->query(['target' => 'doc '.$document->number, 'version' => '1']);
     }
 }

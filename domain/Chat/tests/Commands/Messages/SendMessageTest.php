@@ -120,10 +120,12 @@ final class SendMessageTest extends TestCase
         $replyId = $this->journal->run(new SendMessageCommand($this->ownInboxId, 'Yes.', $target->number));
 
         $this->assertSame($targetId, Message::query()->findOrFail($replyId)->target_message_id);
+
         $this->assertThrows(
             fn () => $this->journal->run(new SendMessageCommand($this->ownInboxId, 'To nothing.', $target->number + 5)),
             ModelNotFoundException::class,
         );
+
         $this->assertSame(2, Message::query()->withoutGlobalScopes()->count());
     }
 
@@ -146,6 +148,7 @@ final class SendMessageTest extends TestCase
             fn () => $this->journal->run(new SendMessageCommand($this->builderInboxId, 'Not mine to send.')),
             InboxUnavailable::class,
         );
+
         $this->assertThrows(
             fn () => $this->journal->run(new SendMessageCommand((string) Str::ulid(), 'Nowhere.')),
             InboxUnavailable::class,
@@ -161,6 +164,7 @@ final class SendMessageTest extends TestCase
             CommandInputInvalid::class,
             self::BODY_REQUIRED,
         );
+
         $this->assertSame(0, Message::query()->withoutGlobalScopes()->count());
     }
 
@@ -169,7 +173,9 @@ final class SendMessageTest extends TestCase
         $this->session = $this->journal->idleAgent('Chat builder')
             ->startSession('Chat builder', 'Chat builder')
             ->sessionCalled('Chat builder');
+
         $agent = $this->journal->agentCalled('Chat builder');
+
         $this->chatInboxId = $this->journal->fixtures(ChatFixtures::class)->pairChat(
             ActorReference::of($this->journal->ownerUser()),
             ActorReference::of($agent),
@@ -198,6 +204,7 @@ final class SendMessageTest extends TestCase
             fn () => $this->journal->run(new SendMessageCommand((string) Str::ulid(), 'Nowhere.')),
             InboxUnavailable::class,
         );
+
         $key = (string) Str::ulid();
         $command = new SendMessageCommand($this->pairInboxId(), 'Once.');
 
@@ -212,6 +219,7 @@ final class SendMessageTest extends TestCase
     public function test_a_failing_listener_leaves_the_message_saved_and_received_and_is_reported(): void
     {
         Event::listen(MessageSent::class, FailingMessageListener::class.'@handle');
+
         Event::listen(MessageSent::class, function (MessageSent $sent): void {
             $this->received[] = $sent->messageId;
         });
@@ -260,6 +268,7 @@ final class SendMessageTest extends TestCase
             CrossProjectEdge::class,
             fn () => $this->journal->run(new SendMessageCommand($cyInbox->id, 'Across.')),
         );
+
         $this->assertSame(0, Message::query()->withoutGlobalScopes()->where('inbox_id', $cyInbox->id)->count());
     }
 
@@ -276,8 +285,10 @@ final class SendMessageTest extends TestCase
     public function test_a_child_whose_delegated_work_ended_takes_no_more_messages(): void
     {
         $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
+
         $this->journal->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
             ->delegatedJob('Lead', 'Reader', 'Read the code.');
+
         $job = $this->journal->jobOf('Reader');
         $this->journal->runAs('Reader', new SubmitSubagentReportCommand($job->id, 'Done.'));
         $this->expectExceptionObject(SubagentMessageRefused::jobEnded($job->child_agent_id));
@@ -288,8 +299,10 @@ final class SendMessageTest extends TestCase
     public function test_a_childs_message_into_its_open_jobs_pair_is_progress_on_the_job(): void
     {
         $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
+
         $this->journal->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
             ->delegatedJob('Lead', 'Reader', 'Read the code.');
+
         $job = $this->journal->jobOf('Reader');
         Event::fake([MessageSent::class, DelegationMessageSent::class]);
 
@@ -300,11 +313,14 @@ final class SendMessageTest extends TestCase
             [$job->id, $job->brief_message_id],
             [$progress->subagent_job_id, $progress->target_message_id],
         );
+
         $this->assertNull($this->journal->jobOf('Reader')->settled_at);
+
         Event::assertDispatched(
             DelegationMessageSent::class,
             fn (DelegationMessageSent $sent) => $sent->jobId === $job->id,
         );
+
         Event::assertNotDispatched(MessageSent::class);
     }
 

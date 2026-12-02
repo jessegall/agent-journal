@@ -31,9 +31,6 @@ final class AgentShowPostTest extends GuardedRouteEntryTestCase
         $start = $journal->signedStart('Planner');
 
         return RouteCall::as(Caller::Agent, $start)
-            ->payload([
-                'record_type' => 'tasks.task',
-                'record_id' => $task->id,
-            ]);
+            ->payload(['record_type' => 'tasks.task', 'record_id' => $task->id]);
     }
 }

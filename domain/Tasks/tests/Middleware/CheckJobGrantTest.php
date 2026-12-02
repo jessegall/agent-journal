@@ -77,12 +77,15 @@ final class CheckJobGrantTest extends TestCase
 
         $this->assertContains('overview_read', array_column($tools, 'name'));
         $this->assertNotContains('skills_edit', array_column($tools, 'name'));
+
         $this->journal->mcpRequest($start, 'tools/call', ['name' => 'skills_edit', 'arguments' => (object) []])
             ->assertBadRequest()
             ->assertJsonPath('error.code', -32602);
+
         $this->assign($start, $this->journal->signedStart('Main agent', 'agent'), Task::factory()->create())
             ->assertForbidden()
             ->assertJsonPath('code', 'forbidden');
+
         $this->assertSame(0, AssignmentRecord::query()->count());
     }
 
@@ -90,20 +93,29 @@ final class CheckJobGrantTest extends TestCase
     {
         $this->prepareJobGrantGuard();
         $admission = $this->createStub(ReadAdmission::class);
+
         $admission->method('assess')->willReturn(
             AccessDecision::refused(
                 AccessRuleType::NotGranted,
                 AgentText::of('core.access.profile_does_not_grant_pair'),
             ),
         );
+
         $this->app->instance(ReadAdmission::class, $admission);
         $reads = $this->app->make(ReadGrant::class);
 
-        foreach (['overview_read', 'operations_read', 'capabilities_read', 'rules_list', 'rules_read'] as $name) {
+        foreach ([
+            'overview_read',
+            'operations_read',
+            'capabilities_read',
+            'rules_list',
+            'rules_read',
+        ] as $name) {
             $this->assertFalse($reads->allows(new ReadRequest($name)));
         }
 
         $this->assertFalse($reads->allows(new ReadRequest('plans_list')));
+
         $this->journal->agentCall(
             $this->journal->signedStart('Main agent', 'agent'),
             'POST',

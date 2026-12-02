@@ -145,7 +145,11 @@ final readonly class NavigationReader implements NavigationRecordsContract
             }
         }
 
-        return $best === [] ? $this->homePathAt($request, $index) : $best;
+        if ($best === []) {
+            return $this->homePathAt($request, $index);
+        }
+
+        return $best;
     }
 
     /**

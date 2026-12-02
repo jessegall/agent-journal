@@ -22,10 +22,13 @@ final class CommentsEventPayloadTest extends TestCase
      */
     public static function facts(): iterable
     {
-        yield 'CommentPosted' => [CommentPosted::class, [
-            'commentId' => 'string',
-            'target' => 'App\\Support\\RecordIdentity',
-        ]];
+        yield 'CommentPosted' => [
+            CommentPosted::class,
+            [
+                'commentId' => 'string',
+                'target' => 'App\\Support\\RecordIdentity',
+            ],
+        ];
     }
 
     /**

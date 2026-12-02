@@ -29,10 +29,6 @@ final class AutoShowGetTest extends GuardedRouteEntryTestCase
         $builder = $journal->signedStart('Builder');
 
         return RouteCall::as(Caller::User)
-            ->query([
-                'actorType' => 'agent',
-                'actorId' => $builder->agent->id,
-                'assignableType' => 'tasks.task',
-            ]);
+            ->query(['actorType' => 'agent', 'actorId' => $builder->agent->id, 'assignableType' => 'tasks.task']);
     }
 }

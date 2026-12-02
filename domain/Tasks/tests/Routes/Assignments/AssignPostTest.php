@@ -46,9 +46,7 @@ final class AssignPostTest extends GuardedRouteEntryTestCase
                 'recipientId' => $builder->agent->id,
             ])
             ->reply(AssignRecordCommand::class, new AssignmentResult(
-                [
-                    new AssignmentOutcome($record, null, AssignmentOutcomeType::Changed),
-                ],
+                [new AssignmentOutcome($record, null, AssignmentOutcomeType::Changed)],
                 [],
             ))
             ->expects(AssignRecordCommand::class, [

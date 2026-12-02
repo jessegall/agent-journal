@@ -33,7 +33,10 @@ final class JournalEventsTest extends TestCase
 {
     use CommitsHookRows;
 
-    protected const array TABLES = ['links', 'tasks'];
+    protected const array TABLES = [
+        'links',
+        'tasks',
+    ];
 
     protected static function bootedDomains(): array
     {
@@ -65,6 +68,7 @@ final class JournalEventsTest extends TestCase
                 fn (LinkRemoved $removed) => $removed->linkId === 'another link',
                 count: 0,
             );
+
         $this->assertThrows(
             fn () => $this->journal->assertEvent(LinkRemoved::class, count: 2),
             AssertionFailedError::class,
@@ -77,6 +81,7 @@ final class JournalEventsTest extends TestCase
         $this->journal->observeEvents(LinkRemoved::class);
 
         $database = $this->app->make(DatabaseManager::class);
+
         $rolledBack = fn () => $database->transaction(function () use ($first, $second): void {
             $this->journal->run(new UnlinkRecordsCommand($second, $first));
 
@@ -108,20 +113,26 @@ final class JournalEventsTest extends TestCase
     private function linkedTasks(): array
     {
         $this->journal->owner();
+
         $first = Task::create(
             'First',
             'One.',
             $this->journal->ownerUser(),
             TestProjects::ownerOf($this->journal->ownerUser()),
         )->assignmentIdentity();
+
         $second = Task::create(
             'Second',
             'Two.',
             $this->journal->ownerUser(),
             TestProjects::ownerOf($this->journal->ownerUser()),
         )->assignmentIdentity();
+
         $this->journal->run(new LinkRecordsCommand($first, $second));
 
-        return [$first, $second];
+        return [
+            $first,
+            $second,
+        ];
     }
 }

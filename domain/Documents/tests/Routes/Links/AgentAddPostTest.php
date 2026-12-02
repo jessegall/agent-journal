@@ -30,18 +30,16 @@ final class AgentAddPostTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $start = $journal->owner()->signedStart('Writer');
+
         $documents = $journal->fixtures(DocumentFixtures::class)
             ->publishedDocument('Design', 'Owner', 'The design.')
             ->publishedDocument('Spec', 'Owner', 'The spec.');
+
         $design = $documents->documentCalled('Design');
         $spec = $documents->documentCalled('Spec');
 
         return RouteCall::as(Caller::Agent, $start)
-            ->payload([
-                'source' => 'doc '.$design->number,
-                'target' => 'doc '.$spec->number,
-                'request_key' => 'link-1',
-            ])
+            ->payload(['source' => 'doc '.$design->number, 'target' => 'doc '.$spec->number, 'request_key' => 'link-1'])
             ->expects(LinkRecordsCommand::class, [
                 'source' => new RecordIdentity(Document::linkType(), $design->id),
                 'target' => new RecordIdentity(Document::linkType(), $spec->id),

@@ -122,6 +122,7 @@ final class TaskSearchAccessTest extends TestCase
                 return AllowedNames::only($this->held ? ['01ARZ3NDEKTSV4RRFFQ69G5FAA'] : []);
             }
         };
+
         $access = new TaskSearchAccess($grant);
         $agent = new SearchReader(ActorReference::forAgent(self::ACTOR_ID), SearchSurface::AgentTool);
 
@@ -147,6 +148,7 @@ final class TaskSearchAccessTest extends TestCase
     {
         $grant = $this->createStub(ReadGrant::class);
         $grant->method('allowedTargets')->willReturn(AllowedNames::only($ids));
+
         $grant->method('allows')->willReturnCallback(
             fn (ReadRequest $request): bool => $request->target !== null && in_array($request->target, $ids, true),
         );

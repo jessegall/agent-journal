@@ -29,6 +29,7 @@ final class ReadGetTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner();
+
         $document = $journal->fixtures(DocumentFixtures::class)
             ->publishedDocument('Design', 'Owner', self::BODY)
             ->documentCalled('Design');

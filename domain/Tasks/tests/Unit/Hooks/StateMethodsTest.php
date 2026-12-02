@@ -59,6 +59,8 @@ final class StateMethodsTest extends TestCase
                     return false;
                 }
 
+    // ----------[ Events ]----------
+
                 public function onTaskStart(TaskStarted $event): null
                 {
                     return null;
@@ -175,6 +177,7 @@ final class StateMethodsTest extends TestCase
     public function test_the_base_state_passes_each_hook(string $hook): void
     {
         $input = HookInputs::of($hook);
+
         $this->assertEquals(Decision::delegate(), $input->answerBy(new class extends AgentState
         {
             public function isWaitingOnAgent(): bool

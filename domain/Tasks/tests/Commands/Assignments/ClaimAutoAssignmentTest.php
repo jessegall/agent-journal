@@ -46,8 +46,14 @@ final class ClaimAutoAssignmentTest extends TestCase
     private AutoAssignmentKey $key;
 
     private const array TABLES = [
-        'assignments', 'auto_assignments', 'command_receipts',
-        'tasks', 'agents', 'agent_sessions', 'session_tokens', 'users',
+        'assignments',
+        'auto_assignments',
+        'command_receipts',
+        'tasks',
+        'agents',
+        'agent_sessions',
+        'session_tokens',
+        'users',
     ];
 
     protected function setUp(): void
@@ -105,6 +111,7 @@ final class ClaimAutoAssignmentTest extends TestCase
     {
         $record = Task::factory()->create()->assignmentIdentity();
         $this->enable($this->key);
+
         $this->mock(CleanupAssignmentWriter::class)->shouldReceive('assignForCleanup')->once()->andThrow(
             AssignmentConflict::heldByAnother($record),
         );

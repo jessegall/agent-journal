@@ -29,13 +29,11 @@ final class AgentSectionsPostTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $start = $journal->owner()->signedStart('Writer');
+
         $document = $journal->fixtures(DocumentFixtures::class)
             ->publishedDocument('Design', 'Owner', self::BODY)
             ->documentCalled('Design');
 
-        return RouteCall::as(Caller::Agent, $start)->payload([
-            'target' => 'doc '.$document->number,
-            'version' => '1',
-        ]);
+        return RouteCall::as(Caller::Agent, $start)->payload(['target' => 'doc '.$document->number, 'version' => '1']);
     }
 }

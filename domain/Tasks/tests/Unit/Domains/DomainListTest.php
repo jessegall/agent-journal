@@ -41,6 +41,7 @@ final class DomainListTest extends TestCase
             ],
             array_map(fn (DomainEntry $entry) => $entry->name, $registry->all()),
         );
+
         $this->assertStringEndsWith('/domain/Plans/src', $registry->get('Plans')->folder);
         $this->assertSame([TasksDomain::class], $registry->get('Plans')->requires);
         $this->assertSame([CommentsDomain::class], $registry->get('Tasks')->requires);

@@ -96,6 +96,7 @@ final class EnableAutoAssignmentTest extends TestCase
             ),
             AutoAssignmentRefused::class,
         );
+
         $this->assertTrue($this->resolver()->forActor($this->key)->isEmpty());
     }
 

@@ -29,51 +29,75 @@ final class TasksEventPayloadTest extends TestCase
      */
     public static function facts(): iterable
     {
-        yield 'TaskBlocked' => [TaskBlocked::class, [
-            'taskId' => 'string',
-            'previousState' => 'Domain\\Tasks\\Enums\\TaskStatus',
-            'historyEntryId' => 'string',
-        ]];
+        yield 'TaskBlocked' => [
+            TaskBlocked::class,
+            [
+                'taskId' => 'string',
+                'previousState' => 'Domain\\Tasks\\Enums\\TaskStatus',
+                'historyEntryId' => 'string',
+            ],
+        ];
 
-        yield 'TaskCancelled' => [TaskCancelled::class, [
-            'taskId' => 'string',
-            'previousState' => 'Domain\\Tasks\\Enums\\TaskStatus',
-            'historyEntryId' => 'string',
-        ]];
+        yield 'TaskCancelled' => [
+            TaskCancelled::class,
+            [
+                'taskId' => 'string',
+                'previousState' => 'Domain\\Tasks\\Enums\\TaskStatus',
+                'historyEntryId' => 'string',
+            ],
+        ];
 
-        yield 'TaskCheckRecorded' => [TaskCheckRecorded::class, [
-            'taskId' => 'string',
-            'checkId' => 'string',
-        ]];
+        yield 'TaskCheckRecorded' => [
+            TaskCheckRecorded::class,
+            [
+                'taskId' => 'string',
+                'checkId' => 'string',
+            ],
+        ];
 
-        yield 'TaskDescribed' => [TaskDescribed::class, [
-            'taskId' => 'string',
-        ]];
+        yield 'TaskDescribed' => [
+            TaskDescribed::class,
+            [
+                'taskId' => 'string',
+            ],
+        ];
 
-        yield 'TaskFinished' => [TaskFinished::class, [
-            'taskId' => 'string',
-            'previousState' => 'Domain\\Tasks\\Enums\\TaskStatus',
-            'historyEntryId' => 'string',
-        ]];
+        yield 'TaskFinished' => [
+            TaskFinished::class,
+            [
+                'taskId' => 'string',
+                'previousState' => 'Domain\\Tasks\\Enums\\TaskStatus',
+                'historyEntryId' => 'string',
+            ],
+        ];
 
-        yield 'TaskLogged' => [TaskLogged::class, [
-            'taskId' => 'string',
-            'entryId' => 'string',
-        ]];
+        yield 'TaskLogged' => [
+            TaskLogged::class,
+            [
+                'taskId' => 'string',
+                'entryId' => 'string',
+            ],
+        ];
 
-        yield 'TaskStarted' => [TaskStarted::class, [
-            'taskId' => 'string',
-            'actor' => 'App\\Support\\ActorReference',
-            'previousState' => 'Domain\\Tasks\\Enums\\TaskStatus',
-            'historyEntryId' => 'string',
-        ]];
+        yield 'TaskStarted' => [
+            TaskStarted::class,
+            [
+                'taskId' => 'string',
+                'actor' => 'App\\Support\\ActorReference',
+                'previousState' => 'Domain\\Tasks\\Enums\\TaskStatus',
+                'historyEntryId' => 'string',
+            ],
+        ];
 
-        yield 'TaskWaitChanged' => [TaskWaitChanged::class, [
-            'waitId' => 'string',
-            'taskId' => 'string',
-            'prerequisiteTaskId' => 'string',
-            'change' => 'Domain\\Tasks\\Enums\\TaskWaitChange',
-        ]];
+        yield 'TaskWaitChanged' => [
+            TaskWaitChanged::class,
+            [
+                'waitId' => 'string',
+                'taskId' => 'string',
+                'prerequisiteTaskId' => 'string',
+                'change' => 'Domain\\Tasks\\Enums\\TaskWaitChange',
+            ],
+        ];
     }
 
     /**

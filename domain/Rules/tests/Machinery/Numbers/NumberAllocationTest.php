@@ -36,8 +36,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  * back with it, a number never changes once saved, a save outside a command is refused, a held group lock ends in
  * the bus's lock timeout, and the cap refuses instead of wrapping. Every command commits for real.
  */
-#[TimeLimit(seconds: 5, reason: 'It waits out a lock held on a second PostgreSQL connection.')]
 #[TestsMachinery(LockingNumberAllocator::class)]
+#[TimeLimit(seconds: 5, reason: 'It waits out a lock held on a second PostgreSQL connection.')]
 final class NumberAllocationTest extends TestCase
 {
     use CommitsHookRows;
@@ -83,6 +83,7 @@ final class NumberAllocationTest extends TestCase
             [1, 2],
             [Ledger::query()->findOrFail($first)->number, Ledger::query()->findOrFail($second)->number],
         );
+
         $this->assertSame(1, $this->commands->run(new WriteEntryCommand($first, 'a')));
         $this->assertSame(2, $this->commands->run(new WriteEntryCommand($first, 'b')));
         $this->assertSame(1, $this->commands->run(new WriteEntryCommand($second, 'c')));
@@ -139,6 +140,7 @@ final class NumberAllocationTest extends TestCase
     {
         $ledger = $this->commands->run(new OpenLedgerCommand('ledger'));
         $this->commands->run(new WriteEntryCommand($ledger, 'first'));
+
         DB::table('number_groups')->where('holder_id', $ledger)->update(
             ['last_number' => NumberGroup::LAST_NUMBER_LIMIT],
         );
@@ -162,6 +164,7 @@ final class NumberAllocationTest extends TestCase
             $table->timestamps();
             $table->unique(['number_group_id', 'number']);
         });
+
         Schema::create('ledger_entries', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('ledger_id')->constrained('ledgers')->cascadeOnDelete();

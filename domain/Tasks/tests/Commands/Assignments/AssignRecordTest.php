@@ -124,6 +124,7 @@ final class AssignRecordTest extends TestCase
             ),
             CrossProjectEdge::class,
         );
+
         $this->assertSame(0, AssignmentRecord::query()->forRecord($task)->count());
     }
 
@@ -201,8 +202,10 @@ final class AssignRecordTest extends TestCase
             ],
         )
             ->expectsOutputToContain('"changed":1')->assertExitCode(0);
+
         $this->artisan('assignment:show', ['type' => 'tasks.task', 'id' => $this->task->id, '--json' => true])
             ->expectsOutputToContain('"reference"')->assertExitCode(0);
+
         $this->artisan(
             'assignment:unassign',
             [
@@ -213,6 +216,7 @@ final class AssignRecordTest extends TestCase
             ],
         )
             ->expectsOutputToContain('The journal refused the call (')->assertExitCode(1);
+
         $this->artisan('assignment:assign', ['type' => 'tasks.task', 'id' => $this->task->id, '--to' => 'somebody'])
             ->expectsOutputToContain('type:id')->assertExitCode(1);
     }

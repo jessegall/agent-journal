@@ -29,8 +29,6 @@ final class AgentAutoCandidatesPostTest extends GuardedRouteEntryTestCase
         $start = $journal->signedStart('Planner');
 
         return RouteCall::as(Caller::Agent, $start)
-            ->payload([
-                'assignable_type' => 'tasks.task',
-            ]);
+            ->payload(['assignable_type' => 'tasks.task']);
     }
 }

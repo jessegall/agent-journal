@@ -26,12 +26,45 @@ final class SearchCorpusSeeder extends Seeder
 
     private const string HOLDER_TYPE = 'search-corpus';
 
-    private const array ENVIRONMENTS = [null, null, 'environment-a', 'environment-b', 'environment-c'];
+    private const array ENVIRONMENTS = [
+        null,
+        null,
+        'environment-a',
+        'environment-b',
+        'environment-c',
+    ];
 
     private const array WORDS = [
-        'review', 'release', 'driver', 'migration', 'settings', 'plan', 'report', 'agent', 'merge', 'worker',
-        'queue', 'index', 'search', 'palette', 'budget', 'deadline', 'session', 'profile', 'grant', 'policy',
-        'domain', 'record', 'passage', 'brief', 'title', 'cursor', 'handle', 'source', 'batch', 'scope',
+        'review',
+        'release',
+        'driver',
+        'migration',
+        'settings',
+        'plan',
+        'report',
+        'agent',
+        'merge',
+        'worker',
+        'queue',
+        'index',
+        'search',
+        'palette',
+        'budget',
+        'deadline',
+        'session',
+        'profile',
+        'grant',
+        'policy',
+        'domain',
+        'record',
+        'passage',
+        'brief',
+        'title',
+        'cursor',
+        'handle',
+        'source',
+        'batch',
+        'scope',
     ];
 
     public function run(int $count = self::TASK_COUNT): void

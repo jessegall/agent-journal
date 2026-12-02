@@ -28,8 +28,6 @@ final class AutoCandidatesGetTest extends GuardedRouteEntryTestCase
         $journal->owner();
 
         return RouteCall::as(Caller::User)
-            ->query([
-                'assignableType' => 'tasks.task',
-            ]);
+            ->query(['assignableType' => 'tasks.task']);
     }
 }

@@ -29,7 +29,13 @@ final class ReassignRecordTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['users', 'agents', 'tasks', 'assignments', 'command_receipts'];
+    private const array TABLES = [
+        'users',
+        'agents',
+        'tasks',
+        'assignments',
+        'command_receipts',
+    ];
 
     /**
      * The domains this test uses beside core.
@@ -52,8 +58,10 @@ final class ReassignRecordTest extends TestCase
         $this->assertTrue($toAgent->holder()->isSameAs(new AssigneeIdentity('agent', $agent->id)));
 
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
+
         $toUser = $bus->run(new ReassignRecordCommand($task, $toAgent->reference, $owner->assigneeIdentity()))
             ->outcomes[0]->current;
+
         $this->assertTrue($toUser->holder()->isSameAs(new AssigneeIdentity('user', (string) $owner->id)));
 
         $row = AssignmentRecord::query()->sole();
@@ -78,6 +86,7 @@ final class ReassignRecordTest extends TestCase
             fn () => $bus->run(new ReassignRecordCommand($task, $held->reference, $stranger->assigneeIdentity())),
             CrossProjectEdge::class,
         );
+
         $this->assertSame($agent->id, AssignmentRecord::query()->sole()->holder_id);
     }
 }

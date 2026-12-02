@@ -30,17 +30,16 @@ final class AddPostTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner();
+
         $documents = $journal->fixtures(DocumentFixtures::class)
             ->publishedDocument('Design', 'Owner', 'The design.')
             ->publishedDocument('Spec', 'Owner', 'The spec.');
+
         $design = $documents->documentCalled('Design');
         $spec = $documents->documentCalled('Spec');
 
         return RouteCall::as(Caller::User)
-            ->payload([
-                'source' => 'doc '.$design->number,
-                'target' => 'doc '.$spec->number,
-            ])
+            ->payload(['source' => 'doc '.$design->number, 'target' => 'doc '.$spec->number])
             ->expects(LinkRecordsCommand::class, [
                 'source' => new RecordIdentity(Document::linkType(), $design->id),
                 'target' => new RecordIdentity(Document::linkType(), $spec->id),

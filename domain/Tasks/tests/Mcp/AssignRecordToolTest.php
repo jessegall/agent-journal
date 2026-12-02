@@ -41,10 +41,7 @@ final class AssignRecordToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->forModel($task)
-            ->arguments([
-                'recipient' => ['type' => 'agent', 'id' => $builder->agent->id],
-                'request_key' => 'assign-1',
-            ])
+            ->arguments(['recipient' => ['type' => 'agent', 'id' => $builder->agent->id], 'request_key' => 'assign-1'])
             ->reply(AssignRecordCommand::class, new AssignmentResult(
                 [new AssignmentOutcome($record, null, AssignmentOutcomeType::Changed)],
                 [],

@@ -53,9 +53,7 @@ final class ReassignPostTest extends GuardedRouteEntryTestCase
                 'recipientId' => $reviewer->agent->id,
             ])
             ->reply(ReassignRecordCommand::class, new AssignmentResult(
-                [
-                    new AssignmentOutcome($record, null, AssignmentOutcomeType::Changed),
-                ],
+                [new AssignmentOutcome($record, null, AssignmentOutcomeType::Changed)],
                 [],
             ))
             ->expects(ReassignRecordCommand::class, [

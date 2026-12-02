@@ -36,6 +36,7 @@ final class DomainListenerGateTest extends TestCase
     public function test_a_gated_listener_runs_only_while_its_domain_is_available_asked_at_delivery(): void
     {
         CountingListener::$received = 0;
+
         $available = new class implements DomainAvailability
         {
             public bool $plansOn = false;
@@ -45,6 +46,7 @@ final class DomainListenerGateTest extends TestCase
                 return $owner !== 'Plans' || $this->plansOn;
             }
         };
+
         $this->app->instance(DomainAvailability::class, $available);
         $gate = new AvailableListener('Plans', CountingListener::class);
 

@@ -26,7 +26,14 @@ final class PlanShareProviderTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['links', 'phase_tasks', 'phases', 'plans', 'tasks', 'number_groups'];
+    private const array TABLES = [
+        'links',
+        'phase_tasks',
+        'phases',
+        'plans',
+        'tasks',
+        'number_groups',
+    ];
 
     private const string PLAN_TITLE = 'Version 6';
 
@@ -40,6 +47,7 @@ final class PlanShareProviderTest extends TestCase
         $budget = ShareBudget::forPreview($this->app->make(ReadMeter::class));
 
         $candidates = $this->app->make(ShareScopeFinder::class)->discover($plan->shareIdentity(), $budget);
+
         $content = $this->app->make(ShareRecordRegistry::class)->provider(Plan::linkType())->content(
             new ShareContentRequest($plan->shareIdentity()),
             $budget,

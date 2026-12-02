@@ -56,20 +56,25 @@ final class AuthorizeCommandTest extends TestCase
     public function test_inside_middleware_replacement_is_checked_before_handler_and_refusal_replays(): void
     {
         $this->prepareCommandPolicy();
+
         $this->installCommandModules(
             MiddlewareDeclaration::inside(UppercasesText::class, CommandScope::command(WriteNoteCommand::class)),
         );
+
         $this->journal->actAsUserId(TestIds::of(1));
         $this->app->make(RequestKey::class)->set(self::KEY);
         $admission = $this->mock(CommandAdmission::class);
+
         $admission->shouldReceive('assess')->twice()->withArgs(
             fn (EffectiveCommand $call): bool => $call->stage === CommandAdmissionStage::BeforeMiddleware
                 && $call->command instanceof WriteNoteCommand && $call->command->text === 'outside',
         )->andReturn(CommandDecision::allow());
+
         $admission->shouldReceive('assess')->once()->withArgs(
             fn (EffectiveCommand $call): bool => $call->stage === CommandAdmissionStage::BeforeHandler
                 && $call->command instanceof WriteNoteCommand && $call->command->text === 'OUTSIDE',
         )->andReturn(CommandDecision::refuse(RefusalCode::Forbidden, 'The effective record is outside the grant.'));
+
         $bus = $this->app->make(CommandBus::class);
 
         $this->assertThrows(fn () => $bus->run(new WriteNoteCommand('outside')), CommandAdmissionRefused::class);
@@ -83,9 +88,11 @@ final class AuthorizeCommandTest extends TestCase
         $this->installCommandModules();
         $this->journal->actAsUserId(TestIds::of(1));
         $admission = $this->mock(CommandAdmission::class);
+
         $admission->shouldReceive('assess')->twice()->withArgs(
             fn (EffectiveCommand $call): bool => $call->command instanceof CopyNoteCommand,
         )->andReturn(CommandDecision::allow());
+
         $admission->shouldReceive('assess')->once()->withArgs(
             fn (EffectiveCommand $call): bool => $call->stage === CommandAdmissionStage::BeforeHandler
                 && $call->command instanceof WriteNoteCommand,

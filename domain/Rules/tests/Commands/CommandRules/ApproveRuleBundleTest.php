@@ -79,6 +79,7 @@ final class ApproveRuleBundleTest extends TestCase
             fn (CommandRule $rule): CommandRule => $rule->ownedBy($rule->scope, $revision),
             DomainEntry::fromClass(NotesDomain::class)->commandRules(),
         );
+
         $registry = CommandRuleRegistry::from($rules);
         $this->app->instance(CommandRuleRegistry::class, $registry);
 

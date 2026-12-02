@@ -30,9 +30,6 @@ final class AgentAutoListPostTest extends GuardedRouteEntryTestCase
         $builder = $journal->signedStart('Builder');
 
         return RouteCall::as(Caller::Agent, $start)
-            ->payload([
-                'actor_type' => 'agent',
-                'actor_id' => $builder->agent->id,
-            ]);
+            ->payload(['actor_type' => 'agent', 'actor_id' => $builder->agent->id]);
     }
 }

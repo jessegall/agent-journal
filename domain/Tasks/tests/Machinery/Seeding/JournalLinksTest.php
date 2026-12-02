@@ -23,7 +23,10 @@ final class JournalLinksTest extends TestCase
 {
     use CommitsHookRows;
 
-    protected const array TABLES = ['links', 'tasks'];
+    protected const array TABLES = [
+        'links',
+        'tasks',
+    ];
 
     protected static function bootedDomains(): array
     {
@@ -33,18 +36,21 @@ final class JournalLinksTest extends TestCase
     public function test_a_link_made_twice_either_way_is_one_and_another_stays(): void
     {
         $this->journal->owner();
+
         $first = Task::create(
             'First',
             'One.',
             $this->journal->ownerUser(),
             TestProjects::ownerOf($this->journal->ownerUser()),
         );
+
         $second = Task::create(
             'Second',
             'Two.',
             $this->journal->ownerUser(),
             TestProjects::ownerOf($this->journal->ownerUser()),
         );
+
         $third = Task::create(
             'Third',
             'Three.',

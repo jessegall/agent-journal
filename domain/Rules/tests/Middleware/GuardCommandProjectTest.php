@@ -55,6 +55,7 @@ final class GuardCommandProjectTest extends TestCase
             $this->journal->commandReceipt($command, 'key-1'),
             ReceiptStatus::Refused,
         );
+
         $this->assertSame(0, Rule::query()->withoutGlobalScopes()->where('text', 'stranger')->count());
     }
 
@@ -112,9 +113,11 @@ final class GuardCommandProjectTest extends TestCase
         $this->assertGuardRefuses(ProjectOwner::ofProject($this->localProject()->id));
 
         $current = $this->app->make(CurrentProject::class);
+
         $current->within(ProjectSelection::forUnassignedAgent('another agent'), function (): void {
             $this->assertGuardRefuses(ProjectOwner::global());
         });
+
         $current->within(ProjectSelection::none(), function (): void {
             $this->assertGuardRefuses(ProjectOwner::global());
         });

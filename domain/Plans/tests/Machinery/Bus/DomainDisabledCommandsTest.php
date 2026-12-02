@@ -46,7 +46,10 @@ final class DomainDisabledCommandsTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return [...DomainBoot::withRequirements(PlansDomain::class), ...DomainBoot::requiredBy(NotesDomain::class)];
+        return [
+            ...DomainBoot::withRequirements(PlansDomain::class),
+            ...DomainBoot::requiredBy(NotesDomain::class),
+        ];
     }
 
     public function test_a_switched_off_domains_command_is_refused_for_everyone_without_building_its_handler(): void
@@ -54,6 +57,7 @@ final class DomainDisabledCommandsTest extends TestCase
         $this->installCommandModules();
         $this->switchOff('Plans');
         $built = false;
+
         $this->app->resolving(StartPlanHandler::class, function () use (&$built): void {
             $built = true;
         });
@@ -72,9 +76,11 @@ final class DomainDisabledCommandsTest extends TestCase
         $this->installCommandModules(MiddlewareDeclaration::around(RefusesAll::class, CommandScope::all()));
         $this->switchOff('Notes');
         $built = false;
+
         $this->app->resolving(RefusesAll::class, function () use (&$built): void {
             $built = true;
         });
+
         $this->journal->actAsUserId(TestIds::of(1));
 
         $this->app->make(CommandBus::class)->run(new ShuffleDeckCommand('red'));

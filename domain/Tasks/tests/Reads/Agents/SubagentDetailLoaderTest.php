@@ -31,7 +31,10 @@ final class SubagentDetailLoaderTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['agent_stacks', 'command_receipts'];
+    private const array TABLES = [
+        'agent_stacks',
+        'command_receipts',
+    ];
 
     private const string BRIEF = 'Read the code.';
 
@@ -52,6 +55,7 @@ final class SubagentDetailLoaderTest extends TestCase
         parent::setUp();
 
         $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
+
         $this->journal->owner()->activatedProfile(TestProposals::of($lead))->installInboxes()
             ->agent('Lead', 'lead')->delegatedJob('Lead', 'Reader', self::BRIEF)
             ->agent('Other', 'lead')->delegatedJob('Other', 'Stranger', self::BRIEF);
@@ -68,6 +72,7 @@ final class SubagentDetailLoaderTest extends TestCase
             [self::BRIEF, self::REPORT],
             array_map(fn (SubagentMessageData $message) => $message->body, $detail->messages),
         );
+
         $this->assertSame([SubagentStatus::Reported, false], [$detail->summary->status, $detail->isBillingObserved]);
     }
 

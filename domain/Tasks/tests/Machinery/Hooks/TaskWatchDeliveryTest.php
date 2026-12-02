@@ -57,14 +57,17 @@ final class TaskWatchDeliveryTest extends TestCase
     {
         $taskId = TestIds::of(42);
         $this->journal->pushState($this->target, $this->task(42));
+
         $this->journal->pushState(
             $this->target,
             new TaskWatchState($taskId, 1),
         );
+
         $this->journal->pushState(
             $this->target,
             new OrdinaryTaskWatchState($taskId, 2),
         );
+
         $this->journal->pushState(
             $this->target,
             new TaskWatchState($taskId, 3),
@@ -74,13 +77,18 @@ final class TaskWatchDeliveryTest extends TestCase
         $this->app->instance(ActorAttention::class, $attention);
         $trace = [];
         $logger = $this->createStub(LoggerInterface::class);
+
         $logger->method('debug')->willReturnCallback(
             static function (string $message, array $context) use (&$trace): void {
                 if ($message === 'Calling a state event method.') {
-                    $trace[] = [$context['event'], $context['frame']];
+                    $trace[] = [
+                        $context['event'],
+                        $context['frame'],
+                    ];
                 }
             },
         );
+
         $this->app->instance(LoggerInterface::class, $logger);
 
         $this->dispatch(new TaskFinished(TestIds::of(43), TaskStatus::Started, 'entry'));
@@ -93,6 +101,7 @@ final class TaskWatchDeliveryTest extends TestCase
         $this->dispatch(new TaskCancelled($taskId, TaskStatus::Started, 'entry'));
 
         $actorId = $this->target->agentId;
+
         $this->assertSame([
             "finished/$taskId/3/$actorId",
             "finished/$taskId/2/$actorId",
@@ -101,7 +110,9 @@ final class TaskWatchDeliveryTest extends TestCase
             "cancelled/$taskId/2/$actorId",
             "cancelled/$taskId/1/$actorId",
         ], $this->app->make(TaskWatchLog::class)->records);
+
         $this->assertSame([], $attention->turnRequests);
+
         $this->assertSame(
             [
                 TaskFinished::class,
@@ -113,14 +124,17 @@ final class TaskWatchDeliveryTest extends TestCase
             ],
             array_column($trace, 0),
         );
+
         $this->assertSame(array_slice(array_column($trace, 1), 0, 3), array_slice(array_column($trace, 1), 3));
 
         $this->answerStop();
         $steps = HookCall::query()->forHookId('hook-call-1')->sole()->steps->steps;
+
         $this->assertSame(
             [AnswerType::Delegate, AnswerType::Delegate, AnswerType::Delegate, AnswerType::Deny],
             array_column($steps, 'answer'),
         );
+
         $this->assertSame([1, 1, 1, 0], array_column($steps, 'contextCount'));
     }
 
