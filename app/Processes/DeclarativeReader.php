@@ -349,11 +349,7 @@ final readonly class DeclarativeReader
             $failures = $summary->count($field);
 
             if ($failures !== null) {
-                if ($failures === 0) {
-                    return ClaimedOutcome::Passed;
-                }
-
-                return ClaimedOutcome::Failed;
+                return $failures === 0 ? ClaimedOutcome::Passed : ClaimedOutcome::Failed;
             }
         }
 

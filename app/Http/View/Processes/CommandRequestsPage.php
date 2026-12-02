@@ -91,10 +91,12 @@ final class CommandRequestsPage extends Data
         $lastPage = min(CommandRequestsRequest::LAST_PAGE, max(1, (int) ceil($total / self::PAGE_SIZE)));
         $page = min($this->request->page(), $lastPage);
 
-        $rows = $matching->forPage($page, self::PAGE_SIZE)->get()->map(fn (CommandRequest $request) => RequestRowData::fromRequest(
-            $request,
-            route('processes.command-request', ['request' => $request->id], false),
-        ));
+        $rows = $matching->forPage($page, self::PAGE_SIZE)->get()->map(
+            fn (CommandRequest $request) => RequestRowData::fromRequest(
+                $request,
+                route('processes.command-request', ['request' => $request->id], false),
+            ),
+        );
 
         return new RequestList(
             array_values($rows->all()),

@@ -21,7 +21,12 @@ enum ProjectAccessSetting: string
             return self::Off;
         }
 
-        return self::from($grant->access->value);
+        return self::ofAccess($grant->access);
+    }
+
+    public static function ofAccess(ProjectAccess $access): self
+    {
+        return self::from($access->value);
     }
 
     /**

@@ -86,7 +86,7 @@ final readonly class EnginePass
     {
         $budget = $this->settings->passBudgetMilliseconds;
 
-        return fn (): StackOperationDeadline => new StackOperationDeadline(
+        return fn () => new StackOperationDeadline(
             $budget - intdiv($this->clock->nanoseconds() - $startNanoseconds, self::NANOSECONDS_PER_MILLISECOND),
         );
     }
