@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Events\Messages;
 
+use App\Navigation\Contracts\AgentActivityUpdate;
 use App\Support\ActorReference;
 
 /**
  * A message of a delegated job was sent into the pair's inbox: a brief, progress or the report. It asks no ordinary
  * attention; the job's own states carry it to the parent and the child.
  */
-final readonly class DelegationMessageSent implements MessageEvent
+final readonly class DelegationMessageSent implements AgentActivityUpdate, MessageEvent
 {
     public function __construct(
         public string $messageId,

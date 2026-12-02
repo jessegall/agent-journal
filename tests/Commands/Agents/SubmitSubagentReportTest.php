@@ -8,18 +8,20 @@ use App\Agents\Commands\SubmitSubagentReport\SubmitSubagentReportCommand;
 use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Exceptions\SubagentJobClosed;
 use App\Agents\Exceptions\SubagentMessageRefused;
+use App\Events\Web\AgentActivityChanged;
 use App\Models\Agents\AgentSession;
 use App\Models\Messages\Message;
 use App\Values\DelegationPolicy;
 use App\Values\ProfileBase;
+use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * The child reports from the session bound to its job: the report replies to the brief, ends the job once and stops
- * the child's session; a second report and a report from any other session are refused.
+ * The child reports from the session bound to its job: the report replies to the brief, ends the job once, stops the
+ * child's session and tells the owner's open views; a second report and one from any other session are refused.
  */
 #[TestsCommand(SubmitSubagentReportCommand::class)]
 final class SubmitSubagentReportTest extends TestCase
@@ -53,6 +55,19 @@ final class SubmitSubagentReportTest extends TestCase
         );
         $this->assertSame([$job->brief_message_id, $job->id], [$report->target_message_id, $report->subagent_job_id]);
         $this->assertNull(AgentSession::findLiveOfJob($job->id));
+    }
+
+    public function test_the_owners_open_views_are_told_once_the_report_commits(): void
+    {
+        $job = $this->journal->jobOf('Reader');
+        Event::fake([AgentActivityChanged::class]);
+
+        $this->journal->runAs('Reader', new SubmitSubagentReportCommand($job->id, self::REPORT));
+
+        Event::assertDispatched(
+            AgentActivityChanged::class,
+            fn (AgentActivityChanged $change) => $change->broadcastOn() !== [],
+        );
     }
 
     public function test_a_second_report_is_refused(): void
