@@ -31,6 +31,7 @@ use App\Events\Processes\ProcessRunOutlasted;
 use App\Events\Processes\ProcessRunSpawned;
 use App\Events\Processes\ProcessRunStopped;
 use App\Events\Processes\ProcessRunUpdateCounted;
+use App\Events\Processes\ProcessRunWatched;
 use App\Events\Processes\ProposedRuleRefused;
 use App\Events\Processes\ReaderPositionAdvanced;
 use App\Events\Processes\ReaderPositionFailed;
@@ -139,6 +140,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProcessRunConsumed('run'),
+    ],
+    ProcessRunWatched::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProcessRun::watchIn',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProcessRunWatched('run'),
     ],
     ProcessRunSpawned::class => [
         'role' => EventRole::RowFact,

@@ -17,7 +17,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 /**
  * No code outside a driver's own folder asks which driver it runs on: no driver's key, label or hook protocol, and no
  * class of a driver's own folder, is compared with a value, matched or tested with instanceof. What differs between
- * drivers is declared by each driver and asked of it (rule 147, user message 43902).
+ * drivers is declared by each driver and asked of it.
  */
 #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
 final class DriverIdentityChecksTest extends TestCase

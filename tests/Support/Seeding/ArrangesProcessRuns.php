@@ -5,13 +5,19 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Access\Contracts\ShellAdmission;
+use App\Events\Processes\ProcessRunConsumed;
+use App\Events\Processes\ProcessRunSpawned;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessOutput;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Values\PartKey;
+use App\Processes\Watched\WatchedProcessService;
 use App\Projects\Values\NoProject;
 use App\Values\ExecutionContext;
+use Illuminate\Process\PendingProcess;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Process;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
 /**
@@ -114,5 +120,62 @@ trait ArrangesProcessRuns
     public function partOf(string $name, int $node): PartRun
     {
         return PartRun::findLatestAttemptAt($this->processRunCalled($name), $node);
+    }
+
+    /**
+     * Runs agents start with start_process are kept and their supervisor's start is recorded, but no supervisor starts on its own:
+     * the test runs it in place with superviseOutput.
+     */
+    public function holdSupervisorStarts(): self
+    {
+        Process::fake();
+
+        return $this;
+    }
+
+    /**
+     * The supervisor of the watched run behind the numbered output runs here, in the test, to the run's end.
+     */
+    public function superviseOutput(int $number): self
+    {
+        $this->app->make(WatchedProcessService::class)->supervise($this->runOfOutput($number)->id);
+
+        return $this;
+    }
+
+    /**
+     * The start of the watched run behind the numbered output started its supervisor, once.
+     */
+    public function assertSupervisorStarted(int $number): self
+    {
+        $runId = $this->runOfOutput($number)->id;
+        Process::assertRanTimes(fn (PendingProcess $process) => str_contains((string) $process->command, $runId), 1);
+
+        return $this;
+    }
+
+    /**
+     * The watched run behind the numbered output is asked to stop at the moment its supervisor claims it or its
+     * command starts, as its owner would press Stop then.
+     *
+     * @param  class-string<ProcessRunConsumed|ProcessRunSpawned>  $moment
+     */
+    public function stopOutputAt(int $number, string $moment, string $reason): self
+    {
+        $runId = $this->runOfOutput($number)->id;
+        Event::listen($moment, function (ProcessRunConsumed|ProcessRunSpawned $event) use ($runId, $reason): void {
+            if ($event->runId === $runId) {
+                ProcessRun::findForAnyActor($runId)->requestStop($reason);
+            }
+        });
+
+        return $this;
+    }
+
+    public function runOfOutput(int $number): ProcessRun
+    {
+        $output = ProcessOutput::findByNumber($number) ?? throw FixtureRefused::missingAlias('numbered output', (string) $number, self::OWNER);
+
+        return ProcessRun::findForAnyActor($output->process_run_id);
     }
 }

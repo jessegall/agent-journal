@@ -6,7 +6,11 @@ ${option.description} ${option.billingNote}
 01JPAGEREQUESTMESSAGE00000
 1 day
 1 hour
+2xx
 30 days
+3xx
+4xx
+5xx
 7 days
 = range.from && line
 A new one per job
@@ -17,6 +21,7 @@ Access
 Account
 Accounts
 Activate this bundle
+Actor
 Add a secret
 Add a skill
 Add account
@@ -24,9 +29,9 @@ Add an account
 Add another
 Add it as a new account
 Agent pages
+Agents
 Agents in this project
 Agents' worktrees
-Alias
 All
 All caught up
 All projects
@@ -73,6 +78,7 @@ Choose one
 Chosen: {{ describeRange(chosen) }}.
 Classifying a command does not allow it to run.
 Claude Code
+Clear filters
 Clear the search
 Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
@@ -99,16 +105,19 @@ Contract
 Copy code
 Copy failed. Select the link below and copy it yourself.
 Copy link
+Copy request
 Copy the code the page shows when you are done.
 Copy the command
 Could not reach the journal for this sign-in. It keeps waiting.
 Couldn't load notifications
 Couldn't refresh notifications
+Cut where the log's body limit ends.
 Dark
 Default
 Default for new starts
 Delete
 Detail
+Diagnostics
 Disable
 Disabled
 Disabling revokes these shares:
@@ -122,6 +131,7 @@ Drafting
 Driver
 Driver version
 Dropped compared with the rule in use: {{ revision.removedClasses.join(", ") || "none" }}
+Duration
 Earlier fixes
 Edit
 Effort for new starts
@@ -154,6 +164,7 @@ Gateway
 Gateway runtime
 General work
 Global
+Headers
 Hide it until it changes
 Hide pop-ups for now
 Home
@@ -197,7 +208,9 @@ Mark all read
 Mark read
 Menus and lists
 Mermaid
+Method
 Model for new starts
+Models loaded
 Module bundles waiting
 More
 More agents
@@ -207,6 +220,7 @@ Name this account
 Network
 New compared with the rule in use: {{ revision.addedClasses.join(", ") || "none" }}
 New notifications
+Newest first. Secrets are masked and big bodies cut before they are kept.
 Next
 Next step
 No access
@@ -223,6 +237,8 @@ No module bundle is waiting.
 No output yet. Status {{ part.lifecycle }}, ended by {{ part.end }}.
 No profiles yet
 No projects
+No request matches these filters
+No requests recorded yet
 No rules
 No run yet.
 No samples
@@ -244,9 +260,11 @@ Notifications
 Off
 Offline: start the sharing service.
 Older entries
+Older requests
 On
 One at a time
 One piece of text, without spaces.
+Only a JSON answer is kept; this one was {{ entry.responseContentType ?? "empty" }}.
 Only one new {{ driverLabel(shownDriver) }} account signs in at a time. Resume this one, or cancel it and choose again.
 Only when you ask for it.
 Open
@@ -276,6 +294,9 @@ Page {{ page }} of {{ lastPage }}
 Pages
 Password
 Paste it below and send it.
+Path
+Path or route
+Payload
 Period
 Pool empty
 Pool too large
@@ -291,6 +312,7 @@ Projects
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
 Provider host
 Public address
+Queries run
 Question {{ step + 1 }} of {{ questions.length }}
 Read
 Read before acting on who may use the journal.
@@ -311,10 +333,12 @@ Ready
 Reason
 Reason to retire it
 Reattach
+Received
 Reconnecting to the sign-in…
 Reconnecting…
 Record type
 Recorded
+Recording
 Reject
 Removal
 Remove
@@ -323,10 +347,13 @@ Remove project
 Remove stored output ({{ storedBytes }} bytes)
 Removed, branch kept
 Reply
+Request
+Request log
 Request: ${props.detail.request.operation}
 Requests
 Reset to defaults
 Resize panes
+Response
 Restore revision {{ revision }}
 Resume
 Retire revision {{ data.activeRevision }}
@@ -385,6 +412,7 @@ Show problems
 Show skills
 Show the account
 Show them again
+Showing {{ count(page.matching) }} of {{ count(page.total) }}
 Shown in the account list and the agent bar.
 Sign in
 Sign in again
@@ -395,6 +423,8 @@ Simplest work
 Since {{ clock.format(new Date(problem.since)) }}
 Skill · {{ skill.source }}
 Skills
+Slow only
+Slow: {{ milliseconds(slowBy) }} over the slow mark
 Sorting a command into kinds does not allow it to run, and a sample run only shows what the command does.
 Source text
 Sources
@@ -404,6 +434,7 @@ Start refused
 Starting
 Starting the sign-in…
 State
+Status
 Status unknown
 Status: {{ part.lifecycle }}, ended by {{ part.end }}
 Still to do: {{ data.steps.join("; ") }}
@@ -427,7 +458,9 @@ The driver's own
 The effort new starts run on this account; the driver's own when none is chosen.
 The gateway provider can see the public address and everything a share shows.
 The kind of agent it is.
+The log could not be read
 The model new starts run on this account; the driver's own when none is chosen.
+The newest requests the journal served
 The project has no rule of its own yet.
 The rule in use
 The search could not be completed.
@@ -437,12 +470,16 @@ This driver cannot run in a container.
 This item is unavailable
 This journal
 This profile is retired.
+This request carried no payload.
 This run was removed.
 This search expired.
 This sign-in is already running
 This usually takes a few seconds. You can close this window: the account appears in the list when it is ready.
+Time
+Timing
 To
 To renew it, choose Sign in again on the account.
+Try again
 Turning off traffic inspection does not hide the content from the provider.
 Type
 Type a command, a page, a task, a document or a file
@@ -457,6 +494,7 @@ Use the dark color scheme
 Use the light color scheme
 Use these lines
 Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
+Users
 Version control
 Version {{ version }}, lines {{ firstLine }}–{{ lastLine }}
 Waiting
@@ -501,6 +539,7 @@ in the list.
 in {{ problem.stream }} bytes {{ problem.start }} to {{ problem.end }}:
 is saved as a {{ driverLabel(driver) }} account.
 label
+masked
 ms
 no exit code checked yet: every exit counts as a failure
 no grant
@@ -511,6 +550,7 @@ program
 purpose
 reader required
 revision
+route {{ row.routeName }}
 selected
 sha256
 shapes
@@ -528,6 +568,7 @@ warnings
 {{ guidedWay }} instead
 {{ list.total }} requests
 {{ name }}'s chat
+{{ newCount }} new {{ newCount === 1 ? "request" : "requests" }}
 {{ output.stream }}: bytes {{ output.startsAt }} to {{ output.size }} of {{ output.size }}
 {{ revision.gatewayKey }} version {{ revision.version }}
 {{ revision.publicOrigin }} through {{ revision.providerHost }}, version {{ revision.executableVersion }}

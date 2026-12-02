@@ -31,7 +31,7 @@ final class JsonIntoDataTest extends TestCase
     /**
      * The only methods allowed #[DecodesAnyJson], each because its JSON has no shape the journal names, such as a
      * stored value of any type, a tool's own JSON line, a driver's own state file or settings, or a page's layout as
-     * the page wrote it.
+     * the page wrote it, or a route's JSON answer kept in the request log.
      */
     private const array ANY_JSON_METHODS = [
         'App\\Settings\\Storage\\EncodedValue::jsonSerialize',
@@ -40,6 +40,7 @@ final class JsonIntoDataTest extends TestCase
         'App\\Console\\Concerns\\RunsApiPipelines::jsonOption',
         'App\\Console\\Commands\\ImportProfileDraftCommand::readCommands',
         'App\\Skills\\ConditionTree::fromJson',
+        'App\\Requests\\Values\\RecordedRequest::responseBodyOf',
     ];
 
     public function test_every_decoded_json_goes_straight_into_a_data_class(): void

@@ -17,6 +17,7 @@ use App\Events\Processes\ProcessRunOutlasted;
 use App\Events\Processes\ProcessRunSpawned;
 use App\Events\Processes\ProcessRunStopped;
 use App\Events\Processes\ProcessRunUpdateCounted;
+use App\Events\Processes\ProcessRunWatched;
 use App\Models\Access\User;
 use App\Models\Support\Accessor;
 use App\Models\Support\BelongsToOneActor;
@@ -26,9 +27,11 @@ use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunMode;
+use App\Processes\Enums\RunOrigin;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\RetryRefused;
+use App\Processes\Exceptions\RunNotWatched;
 use App\Projects\Contracts\ProjectOwned;
 use App\Reads\Values\RelationRead;
 use App\Records\Contracts\ReadableModel;
@@ -47,6 +50,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $id
  * @property string $admission_id
  * @property RunMode $mode
+ * @property RunOrigin $origin
+ * @property string|null $initiating_session_id
+ * @property string|null $container_id
+ * @property string|null $exec_id
+ * @property int|null $process_group_id
+ * @property CarbonImmutable|null $watched_accepted_at
  * @property string|null $project_id
  * @property string|null $actor_type
  * @property string|null $actor_id
@@ -128,6 +137,9 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     {
         return [
             'mode' => RunMode::class,
+            'origin' => RunOrigin::class,
+            'process_group_id' => 'integer',
+            'watched_accepted_at' => 'immutable_datetime',
             'dialect' => ShellDialect::class,
             'lifecycle' => LifecycleStatus::class,
             'capture_state' => CaptureStatus::class,
@@ -286,6 +298,50 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
         $this->reader_deadline_at = CarbonImmutable::now()->addSeconds(self::READER_GRACE_SECONDS);
         $this->save();
         $this->raise(new ProcessRunEnded($this->id));
+    }
+
+    /**
+     * The agent's session started the run with start_process: it runs as one docker exec in that session's container,
+     * which it keeps from now on.
+     */
+    public function watchIn(string $sessionId, string $containerId, CarbonImmutable $at): void
+    {
+        $this->origin = RunOrigin::Watched;
+        $this->initiating_session_id = $sessionId;
+        $this->container_id = $containerId;
+        $this->watched_accepted_at = $at;
+        $this->saveAndAssert();
+        $this->raise(new ProcessRunWatched($this->id));
+    }
+
+    /**
+     * The watched run's supervisor made the exec its command runs in, before it starts it.
+     */
+    public function recordExec(string $execId): void
+    {
+        $this->exec_id = $execId;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * The watched run's command started and named the process group it leads.
+     */
+    public function recordProcessGroup(int $groupId): void
+    {
+        $this->process_group_id = $groupId;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * The container a watched run executes in.
+     *
+     * @throws RunNotWatched
+     */
+    public function watchedContainerId(): string
+    {
+        $this->assertWatched();
+
+        return $this->container_id;
     }
 
     /**
@@ -558,6 +614,20 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses to handle as watched a run no agent started with start_process.
+     *
+     * @phpstan-assert !null $this->container_id
+     *
+     * @throws RunNotWatched
+     */
+    private function assertWatched(): void
+    {
+        if ($this->container_id === null) {
+            throw RunNotWatched::of($this->id);
+        }
+    }
+
+    /**
      * Refuses to stop what survived a run that was not lost.
      *
      * @throws RetryRefused
@@ -627,9 +697,9 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     }
 
     /**
-     * The run under its row lock, whichever actor owns it: the lock its attempt's one result is recorded under.
+     * The run under its row lock, whichever actor owns it, so its result and its output are each recorded once.
      */
-    public static function findLockedForOutcome(string $id): self
+    public static function findLockedForAnyActor(string $id): self
     {
         return self::query()->acrossActors()->whereKey($id)->lockForUpdate()->firstOrFail();
     }
