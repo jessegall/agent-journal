@@ -178,13 +178,7 @@ final class ReflectedProperty
      */
     public function docComment(): Option
     {
-        $comment = $this->property->getDocComment();
-
-        if ($comment === false) {
-            return None::create();
-        }
-
-        return new Some($comment);
+        return DocComment::of($this->property->getDocComment());
     }
 
     /**

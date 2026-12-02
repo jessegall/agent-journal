@@ -11,6 +11,7 @@ use App\Reflection\Concerns\ReadsDeclaredAttributes;
 use App\Reflection\Contracts\Reflector as ReflectorContract;
 use App\Reflection\Contracts\ReflectorFactory;
 use App\Reflection\DeclarationAttributes;
+use App\Reflection\DocComment;
 use App\Reflection\Exceptions\ClassMissing;
 use App\Reflection\ReflectedEnumCase;
 use App\Reflection\ReflectedProperty;
@@ -246,13 +247,7 @@ final class Reflector implements ReflectorContract
      */
     public function docComment(): Option
     {
-        $comment = $this->type->getDocComment();
-
-        if ($comment === false) {
-            return None::create();
-        }
-
-        return new Some($comment);
+        return DocComment::of($this->type->getDocComment());
     }
 
     /**

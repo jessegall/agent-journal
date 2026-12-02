@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Requests;
 
+use App\Http\Requests\Concerns\ReadsChosenTab;
 use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
 use App\Reads\Values\PageSize;
@@ -16,6 +17,7 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class RecordPageRequest extends FormRequest
 {
+    use ReadsChosenTab;
     use ReadsCommentsPage;
     use ReadsLibraryFilters;
     use ReadsRouteNumber;
@@ -63,18 +65,6 @@ final class RecordPageRequest extends FormRequest
                 'max:40',
             ],
         ];
-    }
-
-    /**
-     * The tab of the record's page the reader chose, or the page's first tab when it chose none.
-     */
-    public function chosenTab(string $firstTab): string
-    {
-        if ($this->filled('tab')) {
-            return $this->string('tab')->toString();
-        }
-
-        return $firstTab;
     }
 
     /**

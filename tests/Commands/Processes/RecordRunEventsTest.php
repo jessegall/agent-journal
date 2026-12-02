@@ -64,6 +64,7 @@ final class RecordRunEventsTest extends TestCase
 
     public function test_a_run_that_finishes_keeps_its_result_and_gives_its_readers_their_grace(): void
     {
+        $this->freezeTime();
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Build', 'go build ./...')
             ->runningPart('Build', new PartKey(1, 1, 'go'))

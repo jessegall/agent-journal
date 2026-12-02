@@ -299,13 +299,4 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
     {
         $query->where('name', $name);
     }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofActiveMemberships(Builder $query, ActorReference $actor): void
-    {
-        $query->whereIn('id', InboxMember::query()->active()->ofActor($actor)->inboxIds());
-    }
 }

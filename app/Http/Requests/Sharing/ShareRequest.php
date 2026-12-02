@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Sharing;
 
+use App\Http\Requests\Concerns\ReadsChosenTab;
 use App\Http\Requests\Concerns\ReadsOptionalText;
 use App\Http\Requests\Sharing\Concerns\ReadsShareId;
 use App\Models\Sharing\Share;
@@ -17,6 +18,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class ShareRequest extends FormRequest
 {
+    use ReadsChosenTab;
     use ReadsOptionalText;
     use ReadsShareId;
 
@@ -37,18 +39,6 @@ final class ShareRequest extends FormRequest
                 'max:40',
             ],
         ];
-    }
-
-    /**
-     * The tab of the share the reader chose, or the page's first tab when it chose none.
-     */
-    public function chosenTab(string $firstTab): string
-    {
-        if ($this->filled('tab')) {
-            return $this->string('tab')->toString();
-        }
-
-        return $firstTab;
     }
 
     /**
