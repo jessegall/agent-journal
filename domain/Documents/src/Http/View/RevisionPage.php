@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\View;
 
-use App\Support\MarkdownText;
-use Domain\Documents\Contracts\Documents\DocumentLookup;
+use App\Attributes\Web\Resolver;
 use Domain\Documents\Data\RevisionView;
-use Domain\Documents\Http\Requests\RevisionPageRequest;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
+use Domain\Documents\Resolvers\RevisionBodyResolver;
+use Domain\Documents\Resolvers\RevisionResolver;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,26 +17,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RevisionPage extends Data
 {
-    public readonly Lazy|RevisionView $revision;
-
-    public readonly Lazy|string $bodyHtml;
-
     public function __construct(
-        // ----------[ Dependencies ]----------
-
-        #[Hidden, FromContainer(DocumentLookup::class)]
-        public readonly DocumentLookup $documents,
-        #[Hidden, FromContainer(RevisionPageRequest::class)]
-        public readonly RevisionPageRequest $request,
-    ) {
-        $this->revision = Lazy::closure(fn () => $this->resolveRevision());
-        $this->bodyHtml = Lazy::closure(fn () => MarkdownText::body($this->resolveRevision()->body)->toSafeHtml());
-    }
-
-    // ----------[ Resolvers ]----------
-
-    private function resolveRevision(): RevisionView
-    {
-        return $this->documents->revision($this->request->documentNumber(), $this->request->revisionNumber());
-    }
+        #[Resolver(RevisionResolver::class)]
+        public readonly RevisionView $revision,
+        #[Resolver(RevisionBodyResolver::class)]
+        public readonly string $bodyHtml,
+    ) {}
 }

@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Resolvers;
+
+use App\Resolvers\Resolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Data\RevisionView;
+use Domain\Documents\Http\Requests\RevisionPageRequest;
+
+/**
+ * The saved revision of the document the revision page names.
+ *
+ * @extends Resolver<RevisionView>
+ */
+final class RevisionResolver extends Resolver
+{
+    public function __construct(private readonly DocumentLookup $documents, private readonly RevisionPageRequest $request) {}
+
+    public function resolve(): RevisionView
+    {
+        return $this->documents->revision($this->request->documentNumber(), $this->request->revisionNumber());
+    }
+}

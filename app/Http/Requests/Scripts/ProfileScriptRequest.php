@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Scripts;
+
+use App\Http\Requests\Web\Concerns\ReadsRouteValue;
+use App\Profiles\Data\ProfileKey;
+use Illuminate\Foundation\Http\FormRequest;
+
+/**
+ * The profile whose script page is read, by its key in the address.
+ */
+final class ProfileScriptRequest extends FormRequest
+{
+    use ReadsRouteValue;
+
+    /**
+     * @return array<string, list<string>>
+     */
+    public function rules(): array
+    {
+        return [];
+    }
+
+    public function profileKey(): ProfileKey
+    {
+        return ProfileKey::fromString($this->routeText('profile'));
+    }
+}

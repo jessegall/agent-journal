@@ -33,8 +33,8 @@ final readonly class ProcessRunsController
         return $this->inertia->render(self::RUN_PAGE, RunPage::from(['runId' => $run]));
     }
 
-    public function outcome(string $run): Response
+    public function outcome(): Response
     {
-        return $this->inertia->render(self::OUTCOME_PAGE, RunOutcomePage::from(['runId' => $run]));
+        return $this->inertia->render(self::OUTCOME_PAGE, RunOutcomePage::from());
     }
 }
