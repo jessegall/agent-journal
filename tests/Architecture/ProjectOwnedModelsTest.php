@@ -52,6 +52,7 @@ final class ProjectOwnedModelsTest extends TestCase
     private const array ACROSS_PROJECTS_CALLERS = [
         'app/Models/Support/ProjectMembership.php' => 'assignment cleanup reads the owners of known records',
         'app/Models/Sharing/Share.php' => 'a token opens its share in any project; a public reader is in none',
+        'app/Models/Runs/ProcessOutput.php' => 'an output number counts per actor across every project it ran in',
     ];
 
     /**
