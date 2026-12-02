@@ -20,6 +20,7 @@ final class ProjectFolderReceiptData extends Data
         public readonly ProjectFolderCapabilitiesData $capabilities,
         public readonly string|null $diagnostic,
         public readonly string|null $writeDiagnostic = null,
+        public readonly string|null $worktreeDiagnostic = null,
     ) {}
 
     /**

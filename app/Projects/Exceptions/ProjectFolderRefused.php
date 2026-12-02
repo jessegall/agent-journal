@@ -38,6 +38,16 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
         return new self("The exported folder {$export} belongs to a removed project: reattach that project instead.", RefusalCode::Conflict);
     }
 
+    public static function worktreesNotOffered(string $diagnostic): self
+    {
+        return new self("The folder offers no Git worktrees ({$diagnostic}): it needs a plain Git checkout with a commit.", RefusalCode::Unavailable);
+    }
+
+    public static function worktreeNotMade(string $diagnostic): self
+    {
+        return new self("The agent's worktree of the project could not be made ({$diagnostic}): the project needs a plain Git checkout with a commit.", RefusalCode::Unavailable);
+    }
+
     public static function notReady(string $projectId): self
     {
         return new self("The folder of project {$projectId} is not verified and ready, so no agent may be granted it yet.", RefusalCode::Unavailable);

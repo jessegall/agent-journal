@@ -8,11 +8,12 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Enums\ProjectAccessSetting;
 use App\Attributes\Commands\Authorize;
 use App\Policies\ConnectionsPolicy;
+use App\Projects\Enums\WorkspaceMode;
 use App\Support\Command;
 
 /**
- * The owner sets an agent's access to an exported project: off, or read only in its verified folder; every agent that
- * holds the project is asked first.
+ * The owner sets an agent's access to an exported project: off, read only or writable, in its verified folder or in the
+ * agent's own linked worktree of it; every agent that holds the project is asked first.
  *
  * @extends Command<null>
  */
@@ -23,5 +24,6 @@ final readonly class EditProjectGrantCommand extends Command
         public string $projectId,
         public string $agentId,
         public ProjectAccessSetting $access,
+        public WorkspaceMode $mode = WorkspaceMode::Direct,
     ) {}
 }

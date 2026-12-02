@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\View\Projects;
 
-use App\Agents\Enums\ProjectAccess;
 use App\Agents\Enums\ProjectAccessSetting;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
 use App\Models\Agents\AgentProjectGrant;
+use App\Projects\Enums\WorkspaceMode;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -26,14 +26,17 @@ final class ProjectAgentRow extends Data
         public readonly ProjectAccessSetting $access,
         public readonly string|null $waitingChangeId,
         public readonly bool $canMoveHere,
+        public readonly WorkspaceMode $mode,
     ) {}
 
     /**
      * An agent that works in the project shown, whose line says how it holds the project: Read only or Writes.
      */
-    public static function inProject(Agent $agent, AgentProjectChange|null $change, ProjectAccess $access): self
+    public static function inProject(Agent $agent, AgentProjectChange|null $change, AgentProjectGrant $grant): self
     {
-        return self::of($agent, $change, ProjectAccessSetting::from($access->value), $access->label(), false);
+        $access = ProjectAccessSetting::from($grant->access->value);
+
+        return self::of($agent, $change, $access, $grant->access->label(), false, $grant->workspace->mode);
     }
 
     /**
@@ -48,7 +51,9 @@ final class ProjectAgentRow extends Data
         $holding = $grant?->access->label() ?? 'Off';
         $canMoveHere = $grant !== null && $change === null;
 
-        return self::of($agent, $change, ProjectAccessSetting::ofGrant($grant), $holding, $canMoveHere);
+        $mode = $grant?->workspace->mode ?? WorkspaceMode::Direct;
+
+        return self::of($agent, $change, ProjectAccessSetting::ofGrant($grant), $holding, $canMoveHere, $mode);
     }
 
     /**
@@ -60,11 +65,12 @@ final class ProjectAgentRow extends Data
         ProjectAccessSetting $access,
         string $holding,
         bool $canMoveHere,
+        WorkspaceMode $mode,
     ): self {
         $waitingId = $change !== null && $change->isPending() ? $change->id : null;
 
         $line = $change?->waitingLine() ?? $holding;
 
-        return new self($agent->id, $agent->name, $line, $access, $waitingId, $canMoveHere);
+        return new self($agent->id, $agent->name, $line, $access, $waitingId, $canMoveHere, $mode);
     }
 }

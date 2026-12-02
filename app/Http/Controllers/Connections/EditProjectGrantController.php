@@ -25,7 +25,7 @@ final readonly class EditProjectGrantController
         CommandBus $commands,
         Redirector $redirect,
     ): RedirectResponse {
-        $commands->run(new EditProjectGrantCommand($project, $agent, $request->access()));
+        $commands->run(new EditProjectGrantCommand($project, $agent, $request->access(), $request->mode()));
 
         return $redirect->back(303);
     }

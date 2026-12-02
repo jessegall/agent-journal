@@ -8,9 +8,9 @@ use App\Agents\Enums\ProjectAccess;
 use App\Docker\Values\Mount;
 
 /**
- * The mounts an agent's container gets for a project it works in directly: the export the daemon holds, at the
- * project's folder under /projects, read-only or writable, with its .journal folder masked by an empty read-only one,
- * so the agent never sees the journal's own records of the folder.
+ * The mounts an agent's container gets for a project: the export at /projects/<folder> with its .journal masked, or the
+ * agent's linked worktree there and at its machine path with the repository's .git, so Git's links hold; all with the
+ * grant's access.
  */
 final readonly class ProjectMounts
 {
@@ -21,7 +21,16 @@ final readonly class ProjectMounts
         private ProjectExport $export,
         private string $containerFolder,
         public ProjectAccess $access,
+        private string|null $checkoutPath = null,
     ) {}
+
+    /**
+     * The same project worked in through the agent's linked worktree at the path inside the project.
+     */
+    public function inCheckout(string $relativePath): self
+    {
+        return clone ($this, ['checkoutPath' => $relativePath]);
+    }
 
     /**
      * Where the agent's commands start: the project's folder.
@@ -36,9 +45,21 @@ final readonly class ProjectMounts
      */
     public function mounts(): array
     {
+        $isReadOnly = ! $this->access->permitsWrites();
+
+        if ($this->checkoutPath === null) {
+            return [
+                new Mount($this->export->daemonPath, $this->workingFolder(), $isReadOnly),
+                Mount::mask($this->workingFolder().'/'.self::JOURNAL_FOLDER),
+            ];
+        }
+
+        $checkout = "{$this->export->daemonPath}/{$this->checkoutPath}";
+
         return [
-            new Mount($this->export->daemonPath, $this->workingFolder(), ! $this->access->permitsWrites()),
-            Mount::mask($this->workingFolder().'/'.self::JOURNAL_FOLDER),
+            new Mount($checkout, $this->workingFolder(), $isReadOnly),
+            new Mount($checkout, "{$this->export->hostPath}/{$this->checkoutPath}", $isReadOnly),
+            new Mount("{$this->export->daemonPath}/.git", "{$this->export->hostPath}/.git", $isReadOnly),
         ];
     }
 }

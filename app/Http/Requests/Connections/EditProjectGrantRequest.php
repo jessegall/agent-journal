@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Connections;
 
 use App\Agents\Enums\ProjectAccessSetting;
+use App\Projects\Enums\WorkspaceMode;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -23,7 +24,20 @@ final class EditProjectGrantRequest extends FormRequest
                 'required',
                 Rule::enum(ProjectAccessSetting::class),
             ],
+            'mode' => [
+                'nullable',
+                Rule::enum(WorkspaceMode::class),
+            ],
         ];
+    }
+
+    public function mode(): WorkspaceMode
+    {
+        if ($this->filled('mode')) {
+            return WorkspaceMode::from($this->string('mode')->value());
+        }
+
+        return WorkspaceMode::Direct;
     }
 
     public function access(): ProjectAccessSetting

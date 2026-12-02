@@ -36,6 +36,8 @@ use Illuminate\Support\Str;
  * @property string|null $diagnostic
  * @property bool $allows_direct_write
  * @property string|null $write_diagnostic
+ * @property bool $allows_worktrees
+ * @property string|null $worktree_diagnostic
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
@@ -56,6 +58,7 @@ final class ProjectFolder extends JournalModel implements ReadableModel
             'generation' => 'integer',
             'status' => ProjectFolderStatus::class,
             'allows_direct_write' => 'boolean',
+            'allows_worktrees' => 'boolean',
         ];
     }
 
@@ -88,6 +91,7 @@ final class ProjectFolder extends JournalModel implements ReadableModel
         int $generation,
         string $identity,
         string|null $writeDiagnostic,
+        string|null $worktreeDiagnostic,
     ): void {
         if (! $this->awaits($operation, $generation)) {
             return;
@@ -103,6 +107,8 @@ final class ProjectFolder extends JournalModel implements ReadableModel
         $this->diagnostic = null;
         $this->allows_direct_write = $writeDiagnostic === null;
         $this->write_diagnostic = $writeDiagnostic;
+        $this->allows_worktrees = $worktreeDiagnostic === null;
+        $this->worktree_diagnostic = $worktreeDiagnostic;
         $this->status = ProjectFolderStatus::Ready;
         $this->saveAndAssert();
         $this->raise(new ProjectFolderPrepared($this->project_id, CarbonImmutable::now()));
@@ -235,16 +241,17 @@ final class ProjectFolder extends JournalModel implements ReadableModel
     }
 
     /**
-     * The folder as a workspace an agent works in directly, in its project's default environment.
+     * The folder as a workspace an agent works in, directly or in its own linked worktree, in its project's default
+     * environment.
      */
-    public function resolveWorkspace(): ProjectWorkspace
+    public function resolveWorkspace(WorkspaceMode $mode): ProjectWorkspace
     {
         return new ProjectWorkspace(
             $this->project_id,
             Environment::findDefaultOf($this->project_id)->id,
             ProjectSourceType::Folder,
             $this->id,
-            WorkspaceMode::Direct,
+            $mode,
         );
     }
 

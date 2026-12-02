@@ -19,6 +19,7 @@ use App\Projects\Jobs\PrepareProjectFolder;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Str;
+use Spatie\LaravelData\Data;
 
 /**
  * Connects and prepares exported folders as projects: an export the installation lists becomes a new project with its
@@ -28,6 +29,11 @@ use Illuminate\Support\Str;
 final readonly class ProjectFolderService
 {
     public const string MANAGER_IMAGE = 'journal-project-manager';
+
+    /**
+     * Where the manager's scripts are in its image.
+     */
+    public const string MANAGER_FOLDER = '/opt/project-manager';
 
     private const string EXPORT = '/export';
 
@@ -69,29 +75,55 @@ final readonly class ProjectFolderService
         string $operationId,
         int $generation,
     ): ProjectFolderReceiptData {
+        $command = [
+            self::MANAGER_FOLDER.'/prepare.php',
+            $type->value,
+            $folderId,
+            $operationId,
+            (string) $generation,
+        ];
+
+        return $this->runManager($command, $source, self::EXPORT, $operationId, ProjectFolderReceiptData::class);
+    }
+
+    /**
+     * Runs one manager script on the export the daemon holds at the source, mounted at the target, and gives back the
+     * receipt it printed.
+     *
+     * @template TReceipt of Data
+     *
+     * @param  list<string>  $command
+     * @param  class-string<TReceipt>  $receipt
+     * @return TReceipt
+     *
+     * @throws ProjectFolderReceiptMissing when the manager printed no receipt
+     */
+    public function runManager(
+        array $command,
+        string $source,
+        string $target,
+        string $operationId,
+        string $receipt,
+    ): Data {
         $this->docker->buildImage(new DockerfileImage(self::MANAGER_IMAGE, $this->dockerfile));
 
         $container = $this->docker->startContainer(new ContainerStart(
             self::MANAGER_IMAGE,
             'journal-project-manager-'.strtolower((string) Str::ulid()),
-            [$type->value, $folderId, $operationId, (string) $generation],
-            mounts: [new Mount($source, self::EXPORT, false)],
+            $command,
+            ['EXPORT_ROOT' => $target],
+            mounts: [new Mount($source, $target, false)],
         ));
 
         $this->docker->waitForExit($container->id, $this->seconds);
         $output = $this->docker->outputOf($container->id);
         $this->docker->removeContainer($container->id);
 
-        return self::receiptIn($output, $operationId);
-    }
-
-    private static function receiptIn(string $output, string $operationId): ProjectFolderReceiptData
-    {
         if (preg_match('/RECEIPT (\{.*\})/', $output, $line) !== 1) {
             throw ProjectFolderReceiptMissing::forOperation($operationId);
         }
 
-        return ProjectFolderReceiptData::from(json_decode($line[1], true, flags: JSON_THROW_ON_ERROR));
+        return $receipt::from($line[1]);
     }
 
     private function reserve(string $export, string $label): ProjectFolder

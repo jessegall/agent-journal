@@ -43,7 +43,7 @@ final class ProjectAgentList extends Data
                 fn (Agent $agent) => ProjectAgentRow::inProject(
                     $agent,
                     $changes[$agent->id] ?? null,
-                    $grants[$agent->id][$projectId]->access,
+                    $grants[$agent->id][$projectId],
                 ),
                 array_values($page->items()),
             ),

@@ -5,7 +5,7 @@ import SegmentedControl from "@library/SegmentedControl";
 import SettingRow from "@library/SettingRow";
 import { sendPageAction } from "@library/pageActions";
 import { newRequestId } from "@library/requestId";
-import type { ProjectAccessSetting, ProjectAgentRow } from "@library/CoreTypes";
+import type { ProjectAccessSetting, ProjectAgentRow, WorkspaceMode } from "@library/CoreTypes";
 import { edit } from "@generated/routes/connections/projects/grants";
 import { choose } from "@generated/routes/connections/projects/agents";
 import { cancel } from "@generated/routes/connections/projects/changes";
@@ -14,7 +14,18 @@ import { cancel } from "@generated/routes/connections/projects/changes";
  * One agent beside a project: its access there (Off, Read only, and Writes on a folder that passed the write check,
  * asked once first), Work here for an agent granted it, and Cancel change for a move that still waits.
  */
-const props = defineProps<{ agent: ProjectAgentRow; projectId: string; projectLabel: string; isWritable: boolean }>();
+const props = defineProps<{
+    agent: ProjectAgentRow;
+    projectId: string;
+    projectLabel: string;
+    isWritable: boolean;
+    allowsWorktrees: boolean;
+}>();
+
+const MODES: readonly { value: WorkspaceMode; label: string }[] = [
+    { value: "direct", label: "Folder" },
+    { value: "worktree", label: "Own worktree" },
+];
 
 const READ_CHOICES: readonly { value: ProjectAccessSetting; label: string }[] = [
     { value: "off", label: "Off" },
@@ -34,16 +45,20 @@ function setAccess(access: ProjectAccessSetting): void {
         return;
     }
 
-    send(access);
+    send(access, props.agent.mode);
 }
 
 function allowWrites(): void {
     askingWrites.value = false;
-    send("writable");
+    send("writable", props.agent.mode);
 }
 
-function send(access: ProjectAccessSetting): void {
-    sendPageAction(edit({ project: props.projectId, agent: props.agent.id }), { access }, { only: ["shown"] });
+function setMode(mode: WorkspaceMode): void {
+    send(props.agent.access, mode);
+}
+
+function send(access: ProjectAccessSetting, mode: WorkspaceMode): void {
+    sendPageAction(edit({ project: props.projectId, agent: props.agent.id }), { access, mode }, { only: ["shown"] });
 }
 
 function moveHere(): void {
@@ -77,7 +92,25 @@ function cancelChange(change: string): void {
                 :data-project-grant="agent.id"
                 @update:model-value="setAccess"
             />
+            <template v-if="allowsWorktrees && agent.access !== 'off'">
+                <SegmentedControl
+                    :model-value="agent.mode"
+                    :label="`${agent.name}: where in ${projectLabel}`"
+                    :items="MODES"
+                    :data-project-mode="agent.id"
+                    @update:model-value="setMode"
+                />
+            </template>
         </div>
+        <template v-if="agent.mode === 'worktree' && agent.access !== 'off'">
+            <p class="mt-1 text-small text-text-3" data-worktree-note>
+                {{
+                    agent.access === "writable"
+                        ? "Its worktree shares the repository: it can change branches and Git settings for all of it."
+                        : "Its worktree shares the repository's history and settings, read only."
+                }}
+            </p>
+        </template>
         <template v-if="askingWrites">
             <div
                 role="alertdialog"

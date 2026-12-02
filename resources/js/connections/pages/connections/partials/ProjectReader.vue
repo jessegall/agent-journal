@@ -33,6 +33,15 @@ function removeProject(): void {
                 >
             </template>
         </div>
+        <template v-if="reader.isGrantable">
+            <p class="text-small text-text-3" data-worktree-availability>
+                {{
+                    reader.allowsWorktrees
+                        ? "Git worktrees: each agent may have its own."
+                        : `Git worktrees: not offered (${reader.worktreeDiagnostic ?? "not checked"}).`
+                }}
+            </p>
+        </template>
         <section>
             <h3 class="mb-2 font-medium">Agents in this project</h3>
             <template v-if="assigned.agents.length === 0">
@@ -41,7 +50,9 @@ function removeProject(): void {
             <SettingGroup label="Agents in this project">
                 <template v-for="agent in assigned.agents" :key="agent.id">
                     <template v-if="reader.isGrantable">
-                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" :is-writable="reader.isWritable" />
+                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" :is-writable="reader.isWritable"
+                            :allows-worktrees="reader.allowsWorktrees"
+                        />
                     </template>
                     <template v-else>
                         <SettingRow :title="agent.name" :hint="agent.line" data-project-agent />
@@ -58,7 +69,9 @@ function removeProject(): void {
                 </template>
                 <SettingGroup label="Other agents">
                     <template v-for="agent in others.agents" :key="agent.id">
-                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" :is-writable="reader.isWritable" />
+                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" :is-writable="reader.isWritable"
+                            :allows-worktrees="reader.allowsWorktrees"
+                        />
                     </template>
                 </SettingGroup>
                 <ListPager :page="others.page" :last-page="others.lastPage" parameter="otherPage" />

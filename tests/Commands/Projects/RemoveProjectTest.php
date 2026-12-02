@@ -55,7 +55,7 @@ final class RemoveProjectTest extends TestCase
         $operation = $this->folder->refresh()->operation_id;
 
         $this->journal->asOwner(new RemoveProjectCommand($projectId));
-        $this->folder->refresh()->verify($operation, 1, 'identity-orchard', null);
+        $this->folder->refresh()->verify($operation, 1, 'identity-orchard', null, null);
 
         $this->assertSame(ProjectFolderStatus::Removed, $this->folder->refresh()->status);
         $this->assertNull($reader->refresh()->project_id);

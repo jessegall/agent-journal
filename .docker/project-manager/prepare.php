@@ -8,9 +8,7 @@ declare(strict_types=1);
  * diagnostic when the folder cannot be used. Usage: prepare.php <prepare|inspect> <folder> <operation> <generation>
  */
 
-const ROOT = '/export';
-const MARKER_FOLDER = ROOT.'/.journal';
-const MARKER_FILE = MARKER_FOLDER.'/folder.json';
+require __DIR__.'/folder.php';
 
 [, $operation, $folderId, $operationId, $generation] = $argv;
 
@@ -27,6 +25,7 @@ $receipt = [
     ],
     'diagnostic' => null,
     'writeDiagnostic' => null,
+    'worktreeDiagnostic' => null,
 ];
 
 try {
@@ -40,26 +39,15 @@ try {
     $receipt['capabilities']['allowsDirectRead'] = is_readable(ROOT) && scandir(ROOT) !== false;
     $receipt['writeDiagnostic'] = writeRefusal($operationId);
     $receipt['capabilities']['allowsDirectWrite'] = $receipt['writeDiagnostic'] === null;
+    $receipt['worktreeDiagnostic'] = worktreeRefusal();
+    $receipt['capabilities']['allowsLinkedRead'] = $receipt['worktreeDiagnostic'] === null;
+    $receipt['capabilities']['allowsLinkedWrite'] = $receipt['capabilities']['allowsLinkedRead']
+        && $receipt['capabilities']['allowsDirectWrite'];
 } catch (RuntimeException $refusal) {
     $receipt['diagnostic'] = $refusal->getMessage();
 }
 
 echo 'RECEIPT '.json_encode($receipt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES).PHP_EOL;
-
-function identityOfRoot(): string
-{
-    if (! file_exists(ROOT) && ! is_link(ROOT)) {
-        throw new RuntimeException('export_missing');
-    }
-
-    if (is_link(ROOT) || ! is_dir(ROOT)) {
-        throw new RuntimeException('export_not_a_folder');
-    }
-
-    $root = lstat(ROOT);
-
-    return $root['dev'].':'.$root['ino'];
-}
 
 /**
  * Makes .journal and its marker without going through a link; a marker of another folder is never replaced.
@@ -83,6 +71,28 @@ function writeMarker(string $folderId): void
 
     fwrite($marker, json_encode(['folder' => $folderId], JSON_THROW_ON_ERROR));
     fclose($marker);
+}
+
+/**
+ * Why agents cannot have linked worktrees of the folder, or null when they can: a plain Git checkout with its own .git
+ * folder, a first commit and no submodules.
+ */
+function worktreeRefusal(): string|null
+{
+    if (! is_dir(ROOT.'/.git') || is_link(ROOT.'/.git')) {
+        return 'not_a_plain_git_checkout';
+    }
+
+    if (file_exists(ROOT.'/.gitmodules')) {
+        return 'submodules_not_supported';
+    }
+
+    $command = ['git', '-C', ROOT, '-c', 'safe.directory=*', 'rev-parse', '--verify', '--quiet', 'HEAD^{commit}'];
+    $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, ['HOME' => '/tmp']);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+
+    return proc_close($process) === 0 ? null : 'repository_has_no_commit';
 }
 
 /**
@@ -113,25 +123,4 @@ function writeRefusal(string $operationId): string|null
     }
 
     return is_dir(MARKER_FOLDER) && ! is_link(MARKER_FOLDER) ? null : 'marker_folder_not_a_folder';
-}
-
-function checkMarker(string $folderId): void
-{
-    if (is_link(MARKER_FOLDER) || is_link(MARKER_FILE)) {
-        throw new RuntimeException('marker_folder_not_a_folder');
-    }
-
-    if (! is_file(MARKER_FILE)) {
-        throw new RuntimeException('marker_missing');
-    }
-
-    $marker = json_decode((string) file_get_contents(MARKER_FILE), true);
-
-    if (! is_array($marker)) {
-        throw new RuntimeException('marker_unreadable');
-    }
-
-    if (($marker['folder'] ?? null) !== $folderId) {
-        throw new RuntimeException('marker_of_another_folder');
-    }
 }

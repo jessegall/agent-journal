@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
-use App\Models\Agents\AgentProjectGrant;
-use App\Sessions\Values\FrozenWorkspace;
 use App\Bus\AdvisoryLock;
 use App\Exceptions\AgentBusy;
 use App\Exceptions\StartRefused;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentSession;
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
@@ -17,6 +16,7 @@ use App\Models\Profiles\ProfileRevisionRetirement;
 use App\Models\Sessions\SessionPolicy;
 use App\Profiles\StartProfilePin;
 use App\Sessions\Exceptions\AgentNotAvailable;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Support\Lifecycle\AgentLocks;
 use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
@@ -93,6 +93,7 @@ final readonly class AgentSessions
 
         $open = function () use ($agent, $driver, $accountId, $model, $effort, $pin, $policy): AgentSession {
             $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin);
+
             SessionPolicy::create(
                 $session,
                 FrozenWorkspace::ofAgent($agent),
@@ -100,6 +101,7 @@ final readonly class AgentSessions
                 $agent->project_revision,
                 AgentProjectGrant::resolveFrozenOfAgent($agent),
             );
+
             $agent->adoptRuntime($session);
 
             return $session;

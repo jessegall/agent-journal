@@ -86,6 +86,8 @@ final class ProjectsPage extends Data
             ),
             'isGrantable' => $folder !== null,
             'isWritable' => $folder !== null && $folder->allows_direct_write,
+            'allowsWorktrees' => $folder !== null && $folder->allows_worktrees,
+            'worktreeDiagnostic' => $folder?->worktree_diagnostic,
         ]);
     }
 

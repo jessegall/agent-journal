@@ -209,19 +209,20 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
     }
 
     /**
-     * The verified folder of an exported project, worked in directly; its worktrees come once they are qualified.
+     * The verified folder of an exported project, worked in directly or in an agent's worktree where it offers them.
      *
      * @throws ProjectLocationRefused
      */
     private function folderWorkspace(string $folderId, WorkspaceMode $mode, callable $admits): ProjectWorkspace
     {
         $folder = ProjectFolder::findReady($folderId);
+        $isModeOffered = $mode === WorkspaceMode::Direct || $folder?->allows_worktrees === true;
 
-        if ($folder === null || $mode !== WorkspaceMode::Direct || ! $admits($folder->project_id)) {
+        if ($folder === null || ! $isModeOffered || ! $admits($folder->project_id)) {
             throw ProjectLocationRefused::inaccessible();
         }
 
-        return $folder->resolveWorkspace();
+        return $folder->resolveWorkspace($mode);
     }
 
     /**

@@ -18,6 +18,8 @@ use App\Models\Projects\Project;
 use App\Models\Projects\ProjectFolder;
 use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\SessionTurn;
+use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Exceptions\ProjectLocationRefused;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
@@ -31,6 +33,7 @@ use App\States\States;
 use Illuminate\Contracts\Events\Dispatcher;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The projects sessions work in: the project a start froze is mounted read-only from its verified export, its state
@@ -45,18 +48,40 @@ final readonly class ProjectService
         private StackTransaction $transaction,
         private States $states,
         private Dispatcher $events,
+        private ProjectWorktreeService $worktrees,
     ) {}
 
     /**
-     * The mounts of the project the session's start froze, from its verified export; none for a session without a
-     * project, or whose project has no ready exported folder.
+     * The mounts a start of the session's container gets: the project its start froze, from its verified export, either the
+     * folder itself or the agent's linked worktree of it, made by the manager when it is not ready yet; none for a
+     * session without a project, or whose project has no ready exported folder.
      *
      * @return Option<ProjectMounts>
+     *
+     * @throws ProjectFolderRefused when the agent's worktree cannot be made
      */
     public function mountsOf(AgentSession $session): Option
     {
-        return SessionPolicy::resolveWorkspaceOf($session->id)
-            ->flatMap(fn (FrozenWorkspace $workspace) => $this->mountsIn($session, $workspace));
+        $workspace = SessionPolicy::resolveWorkspaceOf($session->id);
+        $mounts = $this->folderMountsOf($session);
+
+        foreach ($workspace as $frozen) {
+            if ($frozen->mode !== WorkspaceMode::Worktree) {
+                return $mounts;
+            }
+
+            foreach ($mounts as $folderMounts) {
+                $folder = ProjectFolder::findReadyOfProject($frozen->projectId)
+                    ?? throw ProjectFolderRefused::notReady($frozen->projectId);
+
+                $tree = $this->worktrees->checkoutFor($folder, $session->agent_id);
+                $tree->assertReady();
+
+                return new Some($folderMounts->inCheckout($tree->relative_path));
+            }
+        }
+
+        return $mounts;
     }
 
     /**
@@ -64,7 +89,7 @@ final readonly class ProjectService
      */
     public function admit(AgentSession $session): void
     {
-        foreach ($this->mountsOf($session) as $mounts) {
+        foreach ($this->folderMountsOf($session) as $mounts) {
             $state = $this->stateOf($session, $mounts);
             $this->transaction->run(fn () => $this->stacks->pushForSession($session->target, $state));
         }
@@ -80,7 +105,7 @@ final readonly class ProjectService
             return;
         }
 
-        foreach ($this->mountsOf($session) as $mounts) {
+        foreach ($this->folderMountsOf($session) as $mounts) {
             $state = $this->stateOf($session, $mounts);
             $this->transaction->run(fn () => $this->stacks->releaseForSession($session->target, $state));
         }
@@ -193,6 +218,17 @@ final readonly class ProjectService
     public function holderSessionIds(string $projectId): array
     {
         return SessionPolicy::resolveSessionIdsInProject(SessionTurn::resolveAdmittedLiveSessionIds(), $projectId);
+    }
+
+    /**
+     * The mounts of the folder the session's start froze, without its worktree: what the project state names.
+     *
+     * @return Option<ProjectMounts>
+     */
+    private function folderMountsOf(AgentSession $session): Option
+    {
+        return SessionPolicy::resolveWorkspaceOf($session->id)
+            ->flatMap(fn (FrozenWorkspace $workspace) => $this->mountsIn($session, $workspace));
     }
 
     /**

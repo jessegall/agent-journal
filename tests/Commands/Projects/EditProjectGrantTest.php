@@ -9,6 +9,7 @@ use App\Agents\Enums\ProjectAccessSetting;
 use App\Models\Agents\AgentProjectGrant;
 use App\Models\Projects\Project;
 use App\Projects\Commands\EditProjectGrant\EditProjectGrantCommand;
+use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Exceptions\ProjectInUse;
 use App\States\ProjectState;
@@ -103,5 +104,32 @@ final class EditProjectGrantTest extends TestCase
         $this->expectException(ProjectInUse::class);
 
         $this->journal->asOwner(new EditProjectGrantCommand($this->projectId, $writer->id, ProjectAccessSetting::ReadOnly));
+    }
+
+    public function test_a_worktree_is_granted_only_where_the_folder_offers_worktrees(): void
+    {
+        $writer = $this->journal->agentCalled('Writer');
+        $plain = $this->journal->exportFolders(['plain' => '/srv/plain'])->readyFolder('plain', 'Plain', allowsWorktrees: false);
+
+        $this->journal->asOwner(new EditProjectGrantCommand(
+            $this->projectId,
+            $writer->id,
+            ProjectAccessSetting::ReadOnly,
+            WorkspaceMode::Worktree,
+        ));
+
+        $this->assertSame(
+            WorkspaceMode::Worktree,
+            AgentProjectGrant::findOneOfAgentIn($writer->id, $this->projectId)?->workspace->mode,
+        );
+        $this->assertThrows(
+            fn () => $this->journal->asOwner(new EditProjectGrantCommand(
+                $plain->project_id,
+                $writer->id,
+                ProjectAccessSetting::ReadOnly,
+                WorkspaceMode::Worktree,
+            )),
+            ProjectFolderRefused::class,
+        );
     }
 }

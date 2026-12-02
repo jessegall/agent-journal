@@ -24,6 +24,16 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
             ? null
             : $receipt->writeDiagnostic ?? 'direct_write_refused';
 
-        $folder->verify($receipt->operationId, $receipt->generation, $receipt->identity, $writeDiagnostic);
+        $worktreeDiagnostic = $receipt->capabilities->allowsLinkedRead
+            ? null
+            : $receipt->worktreeDiagnostic ?? 'worktrees_refused';
+
+        $folder->verify(
+            $receipt->operationId,
+            $receipt->generation,
+            $receipt->identity,
+            $writeDiagnostic,
+            $worktreeDiagnostic,
+        );
     }
 }

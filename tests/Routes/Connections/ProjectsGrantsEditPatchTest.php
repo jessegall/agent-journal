@@ -6,6 +6,7 @@ namespace Tests\Routes\Connections;
 
 use App\Agents\Enums\ProjectAccessSetting;
 use App\Projects\Commands\EditProjectGrant\EditProjectGrantCommand;
+use App\Projects\Enums\WorkspaceMode;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -33,6 +34,7 @@ final class ProjectsGrantsEditPatchTest extends GuardedRouteEntryTestCase
                 'projectId' => self::PROJECT,
                 'agentId' => self::AGENT,
                 'access' => ProjectAccessSetting::ReadOnly,
+                'mode' => WorkspaceMode::Direct,
             ])
             ->hiddenFrom('Member');
     }

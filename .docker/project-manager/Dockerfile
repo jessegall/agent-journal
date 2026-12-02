@@ -3,7 +3,7 @@ FROM php:8.4.1-cli-alpine3.21
 
 RUN apk add --no-cache git
 
-COPY prepare.php /opt/project-manager/prepare.php
+COPY folder.php prepare.php worktree.php /opt/project-manager/
 
 # The mount point belongs to the agents' user, which an empty named volume takes over when it is first mounted here.
 RUN mkdir /export && chown 10001:10001 /export
@@ -11,4 +11,4 @@ RUN mkdir /export && chown 10001:10001 /export
 # The agents' own user, so a folder the manager prepares is the agents' to use.
 USER 10001:10001
 
-ENTRYPOINT ["php", "/opt/project-manager/prepare.php"]
+ENTRYPOINT ["php"]

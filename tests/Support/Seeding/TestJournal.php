@@ -472,10 +472,15 @@ final class TestJournal
 
     /**
      * The exported folder connected as a project under the label and verified ready, as its preparation settles it,
-     * writable directly when asked; it is given back, its project named by the label.
+     * writable directly when asked and offering Git worktrees unless told not to; it is given back, its project named
+     * by the label.
      */
-    public function readyFolder(string $exportId, string $label, bool $isWritable = false): ProjectFolder
-    {
+    public function readyFolder(
+        string $exportId,
+        string $label,
+        bool $isWritable = false,
+        bool $allowsWorktrees = true,
+    ): ProjectFolder {
         $project = Project::create("folder-{$exportId}", $label);
         Environment::createForDefault($project);
         $folder = ProjectFolder::create($project, $exportId) ?? throw FixtureRefused::exportTaken($exportId);
@@ -484,6 +489,7 @@ final class TestJournal
             $folder->generation,
             "identity-{$exportId}",
             $isWritable ? null : 'export_not_writable',
+            $allowsWorktrees ? null : 'not_a_plain_git_checkout',
         );
 
         return $folder;

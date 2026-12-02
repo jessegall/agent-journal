@@ -12,6 +12,7 @@ use App\Exceptions\ModelMissing;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectGrant;
 use App\Models\Projects\ProjectFolder;
+use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\ProjectService;
 
@@ -32,10 +33,16 @@ final readonly class EditProjectGrantHandler implements CommandHandler
             throw ProjectFolderRefused::writesNotOffered((string) $folder->write_diagnostic);
         }
 
+        if ($command->mode === WorkspaceMode::Worktree && ! $folder->allows_worktrees) {
+            throw ProjectFolderRefused::worktreesNotOffered((string) $folder->worktree_diagnostic);
+        }
+
         $agent = Agent::findWithId($command->agentId)->getOrThrow(ModelMissing::for(Agent::class, $command->agentId));
         $grant = AgentProjectGrant::findOneOfAgentIn($agent->id, $command->projectId);
 
-        if (ProjectAccessSetting::ofGrant($grant) === $command->access) {
+        $isSameMode = $grant === null || $grant->workspace->mode === $command->mode;
+
+        if (ProjectAccessSetting::ofGrant($grant) === $command->access && $isSameMode) {
             return;
         }
 
@@ -47,6 +54,6 @@ final readonly class EditProjectGrantHandler implements CommandHandler
             return;
         }
 
-        AgentCreation::grant($agent, $folder->resolveWorkspace(), $command->access->grantedAccess());
+        AgentCreation::grant($agent, $folder->resolveWorkspace($command->mode), $command->access->grantedAccess());
     }
 }
