@@ -26,7 +26,7 @@ final class JournalSubagentsTest extends TestCase
 
     public function test_a_delegated_jobs_child_runs_under_its_bound_session(): void
     {
-        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
         $this->journal->owner()->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
             ->delegatedJob('Lead', 'Reader', 'Read the code.');
 

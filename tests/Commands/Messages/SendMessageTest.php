@@ -275,7 +275,7 @@ final class SendMessageTest extends TestCase
 
     public function test_a_child_whose_delegated_work_ended_takes_no_more_messages(): void
     {
-        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
         $this->journal->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
             ->delegatedJob('Lead', 'Reader', 'Read the code.');
         $job = $this->journal->jobOf('Reader');
@@ -287,7 +287,7 @@ final class SendMessageTest extends TestCase
 
     public function test_a_childs_message_into_its_open_jobs_pair_is_progress_on_the_job(): void
     {
-        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
         $this->journal->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
             ->delegatedJob('Lead', 'Reader', 'Read the code.');
         $job = $this->journal->jobOf('Reader');

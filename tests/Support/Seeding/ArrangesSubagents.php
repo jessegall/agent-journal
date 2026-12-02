@@ -30,7 +30,7 @@ trait ArrangesSubagents
      * The parent delegates the brief to a fresh child of the profile, as agents_start does, and the child's session
      * opens bound to the job once the start commits.
      */
-    public function delegatedJob(string $parent, string $child, string $brief, string $profile = 'agent'): self
+    public function delegatedJob(string $parent, string $child, string $brief, string $profile = 'read-only-helper'): self
     {
         $root = $this->agentCalled($parent);
 

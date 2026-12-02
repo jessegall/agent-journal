@@ -104,6 +104,17 @@ final class Profile extends JournalModel implements ReadableModel
     }
 
     /**
+     * The current profiles among these keys, by key; a retired or unknown key is left out.
+     *
+     * @param  list<string>  $keys
+     * @return list<self>
+     */
+    public static function findCurrentWithKeys(array $keys): array
+    {
+        return array_values(self::query()->whereIn('key', $keys)->unretired()->inKeyOrder()->get()->all());
+    }
+
+    /**
      * Every profile, current ones and retired ones, by key.
      *
      * @return list<self>

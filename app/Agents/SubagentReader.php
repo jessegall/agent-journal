@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Contracts\SubagentWorkEvidence;
+use App\Agents\Data\StartableProfileData;
 use App\Agents\Data\SubagentActivityData;
 use App\Agents\Data\SubagentBranchData;
 use App\Agents\Data\SubagentCursorData;
@@ -19,7 +20,9 @@ use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentToolCall;
 use App\Models\Agents\SubagentJob;
 use App\Models\Messages\Message;
+use App\Models\Profiles\Profile;
 use App\Models\Sessions\SessionTurn;
+use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\TurnStatus;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
@@ -51,7 +54,28 @@ final readonly class SubagentReader
         private Encrypter $encrypter,
         #[Tag(SubagentWorkEvidence::TAG)]
         private iterable $evidence,
+        private SessionPolicyReader $policies,
     ) {}
+
+    /**
+     * The current profiles the session's frozen delegation rights let it start a subagent of, by key; admission still
+     * decides each start.
+     *
+     * @return list<StartableProfileData>
+     */
+    public function startableProfiles(string $sessionId): array
+    {
+        $rights = $this->policies->policyFor($sessionId)->delegationRights();
+
+        return array_map(
+            fn (Profile $profile) => StartableProfileData::from([
+                'key' => $profile->key,
+                'label' => $profile->label,
+                'description' => $profile->description,
+            ]),
+            Profile::findCurrentWithKeys($rights->profiles),
+        );
+    }
 
     /**
      * A page of the children the parent delegated to in the root's tree, oldest first; a cursor made for another

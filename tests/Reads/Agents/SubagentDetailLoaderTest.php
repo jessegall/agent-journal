@@ -51,7 +51,7 @@ final class SubagentDetailLoaderTest extends TestCase
     {
         parent::setUp();
 
-        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
         $this->journal->owner()->activatedProfile(TestProposals::of($lead))->installInboxes()
             ->agent('Lead', 'lead')->delegatedJob('Lead', 'Reader', self::BRIEF)
             ->agent('Other', 'lead')->delegatedJob('Other', 'Stranger', self::BRIEF);

@@ -6,7 +6,7 @@ import type { ProfileDetail, ProfileSkills as ProfileSkillsData } from "@library
 import ProfileRules from "./ProfileRules.vue";
 
 /**
- * One profile read in full: the kind of agent, the work it does, its preferred driver, how many run, the rules it works
+ * One profile read in full: the key a start names, the kind of agent, the work it does, its preferred driver, how many run, the rules it works
  * under by group, and its scripts; a retired profile says only that.
  */
 defineProps<{ profile: ProfileDetail; skills?: ProfileSkillsData }>();
@@ -27,6 +27,9 @@ const TIER_HELP = "A start runs the model of this tier, and any other model can 
         </template>
         <template v-else>
             <SettingGroup label="Profile">
+                <SettingRow title="Key" hint="The name an agent gives to start one of this profile.">
+                    <span class="font-mono" data-profile-key>{{ profile.key }}</span>
+                </SettingRow>
                 <SettingRow title="Type" hint="The kind of agent it is.">{{ profile.type }}</SettingRow>
                 <SettingRow title="Work it does" :hint="`${profile.tierDescription} ${TIER_HELP}`">{{
                     profile.tier

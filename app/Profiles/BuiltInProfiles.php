@@ -14,7 +14,7 @@ use App\Values\ProfileKey;
 final class BuiltInProfiles
 {
     /**
-     * Each built-in profile, proposed as it starts: its base's key, label and model, and nothing overridden.
+     * Each built-in profile, proposed as it starts: its base's key, label, model and delegation, and nothing overridden.
      *
      * @return list<ProposedProfile>
      */
@@ -41,6 +41,7 @@ final class BuiltInProfiles
             PolicyOverride::none(),
             [],
             description: $base->description,
+            delegation: $base->defaultDelegation(),
         );
     }
 }
