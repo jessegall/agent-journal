@@ -9,9 +9,20 @@ use App\Agents\Data\AgentToolCallInput;
 use App\Agents\Data\AgentToolCallRowData;
 use App\Agents\Data\AgentToolCallsData;
 use App\Agents\Data\AgentToolCallsInput;
+use App\Agents\Data\SubagentActivityData;
+use App\Agents\Data\SubagentBranchData;
+use App\Agents\Data\SubagentBranchInput;
+use App\Agents\Data\SubagentDetailData;
+use App\Agents\Data\SubagentJobInput;
+use App\Agents\Data\SubagentMessageData;
+use App\Agents\Data\SubagentSummaryData;
+use App\Agents\Enums\SubagentStatus;
 use App\Data\Pages\DraftedRecordData;
 use App\Http\Loaders\Agents\AgentToolCallLoader;
 use App\Http\Loaders\Agents\AgentToolCallsLoader;
+use App\Http\Loaders\Agents\SubagentActivityLoader;
+use App\Http\Loaders\Agents\SubagentBranchLoader;
+use App\Http\Loaders\Agents\SubagentDetailLoader;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
 use App\Messages\Data\DraftQuestionsData;
@@ -58,6 +69,14 @@ final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
             AgentToolCallRowData::class,
             AgentToolCallsData::class,
             AgentToolCallsInput::class,
+            SubagentActivityData::class,
+            SubagentBranchData::class,
+            SubagentBranchInput::class,
+            SubagentDetailData::class,
+            SubagentJobInput::class,
+            SubagentMessageData::class,
+            SubagentStatus::class,
+            SubagentSummaryData::class,
             ReadReceiptPartData::class,
             AppContextData::class,
             DraftAnswersInput::class,
@@ -87,6 +106,9 @@ final class WebPages implements LoaderProvider, NavigationProvider, TypeProvider
             Loader::make('draft-record', DraftRecordLoader::class),
             Loader::make('agent-tool-calls', AgentToolCallsLoader::class),
             Loader::make('agent-tool-call', AgentToolCallLoader::class),
+            Loader::make('subagent-branch', SubagentBranchLoader::class),
+            Loader::make('subagent-detail', SubagentDetailLoader::class),
+            Loader::make('subagent-activity', SubagentActivityLoader::class),
         ];
     }
 
