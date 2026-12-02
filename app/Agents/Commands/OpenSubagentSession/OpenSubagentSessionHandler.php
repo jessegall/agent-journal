@@ -26,6 +26,7 @@ final readonly class OpenSubagentSessionHandler implements CommandHandler
     {
         $job = SubagentJob::findOpen($command->jobId);
         $session = AgentSession::findLiveOfJob($job->id) ?? $this->open($job);
+        $job->markSessionOpened();
 
         $this->events->dispatch(new TurnWorkArrived(
             $job->child_agent_id,

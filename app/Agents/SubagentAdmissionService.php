@@ -21,7 +21,6 @@ use App\Models\Messages\Message;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Support\ActorReference;
-use App\Time\Contracts\ServerClock;
 use App\Values\DelegationPolicy;
 use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
@@ -37,7 +36,6 @@ final readonly class SubagentAdmissionService
         private ProfileResolver $profiles,
         private PersonalInboxProvisioner $personalInboxes,
         private InboxAddresses $inboxes,
-        private ServerClock $clock,
     ) {}
 
     /**
@@ -56,7 +54,7 @@ final readonly class SubagentAdmissionService
             throw SubagentStartRefused::nestedNotAdmitted($parent->id);
         }
 
-        $now = $this->clock->now();
+        $now = CarbonImmutable::now();
         $assignment = $this->openAssignmentOf($parent, $now);
         $this->assertWithinLimits($parent, $assignment, $rights);
         $assignment->chargeBrief();
@@ -86,6 +84,7 @@ final readonly class SubagentAdmissionService
             $this->deadlineOf($assignment, $rights, $now),
         );
         $brief->tagJob($job->id);
+        $job->scheduleSessionStart($now->addMinute());
         SubagentOrigin::create($job, "brief:{$job->id}", SubagentOriginType::Brief, $command->brief, $issuing->id);
 
         return $job;

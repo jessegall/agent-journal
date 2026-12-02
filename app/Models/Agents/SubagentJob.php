@@ -35,6 +35,8 @@ use Illuminate\Support\Str;
  * @property string|null $reason
  * @property string|null $report_message_id
  * @property CarbonImmutable $deadline_at
+ * @property CarbonImmutable|null $launch_due_at
+ * @property CarbonImmutable|null $cleanup_due_at
  * @property CarbonImmutable|null $settled_at
  * @property CarbonImmutable|null $acknowledged_at
  * @property string $delivery_key
@@ -55,6 +57,8 @@ final class SubagentJob extends JournalModel implements ReadableModel
             'admitted_policy' => AdmittedSubagentPolicy::class,
             'outcome' => SubagentOutcomeType::class,
             'deadline_at' => 'immutable_datetime',
+            'launch_due_at' => 'immutable_datetime',
+            'cleanup_due_at' => 'immutable_datetime',
             'settled_at' => 'immutable_datetime',
             'acknowledged_at' => 'immutable_datetime',
         ];
@@ -104,8 +108,46 @@ final class SubagentJob extends JournalModel implements ReadableModel
         $this->reason = $outcome->reason;
         $this->report_message_id = $outcome->reportMessageId;
         $this->settled_at = $at;
+        $this->launch_due_at = null;
+        $this->cleanup_due_at = $at;
         $this->saveAndAssert();
         $this->raise(new SubagentJobSettled($this->id, $this->parent_agent_id, $this->child_agent_id));
+    }
+
+    /**
+     * Its child's session start is tried again at that moment, unless the session opened before.
+     */
+    public function scheduleSessionStart(CarbonImmutable $at): void
+    {
+        $this->launch_due_at = $at;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * Its child's session opened, so no start is due any more.
+     */
+    public function markSessionOpened(): void
+    {
+        $this->launch_due_at = null;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * Its ended child's session is stopped again at that moment, unless the stop was confirmed before.
+     */
+    public function scheduleCleanup(CarbonImmutable $at): void
+    {
+        $this->cleanup_due_at = $at;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * No session of its child runs any more, so no stop is due.
+     */
+    public function finishCleanup(): void
+    {
+        $this->cleanup_due_at = null;
+        $this->saveAndAssert();
     }
 
     // ----------[ Predicates ]----------
@@ -140,6 +182,14 @@ final class SubagentJob extends JournalModel implements ReadableModel
     }
 
     /**
+     * The job of this id.
+     */
+    public static function findWithId(string $id): self
+    {
+        return self::query()->whereKey($id)->firstOrFail();
+    }
+
+    /**
      * The job of this id, locked until the change in hand commits.
      */
     public static function findLockedForUpdate(string $id): self
@@ -154,6 +204,66 @@ final class SubagentJob extends JournalModel implements ReadableModel
     public static function findOpenOfChildInInbox(string $agentId, string $inboxId): self|null
     {
         return self::query()->ofChild($agentId)->inInbox($inboxId)->open()->first();
+    }
+
+    /**
+     * The open jobs whose deadline passed, oldest deadline first, at most the limit.
+     *
+     * @return list<self>
+     */
+    public static function findOverdue(CarbonImmutable $now, int $limit): array
+    {
+        return array_values(self::query()->open()->dueBy('deadline_at', $now)->limit($limit)->get()->all());
+    }
+
+    /**
+     * The open jobs whose child's session start is due, earliest first, at most the limit.
+     *
+     * @return list<self>
+     */
+    public static function findDueSessionStarts(CarbonImmutable $now, int $limit): array
+    {
+        return array_values(self::query()->open()->dueBy('launch_due_at', $now)->limit($limit)->get()->all());
+    }
+
+    /**
+     * The ended jobs whose child's session stop is due, earliest first, at most the limit.
+     *
+     * @return list<self>
+     */
+    public static function findDueCleanups(CarbonImmutable $now, int $limit): array
+    {
+        return array_values(self::query()->dueBy('cleanup_due_at', $now)->limit($limit)->get()->all());
+    }
+
+    /**
+     * The open jobs of the assignment's tree, each locked until the change in hand commits.
+     *
+     * @return list<self>
+     */
+    public static function findLockedOpenOfAssignment(string $assignmentId): array
+    {
+        $jobs = self::query()->ofAssignment($assignmentId)->open()->inIdOrder()->lockForUpdate()->get();
+
+        return array_values($jobs->all());
+    }
+
+    /**
+     * The open jobs the agent delegated or works on, each locked until the change in hand commits.
+     *
+     * @return list<self>
+     */
+    public static function findLockedOpenOfAgent(string $agentId): array
+    {
+        return array_values(self::query()->ofAgent($agentId)->open()->inIdOrder()->lockForUpdate()->get()->all());
+    }
+
+    /**
+     * Whether the job of this id ended; a job that is not there has not.
+     */
+    public static function isSettledWithId(string $id): bool
+    {
+        return self::query()->whereKey($id)->settled()->exists();
     }
 
     /**
@@ -186,12 +296,54 @@ final class SubagentJob extends JournalModel implements ReadableModel
     }
 
     /**
+     * Jobs that ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function settled(Builder $query): void
+    {
+        $query->whereNotNull('settled_at');
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function ofParent(Builder $query, string $agentId): void
     {
         $query->where('parent_agent_id', $agentId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inIdOrder(Builder $query): void
+    {
+        $query->orderBy('id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function dueBy(Builder $query, string $column, CarbonImmutable $now): void
+    {
+        $query->where($column, '<=', $now)->orderBy($column)->orderBy('id');
+    }
+
+    /**
+     * Jobs the agent delegated or works on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofAgent(Builder $query, string $agentId): void
+    {
+        $query->where(
+            fn (Builder $either) => $either->where('parent_agent_id', $agentId)->orWhere('child_agent_id', $agentId),
+        );
     }
 
     /**

@@ -153,6 +153,12 @@ final class AgentsServiceProvider extends ServiceProvider
             fn (Schedule $schedule) => $schedule->command('agents:stop-lapsed-subagents')->everyThirtySeconds(),
         );
 
+        // Overdue child jobs end, and lost child session starts and stops are tried again, within a minute.
+        $this->callAfterResolving(
+            Schedule::class,
+            fn (Schedule $schedule) => $schedule->command('agents:reconcile-subagents')->everyMinute(),
+        );
+
         $policies->register('Core', new PolicyDefinition(ActivityPolicy::class, [AccessType::Read]));
 
         $policies->register('Core', new PolicyDefinition(

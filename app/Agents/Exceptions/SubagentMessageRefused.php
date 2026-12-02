@@ -17,4 +17,9 @@ final class SubagentMessageRefused extends RuntimeException implements CommandRe
     {
         return new self("Your session does not work on job {$jobId}, so it cannot write about it.");
     }
+
+    public static function notYourJob(string $jobId): self
+    {
+        return new self("Job {$jobId} is not one you delegated.");
+    }
 }

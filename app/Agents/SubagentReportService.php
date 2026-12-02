@@ -13,7 +13,7 @@ use App\Models\Inboxes\Inbox;
 use App\Models\Messages\Message;
 use App\Sessions\Contracts\CurrentSession;
 use App\Support\ActorReference;
-use App\Time\Contracts\ServerClock;
+use Carbon\CarbonImmutable;
 
 /**
  * What a child writes about its open job, from the session bound to that job alone: progress as replies to the brief,
@@ -21,7 +21,7 @@ use App\Time\Contracts\ServerClock;
  */
 final readonly class SubagentReportService
 {
-    public function __construct(private CurrentSession $session, private ServerClock $clock) {}
+    public function __construct(private CurrentSession $session) {}
 
     /**
      * Replies to the brief with the report and ends the job with it, under the job's lock; a second report is refused.
@@ -33,7 +33,7 @@ final readonly class SubagentReportService
     {
         $job = SubagentJob::findLockedForUpdate($jobId);
         $report = $this->reply($job, $child, $body);
-        $job->settle(SubagentOutcome::reported($report->id), $this->clock->now());
+        $job->settle(SubagentOutcome::reported($report->id), CarbonImmutable::now());
 
         return $report->id;
     }

@@ -27,4 +27,14 @@ final readonly class SubagentOutcome
     {
         return new self(SubagentOutcomeType::Failed, $reason, null);
     }
+
+    public static function cancelled(string $reason): self
+    {
+        return new self(SubagentOutcomeType::Cancelled, $reason, null);
+    }
+
+    public static function timedOut(): self
+    {
+        return new self(SubagentOutcomeType::TimedOut, 'Its deadline passed before it reported.', null);
+    }
 }

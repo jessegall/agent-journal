@@ -11,8 +11,8 @@ use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
 /**
- * The session start of a delegated job's child, queued once its admission commits; a start that fails leaves the job and
- * its brief as they were, to be looked at under their ids.
+ * The session start of a delegated job's child, queued once its admission commits; a start that fails leaves the job
+ * and its brief as they were, and the next sweep tries it again.
  */
 final class OpenSubagentSession implements ShouldQueueAfterCommit
 {
@@ -24,6 +24,10 @@ final class OpenSubagentSession implements ShouldQueueAfterCommit
 
     public function handle(JournalCommands $commands): void
     {
-        $commands->runAsJournal(CommandEntry::DriverWorker, 'session run', new OpenSubagentSessionCommand($this->jobId));
+        $commands->runAsJournal(
+            CommandEntry::DriverWorker,
+            'session run',
+            new OpenSubagentSessionCommand($this->jobId),
+        );
     }
 }
