@@ -43,6 +43,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 final class AgentProjectGrant extends JournalModel implements ReadableModel
 {
+    /**
+     * The most grants a removed project ends at once.
+     */
+    private const int PROJECT_GRANT_LIMIT = 500;
+
     use BoundedReads;
     use Linkable;
 
@@ -183,6 +188,16 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
                 'folderName' => $grant->project->folder_name,
             ]))
             ->all());
+    }
+
+    /**
+     * Every grant of the project, of every agent.
+     *
+     * @return list<self>
+     */
+    public static function findOfProject(string $projectId): array
+    {
+        return array_values(self::query()->inProject($projectId)->limit(self::PROJECT_GRANT_LIMIT)->get()->all());
     }
 
     public static function findOneOfAgentIn(string $agentId, string $projectId): self|null

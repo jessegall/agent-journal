@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Events\Connections;
+
+use DateTimeImmutable;
+
+/**
+ * A project's exported folder was removed by the owner: no agent may work in it until it is reattached and verified.
+ */
+final readonly class ProjectFolderRemoved implements ConnectionEvent
+{
+    public function __construct(
+        public string $projectId,
+        public DateTimeImmutable $occurredAt,
+    ) {}
+}

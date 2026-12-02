@@ -16,6 +16,7 @@ use App\Contracts\Events\EventSource;
 use App\Events\Sessions\AgentProjectAssigned;
 use App\Events\Sessions\AgentRetired;
 use App\Events\Sessions\AgentRuntimeAdopted;
+use App\Events\Sessions\AgentWorkspaceLeft;
 use App\Events\Sessions\AgentWorkspaceSelected;
 use App\Exceptions\ModelMissing;
 use App\Messages\Contracts\MessageReceiver;
@@ -85,6 +86,11 @@ final class Agent extends JournalModel implements
     private const int PROJECT_LIST_MAXIMUM = 100;
 
     /**
+     * The most agents a removed project moves out at once.
+     */
+    private const int PROJECT_AGENT_LIMIT = 500;
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -133,6 +139,24 @@ final class Agent extends JournalModel implements
             $earlier->key(),
             Project::resolveContainerFolderOf($grant->project_id),
         ));
+    }
+
+    /**
+     * Leaves the project the agent works in, as its removal asks: the agent starts with no project from now on.
+     */
+    public function leaveWorkspace(): void
+    {
+        $projectId = $this->project_id;
+
+        if ($projectId === null) {
+            return;
+        }
+
+        $this->project_id = null;
+        $this->current_grant_id = null;
+        $this->workspace_revision++;
+        $this->saveAndAssert();
+        $this->raise(new AgentWorkspaceLeft($this->id, $projectId));
     }
 
     /**
@@ -362,6 +386,16 @@ final class Agent extends JournalModel implements
     }
 
     /**
+     * The agents that work in the project now.
+     *
+     * @return list<self>
+     */
+    public static function findWorkingIn(string $projectId): array
+    {
+        return array_values(self::query()->workingIn($projectId)->limit(self::PROJECT_AGENT_LIMIT)->get()->all());
+    }
+
+    /**
      * One page of the agents that work in another project or in none, for the owner to grant the project.
      *
      * @return LengthAwarePaginator<int, self>
@@ -439,6 +473,15 @@ final class Agent extends JournalModel implements
     protected function inSelection(Builder $query, ProjectSelection $selection): void
     {
         new ProjectScope(static fn () => $selection, false)->apply($query, $query->getModel());
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function workingIn(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
     }
 
     /**

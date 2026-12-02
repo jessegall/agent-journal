@@ -5,15 +5,21 @@ declare(strict_types=1);
 namespace App\Projects;
 
 use App\Agents\Enums\ProjectAccess;
+use App\Agents\Enums\ProjectAccessSetting;
+use App\Agents\Values\ProjectAccessEdit;
 use App\Contracts\Work\StackTransaction;
 use App\Events\Connections\ProjectChangeRequested;
+use App\Exceptions\ModelMissing;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectChange;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentSession;
 use App\Models\Projects\Project;
 use App\Models\Projects\ProjectFolder;
 use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\SessionTurn;
 use App\Projects\Exceptions\ProjectInUse;
+use App\Projects\Exceptions\ProjectLocationRefused;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
 use App\Projects\Values\ProjectExport;
 use App\Projects\Values\ProjectMounts;
@@ -76,6 +82,80 @@ final readonly class ProjectService
         foreach ($this->mountsOf($session) as $mounts) {
             $state = $this->stateOf($session, $mounts);
             $this->transaction->run(fn () => $this->stacks->releaseForSession($session->target, $state));
+        }
+    }
+
+    /**
+     * Moves the agent to work in a project it holds a grant in: at once without a running session, otherwise as a
+     * change that waits for the session to leave and replaces an earlier waiting one; a known request is a replay.
+     *
+     * @throws ProjectLocationRefused when the agent holds no grant in the project
+     */
+    public function choose(string $agentId, string $projectId, string $requestId): void
+    {
+        $agent = Agent::findWithId($agentId)->getOrThrow(ModelMissing::for(Agent::class, $agentId));
+
+        $grant = AgentProjectGrant::findOneOfAgentIn($agent->id, $projectId)
+            ?? throw ProjectLocationRefused::inaccessible();
+
+        if ($agent->current_grant_id === $grant->id || AgentProjectChange::hasRequest($requestId)) {
+            return;
+        }
+
+        $session = AgentSession::findLiveOf($agent->id);
+
+        if ($session === null) {
+            $agent->assignWorkspace($grant);
+
+            return;
+        }
+
+        $earlier = AgentProjectChange::findOpenOf($agent->id);
+
+        if ($earlier !== null) {
+            $earlier->replace();
+        }
+
+        $edit = ProjectAccessEdit::grant($grant->workspace, ProjectAccessSetting::ofGrant($grant));
+        AgentProjectChange::create($agent, $requestId, $edit, $session);
+    }
+
+    /**
+     * Applies the changes that waited for the session once it has left: each still matching the agent's grant moves
+     * the agent there, and one whose grant changed meanwhile fails and leaves the agent where it is.
+     */
+    public function applyAfterDeparture(AgentSession $session): void
+    {
+        foreach (AgentProjectChange::findWaitingFor($session->id) as $change) {
+            $grant = AgentProjectGrant::findOneOfAgentIn($change->agent_id, $change->project_id);
+
+            if ($grant === null || ! $change->edit->matches($grant)) {
+                $change->fail('grant_changed');
+
+                continue;
+            }
+
+            Agent::findWithId($change->agent_id)->forAll(fn (Agent $agent) => $agent->assignWorkspace($grant));
+            $change->apply();
+        }
+    }
+
+    /**
+     * Ends every grant of a removed project: an agent that works in it leaves it first, and each change still waiting
+     * on it is cancelled, so nothing queued can give the project back.
+     */
+    public function endGrantsOf(string $projectId): void
+    {
+        foreach (Agent::findWorkingIn($projectId) as $agent) {
+            $agent->leaveWorkspace();
+        }
+
+        foreach (AgentProjectChange::findOpenInProject($projectId) as $change) {
+            $change->cancel();
+        }
+
+        foreach (AgentProjectGrant::findOfProject($projectId) as $grant) {
+            $grant->revoke();
         }
     }
 

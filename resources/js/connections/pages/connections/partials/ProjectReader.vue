@@ -4,6 +4,9 @@ import ListPager from "@library/ListPager";
 import SettingGroup from "@library/SettingGroup";
 import SettingRow from "@library/SettingRow";
 import type { ProjectReader } from "@library/CoreTypes";
+import Button from "@library/Button";
+import { sendPageAction } from "@library/pageActions";
+import { remove } from "@generated/routes/connections/projects";
 import ProjectWorkspacePicker from "./ProjectWorkspacePicker.vue";
 
 /**
@@ -14,11 +17,22 @@ const props = defineProps<{ reader: ProjectReader }>();
 const project = computed(() => props.reader.project);
 const assigned = computed(() => props.reader.assigned);
 const others = computed(() => props.reader.others);
+
+function removeProject(): void {
+    sendPageAction(remove(project.value.id), {}, { only: ["projects", "shown", "exports"] });
+}
 </script>
 
 <template>
     <article class="space-y-4 p-4" data-project-reader>
-        <h2 class="text-title font-semibold">{{ project.label }}</h2>
+        <div class="flex items-center justify-between gap-2">
+            <h2 class="text-title font-semibold">{{ project.label }}</h2>
+            <template v-if="reader.isGrantable">
+                <Button size="small" variant="bordered" data-remove-project @click="removeProject"
+                    >Remove project</Button
+                >
+            </template>
+        </div>
         <section>
             <h3 class="mb-2 font-medium">Agents in this project</h3>
             <template v-if="assigned.agents.length === 0">

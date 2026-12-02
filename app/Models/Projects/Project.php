@@ -165,14 +165,15 @@ final class Project extends JournalModel implements ReadableModel
     }
 
     /**
-     * Every connected project, by label; an installation connects a handful.
+     * Every connected project, by label, without those whose folder the owner removed; an installation connects a
+     * handful.
      *
      * @return list<self>
      */
     public static function findListed(): array
     {
         return array_values(
-            self::query()->inLabelOrder()->get()->all(),
+            self::query()->withoutRemovedFolder()->inLabelOrder()->get()->all(),
         );
     }
 
@@ -199,6 +200,15 @@ final class Project extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutRemovedFolder(Builder $query): void
+    {
+        $query->whereNotIn('id', ProjectFolder::query()->removedProjectIds());
+    }
 
     /**
      * The projects in the order of their label.

@@ -11,4 +11,5 @@ return [
     'Environment::createForDefault',
     'Project::create',
     'ProjectFolder::verify',
+    'ProjectFolder::remove',
 ];

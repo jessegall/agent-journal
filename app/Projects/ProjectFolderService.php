@@ -48,6 +48,11 @@ final readonly class ProjectFolderService
     {
         $this->exports->find($export)->getOrThrow(ProjectFolderRefused::unknownExport($export));
         $folder = ProjectFolder::findOfExport($export) ?? $this->reserve($export, $label);
+
+        if ($folder->isRemoved()) {
+            throw ProjectFolderRefused::removed($export);
+        }
+
         $folder->retry();
         $this->jobs->dispatch(new PrepareProjectFolder($folder->id));
 

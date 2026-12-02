@@ -10,6 +10,7 @@ use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Values\ProjectAccessEdit;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
+use App\Events\Sessions\AgentProjectChangeApplied;
 use App\Events\Sessions\AgentProjectChangeCancelled;
 use App\Events\Sessions\AgentProjectChangeFailed;
 use App\Events\Sessions\AgentProjectChangeReplaced;
@@ -50,6 +51,11 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
     use Linkable;
 
     private const int PROJECTS_PER_AGENT_LIMIT = 100;
+
+    /**
+     * The most waiting changes a removed project cancels at once.
+     */
+    private const int OPEN_IN_PROJECT_LIMIT = 500;
 
     /**
      * @return array<string, string>
@@ -116,6 +122,16 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
         $this->setFinished(AgentProjectChangeStage::Replaced, null);
         $this->saveAndAssert();
         $this->raise(new AgentProjectChangeReplaced($this->id, $this->agent_id));
+    }
+
+    /**
+     * Records that the change took effect once the session it waited for left.
+     */
+    public function apply(): void
+    {
+        $this->setFinished(AgentProjectChangeStage::Applied, null);
+        $this->saveAndAssert();
+        $this->raise(new AgentProjectChangeApplied($this->id, $this->agent_id));
     }
 
     /**
@@ -267,6 +283,26 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
         return $desired;
     }
 
+    /**
+     * Whether a change was already recorded for the owner's request.
+     */
+    public static function hasRequest(string $requestId): bool
+    {
+        return self::query()->ofRequest($requestId)->exists();
+    }
+
+    /**
+     * The changes still waiting on the project, of every agent.
+     *
+     * @return list<self>
+     */
+    public static function findOpenInProject(string $projectId): array
+    {
+        $changes = self::query()->pending()->inProject($projectId)->limit(self::OPEN_IN_PROJECT_LIMIT)->get();
+
+        return array_values($changes->all());
+    }
+
     public static function findOpenOf(string $agentId): self|null
     {
         return self::query()->pending()->ofAgent($agentId)->first();
@@ -320,6 +356,15 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofRequest(Builder $query, string $requestId): void
+    {
+        $query->where('request_id', $requestId);
+    }
 
     /**
      * @param  Builder<self>  $query

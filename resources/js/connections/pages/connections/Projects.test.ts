@@ -20,12 +20,15 @@ const shop = { id: "p-shop", key: "shop", label: "Shop" };
 const reader: ProjectReader = {
     project: shop,
     assigned: {
-        agents: [{ id: "a-reader", name: "Reader", line: "Read only", access: "read_only" }],
+        agents: [{ id: "a-reader", name: "Reader", line: "Read only", access: "read_only", waitingChangeId: null, canMoveHere: false }],
         page: 1,
         lastPage: 1,
     },
     others: {
-        agents: [{ id: "a-writer", name: "Writer", line: "Off", access: "off" }],
+        agents: [
+            { id: "a-writer", name: "Writer", line: "Read only", access: "read_only", waitingChangeId: null, canMoveHere: true },
+            { id: "a-mover", name: "Mover", line: "Shop becomes read only once its session ends", access: "read_only", waitingChangeId: "c-1", canMoveHere: false },
+        ],
         page: 1,
         lastPage: 1,
     },
@@ -47,6 +50,9 @@ describe("the Projects page", () => {
         expect(view.get("[data-project-others]").text()).toContain("Writer");
         expect(view.find("[data-project-grant='a-writer']").exists()).toBe(true);
         expect(view.find("[data-project-grant='a-reader']").exists()).toBe(true);
+        expect(view.findAll("[data-move-here]")).toHaveLength(1);
+        expect(view.findAll("[data-cancel-change]")).toHaveLength(1);
+        expect(view.find("[data-remove-project]").exists()).toBe(true);
     });
 
     it("shows that there is no project yet", () => {
@@ -64,12 +70,14 @@ describe("the Projects page", () => {
                     { id: "orchard", machinePath: "/srv/orchard", projectId: null, status: null, diagnostic: null },
                     { id: "books", machinePath: "/srv/my books", projectId: "p", status: "failed", diagnostic: "export_missing" },
                     { id: "shop", machinePath: "/srv/shop", projectId: "q", status: "ready", diagnostic: null },
+                    { id: "old", machinePath: "/srv/old", projectId: "r", status: "removed", diagnostic: null },
                 ],
             },
         });
 
         const folders = view.findAll("[data-exported-folder]");
-        expect(folders.map((folder) => folder.find("[data-connect-folder]").exists())).toEqual([true, true, false]);
+        expect(folders.map((folder) => folder.find("[data-connect-folder]").exists())).toEqual([true, true, false, false]);
+        expect(folders[3]?.find("[data-reattach-folder]").exists()).toBe(true);
         expect(folders[1]?.text()).toContain("export_missing");
         expect(folders[2]?.text()).toContain("Connected");
     });

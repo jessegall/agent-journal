@@ -3,8 +3,12 @@
 declare(strict_types=1);
 
 use App\Events\Connections\EnvironmentOpened;
+use App\Events\Connections\ProjectAccessChangeRequested;
+use App\Events\Connections\ProjectChangeRequested;
 use App\Events\Connections\ProjectCreated;
 use App\Events\Connections\ProjectFolderPrepared;
+use App\Events\Connections\ProjectFolderRemoved;
+use App\Events\Connections\ProjectRemovalRequested;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -33,5 +37,31 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProjectFolderPrepared('project', new DateTimeImmutable('2026-01-01')),
+    ],
+    ProjectChangeRequested::class => [
+        'role' => EventRole::Request,
+        'migrated' => false,
+        'producers' => [
+            'app/Projects/ProjectService.php',
+        ],
+    ],
+    ProjectRemovalRequested::class => [
+        'role' => EventRole::Request,
+        'migrated' => false,
+        'producers' => [
+        ],
+    ],
+    ProjectAccessChangeRequested::class => [
+        'role' => EventRole::Request,
+        'migrated' => false,
+        'producers' => [
+        ],
+    ],
+    ProjectFolderRemoved::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProjectFolder::remove',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProjectFolderRemoved('project', new DateTimeImmutable('2026-01-01')),
     ],
 ];

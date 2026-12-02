@@ -60,10 +60,15 @@ final class ProjectAgentList extends Data
     public static function outsideProject(LengthAwarePaginator $page, string $projectId): self
     {
         $grants = self::grantsOf($page);
+        $changes = AgentProjectChange::findLatestOfAgents(self::idsOf($page));
 
         return new self(
             array_map(
-                fn (Agent $agent) => ProjectAgentRow::outsideProject($agent, $grants[$agent->id][$projectId] ?? null),
+                fn (Agent $agent) => ProjectAgentRow::outsideProject(
+                    $agent,
+                    $grants[$agent->id][$projectId] ?? null,
+                    self::pendingIn($changes[$agent->id] ?? null, $projectId),
+                ),
                 array_values($page->items()),
             ),
             $page->currentPage(),
@@ -79,8 +84,27 @@ final class ProjectAgentList extends Data
      */
     private static function grantsOf(LengthAwarePaginator $page): array
     {
-        $ids = array_values(array_map(fn (Agent $agent) => $agent->id, $page->items()));
+        return AgentProjectGrant::findOfAgents(self::idsOf($page));
+    }
 
-        return AgentProjectGrant::findOfAgents($ids);
+    /**
+     * @param  LengthAwarePaginator<int, Agent>  $page
+     * @return list<string>
+     */
+    private static function idsOf(LengthAwarePaginator $page): array
+    {
+        return array_values(array_map(fn (Agent $agent) => $agent->id, $page->items()));
+    }
+
+    /**
+     * The agent's change when it still waits to move the agent into this project.
+     */
+    private static function pendingIn(AgentProjectChange|null $change, string $projectId): AgentProjectChange|null
+    {
+        if ($change === null || ! $change->isPending() || $change->project_id !== $projectId) {
+            return null;
+        }
+
+        return $change;
     }
 }

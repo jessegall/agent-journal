@@ -8,6 +8,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\InsertsAbsentRows;
 use App\Concerns\Linkable;
 use App\Events\Connections\ProjectFolderPrepared;
+use App\Events\Connections\ProjectFolderRemoved;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Enums\ProjectSourceType;
@@ -15,6 +16,7 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
+use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
@@ -103,7 +105,40 @@ final class ProjectFolder extends JournalModel implements ReadableModel
      */
     public function retry(): void
     {
-        if ($this->status !== ProjectFolderStatus::Failed) {
+        $this->prepareAgainFrom(ProjectFolderStatus::Failed);
+    }
+
+    /**
+     * Removes the folder from the projects agents may work in: its contents, history and ids stay, and the generation
+     * moves on, so a late answer of an earlier preparation changes nothing.
+     */
+    public function remove(): void
+    {
+        if ($this->status === ProjectFolderStatus::Removed) {
+            return;
+        }
+
+        $this->status = ProjectFolderStatus::Removed;
+        $this->generation++;
+        $this->saveAndAssert();
+        $this->raise(new ProjectFolderRemoved($this->project_id, new DateTimeImmutable()));
+    }
+
+    /**
+     * Brings a removed folder back to be prepared and verified again under a new operation; any other folder stays as
+     * it is.
+     */
+    public function reattach(): void
+    {
+        $this->prepareAgainFrom(ProjectFolderStatus::Removed);
+    }
+
+    /**
+     * A folder in the status is prepared again under a new generation and operation; any other stays as it is.
+     */
+    private function prepareAgainFrom(ProjectFolderStatus $status): void
+    {
+        if ($this->status !== $status) {
             return;
         }
 
@@ -133,6 +168,11 @@ final class ProjectFolder extends JournalModel implements ReadableModel
     /**
      * Whether the folder waits on this very preparation: the current generation's operation, still preparing.
      */
+    public function isRemoved(): bool
+    {
+        return $this->status === ProjectFolderStatus::Removed;
+    }
+
     public function awaits(string $operation, int $generation): bool
     {
         return $this->status === ProjectFolderStatus::Preparing
@@ -167,6 +207,14 @@ final class ProjectFolder extends JournalModel implements ReadableModel
     public static function findLocked(string $id): self
     {
         return self::query()->whereKey($id)->lockForUpdate()->sole();
+    }
+
+    /**
+     * The project's folder, locked for the change; a project made otherwise has none, and asking for it fails.
+     */
+    public static function findLockedOfProject(string $projectId): self
+    {
+        return self::query()->ofProject($projectId)->lockForUpdate()->sole();
     }
 
     /**
@@ -208,6 +256,15 @@ final class ProjectFolder extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function removedProjectIds(Builder $query): void
+    {
+        $query->select('project_id')->where('status', ProjectFolderStatus::Removed);
+    }
 
     /**
      * @param  Builder<self>  $query

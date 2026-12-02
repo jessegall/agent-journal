@@ -24,6 +24,8 @@ final class ProjectAgentRow extends Data
         public readonly string $name,
         public readonly string $line,
         public readonly ProjectAccessSetting $access,
+        public readonly string|null $waitingChangeId,
+        public readonly bool $canMoveHere,
     ) {}
 
     /**
@@ -31,21 +33,38 @@ final class ProjectAgentRow extends Data
      */
     public static function inProject(Agent $agent, AgentProjectChange|null $change, ProjectAccess $access): self
     {
-        return new self(
-            $agent->id,
-            $agent->name,
-            $change?->waitingLine() ?? $access->label(),
-            ProjectAccessSetting::from($access->value),
-        );
+        return self::of($agent, $change, ProjectAccessSetting::from($access->value), $access->label(), false);
     }
 
     /**
-     * An agent that works elsewhere or nowhere, with the access its grant in the shown project holds, off for none.
+     * An agent that works elsewhere or nowhere, with the access its grant in the shown project holds, off for none; one
+     * with a grant there may be moved to work in it, unless a change already waits.
      */
-    public static function outsideProject(Agent $agent, AgentProjectGrant|null $grant): self
-    {
-        $access = ProjectAccessSetting::ofGrant($grant);
+    public static function outsideProject(
+        Agent $agent,
+        AgentProjectGrant|null $grant,
+        AgentProjectChange|null $change,
+    ): self {
+        $holding = $grant?->access->label() ?? 'Off';
+        $canMoveHere = $grant !== null && $change === null;
 
-        return new self($agent->id, $agent->name, $grant?->access->label() ?? 'Off', $access);
+        return self::of($agent, $change, ProjectAccessSetting::ofGrant($grant), $holding, $canMoveHere);
+    }
+
+    /**
+     * The row with its waiting change's line in place of how it holds the project, while that change waits.
+     */
+    private static function of(
+        Agent $agent,
+        AgentProjectChange|null $change,
+        ProjectAccessSetting $access,
+        string $holding,
+        bool $canMoveHere,
+    ): self {
+        $waitingId = $change !== null && $change->isPending() ? $change->id : null;
+
+        $line = $change?->waitingLine() ?? $holding;
+
+        return new self($agent->id, $agent->name, $line, $access, $waitingId, $canMoveHere);
     }
 }

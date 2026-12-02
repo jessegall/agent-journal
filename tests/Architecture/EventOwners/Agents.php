@@ -8,6 +8,7 @@ use App\Events\Sessions\ActivityRecorded;
 use App\Events\Sessions\AgentFocusCleared;
 use App\Events\Sessions\AgentFocusMoved;
 use App\Events\Sessions\AgentProjectAssigned;
+use App\Events\Sessions\AgentProjectChangeApplied;
 use App\Events\Sessions\AgentProjectChangeCancelled;
 use App\Events\Sessions\AgentProjectChangeFailed;
 use App\Events\Sessions\AgentProjectChangeReplaced;
@@ -18,6 +19,7 @@ use App\Events\Sessions\AgentRuntimeAdopted;
 use App\Events\Sessions\AgentSessionEnded;
 use App\Events\Sessions\AgentSessionHeartbeatRecorded;
 use App\Events\Sessions\AgentStartChoiceMade;
+use App\Events\Sessions\AgentWorkspaceLeft;
 use App\Events\Sessions\AgentWorkspaceSelected;
 use App\Events\Sessions\SessionClosed;
 use App\Events\Sessions\SessionOpened;
@@ -58,12 +60,26 @@ return [
         'producers' => [],
         'sample' => fn () => new AgentWorkspaceSelected('agent', 'project', 'grant'),
     ],
+    AgentWorkspaceLeft::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Agent::leaveWorkspace',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentWorkspaceLeft('agent', 'project'),
+    ],
     AgentProjectGrantRevoked::class => [
         'role' => EventRole::RowFact,
         'owner' => 'AgentProjectGrant::revoke',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentProjectGrantRevoked('grant', 'agent', 'project'),
+    ],
+    AgentProjectChangeApplied::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentProjectChange::apply',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentProjectChangeApplied('change', 'agent'),
     ],
     AgentProjectChangeCancelled::class => [
         'role' => EventRole::RowFact,

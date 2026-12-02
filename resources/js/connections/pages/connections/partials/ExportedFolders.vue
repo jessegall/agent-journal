@@ -3,7 +3,7 @@ import Button from "@library/Button";
 import GroupLabel from "@library/GroupLabel";
 import { sendPageAction } from "@library/pageActions";
 import type { ProjectExportRowData } from "@library/CoreTypes";
-import { connect } from "@generated/routes/connections/projects";
+import { connect, reattach } from "@generated/routes/connections/projects";
 
 /**
  * The folders the installation exports to agents, each with its machine path: one not connected yet is connected as a
@@ -20,6 +20,10 @@ const STATUS_WORDS: Record<NonNullable<ProjectExportRowData["status"]>, string> 
 
 function connectFolder(folder: ProjectExportRowData): void {
     sendPageAction(connect(), { exportId: folder.id, label: folder.id }, { only: ["projects", "exports"] });
+}
+
+function reattachFolder(projectId: string): void {
+    sendPageAction(reattach(projectId), {}, { only: ["projects", "exports"] });
 }
 </script>
 
@@ -40,6 +44,15 @@ function connectFolder(folder: ProjectExportRowData): void {
                         <small class="text-badge text-text-3" data-exported-folder-status>{{
                             STATUS_WORDS[folder.status]
                         }}</small>
+                    </template>
+                    <template v-if="folder.status === 'removed' && folder.projectId">
+                        <Button
+                            size="small"
+                            variant="bordered"
+                            data-reattach-folder
+                            @click="reattachFolder(folder.projectId)"
+                            >Reattach</Button
+                        >
                     </template>
                     <template v-if="folder.status === null || folder.status === 'failed'">
                         <Button size="small" variant="bordered" data-connect-folder @click="connectFolder(folder)">{{

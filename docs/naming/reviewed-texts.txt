@@ -48,6 +48,7 @@ Before you share
 Breadcrumb
 Build
 Cancel
+Cancel change
 Cancel sign-in
 Cancel start
 Cancelling the sign-in…
@@ -126,6 +127,7 @@ Email
 End session
 Enter this code there when it asks.
 Errors {{ summary.errors }}
+Every agent works in this project.
 Every host reaches the journal and runs its release, and nothing else needs your attention.
 Every profile reads it
 Every skill is added
@@ -256,6 +258,7 @@ Open the {{ label }} sign-in page and sign in.
 Open ↗
 Operation
 Ordinary
+Other agents
 Other ways to write it: {{ revision.spellings.join(", ") || "none" }}
 Outcome
 Outcome unknown: {{ unknown }}
@@ -302,11 +305,13 @@ Reads it before it starts.
 Ready
 Reason
 Reason to retire it
+Reattach
 Reconnecting to the sign-in…
 Reconnecting…
 Record type
 Recorded
 Reject
+Remove project
 Remove stored output ({{ storedBytes }} bytes)
 Reply
 Request: ${props.detail.request.operation}
@@ -460,6 +465,7 @@ Whether one is reused or a new one starts for each job.
 Who
 Who helps
 Why
+Work here
 Work it does
 Working
 Write
