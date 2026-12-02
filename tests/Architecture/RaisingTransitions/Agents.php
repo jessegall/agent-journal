@@ -30,6 +30,7 @@ return [
     'AgentSession::requestDeparture',
     'AgentToolCall::drop',
     'PendingAgentMessage::consume',
+    'SubagentAssignment::cancel',
     'SubagentAssignment::close',
     'SubagentJob::settle',
     'SubagentOrigin::markDelivered',

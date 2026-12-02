@@ -6,6 +6,7 @@ use App\Agents\Enums\DispatchDecision;
 use App\Events\Agents\AgentDispatchDecided;
 use App\Events\Agents\AgentToolCallDropped;
 use App\Events\Agents\PendingAgentMessageDelivered;
+use App\Events\Agents\SubagentAssignmentCancelled;
 use App\Events\Agents\SubagentAssignmentClosed;
 use App\Events\Agents\SubagentJobSettled;
 use App\Events\Agents\SubagentOriginDelivered;
@@ -337,5 +338,12 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SubagentOriginDelivered('origin', 'job'),
+    ],
+    SubagentAssignmentCancelled::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SubagentAssignment::cancel',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SubagentAssignmentCancelled('assignment', 'root'),
     ],
 ];
