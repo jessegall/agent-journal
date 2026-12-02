@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Data;
 
 use App\Access\Contracts\AuthoritySource;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Profiles\Data\ProfileSnapshot;
 use Spatie\LaravelData\Dto;

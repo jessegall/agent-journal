@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
-use App\Events\Web\PageChanged;
+use App\Http\Events\PageChanged;
 use App\Support\PageChangeBroadcastLog;
 use Illuminate\Contracts\Queue\Job;
 use Illuminate\Log\Events\MessageLogged;

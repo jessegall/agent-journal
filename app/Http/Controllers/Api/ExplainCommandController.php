@@ -9,7 +9,7 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Enums\RequestPauseReason;
-use App\Models\CommandRules\CommandRequest;
+use App\CommandRules\Models\CommandRequest;
 use App\Processes\Data\ExplanationData;
 use App\Processes\Data\HeldPartData;
 use App\Processes\Explanations;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Links\Concerns;
 
-use App\Data\Pages\RecordCard;
-use App\Exceptions\RecordUnavailable;
+use App\Http\Pages\Data\RecordCard;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\BoundedReadBuilder;
 use App\Support\RecordIdentity;
 use Illuminate\Database\Eloquent\Model;

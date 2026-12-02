@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\CallStages;
 
-use App\Models\Agents\AgentStackRow;
+use App\Agents\Models\AgentStackRow;
 
 /**
  * A hook call holding its agent's locked stack row.

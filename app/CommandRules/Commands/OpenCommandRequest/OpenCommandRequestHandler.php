@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\CommandRules\Commands\OpenCommandRequest;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\CommandRules\CommandRequest;
+use App\CommandRules\Models\CommandRequest;
 use App\Projects\SelectedProject;
 
 final readonly class OpenCommandRequestHandler implements CommandHandler

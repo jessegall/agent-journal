@@ -6,7 +6,7 @@ namespace App\Agents\Data;
 
 use App\Agents\Enums\ProjectAccess;
 use App\Agents\Enums\ProjectAccessSetting;
-use App\Models\Agents\AgentProjectGrant;
+use App\Agents\Models\AgentProjectGrant;
 use App\Projects\Data\ProjectWorkspace;
 use Spatie\LaravelData\Dto;
 

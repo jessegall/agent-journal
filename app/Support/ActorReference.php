@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Access\Models\User;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\StoredActor;
 use App\Actors\SystemActor;
-use App\Concerns\ComparesTypeAndId;
-use App\Exceptions\InvalidActorText;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
+use App\Support\Concerns\ComparesTypeAndId;
+use App\Support\Exceptions\InvalidActorText;
 
 /**
  * An actor pointed at by type and id, apart from any request or session: user 3 and agent 3 are different actors.

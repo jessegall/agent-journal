@@ -6,10 +6,10 @@ namespace App\Support\Inputs\Contracts;
 
 use App\Agents\Contracts\RunningTools;
 use App\Bus\Contracts\Command;
-use App\Contracts\Events\Event;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\States\AgentState;
+use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\States\Inputs\Contracts\HookHandler;

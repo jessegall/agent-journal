@@ -7,7 +7,7 @@ namespace App\Processes\Grammar\Syntax\CommandReaders;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandReader;
 use App\Bus\Contracts\Pipe;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Syntax\UnsupportedConstructs;
 use App\Processes\Grammar\UnparsedCommand;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
+use App\Access\Exceptions\GrantNotRegistered;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
-use App\Exceptions\GrantNotRegistered;
 use Illuminate\Auth\Access\Response;
 
 /**

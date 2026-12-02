@@ -6,9 +6,9 @@ namespace App\Support;
 
 use App\Accounts\Data\SignInReceiptData;
 use App\Accounts\Enums\SignInReceiptStatus;
+use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\CallerReceipts;
 use App\CommandRules\Enums\ReceiptStatus;
-use App\Models\Accounts\SignInAttempt;
 use App\Profiles\Data\SignInReceiptInput;
 
 /**

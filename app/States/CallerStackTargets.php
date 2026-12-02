@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Contracts\Work\ActorStackSessions;
-use App\Models\Agents\AgentStackRow;
+use App\Agents\Models\AgentStackRow;
+use App\States\Contracts\Work\ActorStackSessions;
 use App\States\Data\StackTarget;
 use App\Support\ActorReference;
 

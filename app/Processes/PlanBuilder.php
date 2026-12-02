@@ -10,7 +10,6 @@ use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\ParseOutcome;
 use App\CommandRules\Enums\StepType;
 use App\CommandRules\Enums\WordSegmentType;
-use App\Exceptions\ExecutionPlanRefused;
 use App\Processes\Data\HereDocument;
 use App\Processes\Data\PlanRedirect;
 use App\Processes\Data\PlanStep;
@@ -18,6 +17,7 @@ use App\Processes\Data\PlanWord;
 use App\Processes\Data\ShellTree;
 use App\Processes\Data\Word;
 use App\Processes\Enums\ShellDialect;
+use App\Processes\Exceptions\ExecutionPlanRefused;
 use App\Support\Syntax\TreeParser;
 
 /**

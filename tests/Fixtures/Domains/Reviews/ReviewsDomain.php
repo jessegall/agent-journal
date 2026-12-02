@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Reviews;
 
-use App\Concerns\HasIncomingWork;
-use App\Concerns\HasStates;
-use App\Contracts\Work\IncomingWorkProvider;
+use App\Support\Concerns\HasIncomingWork;
+use App\Support\Eloquent\Concerns\HasStates;
+use App\Support\Contracts\Work\IncomingWorkProvider;
 use App\Records\Contracts\StateProvider;
 use App\Settings\Contracts\SettingsProvider;
 use App\Support\Domain;

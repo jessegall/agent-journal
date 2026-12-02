@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Ledger\Commands\OpenLedger;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Support\Command;
 use Tests\Fixtures\Modules\Ledger\Models\Ledger;
 use Tests\Fixtures\Modules\Ledger\Policies\LedgerPolicy;

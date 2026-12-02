@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Profiles;
 
-use App\Exceptions\ProfileKeyInvalid;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Exceptions\ProfileKeyInvalid;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Navigation\Contracts\DraftProducers;
-use App\Resolvers\Resolver;
 
 /**
  * Whether an agent can plan a new task after asking a few questions.

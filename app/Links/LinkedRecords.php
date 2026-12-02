@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Links;
 
-use App\Models\Records\Link;
+use App\Records\Models\Link;
 use Illuminate\Database\Eloquent\Builder;
 
 /**

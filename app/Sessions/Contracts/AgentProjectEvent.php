@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Contracts;
 
-use App\Events\Sessions\SessionEvent;
+use App\Sessions\Events\SessionEvent;
 
 /**
  * A fact about a change to the project where an agent works.

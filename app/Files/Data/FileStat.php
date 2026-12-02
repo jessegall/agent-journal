@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Files\Data;
 
-use App\Exceptions\FileMissing;
+use App\Files\Exceptions\FileMissing;
 use SensitiveParameter;
 use Spatie\LaravelData\Dto;
 

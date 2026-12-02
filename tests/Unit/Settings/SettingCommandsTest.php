@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Settings;
 
-use App\Reflection\CatalogueReflectorFactory;
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
 use App\Settings\Commands\EnableSettingGroup\EnableSettingGroupCommand;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
@@ -26,6 +25,7 @@ use App\Settings\Exceptions\SettingReferenceInvalid;
 use App\Settings\Exceptions\SettingValueInvalid;
 use App\Settings\SettingCommands;
 use App\Support\DomainRegistry;
+use App\Support\Reflection\CatalogueReflectorFactory;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewMode;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;

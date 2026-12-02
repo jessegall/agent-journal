@@ -6,13 +6,13 @@ namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipelines\Support\Step;
-use App\Pipes\Supervision\DrainPart;
-use App\Pipes\Supervision\FinishPart;
-use App\Pipes\Supervision\NotifySpawnRefused;
-use App\Pipes\Supervision\QueuePart;
-use App\Pipes\Supervision\SpawnPart;
 use App\Processes\Execution\SpawnedPart;
 use App\Processes\Execution\SpawnRefused;
+use App\Processes\Pipes\Supervision\DrainPart;
+use App\Processes\Pipes\Supervision\FinishPart;
+use App\Processes\Pipes\Supervision\NotifySpawnRefused;
+use App\Processes\Pipes\Supervision\QueuePart;
+use App\Processes\Pipes\Supervision\SpawnPart;
 use App\Support\Execution\PendingPart;
 use App\Support\Execution\StepOutcome;
 

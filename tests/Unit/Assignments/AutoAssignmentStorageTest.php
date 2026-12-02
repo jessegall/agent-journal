@@ -6,10 +6,10 @@ namespace Tests\Unit\Assignments;
 
 use App\Assignments\Exceptions\AssignmentTransactionRequired;
 use App\Assignments\Storage\DatabaseAutoAssignments;
-use App\Exceptions\AutoAssignmentSizeInvalid;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
 use App\Support\CandidatesReference;
+use App\Support\Exceptions\AutoAssignmentSizeInvalid;
 use Tests\Support\TestActors;
 use Tests\TestCase;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ModelSections;
 
-use App\Concerns\InsertsRowSets;
+use App\Support\Concerns\InsertsRowSets;
 use Illuminate\Database\Eloquent\Model;
 
 /**

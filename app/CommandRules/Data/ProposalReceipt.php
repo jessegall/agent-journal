@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\CommandRules\Data;
 
 use App\CommandRules\Enums\ProposalStatus;
-use App\Models\CommandRules\RuleProposal;
+use App\CommandRules\Models\RuleProposal;
 use Spatie\LaravelData\Dto;
 
 /**

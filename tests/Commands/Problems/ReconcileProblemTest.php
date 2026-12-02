@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Problems;
 
-use App\Models\Problems\Problem;
-use App\Models\Problems\ProblemChange;
 use App\Problems\Commands\ReconcileProblem\ReconcileProblemCommand;
 use App\Problems\Data\InstallationProblemSnapshot;
 use App\Problems\Data\ProblemSubject;
 use App\Problems\Enums\ProblemStatus;
 use App\Problems\Enums\ProblemType;
+use App\Problems\Models\Problem;
+use App\Problems\Models\ProblemChange;
 use App\Problems\ProblemScanContext;
 use Carbon\CarbonImmutable;
 use Tests\Support\Entries\Attributes\TestsCommand;

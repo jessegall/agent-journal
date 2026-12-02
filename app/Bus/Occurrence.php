@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 
 /**
  * One fact in an event unit: the event, the chain of facts whose transaction listeners raised it, and the delivery

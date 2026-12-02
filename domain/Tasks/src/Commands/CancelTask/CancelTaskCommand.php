@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\CancelTask;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\RecordCommand;
 use App\Support\Command;
 use Domain\Tasks\Models\Task;

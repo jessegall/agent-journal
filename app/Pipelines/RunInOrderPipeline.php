@@ -6,9 +6,9 @@ namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipelines\Support\Step;
-use App\Pipes\Supervision\EndInOrder;
-use App\Pipes\Supervision\RunNextInOrder;
-use App\Pipes\Supervision\StartInOrder;
+use App\Processes\Pipes\Supervision\EndInOrder;
+use App\Processes\Pipes\Supervision\RunNextInOrder;
+use App\Processes\Pipes\Supervision\StartInOrder;
 use App\Support\Execution\PendingStep;
 use App\Support\Execution\PendingSteps;
 use App\Support\Execution\StepOutcome;

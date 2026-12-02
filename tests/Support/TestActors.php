@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Access\AccessSettings;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
+use App\Access\Models\User;
+use App\Agents\Models\Agent;
 use App\States\Data\StackTarget;
 use App\Support\ActorReference;
 use App\Support\Inputs\Data\HookIdentity;

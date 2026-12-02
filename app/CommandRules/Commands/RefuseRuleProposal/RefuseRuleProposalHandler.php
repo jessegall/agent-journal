@@ -8,8 +8,8 @@ use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
 use App\CommandRules\Exceptions\RuleProposalRefused;
-use App\Events\Processes\ProposedRuleRefused;
-use App\Models\CommandRules\RuleProposal;
+use App\CommandRules\Models\RuleProposal;
+use App\Processes\Events\ProposedRuleRefused;
 use Generator;
 
 final readonly class RefuseRuleProposalHandler implements CommandHandler

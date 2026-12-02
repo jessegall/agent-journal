@@ -9,7 +9,7 @@ use App\Access\Data\ReadEntitlement;
 use App\Records\Contracts\RecordHolderLabel;
 use App\Records\Contracts\RecordSummaries;
 use App\Support\ProjectCode;
-use App\Time\Contracts\VerificationTiming;
+use App\Support\Time\Contracts\VerificationTiming;
 use Domain\Plans\Contracts\PlanLookup as PlanResolverContract;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Exceptions\StartRefused;

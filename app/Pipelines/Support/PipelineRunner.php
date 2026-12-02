@@ -9,7 +9,7 @@ use App\Bus\Contracts\Pipe;
 use App\Bus\Contracts\PipelineDefinition;
 use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
 use App\Pipelines\Exceptions\StepOutOfOrder;
-use App\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Container\Attributes\Singleton;

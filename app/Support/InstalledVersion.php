@@ -6,7 +6,7 @@ namespace App\Support;
 
 use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
-use App\Web\Contracts\InstalledVersion as InstalledVersionContract;
+use App\Http\Contracts\InstalledVersion as InstalledVersionContract;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Process\Factory as ProcessFactory;
 

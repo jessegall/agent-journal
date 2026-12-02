@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Declarations;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 
 /**
  * The checked subscriptions of all installed states.

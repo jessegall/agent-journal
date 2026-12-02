@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
 use App\Projects\Data\ProjectWorkspace;
 use App\Sessions\Data\FrozenWorkspace;
 use PhpOption\Option;

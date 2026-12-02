@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Support;
 
-use App\Exceptions\RecordUnavailable;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Data\RecordSummary;
 use App\Records\Data\SummaryLine;

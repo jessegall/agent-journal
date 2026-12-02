@@ -7,13 +7,13 @@ namespace App\Agents\Commands\RunSession;
 use App\Agents\AgentRunService;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Jobs\WatchTurn;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Docker\Contracts\DockerService as Docker;
-use App\Exceptions\ModelMissing;
-use App\Models\Agents\AgentSession;
-use App\Models\Profiles\ProfileRevisionRetirement;
-use App\Models\Sessions\SessionTurn;
+use App\Profiles\Models\ProfileRevisionRetirement;
+use App\Projects\Exceptions\ModelMissing;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Models\SessionTurn;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**

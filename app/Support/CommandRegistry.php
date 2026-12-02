@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\CommandCall;
 use App\Bus\CommandDeclarations;
@@ -12,15 +12,15 @@ use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
 use App\Bus\Data\EffectiveCommand;
 use App\Bus\Enums\CommandEntry;
+use App\Bus\Pipes\CheckCommandHandlers;
+use App\Bus\Pipes\CheckCommandMiddleware;
+use App\Bus\Pipes\CheckExportedCommands;
+use App\Bus\Pipes\ReadCommandHandlers;
+use App\Bus\Pipes\RegisterCommands;
 use App\Bus\RegisteredCommand;
 use App\Bus\RegisteredMiddleware;
 use App\Engine\Enums\CommandAdmissionStage;
 use App\Engine\Enums\CommandEffectType;
-use App\Pipes\CheckCommandHandlers;
-use App\Pipes\CheckCommandMiddleware;
-use App\Pipes\CheckExportedCommands;
-use App\Pipes\ReadCommandHandlers;
-use App\Pipes\RegisterCommands;
 use PhpOption\None;
 use PhpOption\Option;
 

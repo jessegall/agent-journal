@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Exceptions\MessageMissing;
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
+use App\Support\Exceptions\MessageMissing;
 use Domain\Chat\Commands\UnpinMessage\UnpinMessageCommand;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;

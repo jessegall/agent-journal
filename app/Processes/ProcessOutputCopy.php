@@ -8,7 +8,7 @@ use App\Files\Contracts\Files;
 use App\Files\Data\FilePath;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
-use App\Models\Runs\OutputChunk;
+use App\Processes\Models\OutputChunk;
 
 /**
  * Brings every recorded chunk into the output disk's root and checks it there against its record, for a move of the

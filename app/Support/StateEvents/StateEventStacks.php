@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Support\StateEvents;
 
 use App\Access\StateEvents\StateEventDispatch;
-use App\Contracts\Events\Event;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\AgentStackRow;
+use App\Agents\Models\AgentSession;
+use App\Agents\Models\AgentStackRow;
 use App\States\AgentStack;
+use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Declarations\StateMethods;
 use App\States\StackRestorer;

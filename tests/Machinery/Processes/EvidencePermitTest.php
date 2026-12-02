@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
+use App\Agents\Models\Agent;
 use App\CommandRules\Data\PermitLimits;
-use App\Models\Agents\Agent;
-use App\Models\CommandRules\EvidencePermit;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
+use App\CommandRules\Models\EvidencePermit;
 use App\Processes\Enums\RunMode;
 use App\Processes\EvidenceRuns;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use App\Support\ActorReference;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsMachinery;

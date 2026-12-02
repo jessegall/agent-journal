@@ -8,8 +8,8 @@ use App\Api\Processes\OutputTail;
 use App\Api\Processes\ReadOutputTailPayload;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
+use App\Processes\Models\ProcessRun;
 
 /**
  * Answers the last lines of a part's stream and records the bytes read as evidence read.

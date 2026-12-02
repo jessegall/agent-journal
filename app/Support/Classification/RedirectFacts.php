@@ -11,9 +11,9 @@ use App\CommandRules\Data\UnresolvedFact;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\RedirectType;
 use App\CommandRules\Enums\UnresolvedType;
+use App\Http\Data\Redirect;
 use App\Processes\Data\HereDocument;
 use App\Processes\Data\SyntaxOrigin;
-use App\Web\Data\Redirect;
 
 /**
  * What a node's redirects do by themselves: < reads its target, > >> >| write it, <>

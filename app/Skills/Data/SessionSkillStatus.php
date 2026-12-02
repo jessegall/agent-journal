@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
-use App\Models\Skills\SkillReadEntry;
+use App\Skills\Models\SkillReadEntry;
 use JsonSerializable;
 use Spatie\LaravelData\Dto;
 

@@ -7,8 +7,8 @@ namespace App\Pipelines\Support;
 use App\Bus\Contracts\Pipe;
 use App\Pipelines\Exceptions\NotAPipelineStep;
 use App\Pipelines\Exceptions\StepOutOfOrder;
-use App\Reflection\Exceptions\ClassMissing;
 use App\Support\DeclaredType;
+use App\Support\Reflection\Exceptions\ClassMissing;
 use App\Support\Reflector;
 use Closure;
 

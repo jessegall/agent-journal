@@ -6,9 +6,9 @@ namespace App\Processes\Commands\ReadOutputTail;
 
 use App\Agents\Enums\AccessType;
 use App\Api\Processes\OutputTail;
-use App\Attributes\Commands\Authorize;
-use App\Policies\ProcessPolicy;
+use App\Bus\Attributes\Authorize;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Policies\ProcessPolicy;
 use App\Support\Command;
 
 /**

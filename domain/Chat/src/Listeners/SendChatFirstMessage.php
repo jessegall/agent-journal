@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\RequestKey;
-use App\Contracts\Events\Listener;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Domain\Chat\Events\ChatStarted;
 

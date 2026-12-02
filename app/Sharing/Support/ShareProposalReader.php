@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Models\Sharing\Share;
+use App\Sharing\Models\Share;
 
 /**
  * The calling agent's own share proposals, newest first, as number and state only: never another agent's, never a

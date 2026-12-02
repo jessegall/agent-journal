@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Contracts\Domains\ApiRegistrar;
+use App\Support\Contracts\Domains\ApiRegistrar;
 use Domain\Documents\Http\Controllers\Api\CloseDocumentController;
 use Domain\Documents\Http\Controllers\Api\CommentDocumentController;
 use Domain\Documents\Http\Controllers\Api\CommentReportController;

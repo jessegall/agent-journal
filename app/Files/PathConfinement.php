@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Files;
 
-use App\Exceptions\FileMissing;
-use App\Exceptions\FileUnreadable;
-use App\Exceptions\FolderMissing;
 use App\Files\Data\FilePath;
+use App\Files\Exceptions\FileMissing;
+use App\Files\Exceptions\FileUnreadable;
 use App\Navigation\Exceptions\LinkLeavesPlace;
 use App\Navigation\Exceptions\LinkLoop;
+use App\Skills\Exceptions\FolderMissing;
 use SensitiveParameter;
 
 /**

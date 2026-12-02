@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Lookups;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Exceptions\RecordUnavailable;
+use App\Records\Exceptions\RecordUnavailable;
 use Domain\Memory\Contracts\MemoryLookup as MemoryResolverContract;
 use Domain\Memory\Data\MemoryCard;
 use Domain\Memory\Data\MemoryPage;

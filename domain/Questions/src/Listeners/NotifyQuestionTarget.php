@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Listeners;
 
-use App\Attributes\Listeners\InCommandTransaction;
-use App\Contracts\Events\Listener;
+use App\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Bus\Contracts\Events\Listener;
 use App\Notifications\Contracts\NotificationDelivery;
 use App\Notifications\Data\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\RecordUserHeartbeat;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\PresencePolicy;
+use App\Bus\Attributes\Authorize;
+use App\Sessions\Policies\PresencePolicy;
 use App\Support\Command;
 
 /**

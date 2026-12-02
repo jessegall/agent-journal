@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Execution\SpawnedProcess;
 use App\Processes\Execution\StopSignal;
+use App\Processes\Models\ProcessRun;
 use App\Support\Execution\PipelinePump;
 use Tests\Fixtures\Processes\CollectedOutput;
 use Tests\Support\TimeLimits\TimeLimit;

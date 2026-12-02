@@ -10,9 +10,9 @@ use App\CommandRules\Data\SampleOutcome;
 use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
 use App\CommandRules\Exceptions\SampleRefused;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\EvidencePermit;
-use App\Models\Runs\ProcessRun;
+use App\CommandRules\Models\CommandRequest;
+use App\CommandRules\Models\EvidencePermit;
+use App\Processes\Models\ProcessRun;
 
 final readonly class SettleSampleHandler implements CommandHandler
 {

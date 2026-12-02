@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Events\Hooks\StateTypesRequested;
+use App\Agents\Events\StateTypesRequested;
 use App\Sessions\States\ProfileState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\WorkOccurrenceGuard;

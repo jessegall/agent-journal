@@ -6,7 +6,7 @@ namespace App\States;
 
 use App\States\Contracts\FrameFactory as FrameFactoryContract;
 use App\States\Frames\Frame;
-use App\Time\Contracts\ServerClock;
+use App\Support\Time\Contracts\ServerClock;
 use Illuminate\Support\Str;
 
 /**

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Attributes\Web\RefreshesAppContext;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
+use App\Http\Attributes\RefreshesAppContext;
 use App\Http\Requests\Settings\SettingsGroupRequest;
 use App\Http\Responses\PageActionAnswers;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;

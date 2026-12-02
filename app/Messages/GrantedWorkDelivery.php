@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Messages;
 
-use App\Contracts\Work\StackTransaction;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Messages\Message;
-use App\Models\Messages\MessageHandling;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
+use App\Inboxes\Models\InboxMember;
+use App\Messages\Models\Message;
+use App\Messages\Models\MessageHandling;
+use App\Projects\Contracts\Work\StackTransaction;
 use App\States\Contracts\Work\AgentStacks;
 use App\States\StartPayloads\AnswerMessageStart;
 use App\States\StartPayloads\InboxReading;
 use App\States\StateBuilder;
 use App\Support\ActorReference;
-use App\Time\Contracts\ServerClock;
+use App\Support\Time\Contracts\ServerClock;
 
 /**
  * Delivers a granted message's work to its reader once: the answering state goes onto the reader's running stack and

@@ -9,8 +9,8 @@ use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Exceptions\EvidencePermitRefused;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
 use App\CommandRules\Exceptions\SampleRefused;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\EvidencePermit;
+use App\CommandRules\Models\CommandRequest;
+use App\CommandRules\Models\EvidencePermit;
 use App\Processes\EvidenceRuns;
 
 /**

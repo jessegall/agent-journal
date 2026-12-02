@@ -9,9 +9,9 @@ use App\Actors\Contracts\AgentTexts;
 use App\CommandRules\Data\CommandRule;
 use App\CommandRules\Data\RuleBundle;
 use App\CommandRules\Data\RuleReference;
-use App\Exceptions\CommandRuleConflict;
-use App\Models\CommandRules\ModuleRuleBundle;
-use App\Models\CommandRules\RuleRevision;
+use App\CommandRules\Exceptions\CommandRuleConflict;
+use App\CommandRules\Models\ModuleRuleBundle;
+use App\CommandRules\Models\RuleRevision;
 
 /**
  * The rules one request classifies with: Core's built-ins, the module bundles the

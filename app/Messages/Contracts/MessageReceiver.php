@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages\Contracts;
 
-use App\Models\Inboxes\Inbox;
+use App\Inboxes\Models\Inbox;
 
 /**
  * Something messages are sent to; a message to it is stored in its inbox.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
-use App\Exceptions\SkillSourceInvalid;
 use App\Reads\Contracts\MarkdownParts;
+use App\Skills\Exceptions\SkillSourceInvalid;
 use Spatie\LaravelData\Dto;
 
 /**

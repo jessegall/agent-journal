@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Data;
 
-use App\Exceptions\DriverKeyInvalid;
+use App\Drivers\Exceptions\DriverKeyInvalid;
 use Spatie\LaravelData\Dto;
 
 /**

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentStackRow;
 use App\Engine\Enums\NoSubject;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentStackRow;
 use App\Sessions\States\ProfileState;
 use App\States\Data\StackTarget;
 use App\States\References\SubjectReference;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\CommandRules\Enums;
 
-use App\Exceptions\ExecutionPlanRefused;
+use App\Processes\Exceptions\ExecutionPlanRefused;
 
 /**
  * What one step of an execution plan does: run a program, run a shell builtin in its context, control its children

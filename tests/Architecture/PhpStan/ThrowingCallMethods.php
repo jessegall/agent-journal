@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\PhpStan;
 
-use App\Exceptions\Support\ThrowingCall;
+use App\Support\ThrowingCall;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\MethodReflection;
 use PHPStan\Reflection\MethodsClassReflectionExtension;

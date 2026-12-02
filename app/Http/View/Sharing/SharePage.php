@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Sharing;
 
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use App\Sharing\Data\ShareAuditData;
 use App\Sharing\Data\ShareControlsPartData;
 use App\Sharing\Data\ShareRuntimeData;

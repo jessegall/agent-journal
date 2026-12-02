@@ -6,13 +6,13 @@ namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipelines\Support\Step;
-use App\Pipes\Supervision\LeaveRefusedBackground;
-use App\Pipes\Supervision\QueuePart;
-use App\Pipes\Supervision\SpawnPart;
-use App\Pipes\Supervision\TakeBackgroundCommand;
-use App\Pipes\Supervision\TrackBackgroundPart;
 use App\Processes\Execution\SpawnedPart;
 use App\Processes\Execution\SpawnRefused;
+use App\Processes\Pipes\Supervision\LeaveRefusedBackground;
+use App\Processes\Pipes\Supervision\QueuePart;
+use App\Processes\Pipes\Supervision\SpawnPart;
+use App\Processes\Pipes\Supervision\TakeBackgroundCommand;
+use App\Processes\Pipes\Supervision\TrackBackgroundPart;
 use App\Support\Execution\PendingStep;
 use App\Support\Execution\StepOutcome;
 

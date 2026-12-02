@@ -21,7 +21,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
 use App\Engine\EngineAccess;
 use App\Engine\Exceptions\EngineAccessRefused;
-use App\Models\Records\AssignmentRecord;
+use App\Records\Models\AssignmentRecord;
 use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;

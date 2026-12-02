@@ -9,7 +9,7 @@ use App\Bus\Contracts\AnswerOrigin;
 use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\Command;
 use App\Bus\Exceptions\HandlerAnswerRefused;
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;

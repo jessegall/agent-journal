@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\CommandRules\Commands\CancelRuleProposal;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\ProcessPolicy;
+use App\Bus\Attributes\Authorize;
+use App\Processes\Policies\ProcessPolicy;
 use App\Support\Command;
 
 /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
+use App\Agents\Models\Agent;
 use App\CommandRules\Commands\RetireCommandRule\RetireCommandRuleCommand;
 use App\CommandRules\Commands\SaveCommandRule\SaveCommandRuleCommand;
 use App\CommandRules\Data\ArgumentGrammar;
@@ -12,9 +13,8 @@ use App\CommandRules\Data\CommandRule;
 use App\CommandRules\Data\ProgramSpellings;
 use App\CommandRules\Data\RuleScope;
 use App\CommandRules\Enums\CommandClass;
-use App\Models\Agents\Agent;
-use App\Models\CommandRules\ClassificationRule;
-use App\Models\Runs\ProcessRun;
+use App\CommandRules\Models\ClassificationRule;
+use App\Processes\Models\ProcessRun;
 use App\Support\ActorReference;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsCommand;

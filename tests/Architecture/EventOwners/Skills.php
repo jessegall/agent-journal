@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-use App\Events\Skills\ProfileSkillAccessChanged;
-use App\Events\Skills\SkillDisabled;
-use App\Events\Skills\SkillEnabled;
-use App\Events\Skills\SkillGenerationRetired;
-use App\Events\Skills\SkillRead;
-use App\Events\Skills\SkillReadAsked;
-use App\Events\Skills\SkillReadForgotten;
-use App\Events\Skills\SkillsChanged;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Enums\SkillAccess;
+use App\Skills\Events\ProfileSkillAccessChanged;
+use App\Skills\Events\SkillDisabled;
+use App\Skills\Events\SkillEnabled;
+use App\Skills\Events\SkillGenerationRetired;
+use App\Skills\Events\SkillRead;
+use App\Skills\Events\SkillReadAsked;
+use App\Skills\Events\SkillReadForgotten;
+use App\Skills\Events\SkillsChanged;
 use Tests\Architecture\Support\EventRole;
 
 /**

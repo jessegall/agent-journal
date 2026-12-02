@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Skills\Lookups;
 
-use App\Exceptions\SkillSourceInvalid;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\Skill;
@@ -17,6 +16,7 @@ use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillMissing;
+use App\Skills\Exceptions\SkillSourceInvalid;
 use App\Skills\SkillRegistry;
 use App\Skills\StoredSkillSource;
 use Illuminate\Contracts\Container\Container;

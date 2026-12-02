@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Contracts;
 
-use App\Exceptions\RecordUnavailable;
+use App\Records\Exceptions\RecordUnavailable;
 use Domain\Memory\Data\MemoryCard;
 use Domain\Memory\Data\MemoryPage;
 

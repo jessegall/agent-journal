@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Files;
 
-use App\Exceptions\FileUnreadable;
 use App\Files\Data\Depth;
 use App\Files\Data\FilePath;
 use App\Files\Data\FileStat;
@@ -12,6 +11,7 @@ use App\Files\Data\FolderEntries;
 use App\Files\Data\FolderEntry;
 use App\Files\Data\WalkStep;
 use App\Files\Enums\EntryType;
+use App\Files\Exceptions\FileUnreadable;
 use App\Files\Exceptions\FolderLoop;
 use App\Navigation\Exceptions\FilePathInvalid;
 

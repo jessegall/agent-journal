@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks;
 
 use App\Agents\Data\AgentText;
+use App\Drivers\Exceptions\UnsupportedHook;
 use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Drivers\Hooks\Enums\RewriteSupport;
-use App\Exceptions\UnsupportedHook;
 use App\States\AgentStack;
 use App\States\HookAnswer;
 use App\Support\Decisions\Decision;

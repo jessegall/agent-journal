@@ -6,11 +6,11 @@ namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipelines\Support\Step;
-use App\Pipes\Supervision\FinishPipedCommands;
-use App\Pipes\Supervision\NotifyPipedCommandsRefused;
-use App\Pipes\Supervision\PumpPipedCommands;
-use App\Pipes\Supervision\QueuePipedCommands;
-use App\Pipes\Supervision\SpawnPart;
+use App\Processes\Pipes\Supervision\FinishPipedCommands;
+use App\Processes\Pipes\Supervision\NotifyPipedCommandsRefused;
+use App\Processes\Pipes\Supervision\PumpPipedCommands;
+use App\Processes\Pipes\Supervision\QueuePipedCommands;
+use App\Processes\Pipes\Supervision\SpawnPart;
 use App\Support\Execution\PendingStep;
 use App\Support\Execution\PipedCommands;
 use App\Support\Execution\StepOutcome;

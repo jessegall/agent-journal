@@ -6,12 +6,12 @@ namespace App\Http\Middleware\Agents;
 
 use App\Api\ApiDeclaration;
 use App\Bus\RequestKey;
-use App\Exceptions\KeyedWriteWithoutReceipt;
 use App\Processes\Enums\ApiEffect;
 use App\Processes\Enums\ReceiptOwner;
 use App\Reads\Data\ReadRequest;
 use App\Reads\ReadGrant;
 use App\Support\ApiRegistrar;
+use App\Support\Exceptions\KeyedWriteWithoutReceipt;
 use App\Support\Reflector;
 use Closure;
 use Illuminate\Contracts\Debug\ExceptionHandler;

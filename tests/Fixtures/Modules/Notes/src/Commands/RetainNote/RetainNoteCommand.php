@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Commands\RetainNote;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\RetainedActorRequestKey;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\Command;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 

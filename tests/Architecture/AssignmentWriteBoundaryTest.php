@@ -19,7 +19,7 @@ final class AssignmentWriteBoundaryTest extends TestCase
     /**
      * The files that may write the fields: the assignment models.
      */
-    private const array WRITERS = ['app/Models/Records/AssignmentRecord.php', 'app/Models/Records/ClaimAuthorization.php'];
+    private const array WRITERS = ['app/Records/Models/AssignmentRecord.php', 'app/Records/Models/ClaimAuthorization.php'];
 
     private const string FIXTURES = 'tests/Fixtures/Assignments/WriteBoundary';
 

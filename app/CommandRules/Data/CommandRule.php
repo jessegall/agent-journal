@@ -9,7 +9,7 @@ use App\CommandRules\Enums\OutputRequirement;
 use App\CommandRules\Enums\ScopeType;
 use App\CommandRules\Enums\ToolType;
 use App\CommandRules\Enums\WaitPolicy;
-use App\Exceptions\CommandRuleInvalid;
+use App\CommandRules\Exceptions\CommandRuleInvalid;
 use App\Processes\Data\ExecutableBinding;
 use App\Processes\Data\Word;
 use App\Processes\Declarations\VerificationContract;

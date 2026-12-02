@@ -6,9 +6,9 @@ namespace App\CommandRules\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\ReceiptRefusal;
-use App\Concerns\RendersRefusal;
-use App\Contracts\Refusals\CodedRefusal;
 use App\Engine\Enums\RefusalCode;
+use App\Sharing\Concerns\RendersRefusal;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 

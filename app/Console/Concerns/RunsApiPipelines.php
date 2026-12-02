@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Console\Concerns;
 
+use App\Api\Contracts\Domains\ApiPayload;
 use App\Api\Contracts\Domains\ApiSender;
 use App\Api\Exceptions\CommandStopped;
-use App\Attributes\Rules\DecodesAnyJson;
 use App\Bus\Contracts\PipelineDefinition;
-use App\Contracts\Domains\ApiPayload;
+use App\CommandRules\Attributes\DecodesAnyJson;
 use App\Pipelines\RunSignedCallPipeline;
 use App\Pipelines\Support\PipelineRunner;
 use App\Processes\Data\CommandReport;

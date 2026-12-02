@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\View;
 
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use Domain\Sequences\Resolvers\SequenceRunListResolver;
 use Domain\Sequences\Resolvers\ShownSequenceRunResolver;
 use Spatie\LaravelData\Data;

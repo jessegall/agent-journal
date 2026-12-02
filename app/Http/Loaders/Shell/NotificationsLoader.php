@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Shell;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Lookups\Support\NotificationFeed;
 use App\Notifications\Data\NotificationPage;
 use App\Notifications\Data\NotificationPageInput;
+use App\Support\Lookups\Support\NotificationFeed;
 
 /**
  * A page of the viewer's own notifications: the newest, or an older one by its cursor; a cursor of another scope is

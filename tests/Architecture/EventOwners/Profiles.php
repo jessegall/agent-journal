@@ -3,18 +3,18 @@
 declare(strict_types=1);
 
 use App\Accounts\Enums\SignInStatus;
-use App\Events\Accounts\AccountAdded;
-use App\Events\Accounts\AccountRemoved;
-use App\Events\Accounts\AccountRenamed;
-use App\Events\Accounts\AccountsChanged;
-use App\Events\Accounts\AccountSignedIn;
-use App\Events\Accounts\AccountStartDefaultsChanged;
-use App\Events\Accounts\ProfileRetired;
-use App\Events\Accounts\ProfileRevisionRevoked;
-use App\Events\Accounts\ProfileRunFinished;
-use App\Events\Accounts\ProfileRunStarted;
-use App\Events\Accounts\ProfileRunSuspended;
-use App\Events\Accounts\SignInAttemptChanged;
+use App\Accounts\Events\AccountAdded;
+use App\Accounts\Events\AccountRemoved;
+use App\Accounts\Events\AccountRenamed;
+use App\Accounts\Events\AccountsChanged;
+use App\Accounts\Events\AccountSignedIn;
+use App\Accounts\Events\AccountStartDefaultsChanged;
+use App\Accounts\Events\ProfileRetired;
+use App\Accounts\Events\ProfileRevisionRevoked;
+use App\Accounts\Events\ProfileRunFinished;
+use App\Accounts\Events\ProfileRunStarted;
+use App\Accounts\Events\ProfileRunSuspended;
+use App\Accounts\Events\SignInAttemptChanged;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\ProfileRunStatus;
 use Tests\Architecture\Support\EventRole;
@@ -42,7 +42,7 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'producers' => [
-            'app/Listeners/NotifyAccountsPage.php',
+            'app/Accounts/Listeners/NotifyAccountsPage.php',
         ],
     ],
     AccountSignedIn::class => [

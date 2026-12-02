@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Models\Runs\ProcessRun;
 use App\Processes\Contracts\ProcessRunLookup as ProcessRunResolverContract;
+use App\Processes\Models\ProcessRun;
 use App\Support\ActorReference;
 use PhpOption\None;
 use PhpOption\Option;

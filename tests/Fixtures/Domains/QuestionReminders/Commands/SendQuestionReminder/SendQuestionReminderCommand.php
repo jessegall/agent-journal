@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\QuestionReminders\Commands\SendQuestionReminder;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Support\Command;
 use App\States\Data\StackTarget;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;

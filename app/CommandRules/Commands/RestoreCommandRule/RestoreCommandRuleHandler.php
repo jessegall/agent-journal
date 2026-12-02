@@ -9,10 +9,10 @@ use App\CommandRules\Data\ProposalReceipt;
 use App\CommandRules\Data\ProposedRule;
 use App\CommandRules\Exceptions\ClassificationRuleRefused;
 use App\CommandRules\Exceptions\RuleProposalRefused;
+use App\CommandRules\Models\ClassificationRule;
+use App\CommandRules\Models\RuleProposalRevision;
+use App\CommandRules\Models\RuleRevision;
 use App\CommandRules\RuleProposals;
-use App\Models\CommandRules\ClassificationRule;
-use App\Models\CommandRules\RuleProposalRevision;
-use App\Models\CommandRules\RuleRevision;
 
 /**
  * Proposes the declaration an earlier approved revision was approved from, with its examples, so the owner reviews and

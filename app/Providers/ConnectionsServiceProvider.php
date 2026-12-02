@@ -7,8 +7,6 @@ namespace App\Providers;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
-use App\Concerns\LoadsCoreRoutes;
-use App\Policies\ConnectionsPolicy;
 use App\Projects\AgentProjectService;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
@@ -16,10 +14,12 @@ use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
 use App\Projects\Contracts\ProjectDirectory as ProjectDirectoryContract;
 use App\Projects\Contracts\ProjectEdges as ProjectEdgesContract;
 use App\Projects\CurrentProject;
+use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\ProjectDestination;
 use App\Projects\ProjectDirectory;
 use App\Projects\ProjectEdges;
 use App\Projects\Resolvers\ListedProjectsResolver;
+use App\Support\Concerns\LoadsCoreRoutes;
 use Illuminate\Support\ServiceProvider;
 
 /**

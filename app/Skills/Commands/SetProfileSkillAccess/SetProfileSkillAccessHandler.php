@@ -6,12 +6,12 @@ namespace App\Skills\Commands\SetProfileSkillAccess;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Profiles\Profile;
-use App\Models\Skills\ProfileSkill;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\Profile;
 use App\Skills\Contracts\SkillLookup;
 use App\Skills\Data\SkillKey;
 use App\Skills\Enums\SkillAccess;
+use App\Skills\Models\ProfileSkill;
 use App\Skills\SkillSwitches;
 
 final readonly class SetProfileSkillAccessHandler implements CommandHandler

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\Entry;
-use App\Attributes\Commands\RepeatableRead;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\RepeatableRead;
 use App\Bus\RegisteredMiddleware;
 use App\Support\CommandRegistry;
 use App\Support\Reflector;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
+use App\Access\Models\User;
 use App\Bus\Contracts\CommandBus;
-use App\Exceptions\ProcessRunOfAnotherActor;
-use App\Models\Access\User;
 use App\Processes\Contracts\ProcessRunLookup;
 use App\Support\ActorReference;
+use App\Support\Exceptions\ProcessRunOfAnotherActor;
 use Domain\Tasks\Commands\RunTaskCheck\RunTaskCheckCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Events\TaskCheckRecorded;

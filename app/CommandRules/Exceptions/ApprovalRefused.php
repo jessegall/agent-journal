@@ -6,10 +6,9 @@ namespace App\CommandRules\Exceptions;
 
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\CommandRefusal;
-use App\Concerns\RendersRefusal;
-use App\Contracts\Refusals\CodedRefusal;
 use App\Engine\Enums\RefusalCode;
-use App\Exceptions\CommandRuleConflict;
+use App\Sharing\Concerns\RendersRefusal;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
 use RuntimeException;
 
 /**

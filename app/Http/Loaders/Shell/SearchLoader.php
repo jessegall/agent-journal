@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Shell;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Data\Palette\PaletteHitData;
-use App\Data\Palette\PaletteSearchData;
-use App\Data\Palette\SearchInput;
+use App\Http\Palette\PaletteHitData;
+use App\Http\Palette\PaletteSearchData;
+use App\Http\Palette\SearchInput;
 use App\Mcp\Support\DeclaredSearch;
 use App\Records\Contracts\RecordLookup;
 use App\Search\Contracts\RecordSearch;

@@ -7,8 +7,8 @@ namespace App\CommandRules\Commands\RetireCommandRule;
 use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\Exceptions\ClassificationRuleRefused;
-use App\Events\Processes\RuleRetired;
-use App\Models\CommandRules\ClassificationRule;
+use App\CommandRules\Models\ClassificationRule;
+use App\Processes\Events\RuleRetired;
 use Generator;
 
 final readonly class RetireCommandRuleHandler implements CommandHandler

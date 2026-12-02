@@ -9,7 +9,7 @@ use App\Accounts\Resolvers\AccountPageResolver;
 use App\Accounts\Resolvers\AccountsBackResolver;
 use App\Accounts\Resolvers\ChosenAccountReaderResolver;
 use App\Accounts\Resolvers\ChosenAccountResolver;
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

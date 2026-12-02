@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\View\Projects;
 
-use App\Models\Projects\ProjectWorktree;
 use App\Projects\Enums\ProjectWorktreeStatus;
+use App\Projects\Models\ProjectWorktree;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

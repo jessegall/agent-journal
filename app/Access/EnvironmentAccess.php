@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Access;
 
+use App\Access\Models\EnvironmentUserGrant;
+use App\Access\Models\User;
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Contracts\InboxParticipationEnding;
 use App\Messages\Enums\InboxPermission;
-use App\Models\Access\EnvironmentUserGrant;
-use App\Models\Access\User;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 

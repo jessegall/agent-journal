@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Storage;
 
-use App\Exceptions\StoredValueInvalid;
+use App\Agents\Exceptions\StoredValueInvalid;
 use App\Support\Storage\FrameRecords;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Api;
 use App\Api\Processes\ListProposalsPayload;
 use App\Api\Processes\ProposalList;
 use App\CommandRules\Enums\ProposalStatus;
-use App\Models\CommandRules\RuleProposal;
+use App\CommandRules\Models\RuleProposal;
 
 /**
  * Lists the project's proposals in the asked state.

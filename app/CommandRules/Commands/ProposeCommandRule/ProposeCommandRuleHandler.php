@@ -8,9 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\Data\ProposalReceipt;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
 use App\CommandRules\Exceptions\RuleProposalRefused;
+use App\CommandRules\Models\CommandRequest;
 use App\CommandRules\ProposalChecks;
 use App\CommandRules\RuleProposals;
-use App\Models\CommandRules\CommandRequest;
 use App\Processes\ProcessAdministration;
 
 /**

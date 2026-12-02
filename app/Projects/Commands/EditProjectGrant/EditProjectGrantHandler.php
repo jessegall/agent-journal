@@ -6,14 +6,14 @@ namespace App\Projects\Commands\EditProjectGrant;
 
 use App\Agents\AgentCreation;
 use App\Agents\Enums\ProjectAccessSetting;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentProjectGrant;
 use App\Bus\Contracts\CommandHandler;
-use App\Events\Connections\ProjectAccessChangeRequested;
-use App\Exceptions\ModelMissing;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentProjectGrant;
-use App\Models\Projects\ProjectFolder;
+use App\Connections\Events\ProjectAccessChangeRequested;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Models\ProjectFolder;
 use App\Projects\ProjectService;
 
 /**

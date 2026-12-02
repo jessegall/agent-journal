@@ -6,8 +6,8 @@ namespace App\Console\Commands;
 
 use App\Api\Processes\ProcessApi;
 use App\Api\Processes\ReadOutputBytesPayload;
-use App\Attributes\Rules\OutsideThePlaces;
 use App\Bus\Attributes\Console\JournalRoute;
+use App\CommandRules\Attributes\OutsideThePlaces;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;

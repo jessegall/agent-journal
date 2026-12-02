@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use App\Engine\Enums\RefusalCode;
-use App\Events\Engine\AgentStackClosed;
-use App\Events\Engine\AgentStackFramesSaved;
-use App\Events\Engine\AgentStackHeldForInvestigation;
-use App\Events\Engine\AgentStackStarted;
-use App\Events\Engine\CommandReceiptCompleted;
-use App\Events\Engine\CommandReceiptRefused;
-use App\Events\Engine\EngineTicked;
-use App\Events\Engine\NumberGroupRetired;
-use App\Events\Engine\NumberTaken;
+use App\Engine\Events\AgentStackClosed;
+use App\Engine\Events\AgentStackFramesSaved;
+use App\Engine\Events\AgentStackHeldForInvestigation;
+use App\Engine\Events\AgentStackStarted;
+use App\Engine\Events\CommandReceiptCompleted;
+use App\Engine\Events\CommandReceiptRefused;
+use App\Engine\Events\EngineTicked;
+use App\Engine\Events\NumberGroupRetired;
+use App\Engine\Events\NumberTaken;
 use Tests\Architecture\Support\EventRole;
 
 /**

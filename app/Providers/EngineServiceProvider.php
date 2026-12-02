@@ -18,11 +18,11 @@ use App\Engine\TickOrigins;
 use App\Processes\Contracts\LoopTimeout as LoopTimeoutContract;
 use App\Processes\Contracts\StopTimes as StopTimesContract;
 use App\Reads\SelfMeasuredCommands;
-use App\Time\Contracts\MonotonicClock as MonotonicClockContract;
-use App\Time\Contracts\Sleeper as SleeperContract;
-use App\Time\MonotonicClock;
-use App\Time\Sleeper;
-use App\Time\StopTimes;
+use App\Support\Time\Contracts\MonotonicClock as MonotonicClockContract;
+use App\Support\Time\Contracts\Sleeper as SleeperContract;
+use App\Support\Time\MonotonicClock;
+use App\Support\Time\Sleeper;
+use App\Support\Time\StopTimes;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 

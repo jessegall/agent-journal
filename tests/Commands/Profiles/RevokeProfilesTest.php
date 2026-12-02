@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Profiles;
 
-use App\Models\Profiles\ProfileRevision;
-use App\Models\Profiles\ProfileRevisionRetirement;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\ProfileRevision;
+use App\Profiles\Models\ProfileRevisionRetirement;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Lookups;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Models\Inboxes\InboxMember;
+use App\Inboxes\Models\InboxMember;
 use App\Navigation\Contracts\DeclaredPages;
 use App\Notifications\Contracts\NotificationTargetLookup;
 use App\Notifications\Data\NotificationLink;

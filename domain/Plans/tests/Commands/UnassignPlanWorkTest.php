@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\Models\Records\AssignmentRecord;
+use App\Records\Models\AssignmentRecord;
 use App\Support\AssigneeIdentity;
 use App\Support\AssignmentReference;
 use App\Support\AssignmentResult;

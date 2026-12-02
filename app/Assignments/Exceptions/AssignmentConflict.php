@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Assignments\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Concerns\RendersRefusal;
-use App\Contracts\Refusals\CodedRefusal;
-use App\Contracts\Refusals\RefusalRecovery;
+use App\Bus\Contracts\Refusals\RefusalRecovery;
 use App\Engine\Enums\RefusalCode;
 use App\Processes\Data\RecoveryCall;
+use App\Sharing\Concerns\RendersRefusal;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\Support\RecordIdentity;
 use RuntimeException;
 

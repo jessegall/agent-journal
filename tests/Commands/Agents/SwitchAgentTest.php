@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\SwitchAgent\SwitchAgentCommand;
-use App\Exceptions\StartRefused;
-use App\Models\Agents\AgentSession;
+use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\AgentSession;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

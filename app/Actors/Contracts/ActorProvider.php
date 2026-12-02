@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actors\Contracts;
 
-use App\Exceptions\ActorUnavailable;
+use App\Actors\Exceptions\ActorUnavailable;
 use App\Support\ActorReference;
 
 /**

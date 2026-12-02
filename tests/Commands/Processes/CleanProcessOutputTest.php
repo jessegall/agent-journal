@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Processes;
 
-use App\Models\Runs\OutputChunk;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Commands\CleanProcessOutput\CleanProcessOutputCommand;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Exceptions\CleanRefused;
+use App\Processes\Models\OutputChunk;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use App\Processes\OutputRecorder;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Entries\Attributes\TestsCommand;

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Support\Types;
 
 use App\Actors\Contracts\Actor;
-use App\Exceptions\TypeOwnerRepeated;
 use App\Support\ClientDeclarations;
 use App\Support\DomainRegistry;
+use App\Support\Exceptions\TypeOwnerRepeated;
 use Illuminate\Support\Str;
 
 /**

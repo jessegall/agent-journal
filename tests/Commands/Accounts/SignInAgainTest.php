@@ -6,7 +6,7 @@ namespace Tests\Commands\Accounts;
 
 use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
 use App\Accounts\Enums\SignInStatus;
-use App\Models\Accounts\SignInAttempt;
+use App\Accounts\Models\SignInAttempt;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

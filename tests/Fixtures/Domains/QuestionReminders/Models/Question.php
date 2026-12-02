@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\QuestionReminders\Models;
 
-use App\Concerns\BoundedReads;
+use App\Mcp\Concerns\BoundedReads;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

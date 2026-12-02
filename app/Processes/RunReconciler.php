@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use Carbon\CarbonImmutable;
 
 /**

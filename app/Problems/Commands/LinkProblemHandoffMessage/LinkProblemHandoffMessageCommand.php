@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Problems\Commands\LinkProblemHandoffMessage;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\ProblemPolicy;
+use App\Bus\Attributes\Authorize;
+use App\Problems\Policies\ProblemPolicy;
 use App\Support\Command;
 
 /**

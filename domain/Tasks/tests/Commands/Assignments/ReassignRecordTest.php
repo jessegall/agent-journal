@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands\Assignments;
 
+use App\Access\Models\User;
+use App\Agents\Models\Agent;
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\Exceptions\CrossProjectEdge;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
-use App\Models\Records\AssignmentRecord;
+use App\Projects\Exceptions\CrossProjectEdge;
+use App\Records\Models\AssignmentRecord;
 use App\Support\AssigneeIdentity;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;

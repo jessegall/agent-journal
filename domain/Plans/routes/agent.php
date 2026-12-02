@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Contracts\Domains\ApiRegistrar;
+use App\Support\Contracts\Domains\ApiRegistrar;
 use Domain\Plans\Http\Controllers\Api\AddPhaseController;
 use Domain\Plans\Http\Controllers\Api\AddPhaseTasksController;
 use Domain\Plans\Http\Controllers\Api\AssignPlanWorkController;

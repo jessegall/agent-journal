@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\CommandRules\Enums;
 
 use App\Agents\Data\AgentText;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Support\Syntax\TokenCursor;
 
 /**

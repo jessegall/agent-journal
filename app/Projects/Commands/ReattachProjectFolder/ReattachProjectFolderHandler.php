@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Projects\Commands\ReattachProjectFolder;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Projects\ProjectFolder;
 use App\Projects\Jobs\PrepareProjectFolder;
+use App\Projects\Models\ProjectFolder;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 final readonly class ReattachProjectFolderHandler implements CommandHandler

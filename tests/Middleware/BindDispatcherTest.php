@@ -11,7 +11,7 @@ use App\Bus\CommandScope;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\MiddlewareDeclaration;
-use App\Exceptions\CommandDispatcherMissing;
+use App\Support\Exceptions\CommandDispatcherMissing;
 use Tests\Fixtures\Modules\Notes\CommandMiddleware\RecordDispatcher;
 use Tests\Fixtures\Modules\Notes\CommandMiddleware\UppercasesText;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;

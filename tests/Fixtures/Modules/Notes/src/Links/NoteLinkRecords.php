@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Links;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Data\Pages\RecordCard;
+use App\Http\Pages\Data\RecordCard;
 use App\Links\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
 use App\Support\BoundedReadBuilder;

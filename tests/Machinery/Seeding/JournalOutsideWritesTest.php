@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Bus\Exceptions\RaisedOutsideUnit;
-use App\Models\Projects\Project;
+use App\Projects\Models\Project;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\Entries\Attributes\TestsMachinery;

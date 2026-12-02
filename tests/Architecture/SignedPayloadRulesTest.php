@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Api\Agents\RecordHeartbeatPayload;
+use App\Api\Contracts\Domains\ApiPayload;
 use App\Bus\Attributes\Console\JournalRoute;
 use App\CommandRules\Enums\JournalRouteType;
-use App\Contracts\Domains\ApiPayload;
 use App\Mcp\Servers\JournalServer;
 use App\Support\ApiRegistrar;
 use App\Support\Reflector;

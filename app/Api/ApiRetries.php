@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Api;
 
+use App\Api\Exceptions\ApiDeadlinePassed;
 use App\Api\Exceptions\DeadlineExpired;
 use App\Api\Exceptions\JournalBusy;
 use App\Api\Exceptions\JournalUnavailable;
-use App\Exceptions\ApiDeadlinePassed;
-use App\Exceptions\JournalUnreachable;
+use App\Api\Exceptions\JournalUnreachable;
 use App\Processes\Enums\ApiEffect;
 use Carbon\CarbonImmutable;
 use Closure;

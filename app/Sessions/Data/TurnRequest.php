@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Data;
 
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\AgentSession;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;
 

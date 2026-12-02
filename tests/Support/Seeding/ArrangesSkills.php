@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Models\Skills\Skill;
-use App\Models\Skills\SkillRevision;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use App\Skills\Data\SkillDraft;
 use App\Skills\Data\SkillKey;
+use App\Skills\Models\Skill;
+use App\Skills\Models\SkillRevision;
 
 /**
  * The journal's skills as a test needs them: made through the skill command and built into a generation through the

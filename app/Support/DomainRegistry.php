@@ -11,10 +11,6 @@ use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
 use App\CommandRules\CommandRuleRegistry;
 use App\CommandRules\Data\CommandRule;
-use App\Exceptions\AmbiguousDomainRoot;
-use App\Exceptions\DomainCycle;
-use App\Exceptions\DomainListedTwice;
-use App\Exceptions\RequiredDomainMissing;
 use App\Files\Contracts\Files;
 use App\Mcp\Contracts\McpRegistration;
 use App\Navigation\Declarations\DomainClient;
@@ -24,6 +20,10 @@ use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\SettingRegistry;
 use App\Skills\Data\SkillConditionDefinition;
 use App\Skills\Data\SkillOwner;
+use App\Support\Exceptions\AmbiguousDomainRoot;
+use App\Support\Exceptions\DomainCycle;
+use App\Support\Exceptions\DomainListedTwice;
+use App\Support\Exceptions\RequiredDomainMissing;
 
 /**
  * Every registered domain by name, checked once when the list is read and never changed after.

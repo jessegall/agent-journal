@@ -10,7 +10,7 @@ use App\CommandRules\Data\ProgramSpellings;
 use App\CommandRules\Data\RuleBundle;
 use App\CommandRules\Data\UnresolvedFact;
 use App\CommandRules\Enums\UnresolvedType;
-use App\Exceptions\CommandRuleConflict;
+use App\CommandRules\Exceptions\CommandRuleConflict;
 use App\Processes\Data\ProgramIdentity;
 use App\Processes\Data\Word;
 

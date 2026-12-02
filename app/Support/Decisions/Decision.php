@@ -6,11 +6,11 @@ namespace App\Support\Decisions;
 
 use App\Agents\Data\AgentText;
 use App\Drivers\Hooks\Enums\AnswerType;
-use App\Exceptions\NoRefusalReason;
-use App\Exceptions\NoReplacementLine;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\Support\Decisions\Contracts\Answer;
 use App\Support\Decisions\Enums\SimpleAnswer;
+use App\Support\Exceptions\NoRefusalReason;
+use App\Support\Exceptions\NoReplacementLine;
 
 /**
  * A state's decision on one hook: a deny, a rewrite, or a delegate that hands the hook to the state below. The allow

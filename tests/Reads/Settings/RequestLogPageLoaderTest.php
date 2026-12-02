@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Reads\Settings;
 
 use App\Http\Loaders\Settings\RequestLogPageLoader;
-use App\Requests\Data\RequestLogPageData;
-use App\Requests\Data\RequestLogPageInput;
-use App\Requests\Data\RequestLogRowData;
+use App\Support\Requests\Data\RequestLogPageData;
+use App\Support\Requests\Data\RequestLogPageInput;
+use App\Support\Requests\Data\RequestLogRowData;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\TestCase;

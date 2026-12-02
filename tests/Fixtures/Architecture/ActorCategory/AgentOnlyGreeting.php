@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Architecture\ActorCategory;
 
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
 use App\Support\ActorReference;
 
 /**

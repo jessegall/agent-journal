@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Api\Exceptions;
 
-use App\Exceptions\ApiRefused;
-
 /**
  * The answer is larger than the call allows: the journal answered too_large.
  */

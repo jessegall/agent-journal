@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Contracts;
 
-use App\Exceptions\CrossProjectEdge;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Exceptions\CrossProjectEdge;
 use Domain\Tasks\Data\TaskSummary;
 use Domain\Tasks\Exceptions\TaskMissing;
 

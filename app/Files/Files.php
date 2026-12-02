@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace App\Files;
 
-use App\Exceptions\FileJsonInvalid;
-use App\Exceptions\FileMissing;
-use App\Exceptions\FileReadReentered;
-use App\Exceptions\FileUnreadable;
-use App\Exceptions\PlaceUnavailable;
 use App\Files\Contracts\Files as FilesContract;
 use App\Files\Data\Depth;
 use App\Files\Data\FilePath;
@@ -16,6 +11,11 @@ use App\Files\Data\FileStat;
 use App\Files\Data\FolderEntries;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
+use App\Files\Exceptions\FileJsonInvalid;
+use App\Files\Exceptions\FileMissing;
+use App\Files\Exceptions\FileReadReentered;
+use App\Files\Exceptions\FileUnreadable;
+use App\Files\Exceptions\PlaceUnavailable;
 use App\Navigation\Exceptions\FileOutsidePlaces;
 use App\Navigation\Exceptions\LinkLeavesPlace;
 use App\Support\ProjectCode;

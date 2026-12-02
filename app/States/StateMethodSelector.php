@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 use App\States\Declarations\StateMethod;
 use App\States\Declarations\StateMethods;
 use App\Support\Inputs\Contracts\HookInput;

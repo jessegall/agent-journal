@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
-use App\Events\Inboxes\InboxOpened;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Exceptions\InvalidInboxMembers;
-use App\Models\Inboxes\Inbox;
-use App\Models\Inboxes\InboxMember;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
 use App\Support\ActorReference;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRows;

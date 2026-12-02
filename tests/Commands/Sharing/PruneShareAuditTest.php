@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sharing;
 
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareAudit;
-use App\Models\Sharing\ShareGatewayConfiguration;
 use App\Sharing\Commands\PruneShareAudit\PruneShareAuditCommand;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareAudit;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\AuditPruning;
 use App\Support\ActorReference;
 use App\Support\RecordIdentity;

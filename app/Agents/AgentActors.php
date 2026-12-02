@@ -6,8 +6,8 @@ namespace App\Agents;
 
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProvider;
-use App\Exceptions\ActorUnavailable;
-use App\Models\Agents\Agent;
+use App\Actors\Exceptions\ActorUnavailable;
+use App\Agents\Models\Agent;
 use App\Support\ActorReference;
 
 /**

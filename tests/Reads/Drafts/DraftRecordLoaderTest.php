@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Reads\Drafts;
 
+use App\Http\Drafts\Data\DraftAnswersInput;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
 use App\Support\DraftProducers;
-use App\Web\Drafts\Data\DraftAnswersInput;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\ClientDeclarations\StubDraftProducer;
 use Tests\Support\Entries\Attributes\TestsRead;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Contracts\StoredOutput;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use App\Projects\Data\ProjectOwner;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;

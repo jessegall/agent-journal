@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Processes;
 
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Resolvers\OutcomeRunIdResolver;
 use App\Processes\Resolvers\RunOutcomeSummaryResolver;

@@ -8,7 +8,7 @@ use App\Agents\Commands\StopSubagent\StopSubagentCommand;
 use App\Agents\Commands\SubmitSubagentReport\SubmitSubagentReportCommand;
 use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Exceptions\SubagentMessageRefused;
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\AgentSession;
 use App\Profiles\Data\DelegationPolicy;
 use App\Profiles\Data\ProfileBase;
 use Tests\Fixtures\Profiles\TestProposals;

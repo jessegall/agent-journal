@@ -9,8 +9,6 @@ use App\Declarations\RegisteredMenu;
 use App\Declarations\RegisteredMenuItem;
 use App\Declarations\RegisteredNavigation;
 use App\Declarations\RegisteredSidebarGroup;
-use App\Exceptions\ClientDeclarationMissing;
-use App\Exceptions\ClientKeyRepeated;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\Menu;
@@ -18,6 +16,8 @@ use App\Navigation\Declarations\MenuItem;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
+use App\Support\Exceptions\ClientDeclarationMissing;
+use App\Support\Exceptions\ClientKeyRepeated;
 use PhpOption\Option;
 
 /**

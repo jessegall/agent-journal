@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Profiles;
 
-use App\Models\Profiles\ProfileRevision;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
+use App\Profiles\Models\ProfileRevision;
 
 /**
  * How a profile revision becomes the snapshot of its profile; kept out of the exported value.

@@ -6,10 +6,10 @@ namespace App\Bus;
 
 use App\Bus\Answers\HandlerAnswer;
 use App\Engine\Enums\TypeShape;
-use App\Reflection\ReflectedProperty;
 use App\Support\DeclaredType;
 use App\Support\ProjectCode;
 use App\Support\ReflectedMethod;
+use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflector;
 use BackedEnum;
 use Generator;

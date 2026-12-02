@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Scripts\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
-use App\Resolvers\Resolver;
 
 /**
  * The key of the profile the script page names.

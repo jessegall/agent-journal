@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Data\AgentText;
-use App\Events\Processes\OutputReadAcknowledged;
-use App\Events\Processes\RunOutcomeRecorded;
-use App\Models\Runs\ProcessRun;
+use App\Processes\Events\OutputReadAcknowledged;
+use App\Processes\Events\RunOutcomeRecorded;
+use App\Processes\Models\ProcessRun;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;

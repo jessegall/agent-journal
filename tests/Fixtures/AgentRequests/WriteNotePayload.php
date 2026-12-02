@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\AgentRequests;
 
-use App\Attributes\Api\Endpoint;
-use App\Attributes\Api\InPath;
-use App\Casts\CallKeyCast;
-use App\Contracts\Domains\ApiPayload;
+use App\Api\Attributes\Endpoint;
+use App\Api\Attributes\InPath;
+use App\Support\Casts\CallKeyCast;
+use App\Api\Contracts\Domains\ApiPayload;
 use App\Processes\Enums\ApiEffect;
 use App\Processes\Enums\ReceiptOwner;
 use App\Support\CallKey;

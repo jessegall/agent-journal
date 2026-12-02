@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
+use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Models\Inboxes\Inbox;
-use App\Models\Messages\Message;
-use App\Models\Messages\MessageReadEntry;
+use App\Messages\Models\Message;
+use App\Messages\Models\MessageReadEntry;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;

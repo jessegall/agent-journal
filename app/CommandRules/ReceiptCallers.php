@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\CommandRules;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Contracts\Work\ActorStackSessions;
+use App\States\Contracts\Work\ActorStackSessions;
 use App\Support\ActorReference;
 use App\Support\CommandRegistry;
 

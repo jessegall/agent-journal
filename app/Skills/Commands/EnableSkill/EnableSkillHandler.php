@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Skills\Commands\EnableSkill;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Skills\DisabledSkill;
 use App\Skills\Contracts\SkillLookup;
 use App\Skills\Data\SkillKey;
+use App\Skills\Models\DisabledSkill;
 
 final readonly class EnableSkillHandler implements CommandHandler
 {

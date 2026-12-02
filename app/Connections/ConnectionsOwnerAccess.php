@@ -6,8 +6,8 @@ namespace App\Connections;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
-use App\Models\Projects\Project;
-use App\Policies\ConnectionsPolicy;
+use App\Projects\Models\Project;
+use App\Projects\Policies\ConnectionsPolicy;
 
 /**
  * Whether the actor of this request may manage the journal's connections, by issuing install lines; only the owner may.

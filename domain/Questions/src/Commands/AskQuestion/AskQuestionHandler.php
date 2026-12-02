@@ -6,8 +6,8 @@ namespace Domain\Questions\Commands\AskQuestion;
 
 use App\Actors\Contracts\ActorLookup;
 use App\Actors\Contracts\RecipientActor;
-use App\Exceptions\InboxUnavailable;
-use App\Models\Inboxes\InboxMember;
+use App\Inboxes\Models\InboxMember;
+use App\Messages\Exceptions\InboxUnavailable;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Exceptions\QuestionRefused;

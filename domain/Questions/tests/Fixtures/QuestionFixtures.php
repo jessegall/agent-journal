@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Fixtures;
 
-use App\Models\Inboxes\Inbox;
+use App\Inboxes\Models\Inbox;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;

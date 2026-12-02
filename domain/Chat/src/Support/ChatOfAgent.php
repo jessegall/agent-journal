@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
+use App\Http\Contracts\AgentConversationAddress;
 use App\Support\ActorReference;
-use App\Web\Contracts\AgentConversationAddress;
 
 /**
  * The viewer's chat with an agent opens on that chat's own page, addressed by its inbox; with no such chat yet there is

@@ -6,8 +6,8 @@ namespace App\Skills\Conditions;
 
 use App\Agents\Data\ProviderKey;
 use App\Agents\Enums\AccessType;
+use App\Assignments\Policies\AssignmentRecipientPolicy;
 use App\Drivers\Data\DriverKey;
-use App\Policies\AssignmentRecipientPolicy;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
 use App\Skills\Contracts\SkillCondition;

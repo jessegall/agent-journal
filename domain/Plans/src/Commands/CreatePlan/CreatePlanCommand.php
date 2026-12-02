@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\CreatePlan;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Validation\OneLine;
+use App\Bus\Attributes\Authorize;
 use App\Projects\Contracts\ProjectCommand;
 use App\Projects\Data\ProjectOwner;
 use App\Support\Command;
+use App\Support\Validation\OneLine;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;

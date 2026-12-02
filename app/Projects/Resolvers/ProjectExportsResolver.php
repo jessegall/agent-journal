@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Projects\Resolvers;
 
-use App\Models\Projects\ProjectFolder;
+use App\Http\Pages\Resolver;
 use App\Projects\Data\ProjectExport;
 use App\Projects\Data\ProjectExportRowData;
+use App\Projects\Models\ProjectFolder;
 use App\Projects\ProjectExportCatalogue;
-use App\Resolvers\Resolver;
 
 /**
  * Every folder the installation exports, with the project each belongs to once connected; the page is the owner's

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\Events\Messages\MessageSent;
-use App\Models\Messages\Message;
+use App\Messages\Events\MessageSent;
+use App\Messages\Models\Message;
 use App\States\AnswerMessageState;
 use App\States\StartPayloads\AnswerMessageStart;
 use App\States\Data\AnswerBudget;

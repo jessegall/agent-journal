@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Navigation\Exceptions;
 
-use App\Exceptions\ClientDeclarationError;
-
 /**
  * A navigation item that the application refuses to start with.
  */

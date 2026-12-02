@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Commands;
 
 use App\Agents\Exceptions\StackAlreadyClosed;
+use App\Agents\Models\AgentSession;
+use App\Agents\Models\AgentStackRow;
 use App\Assignments\CandidatesMembers;
 use App\Assignments\Contracts\AssignmentQuery;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\ListenerRegistry;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\AgentStackRow;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Closure;

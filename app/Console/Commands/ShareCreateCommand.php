@@ -6,8 +6,8 @@ namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
-use App\Models\Sharing\SharePreview;
 use App\Sharing\Commands\CreateShare\CreateShareCommand;
+use App\Sharing\Models\SharePreview;
 use App\Sharing\Support\ShareDuration;
 use Illuminate\Console\Command;
 

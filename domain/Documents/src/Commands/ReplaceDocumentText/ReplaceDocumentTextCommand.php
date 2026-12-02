@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\ReplaceDocumentText;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Support\Command;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Data\DraftTarget;

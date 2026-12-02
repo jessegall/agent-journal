@@ -6,8 +6,8 @@ namespace App\Support\Rules;
 
 use App\Access\Data\ClassFact;
 use App\Agents\Data\AgentText;
-use App\Attributes\Rules\OutsideThePlaces;
 use App\Bus\JournalRoutes;
+use App\CommandRules\Attributes\OutsideThePlaces;
 use App\CommandRules\Data\PartClassification;
 use App\CommandRules\Data\UnresolvedFact;
 use App\CommandRules\Enums\CommandClass;

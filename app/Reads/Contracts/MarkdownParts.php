@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Reads\Contracts;
 
-use App\Exceptions\SkillSourceInvalid;
 use App\Reads\Data\MarkdownPart;
 use App\Skills\Data\SkillOwner;
 use App\Skills\Data\SkillSection;
+use App\Skills\Exceptions\SkillSourceInvalid;
 
 /**
  * The Markdown of a skill's source files, read from its owner's resources/skills folder.

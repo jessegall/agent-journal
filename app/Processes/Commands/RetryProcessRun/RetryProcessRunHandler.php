@@ -8,10 +8,10 @@ use App\Access\Contracts\ShellAdmission;
 use App\Access\Data\AdmissionRefusal;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Exceptions\RetryRefused;
+use App\Processes\Models\ProcessRun;
 use App\Processes\ProcessAdministration;
 
 final readonly class RetryProcessRunHandler implements CommandHandler

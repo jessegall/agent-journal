@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
-use App\Models\Profiles\ProfileRun;
+use App\Profiles\Models\ProfileRun;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

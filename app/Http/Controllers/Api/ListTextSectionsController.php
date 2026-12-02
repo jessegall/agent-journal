@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Api\Text\ListTextSectionsPayload;
-use App\Data\Pages\TextSections;
+use App\Http\Pages\Data\TextSections;
 use App\Reads\Contracts\TextLookup;
 use App\Reads\Data\PageSize;
 use App\Records\Contracts\RecordLookup;

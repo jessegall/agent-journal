@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\ChangeDocumentDetails;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Validation\OneLine;
+use App\Bus\Attributes\Authorize;
 use App\Support\Command;
+use App\Support\Validation\OneLine;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\Models\Document;

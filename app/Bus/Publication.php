@@ -7,7 +7,7 @@ namespace App\Bus;
 use App\Bus\Contracts\CommittedListenerFailures;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 use Throwable;
 
 /**

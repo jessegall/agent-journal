@@ -6,12 +6,12 @@ namespace Domain\Documents\Tests\Commands\Sharing;
 
 use App\Access\AccessSettings;
 use App\Access\Exceptions\StackLockTimedOut;
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareAudit;
-use App\Models\Sharing\ShareGatewayConfiguration;
 use App\Sharing\Commands\ReadShare\ReadShareCommand;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareAudit;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewaySettings;
 use App\Sharing\Support\ReadPermits;
 use App\Sharing\Support\SharedPage;

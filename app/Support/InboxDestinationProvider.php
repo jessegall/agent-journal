@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Exceptions\AssigneeUnavailable;
-use App\Models\Inboxes\Inbox;
+use App\Assignments\Exceptions\AssigneeUnavailable;
+use App\Inboxes\Models\Inbox;
 use App\Records\Contracts\DestinationProvider;
 use App\Records\Contracts\Destinations;
 

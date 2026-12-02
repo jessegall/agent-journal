@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Messages;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Events\Messages\MessageRead;
+use App\Messages\Events\MessageRead;
 use App\Messages\Exceptions\ReaderMismatch;
 
 /**

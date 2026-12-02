@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Profiles;
 
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use App\Profiles\Resolvers\ProfileRowsResolver;
 use App\Profiles\Resolvers\ShownProfileResolver;
 use App\Profiles\Resolvers\ShownProfileSkillsResolver;

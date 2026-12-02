@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\States\StateLoading;
 
-use App\Reflection\ReflectedProperty;
 use App\States\AgentState;
 use App\States\Exceptions\StateValuesRefused;
 use App\Support\DeclaredType;
+use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflector;
 use BackedEnum;
 use PhpOption\Option;

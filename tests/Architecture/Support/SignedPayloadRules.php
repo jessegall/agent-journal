@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Api\ApiDeclaration;
-use App\Contracts\Domains\ApiPayload;
+use App\Api\Contracts\Domains\ApiPayload;
 use App\Processes\Enums\ApiEffect;
 use App\Support\DeclaredType;
 use App\Support\Reflector;

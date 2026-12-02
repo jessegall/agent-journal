@@ -6,10 +6,10 @@ namespace App\CommandRules;
 
 use App\CommandRules\Data\ProposedRule;
 use App\CommandRules\Exceptions\RuleProposalRefused;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\RuleProposal;
-use App\Models\CommandRules\RuleProposalRevision;
-use App\Models\Projects\Project;
+use App\CommandRules\Models\CommandRequest;
+use App\CommandRules\Models\RuleProposal;
+use App\CommandRules\Models\RuleProposalRevision;
+use App\Projects\Models\Project;
 use App\Support\ActorReference;
 
 /**

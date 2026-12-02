@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Navigation\Contracts\DraftProducers;
-use App\Resolvers\Resolver;
 
 /**
  * Whether an agent can draft a new document after asking a few questions.

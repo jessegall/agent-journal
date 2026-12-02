@@ -8,7 +8,7 @@ use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\LockedCall;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Exceptions\HookDigestChanged;
-use App\Models\Drivers\HookCall;
+use App\Drivers\Models\HookCall;
 use Closure;
 
 /**

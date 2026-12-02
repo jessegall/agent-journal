@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
-use App\Text\Exceptions\SectionMissing;
+use App\Support\Text\Exceptions\SectionMissing;
 use Domain\Documents\Commands\AppendUpload\AppendUploadCommand;
 use Domain\Documents\Commands\BeginUpload\BeginUploadCommand;
 use Domain\Documents\Commands\CloseDocument\CloseDocumentCommand;

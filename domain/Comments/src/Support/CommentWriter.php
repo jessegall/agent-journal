@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
-use App\Exceptions\SubmissionKeyConflict;
-use App\Exceptions\TargetHasNoText;
 use App\Reads\Contracts\TextContent;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\RecordLookup;
 use App\Support\ActorReference;
+use App\Support\Exceptions\SubmissionKeyConflict;
+use App\Support\Exceptions\TargetHasNoText;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
-use App\Text\Data\TextRange;
+use App\Support\Text\Data\TextRange;
 use Domain\Comments\Enums\WholeRecord;
 use Domain\Comments\Exceptions\TargetNotCommentable;
 use Domain\Comments\Models\Comment;

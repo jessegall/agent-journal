@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Processes\Lookups\Support;
 
 use App\Bus\Contracts\ResultReceipts;
-use App\Models\Runs\OutputAssessment;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
-use App\Models\Runs\ReaderPosition;
 use App\Processes\Data\PartSnapshotData;
 use App\Processes\Data\RunSnapshotData;
 use App\Processes\Enums\PositionPurpose;
+use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\ReaderPosition;
 use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

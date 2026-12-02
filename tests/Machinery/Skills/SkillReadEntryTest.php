@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Skills;
 
-use App\Events\Skills\SkillRead;
-use App\Models\Skills\SkillReadEntry;
 use App\Skills\Enums\ReadEvidence;
+use App\Skills\Events\SkillRead;
+use App\Skills\Models\SkillReadEntry;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

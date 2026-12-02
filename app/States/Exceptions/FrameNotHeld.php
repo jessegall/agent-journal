@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\States\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Concerns\RendersRefusal;
-use App\Contracts\Refusals\CodedRefusal;
 use App\Engine\Enums\RefusalCode;
+use App\Sharing\Concerns\RendersRefusal;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
 use RuntimeException;

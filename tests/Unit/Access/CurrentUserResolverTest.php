@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Access;
 
+use App\Access\Models\User;
 use App\Actors\Contracts\CurrentUserLookup;
-use App\Models\Access\User;
 use Tests\TestCase;
 
 /**

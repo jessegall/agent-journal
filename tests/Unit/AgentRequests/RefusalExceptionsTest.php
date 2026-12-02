@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\AgentRequests;
 
+use App\Api\Exceptions\ApiRefused;
 use App\Api\Exceptions\CallKeyExpired;
+use App\Api\Exceptions\StateBlocked;
 use App\Api\RefusalExceptions;
-use App\Contracts\Refusals\ApiRefusal;
 use App\Engine\Enums\RefusalCode;
-use App\Exceptions\ApiRefused;
-use App\Exceptions\StateBlocked;
+use App\Processes\Contracts\Refusals\ApiRefusal;
 use App\Support\CallKey;
 use PHPUnit\Framework\TestCase;
 

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Models\Sharing\ShareGatewayConfiguration;
-use App\Models\Sharing\ShareGatewayEndpoint;
-use App\Reflection\Contracts\ReflectorFactory;
 use App\Sharing\Contracts\ShareGateway;
 use App\Sharing\Exceptions\ShareGatewayInvalid;
 use App\Sharing\Exceptions\UnknownShareGateway;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayHealth;
 use App\Sharing\Support\Gateways\GatewayOperation;
 use App\Sharing\Support\Gateways\GatewaySetupCheck;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Contracts\Container\Container;
 
 /**

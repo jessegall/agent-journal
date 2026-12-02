@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine;
 
+use App\Engine\Events\EngineTicked;
 use App\Engine\Ticks\ElapsedTime;
-use App\Events\Engine\EngineTicked;
 use App\Processes\Contracts\LoopTimeout;
-use App\Time\Contracts\MonotonicClock;
-use App\Time\Contracts\Sleeper;
+use App\Support\Time\Contracts\MonotonicClock;
+use App\Support\Time\Contracts\Sleeper;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;

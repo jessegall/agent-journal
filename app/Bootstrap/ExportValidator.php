@@ -6,7 +6,7 @@ namespace App\Bootstrap;
 
 use App\Bootstrap\Exceptions\InvalidExports;
 use App\Bus\Contracts\Command;
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 use App\Support\Exports as DeclaredExports;
 use App\Support\Reflector;
 use Illuminate\Database\Eloquent\Model;
@@ -25,14 +25,14 @@ final class ExportValidator
      */
     private const array CORE_SUPPORT = [
         'App\Support\Domain',
-        'App\Concerns\HasAssignables',
-        'App\Concerns\HasLinkRecords',
-        'App\Concerns\HasStates',
+        'App\Support\Eloquent\Concerns\HasAssignables',
+        'App\Support\Eloquent\Concerns\HasLinkRecords',
+        'App\Support\Eloquent\Concerns\HasStates',
         'App\Access\Concerns\GrantedInEnvironment',
-        'App\Models\Support\BelongsToOneActor',
+        'App\Support\Eloquent\BelongsToOneActor',
         'App\States\AgentState',
-        'App\Concerns\Linkable',
-        'App\Models\Support\AssignableListing',
+        'App\Mcp\Concerns\Linkable',
+        'App\Support\Eloquent\AssignableListing',
         'App\Http\Requests\Concerns\ReadsIdempotencyKey',
         'App\Http\Requests\Web\Concerns\ReadsRouteNumber',
         'App\Http\Requests\Web\Concerns\ReadsCommentsPage',
@@ -43,20 +43,20 @@ final class ExportValidator
         'App\Support\ReadToolSearchAccess',
         'App\Support\NumberedReferenceRecognizer',
         'App\Messages\MessageSearchAccess',
-        'App\Concerns\HasNumber',
-        'App\Concerns\RaisesEvents',
-        'App\Concerns\InsertsAbsentRows',
-        'App\Concerns\CountsLoads',
+        'App\Support\Eloquent\Concerns\HasNumber',
+        'App\Support\Eloquent\RaisesEvents',
+        'App\Support\Eloquent\Concerns\InsertsAbsentRows',
+        'App\Support\Eloquent\Concerns\CountsLoads',
         'App\Records\Concerns\CountsPivotLoads',
-        'App\Concerns\BoundedReads',
-        'App\Models\Concerns\FindsForUpdate',
+        'App\Mcp\Concerns\BoundedReads',
+        'App\Support\Eloquent\Concerns\FindsForUpdate',
         'App\Support\BoundedReadBuilder',
         'App\Mcp\Tools\JournalTool',
         'App\Mcp\Tools\JournalReadTool',
         'App\Mcp\Tools\JournalWriteTool',
         'App\Mcp\Resources\JournalResource',
         'App\Mcp\Tools\Concerns\ReadsAssignmentArguments',
-        'App\Concerns\RendersRefusal',
+        'App\Sharing\Concerns\RendersRefusal',
         'App\Console\Concerns\RunsApiPipelines',
         'App\Api\Assignments\Concerns\NamesRecipient',
         'App\Api\Assignments\Concerns\NamesExpectedAssignment',

@@ -11,15 +11,15 @@ use App\Pipelines\RunInBackgroundPipeline;
 use App\Pipelines\RunInOrderPipeline;
 use App\Pipelines\RunPartPipeline;
 use App\Pipelines\RunPipedCommandsPipeline;
-use App\Pipes\Supervision\NegateStep;
-use App\Pipes\Supervision\RefuseStep;
-use App\Pipes\Supervision\RunShell;
-use App\Pipes\Supervision\RunSubshell;
-use App\Pipes\Supervision\SkipStoppedStep;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\PlanStep;
 use App\Processes\Enums\ExitStatus;
 use App\Processes\Execution\RunState;
+use App\Processes\Pipes\Supervision\NegateStep;
+use App\Processes\Pipes\Supervision\RefuseStep;
+use App\Processes\Pipes\Supervision\RunShell;
+use App\Processes\Pipes\Supervision\RunSubshell;
+use App\Processes\Pipes\Supervision\SkipStoppedStep;
 
 /**
  * One step of a plan about to run, in the shell context it runs in, with the run's state.

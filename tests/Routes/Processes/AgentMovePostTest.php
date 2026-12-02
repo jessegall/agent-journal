@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
-use App\Models\Agents\Agent;
-use App\Models\Runs\ProcessOutput;
-use App\Models\Runs\ProcessRun;
+use App\Agents\Models\Agent;
 use App\Processes\Commands\MoveOutput\MoveOutputCommand;
+use App\Processes\Models\ProcessOutput;
+use App\Processes\Models\ProcessRun;
 use App\Support\ActorReference;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

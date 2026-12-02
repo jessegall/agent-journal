@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Api\Exceptions;
 
-use App\Exceptions\ApiRefused;
-
 /**
  * The request key is too old to answer: the journal answered request_key_expired.
  */

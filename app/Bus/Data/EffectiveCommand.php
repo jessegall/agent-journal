@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Data;
 
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Engine\Enums\CommandAdmissionStage;
 use App\Engine\Enums\CommandEffectType;

@@ -10,7 +10,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
-use App\Text\TextPreview;
+use App\Support\Text\TextPreview;
 use Domain\Documents\Contracts\Documents\DocumentLookup;
 use Domain\Documents\Contracts\Reports\ReportLookup;
 use Domain\Documents\Data\DocumentFilters;

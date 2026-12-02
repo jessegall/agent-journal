@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Events\Web\PageChanged;
+use App\Http\Events\PageChanged;
 use Illuminate\Support\Facades\Event;
 
 /**

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands\Problems;
 
-use App\Models\Agents\Agent;
-use App\Models\Messages\Message;
-use App\Models\Problems\Problem;
+use App\Agents\Models\Agent;
+use App\Messages\Models\Message;
 use App\Problems\Commands\AskAboutProblem\AskAboutProblemCommand;
 use App\Problems\Data\ProblemHelpRecipient;
 use App\Problems\Data\ProblemObservation;
@@ -16,6 +15,7 @@ use App\Problems\Enums\ProblemReason;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemType;
 use App\Problems\Exceptions\ProblemRefused;
+use App\Problems\Models\Problem;
 use App\Sessions\Contracts\AgentDirectory;
 use Carbon\CarbonImmutable;
 use Domain\Chat\ChatDomain;

@@ -80,7 +80,11 @@ final class NewSequenceRequest extends FormRequest
     {
         $sequence = $this->route('sequence');
 
-        return is_string($sequence) ? $sequence : null;
+        if (is_string($sequence)) {
+            return $sequence;
+        }
+
+        return null;
     }
 
     /**

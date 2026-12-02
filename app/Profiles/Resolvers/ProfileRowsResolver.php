@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Profiles\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\View\Profiles\ProfileRow;
-use App\Models\Profiles\Profile;
-use App\Resolvers\Resolver;
+use App\Profiles\Models\Profile;
 
 /**
  * The first hundred profiles as the Profiles page lists them.

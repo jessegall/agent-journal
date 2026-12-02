@@ -16,7 +16,7 @@ use App\Bus\Exceptions\CommandRefused;
 use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
 use App\Engine\Enums\RefusalCode;
-use App\Text\OneLineRule;
+use App\Support\Text\OneLineRule;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Tests\Fixtures\Modules\Notes\Commands\CopyLimitNote\CopyLimitNoteCommand;

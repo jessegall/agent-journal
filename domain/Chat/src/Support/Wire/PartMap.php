@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Wire;
 
+use App\Http\Enums\Alignment;
+use App\Http\Enums\Emphasis;
 use App\Processes\Enums\DisclosureStatus;
 use App\Processes\Enums\Tone;
 use App\Support\Registry;
-use App\Web\Enums\Alignment;
-use App\Web\Enums\Emphasis;
 use Domain\Chat\Contracts\Docking\DockPart;
 use Domain\Chat\Contracts\Docking\PartField;
 use Domain\Chat\Enums\ConsoleStream;

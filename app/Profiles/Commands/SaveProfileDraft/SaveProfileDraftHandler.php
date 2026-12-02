@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\SaveProfileDraft;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Profiles\ProfileDraft;
-use App\Models\Profiles\ProfileDraftRevision;
+use App\Profiles\Models\ProfileDraft;
+use App\Profiles\Models\ProfileDraftRevision;
 
 final readonly class SaveProfileDraftHandler implements CommandHandler
 {

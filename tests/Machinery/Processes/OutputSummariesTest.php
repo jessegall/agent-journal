@@ -6,11 +6,11 @@ namespace Tests\Machinery\Processes;
 
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Enums\RequestPauseReason;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Data\PartEnd;
 use App\Processes\Data\PartKey;
 use App\Processes\Enums\PartResultType;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use App\Processes\OutputSummaries;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ProcessOutputDisk;

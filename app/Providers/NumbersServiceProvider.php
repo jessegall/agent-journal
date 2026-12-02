@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Console\Commands\InstallNumbersCommand;
-use App\Numbers\LockingNumberAllocator;
-use App\Numbers\NumberedTypeRegistry;
+use App\Support\Numbers\LockingNumberAllocator;
+use App\Support\Numbers\NumberedTypeRegistry;
 use Illuminate\Support\ServiceProvider;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Contracts;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 
 /**
  * A Profiles row fact the owner's Accounts page shows: the driver it belongs to and the account, attempt or notice

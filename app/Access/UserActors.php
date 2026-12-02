@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Contracts\JournalAdmission;
+use App\Access\Models\User;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProvider;
-use App\Exceptions\ActorUnavailable;
+use App\Actors\Exceptions\ActorUnavailable;
 use App\Inboxes\Contracts\InboxEligibility;
-use App\Models\Access\User;
 use App\Support\ActorReference;
 
 /**

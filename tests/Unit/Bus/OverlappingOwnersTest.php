@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Bus;
 
-use App\Exceptions\OverlappingTransactionOwner;
 use App\Support\ActiveEventUnits;
+use App\Support\Exceptions\OverlappingTransactionOwner;
 use Illuminate\Database\DatabaseManager;
 use Tests\TestCase;
 

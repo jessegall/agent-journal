@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Api;
 use App\Actors\Contracts\CurrentActor;
 use App\Api\Processes\EvidenceRunStarted;
 use App\Api\Processes\StartEvidenceRunPayload;
-use App\Models\CommandRules\EvidencePermit;
+use App\CommandRules\Models\EvidencePermit;
 use App\Processes\EvidenceRuns;
 
 /**

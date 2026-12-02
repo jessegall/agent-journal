@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Processes;
 
-use App\Events\Processes\RunOutcomeRecorded;
-use App\Listeners\NotifyRunOutcome;
-use App\Models\Notifications\NotificationReceipt;
-use App\Models\Notifications\NotificationScope;
-use App\Models\Runs\ProcessRun;
+use App\Notifications\Models\NotificationReceipt;
+use App\Notifications\Models\NotificationScope;
 use App\Processes\Commands\RevokeRunOutcomeAccess\RevokeRunOutcomeAccessCommand;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
+use App\Processes\Events\RunOutcomeRecorded;
+use App\Processes\Listeners\NotifyRunOutcome;
 use App\Processes\Lookups\Support\RunOutcomeSummaries;
+use App\Processes\Models\ProcessRun;
 use App\Processes\RunOutcomes;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

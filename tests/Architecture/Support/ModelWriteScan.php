@@ -33,14 +33,14 @@ final readonly class ModelWriteScan implements FileScan
     /**
      * The contract and trait of a model that records the facts of its writes.
      */
-    public const string EVENT_SOURCE = 'App\Contracts\Events\EventSource';
+    public const string EVENT_SOURCE = 'App\Support\Eloquent\Contracts\EventSource';
 
-    public const string RAISES_EVENTS = 'App\Concerns\RaisesEvents';
+    public const string RAISES_EVENTS = 'App\Support\Eloquent\RaisesEvents';
 
     /**
      * The trait whose insert of a model's own new row the capture of an event source sees.
      */
-    public const string INSERTS_ABSENT_ROWS = 'App\Concerns\InsertsAbsentRows';
+    public const string INSERTS_ABSENT_ROWS = 'App\Support\Eloquent\Concerns\InsertsAbsentRows';
 
     /**
      * The Eloquent calls that write a row, a relation or a pivot.

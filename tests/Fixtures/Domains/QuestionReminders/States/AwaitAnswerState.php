@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\QuestionReminders\States;
 
 use App\States\Contracts\Work\FinishingState;
-use App\Contracts\Work\TickableState;
+use App\Engine\Contracts\Work\TickableState;
 use App\Engine\Ticks\TickContext;
 use App\States\AgentState;
 use App\States\Attributes\StateType;

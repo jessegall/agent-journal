@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Events\Web\ProtectedViewInvalidated;
-use App\Web\Contracts\ProtectedViews as ProtectedViewsContract;
+use App\Http\Contracts\ProtectedViews as ProtectedViewsContract;
+use App\Http\Events\ProtectedViewInvalidated;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**

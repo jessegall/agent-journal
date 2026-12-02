@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sessions\Contracts;
 
-use App\Exceptions\ProfileMissing;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileSnapshot;
+use App\Profiles\Exceptions\ProfileMissing;
 use App\Sessions\Exceptions\ProfileRetired;
 
 /**

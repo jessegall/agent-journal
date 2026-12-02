@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Declarations;
 
 use App\Access\Contracts\VisibilityCheck;
-use App\Exceptions\InvalidMenuDeclaration;
+use App\Declarations\Exceptions\InvalidMenuDeclaration;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\MenuItem;
 

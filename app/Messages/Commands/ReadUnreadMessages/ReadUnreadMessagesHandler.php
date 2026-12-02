@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Messages\Commands\ReadUnreadMessages;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Inboxes\Models\InboxMember;
 use App\Messages\MessageParticipants;
+use App\Messages\Models\Message;
+use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
 use App\Messages\ShownMessages;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Messages\Message;
-use App\Models\Messages\MessageReadEntry;
 use App\Support\ActorReference;
-use App\Time\Contracts\ServerClock;
+use App\Support\Time\Contracts\ServerClock;
 
 /**
  * Returns the reader's unread messages and records a read of each one it returns, and only of those: the messages are

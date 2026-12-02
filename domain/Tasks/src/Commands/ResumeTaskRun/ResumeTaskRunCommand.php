@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\ResumeTaskRun;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\RepeatableRead;
-use App\Attributes\Commands\RetainedActorRequestKey;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Contracts\RecordCommand;
 use App\Support\Command;
 use Domain\Tasks\Models\Task;

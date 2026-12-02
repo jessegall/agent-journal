@@ -7,9 +7,9 @@ namespace App\Http\Loaders\Agents;
 use App\Agents\Data\SubagentActivityData;
 use App\Agents\Data\SubagentJobInput;
 use App\Agents\Exceptions\SubagentReadRefused;
+use App\Agents\Models\Agent;
 use App\Agents\SubagentReader;
-use App\Exceptions\ModelMissing;
-use App\Models\Agents\Agent;
+use App\Projects\Exceptions\ModelMissing;
 
 /**
  * The tool calls a job's child made while the job ran; a root or child the viewer cannot see has none to read.

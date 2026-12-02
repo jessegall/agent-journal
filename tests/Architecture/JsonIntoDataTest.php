@@ -35,12 +35,12 @@ final class JsonIntoDataTest extends TestCase
      */
     private const array ANY_JSON_METHODS = [
         'App\\Settings\\Storage\\EncodedValue::jsonSerialize',
-        'App\\Casts\\SettingsDocumentCast::get',
+        'App\\Support\\Casts\\SettingsDocumentCast::get',
         'App\\Processes\\DeclarativeReader::lineOf',
         'App\\Console\\Concerns\\RunsApiPipelines::jsonOption',
         'App\\Console\\Commands\\ImportProfileDraftCommand::readCommands',
         'App\\Skills\\ConditionTree::fromJson',
-        'App\\Requests\\Data\\RecordedRequest::responseBodyOf',
+        'App\\Support\\Requests\\Data\\RecordedRequest::responseBodyOf',
     ];
 
     public function test_every_decoded_json_goes_straight_into_a_data_class(): void

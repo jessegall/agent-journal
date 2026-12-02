@@ -6,9 +6,9 @@ namespace App\Agents\Commands\StopLapsedSubagents;
 
 use App\Agents\AgentStopService;
 use App\Agents\Data\SubagentOutcome;
+use App\Agents\Models\AgentSession;
+use App\Agents\Models\SubagentJob;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\SubagentJob;
 use Carbon\CarbonImmutable;
 
 final readonly class StopLapsedSubagentsHandler implements CommandHandler

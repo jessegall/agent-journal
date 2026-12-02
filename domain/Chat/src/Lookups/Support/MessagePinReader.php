@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Lookups\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Exceptions\MessageMissing;
+use App\Inboxes\Models\InboxMember;
 use App\Messages\Data\MessageView;
+use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Messages\Message;
+use App\Support\Exceptions\MessageMissing;
 use Domain\Chat\Models\MessagePin;
 
 /**

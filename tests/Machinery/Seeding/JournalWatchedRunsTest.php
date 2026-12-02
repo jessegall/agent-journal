@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Events\Processes\ProcessRunConsumed;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\RunOrigin;
+use App\Processes\Events\ProcessRunConsumed;
 use App\Support\StackTransaction;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

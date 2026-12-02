@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandNotRegistered;
-use App\Models\Agents\AgentSession;
-use App\Models\Skills\SkillGeneration;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use App\Skills\CoreSkills;
@@ -16,6 +15,7 @@ use App\Skills\Data\SectionDraft;
 use App\Skills\Data\SkillDraft;
 use App\Skills\Data\SkillOwner;
 use App\Skills\Enums\GenerationStatus;
+use App\Skills\Models\SkillGeneration;
 use App\Skills\SkillRegistry;
 use App\Skills\SkillTables;
 use App\Support\DomainRegistry;

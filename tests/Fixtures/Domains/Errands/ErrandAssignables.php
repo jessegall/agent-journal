@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Errands;
 
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
-use App\Exceptions\AssignmentTypeUnavailable;
+use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Support\RecordIdentity;
 
 /**

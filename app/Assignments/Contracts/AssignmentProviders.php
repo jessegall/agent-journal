@@ -7,7 +7,7 @@ namespace App\Assignments\Contracts;
 use App\Assignments\CandidatesDefinition;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
 use App\Assignments\Exceptions\AssignmentTypeInternal;
-use App\Exceptions\AssignmentTypeUnavailable;
+use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 
 /**
  * The provider, auto-assigner, work provider or candidates factory that answers for a record type, an actor type or candidates

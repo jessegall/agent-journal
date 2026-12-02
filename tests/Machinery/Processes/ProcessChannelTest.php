@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandClassifier;
-use App\Models\Agents\Agent;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessEvent;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\ExecutionPlanner;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessEvent;
+use App\Processes\Models\ProcessRun;
 use App\Support\ActorReference;
 use App\Support\Syntax\TreeParser;
 use Tests\Fixtures\Agents\TestStart;

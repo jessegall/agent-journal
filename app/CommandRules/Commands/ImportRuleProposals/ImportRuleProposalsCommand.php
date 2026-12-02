@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\CommandRules\Commands\ImportRuleProposals;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\CommandRules\Data\ImportedProposals;
-use App\Policies\ProcessPolicy;
+use App\Processes\Policies\ProcessPolicy;
 use App\Support\Command;
 
 /**

@@ -7,7 +7,7 @@ namespace App\Inboxes;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorInboxLookup as ActorInboxResolverContract;
 use App\Inboxes\Contracts\LabelledInbox;
-use App\Models\Inboxes\Inbox;
+use App\Inboxes\Models\Inbox;
 use App\Support\ActorReference;
 
 /**

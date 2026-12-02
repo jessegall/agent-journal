@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Api\Assignments;
 
+use App\Api\Attributes\Endpoint;
+use App\Api\Contracts\Domains\ApiPayload;
 use App\Assignments\Data\AutoAssignmentPageData;
-use App\Attributes\Api\Endpoint;
-use App\Contracts\Domains\ApiPayload;
 use App\Processes\Enums\ApiEffect;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

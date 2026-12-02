@@ -6,11 +6,11 @@ namespace Tests\Unit\Actors;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Data\PolicyDefinition;
+use App\Access\Exceptions\ActorNotAllowed;
+use App\Access\Exceptions\GrantNotRegistered;
 use App\Access\Exceptions\PolicyDefinitionConflict;
 use App\Agents\Enums\AccessType;
 use App\Bootstrap\Contracts\Domains\DomainAvailability;
-use App\Exceptions\ActorNotAllowed;
-use App\Exceptions\GrantNotRegistered;
 use App\Support\Domain;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;

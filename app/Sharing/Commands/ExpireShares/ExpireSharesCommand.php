@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ExpireShares;
 
-use App\Attributes\Commands\Entry;
+use App\Bus\Attributes\Entry;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Support\ShareExpiry;
 use App\Support\Command;

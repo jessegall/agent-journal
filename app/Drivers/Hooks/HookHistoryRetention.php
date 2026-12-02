@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks;
 
+use App\Agents\Models\AgentStackRow;
+use App\Drivers\Models\HookCall;
 use App\Links\LinkRemoval;
-use App\Models\Agents\AgentStackRow;
-use App\Models\Drivers\HookCall;
-use App\Models\Sessions\StopConditionResult;
+use App\Sessions\Models\StopConditionResult;
 use App\Support\BoundedReadBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;

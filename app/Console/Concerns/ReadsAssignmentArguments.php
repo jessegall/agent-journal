@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Concerns;
 
-use App\Exceptions\InvalidActorText;
 use App\Support\ActorReference;
+use App\Support\Exceptions\InvalidActorText;
 
 /**
  * The record an assignment command names by its type and id arguments, and the assignment it read. The start

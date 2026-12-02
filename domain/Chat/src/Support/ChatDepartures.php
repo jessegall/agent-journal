@@ -6,10 +6,10 @@ namespace Domain\Chat\Support;
 
 use App\Inboxes\Contracts\InboxParticipationEnding;
 use App\Inboxes\InboxAddresses;
-use App\Models\Inboxes\Inbox;
-use App\Models\Inboxes\InboxMember;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
 use App\Support\ActorReference;
-use App\Time\Contracts\ServerClock;
+use App\Support\Time\Contracts\ServerClock;
 
 /**
  * An actor that may no longer take part in chats leaves every chat it is attached to, each chat's address following

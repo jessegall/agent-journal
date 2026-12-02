@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bootstrap;
 
 use App\Bootstrap\Exceptions\MalformedExports;
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 use App\Support\Exports;
 use Throwable;
 

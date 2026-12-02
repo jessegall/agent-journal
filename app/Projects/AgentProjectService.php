@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
 use App\Projects\Contracts\AgentProjectService as AgentProjectServiceContract;
 use App\Projects\Data\ProjectOwner;
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Shell;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Data\Palette\PaletteSourcesData;
-use App\Data\Palette\SearchSourcesInput;
+use App\Http\Palette\PaletteSourcesData;
+use App\Http\Palette\SearchSourcesInput;
 use App\Search\Contracts\SearchSources;
 use App\Search\Data\SearchReader;
 use App\Search\Enums\SearchSurface;

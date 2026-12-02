@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Models\Skills\SkillRevision;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\SkillSections;
+use App\Skills\Models\SkillRevision;
 
 /**
  * A skill a user stored, read from one revision: its sections are the literal Markdown that was saved, never an

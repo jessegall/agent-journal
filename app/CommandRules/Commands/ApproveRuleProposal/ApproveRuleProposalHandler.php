@@ -6,8 +6,8 @@ namespace App\CommandRules\Commands\ApproveRuleProposal;
 
 use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\Data\ApprovalReceipt;
+use App\CommandRules\Models\RuleProposal;
 use App\CommandRules\RuleApprovals;
-use App\Models\CommandRules\RuleProposal;
 
 final readonly class ApproveRuleProposalHandler implements CommandHandler
 {

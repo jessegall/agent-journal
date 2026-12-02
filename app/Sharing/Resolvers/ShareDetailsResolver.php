@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sharing\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\ShareRequest;
 use App\Http\View\Sharing\ShareDetailsView;
-use App\Models\Sharing\ShareMember;
-use App\Resolvers\Resolver;
 use App\Sharing\Data\ShareMemberData;
+use App\Sharing\Models\ShareMember;
 
 /**
  * The share's details while the page is at its share tab; none at another tab.

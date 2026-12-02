@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Processes;
 
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ReaderPosition;
 use App\Processes\Commands\ReadPartLive\ReadPartLiveCommand;
 use App\Processes\Enums\InterpretationStatus;
 use App\Processes\Enums\PositionPurpose;
 use App\Processes\LiveReader;
 use App\Processes\Lookups\Support\ActivityProjection;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ReaderPosition;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Support\RefreshHookDatabase;

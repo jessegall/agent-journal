@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Exceptions\ConsoleOwnerMissing;
-use App\Exceptions\SkillSessionHidden;
-use App\Lookups\Support\SessionSkillStatusReader;
+use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Skills\Data\GenerationReport;
 use App\Skills\Data\HandedSkillsReport;
 use App\Skills\Data\SessionSkillStatus;
 use App\Skills\Data\SkillStatus;
 use App\Skills\SkillAuthoringService;
+use App\Support\Exceptions\SkillSessionHidden;
+use App\Support\Lookups\Support\SessionSkillStatusReader;
 use Illuminate\Console\Command;
 
 /**

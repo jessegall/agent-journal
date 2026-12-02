@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Bus\Shop\Commands\LimitedItem;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Support\Command;
 use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Max;

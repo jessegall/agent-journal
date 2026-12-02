@@ -6,7 +6,7 @@ namespace Domain\Comments\Tests\Fixtures;
 
 use App\Records\Enums\TextAnchorType;
 use App\Support\RecordIdentity;
-use App\Text\Data\TextRange;
+use App\Support\Text\Data\TextRange;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
 use Domain\Comments\Models\Comment;

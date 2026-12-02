@@ -6,19 +6,19 @@ namespace App\Sharing\Support;
 
 use App\Access\Contracts\SharePolicy;
 use App\Actors\Contracts\Actor;
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareAudit;
-use App\Models\Sharing\ShareGatewayConfiguration;
-use App\Models\Sharing\ShareGatewayOperation;
-use App\Models\Sharing\ShareInstallation;
-use App\Models\Sharing\ShareMember;
-use App\Models\Sharing\SharePreview;
 use App\Reads\Contracts\ReadMeter;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Exceptions\ShareQuotaReached;
 use App\Sharing\Exceptions\ShareRefreshRefused;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareAudit;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayOperation;
+use App\Sharing\Models\ShareInstallation;
+use App\Sharing\Models\ShareMember;
+use App\Sharing\Models\SharePreview;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 

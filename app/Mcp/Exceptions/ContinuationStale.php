@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Mcp\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Contracts\Refusals\CodedRefusal;
 use App\Engine\Enums\RefusalCode;
-use App\Exceptions\Concerns\ThrowsLater;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
+use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 
 /**

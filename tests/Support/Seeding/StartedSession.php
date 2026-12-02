@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\AgentSession;
 
 /**
  * A session the test journal opened for an agent, with the token its runs' calls sign with.

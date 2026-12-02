@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support\Gateways;
 
-use App\Attributes\Rules\OutsideThePlaces;
+use App\CommandRules\Attributes\OutsideThePlaces;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;

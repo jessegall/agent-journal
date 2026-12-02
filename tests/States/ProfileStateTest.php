@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
+use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Drivers\Hooks\Enums\AnswerType;
-use App\Events\Accounts\ProfileRevisionRevoked;
-use App\Models\Profiles\ProfileRevision;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\ProfileRevision;
 use App\Sessions\States\ProfileState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;

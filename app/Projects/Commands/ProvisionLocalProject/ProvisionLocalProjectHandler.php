@@ -7,8 +7,8 @@ namespace App\Projects\Commands\ProvisionLocalProject;
 use App\Access\EnvironmentAccess;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Enums\InboxPermission;
-use App\Models\Projects\Environment;
-use App\Models\Projects\Project;
+use App\Projects\Models\Environment;
+use App\Projects\Models\Project;
 
 /**
  * Creates the local project with its Main environment and grants the owner every permission on that environment's real

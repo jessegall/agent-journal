@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Api\Processes\ReadRunProgressPayload;
 use App\Api\Processes\RunProgress;
-use App\Models\Runs\ProcessRun;
+use App\Processes\Models\ProcessRun;
 
 /**
  * Answers how far a run is for the observer waiting on it.

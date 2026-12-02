@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Exceptions\PrivateRecordMissing;
-use App\Exceptions\StackTargetRefused;
-use App\Models\Accounts\Account;
-use App\Models\Agents\Agent;
-use App\Models\Inboxes\Inbox;
-use App\Models\Inboxes\InboxMember;
+use App\Accounts\Models\Account;
+use App\Agents\Models\Agent;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
 use App\Sessions\Contracts\AgentDirectory;
+use App\States\Exceptions\StackTargetRefused;
+use App\Support\Exceptions\PrivateRecordMissing;
 use App\Support\HomeAgent;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ChatFields;

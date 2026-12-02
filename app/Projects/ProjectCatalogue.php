@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentProjectGrant;
-use App\Models\Projects\Project;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentProjectGrant;
 use App\Projects\Data\CataloguePage;
+use App\Projects\Models\Project;
 
 /**
  * The installation owner's projects as an agent sees them: every project in id order, with the agent's access to

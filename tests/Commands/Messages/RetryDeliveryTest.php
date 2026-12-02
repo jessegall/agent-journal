@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Messages;
 
-use App\Exceptions\InboxUnavailable;
 use App\Messages\Commands\RetryDelivery\RetryDeliveryCommand;
+use App\Messages\Exceptions\InboxUnavailable;
 use Carbon\CarbonImmutable;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;

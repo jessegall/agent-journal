@@ -10,7 +10,7 @@ use App\Mcp\Support\Continuation;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
-use App\Text\TextPreview;
+use App\Support\Text\TextPreview;
 use Domain\Comments\Contracts\CommentLookup;
 use Domain\Documents\Data\DocumentReadCard;
 use Domain\Documents\Data\ReportReadCard;

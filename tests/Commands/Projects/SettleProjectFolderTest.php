@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Commands\Projects;
 
 use App\Bus\Enums\CommandEntry;
-use App\Models\Projects\ProjectFolder;
 use App\Projects\Commands\SettleProjectFolder\SettleProjectFolderCommand;
 use App\Projects\Data\ProjectFolderReceiptData;
 use App\Projects\Enums\ProjectFolderStatus;
+use App\Projects\Models\ProjectFolder;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

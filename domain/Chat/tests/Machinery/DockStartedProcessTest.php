@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Models\Inboxes\Inbox;
-use App\Models\Runs\ProcessRun;
+use App\Inboxes\Models\Inbox;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
+use App\Processes\Models\ProcessRun;
 use App\Support\ActorReference;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Listeners\DockStartedProcess;

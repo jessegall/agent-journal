@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentFocus;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentFocus;
 use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
 use App\States\Contracts\Work\Focusable;
 use App\Support\ActorReference;

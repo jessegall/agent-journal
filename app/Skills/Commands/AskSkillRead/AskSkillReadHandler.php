@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\AskSkillRead;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\AgentSession;
 use App\Skills\Data\AskedSkillReads;
 use App\Skills\Exceptions\SkillReadRefused;
 use App\Skills\SkillReadRequests;

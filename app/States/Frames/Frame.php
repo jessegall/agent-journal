@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\States\Frames;
 
 use App\Bus\Contracts\Command;
-use App\Contracts\Events\Event;
 use App\Engine\Enums\NoSubject;
 use App\Engine\Enums\StackMoment;
 use App\States\AgentState;
+use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\ConditionalState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\SubjectState;

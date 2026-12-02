@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareMember;
 use App\Sharing\Contracts\ShareStatusLookup as ShareStatusResolverContract;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareMember;
 use App\Support\RecordIdentity;
 
 /**

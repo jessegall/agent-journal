@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Commands;
 
+use App\Agents\Models\Agent;
 use App\Bus\Exceptions\CommandInputInvalid;
-use App\Models\Agents\Agent;
 use Domain\Rules\Commands\ProposeRule\ProposeRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Exceptions\RuleMissing;

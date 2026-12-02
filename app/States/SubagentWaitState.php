@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Data\AgentText;
-use App\Events\Agents\SubagentJobSettled;
-use App\Models\Agents\SubagentJob;
+use App\Agents\Events\SubagentJobSettled;
+use App\Agents\Models\SubagentJob;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;

@@ -6,10 +6,10 @@ namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipelines\Support\Step;
-use App\Pipes\Supervision\EndConditional;
-use App\Pipes\Supervision\RunFirstConditional;
-use App\Pipes\Supervision\RunNextConditional;
-use App\Pipes\Supervision\SkipNextConditional;
+use App\Processes\Pipes\Supervision\EndConditional;
+use App\Processes\Pipes\Supervision\RunFirstConditional;
+use App\Processes\Pipes\Supervision\RunNextConditional;
+use App\Processes\Pipes\Supervision\SkipNextConditional;
 use App\Support\Execution\PendingStep;
 use App\Support\Execution\PendingSteps;
 use App\Support\Execution\StepOutcome;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Machinery\Bus;
 
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
+use App\Agents\Models\AgentStackRow;
+use App\Assignments\Events\AssignmentsChanged;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\JournalCommands;
-use App\Events\Assignments\AssignmentsChanged;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\AgentStackRow;
 use App\Support\StackTransaction;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Events\PlanProgressChanged;

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\CommandRules\Commands\RestoreCommandRule;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\CommandRules\Data\ProposalReceipt;
-use App\Policies\ProcessAdministrationPolicy;
+use App\CommandRules\Policies\ProcessAdministrationPolicy;
 use App\Support\Command;
 
 /**

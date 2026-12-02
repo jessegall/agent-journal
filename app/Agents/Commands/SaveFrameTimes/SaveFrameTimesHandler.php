@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Commands\SaveFrameTimes;
 
 use App\Agents\Data\FrameSettlement;
+use App\Agents\Models\EngineFrameTime;
 use App\Bus\Contracts\CommandHandler;
 use App\Engine\EngineAccess;
-use App\Models\Agents\EngineFrameTime;
 use Illuminate\Support\Str;
 
 /**

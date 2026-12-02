@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Files;
 
-use App\Exceptions\PlaceUnavailable;
 use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
+use App\Files\Exceptions\PlaceUnavailable;
 use App\Navigation\Exceptions\FileOutsidePlaces;
 use App\Navigation\Exceptions\FilePathInvalid;
 use App\Navigation\Exceptions\FolderClosed;

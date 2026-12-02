@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Profiles\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\GivenSkill;
 use App\Http\View\Profiles\ProfileSkills;
 use App\Http\View\Skills\SkillRows;
-use App\Models\Profiles\Profile;
-use App\Models\Skills\ProfileSkill;
-use App\Resolvers\Resolver;
+use App\Profiles\Models\Profile;
 use App\Skills\Enums\SkillAccess;
+use App\Skills\Models\ProfileSkill;
 use Spatie\LaravelData\Optional;
 
 /**

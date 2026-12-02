@@ -8,13 +8,13 @@ use App\Agents\Data\AgentText;
 use App\CommandRules\Enums\AnalysisLimit;
 use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\ParseOutcome;
-use App\Exceptions\ShellGrammarStopped;
+use App\Http\Data\Redirect;
 use App\Processes\Data\ShellTree;
 use App\Processes\Data\Word;
 use App\Processes\Enums\ShellDialect;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\Data\TreeDiagnostic;
-use App\Web\Data\Redirect;
 
 /**
  * The tree of one analysis while it is built: every line read for it, the whole line and each substitution inside it,

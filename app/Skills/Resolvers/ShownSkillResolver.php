@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Skills\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Skills\SkillsRequest;
 use App\Http\View\Skills\SkillProfileAccess;
 use App\Http\View\Skills\SkillReader;
 use App\Http\View\Skills\SkillRows;
-use App\Models\Profiles\Profile;
-use App\Models\Skills\DisabledSkill;
-use App\Models\Skills\ProfileSkill;
-use App\Resolvers\Resolver;
+use App\Profiles\Models\Profile;
 use App\Skills\Contracts\SkillLookup;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\FrontMatter;
+use App\Skills\Models\DisabledSkill;
+use App\Skills\Models\ProfileSkill;
 use App\Support\MarkdownText;
 use Spatie\LaravelData\Optional;
 

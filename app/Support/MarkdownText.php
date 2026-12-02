@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Exceptions\TextLineTooLong;
-use App\Exceptions\TextMatchInvalid;
 use App\Skills\Exceptions\ContentMissing;
 use App\Skills\Exceptions\ContentTooLarge;
 use App\Skills\Exceptions\MarkdownInvalid;
-use App\Text\Exceptions\SectionMissing;
-use App\Text\Section;
+use App\Support\Exceptions\TextLineTooLong;
+use App\Support\Exceptions\TextMatchInvalid;
+use App\Support\Text\Exceptions\SectionMissing;
+use App\Support\Text\Section;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;

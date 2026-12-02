@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Access\Contracts;
 
 use App\Access\Data\PolicyDefinition;
+use App\Access\Exceptions\GrantNotRegistered;
 use App\Access\Exceptions\PolicyDefinitionConflict;
 use App\Agents\Enums\AccessType;
-use App\Exceptions\GrantNotRegistered;
 
 /**
  * Every policy Core and the domains register, with the accesses profile grants may name.

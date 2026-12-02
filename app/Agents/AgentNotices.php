@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Contracts\AgentNotices as AgentNoticesContract;
-use App\Events\Sessions\TurnWorkArrived;
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\AgentSession;
+use App\Sessions\Events\TurnWorkArrived;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**

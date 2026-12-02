@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Contracts\JournalAdmission;
+use App\Access\Models\User;
 use App\Assignments\Contracts\AutoAssignmentActivity;
-use App\Models\Access\User;
 use App\Support\ActorReference;
 
 /**

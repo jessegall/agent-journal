@@ -8,8 +8,8 @@ use App\Api\Processes\ImportProposalsPayload;
 use App\Bus\Attributes\Console\JournalRoute;
 use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\RunsApiPipelines;
-use App\Exceptions\FileMissing;
 use App\Files\Contracts\Files;
+use App\Files\Exceptions\FileMissing;
 use Illuminate\Console\Command;
 
 /**

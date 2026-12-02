@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Navigation\Layout;
 
+use App\Http\Creation\Exceptions\MissingFields;
 use App\Navigation\Enums\Icon;
 use App\Settings\Enums\ActionMethod;
-use App\Web\Creation\Exceptions\MissingFields;
 use Spatie\LaravelData\Optional;
 
 final class LayoutMenuItemDataFields

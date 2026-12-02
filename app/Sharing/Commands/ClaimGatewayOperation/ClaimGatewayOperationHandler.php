@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ClaimGatewayOperation;
 
-use App\Models\Sharing\ShareGatewayConfiguration;
-use App\Models\Sharing\ShareGatewayEndpoint;
-use App\Models\Sharing\ShareGatewayOperation;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayEndpoint;
+use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ClaimedGatewayOperation;
 use App\Sharing\Support\GatewayRuns;
 

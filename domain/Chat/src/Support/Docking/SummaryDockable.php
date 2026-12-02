@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
+use App\Http\Enums\Alignment;
+use App\Http\Enums\Emphasis;
 use App\Records\Data\RecordStanding;
 use App\Records\Data\RecordSummary;
 use App\Records\Data\SummaryLine;
-use App\Web\Enums\Alignment;
-use App\Web\Enums\Emphasis;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockPart;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Reads\Contracts;
 
-use App\Models\Runs\PartRun;
 use App\Processes\Data\CapturedChunk;
 use App\Processes\Data\PartEnd;
+use App\Processes\Models\PartRun;
 use App\Reads\Data\OutputPosition;
 
 /**

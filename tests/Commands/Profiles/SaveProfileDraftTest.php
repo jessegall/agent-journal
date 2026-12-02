@@ -6,15 +6,15 @@ namespace Tests\Commands\Profiles;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Models\Profiles\ProfileDraft;
-use App\Models\Profiles\ProfileDraftRevision;
-use App\Models\Profiles\ProfileRevision;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use App\Profiles\Data\DraftExpectations;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\CommandDirectory;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Models\ProfileDraft;
+use App\Profiles\Models\ProfileDraftRevision;
+use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileProposal;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Exceptions\InvalidScript;

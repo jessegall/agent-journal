@@ -8,7 +8,7 @@ use App\Bus\Attributes\Console\JournalRoute;
 use App\CommandRules\Enums\JournalRouteType;
 use App\Console\Concerns\ReadsActorText;
 use App\Console\Concerns\RunsApiPipelines;
-use App\Exceptions\InvalidActorText;
+use App\Support\Exceptions\InvalidActorText;
 use Domain\Plans\Api\AssignPlanWorkPayload;
 use Domain\Plans\Console\Concerns\ReportsPlanWork;
 use Illuminate\Console\Command;

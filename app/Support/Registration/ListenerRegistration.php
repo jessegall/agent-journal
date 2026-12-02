@@ -8,10 +8,10 @@ use App\Bus\Contracts\PipelineRunner;
 use App\Bus\ListenerDeclarations;
 use App\Bus\ListenerOwnership;
 use App\Bus\ListenerRegistry;
-use App\Pipes\CheckListenerPairs;
-use App\Pipes\ExpandGroupListeners;
-use App\Pipes\GateListenersByDomain;
-use App\Pipes\SeparateTransactionListeners;
+use App\Bus\Pipes\CheckListenerPairs;
+use App\Bus\Pipes\ExpandGroupListeners;
+use App\Bus\Pipes\GateListenersByDomain;
+use App\Bus\Pipes\SeparateTransactionListeners;
 
 /**
  * Runs the steps for discovering, checking and registering event listeners: the dispatcher's ordinary ones and the

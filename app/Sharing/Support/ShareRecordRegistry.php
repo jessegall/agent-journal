@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Exceptions\RecordUnavailable;
 use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\Shareable;
 use App\Records\Contracts\ShareRecordProvider;
@@ -12,6 +11,7 @@ use App\Records\Data\ShareRecordDefinition;
 use App\Records\Data\ShareRelation;
 use App\Records\Data\ShareRelationSet;
 use App\Records\Exceptions\InvalidRecordIdentity;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Sharing\Exceptions\ShareRecordInvalid;
 use App\Sharing\Exceptions\ShareRelationInvalid;
 use App\Sharing\Exceptions\UnknownShareRecordType;

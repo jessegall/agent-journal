@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\RunTaskCheck;
 
-use App\Exceptions\ProcessRunOfAnotherActor;
 use App\Processes\Contracts\ProcessRunLookup;
 use App\Support\ActorReference;
+use App\Support\Exceptions\ProcessRunOfAnotherActor;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskCheckRefused;
 use Domain\Tasks\Exceptions\TaskRunMissing;

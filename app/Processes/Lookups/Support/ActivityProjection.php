@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Lookups\Support;
 
-use App\Models\Runs\OutputChunk;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Data\PartActivity;
 use App\Processes\Enums\LifecycleStatus;
+use App\Processes\Models\OutputChunk;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use App\Processes\OutputRecorder;
 use App\Processes\StoredOutput;
 use Carbon\CarbonImmutable;

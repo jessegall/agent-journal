@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Assertions\Facts;
 
-use App\Models\Accounts\Account;
+use App\Accounts\Models\Account;
 use Tests\Support\Assertions\Contracts\Facts;
 
 /**

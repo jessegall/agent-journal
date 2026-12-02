@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Records;
 
-use App\Data\Pages\RecordCard;
-use App\Exceptions\UnknownLinkType;
-use App\Models\Records\Link;
+use App\Http\Pages\Data\RecordCard;
 use App\Records\Contracts\RecordLookup;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Contracts\RecordProviderRegistration;
 use App\Records\Exceptions\RecordProviderInvalid;
+use App\Records\Exceptions\UnknownLinkType;
+use App\Records\Models\Link;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
 use App\Support\Reflector;

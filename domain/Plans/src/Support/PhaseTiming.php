@@ -6,11 +6,11 @@ namespace Domain\Plans\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssignmentLookup;
-use App\Contracts\Work\ActorStackSessions;
+use App\States\Contracts\Work\ActorStackSessions;
 use App\Support\AssigneeIdentity;
 use App\Support\IdListPage;
-use App\Time\Contracts\VerificationTiming;
-use App\Time\Data\TimingVerdict;
+use App\Support\Time\Contracts\VerificationTiming;
+use App\Support\Time\Data\TimingVerdict;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;

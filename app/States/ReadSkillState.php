@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Data\AgentText;
-use App\Contracts\Events\Event;
-use App\Events\Skills\SkillRead;
-use App\Events\Skills\SkillReadAsked;
 use App\Skills\Contracts\SkillSessionEvent;
 use App\Skills\Data\PendingSkillRead;
 use App\Skills\Data\PendingSkillReads;
+use App\Skills\Events\SkillRead;
+use App\Skills\Events\SkillReadAsked;
 use App\States\Attributes\StateType;
 use App\States\Concerns\ToolBudgetDecisions;
+use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;

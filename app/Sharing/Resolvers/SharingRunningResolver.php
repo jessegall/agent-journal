@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Resolvers;
 
-use App\Models\Sharing\ShareInstallation;
-use App\Resolvers\Resolver;
+use App\Http\Pages\Resolver;
+use App\Sharing\Models\ShareInstallation;
 
 /**
  * Whether sharing runs now.

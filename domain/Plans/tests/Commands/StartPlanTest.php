@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
+use App\Access\Models\User;
 use App\Actors\Exceptions\ActorContextMissing;
-use App\Models\Access\User;
 use App\Support\StackTransaction;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Data\PlanFilters;

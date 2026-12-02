@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Mutations;
 
-use App\Models\Agents\AgentStackRow;
+use App\Agents\Models\AgentStackRow;
 use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Data\StackTarget;

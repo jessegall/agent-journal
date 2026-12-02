@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Profiles\Models;
+
+use App\Accounts\Events\ProfileRevisionRevoked;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Profiles\Data\ProfileKey;
+use App\Records\Contracts\ReadableModel;
+use App\Support\Eloquent\Concerns\InsertsAbsentRows;
+use App\Support\Eloquent\JournalModel;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * The exact retirement of one profile revision: sessions started from it are refused new turns, while sessions of an
+ * older revision that was never retired go on.
+ *
+ * @property string $id
+ * @property string $profile_key
+ * @property int $profile_revision
+ * @property CarbonImmutable $retired_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ *
+ * @mixin \Eloquent
+ */
+#[Table('profile_revision_retirements')]
+final class ProfileRevisionRetirement extends JournalModel implements ReadableModel
+{
+    use BoundedReads;
+    use InsertsAbsentRows;
+    use Linkable;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'profile_revision' => 'integer',
+            'retired_at' => 'immutable_datetime',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Retires the revision once and raises its revocation; retiring it again changes and raises nothing.
+     */
+    public static function create(ProfileKey $key, ProfileRevision $revision, CarbonImmutable $retiredAt): void
+    {
+        $retirement = new self();
+        $retirement->profile_key = $key->key;
+        $retirement->profile_revision = $revision->revision;
+        $retirement->retired_at = $retiredAt;
+
+        if ($retirement->insertIfAbsent()) {
+            $retirement->raise(new ProfileRevisionRevoked($key, $revision->revision, $revision->id));
+        }
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * Whether this revision of the profile was retired.
+     */
+    public static function isRetired(string $key, int $revision): bool
+    {
+        return self::query()->ofRevision($key, $revision)->exists();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The retirement of the profile's revision.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofRevision(Builder $query, string $key, int $revision): void
+    {
+        $query->where('profile_key', $key)->where('profile_revision', $revision);
+    }
+}

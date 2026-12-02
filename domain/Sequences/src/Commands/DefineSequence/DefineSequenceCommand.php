@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Commands\DefineSequence;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Projects\Contracts\ProjectCommand;
 use App\Projects\Data\ProjectOwner;
 use App\Support\Command;

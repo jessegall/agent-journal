@@ -8,7 +8,7 @@ use App\Api\Processes\OutputSummary;
 use App\Api\Processes\ReadOutputSummaryPayload;
 use App\Bus\Attributes\Dispatches;
 use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
-use App\Models\Runs\ProcessRun;
+use App\Processes\Models\ProcessRun;
 use App\Processes\OutputSummaries;
 
 /**

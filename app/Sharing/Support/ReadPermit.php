@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Exceptions\ReadPermitMissing;
+use App\Sharing\Exceptions\ReadPermitMissing;
 
 /**
  * What a valid share token allows within one request: reading the share at its scope version, named by a random

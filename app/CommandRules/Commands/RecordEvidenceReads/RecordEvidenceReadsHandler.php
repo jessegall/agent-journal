@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\CommandRules\Commands\RecordEvidenceReads;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\CommandRules\EvidenceRead;
-use App\Models\Runs\ProcessRun;
+use App\CommandRules\Models\EvidenceRead;
+use App\Processes\Models\ProcessRun;
 
 final readonly class RecordEvidenceReadsHandler implements CommandHandler
 {

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\OpenStopCheck;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Agents\Policies\AgentPolicy;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\AgentStackCommand;
-use App\Policies\AgentPolicy;
 use App\Sessions\Data\StopIdentity;
 use App\States\Data\StackTarget;
 use App\Support\Command;

@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings;
 
-use App\Exceptions\SettingsUnavailable;
-use App\Models\Records\SettingsRecord;
+use App\Records\Models\SettingsRecord;
 use App\Settings\Contracts\EnabledSettingsGroup;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingsDefinition;
@@ -19,6 +18,7 @@ use App\Settings\Declarations\EnumSetting;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
+use App\Settings\Exceptions\SettingsUnavailable;
 use App\Support\Storage\SettingsDocument;
 use BackedEnum;
 use Illuminate\Database\LostConnectionException;

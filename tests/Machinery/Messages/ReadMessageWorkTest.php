@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Messages;
 
-use App\Listeners\AssignReadMessageWork;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
-use App\Models\Messages\MessageHandling;
+use App\Messages\Listeners\AssignReadMessageWork;
+use App\Messages\Models\MessageHandling;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;

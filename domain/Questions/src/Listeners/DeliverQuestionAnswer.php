@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Listeners;
 
+use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
-use App\Contracts\Events\Listener;
 use Domain\Questions\Commands\DeliverWaitingQuestionAnswers\DeliverWaitingQuestionAnswersCommand;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Models\Question;

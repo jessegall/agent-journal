@@ -6,7 +6,7 @@ namespace App\Console\Concerns;
 
 use App\Api\Assignments\ConfigureAutoAssignmentPayload;
 use App\Api\Assignments\EnableAutoAssignmentPayload;
-use App\Exceptions\InvalidActorText;
+use App\Support\Exceptions\InvalidActorText;
 use Closure;
 
 /**

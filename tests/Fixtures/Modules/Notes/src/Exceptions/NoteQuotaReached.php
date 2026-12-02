@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Contracts\Refusals\CodedRefusal;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\Engine\Enums\RefusalCode;
 use RuntimeException;
 

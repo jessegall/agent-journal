@@ -6,8 +6,8 @@ namespace App\Support;
 
 use App\Bus\Contracts\CallerReceipts as CallerReceiptsContract;
 use App\Bus\Data\ReceiptAnswer;
+use App\CommandRules\Models\CommandReceipt;
 use App\CommandRules\ReceiptCallers;
-use App\Models\CommandRules\CommandReceipt;
 
 /**
  * The current caller's receipts from the command receipts table, read as the bus receipts the command.

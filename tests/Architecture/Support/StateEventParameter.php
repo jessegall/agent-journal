@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Contracts\Events\Event;
 use App\States\AgentState;
+use App\States\Contracts\Events\Event;
 use App\States\Declarations\StateMethods;
 use App\Support\Reflector;
 use PhpParser\Node\Name;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Hooks;
 
-use App\Contracts\Work\StackTransactionRunner;
+use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\AgentStacks;
 use App\States\Contracts\Work\AgentStacks as AgentStacksContract;
 use App\States\Contracts\Work\UserStack as UserStackContract;

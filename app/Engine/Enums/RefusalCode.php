@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Enums;
 
-use App\Contracts\Refusals\CodedRefusal;
-use App\Exceptions\ActorNotAllowed;
+use App\Access\Exceptions\ActorNotAllowed;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
 use Throwable;
 
 /**

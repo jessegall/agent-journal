@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RecordHeartbeat;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\Effect;
+use App\Agents\Policies\AgentPolicy;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\Effect;
 use App\Engine\Enums\CommandEffectType;
-use App\Policies\AgentPolicy;
 use App\Support\Command;
 
 /**

@@ -15,12 +15,12 @@ final class ModelCommandBoundaryTest extends TestCase
 {
     private const string COMMAND_IMPORT = '/^use (App\\\\Bus|App\\\\Contracts\\\\Bus|[A-Za-z\\\\]*\\\\Commands)\\\\/m';
 
-    private const string COMMAND_RECORDS = '/app/Models/CommandRules/';
+    private const string COMMAND_RECORDS = '/app/CommandRules/Models/';
 
     public function test_no_model_imports_from_the_bus_or_a_commands_namespace(): void
     {
         $models = array_filter(
-            DomainFiles::in([app_path('Models'), ...glob(base_path('domain/*/src/Models')) ?: []]),
+            DomainFiles::in([...glob(app_path('*/Models')) ?: [], ...glob(base_path('domain/*/src/Models')) ?: []]),
             fn (string $file) => ! str_contains($file, self::COMMAND_RECORDS),
         );
         $offending = array_values(array_filter(

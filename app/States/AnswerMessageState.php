@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Data\AgentText;
-use App\Events\Inboxes\InboxLeft;
-use App\Events\Messages\MessageSent;
-use App\Models\Messages\Message;
+use App\Inboxes\Events\InboxLeft;
+use App\Messages\Events\MessageSent;
+use App\Messages\Models\Message;
 use App\States\Attributes\StateType;
 use App\States\Concerns\ToolBudgetDecisions;
 use App\States\Contracts\Work\DurableState;

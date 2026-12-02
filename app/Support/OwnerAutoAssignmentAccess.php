@@ -7,14 +7,14 @@ namespace App\Support;
 use App\Access\Contracts\AgentAuthority;
 use App\Access\Contracts\JournalAdmission;
 use App\Access\Contracts\TargetAuthorizer;
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\Actor;
+use App\Actors\Exceptions\ActorUnavailable;
 use App\Assignments\Contracts\AutoAssignmentAccess;
+use App\Assignments\Exceptions\AssignmentRefused;
 use App\Assignments\Exceptions\AutoAssignmentRefused;
-use App\Exceptions\ActorNotAllowed;
-use App\Exceptions\ActorUnavailable;
-use App\Exceptions\AssignmentRefused;
-use App\Models\Records\AssignmentRecord;
-use App\Policies\AssignmentPolicy;
+use App\Assignments\Policies\AssignmentPolicy;
+use App\Records\Models\AssignmentRecord;
 
 /**
  * The owner reads and changes anyone's auto-assignments; a dispatching agent those of another agent, never its own or a

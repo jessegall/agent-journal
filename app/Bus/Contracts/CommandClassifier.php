@@ -6,7 +6,7 @@ namespace App\Bus\Contracts;
 
 use App\CommandRules\Data\Classification;
 use App\CommandRules\Data\CommandRule;
-use App\Exceptions\CommandRuleConflict;
+use App\CommandRules\Exceptions\CommandRuleConflict;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\ShellTree;
 

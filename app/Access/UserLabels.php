@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Access;
 
+use App\Access\Models\User;
 use App\Actors\Contracts\ActorLabelProvider;
 use App\Actors\Contracts\CurrentActor;
-use App\Models\Access\User;
 
 /**
  * Users' display names; every signed-in actor may see them, as it may see assignees' names.

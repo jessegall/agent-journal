@@ -6,7 +6,7 @@ namespace Domain\Tasks\Lookups;
 
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
-use App\Exceptions\RecordUnavailable;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\RecordIdentity;
 use Domain\Tasks\Enums\TaskRunStatus;
 use Domain\Tasks\Models\TaskRun;

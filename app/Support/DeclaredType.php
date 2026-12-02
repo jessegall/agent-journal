@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Engine\Enums\TypeShape;
-use App\Exceptions\TypeNotNamed;
+use App\Support\Exceptions\TypeNotNamed;
 use ReflectionIntersectionType;
 use ReflectionNamedType;
 use ReflectionType;
@@ -114,7 +114,7 @@ final readonly class DeclaredType
     }
 
     /**
-     * The one name of a named type, without its question mark, such as int or App\Models\Task.
+     * The one name of a named type, without its question mark, such as int or App\Agents\Models\Agent.
      *
      * @throws TypeNotNamed
      */

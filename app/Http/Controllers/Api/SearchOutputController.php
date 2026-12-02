@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Api\Processes\OutputMatches;
 use App\Api\Processes\SearchOutputPayload;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use App\Processes\StoredOutput;
 
 /**

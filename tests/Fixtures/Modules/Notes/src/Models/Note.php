@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Models;
 
 use App\Assignments\Contracts\Assignable;
-use App\Concerns\BoundedReads;
-use App\Concerns\HasNumber;
-use App\Concerns\Linkable;
-use App\Models\Agents\Agent;
-use App\Models\Support\BelongsToOneActor;
+use App\Mcp\Concerns\BoundedReads;
+use App\Support\Eloquent\Concerns\HasNumber;
+use App\Mcp\Concerns\Linkable;
+use App\Agents\Models\Agent;
+use App\Support\Eloquent\BelongsToOneActor;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;

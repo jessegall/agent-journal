@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine;
 
-use App\Contracts\Work\TickableState;
+use App\Agents\Models\AgentStackRow;
+use App\Engine\Contracts\Work\TickableState;
 use App\Engine\Data\ScanProgress;
 use App\Engine\Data\TickBatch;
 use App\Engine\Data\TickCandidate;
 use App\Engine\Exceptions\TickableStateMissing;
-use App\Models\Agents\AgentStackRow;
 use App\States\AgentState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Exceptions\StateSchemaUnknown;

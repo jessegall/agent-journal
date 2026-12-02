@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Contracts\Domains\ApiRegistrar;
+use App\Support\Contracts\Domains\ApiRegistrar;
 use Domain\Tasks\Http\Controllers\Api\CreateTaskController;
 use Domain\Tasks\Http\Controllers\Api\EditTaskController;
 use Domain\Tasks\Http\Controllers\Api\ListAssignedTasksController;

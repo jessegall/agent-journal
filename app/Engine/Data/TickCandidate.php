@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Data;
 
-use App\Contracts\Work\TickableState;
+use App\Engine\Contracts\Work\TickableState;
 use App\States\Data\StackTarget;
 use App\Support\References\WorkOccurrence;
 use Carbon\CarbonImmutable;

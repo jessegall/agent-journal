@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Access\Commands\DisableUser;
 
+use App\Access\Policies\EnvironmentAccessPolicy;
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\EnvironmentAccessPolicy;
+use App\Bus\Attributes\Authorize;
 use App\Support\Command;
 
 /**

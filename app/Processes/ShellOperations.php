@@ -12,10 +12,10 @@ use App\Agents\Enums\AccessType;
 use App\CommandRules\Data\Classification;
 use App\CommandRules\Data\PartClassification;
 use App\CommandRules\Enums\RedirectType;
+use App\Http\Data\Redirect;
 use App\Processes\Data\RuleOrigin;
 use App\Processes\Data\SyntaxOrigin;
 use App\Processes\Data\Word;
-use App\Web\Data\Redirect;
 
 /**
  * Turns the classification of one shell line into the operations an access policy decides: one per executable part,

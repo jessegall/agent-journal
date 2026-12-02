@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Problems\Commands\AskAboutProblem;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Attributes\Commands\RetainedActorRequestKey;
-use App\Policies\ProblemPolicy;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Problems\Data\ProblemHelpRecipient;
 use App\Problems\Data\ProblemVersion;
+use App\Problems\Policies\ProblemPolicy;
 use App\Support\Command;
 
 /**

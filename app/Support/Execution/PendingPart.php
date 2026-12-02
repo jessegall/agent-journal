@@ -8,11 +8,11 @@ use App\Bus\Contracts\Pipable;
 use App\CommandRules\Enums\StepType;
 use App\Pipelines\RunBuiltinPipeline;
 use App\Pipelines\RunExternalPartPipeline;
-use App\Pipes\Supervision\AssignVariables;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\PlanStep;
 use App\Processes\Data\PlanWord;
 use App\Processes\Execution\RunState;
+use App\Processes\Pipes\Supervision\AssignVariables;
 
 /**
  * One builtin or external part: its command substitutions run first, each output kept under its syntax node to stand

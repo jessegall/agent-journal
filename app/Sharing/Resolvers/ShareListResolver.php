@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Sharing\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\ShareListRequest;
 use App\Http\View\Sharing\ShareList;
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareGatewayConfiguration;
-use App\Resolvers\Resolver;
 use App\Sharing\Data\ShareRowData;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareGatewayConfiguration;
 
 /**
  * The owner's shares and proposals the Shares page's filters find, newest first, a page at a time, with their

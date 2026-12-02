@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\StartAgent\StartAgentCommand;
-use App\Exceptions\StartRefused;
-use App\Models\Agents\Agent;
+use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\Agent;
 use App\Profiles\Data\ProfileBase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

@@ -7,7 +7,7 @@ namespace App\Support;
 use App\Actors\Contracts\ActorInboxLookup;
 use App\Actors\Contracts\ActorLookup;
 use App\Assignments\Contracts\AssignmentProviders;
-use App\Models\Inboxes\Inbox;
+use App\Inboxes\Models\Inbox;
 use App\Records\Contracts\DestinationProvider;
 use App\Records\Contracts\Destinations;
 

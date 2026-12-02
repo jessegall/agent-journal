@@ -11,7 +11,7 @@ use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupComman
 use App\Assignments\Contracts\AssigneeLocks;
 use App\Assignments\Contracts\AssignmentDestinationLookup;
 use App\Assignments\Contracts\AssignmentProviders;
-use App\Policies\AssignmentRecipientPolicy;
+use App\Assignments\Policies\AssignmentRecipientPolicy;
 use App\Projects\Contracts\ProjectEdges;
 use App\Support\AssigneeIdentity;
 use App\Support\RecordIdentity;

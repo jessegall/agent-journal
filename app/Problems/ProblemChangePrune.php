@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Problems;
 
-use App\Models\Problems\ProblemChange;
+use App\Problems\Models\ProblemChange;
 use Carbon\CarbonImmutable;
 
 /**

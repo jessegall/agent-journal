@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Inspection;
 
 use App\Drivers\Hooks\Enums\AnswerType;
-use App\Models\Drivers\HookCall;
+use App\Drivers\Models\HookCall;
 use App\Support\Data\OptionalOrMissing;
 use App\Support\Storage\WalkStep;
 use Spatie\LaravelData\Attributes\DataCollectionOf;

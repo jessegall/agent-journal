@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Messages;
 
+use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Messages\Message;
-use App\Models\Messages\MessageReadEntry;
+use App\Messages\Models\Message;
+use App\Messages\Models\MessageReadEntry;
 use App\Support\ActorReference;
 
 /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
+use App\Agents\Models\Agent;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Models\Agents\Agent;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Support\AgentList;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\CommandRules;
 
-use App\Attributes\Rules\OutsideThePlaces;
+use App\CommandRules\Attributes\OutsideThePlaces;
 use App\CommandRules\Data\Images\PackageFileData;
 use App\CommandRules\Data\ScriptBinding;
 use App\CommandRules\Data\ScriptBody;

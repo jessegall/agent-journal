@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Access\Models\User;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
-use App\Models\Access\User;
 use App\Support\ActorReference;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;

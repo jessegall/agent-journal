@@ -7,11 +7,11 @@ namespace App\Pipelines;
 use App\Bus\Contracts\PipelineDefinition;
 use App\CommandRules\Execution\BuiltinCall;
 use App\Pipelines\Support\Step;
-use App\Pipes\Supervision\EndBuiltin;
-use App\Pipes\Supervision\QueuePart;
-use App\Pipes\Supervision\SkipStalePart;
-use App\Pipes\Supervision\StartBuiltin;
 use App\Processes\Execution\QueuedPart;
+use App\Processes\Pipes\Supervision\EndBuiltin;
+use App\Processes\Pipes\Supervision\QueuePart;
+use App\Processes\Pipes\Supervision\SkipStalePart;
+use App\Processes\Pipes\Supervision\StartBuiltin;
 use App\Support\Execution\PendingPart;
 use App\Support\Execution\StepOutcome;
 

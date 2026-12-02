@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Sharing\Enums;
 
+use App\Access\Models\User;
 use App\Actors\Exceptions\ActorProviderMissing;
 use App\Actors\SystemActor;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
 
 /**
  * Who an audit row shows as having acted, as the owner reads it: the owner, the requesting agent, the journal's own

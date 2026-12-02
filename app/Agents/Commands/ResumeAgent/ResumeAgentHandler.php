@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ResumeAgent;
 
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Exceptions\ModelMissing;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
+use App\Projects\Exceptions\ModelMissing;
 use App\Sessions\AgentSessions;
 use App\Sessions\Data\TurnRequest;
 

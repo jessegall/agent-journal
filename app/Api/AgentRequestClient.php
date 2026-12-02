@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Api;
 
-use App\Exceptions\ApiDeadlinePassed;
-use App\Exceptions\JournalUnreachable;
+use App\Api\Exceptions\ApiDeadlinePassed;
+use App\Api\Exceptions\JournalUnreachable;
 use App\Sessions\AgentClientSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;

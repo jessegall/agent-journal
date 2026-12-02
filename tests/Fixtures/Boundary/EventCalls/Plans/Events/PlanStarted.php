@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Boundary\EventCalls\Plans\Events;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 
 final readonly class PlanStarted implements Event
 {

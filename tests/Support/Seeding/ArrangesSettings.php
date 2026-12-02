@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Models\Records\SettingsRecord;
+use App\Records\Models\SettingsRecord;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingCommands;
 use App\Settings\Contracts\SettingsLookup;

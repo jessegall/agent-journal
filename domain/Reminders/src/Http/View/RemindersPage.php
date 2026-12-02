@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Http\View;
 
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use Domain\Reminders\Data\ReminderList;
 use Domain\Reminders\Resolvers\OwnRemindersResolver;
 use Spatie\LaravelData\Data;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\RecordUserHeartbeat;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Presence\UserPresence;
-use App\Time\Contracts\ServerClock;
+use App\Sessions\Models\UserPresence;
+use App\Support\Time\Contracts\ServerClock;
 
 final readonly class RecordUserHeartbeatHandler implements CommandHandler
 {

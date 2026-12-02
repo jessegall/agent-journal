@@ -11,9 +11,9 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\CommandRules\Enums\EvidenceSource;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
-use App\Models\Runs\RunOutcome;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\RunOutcome;
 use App\Processes\StoredOutput;
 
 /**

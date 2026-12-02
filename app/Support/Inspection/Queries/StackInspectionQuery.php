@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Inspection\Queries;
 
-use App\Models\Agents\AgentStackRow;
-use App\Models\Drivers\HookCall;
+use App\Agents\Models\AgentStackRow;
+use App\Drivers\Models\HookCall;
 use App\States\Data\StackTarget;
 use App\States\StackRestorer;
 use App\Support\Inspection\Contracts\StackInspectionQuery as StackInspectionQueryContract;

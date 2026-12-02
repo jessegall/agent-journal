@@ -9,7 +9,7 @@ use App\Access\Data\StartProfileAuthority;
 use App\Actors\Contracts\AgentTexts;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Data\AgentText;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
 use App\Bus\Data\CommandDecision;

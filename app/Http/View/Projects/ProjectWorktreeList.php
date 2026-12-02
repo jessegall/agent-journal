@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Projects;
 
-use App\Models\Projects\ProjectWorktree;
+use App\Projects\Models\ProjectWorktree;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

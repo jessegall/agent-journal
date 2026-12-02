@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Exceptions\StatementTimedOut;
 use App\Records\Contracts\RecordLookup;
 use App\Search\Contracts\RecordSearch as RecordSearchContract;
 use App\Search\Data\BufferedHit;
@@ -27,6 +26,7 @@ use App\Search\Exceptions\SearchRequestInvalid;
 use App\Search\Exceptions\SearchRestartRequired;
 use App\Search\Exceptions\SearchStateFull;
 use App\Search\Exceptions\SearchValueInvalid;
+use App\Search\Exceptions\StatementTimedOut;
 use App\Search\Exceptions\WorkBudgetSpent;
 use App\Search\Stored\StoredSearchHit;
 use App\Search\Stored\StoredSearchPage;

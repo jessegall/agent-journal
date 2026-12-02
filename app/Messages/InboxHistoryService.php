@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Messages;
 
 use App\Messages\Contracts\MessageParticipant;
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use Illuminate\Database\Eloquent\Collection;
 
 /**

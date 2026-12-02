@@ -6,14 +6,14 @@ namespace Tests\Commands\Sharing;
 
 use App\Access\Exceptions\SharingNotAllowed;
 use App\Bus\Contracts\CommandBus;
-use App\Models\Records\Link;
-use App\Models\Sharing\ShareGatewayConfiguration;
-use App\Models\Sharing\SharePreview;
 use App\Projects\Data\ProjectOwner;
 use App\Reads\Contracts\ReadMeter;
+use App\Records\Models\Link;
 use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Exceptions\SharePreviewRefused;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\SharePreview;
 use App\Sharing\Support\Gateways\GatewaySettings;
 use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\ShareBudget;

@@ -6,8 +6,8 @@ namespace App\Inboxes\Commands\JoinInbox;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\InboxAddresses;
-use App\Models\Inboxes\InboxMember;
-use App\Time\Contracts\ServerClock;
+use App\Inboxes\Models\InboxMember;
+use App\Support\Time\Contracts\ServerClock;
 
 /**
  * Attaches the actor to the inbox and moves the inbox's address to its new member set.

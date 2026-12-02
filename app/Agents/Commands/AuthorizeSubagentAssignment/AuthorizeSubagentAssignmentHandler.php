@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Agents\Commands\AuthorizeSubagentAssignment;
 
 use App\Agents\Exceptions\SubagentAssignmentRefused;
+use App\Agents\Models\Agent;
+use App\Agents\Models\SubagentAssignment;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\Agent;
-use App\Models\Agents\SubagentAssignment;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Messages\Message;
+use App\Inboxes\Models\InboxMember;
+use App\Messages\Models\Message;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 

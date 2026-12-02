@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Events\Links\LinkRemoved;
-use App\Events\Links\LinksRemoved;
+use App\Links\Events\LinkRemoved;
+use App\Links\Events\LinksRemoved;
 use Tests\Architecture\Support\EventRole;
 
 /**

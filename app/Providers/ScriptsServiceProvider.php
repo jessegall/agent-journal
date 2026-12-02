@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\CommandRules\Enums\SyntaxForm;
-use App\Concerns\LoadsCoreRoutes;
 use App\Processes\Contracts\StopPreparer;
 use App\Processes\Readers\ProfileLanguage;
 use App\Scripts\Contracts\ScriptChecks as ScriptChecksContract;
@@ -19,6 +18,7 @@ use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;
 use App\Scripts\ScriptStopPreparation;
 use App\Sessions\Contracts\ProfileLanguage as ProfileLanguageContract;
+use App\Support\Concerns\LoadsCoreRoutes;
 use App\Support\Keywords\CheckKeyword;
 use App\Support\Keywords\ConditionalKeyword;
 use App\Support\Keywords\RunKeyword;

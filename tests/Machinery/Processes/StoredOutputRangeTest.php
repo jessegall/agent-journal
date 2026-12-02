@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Machinery\Processes;
 
 use App\Bus\Contracts\CommandBus;
-use App\Models\Runs\PartRun;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Data\PartKey;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Models\PartRun;
 use App\Processes\StoredOutput;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

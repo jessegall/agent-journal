@@ -6,7 +6,7 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Lines\ReadSource;
 use App\Processes\Grammar\ListRead;
 

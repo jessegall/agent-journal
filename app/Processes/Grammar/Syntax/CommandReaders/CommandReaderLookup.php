@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Syntax\CommandReaders;
 
 use App\Bus\Contracts\CommandReader;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Pipelines\ReadKeywordFunctionPipeline;
 use App\Processes\Grammar\Pipelines\ReadNamedFunctionPipeline;
 use App\Processes\Grammar\Pipelines\ReadOptionStatementPipeline;

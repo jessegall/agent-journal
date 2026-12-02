@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Contracts;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 use App\Support\ActorReference;
 
 /**

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\SaveProfileDraft;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\ProfileDraftPolicy;
+use App\Bus\Attributes\Authorize;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Policies\ProfileDraftPolicy;
 use App\Scripts\Data\ScriptSource;
 use App\Support\Command;
 

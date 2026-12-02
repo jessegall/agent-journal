@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Reads\Contracts;
 
-use App\Contracts\Events\EventSource;
+use App\Support\Eloquent\Contracts\EventSource;
 use Illuminate\Database\Eloquent\Model;
 
 /**

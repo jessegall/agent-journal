@@ -18,7 +18,7 @@ use Tests\Support\ScanCache\FileScan;
  */
 final readonly class StackWriteScan implements FileScan
 {
-    public const string ROW = 'App\\Models\\Agents\\AgentStackRow';
+    public const string ROW = 'App\\Agents\\Models\\AgentStackRow';
 
     /**
      * The stack row's persisting methods, named only by the stack row.

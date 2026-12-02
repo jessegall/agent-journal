@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Agents\Models\AgentStackRow;
 use App\Bus\Contracts\StatePushes;
-use App\Models\Agents\AgentStackRow;
 use App\States\Data\StackTarget;
 use App\States\Mutations\StatePush;
 use Illuminate\Container\Attributes\Scoped;

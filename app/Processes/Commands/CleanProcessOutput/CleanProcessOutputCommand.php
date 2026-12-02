@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Commands\CleanProcessOutput;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\ProcessAdministrationPolicy;
+use App\Bus\Attributes\Authorize;
+use App\CommandRules\Policies\ProcessAdministrationPolicy;
 use App\Processes\Data\CleanPreview;
 use App\Support\Command;
 

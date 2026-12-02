@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
-use App\Models\CommandRules\EvidenceRead;
+use App\CommandRules\Models\EvidenceRead;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Data\PartKey;

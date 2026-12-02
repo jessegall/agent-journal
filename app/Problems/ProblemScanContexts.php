@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Problems;
 
-use App\Web\InstallationFaults;
+use App\Http\InstallationFaults;
 use Carbon\CarbonImmutable;
 
 /**

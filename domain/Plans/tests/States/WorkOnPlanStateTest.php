@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\States;
 
 use App\Agents\Data\AgentText;
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\AgentSession;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
 use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;

@@ -6,7 +6,7 @@ namespace Domain\Tasks\Support;
 
 use App\Agents\Contracts\SubagentWorkEvidence;
 use App\Agents\Data\SubagentEvidenceData;
-use App\Models\Agents\SubagentJob;
+use App\Agents\Models\SubagentJob;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Models\Task;

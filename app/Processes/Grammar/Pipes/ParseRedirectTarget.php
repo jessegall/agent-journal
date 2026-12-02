@@ -9,13 +9,13 @@ use App\Bus\Contracts\Pipe;
 use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\RedirectType;
 use App\CommandRules\Enums\TokenType;
-use App\Exceptions\ShellGrammarStopped;
+use App\Http\Data\Redirect;
 use App\Processes\Data\Word;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\RedirectParts;
 use App\Processes\Grammar\UnparsedRedirect;
 use App\Support\Syntax\TokenCursor;
-use App\Web\Data\Redirect;
 
 /**
  * A redirect operator with its target word or here-document, and the word whose substitutions are read as children:

@@ -6,10 +6,10 @@ namespace App\Mcp\Support;
 
 use App\Agents\AgentToolCallLogService;
 use App\Agents\Data\RecordedToolCall;
+use App\Agents\Models\AgentToolCall;
 use App\Bus\Contracts\Refusals\RefusalMapper;
 use App\Mcp\Contracts\McpCall as McpCallContract;
 use App\Mcp\Data\ToolResult;
-use App\Models\Agents\AgentToolCall;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
 use Closure;

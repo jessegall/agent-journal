@@ -17,7 +17,7 @@ use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\RequestKey;
 use App\Engine\EngineAccess;
 use App\Engine\Exceptions\EngineAccessRefused;
-use App\Models\Records\AssignmentRecord;
+use App\Records\Models\AssignmentRecord;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Tests\Support\CommitsHookRows;

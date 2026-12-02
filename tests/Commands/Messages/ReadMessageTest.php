@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Messages;
 
-use App\Events\Messages\MessageRead;
-use App\Exceptions\InboxUnavailable;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
-use App\Models\Inboxes\Inbox;
-use App\Models\Messages\MessageReadEntry;
+use App\Messages\Events\MessageRead;
+use App\Messages\Exceptions\InboxUnavailable;
+use App\Messages\Models\MessageReadEntry;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRows;

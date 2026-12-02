@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Sessions;
 
-use App\Models\Agents\AgentStackRow;
+use App\Agents\Models\AgentStackRow;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Support\DomainRegistry;
 use App\Support\Storage\FrameRecord;

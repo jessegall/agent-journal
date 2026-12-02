@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Projects;
 
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectExportRowData;
 use App\Projects\Resolvers\ListedProjectsResolver;

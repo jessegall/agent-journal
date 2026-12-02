@@ -7,7 +7,7 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\AuthorizeSubagentAssignment\AuthorizeSubagentAssignmentCommand;
 use App\Agents\Commands\CloseSubagentAssignment\CloseSubagentAssignmentCommand;
 use App\Agents\Exceptions\SubagentAssignmentRefused;
-use App\Models\Agents\SubagentAssignment;
+use App\Agents\Models\SubagentAssignment;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

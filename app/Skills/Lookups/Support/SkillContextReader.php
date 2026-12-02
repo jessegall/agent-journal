@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Skills\Lookups\Support;
 
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Drivers\Data\DriverKey;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
 use App\Profiles\Data\ProfileKey;
 use App\Sessions\Contracts\AgentLookup;
 use App\Sessions\Contracts\CurrentSession;

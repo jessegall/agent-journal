@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Plans\Support\States;
 
 use App\Agents\Data\AgentText;
-use App\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
+use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\InstructingState;

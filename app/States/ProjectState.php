@@ -6,8 +6,8 @@ namespace App\States;
 
 use App\Agents\Data\AgentText;
 use App\Agents\Enums\ProjectAccess;
-use App\Events\Connections\ProjectAccessChangeRequested;
-use App\Events\Connections\ProjectRemovalRequested;
+use App\Connections\Events\ProjectAccessChangeRequested;
+use App\Connections\Events\ProjectRemovalRequested;
 use App\States\Attributes\StateType;
 use App\States\Contracts\AcknowledgesContextLines;
 use App\States\Contracts\Work\PassiveState;

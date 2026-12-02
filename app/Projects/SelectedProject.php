@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
-use App\Exceptions\ModelMissing;
-use App\Models\Projects\Project;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Enums\ProjectSelectionType;
+use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Exceptions\ProjectNotChosen;
+use App\Projects\Models\Project;
 
 /**
  * The project a write of the journal's own records names: the selected one, or the journal's own project while every

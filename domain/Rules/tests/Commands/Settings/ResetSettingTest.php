@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Commands\Settings;
 
-use App\Models\Records\SettingsRecord;
+use App\Records\Models\SettingsRecord;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Enums\SettingsOutcome;

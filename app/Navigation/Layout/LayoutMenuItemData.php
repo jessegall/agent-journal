@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Navigation\Layout;
 
+use App\Http\Creation\Buildable;
 use App\Navigation\Enums\Icon;
 use App\Settings\Enums\ActionMethod;
-use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

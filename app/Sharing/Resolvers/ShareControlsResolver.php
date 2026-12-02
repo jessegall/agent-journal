@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Resolvers\Resolver;
+use App\Http\Pages\Resolver;
 use App\Sharing\Data\ShareControlsPartData;
 use App\Sharing\Support\ShareLinkReader;
 

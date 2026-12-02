@@ -6,8 +6,8 @@ namespace App\Support\Syntax;
 
 use App\Agents\Data\AgentText;
 use App\CommandRules\Enums\TokenType;
-use App\Exceptions\ShellGrammarStopped;
 use App\Processes\Data\Word;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Syntax\Token;
 
 /**

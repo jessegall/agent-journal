@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Exceptions\ReadPermitMissing;
-use App\Models\Sharing\Share;
+use App\Sharing\Exceptions\ReadPermitMissing;
 use App\Sharing\Exceptions\ShareLinkRefused;
+use App\Sharing\Models\Share;
 use App\Support\Registry;
 use Illuminate\Container\Attributes\Scoped;
 

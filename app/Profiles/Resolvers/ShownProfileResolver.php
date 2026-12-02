@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Profiles\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\ProfileDetail;
-use App\Models\Profiles\Profile;
-use App\Models\Profiles\ProfileRevision;
-use App\Resolvers\Resolver;
+use App\Profiles\Models\Profile;
+use App\Profiles\Models\ProfileRevision;
 use App\Sessions\Contracts\ProfileLookup;
 use App\Sessions\Contracts\ProfileRules;
 

@@ -7,7 +7,7 @@ namespace Domain\Questions\Support;
 use App\Actors\Contracts\AgentTexts;
 use App\Agents\Contracts\AgentNotices;
 use App\Agents\Data\AgentText;
-use App\Time\Contracts\ServerClock;
+use App\Support\Time\Contracts\ServerClock;
 use Domain\Questions\Models\QuestionAnswerNotice;
 
 /**

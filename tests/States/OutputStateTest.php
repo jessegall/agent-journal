@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
-use App\Events\Processes\OutputReadAcknowledged;
-use App\Events\Processes\ProcessOutputMoved;
-use App\Events\Processes\RunOutcomeRecorded;
 use App\Processes\Enums\RunLogicalResult;
+use App\Processes\Events\OutputReadAcknowledged;
+use App\Processes\Events\ProcessOutputMoved;
+use App\Processes\Events\RunOutcomeRecorded;
 use App\States\AgentState;
 use App\States\OutputState;
 use App\States\StartPayloads\OutputStart;

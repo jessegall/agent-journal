@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
-use App\Pipes\FinishTree;
-use App\Pipes\StartAnalysis;
+use App\Pipelines\Pipes\FinishTree;
+use App\Pipelines\Pipes\StartAnalysis;
 use App\Processes\Data\ShellTree;
 use App\Processes\Grammar\Pipelines\ReadSourcePipeline;
 use App\Support\Lines\ShellLine;

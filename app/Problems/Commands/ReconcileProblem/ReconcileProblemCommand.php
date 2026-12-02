@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Problems\Commands\ReconcileProblem;
 
-use App\Attributes\Commands\Entry;
+use App\Bus\Attributes\Entry;
 use App\Bus\Enums\CommandEntry;
 use App\Problems\Data\ProblemSubject;
 use App\Problems\ProblemScanContext;

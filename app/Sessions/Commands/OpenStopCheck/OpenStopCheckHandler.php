@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\OpenStopCheck;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Sessions\StopCheck;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\StopCheckStatus;
+use App\Sessions\Models\StopCheck;
 
 final readonly class OpenStopCheckHandler implements CommandHandler
 {

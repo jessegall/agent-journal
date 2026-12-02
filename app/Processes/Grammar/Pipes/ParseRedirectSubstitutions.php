@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Http\Data\Redirect;
 use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\Pipelines\ReadSubstitutionsPipeline;
 use App\Processes\Grammar\RedirectParts;
 use App\Processes\Grammar\SubstitutionsRead;
 use App\Processes\Grammar\UnparsedSubstitutions;
-use App\Web\Data\Redirect;
 
 /**
  * Reads the substitutions of a redirect through the substitutions pipeline.

@@ -12,13 +12,13 @@ use App\CommandRules\Data\ReaderApproval;
 use App\CommandRules\Exceptions\ReaderProofFailed;
 use App\CommandRules\Exceptions\ReaderProposalRefused;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
+use App\CommandRules\Models\ClassificationRule;
+use App\CommandRules\Models\CommandRequest;
+use App\CommandRules\Models\RuleProposal;
+use App\CommandRules\Models\RuleProposalRevision;
 use App\CommandRules\RuleApprovals;
-use App\Models\CommandRules\ClassificationRule;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\RuleProposal;
-use App\Models\CommandRules\RuleProposalRevision;
-use App\Models\Runs\ReaderProof;
-use App\Models\Runs\ReaderRevision;
+use App\Processes\Models\ReaderProof;
+use App\Processes\Models\ReaderRevision;
 use App\Processes\ReaderProofCheck;
 
 /**

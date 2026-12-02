@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
+use App\Access\Models\User;
+use App\Agents\Models\Agent;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\Enums\FixtureRefusalType;

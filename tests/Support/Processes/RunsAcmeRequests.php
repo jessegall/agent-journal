@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Processes;
 
+use App\Agents\Models\Agent;
 use App\CommandRules\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\CommandRules\Commands\ApproveSample\ApproveSampleCommand;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
@@ -17,16 +18,15 @@ use App\CommandRules\Data\ReaderApproval;
 use App\CommandRules\Data\ReaderDefinition;
 use App\CommandRules\Data\RecordRule;
 use App\CommandRules\Enums\RequestPauseReason;
-use App\Models\Agents\Agent;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\RuleProposal;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
+use App\CommandRules\Models\CommandRequest;
+use App\CommandRules\Models\RuleProposal;
 use App\Processes\Data\CapturedChunk;
 use App\Processes\Data\PartEnd;
 use App\Processes\Data\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunMode;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use App\Processes\OutputRecorder;
 use App\Records\Enums\RecordRole;
 use App\Support\ActorReference;

@@ -6,7 +6,7 @@ namespace App\Support;
 
 use App\Bootstrap\Exceptions\MalformedExports;
 use App\Bootstrap\ExportBuilder;
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 use Throwable;
 
 /**

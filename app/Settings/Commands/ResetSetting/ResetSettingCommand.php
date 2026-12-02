@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Settings\Commands\ResetSetting;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\SettingPolicy;
+use App\Bus\Attributes\Authorize;
 use App\Settings\Data\SettingReference;
 use App\Settings\Data\SettingsChange;
+use App\Settings\Policies\SettingPolicy;
 use App\Support\Command;
 
 /**

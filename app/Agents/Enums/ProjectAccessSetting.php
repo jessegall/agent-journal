@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Enums;
 
-use App\Models\Agents\AgentProjectGrant;
+use App\Agents\Models\AgentProjectGrant;
 
 /**
  * What the owner sets an agent's access to one project to: off, read only or writable. Off is no grant at all.

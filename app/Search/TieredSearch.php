@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Exceptions\StatementTimedOut;
 use App\Processes\Contracts\StatementDeadlines;
 use App\Records\Contracts\ReferenceRecognizer;
 use App\Search\Contracts\TieredSearch as TieredSearchContract;
@@ -18,6 +17,7 @@ use App\Search\Data\SearchResult;
 use App\Search\Data\SourcePosition;
 use App\Search\Data\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
+use App\Search\Exceptions\StatementTimedOut;
 use App\Search\Exceptions\WorkBudgetSpent;
 use App\Support\TextSearch;
 use Closure;

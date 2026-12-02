@@ -64,6 +64,11 @@ function main(array $paths): void
             continue;
         }
 
+        // An event says what happened; the group it joins, however few join it, is no name for it.
+        if (str_contains($only['name'], '\\Events\\')) {
+            continue;
+        }
+
         // A class that implements two contracts cannot carry both names; it keeps its own.
         $ownContracts = array_filter($only['implements'], fn (string $named) => isset($contracts[$named]));
 

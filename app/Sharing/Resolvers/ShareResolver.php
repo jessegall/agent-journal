@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sharing\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\ShareRequest;
-use App\Models\Sharing\Share;
-use App\Resolvers\Resolver;
+use App\Sharing\Models\Share;
 
 /**
  * The share the share page's address names, read once for the request however many of the page's parts ask for it.

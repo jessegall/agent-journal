@@ -6,8 +6,8 @@ namespace App\Access\StateEvents;
 
 use App\Access\Data\FrameGrant;
 use App\Actors\Contracts\CurrentActor;
-use App\Contracts\Events\Event;
 use App\Sessions\Contracts\AgentCallContext;
+use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\Support\AgentContext;
 use Closure;

@@ -9,8 +9,8 @@ use App\Access\Data\AdmissionRefusal;
 use App\Actors\Contracts\AgentTexts;
 use App\Api\Processes\AdmitLinePayload;
 use App\Api\Processes\LineAdmitted;
-use App\Exceptions\LineRefused;
 use App\Processes\Data\ExecutionContext;
+use App\Support\Exceptions\LineRefused;
 
 /**
  * Admits one line through the shell admission and answers the run it admitted, or refuses with why and what to do.

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\View\Skills;
 
-use App\Models\Profiles\Profile;
-use App\Models\Skills\DisabledSkill;
-use App\Models\Skills\ProfileSkill;
+use App\Profiles\Models\Profile;
 use App\Skills\Contracts\SkillLookup;
 use App\Skills\Data\SkillEntry;
 use App\Skills\Enums\SkillOrigin;
+use App\Skills\Models\DisabledSkill;
+use App\Skills\Models\ProfileSkill;
 use App\Skills\Shipped\JournalSkill;
 
 /**

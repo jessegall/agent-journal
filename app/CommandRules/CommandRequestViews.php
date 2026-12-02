@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\CommandRules;
 
 use App\Api\Processes\CommandRequestShown;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\RuleProposal;
-use App\Models\Runs\ReaderRevision;
+use App\CommandRules\Models\CommandRequest;
+use App\CommandRules\Models\RuleProposal;
+use App\Processes\Models\ReaderRevision;
 
 /**
  * A held command request of the current project as a call and a tool show it: its line, state, steps and next

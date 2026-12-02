@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Api\Contracts\Domains;
 
 use App\Api\Exceptions\ApiFailed;
-use App\Contracts\Domains\ApiPayload;
 use Spatie\LaravelData\Data;
 
 /**

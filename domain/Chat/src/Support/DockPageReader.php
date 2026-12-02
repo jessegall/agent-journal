@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Models\Inboxes\Inbox;
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\CardEncoder;
 use Domain\Chat\Contracts\Docking\DestinationGate;

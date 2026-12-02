@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
-use App\Exceptions\CrossProjectEdge;
 use App\Projects\Contracts\ProjectEdges as ProjectEdgesContract;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Exceptions\CrossProjectEdge;
 
 /**
  * The check before two records are joined, such as an agent and the record it is given: when both belong to a project

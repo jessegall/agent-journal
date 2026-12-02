@@ -6,12 +6,12 @@ namespace App\Bootstrap;
 
 use App\Bootstrap\Contracts\Domains\DomainAvailability as DomainAvailabilityContract;
 use App\Bootstrap\Exceptions\DomainNotFound;
-use App\Exceptions\SettingsUnavailable;
 use App\Settings\Contracts\SettingsSnapshot;
 use App\Settings\CurrentSettingsLookup;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\DisabledSettingsGroup;
 use App\Settings\Exceptions\SettingStorageInvalid;
+use App\Settings\Exceptions\SettingsUnavailable;
 use App\Settings\SettingRegistry;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;

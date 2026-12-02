@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Navigation\Exceptions;
 
-use App\Exceptions\ClientDeclarationError;
-
 /**
  * A declared key that is not a local key of its domain.
  */

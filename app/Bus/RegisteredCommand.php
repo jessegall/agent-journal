@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\Enums\CommandEntry;
 use App\Engine\Enums\CommandEffectType;

@@ -8,7 +8,7 @@ use App\Assignments\AutoAssignerDefinition;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Assignments\CandidatesDefinition;
-use App\Concerns\HasAssignables;
+use App\Support\Eloquent\Concerns\HasAssignables;
 use App\Support\Domain;
 use App\Support\Exports;
 

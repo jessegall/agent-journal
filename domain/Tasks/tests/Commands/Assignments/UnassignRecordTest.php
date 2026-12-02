@@ -8,7 +8,7 @@ use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Assignments\Commands\UnassignRecord\UnassignRecordCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\Models\Records\AssignmentRecord;
+use App\Records\Models\AssignmentRecord;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Tests\Support\CommitsHookRows;

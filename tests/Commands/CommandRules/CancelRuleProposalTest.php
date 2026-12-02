@@ -13,7 +13,7 @@ use App\CommandRules\Data\ProposedRule;
 use App\CommandRules\Enums\ProposalStatus;
 use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Exceptions\RuleProposalRefused;
-use App\Models\CommandRules\RuleProposal;
+use App\CommandRules\Models\RuleProposal;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

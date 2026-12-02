@@ -6,7 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\MarkSubagentOriginsDelivered\MarkSubagentOriginsDeliveredCommand;
 use App\Agents\Enums\SubagentOriginType;
-use App\Models\Agents\SubagentOrigin;
+use App\Agents\Models\SubagentOrigin;
 use App\Profiles\Data\DelegationPolicy;
 use App\Profiles\Data\ProfileBase;
 use Tests\Fixtures\Profiles\TestProposals;

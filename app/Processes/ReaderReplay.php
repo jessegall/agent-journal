@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ReaderRevision;
 use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Data\ReplayedOutput;
 use App\Processes\Declarations\VerificationContract;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ReaderRevision;
 
 /**
  * Replays a reader revision over every stream a part wrote, from its stored committed chunks, as a proof and an

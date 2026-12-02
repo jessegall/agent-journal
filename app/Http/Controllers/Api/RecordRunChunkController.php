@@ -8,8 +8,8 @@ use App\Api\Processes\ChunkStored;
 use App\Api\Processes\RecordRunChunkPayload;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
+use App\Processes\Models\ProcessRun;
 
 /**
  * Stores one piece of a part's output for the holder of the run's event key, once.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Projects;
 
 use App\Agents\Enums\ProjectAccess;
-use App\Events\Connections\ProjectRemovalRequested;
+use App\Connections\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\ProjectService;
 use App\States\Data\StackTarget;

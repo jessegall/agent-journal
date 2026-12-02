@@ -6,9 +6,9 @@ namespace Tests\Reads\Agents;
 
 use App\Agents\Data\AgentToolCallInput;
 use App\Agents\Data\AgentToolCallsInput;
-use App\Exceptions\ModelMissing;
 use App\Http\Loaders\Agents\AgentToolCallLoader;
 use App\Http\Loaders\Agents\AgentToolCallsLoader;
+use App\Projects\Exceptions\ModelMissing;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

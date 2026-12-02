@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Processes\Lookups\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Models\Runs\ProcessRun;
-use App\Models\Runs\RunOutcome;
 use App\Processes\Data\RunOutcomeSummaryData;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\RunOutcome;
 use PhpOption\Option;
 
 /**

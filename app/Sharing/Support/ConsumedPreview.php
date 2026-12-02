@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Models\Sharing\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Support\RecordIdentity;
 
 /**

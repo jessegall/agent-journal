@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Contracts\JournalAdmission;
+use App\Access\Models\User;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignee;
 use App\Assignments\Contracts\AssigneeProvider;
-use App\Exceptions\AssigneeUnavailable;
+use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Messages\Contracts\AdmittedRecipients;
-use App\Models\Access\User;
 use App\Support\AssigneeIdentity;
 use App\Support\AssigneeName;
 use App\Support\CursorPage;

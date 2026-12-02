@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Reflection\Concerns\ReadsDeclaredAttributes;
-use App\Reflection\DeclarationAttributes;
-use App\Reflection\DocComment;
+use App\Support\Reflection\Concerns\ReadsDeclaredAttributes;
+use App\Support\Reflection\DeclarationAttributes;
+use App\Support\Reflection\DocComment;
 use Closure;
 use PhpOption\None;
 use PhpOption\Option;

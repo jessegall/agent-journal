@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Concerns;
 
-use App\Exceptions\InvalidActorText;
+use App\Support\Exceptions\InvalidActorText;
 
 /**
  * The auto-assignment a command names by its actor and type arguments. The start decides who calls, never an option.

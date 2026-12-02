@@ -6,7 +6,7 @@ namespace App\Processes\Grammar;
 
 use App\Agents\Data\AgentText;
 use App\CommandRules\Enums\TokenType;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 
 /**
  * A function definition with its header stepped past and its body at the cursor; the definition becomes one

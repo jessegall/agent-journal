@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Resolvers;
 
-use App\Resolvers\Resolver;
+use App\Http\Pages\Resolver;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Http\Requests\SequenceRunsRequest;
 use Domain\Sequences\Lookups\Support\SequenceRunReader;

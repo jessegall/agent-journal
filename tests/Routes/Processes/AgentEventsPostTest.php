@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
-use App\Models\Agents\Agent;
-use App\Models\Runs\ProcessRun;
+use App\Agents\Models\Agent;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
+use App\Processes\Models\ProcessRun;
 use App\Support\ActorReference;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

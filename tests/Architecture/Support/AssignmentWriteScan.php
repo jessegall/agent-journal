@@ -20,8 +20,8 @@ use Tests\Support\ScanCache\FileScan;
 final readonly class AssignmentWriteScan implements FileScan
 {
     public const array MODELS = [
-        'App\\Models\\Records\\AssignmentRecord',
-        'App\\Models\\Records\\ClaimAuthorization',
+        'App\\Records\\Models\\AssignmentRecord',
+        'App\\Records\\Models\\ClaimAuthorization',
     ];
 
     /**

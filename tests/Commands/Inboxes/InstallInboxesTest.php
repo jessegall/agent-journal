@@ -8,7 +8,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Inboxes\BuiltInInboxes;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
-use App\Models\Inboxes\Inbox;
+use App\Inboxes\Models\Inbox;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

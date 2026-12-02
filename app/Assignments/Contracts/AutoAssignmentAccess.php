@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Assignments\Contracts;
 
 use App\Actors\Contracts\Actor;
+use App\Assignments\Exceptions\AssignmentRefused;
 use App\Assignments\Exceptions\AutoAssignmentRefused;
-use App\Exceptions\AssignmentRefused;
 use App\Support\ActorReference;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Exceptions\AutoAssignmentSizeInvalid;
+use App\Support\Exceptions\AutoAssignmentSizeInvalid;
 
 /**
  * An auto-assignment as it is enabled or configured: whose it is, the candidates it draws from and how many items of the type

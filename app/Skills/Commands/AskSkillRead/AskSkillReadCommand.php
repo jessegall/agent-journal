@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Skills\Commands\AskSkillRead;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\SkillPolicy;
+use App\Bus\Attributes\Authorize;
 use App\Skills\Data\AskedSkillReads;
+use App\Skills\Policies\SkillPolicy;
 use App\Support\Command;
 
 /**

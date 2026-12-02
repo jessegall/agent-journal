@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
-use App\Pipes\Run\NameAdmission;
 use App\Processes\Data\CommandReport;
+use App\Processes\Pipes\Run\NameAdmission;
 use App\Support\Run\RunStart;
 
 /**

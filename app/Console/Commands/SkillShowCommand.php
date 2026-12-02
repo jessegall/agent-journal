@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Exceptions\SkillKeyInvalid;
-use App\Exceptions\SkillSourceInvalid;
 use App\Skills\Contracts\SkillLookup;
 use App\Skills\Data\SkillKey;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
+use App\Skills\Exceptions\SkillKeyInvalid;
 use App\Skills\Exceptions\SkillMissing;
+use App\Skills\Exceptions\SkillSourceInvalid;
 use Illuminate\Console\Command;
 
 /**

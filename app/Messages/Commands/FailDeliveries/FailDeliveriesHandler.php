@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\FailDeliveries;
 
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\Agent;
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use App\Sessions\Enums\StartRefusalType;
 use Carbon\CarbonImmutable;
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
-use App\Resolvers\Resolver;
+use App\Http\Pages\Resolver;
 use App\States\AgentState;
 use App\Support\Command;
 use App\Support\Reflector;
@@ -123,7 +123,7 @@ enum FolderType: string
     {
         return match ($this) {
             self::States => 'a state (it extends AgentState)',
-            self::Resolvers => 'a resolver (it extends App\\Resolvers\\Resolver)',
+            self::Resolvers => 'a resolver (it extends App\\Http\\Pages\\Resolver)',
             self::Lookups => 'a lookup (it implements a contract)',
             self::Actions => 'an action (a final class that is no enum, exception or model)',
             self::Enums => 'an enum',

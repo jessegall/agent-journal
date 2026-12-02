@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\View;
 
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use Domain\Rules\Data\RuleFiltersData;
 use Domain\Rules\Data\RuleList;
 use Domain\Rules\Resolvers\RuleFiltersResolver;

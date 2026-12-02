@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Reads\Contracts;
 
-use App\Data\Pages\TextSections;
-use App\Data\Pages\TextVersionSummary;
+use App\Http\Pages\Data\TextSections;
+use App\Http\Pages\Data\TextVersionSummary;
 use App\Reads\Data\PageSize;
 use App\Support\RecordIdentity;
 use App\Support\TextPart;

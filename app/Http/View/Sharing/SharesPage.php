@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Sharing;
 
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use App\Sharing\Data\ShareFiltersData;
 use App\Sharing\Resolvers\ShareFiltersResolver;
 use App\Sharing\Resolvers\ShareListResolver;

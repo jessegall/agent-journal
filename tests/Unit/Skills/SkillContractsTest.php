@@ -6,7 +6,6 @@ namespace Tests\Unit\Skills;
 
 use App\Agents\Data\ProviderKey;
 use App\Drivers\Data\DriverKey;
-use App\Exceptions\SkillKeyInvalid;
 use App\Reads\Data\MarkdownPart;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Data\SkillAvailability;
@@ -15,6 +14,7 @@ use App\Skills\Data\SkillKey;
 use App\Skills\Data\SkillSection;
 use App\Skills\Data\StartProfile;
 use App\Skills\Enums\ConditionOutcome;
+use App\Skills\Exceptions\SkillKeyInvalid;
 use Tests\Support\TestActors;
 use Tests\Support\TestIds;
 use Tests\TestCase;

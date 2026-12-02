@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Navigation\Contracts;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 
 /**
  * A fact that changes what users see on their pages; Web's one listener receives every fact that implements it.

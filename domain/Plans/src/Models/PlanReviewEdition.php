@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Models;
 
-use App\Concerns\BoundedReads;
-use App\Concerns\Linkable;
-use App\Models\Support\JournalModel;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
+use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Events\PlanReviewEditionApproved;

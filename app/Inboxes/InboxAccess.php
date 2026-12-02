@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes;
 
 use App\Actors\Contracts\ActorLookup;
-use App\Exceptions\ActorUnavailable;
+use App\Actors\Exceptions\ActorUnavailable;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Data\InboxMembers;
 use App\Inboxes\Exceptions\InvalidInboxMembers;

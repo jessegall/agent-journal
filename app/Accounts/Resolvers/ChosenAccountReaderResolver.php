@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Accounts\Resolvers;
 
 use App\Accounts\AccountList;
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Profiles\AccountsRequest;
 use App\Http\View\Accounts\AccountReader;
-use App\Resolvers\Resolver;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Routing\Redirector;
 use Spatie\LaravelData\Optional;

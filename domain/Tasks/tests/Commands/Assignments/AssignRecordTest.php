@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands\Assignments;
 
+use App\Access\Models\User;
+use App\Agents\Models\AgentSession;
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\CommandRules\Enums\ReceiptStatus;
-use App\Exceptions\CrossProjectEdge;
-use App\Models\Access\User;
-use App\Models\Agents\AgentSession;
-use App\Models\Inboxes\Inbox;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Records\AssignmentRecord;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
+use App\Projects\Exceptions\CrossProjectEdge;
+use App\Records\Models\AssignmentRecord;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;

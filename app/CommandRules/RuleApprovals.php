@@ -13,16 +13,16 @@ use App\CommandRules\Data\OwnerApproval;
 use App\CommandRules\Data\ReaderApproval;
 use App\CommandRules\Exceptions\ApprovalRefused;
 use App\CommandRules\Exceptions\ClassificationRuleRefused;
+use App\CommandRules\Exceptions\CommandRuleConflict;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
 use App\CommandRules\Exceptions\RuleProposalRefused;
-use App\Events\Processes\RuleActivated;
-use App\Exceptions\CommandRuleConflict;
-use App\Models\CommandRules\ClassificationRule;
-use App\Models\CommandRules\RuleProposal;
-use App\Models\CommandRules\RuleProposalRevision;
-use App\Models\CommandRules\RuleRevision;
-use App\Models\Runs\ReaderProof;
+use App\CommandRules\Models\ClassificationRule;
+use App\CommandRules\Models\RuleProposal;
+use App\CommandRules\Models\RuleProposalRevision;
+use App\CommandRules\Models\RuleRevision;
 use App\Processes\Data\ProvenBranch;
+use App\Processes\Events\RuleActivated;
+use App\Processes\Models\ReaderProof;
 use App\Support\ActorReference;
 
 /**

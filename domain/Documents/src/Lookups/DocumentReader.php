@@ -11,7 +11,7 @@ use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
-use App\Text\TextPreview;
+use App\Support\Text\TextPreview;
 use Domain\Documents\Contracts\Documents\DocumentReader as DocumentReaderContract;
 use Domain\Documents\Data\DocumentReadCard;
 use Domain\Documents\Enums\PublicationView;

@@ -7,7 +7,7 @@ namespace Domain\Tasks\Lookups;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
-use App\Exceptions\RecordUnavailable;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\RecordIdentity;
 use Domain\Tasks\Models\Task;
 use Illuminate\Container\Attributes\Scoped;

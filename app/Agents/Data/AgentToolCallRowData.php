@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
-use App\Models\Agents\AgentToolCall;
+use App\Agents\Models\AgentToolCall;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

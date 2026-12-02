@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Skills\Commands\RefreshSkills;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Skills\SkillGeneration;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Data\GeneratedSkillData;
@@ -15,6 +14,7 @@ use App\Skills\Enums\GenerationStatus;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Lookups\SkillCatalogue;
+use App\Skills\Models\SkillGeneration;
 use App\Skills\SkillRegistry;
 use App\Skills\StoredSkillSource;
 use Illuminate\Contracts\Container\Container;

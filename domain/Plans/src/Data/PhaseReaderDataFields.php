@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
-use App\Web\Creation\Exceptions\MissingFields;
+use App\Http\Creation\Exceptions\MissingFields;
 use Spatie\LaravelData\Optional;
 
 final class PhaseReaderDataFields

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
+use App\Http\Data\Redirect;
 use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\Pipelines\ReadRedirectPipeline;
 use App\Processes\Grammar\SimpleCommandDraft;
 use App\Processes\Grammar\UnparsedRedirect;
-use App\Web\Data\Redirect;
 
 /**
  * Reads a redirect of a simple command through the redirect pipeline.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Stateless;
 
-use App\Concerns\HasStates;
+use App\Support\Eloquent\Concerns\HasStates;
 use App\Support\Domain;
 use App\Support\Exports;
 

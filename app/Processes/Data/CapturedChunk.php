@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Models\Runs\PartRun;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Models\PartRun;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Dto;
 

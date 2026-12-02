@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Assignments;
 
-use App\Models\Inboxes\InboxMember;
-use App\Models\Records\AssignmentRecord;
-use App\Models\Records\ClaimAuthorization;
+use App\Inboxes\Models\InboxMember;
+use App\Records\Models\AssignmentRecord;
+use App\Records\Models\ClaimAuthorization;
 use App\Support\Assignment;
 
 /**

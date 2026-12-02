@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareGatewayEndpoint;
-use App\Models\Sharing\ShareInstallation;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareGatewayEndpoint;
+use App\Sharing\Models\ShareInstallation;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

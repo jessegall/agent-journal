@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\StartSequence;
 
-use App\Exceptions\StackTargetRefused;
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\AgentSession;
+use App\States\Exceptions\StackTargetRefused;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Models\SequenceRun;
 

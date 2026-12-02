@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\States;
 
-use App\Events\Inboxes\InboxOpened;
+use App\Inboxes\Events\InboxOpened;
 use App\States\Exceptions\StateAnswerRefused;
 use App\States\KeptAnswerOrigin;
 use App\Support\Decisions\Decision;

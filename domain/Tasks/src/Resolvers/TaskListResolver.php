@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Projects\ProjectRowLabel;
-use App\Resolvers\Resolver;
 use Domain\Tasks\Contracts\TaskLookup;
 use Domain\Tasks\Data\TaskCard;
 use Domain\Tasks\Http\Requests\TasksRequest;

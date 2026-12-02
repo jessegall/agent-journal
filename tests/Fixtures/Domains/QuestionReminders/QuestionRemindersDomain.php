@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\QuestionReminders;
 
 use App\Bus\Contracts\CommandProvider;
-use App\Concerns\HasStates;
+use App\Support\Eloquent\Concerns\HasStates;
 use App\Records\Contracts\StateProvider;
 use App\Support\Domain;
 use App\Support\Exports;

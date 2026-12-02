@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Settings;
 
-use App\Models\Records\SettingsRecord;
 use App\Navigation\Contracts\GroupDeclaration;
+use App\Records\Models\SettingsRecord;
 use App\Settings\Contracts\CatalogueValue;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingsCatalogue as SettingsCatalogueContract;

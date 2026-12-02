@@ -7,7 +7,7 @@ namespace Domain\Rules\Tests\Commands;
 use App\Access\AccessSettings;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Events\Web\PageChanged;
+use App\Http\Events\PageChanged;
 use Domain\Rules\Commands\RemoveRule\RemoveRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleRemoved;

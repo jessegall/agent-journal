@@ -11,8 +11,8 @@ use Illuminate\Support\Str;
 
 /**
  * Every model's morph alias, the link type a row stores when it points at another row, worked out from where the model
- * lives and never written by hand: core.<area>.<model> for App\Models\<Area> and
- * core.<module>.<model> for App\<Module>\Models, and <domain>.<model> for the Models folder of a domain, in kebab case.
+ * lives and never written by hand: core.<subject>.<model> for App\<Subject>\Models, and <domain>.<model> for the
+ * Models folder of a domain, in kebab case.
  */
 final readonly class MorphAliases
 {
@@ -20,8 +20,6 @@ final readonly class MorphAliases
      * The folders of the core models, as ProjectCode reads them.
      */
     private const array CORE_FOLDERS = [
-        'app/Models',
-        'app/Models/*',
         'app/*/Models',
     ];
 

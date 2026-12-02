@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Bus\Answers\AnswerFrames;
-use App\Contracts\Work\StackTransactionRunner;
-use App\Events\Skills\SkillReadAsked;
+use App\Skills\Contracts\Work\StackTransactionRunner;
+use App\Skills\Events\SkillReadAsked;
 use App\States\Contracts\Work\AgentStacks;
 use App\States\Data\StackTarget;
 use App\States\ReadSkillState;

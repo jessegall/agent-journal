@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Scripts;
 
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use App\Profiles\Data\ProfileScriptData;
 use App\Scripts\Resolvers\ProfileScriptResolver;
 use App\Scripts\Resolvers\ScriptProfileKeyResolver;

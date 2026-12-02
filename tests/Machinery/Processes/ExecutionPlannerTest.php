@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Processes;
 
 use App\CommandRules\Enums\StepType;
-use App\Exceptions\ExecutionPlanRefused;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Data\PlanStep;
+use App\Processes\Exceptions\ExecutionPlanRefused;
 use App\Processes\ExecutionPlanner;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ClassifiesLines;

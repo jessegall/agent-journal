@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Actors;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
-use App\Exceptions\ActorNotAllowed;
+use App\Access\Exceptions\ActorNotAllowed;
 
 /**
  * The caller's authorizer fixed for a test: the caller is granted the listed accesses and nothing else.

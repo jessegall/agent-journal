@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ReadShare;
 
-use App\Attributes\Commands\Entry;
-use App\Attributes\Commands\RepeatableRead;
+use App\Bus\Attributes\Entry;
+use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Support\SharedPage;
 use App\Support\Command;

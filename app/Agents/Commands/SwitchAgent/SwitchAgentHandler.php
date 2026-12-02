@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\SwitchAgent;
 
+use App\Accounts\Models\Account;
 use App\Agents\AgentStopService;
 use App\Agents\Exceptions\SessionSettingRefused;
+use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
-use App\Exceptions\StartRefused;
-use App\Models\Accounts\Account;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
 use App\Sessions\AgentSessions;
 
 final readonly class SwitchAgentHandler implements CommandHandler

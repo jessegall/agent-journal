@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes\Lookups;
+
+use App\Processes\Contracts\StopEvidence as StopEvidenceContract;
+use App\Scripts\Data\StopCheckReference;
+use App\Scripts\Data\StopCheckResult;
+use App\Sessions\Models\StopCheck;
+use App\Support\Exceptions\StopCheckMissing;
+
+/**
+ * Reads a stop attempt of the current session and its results from the records the host's command stored.
+ */
+final readonly class StopEvidence implements StopEvidenceContract
+{
+    public function result(StopCheckReference $attempt): StopCheckResult
+    {
+        $record = StopCheck::query()
+            ->withResults()
+            ->findOr($attempt->attemptId, StopCheckMissing::throwing()->for($attempt->attemptId));
+
+        $statuses = [];
+        $summaries = [];
+
+        foreach ($record->results as $stopRecord) {
+            $statuses[$stopRecord->condition_key] = $stopRecord->status;
+            $summaries[$stopRecord->condition_key] = $stopRecord->summary;
+        }
+
+        return new StopCheckResult($record->status, $statuses, $summaries);
+    }
+}

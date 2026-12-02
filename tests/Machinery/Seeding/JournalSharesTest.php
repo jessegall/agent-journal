@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Models\Sharing\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use Carbon\CarbonImmutable;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

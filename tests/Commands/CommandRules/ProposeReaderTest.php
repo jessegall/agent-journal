@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
+use App\Agents\Models\Agent;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
 use App\CommandRules\Commands\ProposeReader\ProposeReaderCommand;
@@ -12,9 +13,8 @@ use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Exceptions\ReaderDefinitionInvalid;
 use App\CommandRules\Exceptions\ReaderProposalRefused;
-use App\Models\Agents\Agent;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\Runs\ReaderRevision;
+use App\CommandRules\Models\CommandRequest;
+use App\Processes\Models\ReaderRevision;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsCommand;

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
-use App\Pipes\Supervision\BuiltinChecks\RefuseCdWithSeveralFolders;
-use App\Pipes\Supervision\BuiltinChecks\RefuseEchoEscapes;
-use App\Pipes\Supervision\BuiltinChecks\RefusePrintfConversions;
-use App\Pipes\Supervision\BuiltinChecks\RefusePrintfWithoutFormat;
-use App\Pipes\Supervision\FinishBackground;
-use App\Pipes\Supervision\NotifyStop;
-use App\Pipes\Supervision\RunRootStep;
-use App\Pipes\Supervision\StartRun;
+use App\Processes\Pipes\Supervision\BuiltinChecks\RefuseCdWithSeveralFolders;
+use App\Processes\Pipes\Supervision\BuiltinChecks\RefuseEchoEscapes;
+use App\Processes\Pipes\Supervision\BuiltinChecks\RefusePrintfConversions;
+use App\Processes\Pipes\Supervision\BuiltinChecks\RefusePrintfWithoutFormat;
+use App\Processes\Pipes\Supervision\FinishBackground;
+use App\Processes\Pipes\Supervision\NotifyStop;
+use App\Processes\Pipes\Supervision\RunRootStep;
+use App\Processes\Pipes\Supervision\StartRun;
 use App\Support\Execution\PlannedRun;
 use App\Support\Execution\StepOutcome;
 

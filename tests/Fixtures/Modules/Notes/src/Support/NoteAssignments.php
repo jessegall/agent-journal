@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Modules\Notes\Support;
 
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
-use App\Exceptions\RecordUnavailable;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\RecordIdentity;
 use App\Projects\Data\ProjectOwner;
 use Illuminate\Container\Attributes\Scoped;

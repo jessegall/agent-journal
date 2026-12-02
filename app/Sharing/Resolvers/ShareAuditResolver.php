@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\ShareRequest;
-use App\Resolvers\Resolver;
 use App\Sharing\Data\ShareAuditData;
 use App\Sharing\Support\ShareAuditReader;
 

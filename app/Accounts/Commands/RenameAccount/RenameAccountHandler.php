@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\RenameAccount;
 
+use App\Accounts\Models\Account;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Accounts\Account;
 
 final readonly class RenameAccountHandler implements CommandHandler
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Models\Notifications\NotificationChange;
+use App\Notifications\Models\NotificationChange;
 use Carbon\CarbonImmutable;
 
 /**

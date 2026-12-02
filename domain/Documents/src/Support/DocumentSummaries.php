@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Exceptions\RecordUnavailable;
 use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Data\RecordSummary;
 use App\Records\Data\SummaryLine;
 use App\Records\Data\SummaryPage;
+use App\Records\Exceptions\RecordUnavailable;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
 

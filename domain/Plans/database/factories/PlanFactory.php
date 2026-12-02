@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Database\Factories;
 
-use App\Models\Projects\Project;
+use App\Projects\Models\Project;
 use App\Support\ActorReference;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;

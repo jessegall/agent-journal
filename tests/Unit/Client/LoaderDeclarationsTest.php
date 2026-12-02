@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Client;
 
-use App\Exceptions\ClientKeyRepeated;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\Loader;
 use App\Navigation\Exceptions\ClientResolverInvalid;
 use App\Support\ClientDeclarations;
+use App\Support\Exceptions\ClientKeyRepeated;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ClientDeclarations\Library\BorrowedAnswerLoader;
 use Tests\Fixtures\ClientDeclarations\Library\InputlessLoader;

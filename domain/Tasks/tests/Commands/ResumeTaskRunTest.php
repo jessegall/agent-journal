@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\Models\Agents\AgentSession;
-use App\Models\Records\AssignmentRecord;
 use App\Processes\Contracts\RunClaims;
+use App\Records\Models\AssignmentRecord;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;

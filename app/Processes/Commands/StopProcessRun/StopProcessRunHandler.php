@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Commands\StopProcessRun;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\Exceptions\StopRefused;
+use App\Processes\Models\ProcessRun;
 use App\Processes\ProcessAdministration;
 use App\Processes\RunOutcomes;
 

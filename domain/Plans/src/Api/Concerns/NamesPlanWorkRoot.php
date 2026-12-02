@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Api\Concerns;
 
+use App\Http\Exceptions\InvalidRecordReference;
 use App\Records\Contracts\RecordLookup;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
-use App\Web\Exceptions\InvalidRecordReference;
 use Domain\Plans\Models\Phase;
 use Illuminate\Support\Str;
 

@@ -6,14 +6,14 @@ namespace App\Settings;
 
 use App\Bus\Answers\AnswerFrames;
 use App\Bus\Contracts\CommandTransaction;
-use App\Events\Settings\SettingsChanged;
-use App\Exceptions\CommandTransactionMissing;
-use App\Models\Records\SettingsRecord;
+use App\Bus\Exceptions\CommandTransactionMissing;
+use App\Records\Models\SettingsRecord;
 use App\Settings\Contracts\Setting;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Enums\SettingTarget;
+use App\Settings\Events\SettingsChanged;
 use App\Settings\Exceptions\SettingDisabled;
 use App\Settings\Exceptions\SettingsConflict;
 use App\Settings\Exceptions\SettingStorageInvalid;

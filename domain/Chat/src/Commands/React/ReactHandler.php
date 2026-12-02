@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\React;
 
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ReactionRefused;
 use Domain\Chat\Support\Emoji;

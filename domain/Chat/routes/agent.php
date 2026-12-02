@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Contracts\Domains\ApiRegistrar;
+use App\Support\Contracts\Domains\ApiRegistrar;
 use Domain\Chat\Http\Controllers\Api\DockAddController;
 use Domain\Chat\Http\Controllers\Api\DockListController;
 use Domain\Chat\Http\Controllers\Api\DockRemoveController;

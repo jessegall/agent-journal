@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
-use App\Exceptions\RecordUnavailable;
 use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\ShareBudget;
 use App\Records\Contracts\ShareRecordProvider;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sessions\Contracts;
 
-use App\Exceptions\StackTargetRefused;
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
+use App\States\Exceptions\StackTargetRefused;
 use App\Support\HomeAgent;
 use Illuminate\Database\Eloquent\Builder;
 

@@ -8,8 +8,8 @@ use App\Api\Processes\MovedOutput;
 use App\Api\Processes\MoveOutputPayload;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Commands\MoveOutput\MoveOutputCommand;
+use App\Processes\Models\ProcessRun;
 
 /**
  * Moves the run on under its number for the observer whose wait ran out.

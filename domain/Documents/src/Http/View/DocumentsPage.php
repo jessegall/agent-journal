@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\View;
 
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Enums\LibraryTypeFilter;
 use Domain\Documents\Resolvers\DocumentDraftOfferResolver;

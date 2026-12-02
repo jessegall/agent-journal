@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Messages;
 
+use App\Agents\Models\AgentSession;
 use App\Messages\Enums\ReaderAction;
-use App\Models\Agents\AgentSession;
-use App\Models\Profiles\Profile;
-use App\Models\Profiles\ProfileRevision;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Models\Profile;
+use App\Profiles\Models\ProfileRevision;
 use App\Support\ActorReference;
 
 /**

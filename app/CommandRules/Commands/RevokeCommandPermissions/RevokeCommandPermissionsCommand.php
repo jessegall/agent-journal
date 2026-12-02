@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\CommandRules\Commands\RevokeCommandPermissions;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\CommandRules\Data\CommandPattern;
 use App\CommandRules\Enums\CommandClass;
-use App\Policies\ProcessAdministrationPolicy;
+use App\CommandRules\Policies\ProcessAdministrationPolicy;
 use App\Support\Command;
 
 /**

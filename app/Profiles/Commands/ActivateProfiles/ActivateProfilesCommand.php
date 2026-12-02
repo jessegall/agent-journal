@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\ActivateProfiles;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\ProfileAdministrationPolicy;
+use App\Bus\Attributes\Authorize;
 use App\Profiles\Data\DraftExpectations;
 use App\Profiles\Data\ProfileActivation;
+use App\Profiles\Policies\ProfileAdministrationPolicy;
 use App\Profiles\ProfileProposal;
 use App\Support\Command;
 

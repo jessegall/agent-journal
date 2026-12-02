@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Answers;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 
 /**
  * A handler's fact that publishes after the physical commit, in its place in the unit's one ordered stream. It is an

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Links;
 
-use App\Exceptions\UnknownLinkType;
+use App\Records\Exceptions\UnknownLinkType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 

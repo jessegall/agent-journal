@@ -6,10 +6,10 @@ namespace Tests\Architecture;
 
 use App\Bootstrap\CoreListenerFolders;
 use App\Bus\ListenerOwnership;
-use App\Listeners\BroadcastPageChange;
 use App\Navigation\Contracts\ClientUpdate;
-use App\Reflection\CatalogueReflectorFactory;
+use App\Navigation\Listeners\BroadcastPageChange;
 use App\Support\DomainRegistry;
+use App\Support\Reflection\CatalogueReflectorFactory;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Support\TimeLimits\TimeLimit;
 

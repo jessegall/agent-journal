@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Attributes\Commands\RetainedActorRequestKey;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use Carbon\CarbonImmutable;
 

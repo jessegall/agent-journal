@@ -8,7 +8,7 @@ use App\Pipelines\Exceptions\StepOutOfOrder;
 use App\Pipelines\Support\BuiltSteps;
 use App\Pipelines\Support\PipelineRunner;
 use App\Pipelines\Support\Step;
-use App\Reflection\CatalogueReflectorFactory;
+use App\Support\Reflection\CatalogueReflectorFactory;
 use Closure;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;

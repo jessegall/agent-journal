@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sharing;
 
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareGatewayConfiguration;
-use App\Models\Sharing\ShareGatewayEndpoint;
-use App\Models\Sharing\ShareGatewayOperation;
 use App\Sharing\Commands\ClaimGatewayOperation\ClaimGatewayOperationCommand;
 use App\Sharing\Commands\RecordGatewayHealth\RecordGatewayHealthCommand;
 use App\Sharing\Commands\RecordGatewayOutcome\RecordGatewayOutcomeCommand;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayEndpoint;
+use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ClaimedGatewayOperation;
 use App\Support\RecordIdentity;
 use Tests\Support\Entries\Attributes\TestsCommand;

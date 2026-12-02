@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Processes;
 
-use App\Models\Runs\OutputChunk;
-use App\Models\Runs\PartRun;
 use App\Processes\Commands\VerifyRestoredOutput\VerifyRestoredOutputCommand;
 use App\Processes\Enums\CaptureStatus;
+use App\Processes\Models\OutputChunk;
+use App\Processes\Models\PartRun;
 use App\Processes\OutputRecorder;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Entries\Attributes\TestsCommand;

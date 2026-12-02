@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Reads\Contracts;
 
-use App\Exceptions\TextVersionUnavailable;
-use App\Text\Data\TextVersion;
+use App\Reads\Exceptions\TextVersionUnavailable;
+use App\Support\Text\Data\TextVersion;
 
 /**
  * A record whose text can be read in versions, so a comment or a reader can point at an exact place in one version.

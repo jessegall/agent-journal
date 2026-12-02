@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartAgent;
 
+use App\Accounts\Models\Account;
 use App\Actors\Contracts\PersonalInboxProvisioner;
 use App\Agents\AgentCreation;
+use App\Agents\Exceptions\StartRefused;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
-use App\Exceptions\StartRefused;
-use App\Models\Accounts\Account;
 use App\Profiles\Data\ProfileKey;
 use App\Projects\Data\NoProject;
 use App\Sessions\AgentSessions;

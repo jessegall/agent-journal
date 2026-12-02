@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Machinery\Chat;
 
+use App\Access\Models\User;
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
 use App\Support\ActorReference;
 use App\Support\Command;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;

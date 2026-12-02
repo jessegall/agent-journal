@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Machinery\Hooks;
 
 use App\Actors\Contracts\ActorAttention;
-use App\Contracts\Events\Event;
 use App\Drivers\Hooks\Enums\AnswerType;
-use App\Models\Drivers\HookCall;
+use App\Drivers\Models\HookCall;
 use App\Providers\DomainEventServiceProvider;
+use App\States\Contracts\Events\Event;
 use App\Support\StackOperationDeadline;
 use App\Support\StackTransaction;
 use Domain\Tasks\Enums\TaskStatus;

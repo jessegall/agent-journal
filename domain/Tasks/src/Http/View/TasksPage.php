@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\View;
 
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use Domain\Tasks\Data\TaskFiltersData;
 use Domain\Tasks\Resolvers\OpenTaskResolver;
 use Domain\Tasks\Resolvers\TaskDraftOfferResolver;

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Api;
 
 use App\Agents\Data\RefusalAnswerData;
+use App\Api\Contracts\Domains\ApiPayload;
 use App\Api\Contracts\Domains\ApiSender as ApiSenderContract;
 use App\Api\Exceptions\AnswerUnreadable;
 use App\Api\Exceptions\ApiTooLarge;
 use App\Api\Exceptions\JournalUnavailable;
-use App\Contracts\Domains\ApiPayload;
 use App\Sessions\AgentClientSettings;
 use App\Support\CallKey;
 use Carbon\CarbonImmutable;

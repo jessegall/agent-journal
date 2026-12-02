@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Commands\EditMemory;
 
-use App\Exceptions\ModelMissing;
+use App\Projects\Exceptions\ModelMissing;
 use Domain\Memory\Commands\Support\MemoryCommandHandler;
 use Domain\Memory\Exceptions\MemoryRevisionChanged;
 use Domain\Memory\Models\Memory;

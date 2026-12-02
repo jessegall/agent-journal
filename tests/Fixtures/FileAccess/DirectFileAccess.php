@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\FileAccess;
 
-use App\Attributes\Rules\OutsideThePlaces;
+use App\CommandRules\Attributes\OutsideThePlaces;
 use App\Files\Enums\PlaceExemption;
 use FilesystemIterator;
 use Illuminate\Filesystem\Filesystem;

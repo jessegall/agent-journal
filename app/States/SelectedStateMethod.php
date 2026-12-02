@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\Contracts\AgentTexts;
-use App\Contracts\Events\Event;
 use App\Drivers\Hooks\Enums\AnswerType;
+use App\States\Contracts\Events\Event;
 use App\States\Declarations\StateMethod;
 use App\States\Frames\Frame;
 use App\Support\Decisions\Decision;

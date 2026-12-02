@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Exceptions\FileJsonInvalid;
-use App\Exceptions\FileMissing;
-use App\Exceptions\FileReadReentered;
-use App\Exceptions\FileUnreadable;
 use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
+use App\Files\Exceptions\FileJsonInvalid;
+use App\Files\Exceptions\FileMissing;
+use App\Files\Exceptions\FileReadReentered;
+use App\Files\Exceptions\FileUnreadable;
 use App\Files\Files;
 use App\Navigation\Exceptions\LinkLeavesPlace;
 use App\Support\Reflector;

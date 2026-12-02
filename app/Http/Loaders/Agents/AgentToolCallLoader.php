@@ -6,9 +6,9 @@ namespace App\Http\Loaders\Agents;
 
 use App\Agents\Data\AgentToolCallDetailData;
 use App\Agents\Data\AgentToolCallInput;
-use App\Exceptions\ModelMissing;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentToolCall;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentToolCall;
+use App\Projects\Exceptions\ModelMissing;
 use App\Support\ActorReference;
 
 /**

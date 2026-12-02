@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Links;
 
-use App\Exceptions\UnknownLinkType;
-use App\Models\Records\Link;
 use App\Records\Contracts\RecordLookup;
 use App\Records\Exceptions\InvalidRecordIdentity;
+use App\Records\Exceptions\UnknownLinkType;
+use App\Records\Models\Link;
 use App\Support\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -27,7 +27,7 @@ final class RecordLinksTest extends TestCase
             $this->expectException(InvalidRecordIdentity::class);
         }
 
-        new RecordIdentity('App\\Models\\Agents\\Agent', (string) Str::ulid());
+        new RecordIdentity('App\\Agents\\Models\\Agent', (string) Str::ulid());
     }
 
     private function records(): RecordLookup

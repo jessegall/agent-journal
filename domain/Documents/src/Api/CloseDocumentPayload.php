@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Api;
 
-use App\Attributes\Api\Endpoint;
-use App\Casts\CallKeyCast;
-use App\Contracts\Domains\ApiPayload;
+use App\Api\Attributes\Endpoint;
+use App\Api\Contracts\Domains\ApiPayload;
 use App\Processes\Enums\ApiEffect;
 use App\Processes\Enums\ReceiptOwner;
 use App\Support\CallKey;
+use App\Support\Casts\CallKeyCast;
 use App\Support\Transformers\CallKeyTransformer;
 use Domain\Documents\Api\Concerns\NamesDraft;
 use Spatie\LaravelData\Attributes\MapName;

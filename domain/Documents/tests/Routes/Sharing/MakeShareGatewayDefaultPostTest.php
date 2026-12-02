@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes\Sharing;
 
-use App\Models\Sharing\ShareGatewayConfiguration;
 use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use Domain\Documents\DocumentsDomain;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;

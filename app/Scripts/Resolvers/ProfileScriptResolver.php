@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Scripts\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileScriptData;
-use App\Resolvers\Resolver;
 use App\Sessions\Contracts\ProfileLanguage;
 
 /**

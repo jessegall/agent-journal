@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\FailTurn;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\AgentSession;
-use App\Models\Sessions\SessionTurn;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Models\SessionTurn;
 
 final readonly class FailTurnHandler implements CommandHandler
 {

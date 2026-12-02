@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Accounts\Commands\RemoveAccount;
 
 use App\Accounts\AccountLoginService;
+use App\Accounts\Models\Account;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Accounts\Account;
 
 final readonly class RemoveAccountHandler implements CommandHandler
 {

@@ -7,7 +7,7 @@ namespace Tests\Support;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Data\PolicyDefinition;
 use App\Access\Data\StartProfileAuthority;
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
 use App\Profiles\BuiltInAuthorizations;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;

@@ -6,8 +6,8 @@ namespace Tests\Routes\Processes;
 
 use App\CommandRules\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\CommandRules\Data\ApprovalReceipt;
-use App\Models\CommandRules\RuleProposal;
-use App\Models\CommandRules\RuleRevision;
+use App\CommandRules\Models\RuleProposal;
+use App\CommandRules\Models\RuleRevision;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

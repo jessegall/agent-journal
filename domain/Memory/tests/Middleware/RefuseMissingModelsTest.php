@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Tests\Middleware;
 
 use App\Bus\CommandMiddleware\RefuseMissingModels;
-use App\Exceptions\RecordUnavailable;
+use App\Records\Exceptions\RecordUnavailable;
 use Domain\Memory\Commands\RemoveMemory\RemoveMemoryCommand;
 use Domain\Memory\MemoryDomain;
 use Domain\Memory\Models\Memory;

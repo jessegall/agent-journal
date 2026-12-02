@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
-use App\Exceptions\StartRefused;
+use App\Agents\Exceptions\StartRefused;
 use App\Sessions\Commands\ReleaseStopHold\ReleaseStopHoldCommand;
 use App\States\Data\StackTarget;
 use App\States\StartPayloads\StopHoldStart;

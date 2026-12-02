@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Bus\Contracts\CommandBus;
-use App\Contracts\Events\Listener;
-use App\Events\Processes\ProcessRunWatched;
-use App\Models\Inboxes\Inbox;
-use App\Models\Runs\ProcessRun;
+use App\Bus\Contracts\Events\Listener;
+use App\Inboxes\Models\Inbox;
+use App\Processes\Events\ProcessRunWatched;
+use App\Processes\Models\ProcessRun;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Enums\ChatMessageType;

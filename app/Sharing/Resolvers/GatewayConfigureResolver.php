@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Resolvers;
 
-use App\Resolvers\Resolver;
+use App\Http\Pages\Resolver;
 use App\Sharing\Data\GatewayConfigurePartData;
 use App\Sharing\Support\ShareGatewayRegistry;
 

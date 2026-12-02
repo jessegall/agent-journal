@@ -6,7 +6,7 @@ namespace App\CommandRules\Commands\CancelCommandRequest;
 
 use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
-use App\Models\CommandRules\CommandRequest;
+use App\CommandRules\Models\CommandRequest;
 use App\Processes\ProcessAdministration;
 
 final readonly class CancelCommandRequestHandler implements CommandHandler

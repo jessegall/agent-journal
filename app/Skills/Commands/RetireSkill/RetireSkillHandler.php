@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Skills\Commands\RetireSkill;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Skills\Skill;
-use App\Models\Skills\SkillRevision;
 use App\Skills\Data\SkillRevisionResult;
+use App\Skills\Models\Skill;
+use App\Skills\Models\SkillRevision;
 use App\Skills\StoredSkillWrites;
 
 final readonly class RetireSkillHandler implements CommandHandler

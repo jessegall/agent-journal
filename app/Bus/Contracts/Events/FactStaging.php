@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts\Events;
 
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 
 /**
  * What a fact's release needs from the moment its command ran: captured while the command's admission is open, and

@@ -11,7 +11,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Bus\RequestKey;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
-use App\Models\Inboxes\Inbox;
+use App\Inboxes\Models\Inbox;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Data\SettingReference;
 use App\Settings\SettingRegistry;

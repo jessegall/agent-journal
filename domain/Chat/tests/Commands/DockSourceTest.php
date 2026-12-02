@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Access\Models\User;
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
-use App\Models\Inboxes\Inbox;
-use App\Models\Messages\Message;
+use App\Inboxes\Models\Inbox;
+use App\Messages\Models\Message;
 use App\Support\ActorReference;
 use App\Support\Command;
 use Domain\Chat\ChatDomain;

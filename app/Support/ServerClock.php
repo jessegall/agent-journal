@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Time\Contracts\ServerClock as ServerClockContract;
+use App\Support\Time\Contracts\ServerClock as ServerClockContract;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 

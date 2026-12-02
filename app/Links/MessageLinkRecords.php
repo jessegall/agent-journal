@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Links;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Data\Pages\RecordCard;
+use App\Http\Pages\Data\RecordCard;
 use App\Links\Concerns\ProvidesModelRecords;
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use App\Records\Contracts\RecordProvider;
 use App\Support\ActorReference;
 use App\Support\BoundedReadBuilder;

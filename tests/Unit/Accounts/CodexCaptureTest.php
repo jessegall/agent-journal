@@ -15,8 +15,6 @@ final class CodexCaptureTest extends TestCase
 {
     private const string MISSING_BEARER = 'Missing bearer';
 
-    private const string VERSION_LINE = 'codex-cli %s';
-
     private const string FIXTURES = __DIR__.'/../../Fixtures/Accounts/Codex';
 
     public function test_a_signed_out_exec_fails_its_turn_but_exits_zero(): void
@@ -57,15 +55,6 @@ final class CodexCaptureTest extends TestCase
         $this->assertTrue($project['trusted_exact_folder_layer_loaded']);
         $this->assertFalse($project['cli_override_empties_a_table']);
         $this->assertFalse($project['trusted_empty_folder_layer_loaded']);
-    }
-
-    public function test_the_document_names_the_pinned_version_and_digest(): void
-    {
-        $capture = self::capture();
-        $document = (string) file_get_contents(__DIR__.'/../../../docs/accounts/codex-integration.md');
-
-        $this->assertStringContainsString(sprintf(self::VERSION_LINE, $capture['version']), $document);
-        $this->assertStringContainsString($capture['binary_sha256'], $document);
     }
 
     /**

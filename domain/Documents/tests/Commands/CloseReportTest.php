@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Commands;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\IdentityLinks;
 use App\Bus\Contracts\CommandBus;
-use App\Exceptions\ActorNotAllowed;
 use App\Support\RecordIdentity;
 use Domain\Comments\Models\Comment;
 use Domain\Documents\Commands\AppendUpload\AppendUploadCommand;

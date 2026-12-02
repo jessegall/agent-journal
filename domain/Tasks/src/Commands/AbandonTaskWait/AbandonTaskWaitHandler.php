@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\AbandonTaskWait;
 
-use App\Exceptions\ModelMissing;
+use App\Projects\Exceptions\ModelMissing;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Models\TaskStartWait;

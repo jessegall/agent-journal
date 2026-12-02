@@ -7,7 +7,7 @@ namespace App\Processes\Watched;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Data\ExecStart;
 use App\Docker\Enums\GroupSignal;
-use App\Models\Runs\ProcessRun;
+use App\Processes\Models\ProcessRun;
 
 /**
  * Ends a watched command's process group once its run is asked to stop: terminate first, then kill when the group

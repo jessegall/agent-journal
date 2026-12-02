@@ -9,8 +9,8 @@ use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\CommandRuleRegistry;
 use App\CommandRules\Data\RuleBundle;
 use App\CommandRules\Exceptions\ApprovalRefused;
-use App\Events\Processes\BundleActivated;
-use App\Models\CommandRules\ModuleRuleBundle;
+use App\CommandRules\Models\ModuleRuleBundle;
+use App\Processes\Events\BundleActivated;
 use App\Projects\SelectedProject;
 use Generator;
 

@@ -6,7 +6,7 @@ namespace App\CommandRules\Commands\CancelRuleProposal;
 
 use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\Exceptions\RuleProposalRefused;
-use App\Models\CommandRules\RuleProposal;
+use App\CommandRules\Models\RuleProposal;
 
 final readonly class CancelRuleProposalHandler implements CommandHandler
 {

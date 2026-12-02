@@ -6,7 +6,7 @@ namespace App\Links;
 
 use App\Actors\Contracts\IdentityLinks as IdentityLinksContract;
 use App\Bus\Contracts\CommandTransaction;
-use App\Models\Records\Link;
+use App\Records\Models\Link;
 use App\Support\RecordIdentity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

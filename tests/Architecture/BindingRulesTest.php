@@ -47,7 +47,7 @@ final class BindingRulesTest extends TestCase
         'app/Bus/JournalCommands.php',
         'app/Http/Middleware/AuthenticateUser.php',
         'app/Engine/EnginePass.php',
-        'app/Listeners/RefreshOnSkillsChanged.php',
+        'app/Skills/Listeners/RefreshOnSkillsChanged.php',
         'app/Profiles/BuiltInStartProfiles.php',
     ];
 

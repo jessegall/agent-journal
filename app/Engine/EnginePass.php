@@ -15,7 +15,7 @@ use App\Reads\ReadMeter;
 use App\Support\ActorReference;
 use App\Support\ContainerScope;
 use App\Support\StackOperationDeadline;
-use App\Time\Contracts\MonotonicClock;
+use App\Support\Time\Contracts\MonotonicClock;
 use Closure;
 use Illuminate\Contracts\Foundation\Application;
 

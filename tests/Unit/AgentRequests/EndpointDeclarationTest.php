@@ -6,10 +6,10 @@ namespace Tests\Unit\AgentRequests;
 
 use App\Api\EndpointDeclarations;
 use App\Api\Exceptions\EndpointDeclarationInvalid;
-use App\Exceptions\CallKeyInvalid;
 use App\Processes\Enums\ApiEffect;
 use App\Processes\Enums\ReceiptOwner;
 use App\Support\CallKey;
+use App\Support\Exceptions\CallKeyInvalid;
 use Tests\Fixtures\AgentRequests\Invalid\ReadWithReceiptPayload;
 use Tests\Fixtures\AgentRequests\Invalid\WriteWithoutReceiptPayload;
 use Tests\Fixtures\AgentRequests\NoteAnswer;

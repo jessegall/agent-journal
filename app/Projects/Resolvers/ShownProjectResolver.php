@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Projects\Resolvers;
 
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentProjectChange;
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Connections\ProjectsRequest;
 use App\Http\View\Projects\ProjectAgentList;
 use App\Http\View\Projects\ProjectReader;
 use App\Http\View\Projects\ProjectWorktreeList;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentProjectChange;
-use App\Models\Projects\ProjectFolder;
-use App\Models\Projects\ProjectWorktree;
 use App\Projects\Data\ProjectData;
-use App\Resolvers\Resolver;
+use App\Projects\Models\ProjectFolder;
+use App\Projects\Models\ProjectWorktree;
 
 /**
  * The project the Projects page shows beside the list, the first when none was chosen, with its agents, its folder's

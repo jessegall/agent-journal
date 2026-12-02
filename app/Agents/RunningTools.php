@@ -6,7 +6,7 @@ namespace App\Agents;
 
 use App\Agents\Contracts\RunningTools as RunningToolsContract;
 use App\Agents\Data\ToolLine;
-use App\Models\Agents\AgentRunningTool;
+use App\Agents\Models\AgentRunningTool;
 use App\States\Data\StackTarget;
 
 /**

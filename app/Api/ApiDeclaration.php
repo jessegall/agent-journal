@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Api;
 
+use App\Api\Attributes\Endpoint;
+use App\Api\Attributes\InPath;
 use App\Api\Exceptions\EndpointDeclarationInvalid;
-use App\Attributes\Api\Endpoint;
-use App\Attributes\Api\InPath;
 use App\Support\Reflector;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Mappers\NameMapper;

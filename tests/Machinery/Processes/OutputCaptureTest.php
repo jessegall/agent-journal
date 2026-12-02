@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
-use App\Models\Runs\OutputChunk;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Data\CapturedChunk;
 use App\Processes\Data\PartEnd;
 use App\Processes\Data\PartKey;
@@ -15,6 +12,9 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\OutputStorageFailed;
 use App\Processes\Execution\SpawnedProcess;
 use App\Processes\ManifestCheck;
+use App\Processes\Models\OutputChunk;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use App\Processes\OutputRecorder;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;

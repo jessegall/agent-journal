@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PinMessage;
 
-use App\Exceptions\MessageMissing;
+use App\Support\Exceptions\MessageMissing;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Lookups\Support\MessagePinReader;
 use Domain\Chat\Models\MessagePin;

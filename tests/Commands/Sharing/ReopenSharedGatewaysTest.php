@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Commands\Sharing;
 
 use App\Bus\Enums\CommandEntry;
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareGatewayConfiguration;
-use App\Models\Sharing\ShareGatewayOperation;
 use App\Sharing\Commands\ReopenSharedGateways\ReopenSharedGatewaysCommand;
 use App\Sharing\Enums\GatewayOperationType;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayOperation;
 use App\Support\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsCommand;

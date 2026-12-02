@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
-use App\Exceptions\ProfileKeyInvalid;
-use App\Text\StableKey;
+use App\Profiles\Exceptions\ProfileKeyInvalid;
+use App\Support\Text\StableKey;
 use Spatie\LaravelData\Dto;
 
 /**

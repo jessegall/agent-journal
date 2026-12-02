@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Commands\RecordRunChunk;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Data\PartKey;
 use App\Processes\Exceptions\ChunkRefused;
 use App\Processes\Execution\RecordedRunEvents;
+use App\Processes\Models\ProcessRun;
 use App\Reads\Contracts\OutputRecorder;
 
 final readonly class RecordRunChunkHandler implements CommandHandler

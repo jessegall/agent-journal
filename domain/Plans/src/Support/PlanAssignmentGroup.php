@@ -6,8 +6,8 @@ namespace Domain\Plans\Support;
 
 use App\Assignments\AssignmentGroup;
 use App\Assignments\Exceptions\AssignmentGroupTooLarge;
-use App\Exceptions\RecordUnavailable;
 use App\Processes\Data\RecoveryCall;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\RecordIdentity;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;

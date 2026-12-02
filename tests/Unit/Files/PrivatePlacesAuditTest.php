@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Exceptions\FileMissing;
 use App\Files\Contracts\Files;
 use App\Files\Data\Depth;
 use App\Files\Data\FilePath;
 use App\Files\Data\FolderEntry;
 use App\Files\Enums\Place;
+use App\Files\Exceptions\FileMissing;
 use App\Navigation\Exceptions\FolderClosed;
 use App\Navigation\Exceptions\LinkLeavesPlace;
 use RuntimeException;

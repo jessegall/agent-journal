@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Ticks;
 
 use App\Bus\Contracts\Command;
-use App\Exceptions\TooManyTickCommands;
+use App\Support\Exceptions\TooManyTickCommands;
 
 /**
  * The commands one tick asks for, in the order they run; a tick asks for a few at most.

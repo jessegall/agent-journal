@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\PartEndType;
 use App\Processes\Execution\SpawnedProcess;
+use App\Processes\Models\ProcessRun;
 use Tests\Fixtures\Processes\CollectedOutput;
 use Tests\TestCase;
 

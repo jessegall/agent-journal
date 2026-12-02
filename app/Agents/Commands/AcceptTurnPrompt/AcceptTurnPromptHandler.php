@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\AcceptTurnPrompt;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Sessions\SessionTurn;
+use App\Sessions\Models\SessionTurn;
 
 final readonly class AcceptTurnPromptHandler implements CommandHandler
 {

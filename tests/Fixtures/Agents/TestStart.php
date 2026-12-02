@@ -6,8 +6,8 @@ namespace Tests\Fixtures\Agents;
 
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Api\SignedCall;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Profiles\StartProfilePin;
 use App\Sessions\Contracts\StartTransaction;
 use App\Sessions\States\Support\SessionStateLifecycle;

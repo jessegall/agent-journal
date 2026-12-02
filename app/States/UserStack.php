@@ -6,8 +6,8 @@ namespace App\States;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
-use App\Models\Agents\Agent;
-use App\Policies\AgentCleanupPolicy;
+use App\Agents\Models\Agent;
+use App\Agents\Policies\AgentCleanupPolicy;
 use App\States\Contracts\Work\UserStack as UserStackContract;
 use App\States\Data\StackTarget;
 

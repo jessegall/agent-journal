@@ -14,9 +14,8 @@ use App\CommandRules\Data\PermitLimits;
 use App\CommandRules\Data\PermittedLine;
 use App\CommandRules\Enums\ParseOutcome;
 use App\CommandRules\Exceptions\EvidencePermitRefused;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\EvidencePermit;
-use App\Models\Runs\ProcessRun;
+use App\CommandRules\Models\CommandRequest;
+use App\CommandRules\Models\EvidencePermit;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\RunAdmission;
 use App\Processes\Data\WaitDecision;
@@ -24,12 +23,13 @@ use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\PhaseTimingRefused;
+use App\Processes\Models\ProcessRun;
 use App\Projects\SelectedProject;
 use App\Support\ActorReference;
 use App\Support\StackTransaction;
 use App\Support\Syntax\TreeParser;
-use App\Time\Contracts\VerificationTiming;
-use App\Time\Data\TimingVerdict;
+use App\Support\Time\Contracts\VerificationTiming;
+use App\Support\Time\Data\TimingVerdict;
 
 /**
  * Issues evidence permits for known command lines and turns a used permit into an evidence-only run: the line is

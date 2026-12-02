@@ -6,6 +6,7 @@ namespace App\Api;
 
 use App\Api\Exceptions\ApiCancelled;
 use App\Api\Exceptions\ApiConflict;
+use App\Api\Exceptions\ApiRefused;
 use App\Api\Exceptions\ApiTooLarge;
 use App\Api\Exceptions\CallKeyConflict;
 use App\Api\Exceptions\CallKeyExpired;
@@ -20,9 +21,8 @@ use App\Api\Exceptions\OutcomeUnknown;
 use App\Api\Exceptions\ProfilesUnavailable;
 use App\Api\Exceptions\RecordNotFound;
 use App\Api\Exceptions\StaleContinuation;
-use App\Contracts\Refusals\ApiRefusal;
-use App\Exceptions\ApiRefused;
-use App\Exceptions\StateBlocked;
+use App\Api\Exceptions\StateBlocked;
+use App\Processes\Contracts\Refusals\ApiRefusal;
 use App\Support\Reflector;
 
 /**

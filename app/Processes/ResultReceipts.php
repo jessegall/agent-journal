@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Bus\Contracts\ResultReceipts as ResultReceiptsContract;
-use App\Models\Runs\ResultReceipt;
+use App\Processes\Models\ResultReceipt;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

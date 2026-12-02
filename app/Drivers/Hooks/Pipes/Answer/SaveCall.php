@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Pipes\Answer;
 
+use App\Agents\Models\PendingAgentMessage;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\RenderedCall;
 use App\Drivers\Hooks\DriverReply;
-use App\Models\Agents\PendingAgentMessage;
-use App\Models\Drivers\HookCall;
-use App\Models\Records\Link;
+use App\Drivers\Models\HookCall;
+use App\Records\Models\Link;
 use App\States\StateTypes;
 use App\Support\Storage\RecordedSteps;
 

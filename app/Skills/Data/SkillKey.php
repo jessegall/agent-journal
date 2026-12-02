@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
-use App\Exceptions\SkillKeyInvalid;
-use App\Text\StableKey;
+use App\Skills\Exceptions\SkillKeyInvalid;
+use App\Support\Text\StableKey;
 use Spatie\LaravelData\Dto;
 
 /**

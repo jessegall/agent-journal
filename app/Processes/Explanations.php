@@ -15,6 +15,7 @@ use App\CommandRules\Data\UnresolvedFact;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\RequestPauseReason;
+use App\Http\Data\Redirect;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\ExplainedNodeData;
 use App\Processes\Data\ExplanationData;
@@ -25,7 +26,6 @@ use App\Processes\Declarations\VerificationContract;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Support\Syntax\TreeParser;
-use App\Web\Data\Redirect;
 
 /**
  * Builds the explanation of a shell line from its syntax tree, the one builder later phases add classes and proposal

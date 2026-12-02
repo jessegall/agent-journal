@@ -8,7 +8,7 @@ use App\Files\Contracts\Files;
 use App\Files\Data\FilePath;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
-use App\Web\InstallationFaults;
+use App\Http\InstallationFaults;
 use Carbon\CarbonImmutable;
 use Mockery;
 use Psr\Log\LoggerInterface;

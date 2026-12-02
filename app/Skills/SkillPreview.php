@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
 use App\Skills\Conditions\Everyone;
 use App\Skills\Data\ExcludedSkill;
 use App\Skills\Data\SkillAgentSelection;

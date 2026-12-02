@@ -7,7 +7,7 @@ namespace App\Processes\Grammar\Pipes;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\CommandRules\Enums\TokenType;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\ListItems;
 use App\Support\Syntax\TokenCursor;
 

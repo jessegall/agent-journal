@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers\Membership;
 
+use App\Access\Models\User;
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Models\Agent;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
-use App\Models\Inboxes\InboxMember;
+use App\Inboxes\Models\InboxMember;
 use Domain\Chat\Data\ChatInput;
 use Domain\Chat\Support\ChatDirectory;
 use Illuminate\Http\RedirectResponse;

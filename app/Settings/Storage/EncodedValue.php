@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Storage;
 
-use App\Attributes\Rules\DecodesAnyJson;
+use App\CommandRules\Attributes\DecodesAnyJson;
 use JsonSerializable;
 use PhpOption\None;
 use PhpOption\Option;

@@ -6,7 +6,7 @@ namespace App\Agents;
 
 use App\Actors\Contracts\ActorVisibilityProvider;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

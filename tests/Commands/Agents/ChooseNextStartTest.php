@@ -6,7 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Accounts\Data\ChosenAccount;
 use App\Agents\Commands\ChooseNextStart\ChooseNextStartCommand;
-use App\Models\Agents\AgentStartChoice;
+use App\Agents\Models\AgentStartChoice;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

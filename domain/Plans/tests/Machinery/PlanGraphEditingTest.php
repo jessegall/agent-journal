@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Machinery;
 
-use App\Models\Access\User;
+use App\Access\Models\User;
 use App\Support\ActorReference;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\PlanGraphEditor;

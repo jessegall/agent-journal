@@ -6,8 +6,8 @@ namespace App\Agents\Commands\ChooseNextStart;
 
 use App\Accounts\Data\ChosenAccount;
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\ProfileAdministrationPolicy;
+use App\Bus\Attributes\Authorize;
+use App\Profiles\Policies\ProfileAdministrationPolicy;
 use App\Support\Command;
 
 /**

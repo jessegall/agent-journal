@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Web\Exceptions\InvalidRecordReference;
+use App\Http\Exceptions\InvalidRecordReference;
 use Illuminate\Support\Str;
 
 /**

@@ -11,7 +11,7 @@ use App\Agents\Data\SubagentResultData;
 use App\Agents\Enums\SubagentOriginType;
 use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Exceptions\SubagentMessageRefused;
-use App\Models\Agents\SubagentOrigin;
+use App\Agents\Models\SubagentOrigin;
 use App\Profiles\Data\DelegationPolicy;
 use App\Profiles\Data\ProfileBase;
 use Tests\Fixtures\Profiles\TestProposals;

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Shell;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Lookups\Support\NotificationChanges;
 use App\Notifications\Data\NotificationChangePage;
 use App\Notifications\Data\NotificationChangesInput;
+use App\Support\Lookups\Support\NotificationChanges;
 
 /**
  * What changed in the viewer's own notifications since a cursor; a cursor of another scope is refused as an invalid

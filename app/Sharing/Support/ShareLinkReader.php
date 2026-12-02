@@ -6,7 +6,7 @@ namespace App\Sharing\Support;
 
 use App\Access\Contracts\SharePolicy;
 use App\Actors\Contracts\Actor;
-use App\Models\Sharing\Share;
+use App\Sharing\Models\Share;
 use PhpOption\None;
 use PhpOption\Option;
 

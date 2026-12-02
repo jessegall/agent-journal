@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
-use App\Models\Agents\AgentSession;
+use App\Agents\Models\AgentSession;
 use JsonSerializable;
 use Spatie\LaravelData\Dto;
 

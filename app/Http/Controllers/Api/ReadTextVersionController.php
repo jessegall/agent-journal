@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Api\Text\ReadTextVersionPayload;
-use App\Data\Pages\TextVersionSummary;
+use App\Http\Pages\Data\TextVersionSummary;
 use App\Reads\Contracts\TextLookup;
 use App\Records\Contracts\RecordLookup;
 use App\Support\RecordReference;

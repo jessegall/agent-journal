@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Processes\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Processes\RunPageRequest;
-use App\Models\Runs\OutputAssessment;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Data\PartOutputData;
 use App\Processes\Data\ProblemData;
 use App\Processes\Data\RunWindowData;
 use App\Processes\Lookups\Support\RunSnapshotReader;
+use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use App\Processes\StoredOutput;
-use App\Resolvers\Resolver;
 
 /**
  * The run the run page names: its live snapshot, the tail of every stream of every part and the problems of each

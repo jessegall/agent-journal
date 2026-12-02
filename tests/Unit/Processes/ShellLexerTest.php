@@ -15,7 +15,7 @@ use App\Processes\Grammar\Syntax\LexedLine;
 use App\Processes\Grammar\Syntax\LexerScan;
 use App\Processes\Grammar\Syntax\ShellLexer;
 use App\Processes\Grammar\Syntax\Token;
-use App\Reflection\CatalogueReflectorFactory;
+use App\Support\Reflection\CatalogueReflectorFactory;
 use Tests\TestCase;
 
 /**

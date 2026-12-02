@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Projects\ProjectRowLabel;
-use App\Resolvers\Resolver;
 use Domain\Documents\Contracts\Reports\ReportLookup;
 use Domain\Documents\Http\Requests\ListRecordsRequest;
 use Domain\Documents\Http\View\LibraryList;

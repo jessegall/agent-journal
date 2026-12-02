@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Assignments;
 
+use App\Access\Models\User;
 use App\Actors\SystemActor;
+use App\Agents\Models\Agent;
 use App\Assignments\Contracts\AssignmentProviders;
-use App\Exceptions\AssignmentTypeUnavailable;
-use App\Models\Access\User;
-use App\Models\Agents\Agent;
+use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use Tests\TestCase;
 
 /**

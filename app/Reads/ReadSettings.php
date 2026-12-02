@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Reads;
 
-use App\Exceptions\ReadLimitInvalid;
+use App\Reads\Exceptions\ReadLimitInvalid;
 use Illuminate\Container\Attributes\Config;
 
 /**

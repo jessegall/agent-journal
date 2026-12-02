@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Concerns;
 
-use App\Exceptions\RecordUnavailable;
 use App\Records\Contracts\ShareBudget;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\ShareRecordCard;

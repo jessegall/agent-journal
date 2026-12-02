@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Agents\Jobs\RunSession;
-use App\Events\Sessions\SessionTurnPromptAccepted;
-use App\Events\Sessions\SessionTurnRecorded;
-use App\Events\Sessions\TurnWorkArrived;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStatus;
+use App\Sessions\Events\SessionTurnPromptAccepted;
+use App\Sessions\Events\SessionTurnRecorded;
+use App\Sessions\Events\TurnWorkArrived;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use App\States\TurnState;

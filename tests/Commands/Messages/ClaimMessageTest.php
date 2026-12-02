@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Messages;
 
-use App\Events\Messages\MessageClaimed;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Messages\Commands\ClaimMessage\ClaimMessageCommand;
 use App\Messages\Commands\HandleMessageRead\HandleMessageReadCommand;
 use App\Messages\Enums\ReaderAction;
-use App\Models\Messages\Message;
-use App\Models\Messages\MessageHandling;
-use App\Models\Messages\MessageReadEntry;
+use App\Messages\Events\MessageClaimed;
+use App\Messages\Models\Message;
+use App\Messages\Models\MessageHandling;
+use App\Messages\Models\MessageReadEntry;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;

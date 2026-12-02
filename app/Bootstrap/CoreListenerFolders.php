@@ -4,27 +4,28 @@ declare(strict_types=1);
 
 namespace App\Bootstrap;
 
+use App\Files\Data\FilePath;
+use App\Files\Data\FolderEntry;
+use App\Files\Enums\Place;
 use App\Support\ProjectCode;
 
 /**
- * Core's Listeners folder, app/Listeners, for the checked listener provider to discover.
+ * Core's Listeners folders, one in each subject of app (app/<Subject>/Listeners), for the checked listener provider to
+ * discover.
  */
 final readonly class CoreListenerFolders
 {
-    private const array FOLDERS = [
-        'Listeners',
-    ];
-
     /**
      * @return list<string>
      */
     public static function all(): array
     {
         $code = ProjectCode::ofProcess();
+        $folders = $code->folder(FilePath::in(Place::Project, 'app/*/Listeners'));
 
-        return array_map(
-            fn (string $folder) => $code->realPathOf($code->projectPathOf(dirname(__DIR__)."/{$folder}")),
-            self::FOLDERS,
-        );
+        return array_values(array_map(
+            fn (FolderEntry $entry) => $code->realPathOf($entry->path),
+            array_filter(iterator_to_array($folders, false), fn (FolderEntry $entry) => $entry->isFolder()),
+        ));
     }
 }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Sharing;
 
-use App\Exceptions\RecordUnavailable;
-use App\Models\Records\Link;
 use App\Projects\Data\ProjectOwner;
 use App\Reads\Contracts\ReadMeter;
+use App\Records\Exceptions\RecordUnavailable;
+use App\Records\Models\Link;
 use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Support\ShareBudget;
 use App\Sharing\Support\ShareRecordRegistry;

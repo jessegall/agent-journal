@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Attributes\Rules\DecodesAnyJson;
+use App\CommandRules\Attributes\DecodesAnyJson;
 use App\CommandRules\Data\OutputContract;
 use App\CommandRules\Data\ReaderDefinition;
 use App\CommandRules\Enums\FramingType;

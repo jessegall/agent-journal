@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Navigation\Exceptions;
 
-use App\Exceptions\ClientDeclarationError;
-
 /**
  * A class a declaration names to read, check, count or run an action that is not of the type the declaration needs.
  */

@@ -7,7 +7,7 @@ namespace App\Profiles\Data\Pages;
 use App\CommandRules\Data\CommandClassSet;
 use App\CommandRules\Data\RuleExample;
 use App\CommandRules\Data\RuleReference;
-use App\Models\CommandRules\RuleProposalRevision;
+use App\CommandRules\Models\RuleProposalRevision;
 use App\Processes\Declarations\VerificationContract;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

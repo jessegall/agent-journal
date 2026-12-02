@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Models\Records\SettingsRecord;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
+use App\Records\Models\SettingsRecord;
 use App\Scripts\Data\ScriptSource;
 use App\Settings\CoreSettings;
 use App\Settings\Exceptions\SettingsDocumentInvalid;

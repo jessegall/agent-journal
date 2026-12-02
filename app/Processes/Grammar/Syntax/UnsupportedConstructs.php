@@ -7,7 +7,7 @@ namespace App\Processes\Grammar\Syntax;
 use App\Agents\Data\AgentText;
 use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\TokenType;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\GrammarContext;
 

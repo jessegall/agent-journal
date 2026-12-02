@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Tests\Commands;
 
 use App\Bus\Enums\CommandEntry;
-use App\Models\Notifications\NotificationReceipt;
+use App\Notifications\Models\NotificationReceipt;
 use Domain\Questions\Commands\AskQuestion\AskQuestionCommand;
 use Domain\Questions\Commands\HideLeftInboxNotifications\HideLeftInboxNotificationsCommand;
 use Domain\Questions\Enums\QuestionType;

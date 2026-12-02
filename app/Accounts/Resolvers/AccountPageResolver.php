@@ -6,8 +6,8 @@ namespace App\Accounts\Resolvers;
 
 use App\Accounts\AccountList;
 use App\Accounts\Data\AccountListPageData;
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Profiles\AccountsRequest;
-use App\Resolvers\Resolver;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Routing\Redirector;
 

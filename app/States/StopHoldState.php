@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Events\Messages\MessageSent;
-use App\Events\Sessions\StopHoldReleased;
-use App\Models\Agents\Agent;
-use App\Models\Inboxes\InboxMember;
+use App\Agents\Models\Agent;
+use App\Inboxes\Models\InboxMember;
+use App\Messages\Events\MessageSent;
+use App\Sessions\Events\StopHoldReleased;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\SubjectState;

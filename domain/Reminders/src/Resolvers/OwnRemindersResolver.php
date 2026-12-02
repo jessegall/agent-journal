@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Resolvers;
 
-use App\Resolvers\Resolver;
+use App\Http\Pages\Resolver;
 use Domain\Reminders\Data\ReminderList;
 use Domain\Reminders\Http\Requests\RemindersRequest;
 use Domain\Reminders\Lookups\Support\ReminderReader;

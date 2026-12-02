@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Skills\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\View\Skills\SkillRow;
 use App\Http\View\Skills\SkillRows;
-use App\Resolvers\Resolver;
 
 /**
  * Every skill of the catalogue as the Skills page lists it.

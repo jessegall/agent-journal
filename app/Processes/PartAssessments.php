@@ -6,14 +6,14 @@ namespace App\Processes;
 
 use App\Bus\Answers\AnswerFrames;
 use App\CommandRules\ActiveRules;
-use App\Events\Processes\EvidenceFoundInvalid;
-use App\Models\Runs\OutputAssessment;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
-use App\Models\Runs\ReaderPosition;
-use App\Models\Runs\ReaderRevision;
 use App\Processes\Data\ApprovedPair;
 use App\Processes\Data\OutputProblem;
+use App\Processes\Events\EvidenceFoundInvalid;
+use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\ReaderPosition;
+use App\Processes\Models\ReaderRevision;
 
 /**
  * Assesses an ended part with the active approved pair of its operation: the reader replayed over the retained bytes

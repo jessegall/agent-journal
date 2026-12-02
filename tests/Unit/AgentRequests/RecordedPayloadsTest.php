@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\AgentRequests;
 
-use App\Exceptions\StateBlocked;
+use App\Api\Exceptions\StateBlocked;
 use App\Pipelines\RunSignedCallPipeline;
 use App\Pipelines\Support\PipelineRunner;
 use App\Processes\Data\CommandReport;

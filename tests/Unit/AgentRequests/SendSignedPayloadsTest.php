@@ -8,7 +8,7 @@ use App\Api\Contracts\Domains\ApiSender;
 use App\Api\Exceptions\AnswerUnreadable;
 use App\Api\Exceptions\ApiTooLarge;
 use App\Api\Exceptions\JournalUnavailable;
-use App\Exceptions\StateBlocked;
+use App\Api\Exceptions\StateBlocked;
 use App\Profiles\StartProfilePin;
 use App\Sessions\AgentClientSettings;
 use Illuminate\Http\Client\Request;

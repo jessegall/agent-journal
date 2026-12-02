@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Processes\RunPageRequest;
 use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Lookups\Support\RunOutcomeSummaries;
-use App\Resolvers\Resolver;
 
 /**
  * The safe summary of the run the outcome page names; none once the reader may no longer hear of it.

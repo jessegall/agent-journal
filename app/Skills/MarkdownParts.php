@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Exceptions\FileMissing;
-use App\Exceptions\FileUnreadable;
-use App\Exceptions\FolderMissing;
-use App\Exceptions\SkillSourceInvalid;
 use App\Files\Contracts\Files;
+use App\Files\Exceptions\FileMissing;
+use App\Files\Exceptions\FileUnreadable;
 use App\Navigation\Exceptions\FileOutsidePlaces;
 use App\Navigation\Exceptions\FilePathInvalid;
 use App\Navigation\Exceptions\FolderClosed;
@@ -20,9 +18,11 @@ use App\Skills\Data\SkillOwner;
 use App\Skills\Data\SkillSection;
 use App\Skills\Exceptions\ContentMissing;
 use App\Skills\Exceptions\ContentTooLarge;
+use App\Skills\Exceptions\FolderMissing;
 use App\Skills\Exceptions\MarkdownInvalid;
+use App\Skills\Exceptions\SkillSourceInvalid;
 use App\Support\MarkdownText;
-use App\Text\Section;
+use App\Support\Text\Section;
 use Illuminate\Support\Str;
 
 /**

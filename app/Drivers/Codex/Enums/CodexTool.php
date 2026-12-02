@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex\Enums;
 
-use App\Exceptions\UnsupportedHook;
+use App\Drivers\Exceptions\UnsupportedHook;
 
 /**
  * The Codex tools the adapter knows, by the names Codex 0.165.0 uses: running a shell command, writing to a background

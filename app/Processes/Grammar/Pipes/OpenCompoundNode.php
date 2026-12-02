@@ -6,7 +6,7 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\CommandRules\Enums\AnalysisLimit;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\CompoundParts;
 use App\Processes\Grammar\UnparsedCompound;
 

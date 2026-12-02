@@ -6,8 +6,8 @@ namespace Tests\Support\Seeding;
 
 use App\Actors\Contracts\CurrentActor;
 use App\CommandRules\Enums\ReceiptStatus;
+use App\CommandRules\Models\CommandReceipt;
 use App\CommandRules\ReceiptCallers;
-use App\Models\CommandRules\CommandReceipt;
 use PHPUnit\Framework\Assert;
 
 /**

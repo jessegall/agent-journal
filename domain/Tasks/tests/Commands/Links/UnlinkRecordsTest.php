@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Commands\Links;
 
 use App\Links\Commands\LinkRecords\LinkRecordsCommand;
 use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
-use App\Models\Records\Link;
+use App\Records\Models\Link;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Tests\Support\CommitsHookRows;

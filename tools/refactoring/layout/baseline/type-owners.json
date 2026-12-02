@@ -2754,7 +2754,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Text\\Section",
+        "class": "App\\Support\\Text\\Section",
         "owner": "core",
         "symbol": "Section",
         "module": "generated/types/core/index.ts"
@@ -2778,7 +2778,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Text\\Data\\TextAnchor",
+        "class": "App\\Support\\Text\\Data\\TextAnchor",
         "owner": "core",
         "symbol": "TextAnchor",
         "module": "generated/types/core/index.ts"

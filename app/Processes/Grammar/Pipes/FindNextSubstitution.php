@@ -9,7 +9,7 @@ use App\Bus\Contracts\Pipe;
 use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\ParseOutcome;
 use App\CommandRules\Enums\WordSegmentType;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Lines\ShellSource;
 use App\Processes\Grammar\PendingSegment;
 use App\Processes\Grammar\SubstitutionQueue;

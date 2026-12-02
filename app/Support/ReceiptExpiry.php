@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\CommandRules\Enums\ReceiptStatus;
-use App\Models\CommandRules\CommandReceipt;
+use App\CommandRules\Models\CommandReceipt;
 use Carbon\CarbonImmutable;
 
 /**

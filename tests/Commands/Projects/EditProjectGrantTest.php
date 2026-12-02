@@ -6,12 +6,12 @@ namespace Tests\Commands\Projects;
 
 use App\Agents\Enums\ProjectAccess;
 use App\Agents\Enums\ProjectAccessSetting;
-use App\Models\Agents\AgentProjectGrant;
-use App\Models\Projects\Project;
+use App\Agents\Models\AgentProjectGrant;
 use App\Projects\Commands\EditProjectGrant\EditProjectGrantCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Exceptions\ProjectInUse;
+use App\Projects\Models\Project;
 use App\States\Data\StackTarget;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;

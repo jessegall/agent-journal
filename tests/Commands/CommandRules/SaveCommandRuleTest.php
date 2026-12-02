@@ -19,7 +19,7 @@ use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\ProposalStatus;
 use App\CommandRules\Exceptions\ApprovalRefused;
 use App\CommandRules\Exceptions\ClassificationRuleRefused;
-use App\Models\CommandRules\RuleProposal;
+use App\CommandRules\Models\RuleProposal;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Support\Syntax\TreeParser;

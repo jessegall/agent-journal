@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
-use App\Pipes\NotifyAnswer;
-use App\Pipes\SendPayload;
+use App\Pipelines\Pipes\NotifyAnswer;
+use App\Pipelines\Pipes\SendPayload;
 use App\Processes\Data\CommandReport;
 use App\Processes\Data\PendingPayload;
 

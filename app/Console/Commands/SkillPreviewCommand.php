@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Exceptions\SkillKeyInvalid;
-use App\Exceptions\SkillSourceInvalid;
-use App\Models\Agents\Agent;
+use App\Agents\Models\Agent;
 use App\Skills\Contracts\SkillLookup;
 use App\Skills\Data\SkillAgentSelection;
 use App\Skills\Data\SkillKey;
@@ -15,7 +13,9 @@ use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillContextUnavailable;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
+use App\Skills\Exceptions\SkillKeyInvalid;
 use App\Skills\Exceptions\SkillMissing;
+use App\Skills\Exceptions\SkillSourceInvalid;
 use App\Skills\SkillAuthoringService;
 use App\Skills\SkillPreview;
 use Illuminate\Console\Command;

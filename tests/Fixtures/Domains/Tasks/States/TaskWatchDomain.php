@@ -8,7 +8,7 @@ use App\Access\Contracts\PolicyProvider;
 use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandProvider;
-use App\Concerns\HasStates;
+use App\Support\Eloquent\Concerns\HasStates;
 use App\Records\Contracts\StateProvider;
 use App\Support\Domain;
 use App\Support\Exports;

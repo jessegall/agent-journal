@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Contracts;
 
-use App\Exceptions\StatementTimedOut;
+use App\Search\Exceptions\StatementTimedOut;
 use Closure;
 
 /**

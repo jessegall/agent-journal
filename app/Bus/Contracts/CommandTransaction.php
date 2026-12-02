@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Exceptions\CommandTransactionMissing;
+use App\Bus\Exceptions\CommandTransactionMissing;
 use Illuminate\Database\Connection;
 
 /**

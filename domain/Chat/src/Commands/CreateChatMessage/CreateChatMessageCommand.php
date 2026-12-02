@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\CreateChatMessage;
 
-use App\Attributes\Commands\RepeatableRead;
+use App\Bus\Attributes\RepeatableRead;
 use App\Support\Command;
 use Domain\Chat\Enums\ChatMessageType;
 

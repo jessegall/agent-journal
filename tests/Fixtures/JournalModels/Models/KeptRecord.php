@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\JournalModels\Models;
 
-use App\Models\Support\JournalModel;
+use App\Support\Eloquent\JournalModel;
 
 /**
  * A model on the journal's base, which the check passes.

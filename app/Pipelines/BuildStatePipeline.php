@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
-use App\Pipes\StateLoading\ConvertPropertyValues;
-use App\Pipes\StateLoading\RestoreState;
 use App\States\AgentState;
+use App\States\Pipes\ConvertPropertyValues;
+use App\States\Pipes\RestoreState;
 use App\Support\StateLoading\StateArguments;
 
 /**

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Reminders\Lookups\Support;
 
 use App\Access\Contracts\CurrentAuthorizer;
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
-use App\Exceptions\ActorNotAllowed;
 use Domain\Reminders\Data\ReminderCard;
 use Domain\Reminders\Data\ReminderList;
 use Domain\Reminders\Models\Reminder;

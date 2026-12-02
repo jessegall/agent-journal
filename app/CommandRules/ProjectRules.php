@@ -6,9 +6,9 @@ namespace App\CommandRules;
 
 use App\Access\Exceptions\ClassificationUnavailable;
 use App\Actors\Contracts\AgentTexts;
-use App\Models\CommandRules\ClassificationRule;
-use App\Models\CommandRules\ModuleRuleBundle;
-use App\Models\CommandRules\RuleRevision;
+use App\CommandRules\Models\ClassificationRule;
+use App\CommandRules\Models\ModuleRuleBundle;
+use App\CommandRules\Models\RuleRevision;
 use Illuminate\Database\QueryException;
 
 /**

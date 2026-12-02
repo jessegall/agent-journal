@@ -6,12 +6,12 @@ namespace Domain\Plans\Tests\Unit\Domains;
 
 use App\Bus\Exceptions\InvalidListener;
 use App\Bus\ListenerOwnership;
-use App\Reflection\CatalogueReflectorFactory;
 use App\States\Declarations\StateMethods;
 use App\States\StateCatalog\StateTypeRegistry;
 use App\States\StateListenerDeclarations;
 use App\States\StateLoading\RegisteredStateType;
 use App\Support\DomainRegistry;
+use App\Support\Reflection\CatalogueReflectorFactory;
 use Domain\Plans\PlansDomain;
 use Tests\Fixtures\Hooks\Declarations\OwnerlessState;
 use Tests\Support\DomainBoot;

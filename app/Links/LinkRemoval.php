@@ -6,8 +6,8 @@ namespace App\Links;
 
 use App\Bus\Answers\AnswerFrames;
 use App\Bus\Contracts\CommandFacts;
-use App\Events\Links\LinksRemoved;
-use App\Models\Records\Link;
+use App\Links\Events\LinksRemoved;
+use App\Records\Models\Link;
 use App\Support\BoundedReadBuilder;
 use Illuminate\Database\Eloquent\Model;
 

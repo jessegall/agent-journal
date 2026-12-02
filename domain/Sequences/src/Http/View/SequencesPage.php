@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\View;
 
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use Domain\Sequences\Data\SequenceEditorPartData;
 use Domain\Sequences\Resolvers\ChosenSequenceResolver;
 use Domain\Sequences\Resolvers\NewestSequencesResolver;
-use Domain\Sequences\Resolvers\RunsOfferResolver;
+use Domain\Sequences\Resolvers\RunListOfferResolver;
 use Domain\Sequences\Resolvers\SequenceDraftOfferResolver;
 use Domain\Sequences\Resolvers\SequenceEditorResolver;
 use Domain\Sequences\Resolvers\SequenceIdResolver;
@@ -37,7 +37,7 @@ final class SequencesPage extends Data
         #[Resolver(SequenceDraftOfferResolver::class)]
         public readonly bool $canDraft,
         // Whether the caller may read every owner's runs, so the Runs view is offered.
-        #[Resolver(RunsOfferResolver::class)]
+        #[Resolver(RunListOfferResolver::class)]
         public readonly bool $canReadRuns,
         #[Resolver(SequenceIdResolver::class)]
         public readonly string|null $sequenceId,

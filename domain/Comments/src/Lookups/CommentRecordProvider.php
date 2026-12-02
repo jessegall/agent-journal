@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Lookups;
 
-use App\Data\Pages\RecordCard;
-use App\Exceptions\RecordUnavailable;
+use App\Http\Pages\Data\RecordCard;
 use App\Records\Contracts\RecordLookup;
 use App\Records\Contracts\RecordProvider;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\RecordIdentity;
 use Domain\Comments\Models\Comment;
 use Illuminate\Container\Attributes\Scoped;

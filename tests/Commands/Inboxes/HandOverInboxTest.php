@@ -6,7 +6,7 @@ namespace Tests\Commands\Inboxes;
 
 use App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Models\Inboxes\InboxMember;
+use App\Inboxes\Models\InboxMember;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;

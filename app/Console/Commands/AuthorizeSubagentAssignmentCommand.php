@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Agents\Commands\AuthorizeSubagentAssignment\AuthorizeSubagentAssignmentCommand as AuthorizeAssignment;
+use App\Agents\Models\SubagentAssignment;
 use App\Bus\Contracts\OwnerCommands;
-use App\Models\Agents\SubagentAssignment;
 use Illuminate\Console\Command;
 
 /**

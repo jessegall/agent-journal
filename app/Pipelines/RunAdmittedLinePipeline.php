@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
-use App\Pipes\Run\CheckPlanDigest;
-use App\Pipes\Run\NotifyPartResults;
-use App\Pipes\Run\NotifyRunEnd;
-use App\Pipes\Run\OpenRunChannel;
-use App\Pipes\Run\SuperviseRun;
 use App\Processes\Data\CommandReport;
+use App\Processes\Pipes\Run\CheckPlanDigest;
+use App\Processes\Pipes\Run\NotifyPartResults;
+use App\Processes\Pipes\Run\NotifyRunEnd;
+use App\Processes\Pipes\Run\OpenRunChannel;
+use App\Processes\Pipes\Run\SuperviseRun;
 use App\Support\Run\FetchedAdmission;
 
 /**

@@ -6,10 +6,10 @@ namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipelines\Support\Step;
-use App\Pipes\Run\AwaitInForeground;
-use App\Pipes\Run\FetchAdmission;
-use App\Pipes\Run\NotifyAlreadyStarted;
 use App\Processes\Data\CommandReport;
+use App\Processes\Pipes\Run\AwaitInForeground;
+use App\Processes\Pipes\Run\FetchAdmission;
+use App\Processes\Pipes\Run\NotifyAlreadyStarted;
 use App\Support\Run\FetchedAdmission;
 use App\Support\Run\ForegroundAttachment;
 use App\Support\Run\PendingAdmission;

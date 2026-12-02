@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Processes\Commands\CleanProcessOutput;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Runs\OutputChunk;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Data\CleanPreview;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Exceptions\CleanRefused;
+use App\Processes\Models\OutputChunk;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use App\Processes\OutputRecorder;
 use Illuminate\Contracts\Filesystem\Factory;
 

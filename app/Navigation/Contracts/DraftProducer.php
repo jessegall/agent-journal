@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Navigation\Contracts;
 
-use App\Data\Pages\DraftedRecordData;
+use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
 
 /**

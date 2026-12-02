@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Contracts\Domains\ApiRegistrar;
+use App\Support\Contracts\Domains\ApiRegistrar;
 use Domain\Memory\Http\Controllers\Api\EditMemoryController;
 use Domain\Memory\Http\Controllers\Api\ListMemoriesController;
 use Domain\Memory\Http\Controllers\Api\RemoveMemoryController;

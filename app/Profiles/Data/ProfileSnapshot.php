@@ -8,7 +8,7 @@ use App\Access\Contracts\Policy;
 use App\Access\Data\AccessDecision;
 use App\Access\Data\Operation;
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\ModelTier;

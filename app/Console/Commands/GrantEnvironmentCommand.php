@@ -6,9 +6,9 @@ namespace App\Console\Commands;
 
 use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
 use App\Access\Commands\RevokeEnvironmentAccess\RevokeEnvironmentAccessCommand;
+use App\Access\Models\User;
 use App\Bus\Contracts\OwnerCommands;
 use App\Messages\Enums\InboxPermission;
-use App\Models\Access\User;
 use Illuminate\Console\Command;
 
 final class GrantEnvironmentCommand extends Command

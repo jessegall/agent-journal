@@ -7,9 +7,9 @@ namespace App\CommandRules\Commands\ProposeReader;
 use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\Exceptions\ReaderDefinitionInvalid;
 use App\CommandRules\Exceptions\ReaderProposalRefused;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\RuleProposalRevision;
-use App\Models\Runs\ReaderRevision;
+use App\CommandRules\Models\CommandRequest;
+use App\CommandRules\Models\RuleProposalRevision;
+use App\Processes\Models\ReaderRevision;
 use App\Processes\ProcessAdministration;
 use App\Records\Enums\RecordRole;
 

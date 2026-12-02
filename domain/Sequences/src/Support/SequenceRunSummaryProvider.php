@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Support;
 
-use App\Exceptions\RecordUnavailable;
 use App\Processes\Enums\Tone;
 use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
@@ -12,6 +11,7 @@ use App\Records\Data\RecordStanding;
 use App\Records\Data\RecordSummary;
 use App\Records\Data\SummaryLine;
 use App\Records\Data\SummaryPeriod;
+use App\Records\Exceptions\RecordUnavailable;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Models\SequenceRun;

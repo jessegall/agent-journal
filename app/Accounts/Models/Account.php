@@ -1,0 +1,189 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Accounts\Models;
+
+use App\Accounts\Enums\SignInMethod;
+use App\Accounts\Events\AccountAdded;
+use App\Accounts\Events\AccountRemoved;
+use App\Accounts\Events\AccountRenamed;
+use App\Accounts\Events\AccountSignedIn;
+use App\Accounts\Events\AccountStartDefaultsChanged;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Records\Contracts\ReadableModel;
+use App\Support\Eloquent\Contracts\EventSource;
+use App\Support\Eloquent\JournalModel;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+/**
+ * An account of one driver that agents run on: its login is a file in the account's folder on the accounts volume,
+ * mounted read-only into its agents' containers.
+ *
+ * @property string $id
+ * @property string $driver
+ * @property string $label
+ * @property int $name_revision
+ * @property SignInMethod $sign_in_method
+ * @property string|null $start_model
+ * @property string|null $start_effort
+ * @property bool $is_start_default
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
+ *
+ * @mixin \Eloquent
+ */
+final class Account extends JournalModel implements EventSource, ReadableModel
+{
+    use BoundedReads;
+    use Linkable;
+
+    protected $attributes = [
+        'name_revision' => 1,
+        'is_start_default' => false,
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'sign_in_method' => SignInMethod::class,
+            'is_start_default' => 'boolean',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * A new account of the driver, signed in by the method, under the label it is first given.
+     */
+    public static function create(string $driver, string $label, SignInMethod $method): self
+    {
+        $account = new self();
+        $account->driver = $driver;
+        $account->label = $label;
+        $account->sign_in_method = $method;
+        $account->saveAndAssert();
+        $account->raise(new AccountAdded($account->id, $driver));
+
+        return $account;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * The owner gives the account another label.
+     */
+    public function rename(string $label): void
+    {
+        $this->label = $label;
+        $this->name_revision++;
+        $this->saveAndAssert();
+        $this->raise(new AccountRenamed($this->id, $this->driver));
+    }
+
+    /**
+     * The account was signed in again by the method; its login file was written anew.
+     */
+    public function signInAgain(SignInMethod $method): void
+    {
+        $this->sign_in_method = $method;
+        $this->saveAndAssert();
+        $this->raise(new AccountSignedIn($this->id, $this->driver));
+    }
+
+    /**
+     * The model and effort agents of this account start with, and whether it is its driver's default account.
+     */
+    public function setStartDefaults(string|null $model, string|null $effort, bool $isDefault): void
+    {
+        $this->start_model = $model;
+        $this->start_effort = $effort;
+        $this->is_start_default = $isDefault;
+        $this->saveAndAssert();
+        $this->raise(new AccountStartDefaultsChanged($this->id, $this->driver));
+    }
+
+    /**
+     * The owner removes the account; its login file goes with it.
+     */
+    public function remove(): void
+    {
+        $this->delete();
+        $this->raise(new AccountRemoved($this->id, $this->driver));
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The driver's default accounts: one, or none before the owner chose one.
+     *
+     * @return list<self>
+     */
+    public static function findDefaultsOf(string $driver): array
+    {
+        return array_values(self::query()->ofDriver($driver)->startDefault()->limit(10)->get()->all());
+    }
+
+    /**
+     * Every account, by label.
+     *
+     * @return list<self>
+     */
+    public static function findListed(): array
+    {
+        return array_values(self::query()->byLabel()->get()->all());
+    }
+
+    /**
+     * One page of the accounts, by label.
+     *
+     * @return LengthAwarePaginator<int, self>
+     */
+    public static function findListedPage(int $page, int $size): LengthAwarePaginator
+    {
+        return self::query()->byLabel()->paginate($size, ['*'], 'page', $page);
+    }
+
+    /**
+     * Whether any account exists to start an agent on.
+     */
+    public static function hasAny(): bool
+    {
+        return self::query()->exists();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The accounts in the order of their labels.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function byLabel(Builder $query): void
+    {
+        $query->orderBy('label');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofDriver(Builder $query, string $driver): void
+    {
+        $query->where('driver', $driver);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function startDefault(Builder $query): void
+    {
+        $query->where('is_start_default', true);
+    }
+}

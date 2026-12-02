@@ -11,12 +11,12 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\ResultReceipts;
 use App\CommandRules\ActiveRules;
 use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\Runs\OutputAssessment;
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
-use App\Models\Runs\RunOutcome;
+use App\CommandRules\Models\CommandRequest;
 use App\Processes\Data\OutputProblem;
+use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\RunOutcome;
 use App\Processes\Run\PartResult;
 
 /**

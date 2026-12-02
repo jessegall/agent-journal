@@ -7,9 +7,9 @@ namespace App\Agents\Commands\ReadSubagentResult;
 use App\Agents\Data\SubagentResultData;
 use App\Agents\Enums\SubagentOriginType;
 use App\Agents\Exceptions\SubagentMessageRefused;
+use App\Agents\Models\SubagentJob;
+use App\Agents\Models\SubagentOrigin;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Agents\SubagentJob;
-use App\Models\Agents\SubagentOrigin;
 use Carbon\CarbonImmutable;
 
 final readonly class ReadSubagentResultHandler implements CommandHandler

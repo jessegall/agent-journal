@@ -7,14 +7,14 @@ namespace App\Processes\Commands\StartProcess;
 use App\Access\Contracts\ShellAdmission;
 use App\Access\Data\AdmissionRefusal;
 use App\Agents\AgentTexts;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
-use App\Models\Agents\AgentSession;
-use App\Models\Runs\ProcessOutput;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\StartProcessRefused;
+use App\Processes\Models\ProcessOutput;
+use App\Processes\Models\ProcessRun;
 use App\Sessions\Contracts\CurrentSession;
 use Carbon\CarbonImmutable;
 

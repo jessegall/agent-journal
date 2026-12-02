@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Models\Requests\RequestLogEntry;
+use App\Http\Models\RequestLogEntry;
 use App\Reads\Contracts\ReadMeter;
 use App\Reads\Data\ReadCounts;
-use App\Requests\Data\RecordedRequest;
-use App\Requests\RequestLogRetention;
-use App\Requests\RequestMask;
+use App\Support\Requests\Data\RecordedRequest;
+use App\Support\Requests\RequestLogRetention;
+use App\Support\Requests\RequestMask;
 use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Debug\ExceptionHandler;

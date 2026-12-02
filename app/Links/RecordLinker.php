@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Links;
 
 use App\Bus\Contracts\CommandTransaction;
-use App\Models\Records\Link;
 use App\Records\Contracts\RecordLinker as RecordLinkerContract;
 use App\Records\Contracts\RecordLookup;
+use App\Records\Models\Link;
 use App\Support\RecordIdentity;
 use Illuminate\Database\Eloquent\Model;
 

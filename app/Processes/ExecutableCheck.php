@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Attributes\Rules\OutsideThePlaces;
+use App\CommandRules\Attributes\OutsideThePlaces;
 use App\Files\Enums\PlaceExemption;
 use App\Processes\Data\ExecutableBinding;
 use App\Processes\Data\ExecutableVerdict;

@@ -6,8 +6,8 @@ namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Pipelines\Support\Step;
-use App\Pipes\Supervision\RunNextSubstitution;
-use App\Pipes\Supervision\StartPart;
+use App\Processes\Pipes\Supervision\RunNextSubstitution;
+use App\Processes\Pipes\Supervision\StartPart;
 use App\Support\Execution\PendingPart;
 use App\Support\Execution\PendingStep;
 use App\Support\Execution\StepOutcome;

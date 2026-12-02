@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Models;
 
-use App\Concerns\BoundedReads;
-use App\Concerns\Linkable;
-use App\Models\Support\JournalModel;
-use App\Models\Support\ProjectOrGlobalMembership;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\ReadableModel;
+use App\Support\Eloquent\JournalModel;
+use App\Support\Eloquent\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Data\SequenceStep;
 use Domain\Sequences\Data\SequenceStepData;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use Domain\Chat\Commands\React\ReactCommand;
 use Domain\Chat\Exceptions\ReactionRefused;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;

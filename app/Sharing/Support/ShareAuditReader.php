@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Models\Sharing\Share;
-use App\Models\Sharing\ShareAudit;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareAudit;
 
 /**
  * A share's audit for its owner, a page at a time newest first: what happened, when, why and who it shows as having

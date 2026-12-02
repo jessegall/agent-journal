@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Contracts\Work\StackTransaction;
+use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\Enums\RewriteSupport;
-use App\Models\Agents\AgentSession;
+use App\Projects\Contracts\Work\StackTransaction;
 use App\States\AgentStacks;
 use App\States\AgentState;
 use App\States\Contracts\FrameFactory;

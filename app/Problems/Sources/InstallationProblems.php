@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Problems\Sources;
 
-use App\Models\Problems\Problem;
 use App\Problems\Data\InstallationFailure;
 use App\Problems\Data\InstallationService;
 use App\Problems\Data\ProblemCheck;
@@ -14,6 +13,7 @@ use App\Problems\Enums\InstallationFaultCode;
 use App\Problems\Enums\ProblemReason;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemType;
+use App\Problems\Models\Problem;
 use App\Problems\ProblemScanContext;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\CommandRules\Data;
 
-use App\Models\CommandRules\RuleRevision;
+use App\CommandRules\Models\RuleRevision;
 use Spatie\LaravelData\Dto;
 
 /**

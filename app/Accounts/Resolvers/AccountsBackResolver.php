@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Accounts\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Http\Requests\Profiles\AccountsRequest;
-use App\Resolvers\Resolver;
 
 /**
  * Where the Accounts page sends the owner back to once an account is added, or nowhere.

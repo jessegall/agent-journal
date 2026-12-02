@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
-use App\Exceptions\RecordUnavailable;
-use App\Exceptions\SubmissionKeyConflict;
 use App\Records\Contracts\RecordLookup;
+use App\Records\Exceptions\RecordUnavailable;
 use App\Support\ActorReference;
+use App\Support\Exceptions\SubmissionKeyConflict;
 use App\Support\IdListPage;
 use App\Support\RecordIdentity;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;

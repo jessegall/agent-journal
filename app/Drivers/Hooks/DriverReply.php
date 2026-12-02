@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks;
 
+use App\Drivers\Exceptions\DriverReplyMalformed;
 use App\Drivers\Hooks\Enums\AnswerType;
-use App\Exceptions\DriverReplyMalformed;
 use App\Support\Storage\RecordedAnswer;
 use JsonException;
 use JsonSerializable;

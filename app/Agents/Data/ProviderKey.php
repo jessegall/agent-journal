@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Data;
 
 use App\Agents\Exceptions\ProviderKeyInvalid;
-use App\Text\StableKey;
+use App\Support\Text\StableKey;
 use Spatie\LaravelData\Dto;
 
 /**

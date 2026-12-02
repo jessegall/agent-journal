@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Links\Commands\LinkRecords;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\RecordLinkPolicy;
+use App\Bus\Attributes\Authorize;
+use App\Links\Policies\RecordLinkPolicy;
 use App\Support\Command;
 use App\Support\RecordIdentity;
 

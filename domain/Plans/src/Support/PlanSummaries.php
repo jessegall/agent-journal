@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use App\Exceptions\RecordUnavailable;
 use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Data\RecordSummary;
 use App\Records\Data\SummaryLine;
 use App\Records\Data\SummaryPage;
 use App\Records\Data\SummaryProgress;
+use App\Records\Exceptions\RecordUnavailable;
 use Domain\Plans\Data\PlanCard;
 use Domain\Plans\Lookups\PlanLookup;
 use Domain\Plans\Models\Phase;

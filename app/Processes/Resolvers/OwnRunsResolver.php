@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Resolvers;
 
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessRun;
+use App\Http\Pages\Resolver;
 use App\Processes\Data\RunRowData;
-use App\Resolvers\Resolver;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
 use Illuminate\Support\Collection;
 
 /**

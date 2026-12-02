@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Skills\Commands\DisableSkill;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
-use App\Policies\SkillAuthoringPolicy;
+use App\Bus\Attributes\Authorize;
+use App\Skills\Policies\SkillAuthoringPolicy;
 use App\Support\Command;
 
 /**

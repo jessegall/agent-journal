@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\StartPayloads;
 
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use App\States\Contracts\StartPayload;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Resolver;
+use App\Http\Pages\Resolver;
 use Domain\Documents\Contracts\Documents\DocumentLookup;
 use Domain\Documents\Data\RevisionView;
 use Domain\Documents\Http\Requests\RevisionPageRequest;

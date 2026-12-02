@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Models\Agent;
+use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageParticipants;
-use App\Models\Agents\Agent;
-use App\Models\Inboxes\InboxMember;
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Support\HomeAgent;

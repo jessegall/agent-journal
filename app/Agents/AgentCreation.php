@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Enums\ProjectAccess;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentProjectGrant;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentProjectGrant;
 use App\Projects\Data\NoProject;
 use App\Projects\Data\ProjectWorkspace;
 

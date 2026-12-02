@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Execution;
 
-use App\Models\Runs\PartRun;
-use App\Models\Runs\ProcessEvent;
-use App\Models\Runs\ProcessRun;
 use App\Processes\Contracts\Events\RunEvents;
 use App\Processes\Data\CapturedChunk;
 use App\Processes\Data\PartEnd;
@@ -16,6 +13,9 @@ use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessEvent;
+use App\Processes\Models\ProcessRun;
 use App\Processes\RunOutcomes;
 use App\Reads\Contracts\OutputRecorder;
 use Carbon\CarbonImmutable;

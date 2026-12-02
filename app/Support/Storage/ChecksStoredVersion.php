@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Storage;
 
-use App\Exceptions\StoredValueInvalid;
+use App\Agents\Exceptions\StoredValueInvalid;
 
 /**
  * A stored value that names its format version: CURRENT_VERSION is the one this code reads, STORED_NAME says which

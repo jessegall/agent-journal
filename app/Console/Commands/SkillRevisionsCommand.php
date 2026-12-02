@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Console\Concerns\NamesStoredSkill;
 use App\Console\Concerns\PrintsSkillRefusals;
-use App\Models\Skills\SkillRevision;
+use App\Skills\Models\SkillRevision;
 use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 

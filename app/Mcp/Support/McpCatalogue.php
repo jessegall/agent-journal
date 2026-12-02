@@ -17,9 +17,9 @@ use App\Mcp\Exceptions\McpToolNameTaken;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalTool;
 use App\Mcp\Tools\JournalWriteTool;
-use App\Reflection\Contracts\ReflectorFactory;
 use App\Sessions\Enums\TransportProfileType;
 use App\Support\CommandRegistry;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Contracts\Container\Container;
 use Laravel\Mcp\Server\Attributes\Name;
 

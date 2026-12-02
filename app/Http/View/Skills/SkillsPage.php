@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Skills;
 
-use App\Attributes\Web\Resolver;
+use App\Http\Pages\Attributes\Resolver;
 use App\Skills\Resolvers\ShownSkillResolver;
 use App\Skills\Resolvers\SkillRowsResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;

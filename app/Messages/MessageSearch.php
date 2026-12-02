@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages;
 
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use App\Search\Contracts\MessageSearch as MessageSearchContract;
 use App\Search\Data\AdmittedConstraints;
 use App\Search\Data\RefreshCandidates;

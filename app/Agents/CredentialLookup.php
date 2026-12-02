@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Concerns\RefusesUnusableSessions;
-use App\Exceptions\CredentialRefused;
-use App\Models\Agents\AgentSession;
+use App\Agents\Exceptions\CredentialRefused;
+use App\Agents\Models\AgentSession;
 use App\Sessions\SessionTokens;
 
 /**

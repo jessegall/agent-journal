@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Exceptions\CredentialRefused;
+use App\Agents\Exceptions\CredentialRefused;
 
 /**
  * The authority of an agent call: the admitted profile revision its start was pinned to, loaded once per request.

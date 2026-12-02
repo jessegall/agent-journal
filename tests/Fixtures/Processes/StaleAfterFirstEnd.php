@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Processes;
 
-use App\Models\Runs\ProcessRun;
+use App\Processes\Models\ProcessRun;
 use App\Processes\Contracts\Events\RunEvents;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Data\PartKey;

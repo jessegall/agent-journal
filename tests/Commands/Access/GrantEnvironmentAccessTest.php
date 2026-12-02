@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Commands\Access;
 
 use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
+use App\Access\Models\EnvironmentUserGrant;
 use App\Messages\Enums\InboxPermission;
-use App\Models\Access\EnvironmentUserGrant;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

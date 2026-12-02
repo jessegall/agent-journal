@@ -8,7 +8,7 @@ use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\TokenType;
-use App\Exceptions\ShellGrammarStopped;
+use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\ListItem;
 use App\Processes\Grammar\ListItems;
 use App\Processes\Grammar\UnparsedList;

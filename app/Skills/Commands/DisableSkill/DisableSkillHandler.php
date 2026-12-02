@@ -6,9 +6,9 @@ namespace App\Skills\Commands\DisableSkill;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Skills\DisabledSkill;
 use App\Skills\Contracts\SkillLookup;
 use App\Skills\Data\SkillKey;
+use App\Skills\Models\DisabledSkill;
 use App\Skills\SkillSwitches;
 
 final readonly class DisableSkillHandler implements CommandHandler

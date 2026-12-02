@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
-use App\Models\Agents\AgentSession;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\Data\ProfileKey;
 use App\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;

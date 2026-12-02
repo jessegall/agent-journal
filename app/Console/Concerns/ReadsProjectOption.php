@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Concerns;
 
-use App\Models\Projects\Project;
+use App\Projects\Models\Project;
 
 /**
  * The project a command's --project option names by its key, or the local project when the option is left out.

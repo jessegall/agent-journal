@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Models\Sharing\ShareGatewayEndpoint;
-use App\Models\Sharing\ShareGatewayOperation;
-use App\Models\Sharing\ShareInstallation;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Exceptions\GatewayRunStale;
+use App\Sharing\Models\ShareGatewayEndpoint;
+use App\Sharing\Models\ShareGatewayOperation;
+use App\Sharing\Models\ShareInstallation;
 use Carbon\CarbonImmutable;
 
 /**

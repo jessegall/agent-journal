@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Messages\Commands\ReadUnreadMessages;
 
 use App\Agents\Enums\AccessType;
-use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\Authorize;
+use App\Messages\Policies\MessagePolicy;
 use App\Messages\ShownMessages;
-use App\Policies\MessagePolicy;
 use App\Support\Command;
 
 /**

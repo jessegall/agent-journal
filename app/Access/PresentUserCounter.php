@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Access;
 
+use App\Access\Models\User;
 use App\Actors\Contracts\ActiveActorCounter;
 use App\Agents\Status\Contracts\UserPresences;
 use App\Messages\Contracts\AdmittedRecipients;
-use App\Models\Access\User;
 use Carbon\CarbonImmutable;
 
 /**

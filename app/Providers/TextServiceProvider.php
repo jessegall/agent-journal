@@ -6,12 +6,12 @@ namespace App\Providers;
 
 use App\Actors\Contracts\AgentTexts as AgentTextsContract;
 use App\Agents\AgentTexts;
-use App\Concerns\LoadsCoreRoutes;
 use App\Console\Commands\TextReadCommand;
 use App\Console\Commands\TextSectionsCommand;
 use App\Console\Commands\TextVersionCommand;
-use App\Lookups\RecordTextReader;
 use App\Reads\Contracts\TextLookup as TextResolverContract;
+use App\Support\Concerns\LoadsCoreRoutes;
+use App\Support\Lookups\RecordTextReader;
 use Illuminate\Support\ServiceProvider;
 
 /**

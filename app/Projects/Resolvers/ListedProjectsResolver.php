@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Projects\Resolvers;
 
+use App\Http\Pages\Resolver;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
-use App\Resolvers\Resolver;
 
 /**
  * Every project the owner has, read once for the request however many of the Projects page's parts ask for it.

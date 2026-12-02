@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Listeners;
 
-use App\Attributes\Listeners\InCommandTransaction;
-use App\Contracts\Events\Listener;
-use App\Events\Sessions\SessionClosed;
+use App\Bus\Attributes\Listeners\InCommandTransaction;
+use App\Bus\Contracts\Events\Listener;
 use App\Sessions\Contracts\SessionProvenance;
+use App\Sessions\Events\SessionClosed;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Support\DraftCloser;
 

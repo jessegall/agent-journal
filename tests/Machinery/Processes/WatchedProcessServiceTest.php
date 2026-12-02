@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
-use App\Events\Processes\ProcessRunConsumed;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
 use App\Processes\Enums\LifecycleStatus;
+use App\Processes\Events\ProcessRunConsumed;
 use App\Processes\Watched\WatchedProcessService;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

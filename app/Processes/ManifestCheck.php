@@ -7,9 +7,9 @@ namespace App\Processes;
 use App\Files\Contracts\Files;
 use App\Files\Data\FilePath;
 use App\Files\Enums\Place;
-use App\Models\Runs\OutputChunk;
-use App\Models\Runs\PartRun;
 use App\Processes\Enums\CaptureStatus;
+use App\Processes\Models\OutputChunk;
+use App\Processes\Models\PartRun;
 use Illuminate\Support\Collection;
 
 /**

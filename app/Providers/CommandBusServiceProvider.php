@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\OperationLookup as OperationResolverContract;
+use App\Access\Lookups\OperationLookup;
 use App\Api\SignedApiRefusal;
 use App\Bus\AcceptedReceipt;
 use App\Bus\CommandEnd;
@@ -42,7 +43,6 @@ use App\Bus\RowCapture;
 use App\Bus\TrustedChildren;
 use App\Console\Commands\PruneReceiptsCommand;
 use App\CoreCommands;
-use App\Lookups\OperationLookup;
 use App\Reads\Contracts\RowCapture as RowCaptureContract;
 use App\Support\ActiveEventUnits;
 use App\Support\CallerReceipts;

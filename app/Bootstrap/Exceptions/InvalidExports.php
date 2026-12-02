@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Bootstrap\Exceptions;
 
-use App\Exceptions\DomainDeclarationError;
-
 /**
  * A list of exports the application refuses to start with, naming the owner and the entry at fault.
  */
@@ -30,7 +28,7 @@ final class InvalidExports extends DomainDeclarationError
     {
         return new self(
             sprintf(
-                '%s exports %s under events, but it is not a final class implementing App\\Contracts\\Events\\Event; move it to the list it belongs in.',
+                '%s exports %s under events, but it is not a final class implementing App\\States\\Contracts\\Events\\Event; move it to the list it belongs in.',
                 $owner,
                 $name,
             ),

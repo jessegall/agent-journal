@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Reads\Settings;
 
 use App\Http\Loaders\Settings\RequestLogEntryLoader;
-use App\Models\Requests\RequestLogEntry;
-use App\Requests\Data\RequestLogEntryInput;
-use App\Requests\RequestMask;
+use App\Http\Models\RequestLogEntry;
+use App\Support\Requests\Data\RequestLogEntryInput;
+use App\Support\Requests\RequestMask;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\TestCase;

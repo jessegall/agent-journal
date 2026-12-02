@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Agents\Inputs\Data\StopDetails;
-use App\Contracts\Events\Event as JournalEvent;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\Sessions\States\ProfileState;
+use App\States\Contracts\Events\Event as JournalEvent;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;

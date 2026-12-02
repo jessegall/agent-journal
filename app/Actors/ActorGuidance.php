@@ -8,7 +8,7 @@ use App\Actors\Contracts\ActorAttention;
 use App\Actors\Contracts\ActorGuidance as ActorGuidanceContract;
 use App\Actors\Contracts\AgentTexts;
 use App\Agents\Data\AgentText;
-use App\Models\Agents\PendingAgentMessage;
+use App\Agents\Models\PendingAgentMessage;
 use App\Support\ActorReference;
 
 /**

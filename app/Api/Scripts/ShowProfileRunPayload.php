@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Api\Scripts;
 
-use App\Attributes\Api\Endpoint;
-use App\Contracts\Domains\ApiPayload;
+use App\Api\Attributes\Endpoint;
+use App\Api\Contracts\Domains\ApiPayload;
 use App\Processes\Enums\ApiEffect;
 use App\Profiles\Data\ProfileRunData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

@@ -7,7 +7,7 @@ namespace App\Support\Delivery;
 use App\Access\StateEvents\StateEventDispatch;
 use App\Access\StateEvents\StateEventScope;
 use App\Bus\Contracts\Events\FactStaging;
-use App\Contracts\Events\Event;
+use App\States\Contracts\Events\Event;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 

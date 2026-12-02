@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Exceptions\RaisedOutsideUnit;
-use App\Contracts\Events\EventSource;
 use App\Reads\Contracts\RowCapture as RowCaptureContract;
 use App\Support\ActiveEventUnits;
+use App\Support\Eloquent\Contracts\EventSource;
 use Illuminate\Database\Eloquent\Model;
 
 /**

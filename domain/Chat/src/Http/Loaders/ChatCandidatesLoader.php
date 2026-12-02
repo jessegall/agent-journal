@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Loaders;
 
+use App\Access\Models\User;
 use App\Actors\Contracts\ActorLabels;
 use App\Inboxes\Contracts\InboxEligibility;
-use App\Models\Access\User;
-use App\Models\Inboxes\InboxMember;
+use App\Inboxes\Models\InboxMember;
 use App\Support\ActorReference;
 use Domain\Chat\Data\ChatCandidatesData;
 use Domain\Chat\Data\ChatInput;

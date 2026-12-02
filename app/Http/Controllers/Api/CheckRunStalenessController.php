@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Api\Processes\CheckRunStalenessPayload;
 use App\Api\Processes\RunStaleness;
-use App\Models\Runs\ProcessRun;
+use App\Processes\Models\ProcessRun;
 
 /**
  * Answers whether a run's rules still hold, to the holder of its event key only.

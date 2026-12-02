@@ -8,9 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\Exceptions\EvidencePermitRefused;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
 use App\CommandRules\Exceptions\SampleRefused;
-use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\RuleProposal;
-use App\Models\CommandRules\RuleProposalRevision;
+use App\CommandRules\Models\CommandRequest;
+use App\CommandRules\Models\RuleProposal;
+use App\CommandRules\Models\RuleProposalRevision;
 use App\Processes\EvidenceRuns;
 
 /**

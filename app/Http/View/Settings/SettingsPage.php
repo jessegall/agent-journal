@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Settings;
 
-use App\Models\Records\SettingsRecord;
+use App\Records\Models\SettingsRecord;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\CoreSettings;
 use App\Settings\Data\SettingGroupData;

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Access\Contracts\StartProfileAdmission;
+use App\Agents\Exceptions\CredentialRefused;
+use App\Agents\Models\AgentSession;
 use App\Api\SignedCall;
-use App\Exceptions\CredentialRefused;
-use App\Models\Agents\AgentSession;
 use App\Profiles\StartProfilePin;
 use App\Support\AgentContext;
 use Carbon\CarbonImmutable;

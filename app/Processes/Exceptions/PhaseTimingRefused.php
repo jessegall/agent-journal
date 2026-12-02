@@ -7,10 +7,10 @@ namespace App\Processes\Exceptions;
 use App\Actors\Contracts\AgentTexts;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandRefusal;
-use App\Concerns\RendersRefusal;
-use App\Contracts\Refusals\CodedRefusal;
 use App\Engine\Enums\RefusalCode;
-use App\Time\Data\TimingVerdict;
+use App\Sharing\Concerns\RendersRefusal;
+use App\Sharing\Contracts\Refusals\CodedRefusal;
+use App\Support\Time\Data\TimingVerdict;
 use RuntimeException;
 
 /**

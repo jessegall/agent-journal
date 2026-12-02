@@ -6,15 +6,15 @@ namespace Domain\Documents\Tests\Commands;
 
 use App\Access\Data\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
-use App\Exceptions\AnchorMismatch;
-use App\Models\Agents\Agent;
 use App\Records\Contracts\RecordLookup;
 use App\Support\ActorReference;
+use App\Support\Exceptions\AnchorMismatch;
 use App\Support\IdListPage;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
-use App\Text\Data\TextRange;
+use App\Support\Text\Data\TextRange;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
 use Domain\Comments\Contracts\CommentLookup;

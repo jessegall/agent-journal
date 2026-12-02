@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\CommandRules\Pipes\Supervision\Builtins;
 
-use App\Attributes\Rules\OutsideThePlaces;
 use App\Bus\Contracts\Pipe;
+use App\CommandRules\Attributes\OutsideThePlaces;
 use App\CommandRules\Execution\BuiltinCall;
 use App\CommandRules\Execution\BuiltinEnded;
 use App\Files\Enums\PlaceExemption;

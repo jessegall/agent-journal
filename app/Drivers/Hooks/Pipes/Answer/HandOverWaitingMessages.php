@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\Pipes\Answer;
 
+use App\Agents\Models\PendingAgentMessage;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\WalkedCall;
-use App\Models\Agents\PendingAgentMessage;
 use App\States\Data\ContextReceipt;
 
 /**

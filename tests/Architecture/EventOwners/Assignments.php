@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Events\Assignments\AssignmentsChanged;
-use App\Events\Assignments\AssignmentsEnded;
-use App\Events\Assignments\AutoAssignmentConfigured;
+use App\Assignments\Events\AssignmentsChanged;
+use App\Assignments\Events\AssignmentsEnded;
+use App\Assignments\Events\AutoAssignmentConfigured;
 use Tests\Architecture\Support\EventRole;
 
 /**

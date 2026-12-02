@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\PartEndType;
 use App\Processes\Enums\Tone;
+use App\Processes\Models\ProcessRun;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Data\DockDefinition;

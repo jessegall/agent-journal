@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\Drivers\Hooks\Enums\RewriteSupport;
-use App\Models\Agents\AgentSession;
 use App\Providers\DomainEventServiceProvider;
 use App\States\AgentState;
 use PHPUnit\Framework\AssertionFailedError;

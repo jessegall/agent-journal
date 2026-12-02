@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Events\Hooks\ContextStarted;
-use App\Events\Hooks\HookCallRecorded;
-use App\Events\Hooks\RunningToolChanged;
-use App\Events\Hooks\StateCommandAnswered;
-use App\Events\Hooks\StateTypesRequested;
-use App\Events\Hooks\ToolCallFinished;
+use App\Agents\Events\ContextStarted;
+use App\Agents\Events\HookCallRecorded;
+use App\Agents\Events\RunningToolChanged;
+use App\Agents\Events\StateCommandAnswered;
+use App\Agents\Events\StateTypesRequested;
+use App\Agents\Events\ToolCallFinished;
 use Tests\Architecture\Support\EventRole;
 
 /**

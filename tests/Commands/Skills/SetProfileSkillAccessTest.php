@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
-use App\Exceptions\ProfileMissing;
-use App\Models\Profiles\Profile;
-use App\Models\Skills\ProfileSkill;
 use App\Profiles\Data\ProfileKey;
+use App\Profiles\Exceptions\ProfileMissing;
+use App\Profiles\Models\Profile;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Exceptions\SkillAlwaysOn;
+use App\Skills\Models\ProfileSkill;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

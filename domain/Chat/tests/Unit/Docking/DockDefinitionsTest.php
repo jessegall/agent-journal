@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Docking;
 
-use App\Data\Pages\RecordCard;
-use App\Models\Messages\Message;
+use App\Http\Pages\Data\RecordCard;
+use App\Messages\Models\Message;
 use App\Processes\Enums\Tone;
 use App\Records\Contracts\RecordLookup;
 use App\Records\Contracts\RecordSummaries;

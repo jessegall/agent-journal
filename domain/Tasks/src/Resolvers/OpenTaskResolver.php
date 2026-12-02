@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
-use App\Resolvers\Resolver;
+use App\Http\Pages\Resolver;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Http\Requests\TaskRequest;

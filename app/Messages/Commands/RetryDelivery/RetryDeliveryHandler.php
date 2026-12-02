@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Messages\Commands\RetryDelivery;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Exceptions\InboxUnavailable;
+use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\MessageParticipants;
-use App\Models\Messages\Message;
+use App\Messages\Models\Message;
 use App\Support\ActorReference;
 
 /**

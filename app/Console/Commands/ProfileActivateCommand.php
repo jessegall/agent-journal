@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
-use App\Exceptions\ConsoleOwnerMissing;
+use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Data\ActivatedProfile;
 use App\Profiles\Data\DraftExpectations;

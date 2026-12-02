@@ -7,9 +7,9 @@ namespace App\Problems\Commands\AskAboutProblem;
 use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
-use App\Events\Problems\ProblemHandoffAccepted;
-use App\Models\Problems\Problem;
 use App\Problems\Contracts\ProblemConversation;
+use App\Problems\Events\ProblemHandoffAccepted;
+use App\Problems\Models\Problem;
 use App\Problems\ProblemHelp;
 use Generator;
 

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Attributes\Rules\DecodesAnyJson;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
-use App\Exceptions\FileMissing;
-use App\Exceptions\FileUnreadable;
+use App\CommandRules\Attributes\DecodesAnyJson;
 use App\Files\Contracts\Files;
+use App\Files\Exceptions\FileMissing;
+use App\Files\Exceptions\FileUnreadable;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use App\Profiles\Data\DraftExpectations;
 use App\Profiles\Data\ProfileKey;

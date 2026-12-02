@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes\Models;
+
+use App\CommandRules\Models\RuleProposalRevision;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Processes\Data\ProvenBranch;
+use App\Projects\Contracts\ProjectOwned;
+use App\Records\Contracts\ReadableModel;
+use App\Support\ActorReference;
+use App\Support\Eloquent\JournalModel;
+use App\Support\Eloquent\ProjectMembership;
+use App\Support\Exceptions\RevisionImmutable;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Spatie\LaravelData\DataCollection;
+
+/**
+ * @property string $id
+ * @property string $project_id
+ * @property string $command_request_id
+ * @property string $reader_revision_id
+ * @property string $rule_proposal_revision_id
+ * @property DataCollection<int, ProvenBranch> $proven_branches
+ * @property string $actor_type
+ * @property string $actor_id
+ * @property CarbonImmutable $created_at
+ *
+ * @mixin \Eloquent
+ */
+final class ReaderProof extends JournalModel implements ProjectOwned, ReadableModel
+{
+    use BoundedReads;
+    use Linkable;
+    use ProjectMembership;
+
+    public const null UPDATED_AT = null;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['proven_branches' => DataCollection::class.':'.ProvenBranch::class];
+    }
+
+    protected static function booted(): void
+    {
+        self::updating(fn (self $proof) => $proof->assertUnedited());
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * @param  list<ProvenBranch>  $branches
+     */
+    public static function create(
+        ReaderRevision $reader,
+        RuleProposalRevision $declaration,
+        array $branches,
+        ActorReference $prover,
+    ): self {
+        $readerProof = new self();
+        $readerProof->project_id = $reader->project_id;
+        $readerProof->command_request_id = $reader->command_request_id;
+        $readerProof->reader_revision_id = $reader->id;
+        $readerProof->rule_proposal_revision_id = $declaration->id;
+        $readerProof->proven_branches = ProvenBranch::collect($branches, DataCollection::class);
+        $readerProof->actor_type = $prover->type;
+        $readerProof->actor_id = $prover->id;
+        $readerProof->save();
+
+        return $readerProof;
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses every edit: it stays as it was written.
+     *
+     * @throws RevisionImmutable
+     */
+    private function assertUnedited(): never
+    {
+        throw RevisionImmutable::proof($this->id);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The rows of the given reader revision.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofReaderRevision(Builder $query, string $revisionId): void
+    {
+        $query->where('reader_revision_id', $revisionId);
+    }
+}

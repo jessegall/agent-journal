@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Api\Processes;
 
-use App\Attributes\Api\Endpoint;
-use App\Contracts\Domains\ApiPayload;
+use App\Api\Attributes\Endpoint;
+use App\Api\Contracts\Domains\ApiPayload;
 use App\Processes\Data\ExplanationData;
 use App\Processes\Enums\ApiEffect;
 use App\Processes\Enums\ShellDialect;

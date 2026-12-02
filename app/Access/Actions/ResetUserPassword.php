@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Actions;
 
 use App\Access\Concerns\PasswordValidationRules;
-use App\Models\Access\User;
+use App\Access\Models\User;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 use Laravel\Fortify\Contracts\ResetsUserPasswords;
 
