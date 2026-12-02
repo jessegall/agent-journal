@@ -57,10 +57,9 @@ final class ClassificationTest extends TestCase
 
         $this->assertSame([CommandClass::Read, CommandClass::Delete], $classification->requiredClasses()->classes);
         $this->assertTrue($classification->isKnown());
-        $this->assertFalse($classification->needsAlias());
     }
 
-    public function test_an_unresolved_fact_keeps_the_command_unknown_and_needing_an_alias(): void
+    public function test_an_unresolved_fact_keeps_the_command_unknown(): void
     {
         $tree = $this->parse('frobnicate --all');
         $node = $tree->executableParts()[0]->id;
@@ -76,7 +75,6 @@ final class ClassificationTest extends TestCase
         $this->assertFalse($classification->isKnown());
         $this->assertSame(UnresolvedType::UnknownProgram, $classification->unresolved()[0]->type);
         $this->assertTrue($classification->changesFiles());
-        $this->assertTrue($classification->needsAlias());
     }
 
     public function test_class_sets_hold_exact_members_and_a_check_keeps_its_whole_output(): void

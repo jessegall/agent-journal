@@ -21,7 +21,7 @@ final class DecisionTest extends TestCase
         $this->assertSame(AnswerType::Allow, Decision::allow()->answerType());
         $this->assertSame(AnswerType::Delegate, Decision::delegate()->answerType());
         $this->assertSame(AnswerType::Deny, Decision::deny(TestText::of(self::REASON))->answerType());
-        $this->assertSame(AnswerType::Rewrite, Decision::rewrite('journal run tests')->answerType());
+        $this->assertSame(AnswerType::Rewrite, Decision::rewrite('npm test')->answerType());
     }
 
     public function test_a_denial_carries_its_reason(): void

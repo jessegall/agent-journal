@@ -75,8 +75,6 @@ return [
         'source_unseen' => '{program} runs source this analysis cannot see.',
         'git_option' => 'The git option {option} changes configuration, the executable or the pager, or is not declared.',
         'composer_callback' => 'The Composer callback {callback} in {binding} is not declared.',
-        'alias_loop' => 'The saved aliases {aliases} run each other in a loop.',
-        'alias_arguments' => 'The saved alias {alias} takes {count} plain arguments ({arguments}).',
         'wrapper_option' => '{wrapper} has no declared option {option}.',
         'xargs_source' => 'xargs puts its input into the shell source, which is not known here.',
         'script_unread' => '{program} runs a script, a here-document or its input, which are not read here.',

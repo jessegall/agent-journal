@@ -6,7 +6,6 @@ namespace App\Support\Classification;
 
 use App\Access\Values\ClassFact;
 use App\Access\Values\ShellNode;
-use App\Actors\Contracts\AliasResolver;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
 use App\CommandRules\CommandRuleRegistry;
 use App\CommandRules\Enums\AnalysisLimit;
@@ -27,8 +26,6 @@ use App\Processes\Values\SyntaxOrigin;
 use App\Support\Rules\WrapperRules;
 use App\Support\Syntax\TreeParser;
 use App\Values\AgentText;
-use App\Values\AliasLookup;
-use App\Values\AliasOrigin;
 use App\Values\Classification;
 use App\Values\CommandRule;
 use App\Values\ExecutionContext;
@@ -116,7 +113,6 @@ final readonly class CommandClassifier implements CommandClassifierContract
         private TreeParser $syntax,
         private ProgramClassifiers $programClassifiers,
         private PackageScripts $scripts,
-        private AliasResolver $aliases,
     ) {}
 
     public function classify(ShellTree $tree, ExecutionContext $context): Classification
@@ -272,12 +268,6 @@ final readonly class CommandClassifier implements CommandClassifierContract
 
         if ($program instanceof UnresolvedFact) {
             return new PartClassification($node, [], [$program], CommandType::Unknown);
-        }
-
-        $alias = $this->aliasOf($program, $boundWords);
-
-        if ($alias->isDefined()) {
-            return $this->aliasPart($program, $alias->get(), $boundWords, $node, $depth, $context);
         }
 
         $programClassifiers = $this->programClassifiers->for($program);
@@ -445,108 +435,6 @@ final readonly class CommandClassifier implements CommandClassifierContract
         }
 
         return WrapperChildFacts::join($node, $program, [], [], $children);
-    }
-
-    /**
-     * The saved alias a journal run <name> part names, none for any other part; a route of the journal itself is
-     * never shadowed by an alias.
-     *
-     * @param  list<Word>  $words
-     * @return Option<AliasLookup>
-     */
-    private function aliasOf(ProgramIdentity $program, array $words): Option
-    {
-        $name = self::runAliasName($program, $words);
-
-        if ($name === null) {
-            return None::create();
-        }
-
-        return $this->aliases->find($name);
-    }
-
-    /**
-     * The alias name a journal run <name> part gives; none for any other part.
-     *
-     * @param  list<Word>  $words
-     */
-    private static function runAliasName(ProgramIdentity $program, array $words): string|null
-    {
-        if ($program->family !== 'journal' || count($words) <= 2 || $words[1]->literal() !== 'run') {
-            return null;
-        }
-
-        return $words[2]->literal();
-    }
-
-    /**
-     * A saved alias: its body is classified as a command of its own, with the
-     * given arguments bound to $1, $2 ... as whole words, and every fact names the alias and its revision. An alias
-     * that reaches itself again stops and names the aliases of the loop.
-     *
-     * @param  list<Word>  $words
-     */
-    private function aliasPart(
-        ProgramIdentity $program,
-        AliasLookup $alias,
-        array $words,
-        int $node,
-        int $depth,
-        ExecutionContext $context,
-    ): PartClassification {
-        if (in_array($alias->id, $context->aliases, true)) {
-            $loop = implode(', ', [...$context->aliases, $alias->id]);
-
-            return $this->unknown(
-                $node,
-                $program,
-                UnresolvedType::UnsupportedSyntax,
-                AgentText::of('core.shell.alias_loop', ['aliases' => $loop]),
-            );
-        }
-
-        $arguments = array_slice($words, 3);
-        $literalArguments = array_map(fn (Word $word): string|null => $word->literal(), $arguments);
-
-        if (in_array(null, $literalArguments, true) || count($literalArguments) > count($alias->arguments)) {
-            return $this->unknown(
-                $node,
-                $program,
-                UnresolvedType::UnsupportedSyntax,
-                AgentText::of('core.shell.alias_arguments', [
-                    'alias' => $alias->name,
-                    'count' => count($alias->arguments),
-                    'arguments' => implode(', ', $alias->arguments),
-                ]),
-            );
-        }
-
-        $inner = $this->classifyTree(
-            $this->syntax->parse($alias->body, ShellDialect::Bash),
-            $depth + 1,
-            $context->insideAlias($alias->id, array_values(array_filter($literalArguments, 'is_string'))),
-        );
-
-        $facts = array_map(
-            fn (ClassFact $fact) => new ClassFact(
-                $fact->class,
-                $node,
-                new AliasOrigin($alias, $fact->origin),
-                $fact->reason,
-            ),
-            $inner->facts(),
-        );
-
-        $contracts = array_merge(...array_map(fn (PartClassification $part) => $part->contracts, $inner->parts));
-
-        return new PartClassification(
-            $node,
-            $facts,
-            $inner->unresolved(),
-            $this->purposeOf($inner->parts),
-            $program,
-            $contracts,
-        );
     }
 
     /**

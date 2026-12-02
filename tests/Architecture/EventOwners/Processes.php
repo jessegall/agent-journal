@@ -6,7 +6,6 @@ use App\Events\Processes\BundleActivated;
 use App\Events\Processes\ClassificationRuleActivated;
 use App\Events\Processes\ClassificationRuleRestored;
 use App\Events\Processes\ClassificationRuleRetired;
-use App\Events\Processes\CommandAliasLineRecorded;
 use App\Events\Processes\EvidenceFoundInvalid;
 use App\Events\Processes\EvidencePermitConsumed;
 use App\Events\Processes\EvidencePermitExpired;
@@ -336,13 +335,6 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ClassificationRuleRestored('rule'),
-    ],
-    CommandAliasLineRecorded::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'CommandAlias::recordLine',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new CommandAliasLineRecorded('alias'),
     ],
     RuleProposalApproved::class => [
         'role' => EventRole::RowFact,

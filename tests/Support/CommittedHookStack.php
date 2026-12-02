@@ -230,7 +230,6 @@ trait CommittedHookStack
             'agent_sessions',
             'session_policies',
             'session_tokens',
-            'command_aliases',
             'process_runs',
             'part_runs',
             'command_requests',

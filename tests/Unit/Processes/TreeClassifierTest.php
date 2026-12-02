@@ -29,7 +29,6 @@ use App\Values\ExecutionContext;
 use App\Values\UnresolvedFact;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\Container as ContainerContract;
-use Tests\Fixtures\Processes\NoAliases;
 use Tests\Support\TestText;
 use Tests\TestCase;
 
@@ -194,7 +193,6 @@ final class TreeClassifierTest extends TestCase
             $parser,
             new ProgramClassifiers(),
             new PackageScripts(),
-            new NoAliases(),
         )->classify($tree, new ExecutionContext(ShellDialect::Bash, '/work', '/work'));
     }
 }
