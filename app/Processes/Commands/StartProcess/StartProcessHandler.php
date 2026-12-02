@@ -40,12 +40,14 @@ final readonly class StartProcessHandler implements CommandHandler
 
         $folder = $command->folder ?? '.';
         $context = new ExecutionContext(ShellDialect::Bash, $folder, $folder);
+
         $admission = $this->admissions->admit(
             $command->line,
             ShellDialect::Bash,
             $context,
             $this->requestKey->requireFor(StartProcessCommand::class),
         );
+
         $refusal = $admission->decision;
 
         if ($refusal instanceof AdmissionRefusal) {

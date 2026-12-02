@@ -65,13 +65,14 @@ final readonly class GrantedWorkDelivery
     public function reconcileLocked(Agent $agent): void
     {
         $reader = ActorReference::of($agent);
-        $inboxIds = Message::query()->unreadBy($agent)->limit(self::MESSAGE_LIMIT)->pluck('inbox_id')->unique();
+        $unread = Message::query()->unreadBy($agent)->outsideJobs()->limit(self::MESSAGE_LIMIT);
+        $inboxIds = $unread->pluck('inbox_id')->unique();
 
         foreach ($inboxIds as $inboxId) {
             $this->stacks->pushFor($reader, $this->states->make(new InboxReading((string) $inboxId, $reader->id)));
         }
 
-        foreach (Message::query()->unansweredBy($agent)->limit(self::MESSAGE_LIMIT)->get() as $message) {
+        foreach (Message::query()->unansweredBy($agent)->outsideJobs()->limit(self::MESSAGE_LIMIT)->get() as $message) {
             $this->deliverLocked($message->id, $reader);
         }
     }

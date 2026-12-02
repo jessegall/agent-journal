@@ -267,6 +267,17 @@ final class AgentSession extends JournalModel implements ReadableModel
         return $this->status === SessionStatus::Ended;
     }
 
+    /**
+     * Whether the session has ended or given no sign of life since the moment: no heartbeat after it, or none at all
+     * since it was made before it.
+     */
+    public function isQuietSince(CarbonImmutable $moment): bool
+    {
+        $lastSign = $this->last_heartbeat_at ?? $this->created_at;
+
+        return $this->hasEnded() || ($lastSign instanceof CarbonImmutable && $lastSign->lessThan($moment));
+    }
+
     public function isActive(): bool
     {
         return $this->status->isRunning();
@@ -360,6 +371,24 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
+     * Whether the session of this id still runs.
+     */
+    public static function isRunningWithId(string $id): bool
+    {
+        return self::query()->whereKey($id)->running()->exists();
+    }
+
+    /**
+     * Whether the session of this id has ended or given no sign of life since the moment.
+     */
+    public static function isQuietWithIdSince(string $id, CarbonImmutable $moment): bool
+    {
+        $session = self::findById($id);
+
+        return $session->isQuietSince($moment);
+    }
+
+    /**
      * Whether the session still runs and acts for this agent: it is one of the agent's own sessions, or a child the
      * agent's session started.
      */
@@ -382,6 +411,24 @@ final class AgentSession extends JournalModel implements ReadableModel
     public static function findLiveOf(string $agentId): self|null
     {
         return self::query()->runningFor($agentId)->newestFirst()->first();
+    }
+
+    /**
+     * The child's session still running for the delegated job, or null when none runs for it.
+     */
+    public static function findLiveOfJob(string $jobId): self|null
+    {
+        return self::query()->ofJob($jobId)->running()->newestFirst()->first();
+    }
+
+    /**
+     * The ids of every session opened for the delegated job, oldest first.
+     *
+     * @return list<string>
+     */
+    public static function resolveIdsOfJob(string $jobId): array
+    {
+        return array_values(self::query()->ofJob($jobId)->oldestFirst()->pluck('id')->all());
     }
 
     /**
@@ -475,6 +522,17 @@ final class AgentSession extends JournalModel implements ReadableModel
     // ----------[ Scopes ]----------
 
     /**
+     * Sessions opened for this delegated job.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofJob(Builder $query, string $jobId): void
+    {
+        $query->where('subagent_job_id', $jobId);
+    }
+
+    /**
      * @param  Builder<self>  $query
      * @param  list<string>  $ids
      */
@@ -529,6 +587,15 @@ final class AgentSession extends JournalModel implements ReadableModel
     protected function staying(Builder $query): void
     {
         $query->where('status', SessionStatus::Active)->whereNull('departure_requested_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('created_at')->orderBy('id');
     }
 
     /**

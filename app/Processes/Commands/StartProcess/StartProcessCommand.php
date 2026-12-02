@@ -22,5 +22,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 #[Authorize(ProcessPolicy::class, AccessType::Execute)]
 final readonly class StartProcessCommand extends Command
 {
-    public function __construct(#[Required] public string $line, public string|null $folder = null) {}
+    public function __construct(#[Required]
+        public string $line, public string|null $folder = null) {}
 }

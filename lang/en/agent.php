@@ -124,7 +124,8 @@ return [
     ],
     'subagents' => [
         'report_owed' => 'You owe your parent a report on job {job}: send it before you stop.',
-        'outcome_ready' => 'Job {job} you delegated has ended: read its outcome.',
+        'outcome_ready' => 'Job {job} you delegated has ended: read its outcome with agents_result.',
+        'waiting' => 'You wait on jobs {jobs} you delegated: stay until they end; each outcome reaches you as it comes.',
     ],
 
     'messages' => [

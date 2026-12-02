@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 return [
     'Message::create',
+    'Message::createForJob',
     'NotificationScope::addUnread',
     'NotificationScope::recordChange',
     'NotificationScope::removeUnread',

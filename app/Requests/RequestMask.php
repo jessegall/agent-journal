@@ -36,6 +36,7 @@ final readonly class RequestMask
 
         foreach ($headers as $name => $values) {
             $isMasked = $this->isSecretName($name);
+
             $rows[] = RequestHeaderData::from([
                 'name' => $name,
                 'value' => $isMasked ? null : implode(', ', array_filter($values, 'is_string')),

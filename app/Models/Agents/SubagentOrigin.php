@@ -11,6 +11,8 @@ use App\Concerns\Linkable;
 use App\Events\Agents\SubagentOriginDelivered;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * One message to send an agent about a delegated job, a brief, a clarification, an outcome or a wait's release, kept
@@ -83,5 +85,64 @@ final class SubagentOrigin extends JournalModel implements ReadableModel
         $this->delivery_state = SubagentDeliveryStatus::Delivered;
         $this->saveAndAssert();
         $this->raise(new SubagentOriginDelivered($this->id, $this->job_id));
+    }
+
+    // ----------[ Predicates ]----------
+
+    public function isDelivered(): bool
+    {
+        return $this->delivery_state === SubagentDeliveryStatus::Delivered;
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The origin kept under this work key, or null when none is.
+     */
+    public static function findWithKey(string $workKey): self|null
+    {
+        return self::query()->withKey($workKey)->first();
+    }
+
+    /**
+     * The origins kept under these work keys, each locked until the change in hand commits; keys of other work find
+     * nothing.
+     *
+     * @param  list<string>  $workKeys
+     * @return list<self>
+     */
+    public static function findLockedWithKeys(array $workKeys): array
+    {
+        return array_values(self::query()->withKeys($workKeys)->inIdOrder()->lockForUpdate()->get()->all());
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withKey(Builder $query, string $workKey): void
+    {
+        $query->where('work_key', $workKey);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $workKeys
+     */
+    #[Scope]
+    protected function withKeys(Builder $query, array $workKeys): void
+    {
+        $query->whereIn('work_key', $workKeys);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inIdOrder(Builder $query): void
+    {
+        $query->orderBy('id');
     }
 }

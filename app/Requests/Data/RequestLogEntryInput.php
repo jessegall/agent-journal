@@ -20,6 +20,10 @@ final class RequestLogEntryInput extends Data
      */
     public static function rules(): array
     {
-        return ['id' => ['required', 'string', 'max:64']];
+        return ['id' => [
+            'required',
+            'string',
+            'max:64',
+        ]];
     }
 }

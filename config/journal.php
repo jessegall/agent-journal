@@ -144,6 +144,31 @@ return [
         | token may travel to it without HTTPS, as to this machine.
         */
         'private_journal_url' => (string) env('AGENTS_JOURNAL_URL', 'http://app:8000'),
+
+        /*
+        | Whether a root agent may delegate jobs through agents_start. It ships off and is switched on only for the host
+        | and driver that passed the first read-only child's checkpoint (doc 192); off, every start is refused.
+        */
+        'delegation' => (bool) env('AGENTS_DELEGATION', false),
+
+        /*
+        | Whether an agent working on a delegated job may delegate further, under its tree's assignment, limits and the
+        | earlier deadline of its own job. It ships off until inherited limits, recovery and subtree drain are proven.
+        */
+        'nested_delegation' => (bool) env('AGENTS_NESTED_DELEGATION', false),
+
+        /*
+        | Whether a delegated job whose profile changes files gets write access in a linked worktree of its own, so its
+        | changes land only on its own branch. Off, every delegated child reads only.
+        */
+        'writing_delegation' => (bool) env('AGENTS_WRITING_DELEGATION', false),
+
+        /*
+        | Whether a parent may give a new job to an idle child it delegated before, by its id, and whether a profile that
+        | runs one at a time is held by one delegated job until its child is cleaned up. Each ships off.
+        */
+        'subagent_reuse' => (bool) env('AGENTS_SUBAGENT_REUSE', false),
+        'single_profiles' => (bool) env('AGENTS_SINGLE_PROFILES', false),
     ],
 
     'engine' => [

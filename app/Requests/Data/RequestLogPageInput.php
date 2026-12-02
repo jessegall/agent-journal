@@ -29,12 +29,32 @@ final class RequestLogPageInput extends Data
     public static function rules(): array
     {
         return [
-            'statusClass' => ['nullable', 'integer', 'between:1,5'],
-            'method' => ['nullable', 'string', 'max:10'],
-            'search' => ['nullable', 'string', 'max:200'],
-            'actorType' => ['nullable', 'string', 'max:64'],
+            'statusClass' => [
+                'nullable',
+                'integer',
+                'between:1,5',
+            ],
+            'method' => [
+                'nullable',
+                'string',
+                'max:10',
+            ],
+            'search' => [
+                'nullable',
+                'string',
+                'max:200',
+            ],
+            'actorType' => [
+                'nullable',
+                'string',
+                'max:64',
+            ],
             'isSlowOnly' => ['boolean'],
-            'beforeId' => ['nullable', 'string', 'max:64'],
+            'beforeId' => [
+                'nullable',
+                'string',
+                'max:64',
+            ],
         ];
     }
 }

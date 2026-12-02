@@ -6,19 +6,26 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\AuthorizeSubagentAssignment\AuthorizeSubagentAssignmentCommand;
 use App\Agents\Commands\CancelSubagentAssignment\CancelSubagentAssignmentCommand;
+use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Exceptions\SubagentAssignmentRefused;
 use App\Models\Agents\SubagentAssignment;
+use App\Values\DelegationPolicy;
+use App\Values\ProfileBase;
+use Tests\Fixtures\Profiles\TestProposals;
+use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The owner cancels a root agent's assignment: it closes and is fenced once; another agent cannot cancel it.
+ * The owner cancels a root agent's assignment: it closes and is fenced once, the open jobs of its tree end as
+ * cancelled, and another agent cannot cancel it.
  */
 #[TestsCommand(CancelSubagentAssignmentCommand::class)]
 final class CancelSubagentAssignmentTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRows;
+
+    private const array TABLES = ['agent_stacks', 'command_receipts'];
 
     public function test_the_assignment_closes_and_another_agent_cannot_cancel_it(): void
     {
@@ -36,5 +43,17 @@ final class CancelSubagentAssignmentTest extends TestCase
 
         $assignment = SubagentAssignment::query()->findOrFail($assignmentId);
         $this->assertSame([true, true], [$assignment->closed_at !== null, $assignment->cancelled_at !== null]);
+    }
+
+    public function test_cancelling_ends_the_open_jobs_of_its_tree_as_cancelled(): void
+    {
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $this->journal->owner()->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
+            ->delegatedJob('Lead', 'Reader', 'Read the code.');
+        $job = $this->journal->jobOf('Reader');
+
+        $this->journal->asOwner(new CancelSubagentAssignmentCommand($job->parent_agent_id, $job->assignment_id));
+
+        $this->assertSame(SubagentOutcomeType::Cancelled, $this->journal->jobOf('Reader')->outcome);
     }
 }

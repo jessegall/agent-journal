@@ -7,6 +7,7 @@ namespace Domain\Tasks\Providers;
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Contracts\SystemEntryPolicies;
 use App\Access\Values\ReadEntitlement;
+use App\Agents\Contracts\SubagentWorkEvidence;
 use App\Connections\Contracts\Work\EnvironmentTasks as EnvironmentTasksContract;
 use App\Records\Contracts\RecordSummaries;
 use Domain\Tasks\Console\Commands\AssignedTasksCommand;
@@ -28,6 +29,7 @@ use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Resolvers\TaskVisibility;
 use Domain\Tasks\Resolvers\TaskWaitResolver;
 use Domain\Tasks\Support\EnvironmentTaskReader;
+use Domain\Tasks\Support\SubagentTaskEvidence;
 use Domain\Tasks\Support\TaskSummaries;
 use Illuminate\Support\ServiceProvider;
 
@@ -47,6 +49,7 @@ final class TasksServiceProvider extends ServiceProvider
         $this->app->scoped(TaskAssignmentResolverContract::class, TaskAssignmentResolver::class);
         $this->app->scoped(TaskResolverContract::class, TaskResolver::class);
         $this->app->scoped(EnvironmentTasksContract::class, EnvironmentTaskReader::class);
+        $this->app->tag([SubagentTaskEvidence::class], SubagentWorkEvidence::TAG);
     }
 
     public function boot(

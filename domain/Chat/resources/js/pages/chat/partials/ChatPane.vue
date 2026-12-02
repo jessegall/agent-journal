@@ -469,7 +469,12 @@ watch(isShown, readOnOpen);
                     </div>
                 </Transition>
                 <!-- While the start's steps play they stand alone; the composer comes once the start is done. -->
-                <template v-if="!startsChat">
+                <template v-if="conversation.sendRefusal">
+                    <p class="mx-auto mb-4 text-small text-text-3" role="status" data-send-refusal>
+                        {{ conversation.sendRefusal }}
+                    </p>
+                </template>
+                <template v-else-if="!startsChat">
                     <Composer
                         ref="composerView"
                         :class="{ 'mb-auto': isEmptyChat }"

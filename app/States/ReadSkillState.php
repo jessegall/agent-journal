@@ -156,7 +156,12 @@ final class ReadSkillState extends AgentState implements UniqueState
     public function onSkillRead(SkillRead $event): void
     {
         $readAt = $event->readAtMicroseconds;
-        $fulfilled = [...$this->fulfilledRequests, ...$this->pendingRequests->answeredBy($event->skillKey, $readAt)];
+
+        $fulfilled = [
+            ...$this->fulfilledRequests,
+            ...$this->pendingRequests->answeredBy($event->skillKey, $readAt),
+        ];
+
         $this->fulfilledRequests = array_slice($fulfilled, -self::REMEMBERED_ASK_LIMIT);
         $this->pendingRequests = $this->pendingRequests->withoutAnsweredBy($event->skillKey, $readAt);
         $this->skillKeys = $this->pendingRequests->skills();

@@ -25,6 +25,17 @@ final class RecordRequestsTest extends TestCase
 {
     use RefreshHookDatabase;
 
+    /**
+     * Every response of an earlier test of the worker kept its request too, and a test that commits its rows leaves
+     * them, so each test here starts on an empty log.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->emptyTables('request_logs');
+    }
+
     public function test_a_request_is_kept_after_its_response_with_its_secrets_masked(): void
     {
         $request = $this->jsonRequest(['title' => 'Plan', 'account' => ['api_key' => 'sk-1', 'label' => 'Main']]);

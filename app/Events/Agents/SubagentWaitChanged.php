@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Events\Agents;
 
+use App\Navigation\Contracts\AgentActivityUpdate;
+
 /**
  * A parent's wait on its children was armed anew or released at a revision.
  */
-final readonly class SubagentWaitChanged implements AgentEvent
+final readonly class SubagentWaitChanged implements AgentActivityUpdate, AgentEvent
 {
     public function __construct(
         public string $waitId,

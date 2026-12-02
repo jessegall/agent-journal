@@ -2,14 +2,19 @@
 
 declare(strict_types=1);
 
-use App\Agents\Enums\DispatchDecision;
-use App\Events\Agents\AgentDispatchDecided;
 use App\Events\Agents\AgentToolCallDropped;
 use App\Events\Agents\PendingAgentMessageDelivered;
 use App\Events\Agents\SubagentAssignmentCancelled;
 use App\Events\Agents\SubagentAssignmentClosed;
+use App\Events\Agents\SubagentBriefCharged;
+use App\Events\Agents\SubagentJobAcknowledged;
+use App\Events\Agents\SubagentJobCleanupFinished;
+use App\Events\Agents\SubagentJobCleanupScheduled;
+use App\Events\Agents\SubagentJobSessionOpened;
+use App\Events\Agents\SubagentJobSessionStartScheduled;
 use App\Events\Agents\SubagentJobSettled;
 use App\Events\Agents\SubagentOriginDelivered;
+use App\Events\Agents\SubagentProfileReleased;
 use App\Events\Agents\SubagentWaitChanged;
 use App\Events\Sessions\ActivityRecorded;
 use App\Events\Sessions\AgentFocusCleared;
@@ -37,6 +42,7 @@ use App\Events\Sessions\SessionTokenIssued;
 use App\Events\Sessions\SessionTokenRevoked;
 use App\Events\Sessions\SessionTokenRotated;
 use App\Events\Sessions\SessionTurnChanged;
+use App\Events\Sessions\SessionTurnPromptAccepted;
 use App\Events\Sessions\SessionTurnRecorded;
 use App\Events\Sessions\StartSettingsRequested;
 use App\Events\Sessions\StopCheckCertified;
@@ -211,6 +217,9 @@ return [
         'producers' => [
             'app/Actors/ActorAttention.php',
             'app/Agents/AgentNotices.php',
+            'app/Agents/Commands/OpenSubagentSession/OpenSubagentSessionHandler.php',
+            'app/Agents/Commands/DeliverSubagentOutcome/DeliverSubagentOutcomeHandler.php',
+            'app/Agents/SubagentReportService.php',
         ],
     ],
     StopHoldReleased::class => [
@@ -219,6 +228,13 @@ return [
         'producers' => [
             'app/Sessions/Commands/ReleaseStopHold/ReleaseStopHoldHandler.php',
         ],
+    ],
+    SessionTurnPromptAccepted::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SessionTurn::acceptPrompt',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionTurnPromptAccepted('turn', 'session'),
     ],
     SessionTurnRecorded::class => [
         'role' => EventRole::RowFact,
@@ -283,13 +299,6 @@ return [
         'producers' => [],
         'sample' => fn () => new AgentStartChoiceMade('agent'),
     ],
-    AgentDispatchDecided::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'AgentDispatchRequest::decide',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new AgentDispatchDecided('request', DispatchDecision::Approved),
-    ],
     SessionDepartureRequested::class => [
         'role' => EventRole::RowFact,
         'owner' => 'AgentSession::requestDeparture',
@@ -345,5 +354,54 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SubagentAssignmentCancelled('assignment', 'root'),
+    ],
+    SubagentBriefCharged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SubagentAssignment::chargeBrief',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SubagentBriefCharged('assignment', 'root'),
+    ],
+    SubagentJobAcknowledged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SubagentJob::acknowledge',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SubagentJobAcknowledged('job'),
+    ],
+    SubagentJobSessionStartScheduled::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SubagentJob::scheduleSessionStart',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SubagentJobSessionStartScheduled('job'),
+    ],
+    SubagentJobSessionOpened::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SubagentJob::markSessionOpened',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SubagentJobSessionOpened('job'),
+    ],
+    SubagentJobCleanupScheduled::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SubagentJob::scheduleCleanup',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SubagentJobCleanupScheduled('job'),
+    ],
+    SubagentJobCleanupFinished::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SubagentJob::finishCleanup',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SubagentJobCleanupFinished('job'),
+    ],
+    SubagentProfileReleased::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SubagentProfileReservation::release',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SubagentProfileReleased('profile', 'job'),
     ],
 ];

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Messages;
 
+use App\Agents\Commands\SubmitSubagentReport\SubmitSubagentReportCommand;
 use App\Agents\Enums\ActivityType;
+use App\Agents\Exceptions\SubagentMessageRefused;
 use App\Bus\Exceptions\CommandInputInvalid;
+use App\Events\Messages\DelegationMessageSent;
 use App\Events\Messages\MessageSent;
 use App\Exceptions\CrossProjectEdge;
 use App\Exceptions\InboxUnavailable;
@@ -17,20 +20,23 @@ use App\Models\Inboxes\InboxMember;
 use App\Models\Messages\Message;
 use App\Support\ActorReference;
 use App\Support\DomainRegistry;
+use App\Values\DelegationPolicy;
+use App\Values\ProfileBase;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Communication\FailingMessageListener;
+use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * A member sends to an inbox: the message keeps its text and sender under the inbox's next number, a reply names its
- * target, and a resend gives back the same message; a foreign inbox, unknown target or blank body is refused. An agent
- * never writes to another project's agent, but an owner's chat with one delivers.
+ * A member sends to an inbox under its next number, a reply names its target and a resend gives back the same message;
+ * a foreign inbox, unknown target or blank body is refused; an agent never writes to another project's agent, but an
+ * owner's chat with one delivers. A child's message into its open job's pair is progress on that job.
  */
 #[TestsCommand(SendMessageCommand::class)]
 final class SendMessageTest extends TestCase
@@ -265,6 +271,41 @@ final class SendMessageTest extends TestCase
         $messageId = $this->journal->actAs('Owner')->run(new SendMessageCommand($chat->id, 'To both.'));
 
         $this->assertSame($chat->id, Message::query()->withoutGlobalScopes()->findOrFail($messageId)->inbox_id);
+    }
+
+    public function test_a_child_whose_delegated_work_ended_takes_no_more_messages(): void
+    {
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $this->journal->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
+            ->delegatedJob('Lead', 'Reader', 'Read the code.');
+        $job = $this->journal->jobOf('Reader');
+        $this->journal->runAs('Reader', new SubmitSubagentReportCommand($job->id, 'Done.'));
+        $this->expectExceptionObject(SubagentMessageRefused::jobEnded($job->child_agent_id));
+
+        $this->journal->runAs('Lead', new SendMessageCommand($job->inbox_id, self::BUILD_NOTICE));
+    }
+
+    public function test_a_childs_message_into_its_open_jobs_pair_is_progress_on_the_job(): void
+    {
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $this->journal->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
+            ->delegatedJob('Lead', 'Reader', 'Read the code.');
+        $job = $this->journal->jobOf('Reader');
+        Event::fake([MessageSent::class, DelegationMessageSent::class]);
+
+        $progressId = $this->journal->runAs('Reader', new SendMessageCommand($job->inbox_id, self::BUILD_NOTICE));
+        $progress = Message::findWithId($progressId);
+
+        $this->assertSame(
+            [$job->id, $job->brief_message_id],
+            [$progress->subagent_job_id, $progress->target_message_id],
+        );
+        $this->assertNull($this->journal->jobOf('Reader')->settled_at);
+        Event::assertDispatched(
+            DelegationMessageSent::class,
+            fn (DelegationMessageSent $sent) => $sent->jobId === $job->id,
+        );
+        Event::assertNotDispatched(MessageSent::class);
     }
 
     private function pairInboxId(): string

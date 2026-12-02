@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Agents\Commands\CancelSubagentAssignment;
 
 use App\Agents\Exceptions\SubagentAssignmentRefused;
+use App\Agents\SubagentDrainService;
+use App\Agents\Values\SubagentOutcome;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\SubagentAssignment;
 use Carbon\CarbonImmutable;
 
 final readonly class CancelSubagentAssignmentHandler implements CommandHandler
 {
+    public function __construct(private SubagentDrainService $drain) {}
+
     /**
      * @throws SubagentAssignmentRefused
      */
@@ -23,5 +27,7 @@ final readonly class CancelSubagentAssignmentHandler implements CommandHandler
         }
 
         $assignment->cancel(CarbonImmutable::now());
+        $outcome = SubagentOutcome::cancelled('Its owner cancelled the assignment.');
+        $this->drain->endOpenOfAssignment($assignment->id, $outcome);
     }
 }

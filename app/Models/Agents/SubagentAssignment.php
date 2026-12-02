@@ -8,6 +8,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Agents\SubagentAssignmentCancelled;
 use App\Events\Agents\SubagentAssignmentClosed;
+use App\Events\Agents\SubagentBriefCharged;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
@@ -110,6 +111,16 @@ final class SubagentAssignment extends JournalModel implements ReadableModel
         $this->raise(new SubagentAssignmentCancelled($this->id, $this->root_agent_id));
     }
 
+    /**
+     * Counts one more brief sent under the assignment.
+     */
+    public function chargeBrief(): void
+    {
+        $this->starts_used++;
+        $this->saveAndAssert();
+        $this->raise(new SubagentBriefCharged($this->id, $this->root_agent_id));
+    }
+
     // ----------[ Predicates ]----------
 
     public function isOpenAt(CarbonImmutable $moment): bool
@@ -162,5 +173,16 @@ final class SubagentAssignment extends JournalModel implements ReadableModel
     protected function stillOpen(Builder $query): void
     {
         $query->whereNull('closed_at');
+    }
+
+    /**
+     * Only the ids of the assignments, to filter another query by.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ids(Builder $query): void
+    {
+        $query->select('id');
     }
 }

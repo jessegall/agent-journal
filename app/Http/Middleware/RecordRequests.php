@@ -76,6 +76,7 @@ final readonly class RecordRequests
                 $this->mask,
                 $this->bodyLimit,
             ));
+
             $this->retention->prune();
         } catch (Throwable $failure) {
             $this->exceptions->report($failure);

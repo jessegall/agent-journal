@@ -13,6 +13,10 @@ final readonly class CutText
 
     public static function of(string $text, int $limit): self
     {
-        return mb_strlen($text) > $limit ? new self(mb_substr($text, 0, $limit), true) : new self($text, false);
+        if (mb_strlen($text) > $limit) {
+            return new self(mb_substr($text, 0, $limit), true);
+        }
+
+        return new self($text, false);
     }
 }
