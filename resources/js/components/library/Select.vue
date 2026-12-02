@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="Value extends string | number">
-import { computed, nextTick, ref, useId, useTemplateRef } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef } from "vue";
+import { placeNearAnchor } from "@/composables/fixedPlacement";
 import { useDropdown } from "@/composables/useDropdown";
 import Icon from "./Icon.vue";
 import ListBox from "./ListBox.vue";
@@ -8,7 +9,8 @@ import MenuItem from "./MenuItem.vue";
 /**
  * A choice of one value from a short list: a button with the chosen label that opens a list box, keeping the focus
  * while Enter, Space and the arrows open, move and choose, and Escape closes. Its attributes go to the button, and a
- * disabled option is shown dimmed and passed by.
+ * disabled option is shown dimmed and passed by. The list is fixed to the window beside the button, so a scrolling
+ * panel around it never clips it, and a scroll closes it.
  */
 const props = withDefaults(
     defineProps<{
@@ -22,8 +24,10 @@ const props = withDefaults(
 defineOptions({ inheritAttrs: false });
 
 const value = defineModel<Value | null>({ default: null });
-const { isOpen, toggle, close } = useDropdown("root");
+const { isOpen, toggle, close, root } = useDropdown("root");
 const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
+const panel = useTemplateRef<HTMLElement>("panel");
+const place = ref({ left: 0, top: 0, minWidth: 0 });
 const activeId = ref<string | null>(null);
 const listId = `select-${useId()}`;
 const chosen = computed(() => props.options.find((option) => option.value === value.value));
@@ -39,8 +43,24 @@ async function open(): Promise<void> {
 
     const chosen = props.options.findIndex((option) => option.value === value.value);
     await nextTick();
+    placeList();
+    window.addEventListener("scroll", close, { capture: true, once: true });
     activeId.value = chosen === -1 ? null : optionId(chosen);
 }
+
+function placeList(): void {
+    const box = root.value?.getBoundingClientRect();
+    const element = panel.value;
+
+    if (box === undefined || element === null) {
+        return;
+    }
+
+    const near = placeNearAnchor(box, Math.max(element.offsetWidth, box.width), element.offsetHeight, "right");
+    place.value = { ...near, minWidth: box.width };
+}
+
+onBeforeUnmount(() => window.removeEventListener("scroll", close, { capture: true }));
 
 function choose(chosen: Value): void {
     value.value = chosen;
@@ -87,7 +107,9 @@ function passOrOpen(event: KeyboardEvent): void {
         </button>
         <div
             v-show="isOpen"
-            class="absolute top-full z-(--z-menu) mt-1 min-w-full rounded-menu border border-border-2 bg-raised shadow-(--shadow-pop)"
+            ref="panel"
+            class="fixed z-(--z-menu) w-max rounded-menu border border-border-2 bg-raised whitespace-nowrap shadow-(--shadow-pop)"
+            :style="{ left: `${place.left}px`, top: `${place.top}px`, minWidth: `${place.minWidth}px` }"
         >
             <ListBox :id="listId" ref="list" v-model:active-id="activeId" label="Choices">
                 <template v-for="(option, place) in options" :key="option.value">

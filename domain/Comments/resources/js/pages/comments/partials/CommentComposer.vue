@@ -202,11 +202,11 @@ function send(): void {
         </template>
         <template #actions>
             <template v-if="version">
-                <Button @click="takeRenderedLines">Comment on the selected paragraphs</Button>
-                <Button @click="openSource">Choose exact text in the source</Button>
-                <Button @click="loadSections">Comment on a section</Button>
+                <Button variant="bordered" size="sm" @click="takeRenderedLines">Comment on the selected paragraphs</Button>
+                <Button variant="bordered" size="sm" @click="openSource">Choose exact text in the source</Button>
+                <Button variant="bordered" size="sm" @click="loadSections">Comment on a section</Button>
                 <template v-if="subject.type === 'text'">
-                    <Button @click="subject = { type: 'record' }">About the whole record</Button>
+                    <Button variant="bordered" size="sm" @click="subject = { type: 'record' }">About the whole record</Button>
                 </template>
             </template>
         </template>

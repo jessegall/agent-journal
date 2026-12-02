@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import { ANCHOR_GAP, placeNearAnchor, WINDOW_EDGE } from "@/composables/fixedPlacement";
 
 /**
  * A labelled, non-modal dialog anchored below or above its anchor, kept inside the window with its own scroll, so
@@ -27,8 +28,6 @@ const props = withDefaults(
 );
 const open = defineModel<boolean>("open", { default: false });
 
-const GAP = 4;
-const EDGE = 6;
 const panel = useTemplateRef<HTMLElement>("panel");
 const place = ref({ left: 0, top: 0 });
 // Above its anchor the panel is fixed to the window, with the room above the anchor as its most height.
@@ -39,9 +38,9 @@ function positionAbove(element: HTMLElement, box: DOMRect): void {
     const left = props.align === "right" ? box.right - width : box.left;
 
     above.value = {
-        left: Math.max(EDGE, Math.min(left, window.innerWidth - width - EDGE)),
-        bottom: window.innerHeight - box.top + GAP,
-        maxHeight: Math.max(0, box.top - GAP - EDGE),
+        left: Math.max(WINDOW_EDGE, Math.min(left, window.innerWidth - width - WINDOW_EDGE)),
+        bottom: window.innerHeight - box.top + ANCHOR_GAP,
+        maxHeight: Math.max(0, box.top - ANCHOR_GAP - WINDOW_EDGE),
     };
 }
 
@@ -67,28 +66,24 @@ async function position(): Promise<void> {
         return;
     }
 
-    // Tied to an anchor the panel is fixed to the window, so a short bar it opens from never clips or flips it.
-    const frame = anchorBox
-        ? new DOMRect(0, 0, window.innerWidth, window.innerHeight)
-        : (element.offsetParent ?? document.documentElement).getBoundingClientRect();
-    const box = anchorBox;
     const width = element.offsetWidth;
     const height = element.offsetHeight;
-    let left = props.point?.x ?? 0;
-    let top = props.point?.y ?? 0;
 
-    if (box) {
-        left = (props.align === "right" ? box.right - width : box.left) - frame.left;
-        top = box.bottom - frame.top + GAP;
+    // Tied to an anchor the panel is fixed to the window, so a short bar it opens from never clips or flips it.
+    if (anchorBox) {
+        place.value = placeNearAnchor(anchorBox, width, height, props.align);
+        takeFocus(element);
 
-        if (top + height > frame.height - EDGE) {
-            top = box.top - frame.top - height - GAP;
-        }
+        return;
     }
 
+    const frame = (element.offsetParent ?? document.documentElement).getBoundingClientRect();
+    const left = props.point?.x ?? 0;
+    const top = props.point?.y ?? 0;
+
     place.value = {
-        left: Math.max(EDGE, Math.min(left, frame.width - width - EDGE)),
-        top: Math.max(EDGE, Math.min(top, frame.height - height - EDGE)),
+        left: Math.max(WINDOW_EDGE, Math.min(left, frame.width - width - WINDOW_EDGE)),
+        top: Math.max(WINDOW_EDGE, Math.min(top, frame.height - height - WINDOW_EDGE)),
     };
     takeFocus(element);
 }

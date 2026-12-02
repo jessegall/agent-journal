@@ -19,7 +19,7 @@ final class ProjectNotChosen extends RuntimeException implements CodedRefusal, C
 
     public static function forSelection(): self
     {
-        return new self('Choose a project for this');
+        return new self('Choose the project this belongs to.');
     }
 
     public static function forAgentWithoutProject(): self

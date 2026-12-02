@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
+import Chip from "@library/Chip";
 import ListRow from "@library/ListRow";
-import StateBadge from "@library/StateBadge";
 import type { PublicationCard } from "@generated/types/documents";
 
 /**
@@ -25,12 +25,12 @@ function summary(): string {
 </script>
 
 <template>
-    <Link :href="href" class="block flex-1" preserve-scroll preserve-state>
+    <Link :href="href" class="block min-w-0 flex-1" preserve-scroll preserve-state>
         <ListRow variant="two" opens :selected="selected" :data-library-row="`${kind}-${card.number}`">
             <template #title>{{ kind }} {{ card.number }} · {{ card.title }}</template>
             <template #subline>{{ summary() }}</template>
             <template #trail>
-                <template v-if="project"><StateBadge :label="project" tone="quiet" outlined /></template>
+                <template v-if="project"><Chip variant="faint">{{ project }}</Chip></template>
             </template>
         </ListRow>
     </Link>

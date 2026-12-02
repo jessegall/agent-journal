@@ -19,5 +19,5 @@ export function useDropdown(refName: string) {
 
     useCloseOutside(root, close);
 
-    return { isOpen, toggle, close };
+    return { isOpen, toggle, close, root };
 }

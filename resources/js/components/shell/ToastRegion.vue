@@ -42,7 +42,7 @@ onNotificationArrivals((arrivals) => {
  * A page action's flashed notice shows as a success toast, once, on the page it came back to.
  */
 const stopHearingFlash = router.on("flash", (event) =>
-    flashedNoticeToast(event.detail.flash, page.url).forEach((outcome) => toasts.show(outcome)),
+    flashedNoticeToast(event.detail.flash).forEach((outcome) => toasts.show(outcome)),
 );
 onBeforeUnmount(stopHearingFlash);
 
@@ -103,7 +103,7 @@ function quiet(event: Event): void {
             <section
                 ref="region"
                 aria-label="Outcomes"
-                class="fixed top-20 right-4 z-(--z-toast) flex w-[min(360px,calc(100vw-32px))] flex-col gap-2"
+                class="fixed right-4 bottom-4 z-(--z-toast) flex w-[min(360px,calc(100vw-32px))] flex-col gap-2"
             >
                 <template v-for="toast in shown" :key="toast.key">
                     <div
@@ -120,7 +120,9 @@ function quiet(event: Event): void {
                         <p class="m-0 line-clamp-3 min-w-0 flex-1 [overflow-wrap:anywhere]" :title="toast.title">
                             {{ toast.title }}
                         </p>
-                        <Button variant="bordered" size="sm" :href="toast.href">Open</Button>
+                        <template v-if="toast.href !== null">
+                            <Button variant="bordered" size="sm" :href="toast.href">Open</Button>
+                        </template>
                         <Button variant="bordered" size="sm" @click="dismiss(toast.key, $event)">Dismiss</Button>
                     </div>
                 </template>
