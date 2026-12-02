@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Requests\Values;
 
+use App\Attributes\Rules\DecodesAnyJson;
 use App\Reads\Values\ReadCounts;
 use App\Requests\Data\RequestHeaderData;
 use App\Requests\RequestMask;
 use App\Support\ActorReference;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -48,7 +50,7 @@ final readonly class RecordedRequest
         return new self(
             $request->method(),
             $mask->path('/'.ltrim($request->path(), '/')),
-            $request->route()?->getName(),
+            self::routeNameOf($request),
             $response->getStatusCode(),
             $durationMs,
             $reads,
@@ -58,6 +60,17 @@ final readonly class RecordedRequest
             $contentType,
             self::responseBodyOf($response, $contentType, $mask, $bodyLimit),
         );
+    }
+
+    private static function routeNameOf(Request $request): string|null
+    {
+        $route = $request->route();
+
+        if (! $route instanceof Route) {
+            return null;
+        }
+
+        return $route->getName();
     }
 
     private static function requestBodyOf(Request $request, RequestMask $mask, int $limit): CutText|null
@@ -72,8 +85,10 @@ final readonly class RecordedRequest
     }
 
     /**
-     * Only a JSON answer is kept, masked by its field names; a page or a file is not.
+     * Only a JSON answer is kept, masked by its field names; a page or a file is not. The answer's JSON may have any
+     * shape, as it is whatever the route answered.
      */
+    #[DecodesAnyJson]
     private static function responseBodyOf(
         Response $response,
         string|null $contentType,

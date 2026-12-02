@@ -46,7 +46,7 @@ final readonly class ExecStart
     }
 
     /**
-     * The shell's own kill sends the signal to every process of the group, as the agent; the image has no kill program.
+     * The shell's own kill sends the signal to every process of the group, as the agent; the image ships no kill binary.
      */
     public static function signalGroup(int $group, GroupSignal $signal): self
     {
