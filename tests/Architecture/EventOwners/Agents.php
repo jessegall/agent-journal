@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Agents\Enums\DispatchDecision;
 use App\Events\Agents\AgentDispatchDecided;
+use App\Events\Agents\AgentToolCallDropped;
+use App\Events\Agents\PendingAgentMessageDelivered;
 use App\Events\Sessions\ActivityRecorded;
 use App\Events\Sessions\AgentFocusCleared;
 use App\Events\Sessions\AgentFocusMoved;
@@ -22,6 +24,7 @@ use App\Events\Sessions\AgentStartChoiceMade;
 use App\Events\Sessions\AgentWorkspaceLeft;
 use App\Events\Sessions\AgentWorkspaceSelected;
 use App\Events\Sessions\SessionClosed;
+use App\Events\Sessions\SessionDepartureRequested;
 use App\Events\Sessions\SessionOpened;
 use App\Events\Sessions\SessionSettingsChanged;
 use App\Events\Sessions\SessionSkillsHanded;
@@ -281,5 +284,26 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentDispatchDecided('request', DispatchDecision::Approved),
+    ],
+    SessionDepartureRequested::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentSession::requestDeparture',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionDepartureRequested('session'),
+    ],
+    AgentToolCallDropped::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentToolCall::drop',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentToolCallDropped('call', 'agent'),
+    ],
+    PendingAgentMessageDelivered::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'PendingAgentMessage::consume',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new PendingAgentMessageDelivered('message', 'agent'),
     ],
 ];

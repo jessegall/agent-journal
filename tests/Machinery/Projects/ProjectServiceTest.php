@@ -10,7 +10,7 @@ use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\ProjectService;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\Values\StackTarget;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -49,7 +49,7 @@ final class ProjectServiceTest extends TestCase
     public function test_a_project_an_agent_works_in_is_refused_with_its_name(): void
     {
         $writer = $this->journal->agentCalled('Writer');
-        $this->journal->pushState('Writer', $this->app->make(States::class)->makeAs(ProjectState::class, new ProjectStart(
+        $this->journal->pushState('Writer', $this->app->make(StateBuilder::class)->makeAs(ProjectState::class, new ProjectStart(
             new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id),
             self::PROJECT,
             '/projects/orchard',

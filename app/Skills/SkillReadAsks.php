@@ -10,7 +10,7 @@ use App\Events\Skills\SkillReadAsked;
 use App\States\Contracts\Work\AgentStacks;
 use App\States\ReadSkillState;
 use App\States\StartPayloads\SessionStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
@@ -25,7 +25,7 @@ final readonly class SkillReadAsks
         private AgentStacks $stacks,
         private AnswerFrames $answers,
         private StackTransactionRunner $transactions,
-        private States $states,
+        private StateBuilder $states,
     ) {}
 
     /**

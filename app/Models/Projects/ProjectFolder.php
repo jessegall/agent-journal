@@ -7,6 +7,8 @@ namespace App\Models\Projects;
 use App\Concerns\BoundedReads;
 use App\Concerns\InsertsAbsentRows;
 use App\Concerns\Linkable;
+use App\Events\Connections\ProjectFolderFailed;
+use App\Events\Connections\ProjectFolderPreparationStarted;
 use App\Events\Connections\ProjectFolderPrepared;
 use App\Events\Connections\ProjectFolderRemoved;
 use App\Models\Support\JournalModel;
@@ -171,6 +173,7 @@ final class ProjectFolder extends JournalModel implements ReadableModel
         $this->status = ProjectFolderStatus::Preparing;
         $this->diagnostic = null;
         $this->saveAndAssert();
+        $this->raise(new ProjectFolderPreparationStarted($this->project_id, new DateTimeImmutable()));
     }
 
     /**
@@ -185,6 +188,7 @@ final class ProjectFolder extends JournalModel implements ReadableModel
         $this->status = ProjectFolderStatus::Failed;
         $this->diagnostic = $diagnostic;
         $this->saveAndAssert();
+        $this->raise(new ProjectFolderFailed($this->project_id, new DateTimeImmutable()));
     }
 
     // ----------[ Predicates ]----------

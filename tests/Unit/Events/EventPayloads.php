@@ -267,6 +267,8 @@ final class EventPayloads
                 'fields' => [
                     'sessionId' => 'string',
                     'skillKeys' => 'array',
+                    'askId' => 'string',
+                    'askedAtMicroseconds' => 'int',
                 ],
             ],
             SkillsChanged::class => [

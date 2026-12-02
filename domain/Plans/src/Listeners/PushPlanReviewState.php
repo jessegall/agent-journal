@@ -6,8 +6,8 @@ namespace Domain\Plans\Listeners;
 
 use App\Attributes\Listeners\InCommandTransaction;
 use App\Contracts\Events\Listener;
+use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\AgentStacks;
-use App\States\States;
 use Domain\Plans\Events\PlanReviewRequested;
 use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 
@@ -18,7 +18,7 @@ use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 #[InCommandTransaction]
 final readonly class PushPlanReviewState implements Listener
 {
-    public function __construct(private AgentStacks $stacks, private States $states) {}
+    public function __construct(private AgentStacks $stacks, private StateBuilder $states) {}
 
     public function handle(PlanReviewRequested $event): void
     {

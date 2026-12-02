@@ -7,10 +7,10 @@ namespace Domain\Tasks\Commands\ResumeTaskRun;
 use App\Bus\Answers\AfterCommit;
 use App\Processes\Contracts\RunClaims;
 use App\Processes\Exceptions\RunClaimRefused;
+use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\AgentStacks;
 use App\States\Contracts\Work\CurrentState;
 use App\States\References\SubjectReference;
-use App\States\States;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskRunClaimed;
@@ -29,7 +29,7 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
         private RunClaims $claims,
         private AgentStacks $stacks,
         private CurrentState $currentStates,
-        private States $states,
+        private StateBuilder $states,
     ) {}
 
     /**

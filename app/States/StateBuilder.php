@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\States\Contracts\StartPayload;
-use App\States\Contracts\StateBuilder;
+use App\States\Contracts\StateBuilder as StateBuilderContract;
 use App\States\Exceptions\StartPayloadRefused;
 use App\States\StateLoading\RegisteredStateType;
 use App\Support\ReflectedParameter;
@@ -18,7 +18,7 @@ use PhpOption\Option;
  * named, checked against the first parameter of its constructor, so a payload the state does not take is refused
  * where the state is made. The container of the request in hand gives the state's collaborators.
  */
-final readonly class States implements StateBuilder
+final readonly class StateBuilder implements StateBuilderContract
 {
     public function __construct(private StateTypes $types) {}
 

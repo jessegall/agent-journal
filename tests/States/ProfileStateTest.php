@@ -9,7 +9,7 @@ use App\Events\Accounts\ProfileRevisionRevoked;
 use App\Models\Profiles\ProfileRevision;
 use App\Sessions\States\ProfileState;
 use App\States\StartPayloads\SessionStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\Values\ProfileKey;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
@@ -61,7 +61,7 @@ final class ProfileStateTest extends TestCase
 
     private function profileState(): ProfileState
     {
-        return $this->app->make(States::class)->makeAs(
+        return $this->app->make(StateBuilder::class)->makeAs(
             ProfileState::class,
             new SessionStart($this->journal->sessionCalled('Writer')->target),
         );

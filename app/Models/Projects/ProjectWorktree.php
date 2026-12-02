@@ -7,6 +7,7 @@ namespace App\Models\Projects;
 use App\Concerns\BoundedReads;
 use App\Concerns\InsertsAbsentRows;
 use App\Concerns\Linkable;
+use App\Events\Connections\ProjectWorktreeChanged;
 use App\Files\Values\RelativeWorkspacePath;
 use App\Models\Agents\Agent;
 use App\Models\Support\JournalModel;
@@ -15,6 +16,7 @@ use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
+use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -101,6 +103,7 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
         $this->status = ProjectWorktreeStatus::Preparing;
         $this->diagnostic = null;
         $this->saveAndAssert();
+        $this->raiseChanged();
     }
 
     /**
@@ -117,6 +120,7 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
             $this->status = ProjectWorktreeStatus::Failed;
             $this->diagnostic = $receipt->diagnostic ?? 'branch_missing';
             $this->saveAndAssert();
+            $this->raiseChanged();
 
             return;
         }
@@ -125,6 +129,7 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
         $this->base_commit ??= $receipt->baseCommit;
         $this->status = ProjectWorktreeStatus::Ready;
         $this->saveAndAssert();
+        $this->raiseChanged();
     }
 
     /**
@@ -136,6 +141,7 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
         $this->status = ProjectWorktreeStatus::Removing;
         $this->diagnostic = null;
         $this->saveAndAssert();
+        $this->raiseChanged();
     }
 
     /**
@@ -151,6 +157,15 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
         $this->status = $receipt->isRemoved ? ProjectWorktreeStatus::Removed : ProjectWorktreeStatus::Ready;
         $this->diagnostic = $receipt->diagnostic;
         $this->saveAndAssert();
+        $this->raiseChanged();
+    }
+
+    /**
+     * Raises the worktree's new status, once its row is saved.
+     */
+    private function raiseChanged(): void
+    {
+        $this->raise(new ProjectWorktreeChanged($this->project_id, $this->id, $this->status, new DateTimeImmutable()));
     }
 
     // ----------[ Predicates ]----------

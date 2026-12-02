@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\States;
 
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\AgentState;
-use App\States\States;
+use App\States\Contracts\StateBuilder;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Events\PlanReviewCancelled;
 use Domain\Plans\Events\PlanReviewDecided;
@@ -75,6 +75,6 @@ final class ReviewPlanStateTest extends TestCase
 
     private function reviewing(): AgentState
     {
-        return $this->app->make(States::class)->make(new PlanReviewStart(TestIds::of(5), 12));
+        return $this->app->make(StateBuilder::class)->make(new PlanReviewStart(TestIds::of(5), 12));
     }
 }

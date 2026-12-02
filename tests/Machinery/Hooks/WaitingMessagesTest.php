@@ -9,7 +9,7 @@ use App\Drivers\Hooks\Pipes\Answer\HandOverWaitingMessages;
 use App\Models\Agents\PendingAgentMessage;
 use App\States\AgentState;
 use App\States\StartPayloads\OutputStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\Support\ActorReference;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
@@ -47,6 +47,6 @@ final class WaitingMessagesTest extends TestCase
 
     private function outputState(): AgentState
     {
-        return $this->app->make(States::class)->make(new OutputStart('run-1', $this->journal->agentCalled('Writer')->id));
+        return $this->app->make(StateBuilder::class)->make(new OutputStart('run-1', $this->journal->agentCalled('Writer')->id));
     }
 }

@@ -9,5 +9,8 @@ namespace App\States\Contracts;
  */
 interface AcknowledgesContextLines
 {
+    /**
+     * The reply the agent received held the context line given under the receipt key.
+     */
     public function acknowledgeContextLine(string $receiptKey): void;
 }

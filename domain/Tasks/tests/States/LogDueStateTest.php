@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\States;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\Processes\Contracts\ShellCommandParser;
 use App\States\AgentState;
-use App\States\States;
+use App\States\Contracts\StateBuilder;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Support\States\LogDueState;
 use Domain\Tasks\Support\States\StartPayloads\TaskLogStart;
@@ -76,6 +76,6 @@ final class LogDueStateTest extends TestCase
 
     private function logDue(): AgentState
     {
-        return $this->app->make(States::class)->make(new TaskLogStart(TestIds::of(42), 42));
+        return $this->app->make(StateBuilder::class)->make(new TaskLogStart(TestIds::of(42), 42));
     }
 }

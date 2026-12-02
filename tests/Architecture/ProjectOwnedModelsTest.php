@@ -7,6 +7,8 @@ namespace Tests\Architecture;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
 use App\Models\Agents\AgentProjectGrant;
+use App\Models\Projects\ProjectFolder;
+use App\Models\Projects\ProjectWorktree;
 use App\Models\Support\ProjectMembership;
 use App\Models\Support\ProjectOrGlobalMembership;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +40,8 @@ final class ProjectOwnedModelsTest extends TestCase
         Agent::class => 'agent lists choose their agents with inSelection, and a call finds its own agent by id',
         AgentProjectChange::class => 'project_id names the project the owner edits, so the change is read by agent',
         AgentProjectGrant::class => 'project_id names the project the grant opens to its agent, so grants are read by agent',
+        ProjectFolder::class => 'project_id names the project the folder backs, read by its project and by the manager\'s jobs',
+        ProjectWorktree::class => 'project_id names the project the worktree checks out, read by its agent and by the manager',
     ];
 
     /**

@@ -11,7 +11,7 @@ use App\Processes\Enums\RunLogicalResult;
 use App\States\AgentState;
 use App\States\OutputState;
 use App\States\StartPayloads\OutputStart;
-use App\States\States;
+use App\States\StateBuilder;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -95,7 +95,7 @@ final class OutputStateTest extends TestCase
 
     private function outputState(): AgentState
     {
-        return $this->app->make(States::class)->make(
+        return $this->app->make(StateBuilder::class)->make(
             new OutputStart(self::RUN, $this->journal->agentCalled('Writer')->id),
         );
     }

@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\States;
 
 use App\Models\Agents\AgentSession;
 use App\States\AgentState;
-use App\States\States;
+use App\States\Contracts\StateBuilder;
 use App\Values\AgentText;
 use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Commands\CancelPlan\CancelPlanCommand;
@@ -70,7 +70,7 @@ final class WorkOnPlanStateTest extends TestCase
     {
         $this->journal->actAs('Owner')->run(new StartPlanCommand($this->planId()));
 
-        $this->journal->assertNoFrame($this->planner(), $this->app->make(States::class)->make(new PlanWorkStart($this->planId())));
+        $this->journal->assertNoFrame($this->planner(), $this->app->make(StateBuilder::class)->make(new PlanWorkStart($this->planId())));
     }
 
     public function test_a_plan_frame_is_finished_once_the_plan_is_done_or_cancelled(): void
@@ -127,7 +127,7 @@ final class WorkOnPlanStateTest extends TestCase
      */
     private function working(): AgentState
     {
-        return $this->app->make(States::class)->make(new PlanWorkStart($this->planId()));
+        return $this->app->make(StateBuilder::class)->make(new PlanWorkStart($this->planId()));
     }
 
     private function planId(): string

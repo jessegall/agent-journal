@@ -8,7 +8,7 @@ use App\Events\Messages\MessageSent;
 use App\Events\Sessions\StopHoldReleased;
 use App\States\AgentState;
 use App\States\StartPayloads\StopHoldStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\States\StopHoldState;
 use App\Values\StackTarget;
 use Tests\Support\Assertions\StateAssert;
@@ -78,7 +78,7 @@ final class StopHoldStateTest extends TestCase
     {
         $writer = $this->journal->agentCalled('Writer');
 
-        return $this->app->make(States::class)->makeAs(
+        return $this->app->make(StateBuilder::class)->makeAs(
             StopHoldState::class,
             new StopHoldStart(new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id), 'hold-1'),
         );

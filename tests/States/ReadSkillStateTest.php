@@ -13,7 +13,7 @@ use App\Skills\Enums\ReadEvidence;
 use App\States\AgentState;
 use App\States\ReadSkillState;
 use App\States\StartPayloads\SessionStart;
-use App\States\States;
+use App\States\StateBuilder;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
@@ -53,7 +53,7 @@ final class ReadSkillStateTest extends TestCase
         $this->app->scoped(ShellCommandParser::class, fn () => new ListedCommandParser());
         $this->journal->owner()->agent('Writer');
         $this->session = $this->journal->sessionOf('Writer');
-        $this->reading = $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($this->session->target));
+        $this->reading = $this->app->make(StateBuilder::class)->makeAs(ReadSkillState::class, new SessionStart($this->session->target));
         $this->journal->pushState('Writer', $this->reading);
     }
 

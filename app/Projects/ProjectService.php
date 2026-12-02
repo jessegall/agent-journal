@@ -29,7 +29,7 @@ use App\Sessions\Values\FrozenWorkspace;
 use App\States\AgentStacks;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;
-use App\States\States;
+use App\States\StateBuilder;
 use Illuminate\Contracts\Events\Dispatcher;
 use PhpOption\None;
 use PhpOption\Option;
@@ -46,7 +46,7 @@ final readonly class ProjectService
         private ProjectExportCatalogue $exports,
         private AgentStacks $stacks,
         private StackTransaction $transaction,
-        private States $states,
+        private StateBuilder $states,
         private Dispatcher $events,
         private ProjectWorktreeService $worktrees,
     ) {}

@@ -12,7 +12,7 @@ use App\Processes\Contracts\ShellCommandParser;
 use App\States\AgentState;
 use App\States\AnswerMessageState;
 use App\States\StartPayloads\AnswerMessageStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\States\Values\AnswerBudget;
 use App\Support\ActorReference;
 use Tests\Fixtures\Hooks\ListedCommandParser;
@@ -152,7 +152,7 @@ final class AnswerMessageStateTest extends TestCase
         $message->inbox_id = self::INBOX;
         $writer = $this->journal->agentCalled('Writer')->id;
 
-        return $this->app->make(States::class)->make(new AnswerMessageStart($message, $writer));
+        return $this->app->make(StateBuilder::class)->make(new AnswerMessageStart($message, $writer));
     }
 
     private function sent(ActorReference $sender): MessageSent

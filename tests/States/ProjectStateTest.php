@@ -9,7 +9,7 @@ use App\Events\Connections\ProjectRemovalRequested;
 use App\States\AgentState;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\Values\StackTarget;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
@@ -73,7 +73,7 @@ final class ProjectStateTest extends TestCase
     {
         $writer = $this->journal->agentCalled('Writer');
 
-        return $this->app->make(States::class)->makeAs(ProjectState::class, new ProjectStart(
+        return $this->app->make(StateBuilder::class)->makeAs(ProjectState::class, new ProjectStart(
             new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id),
             self::PROJECT,
             self::FOLDER,

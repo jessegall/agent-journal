@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Tests\States;
 
 use App\States\AgentState;
-use App\States\States;
+use App\States\Contracts\StateBuilder;
 use Domain\Questions\Events\QuestionAnswerRead;
 use Domain\Questions\Support\States\AwaitQuestionAnswerState;
 use Domain\Questions\Support\States\StartPayloads\QuestionAnswerStart;
@@ -45,6 +45,6 @@ final class AwaitQuestionAnswerStateTest extends TestCase
 
     private function awaiting(): AgentState
     {
-        return $this->app->make(States::class)->make(new QuestionAnswerStart(self::QUESTION));
+        return $this->app->make(StateBuilder::class)->make(new QuestionAnswerStart(self::QUESTION));
     }
 }

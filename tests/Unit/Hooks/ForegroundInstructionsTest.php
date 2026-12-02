@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Hooks;
 
-use App\States\States;
+use App\States\StateBuilder;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
 use Domain\Tasks\Models\Task;
@@ -30,7 +30,7 @@ final class ForegroundInstructionsTest extends TestCase
 
     public function test_a_task_frame_names_its_task_and_run(): void
     {
-        $state = new WorkOnTaskState(new TaskWorkStart(new Task()->forceFill(['id' => '01JD8X0G9M3QZ6V4K200000012', 'number' => 12, 'run_number' => 3])), app(States::class));
+        $state = new WorkOnTaskState(new TaskWorkStart(new Task()->forceFill(['id' => '01JD8X0G9M3QZ6V4K200000012', 'number' => 12, 'run_number' => 3])), app(StateBuilder::class));
 
         $this->assertSame(Task::linkType(), $state->stateSubject()->type);
         $this->assertStringContainsString('12', TestText::words($state->instruction()->get()));

@@ -10,6 +10,7 @@ use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Events\Sessions\AgentSessionEnded;
 use App\Events\Sessions\AgentSessionHeartbeatRecorded;
+use App\Events\Sessions\SessionDepartureRequested;
 use App\Events\Sessions\SessionOpened;
 use App\Events\Sessions\SessionSettingsChanged;
 use App\Events\Sessions\SessionSkillsHanded;
@@ -226,6 +227,7 @@ final class AgentSession extends JournalModel implements ReadableModel
 
         $this->departure_requested_at = $time;
         $this->saveAndAssert();
+        $this->raise(new SessionDepartureRequested($this->id));
     }
 
     /**

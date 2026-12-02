@@ -8,6 +8,7 @@ use App\Agents\Values\RecordedToolCall;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersByCreation;
+use App\Events\Agents\AgentToolCallDropped;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -88,7 +89,8 @@ final class AgentToolCall extends JournalModel implements ReadableModel
      */
     public function drop(): void
     {
-        $this->delete();
+        $this->deleteAndAssert();
+        $this->raise(new AgentToolCallDropped($this->id, $this->actor_id));
     }
 
     // ----------[ Predicates ]----------

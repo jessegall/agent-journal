@@ -6,9 +6,13 @@ use App\Events\Connections\EnvironmentOpened;
 use App\Events\Connections\ProjectAccessChangeRequested;
 use App\Events\Connections\ProjectChangeRequested;
 use App\Events\Connections\ProjectCreated;
+use App\Events\Connections\ProjectFolderFailed;
+use App\Events\Connections\ProjectFolderPreparationStarted;
 use App\Events\Connections\ProjectFolderPrepared;
 use App\Events\Connections\ProjectFolderRemoved;
 use App\Events\Connections\ProjectRemovalRequested;
+use App\Events\Connections\ProjectWorktreeChanged;
+use App\Projects\Enums\ProjectWorktreeStatus;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -63,5 +67,31 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProjectFolderRemoved('project', new DateTimeImmutable('2026-01-01')),
+    ],
+    ProjectFolderPreparationStarted::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProjectFolder::prepareAgainFrom',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProjectFolderPreparationStarted('project', new DateTimeImmutable('2026-01-01')),
+    ],
+    ProjectFolderFailed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProjectFolder::fail',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProjectFolderFailed('project', new DateTimeImmutable('2026-01-01')),
+    ],
+    ProjectWorktreeChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProjectWorktree::raiseChanged',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProjectWorktreeChanged(
+            'project',
+            'worktree',
+            ProjectWorktreeStatus::Ready,
+            new DateTimeImmutable('2026-01-01'),
+        ),
     ],
 ];

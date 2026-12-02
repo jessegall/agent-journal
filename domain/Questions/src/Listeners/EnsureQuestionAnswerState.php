@@ -6,7 +6,7 @@ namespace Domain\Questions\Listeners;
 
 use App\Attributes\Listeners\InCommandTransaction;
 use App\Contracts\Events\Listener;
-use App\States\Contracts\StateBuilder;
+use App\States\Contracts\StateBuilder as StateBuilderContract;
 use App\States\Contracts\Work\AgentStacks;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Models\Question;
@@ -19,7 +19,7 @@ use Domain\Questions\Support\States\StartPayloads\QuestionAnswerStart;
 #[InCommandTransaction]
 final readonly class EnsureQuestionAnswerState implements Listener
 {
-    public function __construct(private AgentStacks $stacks, private StateBuilder $states) {}
+    public function __construct(private AgentStacks $stacks, private StateBuilderContract $states) {}
 
     public function handle(QuestionAnswered $event): void
     {

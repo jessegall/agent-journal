@@ -8,7 +8,7 @@ use App\States\AgentStack;
 use App\States\Exceptions\StackTooDeep;
 use App\States\StartPayloads\OutputStart;
 use App\States\StartPayloads\StopHoldStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\States\StopHoldState;
 use App\Values\StackTarget;
 use Illuminate\Support\Str;
@@ -30,7 +30,7 @@ final class StackRoomTest extends TestCase
         $this->journal->owner()->agent('Writer');
         $writer = $this->journal->agentCalled('Writer');
         $target = new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id);
-        $states = $this->app->make(States::class);
+        $states = $this->app->make(StateBuilder::class);
         $stack = new StateStack($this->app, $target)->stack();
 
         while (count($stack->frames()) < AgentStack::DEPTH_LIMIT - 2) {

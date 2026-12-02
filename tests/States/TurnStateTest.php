@@ -9,7 +9,7 @@ use App\Events\Sessions\SessionTurnRecorded;
 use App\Events\Sessions\TurnWorkArrived;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\States\StartPayloads\SessionStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\States\TurnState;
 use Illuminate\Support\Facades\Bus;
 use Tests\Support\Assertions\StateAssert;
@@ -81,7 +81,7 @@ final class TurnStateTest extends TestCase
 
     private function turnState(): TurnState
     {
-        return $this->app->make(States::class)->makeAs(
+        return $this->app->make(StateBuilder::class)->makeAs(
             TurnState::class,
             new SessionStart($this->journal->sessionCalled('Writer')->target),
         );

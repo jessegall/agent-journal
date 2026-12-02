@@ -12,4 +12,12 @@ return [
     'Project::create',
     'ProjectFolder::verify',
     'ProjectFolder::remove',
+    'ProjectFolder::retry',
+    'ProjectFolder::checkAgain',
+    'ProjectFolder::reattach',
+    'ProjectFolder::fail',
+    'ProjectWorktree::prepareFor',
+    'ProjectWorktree::settle',
+    'ProjectWorktree::startRemoving',
+    'ProjectWorktree::settleRemoval',
 ];

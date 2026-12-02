@@ -7,7 +7,7 @@ namespace Tests\Commands\Sessions;
 use App\Exceptions\StartRefused;
 use App\Sessions\Commands\ReleaseStopHold\ReleaseStopHoldCommand;
 use App\States\StartPayloads\StopHoldStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\States\StopHoldState;
 use App\Values\StackTarget;
 use Tests\Support\Assertions\StateAssert;
@@ -33,7 +33,7 @@ final class ReleaseStopHoldTest extends TestCase
     {
         $this->journal->owner()->agent('Writer');
         $writer = $this->journal->agentCalled('Writer');
-        $hold = $this->app->make(States::class)->makeAs(StopHoldState::class, new StopHoldStart(
+        $hold = $this->app->make(StateBuilder::class)->makeAs(StopHoldState::class, new StopHoldStart(
             new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id),
             'hold-1',
         ));

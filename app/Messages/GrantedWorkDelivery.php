@@ -13,7 +13,7 @@ use App\Models\Messages\MessageHandling;
 use App\States\Contracts\Work\AgentStacks;
 use App\States\StartPayloads\AnswerMessageStart;
 use App\States\StartPayloads\InboxReading;
-use App\States\States;
+use App\States\StateBuilder;
 use App\Support\ActorReference;
 use App\Time\Contracts\ServerClock;
 
@@ -33,7 +33,7 @@ final readonly class GrantedWorkDelivery
     public function __construct(
         private StackTransaction $transaction,
         private AgentStacks $stacks,
-        private States $states,
+        private StateBuilder $states,
         private ServerClock $clock,
     ) {}
 

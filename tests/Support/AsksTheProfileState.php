@@ -12,7 +12,7 @@ use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
 use App\States\HookAnswerOrigin;
 use App\States\StartPayloads\SessionStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\Support\Command;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
@@ -61,7 +61,7 @@ trait AsksTheProfileState
 
     private function profileStateOf(TestStart $start): ProfileState
     {
-        return $this->profileStates[$start->session->id] ??= $this->app->make(States::class)
+        return $this->profileStates[$start->session->id] ??= $this->app->make(StateBuilder::class)
             ->makeAs(ProfileState::class, new SessionStart($start->session->target));
     }
 

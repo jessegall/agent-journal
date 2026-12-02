@@ -9,6 +9,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\InsertsRowSets;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersByCreation;
+use App\Events\Agents\PendingAgentMessageDelivered;
 use App\Models\Support\Accessor;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\JournalModel;
@@ -94,7 +95,8 @@ final class PendingAgentMessage extends JournalModel implements ReadableModel
      */
     public function consume(): void
     {
-        $this->delete();
+        $this->deleteAndAssert();
+        $this->raise(new PendingAgentMessageDelivered($this->id, $this->actor_id));
     }
 
     // ----------[ Accessors ]----------

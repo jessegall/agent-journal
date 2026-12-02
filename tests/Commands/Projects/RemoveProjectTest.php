@@ -16,7 +16,7 @@ use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Exceptions\ProjectInUse;
 use App\States\ProjectState;
 use App\States\StartPayloads\ProjectStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\Values\StackTarget;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -66,7 +66,7 @@ final class RemoveProjectTest extends TestCase
     public function test_an_agent_working_in_the_project_refuses_its_removal(): void
     {
         $writer = $this->journal->agentCalled('Writer');
-        $this->journal->pushState('Writer', $this->app->make(States::class)->makeAs(ProjectState::class, new ProjectStart(
+        $this->journal->pushState('Writer', $this->app->make(StateBuilder::class)->makeAs(ProjectState::class, new ProjectStart(
             new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id),
             $this->folder->project_id,
             '/projects/orchard',

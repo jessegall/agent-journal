@@ -8,8 +8,8 @@ use App\Events\Sessions\SessionOpened;
 use App\Models\Agents\AgentStackRow;
 use App\States\AgentState;
 use App\States\StartPayloads\SessionStart;
+use App\States\StateBuilder;
 use App\States\StateLoading\StateValues;
-use App\States\States;
 use App\States\StateTypes;
 use App\Support\StackTransaction;
 use App\Support\Storage\FrameRecord;
@@ -33,7 +33,7 @@ final readonly class SessionStateLifecycle
         private StackTransaction $transaction,
         private ServerClock $clock,
         private StateTypes $types,
-        private States $states,
+        private StateBuilder $states,
         private array $baseStates,
     ) {}
 
