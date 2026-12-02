@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useHostProp } from "@library/hostProp";
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref, watch } from "vue";
 import type { TextPart } from "@/generated/types/core";
@@ -17,6 +18,7 @@ const props = defineProps<{
     lastLine: number;
     found?: TextPart;
 }>();
+const hostProp = useHostProp();
 
 const emit = defineEmits<{ choose: [range: TextRangeChoice]; close: [] }>();
 
@@ -42,7 +44,7 @@ watch(
 
 onMounted(() => {
     router.reload({
-        only: ["page"],
+        only: [hostProp],
         data: {
             textVersion: props.version,
             firstLine: props.firstLine,
