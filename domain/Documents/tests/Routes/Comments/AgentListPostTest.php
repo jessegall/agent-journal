@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Comments\Tests\Routes;
+namespace Domain\Documents\Tests\Routes\Comments;
 
 use Domain\Comments\CommentsDomain;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
@@ -16,10 +16,10 @@ use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
 
 /**
- * The owner reads the comments list.
+ * An agent lists the comments on a record.
  */
-#[TestsRoute('GET', 'comments.list')]
-final class ListGetTest extends GuardedRouteEntryTestCase
+#[TestsRoute('POST', 'comments.agent.list')]
+final class AgentListPostTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {
@@ -28,12 +28,14 @@ final class ListGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $start = $journal->owner()->signedStart('Writer');
 
-        $document = $journal->run(
+        $document = $journal->runAs(
+            'Writer',
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
         );
 
-        return RouteCall::as(Caller::User)->query(['target' => "doc {$document->number}"]);
+        return RouteCall::as(Caller::Agent, $start)
+            ->payload(['target' => "doc {$document->number}"]);
     }
 }

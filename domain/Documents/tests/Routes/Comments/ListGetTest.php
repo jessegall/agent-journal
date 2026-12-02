@@ -2,15 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Domain\Comments\Tests\Routes;
+namespace Domain\Documents\Tests\Routes\Comments;
 
-use App\Records\Contracts\RecordResolver;
-use App\Support\RecordReference;
-use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
-use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -20,10 +16,10 @@ use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
 
 /**
- * The owner reads where a comment stands.
+ * The owner reads the comments list.
  */
-#[TestsRoute('GET', 'comments.location')]
-final class LocationGetTest extends GuardedRouteEntryTestCase
+#[TestsRoute('GET', 'comments.list')]
+final class ListGetTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {
@@ -38,10 +34,6 @@ final class LocationGetTest extends GuardedRouteEntryTestCase
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
         );
 
-        $reference = "doc {$document->number}";
-        $target = $journal->service(RecordResolver::class)->identify(RecordReference::parse($reference));
-        $commentId = $journal->run(new PostCommentCommand($target, 'Is this still open?', (string) Str::uuid()));
-
-        return RouteCall::as(Caller::User)->query(['target' => $reference, 'comment' => $commentId]);
+        return RouteCall::as(Caller::User)->query(['target' => "doc {$document->number}"]);
     }
 }

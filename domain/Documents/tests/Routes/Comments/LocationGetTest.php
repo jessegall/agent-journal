@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Comments\Tests\Routes;
+namespace Domain\Documents\Tests\Routes\Comments;
 
 use App\Records\Contracts\RecordResolver;
 use App\Support\RecordReference;
@@ -20,10 +20,10 @@ use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
 
 /**
- * An agent finds where a comment on a record stands.
+ * The owner reads where a comment stands.
  */
-#[TestsRoute('POST', 'comments.agent.location')]
-final class AgentLocationPostTest extends GuardedRouteEntryTestCase
+#[TestsRoute('GET', 'comments.location')]
+final class LocationGetTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {
@@ -32,22 +32,16 @@ final class AgentLocationPostTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $start = $journal->owner()->signedStart('Writer');
+        $journal->owner();
 
-        $document = $journal->runAs(
-            'Writer',
+        $document = $journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
         );
 
         $reference = "doc {$document->number}";
         $target = $journal->service(RecordResolver::class)->identify(RecordReference::parse($reference));
+        $commentId = $journal->run(new PostCommentCommand($target, 'Is this still open?', (string) Str::uuid()));
 
-        $commentId = $journal->runAs(
-            'Writer',
-            new PostCommentCommand($target, 'Is this still open?', (string) Str::uuid()),
-        );
-
-        return RouteCall::as(Caller::Agent, $start)
-            ->payload(['target' => $reference, 'comment' => $commentId]);
+        return RouteCall::as(Caller::User)->query(['target' => $reference, 'comment' => $commentId]);
     }
 }

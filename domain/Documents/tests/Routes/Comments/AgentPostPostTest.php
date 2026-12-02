@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Comments\Tests\Routes;
+namespace Domain\Documents\Tests\Routes\Comments;
 
 use App\Records\Contracts\RecordResolver;
 use App\Support\RecordReference;

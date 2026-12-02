@@ -9,8 +9,8 @@ use App\Support\RecordIdentity;
 use App\Values\TextRange;
 use Domain\Comments\CommentsDomain;
 use Domain\Comments\Tests\TestCase;
-use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Notes\Models\NotePage;
+use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
 use Tests\Support\InstallsNotesModule;
@@ -41,7 +41,7 @@ final class CommentFixturesTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(CommentsDomain::class, RulesDomain::class);
+        return [...DomainBoot::withRequirements(CommentsDomain::class), ...DomainBoot::requiredBy(NotesDomain::class)];
     }
 
     protected function setUp(): void

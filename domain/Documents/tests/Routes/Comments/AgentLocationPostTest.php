@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Domain\Comments\Tests\Routes;
+namespace Domain\Documents\Tests\Routes\Comments;
 
+use App\Records\Contracts\RecordResolver;
+use App\Support\RecordReference;
+use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
+use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -16,10 +20,10 @@ use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
 
 /**
- * An agent lists the comments on a record.
+ * An agent finds where a comment on a record stands.
  */
-#[TestsRoute('POST', 'comments.agent.list')]
-final class AgentListPostTest extends GuardedRouteEntryTestCase
+#[TestsRoute('POST', 'comments.agent.location')]
+final class AgentLocationPostTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {
@@ -35,7 +39,15 @@ final class AgentListPostTest extends GuardedRouteEntryTestCase
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
         );
 
+        $reference = "doc {$document->number}";
+        $target = $journal->service(RecordResolver::class)->identify(RecordReference::parse($reference));
+
+        $commentId = $journal->runAs(
+            'Writer',
+            new PostCommentCommand($target, 'Is this still open?', (string) Str::uuid()),
+        );
+
         return RouteCall::as(Caller::Agent, $start)
-            ->payload(['target' => "doc {$document->number}"]);
+            ->payload(['target' => $reference, 'comment' => $commentId]);
     }
 }
