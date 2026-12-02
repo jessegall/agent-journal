@@ -6,8 +6,10 @@ namespace Domain\Tasks\Tests\Fixtures;
 
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Commands\LogTaskRun\LogTaskRunCommand;
+use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRunTaken;
+use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Tests\TestCase;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\RefreshHookDatabase;
@@ -81,6 +83,19 @@ final class TaskFixturesTest extends TestCase
 
         $this->tasks->withTask('Build', fn (TestTask $task) => $task->assertWait('Design', isSatisfied: true))
             ->withTask('Ship', fn (TestTask $task) => $task->assertWait('Design', isSatisfied: true, isSkipped: true));
+    }
+
+    public function test_an_agents_refused_start_is_found_as_its_open_start_wait(): void
+    {
+        $this->tasks->task('Design')->task('Ship')->waitFor('Ship', 'Design');
+
+        $this->journal->actAs('Ada')->assertRefused(
+            TaskWaitsUnmet::class,
+            fn () => $this->journal->run(new StartTaskCommand($this->tasks->taskCalled('Ship')->id)),
+        );
+
+        $this->tasks->withTask('Ship', fn (TestTask $task) => $task->assertOpenStartWaits(1)->assertStartWaitEnd(null));
+        $this->assertSame($this->tasks->taskCalled('Ship')->id, $this->tasks->startWaitOf('Ship')->task_id);
     }
 
     public function test_a_task_in_a_state_stands_in_it_with_no_run_and_the_owner_as_creator(): void

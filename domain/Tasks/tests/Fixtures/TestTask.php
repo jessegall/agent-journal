@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Fixtures;
 
+use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Models\TaskStartWait;
 use Domain\Tasks\Models\TaskWait;
 use PHPUnit\Framework\Assert;
 
@@ -38,6 +40,28 @@ final readonly class TestTask
             ?? Assert::fail("{$this->name} does not wait on {$prerequisite}.");
 
         Assert::assertSame([$isSatisfied, $isSkipped], [$wait->isSatisfiedBy($before->status), $wait->isSkipped()]);
+
+        return $this;
+    }
+
+    /**
+     * The newest wait to start the task ended for this reason, or is still open.
+     */
+    public function assertStartWaitEnd(TaskStartWaitEnd|null $end): self
+    {
+        Assert::assertSame($end, $this->tasks->startWaitOf($this->name)->end_reason);
+
+        return $this;
+    }
+
+    /**
+     * How many agents keep an open wait to start the task.
+     */
+    public function assertOpenStartWaits(int $count): self
+    {
+        $open = TaskStartWait::query()->acrossActors()->openFor($this->tasks->taskCalled($this->name)->id)->count();
+
+        Assert::assertSame($count, $open);
 
         return $this;
     }

@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Support\ActorReference;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskWaitChange;
+use Domain\Tasks\Events\StartWaitRecorded;
+use Domain\Tasks\Events\StartWaitReviewed;
 use Domain\Tasks\Events\TaskBlocked;
 use Domain\Tasks\Events\TaskCancelled;
 use Domain\Tasks\Events\TaskCheckRecorded;
@@ -73,6 +75,20 @@ return [
         'producers' => [
             'domain/Tasks/src/Listeners/AnnounceTaskStart.php',
         ],
+    ],
+    StartWaitRecorded::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['TaskStartWait::create'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new StartWaitRecorded('wait', 'task', 7, ActorReference::fromStored('agent', 'agent'), ['prerequisite']),
+    ],
+    StartWaitReviewed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['TaskStartWait::review', 'TaskStartWait::endWith'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new StartWaitReviewed('wait', 'task', ActorReference::fromStored('agent', 'agent'), 1, [], false),
     ],
     TaskWaitChanged::class => [
         'role' => EventRole::RowFact,

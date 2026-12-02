@@ -12,6 +12,7 @@ use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Commands\SkipTaskWait\SkipTaskWaitCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskStartWait;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Models\TaskRun;
 use PHPUnit\Framework\Assert;
@@ -132,6 +133,15 @@ final class TaskFixtures
         $this->journal->asOwner(new SkipTaskWaitCommand($dependent, $this->taskCalled($prerequisite)->id, $reason));
 
         return $this;
+    }
+
+    /**
+     * The newest wait to start the named task, open or ended, whichever agent keeps it.
+     */
+    public function startWaitOf(string $task): TaskStartWait
+    {
+        return TaskStartWait::query()->acrossActors()->where('task_id', $this->taskCalled($task)->id)
+            ->orderByDesc('id')->firstOrFail();
     }
 
     public function taskCalled(string $name): Task
