@@ -11,7 +11,10 @@ use App\States\Attributes\StateType;
 use App\States\Concerns\ToolBudgetDecisions;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
+use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\AnswerMessageStart;
 use App\States\Values\AnswerBudget;
@@ -30,7 +33,7 @@ use PhpOption\Some;
  * until the agent answers. Its agent's reply or reaction targeting the message finishes it.
  */
 #[StateType('core.messages.answer', schemaVersion: 1)]
-final class AnswerMessageState extends AgentState implements DurableState, FinishingState, UniqueSubjectState
+final class AnswerMessageState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
 {
     use ToolBudgetDecisions;
 

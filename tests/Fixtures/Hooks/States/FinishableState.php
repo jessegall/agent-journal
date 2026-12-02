@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\States;
 
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use App\States\Contracts\Work\UniqueSubjectState;
@@ -14,7 +15,7 @@ use Tests\Fixtures\Hooks\SubjectIds;
 /**
  * A state about one subject that is finished once the test has finished that subject.
  */
-class FinishableState extends AgentState implements UniqueSubjectState, FinishingState
+class FinishableState extends AgentState implements UniqueSubjectState, FinishingState, SubjectState
 {
     public function __construct(private readonly string $subject, private readonly FinishedSubjects $hasFinished) {}
 
@@ -33,8 +34,4 @@ class FinishableState extends AgentState implements UniqueSubjectState, Finishin
         return $this->hasFinished->has($this->subject);
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

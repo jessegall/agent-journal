@@ -43,8 +43,4 @@ final class ReviewState extends AgentState implements ConditionalState
         return $this->currentSettings->resolver()->group($this->settings->review);
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

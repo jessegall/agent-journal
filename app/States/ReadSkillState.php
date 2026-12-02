@@ -13,7 +13,10 @@ use App\Skills\Values\PendingSkillReads;
 use App\States\Attributes\StateType;
 use App\States\Concerns\ToolBudgetDecisions;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
+use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
 use App\Support\Decisions\Decision;
@@ -28,7 +31,7 @@ use PhpOption\Some;
  * refuses changes until every skill is read, and it finishes when its list is empty.
  */
 #[StateType('core.skills.read', schemaVersion: 1)]
-final class ReadSkillState extends AgentState implements FinishingState, UniqueState
+final class ReadSkillState extends AgentState implements FinishingState, InstructingState, SubjectState, UniqueState, WaitingState
 {
     use ToolBudgetDecisions;
 

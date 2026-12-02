@@ -11,6 +11,7 @@ use App\Engine\Enums\StackMoment;
 use App\States\AgentState;
 use App\States\Contracts\Work\ConditionalState;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Decisions\Contracts\AnswerPart;
@@ -84,7 +85,19 @@ final readonly class Frame
      */
     public function subject(): SubjectReference|NoSubject
     {
-        return $this->state->subject();
+        return self::subjectOf($this->state);
+    }
+
+    /**
+     * The subject run a state is about, none for a state about no subject.
+     */
+    public static function subjectOf(AgentState $state): SubjectReference|NoSubject
+    {
+        if ($state instanceof SubjectState) {
+            return $state->subject();
+        }
+
+        return NoSubject::None;
     }
 
     /**

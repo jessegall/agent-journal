@@ -9,7 +9,10 @@ use App\Models\Agents\SubagentJob;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
+use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\ReportToParentStart;
 use App\Support\RecordIdentity;
@@ -22,7 +25,7 @@ use PhpOption\Some;
  * finishes, so the child cannot stop with its report owed.
  */
 #[StateType('core.subagents.report', schemaVersion: 1)]
-final class ReportToParentState extends AgentState implements DurableState, FinishingState, UniqueSubjectState
+final class ReportToParentState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
 {
     private bool $hasEnded = false;
 

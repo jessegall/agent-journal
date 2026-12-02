@@ -17,9 +17,13 @@ final readonly class ContextLine implements AnswerPart
 
     /**
      * @param  AgentText|string  $text  the text, or the key of a text that has no values
+     * @param  bool  $isOptional  whether the line may be left out when the context has no room for it
      */
-    public function __construct(AgentText|string $text, public string|null $receiptKey = null)
-    {
+    public function __construct(
+        AgentText|string $text,
+        public string|null $receiptKey = null,
+        public bool $isOptional = false,
+    ) {
         $this->text = AgentText::from($text);
     }
 }

@@ -51,7 +51,7 @@ final class JournalAgentsTest extends TestCase
             ->agent('Writer')
             ->withAgent('Writer', fn (TestAgent $writer) => $writer
                 ->session(fn (TestSession $session) => $this->assertIsList(
-                    $session->startContext(ContextStartType::Start)->reminders(),
+                    $session->startContext(ContextStartType::Start)->context(),
                 )))
             ->withAgent('Writer', fn (TestAgent $writer) => $writer->session(
                 fn (TestSession $session) => $session->stop(),

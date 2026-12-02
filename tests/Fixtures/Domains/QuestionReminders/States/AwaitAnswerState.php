@@ -33,10 +33,6 @@ final class AwaitAnswerState extends AgentState implements TickableState, Finish
         return $this->isSettled;
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 
     public function onTick(TickContext $tick): TickCommands
     {

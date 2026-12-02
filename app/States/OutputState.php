@@ -10,7 +10,10 @@ use App\Models\Runs\ProcessRun;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
+use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\OutputStart;
 use App\Support\RecordIdentity;
@@ -23,7 +26,7 @@ use PhpOption\Some;
  * recorded, or corrected, the agent is told of that revision until it reads the output, and then the state finishes.
  */
 #[StateType('core.processes.output', schemaVersion: 1)]
-final class OutputState extends AgentState implements DurableState, FinishingState, UniqueSubjectState
+final class OutputState extends AgentState implements DurableState, FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
 {
     private int $number = 0;
 

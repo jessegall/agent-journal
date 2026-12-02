@@ -30,10 +30,6 @@ final readonly class ActiveRuleReader
      */
     public function all(): array
     {
-        return array_values(
-            Rule::query()->active()->oldestFirst()->get(
-                ['id', 'number', 'text'],
-            )->all(),
-        );
+        return Rule::findActiveOldestFirst();
     }
 }

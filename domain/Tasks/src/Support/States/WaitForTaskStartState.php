@@ -8,7 +8,10 @@ use App\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\FinishingState;
+use App\States\Contracts\Work\InstructingState;
+use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
+use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\Support\RecordIdentity;
 use App\Values\AgentText;
@@ -30,7 +33,7 @@ use PhpOption\Some;
  * can start, and never starts it itself; it ends once the task is started or ends, or the wait is dropped.
  */
 #[StateType('tasks.wait_for_start', schemaVersion: 1)]
-final class WaitForTaskStartState extends AgentState implements FinishingState, UniqueSubjectState
+final class WaitForTaskStartState extends AgentState implements FinishingState, InstructingState, SubjectState, UniqueSubjectState, WaitingState
 {
     private bool $isEnded = false;
 

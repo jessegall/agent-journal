@@ -11,8 +11,4 @@ use App\States\AgentState;
  */
 final class ReadNoteState extends AgentState
 {
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

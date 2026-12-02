@@ -30,8 +30,4 @@ final class ShellAnswerState extends AgentState
         return ($this->answer)($input);
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

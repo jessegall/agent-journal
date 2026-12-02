@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Tasks\States;
 
+use App\States\Contracts\Work\SubjectState;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
@@ -21,7 +22,7 @@ use Tests\Support\TestText;
  * A fixture watcher whose context identifies the frame reacting to a Tasks fact.
  */
 #[StateType('tasks.task_watch', schemaVersion: 1)]
-class TaskWatchState extends AgentState implements DurableState
+class TaskWatchState extends AgentState implements DurableState, SubjectState
 {
     public function __construct(private readonly string $taskId, private readonly int $runNumber) {}
 
@@ -53,8 +54,4 @@ class TaskWatchState extends AgentState implements DurableState
         return new RecordTaskCancelledCommand($event->taskId, $this->runNumber);
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

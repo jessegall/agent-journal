@@ -247,6 +247,16 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, Readabl
     }
 
     /**
+     * The active rules, oldest first, with what an agent is reminded of.
+     *
+     * @return list<self>
+     */
+    public static function findActiveOldestFirst(): array
+    {
+        return array_values(self::query()->active()->oldestFirst()->get(['id', 'number', 'text'])->all());
+    }
+
+    /**
      * The rule read under its row lock, for a change that must happen once.
      */
     public static function findLockedById(string $ruleId): self

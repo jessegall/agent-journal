@@ -27,8 +27,4 @@ final class MessageState extends AgentState
         return new MessageLine(TestText::of(self::TEXT));
     }
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

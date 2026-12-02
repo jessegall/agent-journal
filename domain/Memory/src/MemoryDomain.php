@@ -7,8 +7,12 @@ namespace Domain\Memory;
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
+use App\Concerns\HasStates;
 use App\Mcp\Contracts\McpToolProvider;
+use App\Records\Contracts\BaseStateProvider;
+use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
+use App\States\AgentState;
 use App\Support\Domain;
 use App\Support\Exports;
 use App\Support\SearchSource;
@@ -19,14 +23,35 @@ use Domain\Memory\Policies\MemoryPolicy;
 use Domain\Memory\Support\MemorySearchAccess;
 use Domain\Memory\Support\MemorySearchProvider;
 use Domain\Memory\Support\Skills\MemorySkill;
+use Domain\Memory\Support\States\MemoryState;
 use Domain\Memory\Values\MemoryCard;
 use Domain\Memory\Values\MemoryPage;
 
 final class MemoryDomain extends Domain implements
+    BaseStateProvider,
     McpToolProvider,
     PolicyProvider,
-    SkillProvider
+    SkillProvider,
+    StateProvider
 {
+    use HasStates;
+
+    /**
+     * @return list<class-string<AgentState>>
+     */
+    public function baseStates(): array
+    {
+        return [MemoryState::class];
+    }
+
+    /**
+     * @return list<class-string<AgentState>>
+     */
+    public function states(): array
+    {
+        return [MemoryState::class];
+    }
+
     public function description(): string
     {
         return 'The weighted memories each agent keeps past its context window.';

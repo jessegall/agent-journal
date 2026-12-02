@@ -8,8 +8,6 @@ use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Inputs\Values\CompactionDetails;
 use App\Agents\Inputs\Values\SessionStartDetails;
-use App\Contracts\Work\StackTransactionRunner;
-use App\Drivers\Hooks\ContextCollection;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\FinishedToolCalls;
@@ -32,9 +30,9 @@ use Tests\Support\Seeding\TestJournal;
 final class TestSession
 {
     /**
-     * @var list<string> the reminders the last context start added
+     * @var list<string> the context lines the last context start was answered with
      */
-    private array $reminders = [];
+    private array $context = [];
 
     public function __construct(private readonly TestJournal $journal, private readonly AgentSession $session) {}
 
@@ -86,7 +84,7 @@ final class TestSession
 
     /**
      * The session's context starts again in the agent's own hook request, as its driver's start, clear, resume or
-     * compaction hook does; the reminders the listeners of that boundary added are kept.
+     * compaction hook does; the context lines the stack answered it with are kept.
      */
     public function startContext(ContextStartType $type): self
     {
@@ -101,9 +99,7 @@ final class TestSession
             ? new ContextCompacted($identity, new CompactionDetails('compaction-'.bin2hex(random_bytes(4))))
             : new SessionStarted($identity, new SessionStartDetails('vendor-session', $type, null));
         $target = new StackTarget($this->session->agent_id, $this->session->id);
-        $this->reminders = $this->journal->service(StackTransactionRunner::class)->run(
-            fn (): array => $this->journal->service(ContextCollection::class)->collectReminders($target, $input),
-        );
+        $this->context = $this->journal->answerHook($target, $input, TestJournal::testDriver())->context;
 
         return $this;
     }
@@ -135,12 +131,12 @@ final class TestSession
     }
 
     /**
-     * The reminders the last context start added, in order.
+     * The context lines the stack gave at the last context start, in order.
      *
      * @return list<string>
      */
-    public function reminders(): array
+    public function context(): array
     {
-        return $this->reminders;
+        return $this->context;
     }
 }

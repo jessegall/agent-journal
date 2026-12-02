@@ -7,6 +7,7 @@ namespace App\States;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
+use App\Drivers\Hooks\ContextBudget;
 use App\Drivers\Hooks\Contracts\HookDecider;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\Values\ContextReceipt;
@@ -32,6 +33,7 @@ final readonly class HookAnswer
      * @param  list<string>  $messages
      * @param  list<Command<mixed>|Event>  $effects
      * @param  list<ContextReceipt>  $receipts  the context lines whose states hear back once the reply holds them
+     * @param  list<string>  $optionalContext  the context lines that may be left out when the context has no room
      */
     public function __construct(
         public Decision $decision,
@@ -41,6 +43,7 @@ final readonly class HookAnswer
         public array $messages = [],
         public array $effects = [],
         public array $receipts = [],
+        public array $optionalContext = [],
     ) {
         $this->walkedDecision = $decision;
     }
@@ -64,6 +67,34 @@ final readonly class HookAnswer
         }
 
         return $this->walkedDecision;
+    }
+
+    /**
+     * The answer with its optional context lines added while they fit the budget, and one line counting those that did
+     * not fit.
+     */
+    public function withOptionalContextWithin(ContextBudget $budget, AgentTexts $texts): self
+    {
+        $given = [];
+        $left = $budget->characters;
+        $omitted = 0;
+
+        foreach ($this->optionalContext as $line) {
+            if (mb_strlen($line) > $left) {
+                $omitted++;
+
+                continue;
+            }
+
+            $given[] = $line;
+            $left -= mb_strlen($line);
+        }
+
+        if ($omitted > 0) {
+            $given[] = $texts->render(AgentText::of('core.reminders.more', ['count' => $omitted]));
+        }
+
+        return clone ($this, ['context' => [...$this->context, ...$given], 'optionalContext' => []]);
     }
 
     /**

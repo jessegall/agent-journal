@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Machinery\Skills;
 
 use App\Drivers\Hooks\Enums\ContextStartType;
-use App\Drivers\Hooks\ReminderContribution;
 use App\Events\Hooks\ContextStarted;
 use App\Listeners\ClearAgentSkillReads;
 use App\Models\Agents\AgentSession;
@@ -70,7 +69,6 @@ final class ClearAgentSkillReadsTest extends TestCase
             new StackTarget($session->agent_id, $session->id),
             'hook-'.bin2hex(random_bytes(4)),
             $type,
-            $this->app->make(ReminderContribution::class),
         ));
     }
 }

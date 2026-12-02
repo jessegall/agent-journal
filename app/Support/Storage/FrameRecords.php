@@ -117,6 +117,16 @@ final readonly class FrameRecords
         return new self([$root, ...$above]);
     }
 
+    /**
+     * The frames with these put right above the bottom, in their order, every other frame kept as it was.
+     *
+     * @param  list<FrameRecord>  $records
+     */
+    public function withAboveBottom(array $records): self
+    {
+        return new self([...array_slice($this->records, 0, 1), ...$records, ...array_slice($this->records, 1)]);
+    }
+
     public function checkBottom(): void
     {
         $first = $this->records[0] ?? null;

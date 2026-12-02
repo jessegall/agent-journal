@@ -12,7 +12,9 @@ use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\Contracts\AcknowledgesContextLines;
 use App\States\Contracts\FrameFactory;
 use App\States\Contracts\Work\BaseState;
+use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\PassiveState;
+use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\WorkHold;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
@@ -37,7 +39,7 @@ use PhpOption\Option;
 final readonly class AgentStack implements HookDecider
 {
     /**
-     * The most frames one stack may hold, ready included.
+     * The most frames one stack holds, a guard against a state that pushes in a loop; a real stack is a few deep.
      */
     public const int DEPTH_LIMIT = 100;
 
@@ -71,6 +73,7 @@ final readonly class AgentStack implements HookDecider
         $messages = [];
         $effects = [];
         $receipts = [];
+        $optional = [];
         $stack = $this;
         $highest = null;
 
@@ -96,6 +99,13 @@ final readonly class AgentStack implements HookDecider
 
             foreach ($answered->lines() as $line) {
                 $words = $texts->render($line->text);
+
+                if ($line instanceof ContextLine && $line->isOptional) {
+                    $optional[] = $words;
+
+                    continue;
+                }
+
                 $context[] = $words;
 
                 if ($line instanceof MessageLine) {
@@ -119,7 +129,7 @@ final readonly class AgentStack implements HookDecider
                 return new HookAnswer($decision, $context, $steps, $stack, $messages, [
                     ...$effects,
                     ...$stack->lifecycleEffectsSince($before),
-                ], $receipts);
+                ], $receipts, $optional);
             }
 
             $highest ??= $decision;
@@ -128,7 +138,7 @@ final readonly class AgentStack implements HookDecider
         return new HookAnswer($highest ?? Decision::allow(), $context, $steps, $stack, $messages, [
             ...$effects,
             ...$stack->lifecycleEffectsSince($before),
-        ], $receipts);
+        ], $receipts, $optional);
     }
 
     /**
@@ -163,7 +173,7 @@ final readonly class AgentStack implements HookDecider
     public function isWaitingOnAgent(): bool
     {
         foreach ($this->frames as $frame) {
-            if ($frame->isLive() && $frame->state->isWaitingOnAgent()) {
+            if ($frame->isLive() && $frame->state instanceof WaitingState && $frame->state->isWaitingOnAgent()) {
                 return true;
             }
         }
@@ -193,8 +203,9 @@ final readonly class AgentStack implements HookDecider
     public function instruction(): Option
     {
         foreach (array_reverse($this->frames) as $frame) {
-            $isAsked = $frame->isLive() && $frame->state->isWaitingOnAgent();
-            $instruction = $isAsked ? $frame->state->instruction() : None::create();
+            $state = $frame->state;
+            $isAsked = $frame->isLive() && $state instanceof WaitingState && $state->isWaitingOnAgent();
+            $instruction = $isAsked && $state instanceof InstructingState ? $state->instruction() : None::create();
 
             if ($instruction->isDefined()) {
                 return $instruction;
@@ -287,30 +298,11 @@ final readonly class AgentStack implements HookDecider
             return $this;
         }
 
-        $limit = self::DEPTH_LIMIT - $frame->state->placesLeftFree();
-        $stack = count($this->frames) >= $limit ? $this->withoutBuriedFinishedFrames() : $this;
-
-        if (count($stack->frames) >= $limit) {
-            throw StackTooDeep::for($this->target->description(), $limit);
+        if (count($this->frames) >= self::DEPTH_LIMIT) {
+            throw StackTooDeep::for($this->target->description(), self::DEPTH_LIMIT);
         }
 
-        return clone ($stack, ['frames' => [...$stack->frames, $frame]]);
-    }
-
-    /**
-     * The stack without the frames below the top whose work is done, each taken off by its own id so the work between
-     * them stays as it is; the bottom and the top stay.
-     */
-    private function withoutBuriedFinishedFrames(): self
-    {
-        $top = $this->top();
-
-        $kept = array_filter(
-            $this->frames,
-            fn (Frame $frame) => $frame->isBottom() || $frame->id === $top->id || ! $frame->isFinished(),
-        );
-
-        return clone ($this, ['frames' => array_values($kept)]);
+        return clone ($this, ['frames' => [...$this->frames, $frame]]);
     }
 
     /**

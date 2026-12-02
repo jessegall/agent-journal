@@ -13,8 +13,4 @@ class InheritState extends AgentState
 {
     use InheritedHandlers;
 
-    public function isWaitingOnAgent(): bool
-    {
-        return false;
-    }
 }

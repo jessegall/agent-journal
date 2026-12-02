@@ -9,8 +9,8 @@ use App\Bus\AvailableListener;
 use App\Bus\ListenerRegistry;
 use App\Engine\Enums\ListenerLane;
 use App\Providers\DomainEventServiceProvider;
-use Domain\Memory\Listeners\SupplyMemories;
 use Domain\Memory\MemoryDomain;
+use Domain\Tasks\Listeners\BindTaskCheckResults;
 use Domain\Tasks\TasksDomain;
 use stdClass;
 use Tests\Fixtures\Listeners\CountingListener;
@@ -87,7 +87,7 @@ final class DomainListenerGateTest extends TestCase
             }
         }
 
-        $this->assertSame('Memory', $owners[SupplyMemories::class]);
+        $this->assertSame('Tasks', $owners[BindTaskCheckResults::class]);
         $this->assertNotEmpty(array_filter($coreListeners, fn (string $class) => str_starts_with($class, 'App\\')));
         $this->assertSame([], array_filter($coreListeners, fn (string $class) => str_starts_with($class, 'Domain\\')));
     }

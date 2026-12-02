@@ -8,6 +8,7 @@ use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\RestoredCall;
 use App\Drivers\Hooks\CallStages\WalkedCall;
+use App\Drivers\Hooks\ContextBudget;
 use App\States\HookAnswer;
 use App\States\HookRewrite;
 use App\Support\Inputs\ShellCommandRequested;
@@ -20,11 +21,12 @@ final readonly class WalkStack implements Pipe
     public function __construct(
         private HookRewrite $rewrite,
         private AgentTexts $texts,
+        private ContextBudget $budget,
     ) {}
 
     public function handle(RestoredCall $restored): WalkedCall
     {
-        return $restored->walked($this->answerOf($restored));
+        return $restored->walked($this->answerOf($restored)->withOptionalContextWithin($this->budget, $this->texts));
     }
 
     private function answerOf(RestoredCall $restored): HookAnswer

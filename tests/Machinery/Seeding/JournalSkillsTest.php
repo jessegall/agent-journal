@@ -63,7 +63,7 @@ final class JournalSkillsTest extends TestCase
         $this->journal->refreshSkills()->actAs('Owner');
         $this->journal->withAgent('Writer', fn (TestAgent $writer) => $writer->session(
             fn (TestSession $session) => $this->assertIsList(
-                $session->startContext(ContextStartType::Start)->reminders(),
+                $session->startContext(ContextStartType::Start)->context(),
             ),
         ));
     }

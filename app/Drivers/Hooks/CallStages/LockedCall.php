@@ -16,11 +16,8 @@ final readonly class LockedCall
         public AgentStackRow $row,
     ) {}
 
-    /**
-     * @param  list<string>  $reminders
-     */
-    public function prepared(array $reminders): PreparedCall
+    public function prepared(): PreparedCall
     {
-        return new PreparedCall($this->call, $this->row, $reminders);
+        return new PreparedCall($this->call, $this->row);
     }
 }

@@ -104,12 +104,12 @@ final class HookAnswerOriginTest extends TestCase
         })()), HandlerAnswerRefused::class);
     }
 
-    public function test_a_traversable_that_is_no_generator_is_read_as_one(): void
+    public function test_a_traversable_that_is_no_generator_is_refused(): void
     {
-        $answer = $this->answer(new ArrayIterator([new InboxOpened('inbox'), Decision::deny('no')]));
-
-        $this->assertSame(AnswerType::Deny, $answer->decision()->get()->answerType());
-        $this->assertCount(1, $answer->effects());
+        $this->assertThrows(
+            fn () => $this->answer(new ArrayIterator([new InboxOpened('inbox'), Decision::deny('no')])),
+            HookAnswerRefused::class,
+        );
     }
 
     private function answer(mixed $returned): HookAnswerOrigin
