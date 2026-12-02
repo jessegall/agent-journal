@@ -55,7 +55,7 @@ function queryOf(filters: PlanFiltersData): Record<string, string | number> {
     return query;
 }
 
-const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?? "") !== "";
+const isFiltered = () => props.filters.state !== undefined || (props.filters.q !== null && props.filters.q !== "");
 </script>
 
 <template>
@@ -151,7 +151,12 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
                 ><PhaseDetail :key="`${phase.planNumber}-${phase.number}`" :phase="phase"
             /></template>
             <template v-else-if="planTask"><PlanTaskDetail :task="planTask" /></template>
-            <template v-else><ReaderStart icon="plan" title="Plans" text="A plan breaks bigger work into phases and tasks. Choose one to read it." /></template>
+            <template v-else
+                ><ReaderStart
+                    icon="plan"
+                    title="Plans"
+                    text="A plan breaks bigger work into phases and tasks. Choose one to read it."
+            /></template>
         </template>
     </ListReaderLayout>
 </template>

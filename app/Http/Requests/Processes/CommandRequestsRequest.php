@@ -62,7 +62,7 @@ final class CommandRequestsRequest extends FormRequest
 
     public function sort(): RequestSort
     {
-        return $this->enum('sort', RequestSort::class) ?? RequestSort::Newest;
+        return $this->enum('sort', RequestSort::class, RequestSort::Newest);
     }
 
     public function page(): int
