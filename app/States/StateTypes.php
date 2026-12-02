@@ -31,6 +31,8 @@ final class StateTypes implements StateTypesContract
         AnswerMessageState::class,
         ReadSkillState::class,
         OutputState::class,
+        SubagentState::class,
+        ReportToParentState::class,
         ProjectState::class,
         StopHoldState::class,
         TurnState::class,

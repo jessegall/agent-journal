@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Profiles;
 
+use App\Values\DelegationPolicy;
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\PolicyOverride;
@@ -30,6 +31,7 @@ final class TestProposals
         array $refusedGrants = [],
         InstancePolicy $instances = InstancePolicy::Reusable,
         string $preferredDriver = 'claude',
+        DelegationPolicy $delegation = new DelegationPolicy(),
     ): ProposedProfile {
         return new ProposedProfile(
             ProfileKey::from($key),
@@ -43,6 +45,7 @@ final class TestProposals
             [],
             $refusedGrants,
             instances: $instances,
+            delegation: $delegation,
         );
     }
 

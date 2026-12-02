@@ -131,6 +131,10 @@ return [
     'processes' => [
         'output_ended' => 'Output {number} has ended with the result {result}: read it with outputs_read to take the result in.',
     ],
+    'subagents' => [
+        'report_owed' => 'You owe your parent a report on job {job}: send it before you stop.',
+        'outcome_ready' => 'Job {job} you delegated has ended: read its outcome.',
+    ],
 
     'messages' => [
         'attention' => 'Something new waits for you in the journal: read your new messages with messages_read_unread '

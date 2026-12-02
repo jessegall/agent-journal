@@ -23,6 +23,7 @@ use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Models\Inboxes\InboxMember;
 use App\Models\Projects\Project;
+use App\Models\Support\Accessor;
 use App\Models\Support\HasProjectColumn;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectScope;
@@ -39,6 +40,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
@@ -53,6 +55,10 @@ use PhpOption\Some;
  * @property string $profile_key
  * @property string|null $current_grant_id
  * @property int $workspace_revision
+ * @property string|null $parent_agent_id
+ * @property string|null $root_agent_id
+ * @property int $depth
+ * @property-read string $root_id
  * @property int $project_revision
  * @property CarbonImmutable|null $retired_at
  * @property string|null $current_session_id
@@ -99,6 +105,7 @@ final class Agent extends JournalModel implements
             'retired_at' => 'datetime',
             'project_revision' => 'integer',
             'workspace_revision' => 'integer',
+            'depth' => 'integer',
         ];
     }
 
@@ -115,6 +122,7 @@ final class Agent extends JournalModel implements
         $agent->profile_key = $profileKey;
         $agent->project_revision = 0;
         $agent->workspace_revision = 0;
+        $agent->depth = 0;
         $agent->saveAndAssert();
 
         return $agent;
@@ -246,6 +254,18 @@ final class Agent extends JournalModel implements
     public function actorId(): string
     {
         return $this->id;
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The root of the agent's tree: the agent itself for one no agent delegated.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function rootId(): Attribute
+    {
+        return Accessor::get(fn () => $this->root_agent_id ?? $this->id);
     }
 
     // ----------[ Relations ]----------

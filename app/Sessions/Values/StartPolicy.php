@@ -6,6 +6,7 @@ namespace App\Sessions\Values;
 
 use App\Agents\Enums\ExecutionModeType;
 use App\Values\AccessPolicy;
+use App\Values\DelegationPolicy;
 use App\Values\ExecutionBudgets;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -24,6 +25,7 @@ final readonly class StartPolicy
         public string|null $profileKey,
         public int|null $profileRevision,
         public string|null $configurationDigest,
+        public DelegationPolicy|null $delegation = null,
     ) {}
 
     /**
@@ -38,6 +40,7 @@ final readonly class StartPolicy
             null,
             null,
             null,
+            new DelegationPolicy(),
         );
     }
 
@@ -121,17 +124,34 @@ final readonly class StartPolicy
     }
 
     /**
-     * The fingerprint of the whole policy, so two starts under the same policy can be told from changed ones.
+     * The fingerprint of the whole policy, so two starts under the same policy can be told from changed ones; a policy
+     * frozen before delegation existed keeps its six-value fingerprint, every newer one adds its delegation.
      */
     public function digest(): string
     {
-        return hash('sha256', json_encode([
+        $values = [
             $this->access,
             $this->stopConditions,
             $this->execution,
             $this->profileKey,
             $this->profileRevision,
             $this->configurationDigest,
-        ], JSON_THROW_ON_ERROR));
+        ];
+
+        return hash('sha256', json_encode(
+            $this->delegation === null ? $values : [
+                ...$values,
+                $this->delegation,
+            ],
+            JSON_THROW_ON_ERROR,
+        ));
+    }
+
+    /**
+     * What the start may delegate: nothing for a policy frozen before delegation existed.
+     */
+    public function delegationRights(): DelegationPolicy
+    {
+        return $this->delegation ?? new DelegationPolicy();
     }
 }

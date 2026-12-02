@@ -6,6 +6,11 @@ use App\Agents\Enums\DispatchDecision;
 use App\Events\Agents\AgentDispatchDecided;
 use App\Events\Agents\AgentToolCallDropped;
 use App\Events\Agents\PendingAgentMessageDelivered;
+use App\Events\Agents\SubagentAssignmentCancelled;
+use App\Events\Agents\SubagentAssignmentClosed;
+use App\Events\Agents\SubagentJobSettled;
+use App\Events\Agents\SubagentOriginDelivered;
+use App\Events\Agents\SubagentWaitChanged;
 use App\Events\Sessions\ActivityRecorded;
 use App\Events\Sessions\AgentFocusCleared;
 use App\Events\Sessions\AgentFocusMoved;
@@ -305,5 +310,40 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new PendingAgentMessageDelivered('message', 'agent'),
+    ],
+    SubagentJobSettled::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SubagentJob::settle',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SubagentJobSettled('job', 'parent', 'child'),
+    ],
+    SubagentWaitChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SubagentWait::raiseChanged',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SubagentWaitChanged('wait', 'assignment', 'work', 1),
+    ],
+    SubagentAssignmentClosed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SubagentAssignment::close',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SubagentAssignmentClosed('assignment', 'root'),
+    ],
+    SubagentOriginDelivered::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SubagentOrigin::markDelivered',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SubagentOriginDelivered('origin', 'job'),
+    ],
+    SubagentAssignmentCancelled::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'SubagentAssignment::cancel',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SubagentAssignmentCancelled('assignment', 'root'),
     ],
 ];

@@ -23,6 +23,7 @@ use App\Profiles\StartProfilePin;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
+use App\Sessions\Values\SubagentJobBinding;
 use App\Skills\Values\StartProfile;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
@@ -40,6 +41,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $linked_type
  * @property string $linked_id
  * @property string|null $parent_session_id
+ * @property string|null $subagent_job_id
  * @property string $driver_key
  * @property string $account_id
  * @property string $model
@@ -155,6 +157,7 @@ final class AgentSession extends JournalModel implements ReadableModel
         string $model,
         string $effort,
         StartProfilePin $pin,
+        SubagentJobBinding|null $jobBinding = null,
     ): self {
         $session = new self();
         $session->agent_id = $agent->id;
@@ -165,6 +168,12 @@ final class AgentSession extends JournalModel implements ReadableModel
         $session->profile_key = $pin->key;
         $session->profile_revision = $pin->revision;
         $session->status = SessionStatus::Active;
+
+        if ($jobBinding !== null) {
+            $session->subagent_job_id = $jobBinding->jobId;
+            $session->parent_session_id = $jobBinding->issuingSessionId;
+        }
+
         $session->saveAndAssert();
         $session->raise(new SessionOpened($agent->id, $session->id));
 

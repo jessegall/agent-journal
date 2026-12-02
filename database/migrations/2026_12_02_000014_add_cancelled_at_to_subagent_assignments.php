@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * When the owner cancelled an assignment rather than closing it: its open jobs are to be stopped, not finished.
+ */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('subagent_assignments', function (Blueprint $table) {
+            $table->timestampTz('cancelled_at')->nullable();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('subagent_assignments', function (Blueprint $table) {
+            $table->dropColumn('cancelled_at');
+        });
+    }
+};
