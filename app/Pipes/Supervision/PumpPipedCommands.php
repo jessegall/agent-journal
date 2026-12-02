@@ -27,11 +27,16 @@ final readonly class PumpPipedCommands implements Pipe
             $started[$index]->recordOutput($stream, $bytes);
             $isLast = $index === array_key_last($started);
 
-            $kept = $isLast && $stream === OutputStream::Stdout && strlen($stdout) < StepOutcome::KEPT_OUTPUT_BYTE_LIMIT;
+            $kept = $isLast
+                && $stream === OutputStream::Stdout
+                && strlen($stdout) < StepOutcome::KEPT_OUTPUT_BYTE_LIMIT;
+
             $stdout .= $kept ? $bytes : '';
 
             // Only the last command's standard output reaches the screen; every command's errors do.
-            $shown = ($isLast || $stream === OutputStream::Stderr) && strlen($printed) < StepOutcome::KEPT_OUTPUT_BYTE_LIMIT;
+            $shown = ($isLast || $stream === OutputStream::Stderr)
+                && strlen($printed) < StepOutcome::KEPT_OUTPUT_BYTE_LIMIT;
+
             $printed .= $shown ? $bytes : '';
         };
 

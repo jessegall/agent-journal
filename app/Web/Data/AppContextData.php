@@ -335,7 +335,8 @@ final class AppContextData extends Data
     {
         return $this->ownerUser()
             ->map(fn () => ContextLazy::optional(
-                fn () => LocationQuery::fromRequest($this->request, $this->actors->actor())->pageIn($this->projectDirectory),
+                fn () => LocationQuery::fromRequest($this->request, $this->actors->actor())
+                    ->pageIn($this->projectDirectory),
             ))
             ->getOrElse(Optional::create());
     }

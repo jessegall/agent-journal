@@ -31,7 +31,13 @@ final readonly class AgentContext implements Actor
      */
     public static function ofSession(AgentSession $session, SignedCall $call): self
     {
-        return new self($session->agent_id, $session->id, $call, $session->last_heartbeat_at, TransportProfileType::Mcp);
+        return new self(
+            $session->agent_id,
+            $session->id,
+            $call,
+            $session->last_heartbeat_at,
+            TransportProfileType::Mcp,
+        );
     }
 
     /**

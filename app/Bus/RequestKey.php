@@ -22,7 +22,7 @@ final class RequestKey implements RequestKeyContract
     /**
      * The most characters of the request's key a part's own key keeps, leaving room for the part's hash.
      */
-    private const int PART_KEY_PREFIX = 100;
+    private const int PART_KEY_PREFIX_LIMIT = 100;
 
     private const int PART_DIGEST_LENGTH = 16;
 
@@ -151,7 +151,7 @@ final class RequestKey implements RequestKeyContract
 
         $digest = substr(hash('sha256', $this->key.$part), 0, self::PART_DIGEST_LENGTH);
 
-        return substr($this->key, 0, self::PART_KEY_PREFIX).'-'.$digest;
+        return substr($this->key, 0, self::PART_KEY_PREFIX_LIMIT).'-'.$digest;
     }
 
     /**

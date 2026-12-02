@@ -30,6 +30,18 @@ enum RequestStatus: string
     case Cancelled = 'withdrawn';
 
     /**
+     * Whether a request in this status takes a proven reader: after its sample, or before any when its agent proves
+     * the reader on its own runs.
+     */
+    public function awaitsProof(): bool
+    {
+        return match ($this) {
+            self::AwaitingProof, self::AwaitingSampleApproval => true,
+            default => false,
+        };
+    }
+
+    /**
      * Whether the request still holds work: every state but the approved and the two closed ones.
      */
     public function isOpen(): bool

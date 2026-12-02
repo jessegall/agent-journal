@@ -75,7 +75,8 @@ final readonly class ProveReaderHandler implements CommandHandler
     {
         return array_any(
             $this->rules->registry()->declaredRules(),
-            fn (CommandRule $inForce) => $inForce->operation() === $rule->operation() && $rule->admitsTheSameAs($inForce),
+            fn (CommandRule $inForce) => $inForce->operation() === $rule->operation()
+                && $rule->admitsTheSameAs($inForce),
         );
     }
 

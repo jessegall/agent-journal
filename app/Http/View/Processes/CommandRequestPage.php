@@ -60,7 +60,10 @@ final class CommandRequestPage extends Data
 
     private function resolveDetail(): RequestWindowData
     {
-        $request = CommandRequest::query()->whereKey($this->requestId)->firstOr(fn () => throw new NotFoundHttpException());
+        $request = CommandRequest::query()
+            ->whereKey($this->requestId)
+            ->firstOr(fn () => throw new NotFoundHttpException());
+
         $proposals = RuleProposal::query()->ofCommandRequest($request->id)->limit(self::PROPOSALS)->get();
         $latest = $this->latestRuleOf($proposals->first());
         $active = $this->activeRule($request, $latest);

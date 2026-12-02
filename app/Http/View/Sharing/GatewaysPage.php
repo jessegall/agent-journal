@@ -50,7 +50,10 @@ final class GatewaysPage extends Data
     private function resolveRevisions(): array
     {
         return array_map(
-            fn (ShareGatewayConfiguration $configuration) => GatewayRevisionData::fromConfiguration($configuration, $this->gateways),
+            fn (ShareGatewayConfiguration $configuration) => GatewayRevisionData::fromConfiguration(
+                $configuration,
+                $this->gateways,
+            ),
             ShareGatewayConfiguration::findAllRevisions(),
         );
     }

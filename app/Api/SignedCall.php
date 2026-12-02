@@ -115,8 +115,13 @@ final readonly class SignedCall
      *
      * @return list<string>
      */
-    private static function signedFields(string $method, string $url, string $callId, int $issuedAt, string $body): array
-    {
+    private static function signedFields(
+        string $method,
+        string $url,
+        string $callId,
+        int $issuedAt,
+        string $body,
+    ): array {
         return [
             strtoupper($method),
             self::targetOf($url),

@@ -50,7 +50,10 @@ final readonly class AssignmentTransaction implements AssignmentTransactionContr
 
         for ($attempt = 1; ; $attempt++) {
             try {
-                return $this->transaction->run($work, TransactionOptions::isolated(TransactionIsolation::RepeatableRead));
+                return $this->transaction->run(
+                    $work,
+                    TransactionOptions::isolated(TransactionIsolation::RepeatableRead),
+                );
             } catch (QueryException $failure) {
                 if (! in_array($failure->getCode(), self::RETRYABLE_STATES, true)) {
                     throw $failure;

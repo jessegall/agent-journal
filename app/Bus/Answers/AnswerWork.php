@@ -26,7 +26,7 @@ final class AnswerWork
     /**
      * The most parts, terminals and queued items one attempt accepts; a retry counts afresh.
      */
-    public const int MOST_PARTS_PER_ATTEMPT = 4096;
+    public const int PARTS_PER_ATTEMPT_LIMIT = 4096;
 
     /**
      * @var list<QueuedCommand>
@@ -95,8 +95,8 @@ final class AnswerWork
     {
         $this->parts++;
 
-        if ($this->parts > self::MOST_PARTS_PER_ATTEMPT) {
-            $reason = 'the attempt accepted '.self::MOST_PARTS_PER_ATTEMPT.' parts already';
+        if ($this->parts > self::PARTS_PER_ATTEMPT_LIMIT) {
+            $reason = 'the attempt accepted '.self::PARTS_PER_ATTEMPT_LIMIT.' parts already';
 
             throw HandlerAnswerRefused::at($turn, $part, $reason);
         }
@@ -109,7 +109,7 @@ final class AnswerWork
      */
     public function assertHealthy(EventUnit $unit): void
     {
-        if ($this->parts > self::MOST_PARTS_PER_ATTEMPT || $unit->hasFailed()) {
+        if ($this->parts > self::PARTS_PER_ATTEMPT_LIMIT || $unit->hasFailed()) {
             throw EventUnitRefused::failedBeforeCommit('the attempt');
         }
     }

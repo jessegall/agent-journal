@@ -54,7 +54,7 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
     /**
      * The most projects one agent's start reaches.
      */
-    private const int MOST_GRANTS = 200;
+    private const int GRANT_LIMIT = 200;
 
     private const int PROJECTS_PER_AGENT_LIMIT = 100;
 
@@ -181,7 +181,7 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
     public static function resolveFrozenOfAgent(Agent $agent): array
     {
         return array_values(self::query()->ofAgent($agent->id)->byProject()->with('project')
-            ->limit(self::MOST_GRANTS)->get()
+            ->limit(self::GRANT_LIMIT)->get()
             ->map(fn (self $grant) => FrozenGrant::from([
                 'workspace' => FrozenWorkspace::ofWorkspace($grant->workspace, $agent->actorId()),
                 'access' => $grant->access,

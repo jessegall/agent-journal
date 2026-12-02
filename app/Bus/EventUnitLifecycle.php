@@ -49,7 +49,12 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         Closure $work,
         TransactionOptions $options,
     ): mixed {
-        return $this->runUnit($connection, $owner, $work, fn (Closure $unitWork) => $this->transaction->run($unitWork, $options));
+        return $this->runUnit(
+            $connection,
+            $owner,
+            $work,
+            fn (Closure $unitWork) => $this->transaction->run($unitWork, $options),
+        );
     }
 
     /**
