@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
+use App\Files\Enums\Place;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\ChunkRefused;
+use App\Processes\Exceptions\OutputStorageFailed;
 use App\Processes\Values\PartKey;
+use Illuminate\Support\Facades\File;
 use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
@@ -21,6 +25,28 @@ use Tests\TestCase;
 final class RecordRunChunkTest extends TestCase
 {
     use RefreshHookDatabase;
+    use UsesTemporaryPlaces;
+
+    public function test_a_chunk_a_crashed_attempt_left_is_taken_only_with_the_same_bytes(): void
+    {
+        $root = $this->placeInTemporaryFolder(Place::ProcessOutput);
+        $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
+            ->processRun('Read', 'cat composer.json')
+            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->processRunCalled('Read');
+        $folder = "{$root}/{$run->id}/{$this->journal->partOf('Read', 1)->id}/stdout";
+        File::makeDirectory($folder, 0o700, true);
+        File::put($folder.'/'.str_pad('0', 20, '0', STR_PAD_LEFT).'.chunk', 'hello ');
+        File::put($folder.'/'.str_pad('6', 20, '0', STR_PAD_LEFT).'.chunk', 'other');
+        $bus = $this->app->make(CommandBus::class);
+        $chunk = fn (int $offset, string $text) => $bus->run(
+            new RecordRunChunkCommand($run->id, 1, 1, 'cat', OutputStream::Stdout, $offset, base64_encode($text)),
+        );
+
+        $this->assertSame(6, $chunk(0, 'hello '));
+        $this->assertThrows(fn () => $chunk(6, 'world'), OutputStorageFailed::class);
+        $this->assertSame(6, $chunk(0, 'hello '));
+    }
 
     public function test_chunks_are_kept_in_order_and_a_resent_one_adds_nothing(): void
     {

@@ -7,6 +7,7 @@ declare(strict_types=1);
  * or a model (ModelRaiseCallerTest).
  */
 return [
+    'ProcessOutput::moveOn',
     'ReaderPosition::markFailed',
     'ReaderPosition::rewindTo',
     'ReaderPosition::advance',

@@ -7,7 +7,7 @@ namespace App\Events\Processes;
 use App\Processes\Contracts\ProcessRunEvent;
 
 /**
- * A run outlasted its agent's wait and goes on as the numbered output, which the agent reads by its number.
+ * A run was given its output number, which the agent reads it by; it may still run in the agent's foreground.
  */
 final readonly class ProcessOutputNumbered implements ProcessEvent, ProcessRunEvent
 {

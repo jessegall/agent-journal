@@ -94,7 +94,7 @@ final class RecordEvidenceReadsTest extends TestCase
      */
     private function read(ProcessRun $run, EvidenceRange $range): void
     {
-        $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($run->id, [$range]));
+        $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($run->id, [$range], 0));
     }
 
     private function partOf(ProcessRun $run): string

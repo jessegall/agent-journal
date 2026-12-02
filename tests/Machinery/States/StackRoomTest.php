@@ -34,11 +34,11 @@ final class StackRoomTest extends TestCase
         $stack = new StateStack($this->app, $target)->stack();
 
         while (count($stack->frames()) < AgentStack::DEPTH_LIMIT - 2) {
-            $stack = $stack->withStateOnTop($states->make(new OutputStart(strtolower((string) Str::ulid()), $writer->id)));
+            $stack = $stack->withStateOnTop($states->make(new OutputStart(strtolower((string) Str::ulid()), $writer->id, 1)));
         }
 
         $this->assertThrows(
-            fn () => $stack->withStateOnTop($states->make(new OutputStart(strtolower((string) Str::ulid()), $writer->id))),
+            fn () => $stack->withStateOnTop($states->make(new OutputStart(strtolower((string) Str::ulid()), $writer->id, 1))),
             StackTooDeep::class,
         );
 

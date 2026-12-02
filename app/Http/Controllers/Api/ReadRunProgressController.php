@@ -19,7 +19,7 @@ final readonly class ReadRunProgressController
             'hasEnded' => $processRun->hasEnded() || $processRun->lifecycle->isFinal(),
             'isTimed' => $processRun->isTimed(),
             'foregroundSecondsLeft' => $processRun->foreground_seconds_left,
-            'hasMovedOn' => $processRun->hasOutputNumber(),
+            'hasMovedOn' => $processRun->hasMovedOn(),
         ]);
     }
 }

@@ -21,6 +21,11 @@ final readonly class StoredOutput implements StoredOutputContract
 {
     public const int PREVIEW_CHARACTER_LIMIT = 4_000;
 
+    /**
+     * The most bytes at the end of a stream a tail reads, however long its lines are or whether it has any.
+     */
+    public const int TAIL_BYTE_LIMIT = 8_192;
+
     public function __construct(private Factory $disks) {}
 
     /**
@@ -90,19 +95,23 @@ final readonly class StoredOutput implements StoredOutputContract
     }
 
     /**
-     * The last lines of a stream, how many bytes come before them and where they end.
+     * The last lines of a stream's last bytes, how many bytes come before them and where they end: only the chunks
+     * meeting those bytes are read, so a long stream, or one without a newline, never comes whole.
      *
      * @return array{text: string, before: int, end: int}
      */
     public function tail(PartRun $part, OutputStream $stream, int $lines): array
     {
-        $bytes = rtrim($this->bytes($part, $stream), "\n");
-        $text = implode("\n", array_slice(explode("\n", $bytes), -$lines));
+        $end = $part->committedLengthOf($stream);
+        $windowStart = max(0, $end - self::TAIL_BYTE_LIMIT);
+        $window = rtrim($this->range($part, $stream, $windowStart, $end - $windowStart), "\n");
+        $text = implode("\n", array_slice(explode("\n", $window), -$lines));
+        $shown = substr($text, -self::PREVIEW_CHARACTER_LIMIT);
 
         return [
-            'text' => $this->preview($text),
-            'before' => strlen($bytes) - strlen($text),
-            'end' => strlen($bytes),
+            'text' => $this->preview($shown),
+            'before' => $windowStart + strlen($window) - strlen($shown),
+            'end' => $windowStart + strlen($window),
         ];
     }
 

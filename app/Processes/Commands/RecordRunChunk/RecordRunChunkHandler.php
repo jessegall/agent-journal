@@ -23,7 +23,8 @@ final readonly class RecordRunChunkHandler implements CommandHandler
      */
     public function handle(RecordRunChunkCommand $command): int
     {
-        $processRun = ProcessRun::query()->findOrFail($command->processRunId);
+        // The run's lock holds every chunk of it in turn, so one offset is published once.
+        $processRun = ProcessRun::query()->whereKey($command->processRunId)->lockForUpdate()->firstOrFail();
 
         $events = new RecordedRunEvents($processRun, $this->recorder);
         $part = new PartKey($command->node, $command->attempt, $command->operation);

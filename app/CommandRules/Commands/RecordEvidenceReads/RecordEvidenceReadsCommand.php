@@ -20,6 +20,7 @@ final readonly class RecordEvidenceReadsCommand extends Command
 {
     /**
      * @param  list<EvidenceRange>  $ranges
+     * @param  int  $shownRevision  the revision of the run's result the read showed, 0 before any result
      */
-    public function __construct(public string $processRunId, public array $ranges) {}
+    public function __construct(public string $processRunId, public array $ranges, public int $shownRevision) {}
 }

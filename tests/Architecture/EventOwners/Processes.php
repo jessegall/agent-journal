@@ -21,6 +21,7 @@ use App\Events\Processes\PartRunSkipped;
 use App\Events\Processes\PartRunSpawnFailed;
 use App\Events\Processes\PartRunStarted;
 use App\Events\Processes\PartRunStopped;
+use App\Events\Processes\ProcessOutputMoved;
 use App\Events\Processes\ProcessOutputNumbered;
 use App\Events\Processes\ProcessRunConsumed;
 use App\Events\Processes\ProcessRunEnded;
@@ -174,6 +175,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new OutputReadAcknowledged('run', 1),
+    ],
+    ProcessOutputMoved::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProcessOutput::moveOn',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProcessOutputMoved('run', 1),
     ],
     ProcessOutputNumbered::class => [
         'role' => EventRole::RowFact,

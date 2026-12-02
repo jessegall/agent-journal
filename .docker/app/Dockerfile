@@ -121,8 +121,9 @@ COPY --from=frontend /app/public/build ./public/build
 COPY --from=frontend /app/public/build-sharing ./public/build-sharing
 
 # A named volume mounted on an empty folder takes its mode on first use: installed integration modules are readable,
-# the sealed integration credentials owner-only.
-RUN mkdir -p storage/app/integrations storage/integration-secrets && chmod 0700 storage/integration-secrets
+# runs' output and the sealed integration credentials owner-only.
+RUN mkdir -p storage/app/integrations storage/integration-secrets storage/app/process-output \
+    && chmod 0700 storage/integration-secrets storage/app/process-output
 
 EXPOSE 8000
 

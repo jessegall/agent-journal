@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\ReadNumberedOutput;
 
 use App\Api\Processes\NumberedOutputRead;
+use App\Api\Processes\OutputTail;
 use App\Api\Processes\PartSummary;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandHandler;
@@ -34,12 +35,15 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     {
         $run = $this->outputs->runOf($command->number);
 
-        $tail = $this->commands->run(new ReadOutputTailCommand(
-            $run->id,
-            PartRun::resolveNewestNodeOf($run->id),
-            $command->stream,
-            $command->lines,
-        ));
+        // A run that ran no part has no newest node: its read is the explicit empty one, still told to its agent.
+        $tail = PartRun::hasAnyOf($run->id)
+            ? $this->commands->run(new ReadOutputTailCommand(
+                $run->id,
+                PartRun::resolveNewestNodeOf($run->id),
+                $command->stream,
+                $command->lines,
+            ))
+            : OutputTail::ofNoPart($command->stream);
 
         $parts = array_map(
             fn (PartSummary $part) => $this->describe($part),

@@ -27,6 +27,16 @@ final class RunPage extends Data
 {
     private const int TAIL_LINES = 200;
 
+    /**
+     * The most parts the run's window shows.
+     */
+    private const int SHOWN_PART_LIMIT = 20;
+
+    /**
+     * The most output text the whole window shows; the parts past it show their counts without text.
+     */
+    private const int SHOWN_BYTE_LIMIT = 65_536;
+
     public readonly Lazy|RunWindowData|null $run;
 
     public function __construct(
@@ -54,11 +64,17 @@ final class RunPage extends Data
 
         $snapshot = $this->snapshots->snapshot($this->runId);
         $run = ProcessRun::query()->forActor()->whereKey($snapshot->runId)->firstOrFail();
-        $parts = $run->parts()->limit(ProcessRun::PART_LIMIT)->get();
+        $parts = $run->parts()->limit(self::SHOWN_PART_LIMIT)->get();
+        $budget = self::SHOWN_BYTE_LIMIT;
 
         return new RunWindowData(
             $snapshot,
-            $parts->mapWithKeys(fn (PartRun $part) => [$part->id => $this->outputsOf($part)])->all(),
+            $parts->mapWithKeys(function (PartRun $part) use (&$budget): array {
+                $outputs = $budget > 0 ? $this->outputsOf($part) : [];
+                $budget -= array_sum(array_map(fn (PartOutputData $output) => strlen($output->text), $outputs));
+
+                return [$part->id => $outputs];
+            })->all(),
             $parts->mapWithKeys(fn (PartRun $part) => [$part->id => $this->problemsOf($part)])->all(),
             $run->stop_reason,
         );

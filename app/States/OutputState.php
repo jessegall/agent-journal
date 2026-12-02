@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Events\Processes\OutputReadAcknowledged;
-use App\Events\Processes\ProcessOutputNumbered;
 use App\Events\Processes\RunOutcomeRecorded;
 use App\Models\Runs\ProcessRun;
 use App\States\Attributes\StateType;
@@ -44,6 +43,7 @@ final class OutputState extends AgentState implements DurableState, UniqueSubjec
     public function __construct(OutputStart $start)
     {
         $this->runId = $start->runId;
+        $this->number = $start->number;
     }
 
     public function subject(): SubjectReference
@@ -78,13 +78,6 @@ final class OutputState extends AgentState implements DurableState, UniqueSubjec
     }
 
     // ----------[ Events ]----------
-
-    public function onProcessOutputNumbered(ProcessOutputNumbered $event): void
-    {
-        if ($event->runId === $this->runId) {
-            $this->number = $event->number;
-        }
-    }
 
     /**
      * A result or a correction of it was recorded: the agent is told of this version unless it already read it, and an

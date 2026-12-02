@@ -47,6 +47,6 @@ final class WaitingMessagesTest extends TestCase
 
     private function outputState(): AgentState
     {
-        return $this->app->make(StateBuilder::class)->make(new OutputStart('run-1', $this->journal->agentCalled('Writer')->id));
+        return $this->app->make(StateBuilder::class)->make(new OutputStart('run-1', $this->journal->agentCalled('Writer')->id, 1));
     }
 }

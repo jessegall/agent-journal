@@ -44,6 +44,8 @@ services:
             - ./docs/accounts:/app/docs/accounts:ro
             # The version the updater installed (storage/installation/installed-version), which no image holds.
             - ./storage/installation:/app/storage/installation:ro
+            # Every run's committed output bytes, one private volume the web, workers, scheduler and ticker share.
+            - process-output-data:/app/storage/app/process-output
             # The agent daemon's socket: the journal starts and stops agents' containers on it (journal.docker.socket).
             - agent-docker-socket:/run/agent-docker
             # One folder per account with the login files its agents' programs read (journal.docker.accounts_root).
@@ -101,6 +103,7 @@ services:
         volumes:
             - ./docs/accounts:/app/docs/accounts:ro
             - ./storage/installation:/app/storage/installation:ro
+            - process-output-data:/app/storage/app/process-output
             - agent-docker-socket:/run/agent-docker
             - accounts-data:/srv/journal/accounts
             - session-skills-data:/srv/journal/session-skills
@@ -126,6 +129,7 @@ services:
         volumes:
             - ./docs/accounts:/app/docs/accounts:ro
             - ./storage/installation:/app/storage/installation:ro
+            - process-output-data:/app/storage/app/process-output
         # The scheduler listens on no port; the image's web server check does not apply.
         healthcheck:
             disable: true
@@ -148,6 +152,7 @@ services:
         volumes:
             - ./docs/accounts:/app/docs/accounts:ro
             - ./storage/installation:/app/storage/installation:ro
+            - process-output-data:/app/storage/app/process-output
         # The ticker listens on no port; the image's web server check does not apply.
         healthcheck:
             disable: true
@@ -283,6 +288,7 @@ volumes:
     agent-docker-data:
     accounts-data:
     session-skills-data:
+    process-output-data:
     # The agent daemon's socket folder, in memory and owned by the daemon's rootless user (1000): a plain named volume
     # starts root-owned, where the rootless daemon cannot make its socket. Its clients join group 1000 to reach it.
     agent-docker-socket:

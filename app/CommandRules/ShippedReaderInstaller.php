@@ -32,6 +32,7 @@ use App\Models\CommandRules\RuleProposal;
 use App\Models\Projects\Project;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
+use App\Models\Runs\RunOutcome;
 use App\Processes\Declarations\VerificationContract;
 use App\Processes\Enums\OutputStream;
 use App\Processes\OutputRecorder;
@@ -199,7 +200,7 @@ final readonly class ShippedReaderInstaller
 
         $this->summaries->of($run);
         $read = EvidenceRange::whole($part->id, EvidenceSource::of(OutputStream::Stdout), $bytes);
-        $this->commands->run(new RecordEvidenceReadsCommand($run->id, [$read]));
+        $this->commands->run(new RecordEvidenceReadsCommand($run->id, [$read], RunOutcome::resolveVersionOf($run->id)));
         $this->commands->run(new SettleSampleCommand($requestId));
 
         return $runId;
