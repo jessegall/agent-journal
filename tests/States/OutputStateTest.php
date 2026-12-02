@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Events\Processes\OutputReadAcknowledged;
-use App\Events\Processes\ProcessOutputNumbered;
+use App\Events\Processes\ProcessOutputMoved;
 use App\Events\Processes\RunOutcomeRecorded;
 use App\Processes\Enums\RunLogicalResult;
 use App\States\AgentState;
@@ -34,6 +34,8 @@ final class OutputStateTest extends TestCase
 
     private const string RUN = 'run-1';
 
+    private const int NUMBER = 7;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -46,8 +48,8 @@ final class OutputStateTest extends TestCase
         $this->journal
             ->pushState('Writer', $this->outputState())
             ->stateOn('Writer', $this->outputState(), fn (StateHandle $output) => $output
-                ->event(new ProcessOutputNumbered(self::RUN, 7), fn (StateAssert $state) => $state
-                    ->where('number', 7)
+                ->event(new ProcessOutputMoved(self::RUN, self::NUMBER), fn (StateAssert $state) => $state
+                    ->where('number', self::NUMBER)
                     ->where('revision', 0))
                 ->event(
                     new RunOutcomeRecorded(self::RUN, 'attempt-1', RunLogicalResult::Succeeded, false, 1),
@@ -96,7 +98,7 @@ final class OutputStateTest extends TestCase
     private function outputState(): AgentState
     {
         return $this->app->make(StateBuilder::class)->make(
-            new OutputStart(self::RUN, $this->journal->agentCalled('Writer')->id),
+            new OutputStart(self::RUN, $this->journal->agentCalled('Writer')->id, self::NUMBER),
         );
     }
 }

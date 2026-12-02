@@ -15,7 +15,7 @@ final readonly class RecordEvidenceReadsHandler implements CommandHandler
         $reader = $command->dispatchedBy();
         $run = ProcessRun::query()->whereKey($command->processRunId)->sole();
 
-        EvidenceRead::createMany($run, $reader, $command->ranges);
+        EvidenceRead::createMany($run, $reader, $command->ranges, $command->shownRevision);
 
         return count($command->ranges);
     }

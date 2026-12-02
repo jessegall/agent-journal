@@ -12,6 +12,7 @@ use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\CommandRules\Enums\EvidenceSource;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
+use App\Models\Runs\RunOutcome;
 use App\Processes\StoredOutput;
 use App\Values\EvidenceRange;
 
@@ -31,7 +32,8 @@ final readonly class ReadOutputBytesController
         $bytes = $output->range($part, $call->stream, $call->from, $call->length);
         $endByte = $call->from + strlen($bytes);
         $range = EvidenceRange::bytes($part->id, EvidenceSource::of($call->stream), $call->from, $endByte);
-        $commands->run(new RecordEvidenceReadsCommand($processRun->id, [$range]));
+        $shown = RunOutcome::resolveVersionOf($processRun->id);
+        $commands->run(new RecordEvidenceReadsCommand($processRun->id, [$range], $shown));
 
         return new OutputBytes(
             'diagnostic output',

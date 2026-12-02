@@ -34,7 +34,7 @@ final readonly class FileWriter
                 throw FileUnwritable::at($label);
             }
 
-            $this->syncFolder(dirname($real), $label);
+            $this->syncFolderOf($real, $label);
         } finally {
             if (file_exists($temporary)) {
                 @unlink($temporary);
@@ -43,7 +43,8 @@ final readonly class FileWriter
     }
 
     /**
-     * Creates the file with the bytes; an existing file is refused and left untouched.
+     * Creates the file with all its bytes at once: they go to a temporary file beside it, which is then linked in under
+     * the name, so no reader and no crash ever meets half of it. An existing file is refused and left untouched.
      */
     public function create(#[SensitiveParameter] string $real, string $bytes, int $mode, string $label): void
     {
@@ -51,8 +52,21 @@ final readonly class FileWriter
             throw FileExists::at($label);
         }
 
-        $this->writeNew($real, $bytes, $mode, $label);
-        $this->syncFolder(dirname($real), $label);
+        $temporary = dirname($real).'/.'.basename($real).'.'.bin2hex(random_bytes(6)).'.tmp';
+
+        try {
+            $this->writeNew($temporary, $bytes, $mode, $label);
+
+            if (! @link($temporary, $real)) {
+                throw file_exists($real) ? FileExists::at($label) : FileUnwritable::at($label);
+            }
+
+            $this->syncFolderOf($real, $label);
+        } finally {
+            if (file_exists($temporary)) {
+                @unlink($temporary);
+            }
+        }
     }
 
     /**
@@ -220,12 +234,12 @@ final readonly class FileWriter
     }
 
     /**
-     * Waits until the disk holds the folder's entries, so a file created or renamed into it is still there after a
-     * crash.
+     * Waits until the disk holds the entries of the file's folder, so a file created or renamed into it is still there
+     * after a crash.
      */
-    private function syncFolder(#[SensitiveParameter] string $folder, string $label): void
+    private function syncFolderOf(#[SensitiveParameter] string $real, string $label): void
     {
-        $handle = @fopen($folder, 'rb');
+        $handle = @fopen(dirname($real), 'rb');
 
         if ($handle === false) {
             throw FileUnwritable::at($label);

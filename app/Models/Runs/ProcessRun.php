@@ -305,22 +305,22 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     }
 
     /**
-     * Notes that someone read the run's output; when it is the actor who runs it, the result it was told of has
-     * reached it.
+     * Notes that someone read the run's output as it stood at the shown revision; when it is the actor who runs it,
+     * that revision has reached it, and a correction made since stays to be told.
      */
-    public function noteReadBy(ActorReference $reader): void
+    public function noteReadBy(ActorReference $reader, int $shownRevision): void
     {
         if ($this->isByActor($reader)) {
-            $this->raise(new OutputReadAcknowledged($this->id, RunOutcome::resolveVersionOf($this->id)));
+            $this->raise(new OutputReadAcknowledged($this->id, $shownRevision));
         }
     }
 
     /**
      * Whether it went on past its agent's wait under an output number, so its own reply reaches no one.
      */
-    public function hasOutputNumber(): bool
+    public function hasMovedOn(): bool
     {
-        return ProcessOutput::findOfRun($this->id) !== null;
+        return ProcessOutput::hasMovedOnFor($this->id);
     }
 
     /**

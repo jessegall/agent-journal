@@ -60,12 +60,12 @@ final class EvidenceRead extends JournalModel implements ProjectOwned, ReadableM
     // ----------[ Constructors ]----------
 
     /**
-     * Records the reader's read of each range of the run, in one insert.
+     * Records the reader's read of each range of the run, in one insert, shown at this revision of its result.
      *
      * @param  list<EvidenceRange>  $ranges
      * @return list<string> the ids of the rows written
      */
-    public static function createMany(ProcessRun $run, ActorReference $reader, array $ranges): array
+    public static function createMany(ProcessRun $run, ActorReference $reader, array $ranges, int $shownRevision): array
     {
         $reads = array_map(function (EvidenceRange $range) use ($run, $reader): self {
             $read = new self();
@@ -82,7 +82,7 @@ final class EvidenceRead extends JournalModel implements ProjectOwned, ReadableM
         }, $ranges);
 
         $inserted = self::insertRows($reads);
-        $run->noteReadBy($reader);
+        $run->noteReadBy($reader, $shownRevision);
 
         return $inserted;
     }

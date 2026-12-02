@@ -37,6 +37,7 @@ final class AgentOutputBytesPostTest extends GuardedRouteEntryTestCase
             ->reply(RecordEvidenceReadsCommand::class, 1)
             ->expects(RecordEvidenceReadsCommand::class, [
                 'processRunId' => $runId,
+                'shownRevision' => 0,
             ]);
     }
 }

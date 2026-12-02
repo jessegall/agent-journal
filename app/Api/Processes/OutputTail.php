@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Api\Processes;
 
+use App\Processes\Enums\OutputStream;
 use Spatie\LaravelData\Data;
 
 /**
@@ -11,6 +12,11 @@ use Spatie\LaravelData\Data;
  */
 final class OutputTail extends Data
 {
+    /**
+     * What the tail is, for the agent that reads it.
+     */
+    public const string LABEL = 'diagnostic output';
+
     public function __construct(
         public readonly string $label,
         public readonly string $stream,
@@ -18,4 +24,12 @@ final class OutputTail extends Data
         public readonly int $before,
         public readonly int $end,
     ) {}
+
+    /**
+     * The tail of a run that ran no part, such as one stopped before it started: nothing was written to the stream.
+     */
+    public static function ofNoPart(OutputStream $stream): self
+    {
+        return new self(self::LABEL, $stream->value, '', 0, 0);
+    }
 }

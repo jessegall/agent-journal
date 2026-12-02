@@ -11,5 +11,5 @@ use App\States\Contracts\StartPayload;
  */
 final readonly class OutputStart implements StartPayload
 {
-    public function __construct(public string $runId, public string $agentId) {}
+    public function __construct(public string $runId, public string $agentId, public int $number) {}
 }

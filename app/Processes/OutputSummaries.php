@@ -14,6 +14,7 @@ use App\Models\CommandRules\CommandRequest;
 use App\Models\Runs\OutputAssessment;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
+use App\Models\Runs\RunOutcome;
 use App\Processes\Run\PartResult;
 use App\Processes\Values\OutputProblem;
 use App\Values\EvidenceRange;
@@ -35,7 +36,8 @@ final readonly class OutputSummaries
     {
         $parts = $run->parts()->bySyntaxNodeThenAttempt()->limit(ProcessRun::PART_LIMIT)->get();
         $envelopes = $parts->map(fn (PartRun $part) => EvidenceRange::envelope($part->id))->all();
-        $this->commands->run(new RecordEvidenceReadsCommand($run->id, array_values($envelopes)));
+        $shown = RunOutcome::resolveVersionOf($run->id);
+        $this->commands->run(new RecordEvidenceReadsCommand($run->id, array_values($envelopes), $shown));
 
         return OutputSummary::from([
             'label' => 'diagnostic output',

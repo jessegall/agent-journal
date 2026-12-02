@@ -264,6 +264,18 @@ final class PartRun extends JournalModel implements ReadableModel
     }
 
     /**
+     * How many bytes of the stream are committed: none for a stream the part never wrote to.
+     */
+    public function committedLengthOf(OutputStream $stream): int
+    {
+        if (array_key_exists($stream->value, $this->stream_offsets)) {
+            return $this->stream_offsets[$stream->value];
+        }
+
+        return 0;
+    }
+
+    /**
      * One range of every byte for each stream the part wrote.
      *
      * @return list<EvidenceRange>
@@ -365,6 +377,14 @@ final class PartRun extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * Whether the run ran any part at all.
+     */
+    public static function hasAnyOf(string $runId): bool
+    {
+        return self::query()->ofProcessRun($runId)->exists();
+    }
 
     /**
      * The syntax node of the part of the run that started last, the command a reader means when it names none.

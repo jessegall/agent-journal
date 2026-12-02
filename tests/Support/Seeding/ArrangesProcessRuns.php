@@ -88,7 +88,7 @@ trait ArrangesProcessRuns
      */
     public function outputNumbered(string $name): self
     {
-        ProcessOutput::create($this->processRunCalled($name), 10);
+        ProcessOutput::create($this->processRunCalled($name))->moveOn(10);
 
         return $this;
     }

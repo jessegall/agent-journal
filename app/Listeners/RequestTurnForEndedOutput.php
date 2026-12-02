@@ -25,7 +25,7 @@ final readonly class RequestTurnForEndedOutput implements Listener
         $run = ProcessRun::findForAnyActor($event->runId);
         $actor = $run->owningActor();
 
-        if ($actor->isAgent() && $run->hasOutputNumber()) {
+        if ($actor->isAgent() && $run->hasMovedOn()) {
             $this->attention->request($actor, AttentionOrigin::output($event->runId, $event->attemptId));
         }
     }

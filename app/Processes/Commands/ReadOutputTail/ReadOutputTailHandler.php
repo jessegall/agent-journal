@@ -10,6 +10,7 @@ use App\CommandRules\Enums\EvidenceSource;
 use App\Models\CommandRules\EvidenceRead;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
+use App\Models\Runs\RunOutcome;
 use App\Processes\StoredOutput;
 use App\Values\EvidenceRange;
 
@@ -30,7 +31,7 @@ final readonly class ReadOutputTailHandler implements CommandHandler
             $tail['end'],
         );
 
-        EvidenceRead::createMany($run, $command->dispatchedBy(), [$range]);
+        EvidenceRead::createMany($run, $command->dispatchedBy(), [$range], RunOutcome::resolveVersionOf($run->id));
 
         return new OutputTail(
             'diagnostic output',

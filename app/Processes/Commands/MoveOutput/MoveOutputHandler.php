@@ -29,7 +29,7 @@ final readonly class MoveOutputHandler implements CommandHandler
 
         $numbered = ProcessOutput::findOfRun($run->id);
 
-        if ($numbered !== null) {
+        if ($numbered !== null && $numbered->hasMovedOn()) {
             return $numbered->number;
         }
 
@@ -46,6 +46,9 @@ final readonly class MoveOutputHandler implements CommandHandler
             throw MoveRefused::beforeDeadline($run->id, $run->foreground_seconds);
         }
 
-        return ProcessOutput::create($run, $run->foreground_seconds)->number;
+        $output = $numbered ?? ProcessOutput::create($run);
+        $output->moveOn($run->foreground_seconds);
+
+        return $output->number;
     }
 }

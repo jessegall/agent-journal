@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Processes;
 
+use App\Api\Processes\OutputTail;
 use App\Bus\Contracts\CommandBus;
 use App\CommandRules\Enums\EvidenceSource;
 use App\Models\CommandRules\EvidenceRead;
@@ -41,6 +42,19 @@ final class ReadNumberedOutputTest extends TestCase
         $read = $bus->run(new ReadNumberedOutputCommand((int) $number, OutputStream::Stdout, 5));
 
         $this->assertSame([$run->id, 'second', 2], [$read->run, $read->tail->text, count($read->parts)]);
+    }
+
+    public function test_a_run_that_ran_no_part_reads_as_its_explicit_empty_output(): void
+    {
+        $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
+            ->processRun('Build', 'cat composer.json')
+            ->outputNumbered('Build')
+            ->processRunCalled('Build');
+        $number = (int) ProcessOutput::findOfRun($run->id)?->number;
+
+        $read = $this->app->make(CommandBus::class)->run(new ReadNumberedOutputCommand($number, OutputStream::Stdout, 5));
+
+        $this->assertEquals([[], OutputTail::ofNoPart(OutputStream::Stdout)], [$read->parts, $read->tail]);
     }
 
     public function test_a_read_records_the_envelope_of_every_part_and_the_stream_it_showed(): void

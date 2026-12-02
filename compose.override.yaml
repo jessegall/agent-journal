@@ -27,6 +27,8 @@ services:
             INERTIA_SSR_HOT_URL: http://vite:${VITE_PORT:-54701}
         volumes:
             - .:/app
+            # In development the output stays in the checkout, where every service already reads it.
+            - ./storage/app/process-output:/app/storage/app/process-output
             - /app/node_modules
 
     vite:
@@ -83,6 +85,7 @@ services:
         command: ["php", "artisan", "queue:listen", "--tries=3", "--backoff=5"]
         volumes:
             - .:/app
+            - ./storage/app/process-output:/app/storage/app/process-output
             - /app/node_modules
 
     scheduler:
@@ -93,6 +96,7 @@ services:
         # schedule:work starts each run as a new process, so a code change needs no restart.
         volumes:
             - .:/app
+            - ./storage/app/process-output:/app/storage/app/process-output
             - /app/node_modules
 
     ticker:
@@ -104,6 +108,7 @@ services:
         command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "engine:tick"]
         volumes:
             - .:/app
+            - ./storage/app/process-output:/app/storage/app/process-output
             - /app/node_modules
 
     share:

@@ -29,6 +29,15 @@ enum NodeType: string
     case Unsupported = 'unsupported';
 
     /**
+     * Whether an agent's own container cannot supervise the node: Docker exec carries one combined output with no way
+     * to close one stage's input, no job control and no input.
+     */
+    public function isUnsupervisedInContainer(): bool
+    {
+        return in_array($this, [self::Pipeline, self::Background, self::ProcessSubstitution, self::HereDocument], true);
+    }
+
+    /**
      * Whether the node is a command the shell runs, as opposed to a structure that joins or wraps commands.
      */
     public function isExecutable(): bool

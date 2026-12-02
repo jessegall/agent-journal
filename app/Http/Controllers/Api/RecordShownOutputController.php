@@ -10,6 +10,7 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Models\Runs\ProcessRun;
+use App\Models\Runs\RunOutcome;
 
 /**
  * Records every stream a run printed as read by the caller, who was shown it whole.
@@ -22,7 +23,11 @@ final readonly class RecordShownOutputController
         ProcessRun $processRun,
         CommandBus $commands,
     ): ShownOutputRecorded {
-        $streams = $commands->run(new RecordEvidenceReadsCommand($processRun->id, $processRun->shownRanges()));
+        $streams = $commands->run(new RecordEvidenceReadsCommand(
+            $processRun->id,
+            $processRun->shownRanges(),
+            RunOutcome::resolveVersionOf($processRun->id),
+        ));
 
         return new ShownOutputRecorded($streams);
     }

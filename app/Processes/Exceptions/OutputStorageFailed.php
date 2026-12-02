@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Exceptions;
 
+use App\Values\FilePath;
 use RuntimeException;
 use Throwable;
 
@@ -13,10 +14,15 @@ use Throwable;
  */
 final class OutputStorageFailed extends RuntimeException
 {
-    public static function at(string $path, int $written, int $wanted, Throwable|null $cause = null): self
+    /**
+     * The chunk's bytes could not be published: none of them count, and the stream keeps its last boundary.
+     */
+    public static function forChunk(FilePath $chunk, string $bytes, Throwable $cause): self
     {
+        $wanted = strlen($bytes);
+
         return new self(
-            "Output storage failed at {$path}: {$written} of {$wanted} bytes were written.",
+            "Output storage failed at {$chunk->label()}: 0 of {$wanted} bytes were written.",
             previous: $cause,
         );
     }

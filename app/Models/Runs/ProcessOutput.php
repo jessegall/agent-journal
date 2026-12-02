@@ -6,6 +6,7 @@ namespace App\Models\Runs;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
+use App\Events\Processes\ProcessOutputMoved;
 use App\Events\Processes\ProcessOutputNumbered;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
@@ -25,8 +26,9 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $process_run_id
  * @property string|null $actor_type
  * @property string|null $actor_id
- * @property int $waited_seconds
+ * @property int|null $waited_seconds
  * @property CarbonImmutable $moved_at
+ * @property CarbonImmutable|null $moved_on_at
  *
  * @mixin \Eloquent
  */
@@ -49,15 +51,16 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
             'number' => 'integer',
             'waited_seconds' => 'integer',
             'moved_at' => 'immutable_datetime',
+            'moved_on_at' => 'immutable_datetime',
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * Numbers the run, which waited this long in the foreground, under the next free number.
+     * Numbers the run under the next free number; it stays in the foreground until it moves on.
      */
-    public static function create(ProcessRun $run, int $waitedSeconds): self
+    public static function create(ProcessRun $run): self
     {
         $output = new self();
         $output->number = (int) self::query()->getConnection()->scalar("select nextval('process_output_numbers')");
@@ -65,11 +68,34 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
         $output->process_run_id = $run->id;
         $output->actor_type = $run->actor_type;
         $output->actor_id = $run->actor_id;
-        $output->waited_seconds = $waitedSeconds;
         $output->saveAndAssert();
         $output->raise(new ProcessOutputNumbered($run->id, $output->number));
 
         return $output;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * The run outlasted its agent's wait of this long and goes on in the background under its number, once only.
+     */
+    public function moveOn(int $waitedSeconds): void
+    {
+        if ($this->hasMovedOn()) {
+            return;
+        }
+
+        $this->waited_seconds = $waitedSeconds;
+        $this->moved_on_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+        $this->raise(new ProcessOutputMoved($this->process_run_id, $this->number));
+    }
+
+    // ----------[ Predicates ]----------
+
+    public function hasMovedOn(): bool
+    {
+        return $this->moved_on_at !== null;
     }
 
     // ----------[ Queries ]----------
@@ -80,11 +106,19 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
     }
 
     /**
-     * The number the run already goes on under, so a move asked again answers the same one.
+     * The number the run was already given, so a move asked again answers the same one.
      */
     public static function findOfRun(string $runId): self|null
     {
         return self::query()->ofRun($runId)->first();
+    }
+
+    /**
+     * Whether the run went on in the background under its number.
+     */
+    public static function hasMovedOnFor(string $runId): bool
+    {
+        return self::query()->ofRun($runId)->movedOn()->exists();
     }
 
     /**
@@ -128,6 +162,15 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function movedOn(Builder $query): void
+    {
+        $query->whereNotNull('moved_on_at');
     }
 
     /**

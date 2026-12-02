@@ -57,7 +57,8 @@ final readonly class OutputRecorder implements OutputRecorderContract
     }
 
     /**
-     * Stores a chunk once: its folder is the owner's, and an existing chunk is never overwritten.
+     * Publishes a chunk once, whole: its folder is the owner's and an existing chunk is never overwritten. A chunk a
+     * crashed attempt left with these very bytes is taken as it is; other bytes, or a full disk, keep the last boundary.
      *
      * @throws OutputStorageFailed
      */
@@ -66,8 +67,12 @@ final readonly class OutputRecorder implements OutputRecorderContract
         try {
             $this->files->makeFolder($chunk->parent(), Permissions::OwnerOnly);
             $this->files->create($chunk, $bytes);
-        } catch (FileExists|FileUnwritable $failure) {
-            throw OutputStorageFailed::at($chunk->label(), 0, strlen($bytes), $failure);
+        } catch (FileExists $failure) {
+            if ($this->files->read($chunk) !== $bytes) {
+                throw OutputStorageFailed::forChunk($chunk, $bytes, $failure);
+            }
+        } catch (FileUnwritable $failure) {
+            throw OutputStorageFailed::forChunk($chunk, $bytes, $failure);
         }
     }
 }

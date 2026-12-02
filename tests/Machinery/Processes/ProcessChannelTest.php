@@ -10,6 +10,7 @@ use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessEvent;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\LifecycleStatus;
+use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\ExecutionPlanner;
 use App\Support\ActorReference;
@@ -70,6 +71,16 @@ final class ProcessChannelTest extends TestCase
                 ProcessEvent::OPERATIONAL_ERROR,
             )->count(),
         );
+    }
+
+    public function test_a_builtin_that_prints_just_zero_keeps_that_byte(): void
+    {
+        $run = $this->admit('echo -n 0');
+
+        $this->artisan('process:run', ['--admission' => $run->id])->assertExitCode(0);
+
+        $part = PartRun::query()->where('process_run_id', $run->id)->sole();
+        $this->assertSame(1, $part->committedLengthOf(OutputStream::Stdout));
     }
 
     private function admit(string $line): ProcessRun

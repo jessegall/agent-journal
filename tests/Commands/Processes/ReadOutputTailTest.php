@@ -9,6 +9,7 @@ use App\Models\CommandRules\EvidenceRead;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Enums\OutputStream;
+use App\Processes\StoredOutput;
 use App\Processes\Values\PartKey;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -48,6 +49,25 @@ final class ReadOutputTailTest extends TestCase
             [$this->journal->agentCalled('Runner')->id, 6, 18],
             [$read->actor_id, $read->first_byte, $read->end_byte],
         );
+    }
+
+    public function test_a_stream_without_a_newline_shows_only_its_last_bytes(): void
+    {
+        $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
+            ->processRun('Read', 'cat composer.json')
+            ->runningPart('Read', new PartKey(1, 1, 'cat'))
+            ->processRunCalled('Read');
+        $bytes = str_repeat('a', 20_000).str_repeat('z', StoredOutput::PREVIEW_CHARACTER_LIMIT);
+        $bus = $this->app->make(CommandBus::class);
+        $bus->run(new RecordRunChunkCommand($run->id, 1, 1, 'cat', OutputStream::Stdout, 0, base64_encode($bytes)));
+
+        $tail = $bus->run(new ReadOutputTailCommand($run->id, 1, OutputStream::Stdout, 2));
+
+        $this->assertSame([str_repeat('z', StoredOutput::PREVIEW_CHARACTER_LIMIT), 20_000, strlen($bytes)], [
+            $tail->text,
+            $tail->before,
+            $tail->end,
+        ]);
     }
 
     public function test_an_agent_with_no_project_reads_its_scratch_run_and_the_read_is_recorded(): void

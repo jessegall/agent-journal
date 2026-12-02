@@ -215,6 +215,7 @@
     "plan:unassign-work",
     "process:export",
     "process:install-shipped-readers",
+    "process:migrate-output",
     "process:reconcile",
     "process:run",
     "process:show",

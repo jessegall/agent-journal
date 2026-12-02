@@ -156,7 +156,7 @@ final class ProveReaderTest extends TestCase
     {
         $part = $this->normalRun($status, $output);
         $runId = $part->process_run_id;
-        $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($runId, [EvidenceRange::envelope($part->id)]));
+        $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($runId, [EvidenceRange::envelope($part->id)], 0));
         $this->journal->runAsStart($this->start, new ReadOutputTailCommand($runId, 1, OutputStream::Stdout, 50));
 
         return $runId;

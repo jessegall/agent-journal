@@ -6,7 +6,7 @@ namespace App\Listeners;
 
 use App\Attributes\Listeners\InCommandTransaction;
 use App\Contracts\Events\Listener;
-use App\Events\Processes\ProcessOutputNumbered;
+use App\Events\Processes\ProcessOutputMoved;
 use App\Models\Runs\ProcessRun;
 use App\States\Contracts\Work\AgentStacks;
 use App\States\StartPayloads\OutputStart;
@@ -21,7 +21,7 @@ final readonly class PushOutputState implements Listener
 {
     public function __construct(private AgentStacks $stacks, private StateBuilder $states) {}
 
-    public function handle(ProcessOutputNumbered $event): void
+    public function handle(ProcessOutputMoved $event): void
     {
         $run = ProcessRun::findForAnyActor($event->runId);
         $actor = $run->owningActor();
@@ -30,6 +30,7 @@ final readonly class PushOutputState implements Listener
             return;
         }
 
-        $this->stacks->pushFor($actor, $this->states->make(new OutputStart($event->runId, $actor->id)));
+        $start = new OutputStart($event->runId, $actor->id, $event->number);
+        $this->stacks->pushFor($actor, $this->states->make($start));
     }
 }
