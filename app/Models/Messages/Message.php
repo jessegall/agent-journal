@@ -10,7 +10,6 @@ use App\Events\Messages\MessageDeliveryChanged;
 use App\Events\Messages\MessageHandlingAdvanced;
 use App\Events\Messages\MessageSent;
 use App\Messages\Contracts\MessageParticipant;
-use App\Messages\Contracts\MessageReceiver;
 use App\Models\Inboxes\Inbox;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
@@ -69,18 +68,16 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * Sends a message to the receiver, stored in its inbox under the number the sender took from the locked inbox, as
+     * Sends a message into the inbox, stored under the number the sender took from the locked inbox, as
      * a reply to the target when one is given.
      */
     public static function create(
-        MessageReceiver $to,
+        Inbox $inbox,
         int $number,
         ActorReference $from,
         string $body,
         self|null $target = null,
     ): self {
-        $inbox = $to->inbox();
-
         $message = new self();
         $message->inbox_id = $inbox->id;
         $message->number = $number;

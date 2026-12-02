@@ -8,7 +8,6 @@ use App\Actors\PersonalInboxProvisioner;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Inboxes\InboxReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Models\Inboxes\Inbox;
 use App\Models\Messages\Message;
@@ -62,6 +61,6 @@ final readonly class FixtureInboxes
         $locked = Inbox::findLockedById($inbox->id);
         $number = $locked->takeMessageNumber();
 
-        return Message::create(new InboxReceiver($locked), $number, ActorReference::of($sender), $body);
+        return Message::create($locked, $number, ActorReference::of($sender), $body);
     }
 }

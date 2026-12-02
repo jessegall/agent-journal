@@ -139,6 +139,22 @@ final class SubagentJob extends JournalModel implements ReadableModel
         return self::query()->whereKey($id)->open()->firstOrFail();
     }
 
+    /**
+     * How many jobs the parent delegated that have not ended yet.
+     */
+    public static function countOpenOfParent(string $agentId): int
+    {
+        return self::query()->ofParent($agentId)->open()->count();
+    }
+
+    /**
+     * How many jobs of the assignment's whole tree have not ended yet.
+     */
+    public static function countOpenOfAssignment(string $assignmentId): int
+    {
+        return self::query()->ofAssignment($assignmentId)->open()->count();
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -150,5 +166,23 @@ final class SubagentJob extends JournalModel implements ReadableModel
     protected function open(Builder $query): void
     {
         $query->whereNull('settled_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofParent(Builder $query, string $agentId): void
+    {
+        $query->where('parent_agent_id', $agentId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofAssignment(Builder $query, string $assignmentId): void
+    {
+        $query->where('assignment_id', $assignmentId);
     }
 }

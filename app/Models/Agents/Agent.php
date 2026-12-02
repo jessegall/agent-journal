@@ -128,6 +128,24 @@ final class Agent extends JournalModel implements
         return $agent;
     }
 
+    /**
+     * A new agent delegated work by the parent: one level below it in the parent's tree, under the same root.
+     */
+    public static function createForParent(self $parent, string $name, string $profileKey): self
+    {
+        $agent = new self();
+        $agent->name = $name;
+        $agent->profile_key = $profileKey;
+        $agent->project_revision = 0;
+        $agent->workspace_revision = 0;
+        $agent->parent_agent_id = $parent->id;
+        $agent->root_agent_id = $parent->root_id;
+        $agent->depth = $parent->depth + 1;
+        $agent->saveAndAssert();
+
+        return $agent;
+    }
+
     // ----------[ Mutations ]----------
 
     /**

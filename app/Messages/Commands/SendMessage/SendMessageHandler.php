@@ -7,7 +7,6 @@ namespace App\Messages\Commands\SendMessage;
 use App\Bus\Contracts\CommandHandler;
 use App\Exceptions\CrossProjectEdge;
 use App\Exceptions\InboxUnavailable;
-use App\Inboxes\InboxReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\MessageParticipants;
 use App\Models\Agents\Agent;
@@ -40,7 +39,7 @@ final readonly class SendMessageHandler implements CommandHandler
 
         $number = $inbox->takeMessageNumber();
 
-        return Message::create(new InboxReceiver($inbox), $number, $sender, $command->body, $target)->getKey();
+        return Message::create($inbox, $number, $sender, $command->body, $target)->getKey();
     }
 
     private function inboxFor(string $inboxId, ActorReference $actor): Inbox

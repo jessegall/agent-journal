@@ -110,6 +110,15 @@ final class SubagentAssignment extends JournalModel implements ReadableModel
         $this->raise(new SubagentAssignmentCancelled($this->id, $this->root_agent_id));
     }
 
+    /**
+     * Counts one more brief sent under the assignment.
+     */
+    public function chargeBrief(): void
+    {
+        $this->starts_used++;
+        $this->saveAndAssert();
+    }
+
     // ----------[ Predicates ]----------
 
     public function isOpenAt(CarbonImmutable $moment): bool
