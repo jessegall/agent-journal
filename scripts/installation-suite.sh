@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs the installation scenarios against this machine's real Docker, never from composer test: a first install of
-# the branch, its services booting, a stopped service repaired, and an update with nothing new that changes nothing.
+# Runs the installation scenarios against this machine's real Docker, never from composer test: a first install, its
+# services and its agent daemon's part controller, a stopped service repaired, and an update that changes nothing.
 #   sh scripts/installation-suite.sh [branch]   (the branch's newest commit of this checkout, version-6 by default)
 set -eu
 
@@ -12,6 +12,7 @@ main() {
     trap 'remove_installation "$folder"' EXIT
     run_updater "$checkout" "$folder" "$branch" update.sh
     check_services_run "$folder"
+    qualify_part_controller "$checkout" "$folder"
     stop_service "$folder" queue
     run_updater "$checkout" "$folder" "$branch" repair.sh
     check_services_run "$folder"
@@ -48,6 +49,16 @@ check_services_run() {
     stopped=$(compose "$folder" ps --all --format '{{.Service}} {{.State}} {{.Health}}' \
         | awk '$2 != "running" && $2 != "exited" || ($3 != "" && $3 != "healthy")')
     [ -z "$stopped" ] || { echo "Services not running: $stopped" >&2; return 1; }
+}
+
+# The probe runs on the agent daemon's own host, where the scopes and their mounts are made.
+qualify_part_controller() {
+    local checkout="$1"
+    local folder="$2"
+    local image
+    for image in journal-agent-claude:latest journal-agent-codex:latest; do
+        compose "$folder" exec -T agent-docker sh -s -- "$image" < "$checkout/scripts/probe-runner-installation.sh"
+    done
 }
 
 stop_service() {
