@@ -23,7 +23,7 @@ final class LayoutMenuItemDataFields
 
     public function __construct()
     {
-        $this->icon = new Optional();
+        $this->icon = Optional::create();
     }
 
     public function key(string $key): self
