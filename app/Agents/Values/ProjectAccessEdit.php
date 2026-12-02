@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Values;
 
+use App\Agents\Enums\ProjectAccess;
 use App\Agents\Enums\ProjectAccessSetting;
 use App\Models\Agents\AgentProjectGrant;
 use App\Projects\Values\ProjectWorkspace;
-use InvalidArgumentException;
 
 /**
  * The owner's choice for one project of an agent: the setting, and the workspace it works in there unless it is off.
@@ -20,13 +20,9 @@ final readonly class ProjectAccessEdit
         public ProjectWorkspace|null $workspace,
     ) {}
 
-    public static function grant(ProjectWorkspace $workspace, ProjectAccessSetting $setting): self
+    public static function grant(ProjectWorkspace $workspace, ProjectAccess $access): self
     {
-        if ($setting->isOff()) {
-            throw new InvalidArgumentException('A grant is read only or writable; off is a removal.');
-        }
-
-        return new self($workspace->projectId, $setting, $workspace);
+        return new self($workspace->projectId, ProjectAccessSetting::ofAccess($access), $workspace);
     }
 
     public static function remove(string $projectId): self

@@ -26,7 +26,11 @@ final readonly class ChatController
 
     public const string NEW_CHAT_PAGE = 'chat/NewChat';
 
-    public function __construct(private ResponseFactory $inertia, private LiveProps $live, private ChatReader $reader) {}
+    public function __construct(
+        private ResponseFactory $inertia,
+        private LiveProps $live,
+        private ChatReader $reader,
+    ) {}
 
     public function home(
         ConversationRequest $request,

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Projects;
 
 use App\Agents\Enums\ProjectAccess;
-use App\Agents\Enums\ProjectAccessSetting;
 use App\Agents\Values\ProjectAccessEdit;
 use App\Contracts\Work\StackTransaction;
 use App\Events\Connections\ProjectChangeRequested;
@@ -142,7 +141,7 @@ final readonly class ProjectService
             $earlier->replace();
         }
 
-        $edit = ProjectAccessEdit::grant($grant->workspace, ProjectAccessSetting::ofGrant($grant));
+        $edit = ProjectAccessEdit::grant($grant->workspace, $grant->access);
         AgentProjectChange::create($agent, $requestId, $edit, $session);
     }
 

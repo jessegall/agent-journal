@@ -215,7 +215,7 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
                 $this->source_type,
                 $this->source_id,
                 $this->workspace_mode,
-            ), $this->access);
+            ), $this->access->grantedAccess());
         });
     }
 
