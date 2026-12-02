@@ -43,8 +43,7 @@ onMounted(() => section.value?.focus());
     <section
         ref="section"
         tabindex="-1"
-        role="dialog"
-        aria-modal="true"
+        role="region"
         :aria-label="`${panel.label}, sheet ${index + 1} of ${total}`"
         :data-side-panel="panel.recordType"
         class="absolute inset-y-0 right-0 z-[calc(var(--z-scrim)+1)] flex w-[min(560px,calc(100%-16px))] flex-col overflow-hidden border-l border-border-2 bg-raised shadow-lg outline-none transition-transform duration-(--duration-pop) starting:translate-x-full motion-reduce:transition-none"
