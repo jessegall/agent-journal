@@ -96,7 +96,7 @@ final class HookInputs
                     'composer test',
                     ShellDialect::Bash,
                     ParseOutcome::Complete,
-                    [new CommandPart('composer', ['test'], CommandEffect::ChangesFiles, CommandType::Verification)],
+                    [new CommandPart('composer', ['test'], CommandEffect::ChangesFiles, CommandType::Verification, false)],
                 ),
                 '/',
             ),

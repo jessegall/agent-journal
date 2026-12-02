@@ -16,12 +16,14 @@ final readonly class CommandPart
 {
     /**
      * @param  list<string>  $arguments
+     * @param  bool  $isTestOrBuild  whether the part runs a build or a test, which only start_process runs
      */
     public function __construct(
         public string $program,
         public array $arguments,
         public CommandEffect $effect,
         public CommandType $type,
+        public bool $isTestOrBuild,
         public PartJoin $join = PartJoin::End,
     ) {}
 

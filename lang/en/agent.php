@@ -118,6 +118,7 @@ return [
     ],
     'root' => [
         'guide' => 'Use start_process for every test, every build and any other command you expect to run for a long time; even a single fast test goes through it. Use plain Bash for short work such as reading a file, searching source or a quick static check. start_process runs one command of plain words at a time: no pipes, lists, redirects or background operators. It answers an output number at once: keep it and go on with your work, then read the output with outputs_read and that number, and read the end notice for the exit and the reader verdict. A lost reply is retried with the same arguments and request key; a new attempt takes a fresh key. If the journal cannot classify a command, leave it unrun: find out what it does from its script or documentation and propose its command type, then retry once it is active. To stop a watched command, ask the owner to press Stop on its card.',
+        'start_process_only' => 'This line contains a test or build. Nothing ran. Start each test or build separately with start_process.',
     ],
     'projects' => [
         'arrived' => 'Your commands run in {folder}, the project you work in. Your access is {access}. Use absolute paths with your file tools.',

@@ -183,6 +183,30 @@ final class BuiltInRulesTest extends TestCase
         $this->assertSame(OutputRequirement::Full, $parts[0]->outputRequirement(), $line);
     }
 
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function runnersBuildsAndChecks(): iterable
+    {
+        yield 'artisan test runs tests' => ['php artisan test --compact --filter Foo', true];
+
+        yield 'phpunit runs tests' => ['vendor/bin/phpunit', true];
+
+        yield 'vite build builds' => ['vite build', true];
+
+        yield 'phpstan only checks' => ['vendor/bin/phpstan analyse --memory-limit=1G', false];
+
+        yield 'vue-tsc only checks' => ['vue-tsc --noEmit', false];
+
+        yield 'git status is ordinary' => ['git status --short', false];
+    }
+
+    #[DataProvider('runnersBuildsAndChecks')]
+    public function test_a_test_runner_or_a_build_is_told_apart_from_a_check(string $line, bool $isTestOrBuild): void
+    {
+        $this->assertSame($isTestOrBuild, $this->classify($line)->parts[0]->isTestOrBuild(), $line);
+    }
+
     public function test_explain_shows_a_check_as_tests_and_checks_with_its_contract_and_reader_state(): void
     {
         $explanation = $this->app->make(Explanations::class)->explain(

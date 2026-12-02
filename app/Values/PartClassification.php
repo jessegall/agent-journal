@@ -36,6 +36,15 @@ final readonly class PartClassification
     ) {}
 
     /**
+     * Whether the part runs a build, or a test by a test runner's own contract; a check or a custom command is neither.
+     */
+    public function isTestOrBuild(): bool
+    {
+        return $this->purpose === CommandType::Build
+            || array_any($this->contracts, fn (VerificationContract $contract) => $contract->tool->runsTests());
+    }
+
+    /**
      * Why the part keeps its command in the foreground: the rule that gave it, or the program no rule placed.
      */
     public function holdReason(): string

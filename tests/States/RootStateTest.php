@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
+use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\AgentState;
 use App\States\RootState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
+use App\Values\AgentText;
 use App\Values\StackTarget;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\StateHandle;
+use Tests\Support\TestText;
 use Tests\TestCase;
 
 /**
@@ -31,6 +34,8 @@ final class RootStateTest extends TestCase
 
     private const string GUIDE = 'core.root.guide';
 
+    private const string START_PROCESS_ONLY = 'core.root.start_process_only';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -44,6 +49,27 @@ final class RootStateTest extends TestCase
             ->sessionStarted(fn (StateAssert $state) => $state->notifies(self::GUIDE)->isLive())
             ->contextCompacted(fn (StateAssert $state) => $state->notifies(self::GUIDE)->isLive())
             ->contextCompacted(fn (StateAssert $state) => $state->notifies(self::GUIDE)->isLive()));
+    }
+
+    public function test_a_plain_shell_line_with_a_test_or_a_build_in_it_is_refused_whole(): void
+    {
+        $this->journal->stateOn('Writer', $this->rootState(), fn (StateHandle $root) => $root
+            ->shell('php artisan test', fn (StateAssert $state) => $state->answers(AnswerType::Deny)
+                ->refuses(TestText::words(AgentText::of(self::START_PROCESS_ONLY))))
+            ->shell('npm run build', fn (StateAssert $state) => $state->answers(AnswerType::Deny))
+            ->shell('git status && php artisan test', fn (StateAssert $state) => $state->answers(AnswerType::Deny)));
+    }
+
+    public function test_a_check_a_custom_command_ordinary_work_and_a_line_with_an_unknown_part_pass_on(): void
+    {
+        $this->journal->stateOn('Writer', $this->rootState(), fn (StateHandle $root) => $root
+            ->shell('phpstan analyse', fn (StateAssert $state) => $state->answers(AnswerType::Delegate))
+            ->shell('composer test', fn (StateAssert $state) => $state->answers(AnswerType::Delegate))
+            ->shell('git status', fn (StateAssert $state) => $state->answers(AnswerType::Delegate))
+            ->shell(
+                'mystery-tool && php artisan test',
+                fn (StateAssert $state) => $state->answers(AnswerType::Delegate),
+            ));
     }
 
     private function rootState(): AgentState

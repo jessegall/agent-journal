@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Values;
 
 use App\Agents\Values\CommandPart;
+use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\ParseOutcome;
 use App\Processes\Enums\ShellDialect;
 
@@ -42,6 +43,16 @@ final readonly class ShellCommand
         }
 
         return false;
+    }
+
+    /**
+     * Whether the line belongs in start_process: a part runs a test or a build and every part is known, so a line
+     * with an unknown part keeps the remedy of its unknown command first.
+     */
+    public function needsStartProcess(): bool
+    {
+        return array_any($this->parts, fn (CommandPart $part) => $part->isTestOrBuild)
+            && ! array_any($this->parts, fn (CommandPart $part) => $part->type === CommandType::Unknown);
     }
 
     /**
