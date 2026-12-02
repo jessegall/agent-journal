@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Agents\Enums\DispatchDecision;
-use App\Events\Agents\AgentDispatchDecided;
 use App\Events\Agents\AgentToolCallDropped;
 use App\Events\Agents\PendingAgentMessageDelivered;
 use App\Events\Agents\SubagentAssignmentCancelled;
@@ -293,13 +291,6 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentStartChoiceMade('agent'),
-    ],
-    AgentDispatchDecided::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'AgentDispatchRequest::decide',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new AgentDispatchDecided('request', DispatchDecision::Approved),
     ],
     SessionDepartureRequested::class => [
         'role' => EventRole::RowFact,
