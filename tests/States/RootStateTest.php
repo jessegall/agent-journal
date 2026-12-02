@@ -41,9 +41,9 @@ final class RootStateTest extends TestCase
     public function test_the_guide_is_told_at_the_session_start_and_again_after_each_compaction(): void
     {
         $this->journal->stateOn('Writer', $this->rootState(), fn (StateHandle $root) => $root
-            ->sessionStarted(fn (StateAssert $state) => $state->tells(self::GUIDE)->isLive())
-            ->contextCompacted(fn (StateAssert $state) => $state->tells(self::GUIDE)->isLive())
-            ->contextCompacted(fn (StateAssert $state) => $state->tells(self::GUIDE)->isLive()));
+            ->sessionStarted(fn (StateAssert $state) => $state->notifies(self::GUIDE)->isLive())
+            ->contextCompacted(fn (StateAssert $state) => $state->notifies(self::GUIDE)->isLive())
+            ->contextCompacted(fn (StateAssert $state) => $state->notifies(self::GUIDE)->isLive()));
     }
 
     private function rootState(): AgentState

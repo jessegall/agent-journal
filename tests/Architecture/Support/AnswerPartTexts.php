@@ -11,8 +11,8 @@ use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Identifier;
-use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Name;
+use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\NodeFinder;
@@ -72,7 +72,7 @@ final readonly class AnswerPartTexts implements FileScan
     }
 
     /**
-     * @param  list<ClassConst>  $declarations
+     * @param  array<ClassConst>  $declarations
      * @return array<string, string>
      */
     private static function stringConstantsIn(array $declarations): array

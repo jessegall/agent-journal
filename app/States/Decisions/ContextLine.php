@@ -20,6 +20,6 @@ final readonly class ContextLine implements AnswerPart
      */
     public function __construct(AgentText|string $text, public string|null $receiptKey = null)
     {
-        $this->text = $text instanceof AgentText ? $text : AgentText::of($text);
+        $this->text = AgentText::from($text);
     }
 }

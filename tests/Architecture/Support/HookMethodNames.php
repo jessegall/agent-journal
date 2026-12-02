@@ -15,7 +15,7 @@ use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
 /**
- * The hook methods whose name is not on followed by the exact name of the input they hear: a method that takes one
+ * The hook methods whose name is not on followed by the exact name of the input they take: a method that takes one
  * input of App\Support\Inputs, the method name an input gives, and the state method an input calls, each as
  * line and the name it should have.
  *
@@ -39,7 +39,7 @@ final readonly class HookMethodNames implements FileScan
             $className = $type->namespacedName?->toString() ?? '';
 
             foreach ($type->getMethods() as $method) {
-                $found = [...$found, ...self::heardInputOf($method), ...self::namedByInput($method, $className)];
+                $found = [...$found, ...self::takenInputOf($method), ...self::namedByInput($method, $className)];
             }
         }
 
@@ -47,11 +47,11 @@ final readonly class HookMethodNames implements FileScan
     }
 
     /**
-     * A method that hears one input is named on and that input.
+     * A method that takes one input is named on and that input.
      *
      * @return list<array{line: int, name: string, expected: string}>
      */
-    private static function heardInputOf(ClassMethod $method): array
+    private static function takenInputOf(ClassMethod $method): array
     {
         $parameter = $method->params[0] ?? null;
         $isHook = count($method->params) === 1 && $parameter !== null && $parameter->type instanceof Name

@@ -29,6 +29,14 @@ final readonly class FrameRecord
         public array $values = [],
     ) {}
 
+    /**
+     * The same frame, kept as it was but no longer the bottom of its stack.
+     */
+    public function aboveTheBottom(): self
+    {
+        return clone ($this, ['isBottom' => false]);
+    }
+
     public function isSameOccurrenceAs(self $other): bool
     {
         return $this->id === $other->id

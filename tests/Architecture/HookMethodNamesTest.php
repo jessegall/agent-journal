@@ -10,13 +10,13 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Every hook method of a state is named on and the exact name of the input it hears, onSessionStarted for
+ * Every hook method of a state is named on and the exact name of the input it takes, onSessionStarted for
  * SessionStarted, and every input names and calls that same method.
  */
 #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
 final class HookMethodNamesTest extends TestCase
 {
-    private const string HOW_TO_FIX = "Name each hook method on and the input it hears:\n";
+    private const string HOW_TO_FIX = "Name each hook method on and the input it takes:\n";
 
     private const string FIXTURES = 'tests/Fixtures/HookMethodNames';
 

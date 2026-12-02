@@ -20,8 +20,6 @@ use App\Support\Inputs\SessionStarted;
 #[StateType('core.root', schemaVersion: 1)]
 final class RootState extends AgentState implements BaseState, UniqueState
 {
-    private const string GUIDE = 'core.root.guide';
-
     private readonly string $sessionId;
 
     public function __construct(SessionStart $start)
@@ -43,11 +41,18 @@ final class RootState extends AgentState implements BaseState, UniqueState
 
     public function onSessionStarted(SessionStarted $input): ContextLine
     {
-        return new ContextLine(self::GUIDE);
+        return $this->guide();
     }
 
     public function onContextCompacted(ContextCompacted $input): ContextLine
     {
-        return new ContextLine(self::GUIDE);
+        return $this->guide();
+    }
+
+    // ----------[ Internals ]----------
+
+    private function guide(): ContextLine
+    {
+        return new ContextLine('core.root.guide');
     }
 }

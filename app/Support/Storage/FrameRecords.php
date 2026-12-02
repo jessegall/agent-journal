@@ -110,7 +110,7 @@ final readonly class FrameRecords
     public function withRootBelow(FrameRecord $root): self
     {
         $above = array_map(
-            fn (FrameRecord $record) => $record->isBottom ? clone ($record, ['isBottom' => false]) : $record,
+            fn (FrameRecord $record) => $record->isBottom ? $record->aboveTheBottom() : $record,
             $this->records,
         );
 

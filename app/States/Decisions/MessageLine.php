@@ -20,6 +20,6 @@ final readonly class MessageLine implements AnswerPart
      */
     public function __construct(AgentText|string $text)
     {
-        $this->text = $text instanceof AgentText ? $text : AgentText::of($text);
+        $this->text = AgentText::from($text);
     }
 }

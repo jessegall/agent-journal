@@ -34,7 +34,7 @@ final class OutsideModuleStatesTest extends TestCase
     {
         $this->journal->pushState($this->target, new WriteNoteState());
 
-        $this->assertSame(['core.profile', 'core.sessions.turn', 'notes.writing'], $this->storedTypeKeys());
+        $this->assertSame(['core.root', 'core.profile', 'core.sessions.turn', 'notes.writing'], $this->storedTypeKeys());
         $this->assertSame(
             json_encode(['decision' => 'block', 'reason' => self::NOTE_REASON]),
             $this->answerStop(),
