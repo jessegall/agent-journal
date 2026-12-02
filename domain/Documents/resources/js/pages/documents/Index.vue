@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { Link, router, setLayoutProps } from "@inertiajs/vue3";
+import { router, setLayoutProps } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import Button from "@library/Button";
 import CreationDialog from "@library/CreationDialog";
 import EmptyState from "@library/EmptyState";
 import ReaderStart from "@library/ReaderStart";
 import ListReaderLayout from "@library/ListReaderLayout";
-import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
-import StateBadge from "@library/StateBadge";
 import { useListQuery } from "@library/useListQuery";
 import { provideHostProp } from "@library/hostProp";
 import { provideRecordQuery } from "@library/useRecordQuery";
@@ -19,10 +17,11 @@ import {
     library,
     report as reportRoute,
 } from "@generated/routes/documents";
-import type { DocumentsPage, LibraryList, LibraryRow, PublicationCard } from "@generated/types/documents";
+import type { DocumentsPage, LibraryList, LibraryRow } from "@generated/types/documents";
 import DocumentActions from "./partials/DocumentActions.vue";
 import DocumentRecord from "./partials/DocumentRecord.vue";
 import ReportRecord from "./partials/ReportRecord.vue";
+import LibraryListRow from "./partials/LibraryListRow.vue";
 
 /**
  * The library lists documents and reports; a record opens beside the list at its own address, with all its tabs.
@@ -74,12 +73,6 @@ function showMore(): void {
     const cursor = next();
     if (cursor === null) return;
     router.reload({ data: { after: cursor }, only: ["documents", "reports", "filters"] });
-}
-
-function summaryOf(card: PublicationCard): string {
-    return card.excerpt !== undefined && card.foundIn !== undefined
-        ? `${card.foundIn}: ${card.excerpt}`
-        : card.abstract;
 }
 
 /**
@@ -167,25 +160,13 @@ function isOpen(item: Shown): boolean {
                 <ul role="list" data-library>
                     <template v-for="item in rows" :key="item.row.card.id">
                         <li class="flex items-center">
-                            <Link :href="readUrl(item)" class="block flex-1" preserve-scroll preserve-state>
-                                <ListRow
-                                    variant="two"
-                                    opens
-                                    :selected="isOpen(item)"
-                                    :data-library-row="`${item.kind}-${item.row.card.number}`"
-                                >
-                                    <template #title
-                                        >{{ item.kind }} {{ item.row.card.number }} ·
-                                        {{ item.row.card.title }}</template
-                                    >
-                                    <template #subline>{{ summaryOf(item.row.card) }}</template>
-                                    <template #trail>
-                                        <template v-if="item.row.project"
-                                            ><StateBadge :label="item.row.project" tone="quiet" outlined
-                                        /></template>
-                                    </template>
-                                </ListRow>
-                            </Link>
+                            <LibraryListRow
+                                :card="item.row.card"
+                                :project="item.row.project"
+                                :kind="item.kind"
+                                :href="readUrl(item)"
+                                :selected="isOpen(item)"
+                            />
                             <template v-if="item.kind === 'doc'"
                                 ><DocumentActions :number="item.row.card.number"
                             /></template>
