@@ -23,7 +23,11 @@ final readonly class CommandTransaction implements CommandTransactionContract
 
     public function assertRunning(Connection $connection): void
     {
-        if (! $this->currentTransaction->isActive() || $connection !== $this->database || ! $this->transaction->isOpen()) {
+        if (
+            ! $this->currentTransaction->isActive()
+            || $connection !== $this->database
+            || ! $this->transaction->isOpen()
+        ) {
             throw CommandTransactionMissing::for((string) $connection->getName());
         }
     }

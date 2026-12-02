@@ -345,8 +345,11 @@ final readonly class ShellAdmission implements ShellAdmissionContract
      * Each test, check or build of the line that no proven reader reads runs all the same, and gets its command
      * request opened, or the open one kept, so its agent proposes and proves a reader for it through its tools.
      */
-    private function openReaderRequests(ShellTree $tree, Classification $classification, ExecutionContext $context): void
-    {
+    private function openReaderRequests(
+        ShellTree $tree,
+        Classification $classification,
+        ExecutionContext $context,
+    ): void {
         foreach ($classification->parts as $part) {
             if ($part->outputRequirement() === OutputRequirement::Full && ! $this->hasApprovedReader($part)) {
                 $operation = $part->contracts[0]->operation;

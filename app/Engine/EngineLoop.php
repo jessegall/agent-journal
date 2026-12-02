@@ -116,10 +116,12 @@ final class EngineLoop
         $event = new EngineTicked(CarbonImmutable::now(), ElapsedTime::between($previousPassStart, $start));
 
         try {
-            $this->loopTimeout->within($this->settings->loopTimeoutSeconds, fn () => $this->pass->run(function () use ($event, $start): void {
+            $pass = function () use ($event, $start): void {
                 $this->events->dispatch($event);
                 $this->container->make(TickDelivery::class)->deliver($start);
-            }));
+            };
+
+            $this->loopTimeout->within($this->settings->loopTimeoutSeconds, fn () => $this->pass->run($pass));
         } catch (Throwable $failure) {
             $this->log->error('Engine pass failed', ['exception' => $failure]);
         }

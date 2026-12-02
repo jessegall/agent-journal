@@ -45,7 +45,7 @@ final class ProcessExportCommand extends Command
                 $output = $processes->readOutputBytes($run, $part, $stream, $from);
                 file_put_contents($file, $output->decoded(), FILE_APPEND);
                 $from = $output->endByte;
-            } while ($output->length === ReadOutputBytesPayload::MOST_BYTES);
+            } while ($output->length === ReadOutputBytesPayload::BYTE_LIMIT);
 
             $label = "Diagnostic output of run {$run}, part {$part}, {$stream->value}; never a result.\n";
             file_put_contents($file.'.label', $label);

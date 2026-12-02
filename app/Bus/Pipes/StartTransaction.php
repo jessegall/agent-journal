@@ -54,8 +54,11 @@ final readonly class StartTransaction implements Pipe
     /**
      * @param  Closure(CommandTransactionRun): CommandOutcome  $next
      */
-    private function attempt(CommandTransactionRun $run, Closure $next, StackOperationDeadline $deadline): CommandOutcome
-    {
+    private function attempt(
+        CommandTransactionRun $run,
+        Closure $next,
+        StackOperationDeadline $deadline,
+    ): CommandOutcome {
         try {
             return $this->lifecycle->run(
                 $this->database,

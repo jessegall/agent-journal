@@ -46,7 +46,9 @@ final class StackAdmission implements StackAdmissionContract
             return $work();
         }
 
-        return $this->lock->lockWithin(self::lockName($sessionId), $deadline, function () use ($sessionId, $work): mixed {
+        $lockName = self::lockName($sessionId);
+
+        return $this->lock->lockWithin($lockName, $deadline, function () use ($sessionId, $work): mixed {
             $this->admitted[$sessionId] = true;
 
             try {

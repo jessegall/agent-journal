@@ -22,8 +22,10 @@ use Spatie\LaravelData\Data;
 #[Endpoint('processes/runs/{processRun}/output/bytes', 'POST', OutputBytes::class, ApiEffect::Read)]
 final class ReadOutputBytesPayload extends Data implements ApiPayload
 {
-    /** The most bytes one read answers. */
-    public const int MOST_BYTES = 1_048_576;
+    /**
+     * The most bytes one read answers.
+     */
+    public const int BYTE_LIMIT = 1_048_576;
 
     public function __construct(
         #[InPath, FromRouteParameterProperty('processRun', 'id')]
@@ -34,7 +36,7 @@ final class ReadOutputBytesPayload extends Data implements ApiPayload
         // The range to read: from this byte, at most this many bytes, so no read puts the whole stream together.
         #[Min(0)]
         public readonly int $from = 0,
-        #[Min(1), Max(self::MOST_BYTES)]
-        public readonly int $length = self::MOST_BYTES,
+        #[Min(1), Max(self::BYTE_LIMIT)]
+        public readonly int $length = self::BYTE_LIMIT,
     ) {}
 }

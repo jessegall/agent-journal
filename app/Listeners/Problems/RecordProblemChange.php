@@ -26,6 +26,9 @@ final readonly class RecordProblemChange implements Listener
 
     public function handle(ProblemTransitionEvent $event): void
     {
-        $this->lock->lock(self::LOCK, fn () => ProblemChange::create(ProblemChange::resolveNextSequence(), $event->transition()));
+        $this->lock->lock(
+            self::LOCK,
+            fn () => ProblemChange::create(ProblemChange::resolveNextSequence(), $event->transition()),
+        );
     }
 }

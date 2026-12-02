@@ -29,9 +29,15 @@ final readonly class PendingSteps
         return new self($remaining, $outcome, $state, null);
     }
 
-    /** @param list<PlanStep> $remaining */
-    public static function conditional(array $remaining, StepOutcome $outcome, RunState $state, bool $runsOnSuccess): self
-    {
+    /**
+     * @param  list<PlanStep>  $remaining
+     */
+    public static function conditional(
+        array $remaining,
+        StepOutcome $outcome,
+        RunState $state,
+        bool $runsOnSuccess,
+    ): self {
         return new self($remaining, $outcome, $state, $runsOnSuccess);
     }
 

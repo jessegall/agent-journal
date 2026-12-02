@@ -16,6 +16,9 @@ final readonly class AutoAssignmentCandidatesController
 {
     public function __invoke(AutoAssignmentCandidatesRequest $request, AssignmentProviders $providers): JsonResponse
     {
-        return new JsonResponse(array_map(CandidatesDefinitionData::of(...), $providers->candidates($request->assignableType())));
+        return new JsonResponse(array_map(
+            CandidatesDefinitionData::of(...),
+            $providers->candidates($request->assignableType()),
+        ));
     }
 }

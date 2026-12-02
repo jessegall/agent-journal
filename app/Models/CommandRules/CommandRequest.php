@@ -190,7 +190,7 @@ final class CommandRequest extends JournalModel implements ProjectOwned, Readabl
      */
     public function awaitsProof(): bool
     {
-        return $this->status === RequestStatus::AwaitingProof || $this->status === RequestStatus::AwaitingSampleApproval;
+        return $this->status->awaitsProof();
     }
 
     /**

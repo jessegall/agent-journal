@@ -192,7 +192,7 @@ final class AnswerFrameTest extends TestCase
     {
         $frame = $this->frame();
 
-        for ($part = 1; $part <= AnswerWork::MOST_PARTS_PER_ATTEMPT; $part++) {
+        for ($part = 1; $part <= AnswerWork::PARTS_PER_ATTEMPT_LIMIT; $part++) {
             $frame->accept(null, AnswerSlot::Yielded);
         }
 

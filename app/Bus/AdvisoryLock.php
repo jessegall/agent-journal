@@ -25,7 +25,11 @@ final readonly class AdvisoryLock
 
     private const string LOCK_NOT_AVAILABLE = '55P03';
 
-    public function __construct(private DatabaseManager $databases, private StackOperationDeadline $deadline, private Transaction $transaction) {}
+    public function __construct(
+        private DatabaseManager $databases,
+        private StackOperationDeadline $deadline,
+        private Transaction $transaction,
+    ) {}
 
     /**
      * Runs the work under the lock, waiting for it no longer than the operation's deadline allows.

@@ -56,6 +56,7 @@ final readonly class AppContextFreshness
         $method = $route->getActionMethod();
 
         return $controller->hasAttribute(RefreshesAppContext::class)
-            || ($controller->hasMethod($method) && $controller->method($method)->hasAttribute(RefreshesAppContext::class));
+            || ($controller->hasMethod($method)
+                && $controller->method($method)->hasAttribute(RefreshesAppContext::class));
     }
 }

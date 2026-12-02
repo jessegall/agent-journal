@@ -78,8 +78,11 @@ final readonly class CommentWriter
      * What the submission key stands for: whether it is about the record or its text, the target, the
      * exact body and every field of the place it points at.
      */
-    private static function digestOf(RecordIdentity $targetIdentity, WholeRecord|TextRange $subject, string $body): string
-    {
+    private static function digestOf(
+        RecordIdentity $targetIdentity,
+        WholeRecord|TextRange $subject,
+        string $body,
+    ): string {
         $subjectFields = $subject instanceof WholeRecord
             ? ['record']
             : [

@@ -20,7 +20,12 @@ interface UnitOfWork
      * @param  Closure(): TResult  $work
      * @return TResult
      */
-    public function run(ConnectionInterface $connection, string $owner, Closure $work, TransactionOptions $options): mixed;
+    public function run(
+        ConnectionInterface $connection,
+        string $owner,
+        Closure $work,
+        TransactionOptions $options,
+    ): mixed;
 
     /**
      * @template TResult

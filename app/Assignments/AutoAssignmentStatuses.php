@@ -100,7 +100,8 @@ final readonly class AutoAssignmentStatuses
 
     private function describe(AutoAssignmentFact $fact): CandidatesDescription
     {
-        return $this->providers->candidatesFactory($fact->candidates->type)->describe($fact->candidates, $fact->key->actor);
+        return $this->providers->candidatesFactory($fact->candidates->type)
+            ->describe($fact->candidates, $fact->key->actor);
     }
 
     /**
