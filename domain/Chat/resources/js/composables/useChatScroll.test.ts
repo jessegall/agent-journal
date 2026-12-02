@@ -32,7 +32,7 @@ function chat() {
                     h(
                         "div",
                         { ref: "content", "data-height": size.value },
-                        [...keys.value, ...(pending.value === undefined ? [] : [pending.value])].map((key) =>
+                        (pending.value === undefined ? keys.value : [...keys.value, pending.value]).map((key) =>
                             h("p", {
                                 key,
                                 "data-scroll-key": key,
