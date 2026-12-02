@@ -6,8 +6,8 @@ namespace Domain\Comments\Lookups;
 
 use App\Data\Pages\RecordCard;
 use App\Exceptions\RecordUnavailable;
-use App\Records\Contracts\RecordProvider;
 use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordProvider;
 use App\Support\RecordIdentity;
 use Domain\Comments\Models\Comment;
 use Illuminate\Container\Attributes\Scoped;

@@ -37,6 +37,7 @@ final class ShownProjectResolver extends Resolver
 
         $assigned = Agent::findListedInProject($project->id, $this->request->assignedPage());
         $folder = ProjectFolder::findReadyOfProject($project->id);
+
         $changes = AgentProjectChange::findLatestOfAgents(array_values(array_map(
             fn (Agent $agent) => $agent->id,
             $assigned->items(),

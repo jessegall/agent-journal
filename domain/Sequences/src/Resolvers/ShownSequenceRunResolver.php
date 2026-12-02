@@ -21,6 +21,10 @@ final class ShownSequenceRunResolver extends Resolver
     {
         $run = $this->asked->resolve();
 
-        return $run instanceof SequenceRun ? SequenceRunRow::fromRun($run) : null;
+        if ($run instanceof SequenceRun) {
+            return SequenceRunRow::fromRun($run);
+        }
+
+        return null;
     }
 }

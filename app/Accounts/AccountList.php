@@ -75,6 +75,7 @@ final readonly class AccountList
             Account::findListed(),
             fn (Account $account) => $account->driver === $driver && $this->hasLogin($account),
         ));
+
         $defaults = array_values(array_filter($own, fn (Account $account) => $account->is_start_default));
 
         return $defaults[0] ?? $own[0] ?? null;

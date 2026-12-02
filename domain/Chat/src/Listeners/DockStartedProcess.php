@@ -32,6 +32,7 @@ final readonly class DockStartedProcess implements Listener
 
         $chat = Inbox::findPersonalOf($agent)->id;
         $this->commands->run(new DockSourceCommand($chat, ProcessRun::linkType(), $run->id));
+
         $this->commands->run(
             new CreateChatMessageCommand($chat, ProcessRun::linkType(), $run->id, ChatMessageType::Event),
         );

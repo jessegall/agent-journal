@@ -6,8 +6,8 @@ namespace App\Lookups;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\AssignmentSet;
-use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AssignmentLookup as AssignmentResolverContract;
+use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\SharedHolders;
 use App\Exceptions\AssignmentTypeUnavailable;
 use App\Exceptions\InvalidAssignmentPage;

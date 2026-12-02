@@ -6,8 +6,8 @@ namespace App\Lookups;
 
 use App\Assignments\AssignmentSet;
 use App\Assignments\Contracts\AssigneeLookup as AssigneeResolverContract;
-use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AssignmentLookup;
+use App\Assignments\Contracts\AssignmentProviders;
 use App\Support\AssigneeIdentity;
 use App\Support\AssigneeName;
 use App\Support\Assignment;
