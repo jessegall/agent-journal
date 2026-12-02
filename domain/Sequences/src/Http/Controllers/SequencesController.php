@@ -49,8 +49,8 @@ final readonly class SequencesController
         return $this->inertia->render(self::RUNS_PAGE, SequenceRunsPage::from());
     }
 
-    public function run(int $run): Response
+    public function run(): Response
     {
-        return $this->inertia->render(self::RUNS_PAGE, SequenceRunsPage::from(['runNumber' => $run]));
+        return $this->inertia->render(self::RUNS_PAGE, SequenceRunsPage::from());
     }
 }
