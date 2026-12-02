@@ -209,6 +209,15 @@ describe("ChatPane", () => {
         expect(reads.map((read) => read.messageIds)).toEqual([["conversation-1-unread"], ["conversation-2-unread"]]);
     });
 
+    it("leaves a lost connection to the shell's reconnect bar and shows no reconnect line of its own", async () => {
+        revealedProps.value = new Set(["window_chat_conversation"]);
+        const pane = mountPane();
+        await flushPromises();
+
+        expect(pane.findAll("button").map((button) => button.text())).not.toContain("Reconnect");
+        expect(pane.findAll("[role='status']").map((status) => status.text()).join(" ")).not.toContain("Disconnected");
+    });
+
     it("shows the agent's running command above the composer from the page's seed", async () => {
         revealedProps.value = new Set(["window_chat_conversation"]);
         const pane = mountPane("conversation-1", runningLine("Bash npm test", "2026-11-28T10:00:00.000000Z"));

@@ -18,7 +18,6 @@ import type { ReplyTarget } from "../../../composables/useConversationIntents";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import { isRevealed } from "@library/protectedView";
-import { liveStage, retryLiveConnection } from "@library/liveConnection";
 import { read as readRoute, newChat as newChatPage } from "@generated/routes/chat";
 import { keyedPost } from "@library/keyedPost";
 import Composer from "./Composer.vue";
@@ -483,12 +482,6 @@ watch(isShown, readOnOpen);
                     @replied="replyingTo = null"
                     @cancel-reply="replyingTo = null"
                 />
-                <template v-if="liveStage === 'refused'">
-                    <p role="status" class="flex items-center gap-2 text-small text-text-3">
-                        Disconnected. The messages, your place and your draft are kept.
-                        <Button size="small" variant="bordered" @click="retryLiveConnection()">Reconnect</Button>
-                    </p>
-                </template>
             </template>
             <template v-else>
                 <p class="m-auto text-empty text-text-3" role="status">Loading the conversation…</p>
