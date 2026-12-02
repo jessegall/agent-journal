@@ -15,6 +15,7 @@ use App\Numbers\LockingNumberAllocator;
 use App\Records\Exceptions\NumberLimitReached;
 use App\Support\StackOperationDeadline;
 use Domain\Rules\RulesDomain;
+use Domain\Rules\Tests\TestCase;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -29,7 +30,6 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\InstallsCommandModules;
 use Tests\Support\TestIds;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
 
 /**
  * Numbers within a group: each group counts on its own, a refused command takes its number

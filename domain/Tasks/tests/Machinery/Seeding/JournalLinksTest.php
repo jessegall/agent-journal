@@ -7,12 +7,12 @@ namespace Domain\Tasks\Tests\Machinery\Seeding;
 use App\Links\Commands\LinkRecords\LinkRecordsCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
+use Domain\Tasks\Tests\TestCase;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
-use Tests\TestCase;
 
 /**
  * The journal asserts links by their two records either way round: a link made twice, once the other way, is one, and

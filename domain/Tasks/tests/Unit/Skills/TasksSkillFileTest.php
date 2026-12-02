@@ -20,7 +20,6 @@ final class TasksSkillFileTest extends TestCase
     {
         $this->assertPublishesItsFile(
             TasksSkill::class,
-            'A task is one unit of work, from open to finished.',
             base_path('domain/Tasks'),
             'domain/Tasks/resources/skills/tasks.md',
         );

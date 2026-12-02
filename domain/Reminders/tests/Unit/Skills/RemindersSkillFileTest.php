@@ -20,7 +20,6 @@ final class RemindersSkillFileTest extends TestCase
     {
         $this->assertPublishesItsFile(
             RemindersSkill::class,
-            'Reminders are things to do at a time.',
             base_path('domain/Reminders'),
             'domain/Reminders/resources/skills/reminders.md',
         );

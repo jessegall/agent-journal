@@ -13,21 +13,30 @@ use App\Bus\MiddlewareDeclaration;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanHandler;
 use Domain\Plans\PlansDomain;
+use Domain\Plans\Tests\TestCase;
 use Tests\Fixtures\Modules\Cards\Commands\ShuffleDeck\ShuffleDeckCommand;
 use Tests\Fixtures\Modules\Notes\CommandMiddleware\RefusesAll;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
+use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TestIds;
-use Tests\Machinery\Bus\CommandBusTestCase;
 
 /**
  * A command of a domain that is not available is refused after Core's first steps and before its handler or any of
  * its middleware is built; middleware of an unavailable domain is left out of other owners' commands unbuilt.
  */
 #[TestsMachinery(DomainAvailability::class)]
-final class DomainDisabledCommandsTest extends CommandBusTestCase
+final class DomainDisabledCommandsTest extends TestCase
 {
+    use RunsModuleCommands;
+
+    /**
+     * None at the start: the test modules' table is made as a test sets up, and what a test writes to it is emptied
+     * when it ends.
+     */
+    protected const array TABLES = [];
+
     private const string HANDLER_BUILT = 'The handler of a switched-off domain was built.';
 
     private const string MIDDLEWARE_BUILT = 'Middleware of a switched-off domain was built.';

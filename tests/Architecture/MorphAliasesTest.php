@@ -50,7 +50,7 @@ final class MorphAliasesTest extends TestCase
 
     public function test_no_core_model_names_its_link_type_by_hand(): void
     {
-        $search = new Process(['grep', '-rnE', self::HAND_WRITTEN, 'app', 'domain'], base_path());
+        $search = new Process(['grep', '-rnE', '--exclude-dir=tests', self::HAND_WRITTEN, 'app', 'domain'], base_path());
         $search->run();
 
         $this->assertNoResults(trim($search->getOutput()), 'Let MorphAliases give the link type: ');

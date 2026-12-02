@@ -23,7 +23,7 @@ final class ListStartableProfilesToolTest extends McpToolEntryTestCase
         return ToolCall::by($journal->owner()->signedStart('Lead'));
     }
 
-    public function test_a_main_agent_lists_each_subagent_profile_it_may_start(): void
+    public function test_a_main_agent_lists_each_subagent_profile_it_can_start(): void
     {
         $start = $this->journal->owner()->signedStart('Main');
 

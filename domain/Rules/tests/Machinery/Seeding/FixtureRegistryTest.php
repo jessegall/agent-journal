@@ -7,6 +7,7 @@ namespace Domain\Rules\Tests\Machinery\Seeding;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;
 use Domain\Rules\RulesDomain;
+use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Tests\Fixtures\NoteFixtures;
@@ -16,7 +17,6 @@ use Tests\Support\Seeding\Enums\FixtureRefusalType;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Support\Seeding\FixtureRegistry;
 use Tests\Support\Seeding\TestJournal;
-use Tests\TestCase;
 
 /**
  * The fixture registry keeps each domain's own builders: one built object per class, a foreign or second registration

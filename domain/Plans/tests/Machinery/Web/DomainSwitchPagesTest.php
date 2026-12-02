@@ -7,10 +7,10 @@ namespace Domain\Plans\Tests\Machinery\Web;
 use App\Support\DomainRegistry;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Settings\SwitchesDomainsOff;
-use Tests\TestCase;
 
 /**
  * While Plans is switched off its pages and actions answer 404, its section on Chat's page and its navigation with

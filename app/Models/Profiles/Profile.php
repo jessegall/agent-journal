@@ -111,7 +111,7 @@ final class Profile extends JournalModel implements ReadableModel
      */
     public static function findCurrentWithKeys(array $keys): array
     {
-        return array_values(self::query()->whereIn('key', $keys)->unretired()->inKeyOrder()->get()->all());
+        return array_values(self::query()->withKeys($keys)->unretired()->inKeyOrder()->get()->all());
     }
 
     /**
@@ -133,6 +133,16 @@ final class Profile extends JournalModel implements ReadableModel
     protected function withKey(Builder $query, ProfileKey $key): void
     {
         $query->where('key', $key->key);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function withKeys(Builder $query, array $keys): void
+    {
+        $query->whereIn('key', $keys);
     }
 
     /**

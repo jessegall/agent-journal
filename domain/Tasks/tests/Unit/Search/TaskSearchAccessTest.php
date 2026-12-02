@@ -141,14 +141,14 @@ final class TaskSearchAccessTest extends TestCase
     }
 
     /**
-     * @param  list<string>  $taskIds
+     * @param  list<string>  $ids
      */
-    private function grantFor(array $taskIds): ReadGrant
+    private function grantFor(array $ids): ReadGrant
     {
         $grant = $this->createStub(ReadGrant::class);
-        $grant->method('allowedTargets')->willReturn(AllowedNames::only($taskIds));
+        $grant->method('allowedTargets')->willReturn(AllowedNames::only($ids));
         $grant->method('allows')->willReturnCallback(
-            fn (ReadRequest $request): bool => $request->target !== null && in_array($request->target, $taskIds, true),
+            fn (ReadRequest $request): bool => $request->target !== null && in_array($request->target, $ids, true),
         );
 
         return $grant;

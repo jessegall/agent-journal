@@ -149,7 +149,7 @@ final readonly class NavigationReader implements NavigationRecordsContract
     }
 
     /**
-     * The Home item's keys on a page at or under the address Home opens, such as a chat while the chat is the
+     * The Home item's keys on a page at or under the address Home opens, such as the page a domain makes the
      * journal's front; none anywhere else.
      *
      * @return list<string>

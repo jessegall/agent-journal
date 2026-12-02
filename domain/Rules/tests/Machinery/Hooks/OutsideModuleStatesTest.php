@@ -6,11 +6,11 @@ namespace Domain\Rules\Tests\Machinery\Hooks;
 
 use App\Support\DomainEntry;
 use Domain\Rules\RulesDomain;
+use Domain\Rules\Tests\TestCase;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\WriteNoteState;
 use Tests\Support\CommittedHookStack;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\TestCase;
 
 /**
  * A module outside the domain folder, such as a paid or third-party one, declares its own state in its Domain class and

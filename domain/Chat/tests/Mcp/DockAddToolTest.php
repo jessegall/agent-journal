@@ -11,8 +11,7 @@ use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Mcp\Tools\DockAddTool;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Values\DockResult;
-use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksDomain;
+use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -20,14 +19,19 @@ use Tests\Support\Entries\ToolCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * An agent in a chat with the owner docks a task above their conversation.
+ * An agent in a chat with the owner docks a record above their conversation.
  */
 #[TestsMcpTool(DockAddTool::class)]
 final class DockAddToolTest extends McpToolEntryTestCase
 {
+    /**
+     * A dockable record's type; the command the tool dispatches is not run, so no such record is made.
+     */
+    private const string SOURCE_TYPE = 'notes.note';
+
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(ChatDomain::class, TasksDomain::class);
+        return DomainBoot::withRequirements(ChatDomain::class);
     }
 
     protected function arrange(TestJournal $journal): ToolCall
@@ -39,11 +43,11 @@ final class DockAddToolTest extends McpToolEntryTestCase
             ActorReference::of($start->agent),
         );
 
-        $task = Task::factory()->create(['title' => 'Ship the dock']);
+        $sourceId = strtolower((string) Str::ulid());
 
         return ToolCall::by($start)
-            ->arguments(['type' => 'tasks.task', 'id' => $task->id, 'request_key' => 'dock-add-1'])
+            ->arguments(['type' => self::SOURCE_TYPE, 'id' => $sourceId, 'request_key' => 'dock-add-1'])
             ->reply(DockSourceCommand::class, DockResult::of(DockOutcome::Added, 'placement-1'))
-            ->expects(DockSourceCommand::class, ['type' => 'tasks.task', 'id' => $task->id]);
+            ->expects(DockSourceCommand::class, ['type' => self::SOURCE_TYPE, 'id' => $sourceId]);
     }
 }

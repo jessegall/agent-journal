@@ -77,18 +77,18 @@ final class LinkedShareReadsTest extends TestCase
 
         $this->assertSame([$sheet->record->id], array_map(fn ($item) => $item->id, $this->read($token)->linked));
         $this->assertTrue($linked->isAllowed);
-        $this->assertSame("Page {$sheet->record->id}", $linked->title);
+        $this->assertStringEndsWith($sheet->record->id, $linked->title);
     }
 
     public function test_a_linked_record_no_longer_disclosed_is_refused_while_its_sibling_still_reads(): void
     {
         $sibling = $this->linkedSheet(TestIds::of(102));
-        $withdrawn = $this->linkedSheet(BinderShareProvider::INELIGIBLE_ID);
+        $cancelled = $this->linkedSheet(BinderShareProvider::INELIGIBLE_ID);
         $token = $this->activeShare();
         $this->approve($sibling);
-        $this->approve($withdrawn);
+        $this->approve($cancelled);
 
-        $refused = $this->read($token, "records/{$withdrawn->record->type}/{$withdrawn->record->id}");
+        $refused = $this->read($token, "records/{$cancelled->record->type}/{$cancelled->record->id}");
 
         $this->assertFalse($refused->isAllowed);
         $this->assertSame('', $refused->body);

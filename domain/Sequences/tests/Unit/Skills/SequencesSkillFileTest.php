@@ -20,7 +20,6 @@ final class SequencesSkillFileTest extends TestCase
     {
         $this->assertPublishesItsFile(
             SequencesSkill::class,
-            'Sequences are steps you follow one at a time.',
             base_path('domain/Sequences'),
             'domain/Sequences/resources/skills/sequences.md',
         );

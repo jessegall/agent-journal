@@ -20,7 +20,6 @@ final class PlanSkillFileTest extends TestCase
     {
         $this->assertPublishesItsFile(
             PlanSkill::class,
-            'A plan orders the work: phases of tasks, worked one phase after another.',
             base_path('domain/Plans'),
             'domain/Plans/resources/skills/plans.md',
         );

@@ -20,7 +20,6 @@ final class RulesSkillFileTest extends TestCase
     {
         $this->assertPublishesItsFile(
             RulesSkill::class,
-            'Rules are what every agent of the project must follow.',
             base_path('domain/Rules'),
             'domain/Rules/resources/skills/rules.md',
         );

@@ -14,6 +14,7 @@ use App\Models\Records\Link;
 use App\Support\RecordIdentity;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
+use Domain\Tasks\Tests\TestCase;
 use Illuminate\Database\DatabaseManager;
 use PHPUnit\Framework\AssertionFailedError;
 use RuntimeException;
@@ -22,7 +23,6 @@ use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
-use Tests\TestCase;
 
 /**
  * The journal's event window opens after the arrangement, sees each event once by its own type or its group's, lets

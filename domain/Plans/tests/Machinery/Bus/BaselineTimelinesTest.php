@@ -19,6 +19,7 @@ use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Support\PlanStructureEditor;
+use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Events\TaskFinished;
@@ -34,7 +35,6 @@ use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Settings\SwitchesDomainsOff;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\TestCase;
 
 /**
  * The order of writes, events and the commit in the flows whose order must hold, recorded through the real command entries with the real

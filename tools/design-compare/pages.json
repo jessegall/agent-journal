@@ -85,5 +85,17 @@
     },
     "accounts.skills": {
         "noDesign": "The Skills page was built from the Design canvas; the comparison has no view of it yet."
+    },
+    "processes.command-requests": {
+        "noDesign": "The design draws no command requests page yet."
+    },
+    "processes.runs": {
+        "noDesign": "The design draws no process runs page yet."
+    },
+    "sharing.shares": {
+        "noDesign": "The design draws no Sharing page yet."
+    },
+    "reminders.list": {
+        "noDesign": "The design draws no Reminders page yet."
     }
 }

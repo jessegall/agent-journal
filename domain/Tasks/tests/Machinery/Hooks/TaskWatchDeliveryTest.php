@@ -15,6 +15,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskCancelled;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\TasksDomain;
+use Domain\Tasks\Tests\TestCase;
 use Illuminate\Contracts\Events\Dispatcher;
 use Psr\Log\LoggerInterface;
 use Tests\Fixtures\Agents\RecordedAttention;
@@ -27,7 +28,6 @@ use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\InstallsCommandModules;
 use Tests\Support\TestIds;
-use Tests\TestCase;
 
 #[TestsMachinery(ActorAttention::class)]
 final class TaskWatchDeliveryTest extends TestCase

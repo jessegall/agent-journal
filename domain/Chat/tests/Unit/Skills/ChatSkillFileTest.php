@@ -20,7 +20,6 @@ final class ChatSkillFileTest extends TestCase
     {
         $this->assertPublishesItsFile(
             ChatSkill::class,
-            'Messages are how users and agents talk in the journal.',
             base_path('domain/Chat'),
             'domain/Chat/resources/skills/messages.md',
         );

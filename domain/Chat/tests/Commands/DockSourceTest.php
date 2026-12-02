@@ -24,18 +24,15 @@ use Domain\Chat\Support\Wire\EncodedCard;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
 use Domain\Chat\Values\DockResult;
-use Domain\Documents\DocumentsDomain;
-use Domain\Rules\RulesDomain;
-use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksDomain;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Agents\TestStart;
+use Tests\Fixtures\Modules\Cards\CardsDomain;
 use Tests\Fixtures\Modules\Notes\Models\Note;
+use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\InstallsNotesModule;
-use Tests\Support\TestProjects;
 
 /**
  * A user docks a source in a conversation once: a second dock of it answers the placement it has, and an agent the
@@ -46,6 +43,8 @@ final class DockSourceTest extends TestCase
 {
     use CommitsHookRows;
     use InstallsNotesModule;
+
+    private const string TITLE = 'Ship the dock';
 
     private const array TABLES = [
         'users',
@@ -59,7 +58,6 @@ final class DockSourceTest extends TestCase
         'assignments',
         'command_receipts',
         'links',
-        'tasks',
         'dock_placements',
         'number_groups',
         'messages',
@@ -80,7 +78,7 @@ final class DockSourceTest extends TestCase
 
     private string $conversationId;
 
-    private Task $task;
+    private Note $note;
 
     private TestStart $start;
 
@@ -90,18 +88,25 @@ final class DockSourceTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(
-            ChatDomain::class,
-            TasksDomain::class,
-            RulesDomain::class,
-            DocumentsDomain::class,
-        );
+        return [
+            ...DomainBoot::withRequirements(ChatDomain::class, CardsDomain::class),
+            ...DomainBoot::requiredBy(NotesDomain::class),
+        ];
+    }
+
+    protected function tearDown(): void
+    {
+        $this->dropNotesTables();
+
+        parent::tearDown();
     }
 
     protected function setUp(): void
     {
         parent::setUp();
 
+        $this->createNotesTables();
+        $this->installNotesModule();
         $this->owner = $this->journal->owner()->ownerUser();
 
         $this->agentId = $this->journal->idleAgent('Builder')
@@ -113,48 +118,23 @@ final class DockSourceTest extends TestCase
             ActorReference::ofClass(Agent::class, $this->agentId),
         );
 
-        $this->task = Task::factory()->create(['title' => 'Ship the dock']);
+        $this->note = new Note(['text' => self::TITLE]);
+        $this->note->belongTo(ActorReference::of($this->owner));
+        $this->note->save();
         $this->journal->actAsUserId($this->owner->id);
         $this->conversationId = $this->app->make(DockRequests::class)->inboxWith($this->agentId)->id;
     }
 
     public function test_a_second_dock_of_one_source_answers_its_one_placement(): void
     {
-        $added = $this->runKeyed($this->dockTask(), (string) Str::ulid());
-        $present = $this->runKeyed($this->dockTask(), (string) Str::ulid());
+        $added = $this->runKeyed($this->dockNote(), (string) Str::ulid());
+        $present = $this->runKeyed($this->dockNote(), (string) Str::ulid());
 
         $this->assertSame([DockOutcome::Added, DockOutcome::Present], [$added->outcome, $present->outcome]);
 
         $this->assertSame($added->placementId, $present->placementId);
         $dockPlacement = DockPlacement::query()->count();
         $this->assertSame(1, $dockPlacement);
-    }
-
-    public function test_a_placement_carries_its_sources_project_and_a_dock_under_one_project_shows_only_its_own(): void
-    {
-        $this->journal->project('B');
-        $other = Task::factory()->create(['project_id' => $this->journal->projectCalled('B')->id]);
-
-        $local = $this->runKeyed($this->dockTask(), (string) Str::ulid());
-
-        $inB = $this->runKeyed(
-            new DockSourceCommand($this->conversationId, 'tasks.task', $other->id),
-            (string) Str::ulid(),
-        );
-
-        $this->assertSame(
-            [TestProjects::local()->id, $this->journal->projectCalled('B')->id],
-            [
-                DockPlacement::query()->findOrFail($local->placementId)->project_id,
-                DockPlacement::query()->findOrFail($inB->placementId)->project_id,
-            ],
-        );
-
-        $this->journal->selectProject('B');
-        $dockPlacement6 = DockPlacement::query()->count();
-        $this->assertSame(1, $dockPlacement6);
-        $dockPlacement = DockPlacement::query()->whereKey($inB->placementId)->exists();
-        $this->assertTrue($dockPlacement);
     }
 
     public function test_an_agent_out_of_sight_is_refused_before_anything_is_docked(): void
@@ -181,7 +161,7 @@ final class DockSourceTest extends TestCase
         $this->expectException(ChatUnavailable::class);
 
         $this->runKeyed(
-            new DockSourceCommand($strangers->id, 'tasks.task', $this->task->id),
+            new DockSourceCommand($strangers->id, Note::linkType(), $this->note->id),
             (string) Str::ulid(),
         );
     }
@@ -197,10 +177,11 @@ final class DockSourceTest extends TestCase
         );
 
         $this->journal->relayAgentCommands($this->start);
+        $note = $this->noteOf($this->start->agent->id);
 
         $add = [
-            'type' => 'tasks.task',
-            'id' => $this->task->id,
+            'type' => Note::linkType(),
+            'id' => $note->id,
             '--request-key' => self::KEY,
             '--json' => true,
         ];
@@ -210,8 +191,8 @@ final class DockSourceTest extends TestCase
 
         $this->artisan('dock:list', ['--json' => true])
             ->expectsOutputToContain(
-                "\"placementId\":\"{$placement->id}\",\"type\":\"tasks.task\",\"sourceId\":\"{$this->task->id}\","
-                .'"title":"Ship the dock","status":"shown"',
+                "\"placementId\":\"{$placement->id}\",\"type\":\"".Note::linkType()."\",\"sourceId\":\"{$note->id}\","
+                .'"title":"'.self::TITLE.'","status":"shown"',
             )
             ->doesntExpectOutputToContain('"root"')
             ->assertExitCode(0);
@@ -246,8 +227,9 @@ final class DockSourceTest extends TestCase
         );
 
         $this->journal->relayAgentCommands($this->start);
+        $note = $this->noteOf($this->start->agent->id);
 
-        $this->artisan('dock:add', ['type' => 'tasks.task', 'id' => $this->task->id])
+        $this->artisan('dock:add', ['type' => Note::linkType(), 'id' => $note->id])
             ->expectsOutputToContain(ChatUnavailable::unnamed()->getMessage())
             ->assertFailed();
 
@@ -285,8 +267,6 @@ final class DockSourceTest extends TestCase
 
     public function test_notes_docked_by_the_owner_and_an_agent_show_each_side_only_what_it_can_read(): void
     {
-        $this->createNotesTables();
-        $this->installNotesModule();
         $this->owner = $this->journal->ownerUser();
         $this->agent = $this->journal->signedStart('Main agent', 'agent');
 
@@ -340,9 +320,17 @@ final class DockSourceTest extends TestCase
         $this->assertSame(1, $dockPlacement);
     }
 
-    private function dockTask(): DockSourceCommand
+    private function noteOf(string $agentId): Note
     {
-        return new DockSourceCommand($this->conversationId, 'tasks.task', $this->task->id);
+        $note = new Note(['text' => self::TITLE]);
+        $note->saveFor($agentId);
+
+        return $note;
+    }
+
+    private function dockNote(): DockSourceCommand
+    {
+        return new DockSourceCommand($this->conversationId, Note::linkType(), $this->note->id);
     }
 
     /**

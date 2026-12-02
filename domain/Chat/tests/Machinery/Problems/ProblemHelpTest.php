@@ -12,11 +12,11 @@ use App\Problems\UnavailableConversation;
 use App\Problems\Values\ProblemPicker;
 use App\Support\ActorReference;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Tests\TestCase;
 use Illuminate\Http\Request;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
-use Tests\TestCase;
 
 /**
  * The Ask for help picker lists the agents the owner may hand a problem to with their state and session, finds them

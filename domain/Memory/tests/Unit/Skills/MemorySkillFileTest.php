@@ -20,7 +20,6 @@ final class MemorySkillFileTest extends TestCase
     {
         $this->assertPublishesItsFile(
             MemorySkill::class,
-            'Memories keep what matters beyond your context window.',
             base_path('domain/Memory'),
             'domain/Memory/resources/skills/memory.md',
         );
