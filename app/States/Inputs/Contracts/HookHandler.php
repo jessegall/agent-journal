@@ -30,21 +30,21 @@ interface HookHandler
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onSessionStart(SessionStarted $input);
+    public function onSessionStarted(SessionStarted $input);
 
     /**
      * A prompt was handed to the agent, before it starts its turn on it.
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onPrompt(PromptSubmitted $input);
+    public function onPromptSubmitted(PromptSubmitted $input);
 
     /**
      * The agent is about to run a shell line: deny it, rewrite it, or pass it on.
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onShellCommand(ShellCommandRequested $input);
+    public function onShellCommandRequested(ShellCommandRequested $input);
 
     /**
      * The agent is about to call a tool that is no shell line, file edit or journal tool: deny it or pass it on.
@@ -58,21 +58,21 @@ interface HookHandler
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onFileEdit(FileEditRequested $input);
+    public function onFileEditRequested(FileEditRequested $input);
 
     /**
      * The agent wants to end its turn: a deny sends it back to work with the reason.
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onStop(StopRequested $input);
+    public function onStopRequested(StopRequested $input);
 
     /**
      * The agent's context was compacted, so what it was told before may be gone.
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onCompaction(ContextCompacted $input);
+    public function onContextCompacted(ContextCompacted $input);
 
     /**
      * A tool call of the agent ended; nothing can be refused any more, only noted or answered with lines.
@@ -86,5 +86,5 @@ interface HookHandler
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onSessionEnd(SessionEnded $input);
+    public function onSessionEnded(SessionEnded $input);
 }

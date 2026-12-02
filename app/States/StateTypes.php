@@ -26,6 +26,7 @@ final class StateTypes implements StateTypesContract
      * Core's own states; every domain registers its own when the registry is built.
      */
     private const array CORE_STATES = [
+        RootState::class,
         ProfileState::class,
         ReadMessageState::class,
         AnswerMessageState::class,

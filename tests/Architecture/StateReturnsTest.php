@@ -28,11 +28,11 @@ final class StateReturnsTest extends TestCase
         $this->assertSame([
             self::FIXTURE.':20 onEnter declares an array',
             self::FIXTURE.':22 onEnter gives an array',
-            self::FIXTURE.':25 onSessionStart declares an iterable, not a Generator',
-            self::FIXTURE.':27 onSessionStart gives an array',
-            self::FIXTURE.':29 onSessionStart gives a plain value',
-            self::FIXTURE.':37 onCompaction always yields its one answer: return it',
-            self::FIXTURE.':44 onSessionEnd yields from elsewhere: yield each answer here',
+            self::FIXTURE.':25 onSessionStarted declares an iterable, not a Generator',
+            self::FIXTURE.':27 onSessionStarted gives an array',
+            self::FIXTURE.':29 onSessionStarted gives a plain value',
+            self::FIXTURE.':37 onContextCompacted always yields its one answer: return it',
+            self::FIXTURE.':44 onSessionEnded yields from elsewhere: yield each answer here',
             self::FIXTURE.':47 onToolFinished only delegates, as every state does: remove it',
         ], $this->faultsIn([base_path('tests/Fixtures/StateReturns')]));
     }

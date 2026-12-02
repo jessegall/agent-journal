@@ -9,6 +9,7 @@ use App\Events\Agents\SubagentOriginDelivered;
 use App\Models\Agents\SubagentJob;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SubagentStart;
@@ -22,7 +23,7 @@ use PhpOption\Some;
  * parent is told of the outcome until a turn delivered it, and then the state finishes.
  */
 #[StateType('core.subagents.job', schemaVersion: 1)]
-final class SubagentState extends AgentState implements DurableState, UniqueSubjectState
+final class SubagentState extends AgentState implements DurableState, FinishingState, UniqueSubjectState
 {
     private bool $hasEnded = false;
 

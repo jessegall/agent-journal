@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Exceptions;
 
-use App\Sessions\States\ProfileState;
+use App\States\RootState;
 use App\States\StartPayloads\SessionStart;
 use LogicException;
 
@@ -18,10 +18,10 @@ final class InvalidBaseState extends LogicException
         );
     }
 
-    public static function notProfileFirst(): self
+    public static function notRootFirst(): self
     {
         return new self(
-            'journal.sessions.base_states must start with '.ProfileState::class.', the bottom of every stack.',
+            'journal.sessions.base_states must start with '.RootState::class.', the bottom of every stack.',
         );
     }
 }

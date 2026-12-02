@@ -54,7 +54,7 @@ final readonly class ShellCommandRequested implements HookInput
 
     public function methodName(): string
     {
-        return 'onShellCommand';
+        return 'onShellCommandRequested';
     }
 
     public function accepts(AnswerType $type): bool
@@ -67,7 +67,7 @@ final readonly class ShellCommandRequested implements HookInput
      */
     public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|iterable
     {
-        return $state->onShellCommand($this);
+        return $state->onShellCommandRequested($this);
     }
 
     public function leavesAgentIdle(AnswerType $type): bool

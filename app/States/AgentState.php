@@ -33,15 +33,6 @@ use PhpOption\Option;
 abstract class AgentState implements HookDecider, HookHandler
 {
     /**
-     * Whether the work this state stands for is done. A finished frame stays stored but a walk passes over it, as if it
-     * were transparent; it leaves only when an explicit pop exposes it at the top.
-     */
-    public function isFinished(): bool
-    {
-        return false;
-    }
-
-    /**
      * Whether the state waits on the agent to act, such as on unread messages, so a turn request of an idle agent opens a turn
      * for it. Every state answers it from its own values.
      */
@@ -116,7 +107,7 @@ abstract class AgentState implements HookDecider, HookHandler
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onSessionStart(SessionStarted $input)
+    public function onSessionStarted(SessionStarted $input)
     {
         return Decision::delegate();
     }
@@ -126,7 +117,7 @@ abstract class AgentState implements HookDecider, HookHandler
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onPrompt(PromptSubmitted $input)
+    public function onPromptSubmitted(PromptSubmitted $input)
     {
         return Decision::delegate();
     }
@@ -136,7 +127,7 @@ abstract class AgentState implements HookDecider, HookHandler
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onShellCommand(ShellCommandRequested $input)
+    public function onShellCommandRequested(ShellCommandRequested $input)
     {
         return Decision::delegate();
     }
@@ -146,7 +137,7 @@ abstract class AgentState implements HookDecider, HookHandler
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onFileEdit(FileEditRequested $input)
+    public function onFileEditRequested(FileEditRequested $input)
     {
         return Decision::delegate();
     }
@@ -166,7 +157,7 @@ abstract class AgentState implements HookDecider, HookHandler
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onStop(StopRequested $input)
+    public function onStopRequested(StopRequested $input)
     {
         return Decision::delegate();
     }
@@ -176,7 +167,7 @@ abstract class AgentState implements HookDecider, HookHandler
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onCompaction(ContextCompacted $input)
+    public function onContextCompacted(ContextCompacted $input)
     {
         return Decision::delegate();
     }
@@ -196,7 +187,7 @@ abstract class AgentState implements HookDecider, HookHandler
      *
      * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
-    public function onSessionEnd(SessionEnded $input)
+    public function onSessionEnded(SessionEnded $input)
     {
         return Decision::delegate();
     }

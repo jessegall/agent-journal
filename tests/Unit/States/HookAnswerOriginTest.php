@@ -13,7 +13,6 @@ use App\States\Decisions\ContextLine;
 use App\States\Exceptions\HookAnswerRefused;
 use App\States\HookAnswerOrigin;
 use App\Support\Decisions\Decision;
-use App\Values\AgentText;
 use App\Values\StackTarget;
 use ArrayIterator;
 use Generator;
@@ -71,7 +70,7 @@ final class HookAnswerOriginTest extends TestCase
     public function test_a_push_and_a_line_can_follow_a_denial(): void
     {
         $state = $this->createStub(AgentState::class);
-        $line = new ContextLine(AgentText::of('texts.line'));
+        $line = new ContextLine('texts.line');
 
         $answer = $this->answer((function () use ($state, $line): Generator {
             yield Decision::deny('no');

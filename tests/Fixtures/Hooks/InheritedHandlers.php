@@ -13,7 +13,7 @@ use Domain\Tasks\Events\TaskStarted as Started;
  */
 trait InheritedHandlers
 {
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         return Decision::delegate();
     }

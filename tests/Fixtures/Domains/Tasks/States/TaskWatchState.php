@@ -30,7 +30,7 @@ class TaskWatchState extends AgentState implements DurableState
         return new SubjectReference($this->taskId, $this->runNumber);
     }
 
-    public function onStop(StopRequested $input): ContextLine
+    public function onStopRequested(StopRequested $input): ContextLine
     {
         return new ContextLine(TestText::of("Watch {$this->runNumber} is active."));
     }

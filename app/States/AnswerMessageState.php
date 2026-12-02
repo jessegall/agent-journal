@@ -10,6 +10,7 @@ use App\Models\Messages\Message;
 use App\States\Attributes\StateType;
 use App\States\Concerns\ToolBudgetDecisions;
 use App\States\Contracts\Work\DurableState;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\AnswerMessageStart;
@@ -29,7 +30,7 @@ use PhpOption\Some;
  * until the agent answers. Its agent's reply or reaction targeting the message finishes it.
  */
 #[StateType('core.messages.answer', schemaVersion: 1)]
-final class AnswerMessageState extends AgentState implements DurableState, UniqueSubjectState
+final class AnswerMessageState extends AgentState implements DurableState, FinishingState, UniqueSubjectState
 {
     use ToolBudgetDecisions;
 
@@ -83,7 +84,7 @@ final class AnswerMessageState extends AgentState implements DurableState, Uniqu
 
     // ----------[ Hooks ]----------
 
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         if ($this->isAnswered || $input->stop->isAfterRefusedStop) {
             return Decision::delegate();

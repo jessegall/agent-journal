@@ -15,6 +15,6 @@ final class DeclaredDecider implements HookDecider
 {
     public function line(): MessageLine
     {
-        return new MessageLine(AgentText::of('core.stop.checks_running'));
+        return new MessageLine('core.stop.checks_running');
     }
 }

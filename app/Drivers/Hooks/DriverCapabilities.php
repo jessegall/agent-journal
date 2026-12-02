@@ -19,7 +19,7 @@ use App\Values\AgentText;
 final readonly class DriverCapabilities implements HookDecider
 {
     /**
-     * @param  list<string>  $hookMethods  the hook methods this adapter maps, such as onShellCommand and onStop
+     * @param  list<string>  $hookMethods  the hook methods this adapter maps, such as onShellCommandRequested and onStopRequested
      * @param  bool  $reportsActualModel  whether the driver tells which model actually ran; no pinned build does
      */
     public function __construct(

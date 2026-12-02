@@ -17,12 +17,12 @@ final class MessageState extends AgentState
 {
     public const string TEXT = 'Task 9 waits for your review.';
 
-    public function onFileEdit(FileEditRequested $input): MessageLine
+    public function onFileEditRequested(FileEditRequested $input): MessageLine
     {
         return new MessageLine(TestText::of(self::TEXT));
     }
 
-    public function onStop(StopRequested $input): MessageLine
+    public function onStopRequested(StopRequested $input): MessageLine
     {
         return new MessageLine(TestText::of(self::TEXT));
     }

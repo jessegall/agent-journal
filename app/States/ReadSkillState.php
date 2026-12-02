@@ -12,6 +12,7 @@ use App\Skills\Values\PendingSkillRead;
 use App\Skills\Values\PendingSkillReads;
 use App\States\Attributes\StateType;
 use App\States\Concerns\ToolBudgetDecisions;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
@@ -27,7 +28,7 @@ use PhpOption\Some;
  * refuses changes until every skill is read, and it finishes when its list is empty.
  */
 #[StateType('core.skills.read', schemaVersion: 1)]
-final class ReadSkillState extends AgentState implements UniqueState
+final class ReadSkillState extends AgentState implements FinishingState, UniqueState
 {
     use ToolBudgetDecisions;
 
@@ -102,7 +103,7 @@ final class ReadSkillState extends AgentState implements UniqueState
 
     // ----------[ Hooks ]----------
 
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         if (! $this->isWaitingOnAgent() || $input->stop->isAfterRefusedStop) {
             return Decision::delegate();

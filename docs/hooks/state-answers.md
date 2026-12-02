@@ -17,7 +17,7 @@ pass, one part, or yields several:
 | `Decision::deny` or `Decision::rewrite` | the state's decision; at most one, and it is the last part |
 
 ```php
-public function onStop(StopRequested $input): iterable
+public function onStopRequested(StopRequested $input): iterable
 {
     yield new MessageLine("Task {$this->task->number} waits for your review.");
     yield Decision::deny("Task {$this->task->number} still needs work.");
@@ -54,9 +54,9 @@ changes only that record; the next hook answers from the live frame below it.
 
 | Stored stack, top first | Hook | Walk |
 |---|---|---|
-| T×, P, R | onStop | skip T; P and R are asked |
+| T×, P, R | onStopRequested | skip T; P and R are asked |
 | M, T×, P, R | read-only shell line | M passes; skip T; P and R are asked |
-| T, M×, P, R | onStop | T denies; M is skipped and P is not reached |
+| T, M×, P, R | onStopRequested | T denies; M is skipped and P is not reached |
 
 A push (`StatePush`, through `AgentStack::withStateOnTop`) and the explicit top-pop (`EngineStacks::popExposed`)
 remove the finished or switched-off frames exposed at the top, down to the first live one; a frame that is not live

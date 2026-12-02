@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
+use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\ContextCompacted;
@@ -20,7 +21,7 @@ use App\Support\Inputs\ToolRequested;
  * A test state that gives the same answer to every hook, a decision or a delegate to pass, and counts how often a hook
  * method was asked.
  */
-final class ScriptedState extends AgentState
+final class ScriptedState extends AgentState implements FinishingState
 {
     public int $askedCount = 0;
 
@@ -52,22 +53,22 @@ final class ScriptedState extends AgentState
         return false;
     }
 
-    public function onSessionStart(SessionStarted $input): Decision
+    public function onSessionStarted(SessionStarted $input): Decision
     {
         return $this->answer();
     }
 
-    public function onPrompt(PromptSubmitted $input): Decision
+    public function onPromptSubmitted(PromptSubmitted $input): Decision
     {
         return $this->answer();
     }
 
-    public function onShellCommand(ShellCommandRequested $input): Decision
+    public function onShellCommandRequested(ShellCommandRequested $input): Decision
     {
         return $this->answer();
     }
 
-    public function onFileEdit(FileEditRequested $input): Decision
+    public function onFileEditRequested(FileEditRequested $input): Decision
     {
         return $this->answer();
     }
@@ -77,12 +78,12 @@ final class ScriptedState extends AgentState
         return $this->answer();
     }
 
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         return $this->answer();
     }
 
-    public function onCompaction(ContextCompacted $input): Decision
+    public function onContextCompacted(ContextCompacted $input): Decision
     {
         return $this->answer();
     }
@@ -92,7 +93,7 @@ final class ScriptedState extends AgentState
         return $this->answer();
     }
 
-    public function onSessionEnd(SessionEnded $input): Decision
+    public function onSessionEnded(SessionEnded $input): Decision
     {
         return $this->answer();
     }

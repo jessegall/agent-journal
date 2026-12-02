@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\StateLoading;
 
+use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use Tests\Fixtures\Hooks\Counting\CountedValues;
 use Tests\Fixtures\Hooks\States\FinishedSubjects;
@@ -12,7 +13,7 @@ use Tests\Fixtures\Web\Types\ShelfStatus;
 /**
  * A state that keeps one value of every kind a state may keep, beside a collaborator it is given and never keeps.
  */
-final class KeptValuesState extends AgentState
+final class KeptValuesState extends AgentState implements FinishingState
 {
     private bool $isOpen = true;
 

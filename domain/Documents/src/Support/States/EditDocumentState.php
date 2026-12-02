@@ -7,6 +7,7 @@ namespace Domain\Documents\Support\States;
 use App\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Decisions\ContextLine;
 use App\States\References\SubjectReference;
@@ -30,7 +31,7 @@ use PhpOption\Some;
  * stop passes), and ends once that draft is closed or kept for repair.
  */
 #[StateType('documents.edit', schemaVersion: 1)]
-final class EditDocumentState extends AgentState implements UniqueSubjectState
+final class EditDocumentState extends AgentState implements FinishingState, UniqueSubjectState
 {
     private bool $isClosed = false;
 
@@ -82,12 +83,12 @@ final class EditDocumentState extends AgentState implements UniqueSubjectState
 
     // ----------[ Hooks ]----------
 
-    public function onCompaction(ContextCompacted $input): ContextLine
+    public function onContextCompacted(ContextCompacted $input): ContextLine
     {
         return new ContextLine($this->draftText());
     }
 
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         if ($input->stop->isAfterRefusedStop) {
             return Decision::delegate();

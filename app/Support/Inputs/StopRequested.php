@@ -33,7 +33,7 @@ final readonly class StopRequested implements HookInput
 
     public function methodName(): string
     {
-        return 'onStop';
+        return 'onStopRequested';
     }
 
     public function accepts(AnswerType $type): bool
@@ -46,7 +46,7 @@ final readonly class StopRequested implements HookInput
      */
     public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|iterable
     {
-        return $state->onStop($this);
+        return $state->onStopRequested($this);
     }
 
     public function leavesAgentIdle(AnswerType $type): bool

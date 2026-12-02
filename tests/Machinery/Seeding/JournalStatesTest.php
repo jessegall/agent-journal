@@ -216,7 +216,7 @@ final class JournalStatesTest extends TestCase
     public function test_a_hook_answered_through_the_journal_is_the_answer_of_the_stack(): void
     {
         $this->journal->pushState($this->writerSession(), $this->counting('a', 1));
-        $driver = new DriverCapabilities('Test driver', 'stop replies', ['onStop'], RewriteSupport::WithoutApproval);
+        $driver = new DriverCapabilities('Test driver', 'stop replies', ['onStopRequested'], RewriteSupport::WithoutApproval);
 
         $answer = $this->journal->answerHook(
             $this->writerSession(),

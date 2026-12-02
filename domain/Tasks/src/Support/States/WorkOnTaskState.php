@@ -10,6 +10,7 @@ use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\DurableState;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\WorkState;
 use App\States\References\SubjectReference;
 use App\Support\Decisions\Decision;
@@ -37,7 +38,7 @@ use PhpOption\Some;
  * the task in focus while its frame is the live top.
  */
 #[StateType('tasks.work', schemaVersion: 1)]
-final class WorkOnTaskState extends AgentState implements DurableState, WorkState
+final class WorkOnTaskState extends AgentState implements DurableState, FinishingState, WorkState
 {
     /**
      * The tool uses after which a log on the task is due.
@@ -135,7 +136,7 @@ final class WorkOnTaskState extends AgentState implements DurableState, WorkStat
 
     // ----------[ Hooks ]----------
 
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         $isHeldByThisAgent = $this->isHeld && ($this->holderId === null || $this->holderId === $input->hook->agentId);
 

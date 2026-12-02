@@ -8,6 +8,7 @@ use App\Events\Agents\SubagentJobSettled;
 use App\Models\Agents\SubagentJob;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SubagentWaitStart;
@@ -21,7 +22,7 @@ use PhpOption\Some;
  * they all ended; each job's own outcome reaches the parent on its own.
  */
 #[StateType('core.subagents.wait', schemaVersion: 1)]
-final class SubagentWaitState extends AgentState implements DurableState, UniqueSubjectState
+final class SubagentWaitState extends AgentState implements DurableState, FinishingState, UniqueSubjectState
 {
     /**
      * @var list<string>

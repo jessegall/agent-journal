@@ -34,7 +34,6 @@ use App\Processes\Readers\WorkProgress;
 use App\Resolvers\StopEvidence;
 use App\Scripts\NoStopPreparation;
 use App\Sessions\Contracts\StartTransaction;
-use App\Sessions\States\ProfileState;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\States\ActorStackSessionProvider;
 use App\States\AgentFocusStore;
@@ -52,6 +51,7 @@ use App\States\Declarations\StateMethods;
 use App\States\Exceptions\InvalidBaseState;
 use App\States\FrameFactory;
 use App\States\IncomingWorkRegistry;
+use App\States\RootState;
 use App\States\StackStatePushes;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
@@ -190,8 +190,8 @@ final class HooksServiceProvider extends ServiceProvider
     {
         $states = array_values(array_map(self::baseStateOf(...), $entries));
 
-        if (($states[0] ?? null) !== ProfileState::class) {
-            throw InvalidBaseState::notProfileFirst();
+        if (($states[0] ?? null) !== RootState::class) {
+            throw InvalidBaseState::notRootFirst();
         }
 
         return $states;

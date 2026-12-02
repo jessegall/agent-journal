@@ -120,7 +120,7 @@ final readonly class CodexAdapter implements DriverAdapter
         return new DriverCapabilities(
             self::DRIVER,
             'Codex 0.165.0, hook payloads captured on 2026-11-17',
-            ['onSessionStart', 'onPrompt', 'onShellCommand', 'onFileEdit', 'onStop', 'onToolFinished', 'onSessionEnd'],
+            ['onSessionStarted', 'onPromptSubmitted', 'onShellCommandRequested', 'onFileEditRequested', 'onStopRequested', 'onToolFinished', 'onSessionEnded'],
             RewriteSupport::NeedsApproval,
         );
     }

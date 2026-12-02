@@ -39,7 +39,7 @@ final readonly class ContextCompacted implements HookInput
 
     public function methodName(): string
     {
-        return 'onCompaction';
+        return 'onContextCompacted';
     }
 
     public function accepts(AnswerType $type): bool
@@ -52,7 +52,7 @@ final readonly class ContextCompacted implements HookInput
      */
     public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|iterable
     {
-        return $state->onCompaction($this);
+        return $state->onContextCompacted($this);
     }
 
     public function leavesAgentIdle(AnswerType $type): bool

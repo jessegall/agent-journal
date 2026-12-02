@@ -8,6 +8,7 @@ use App\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\WorkState;
 use App\States\References\SubjectReference;
 use App\Support\RecordIdentity;
@@ -26,7 +27,7 @@ use PhpOption\Some;
  * the newest counts it received for the plan and shows them in its instruction.
  */
 #[StateType('plans.work', schemaVersion: 1)]
-final class WorkOnPlanState extends AgentState implements DurableState, WorkState
+final class WorkOnPlanState extends AgentState implements DurableState, FinishingState, WorkState
 {
     private bool $isOpen = true;
 

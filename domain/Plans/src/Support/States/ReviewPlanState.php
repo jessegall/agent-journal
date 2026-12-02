@@ -8,6 +8,7 @@ use App\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\References\SubjectReference;
 use App\Support\Decisions\Decision;
@@ -27,7 +28,7 @@ use PhpOption\Some;
  * cancelled. It only nudges; the plan itself refuses changes while it is under review.
  */
 #[StateType('plans.review', schemaVersion: 1)]
-final class ReviewPlanState extends AgentState implements DurableState, UniqueSubjectState
+final class ReviewPlanState extends AgentState implements DurableState, FinishingState, UniqueSubjectState
 {
     private bool $isReviewing = true;
 
@@ -79,7 +80,7 @@ final class ReviewPlanState extends AgentState implements DurableState, UniqueSu
     /**
      * The review holds every stop until it is decided or cancelled.
      */
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         return Decision::deny($this->reviewText());
     }

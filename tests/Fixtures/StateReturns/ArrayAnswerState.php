@@ -22,7 +22,7 @@ final class ArrayAnswerState extends AgentState
         return [];
     }
 
-    public function onSessionStart(SessionStarted $input): iterable
+    public function onSessionStarted(SessionStarted $input): iterable
     {
         yield ['a line'];
 
@@ -34,12 +34,12 @@ final class ArrayAnswerState extends AgentState
         $later = fn () => [];
     }
 
-    public function onCompaction(ContextCompacted $input): Generator
+    public function onContextCompacted(ContextCompacted $input): Generator
     {
         yield Decision::delegate();
     }
 
-    public function onSessionEnd(SessionEnded $input): Generator
+    public function onSessionEnded(SessionEnded $input): Generator
     {
         yield from $this->answers();
     }

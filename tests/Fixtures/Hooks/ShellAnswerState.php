@@ -25,7 +25,7 @@ final class ShellAnswerState extends AgentState
     /**
      * @return AnswerPart|Command<mixed>|Event|Generator<int, AnswerPart|Command<mixed>|Event>
      */
-    public function onShellCommand(ShellCommandRequested $input): AnswerPart|Command|Event|Generator
+    public function onShellCommandRequested(ShellCommandRequested $input): AnswerPart|Command|Event|Generator
     {
         return ($this->answer)($input);
     }

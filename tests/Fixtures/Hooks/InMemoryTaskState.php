@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
+use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\References\SubjectReference;
@@ -19,7 +20,7 @@ use Tests\Support\TestText;
  * A pretend task state for hook tests: it works on one task of the in-memory tasks and is finished once that task is
  * no longer started.
  */
-final class InMemoryTaskState extends AgentState implements UniqueSubjectState
+final class InMemoryTaskState extends AgentState implements UniqueSubjectState, FinishingState
 {
     public function __construct(private readonly int $number, private readonly int $runNumber, private readonly InMemoryTasks $tasks) {}
 
@@ -53,7 +54,7 @@ final class InMemoryTaskState extends AgentState implements UniqueSubjectState
 
     // ----------[ Hooks ]----------
 
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         $text = "Task {$this->number} still needs work: finish it or record why it is blocked.";
 

@@ -9,6 +9,7 @@ use App\Events\Processes\RunOutcomeRecorded;
 use App\Models\Runs\ProcessRun;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\OutputStart;
@@ -22,7 +23,7 @@ use PhpOption\Some;
  * recorded, or corrected, the agent is told of that revision until it reads the output, and then the state finishes.
  */
 #[StateType('core.processes.output', schemaVersion: 1)]
-final class OutputState extends AgentState implements DurableState, UniqueSubjectState
+final class OutputState extends AgentState implements DurableState, FinishingState, UniqueSubjectState
 {
     private int $number = 0;
 
