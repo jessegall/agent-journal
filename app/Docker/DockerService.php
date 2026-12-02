@@ -8,17 +8,22 @@ use App\Docker\Contracts\DockerImage;
 use App\Docker\Contracts\DockerService as DockerServiceContract;
 use App\Docker\Data\BuildStepData;
 use App\Docker\Data\ContainerStateData;
+use App\Docker\Data\ExecStateData;
+use App\Docker\Exceptions\ExecStreamFailed;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Docker\Exceptions\MountsRefused;
 use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
+use App\Docker\Values\ExecStart;
 use App\Docker\Values\Mount;
 use App\Files\Contracts\Files;
 use App\Values\FilePath;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use PharData;
+use Psr\Http\Message\StreamInterface;
 
 /**
  * Docker through its Engine API, on the socket of the agent daemon.
@@ -29,6 +34,11 @@ final readonly class DockerService implements DockerServiceContract
      * The longest a build may take: a first build downloads its base image and packages.
      */
     private const int BUILD_SECONDS_LIMIT = 900;
+
+    /**
+     * The longest the socket may take to answer an attach.
+     */
+    private const int ATTACH_SECONDS_LIMIT = 10;
 
     public function __construct(
         private Factory $http,
@@ -125,6 +135,66 @@ final readonly class DockerService implements DockerServiceContract
         }
 
         return $state->exitCode;
+    }
+
+    public function createExec(string $containerId, ExecStart $start): string
+    {
+        return (string) $this->engine()->post("/containers/{$containerId}/exec", [
+            'Cmd' => $start->command,
+            'User' => $start->user,
+            'WorkingDir' => $start->workingFolder ?? '',
+            'AttachStdout' => true,
+            'AttachStderr' => true,
+        ])->throw()->json('Id');
+    }
+
+    /**
+     * The HTTP client cannot stream over the socket, so the start is written to the socket itself and Docker hands the
+     * connection over to the run's raw output.
+     *
+     * @throws ExecStreamFailed
+     */
+    public function streamExec(string $execId): StreamInterface
+    {
+        $address = "unix://{$this->socket}";
+        $connection = stream_socket_client($address, $errorCode, $errorText, self::ATTACH_SECONDS_LIMIT);
+
+        if ($connection === false) {
+            throw ExecStreamFailed::unreachable($this->socket, "{$errorCode} {$errorText}");
+        }
+
+        $body = json_encode(['Detach' => false, 'Tty' => false], JSON_THROW_ON_ERROR);
+        fwrite($connection, implode("\r\n", [
+            "POST /exec/{$execId}/start HTTP/1.1",
+            'Host: docker',
+            'Content-Type: application/json',
+            'Connection: Upgrade',
+            'Upgrade: tcp',
+            'Content-Length: '.strlen($body),
+            '',
+            $body,
+        ]));
+        $status = (string) fgets($connection);
+
+        if (! str_contains($status, ' 101 ') && ! str_contains($status, ' 200 ')) {
+            throw ExecStreamFailed::refused($execId, trim($status));
+        }
+
+        while (! in_array(fgets($connection), ["\r\n", false], true)) {
+            continue;
+        }
+
+        return Utils::streamFor($connection);
+    }
+
+    public function runDetachedExec(string $execId): void
+    {
+        $this->engine()->post("/exec/{$execId}/start", ['Detach' => true, 'Tty' => false])->throw();
+    }
+
+    public function execState(string $execId): ExecStateData
+    {
+        return ExecStateData::from($this->engine()->get("/exec/{$execId}/json")->throw()->json());
     }
 
     public function removeContainer(string $containerId): void
