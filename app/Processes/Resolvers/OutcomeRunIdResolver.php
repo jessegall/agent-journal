@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Resolvers;
 
-use App\Http\Requests\Processes\RunOutcomeRequest;
+use App\Http\Requests\Processes\RunPageRequest;
 use App\Resolvers\Resolver;
 
 /**
@@ -14,7 +14,7 @@ use App\Resolvers\Resolver;
  */
 final class OutcomeRunIdResolver extends Resolver
 {
-    public function __construct(private readonly RunOutcomeRequest $request) {}
+    public function __construct(private readonly RunPageRequest $request) {}
 
     public function resolve(): string
     {

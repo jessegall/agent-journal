@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Resolvers;
 
-use App\Http\Requests\Processes\RunOutcomeRequest;
+use App\Http\Requests\Processes\RunPageRequest;
 use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Lookups\Support\RunOutcomeSummaries;
 use App\Resolvers\Resolver;
@@ -18,7 +18,7 @@ final class RunOutcomeSummaryResolver extends Resolver
 {
     public function __construct(
         private readonly RunOutcomeSummaries $summaries,
-        private readonly RunOutcomeRequest $request,
+        private readonly RunPageRequest $request,
     ) {}
 
     public function resolve(): RunOutcomeSummaryData|null

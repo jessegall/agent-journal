@@ -28,9 +28,9 @@ final readonly class ProcessRunsController
         return $this->inertia->render(self::RUNS_PAGE, RunListPage::from());
     }
 
-    public function run(string $run): Response
+    public function run(): Response
     {
-        return $this->inertia->render(self::RUN_PAGE, RunPage::from(['runId' => $run]));
+        return $this->inertia->render(self::RUN_PAGE, RunPage::from());
     }
 
     public function outcome(): Response
