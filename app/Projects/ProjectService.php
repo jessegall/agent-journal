@@ -55,7 +55,8 @@ final readonly class ProjectService
      */
     public function mountsOf(AgentSession $session): Option
     {
-        return SessionPolicy::resolveWorkspaceOf($session->id)->flatMap($this->mountsIn(...));
+        return SessionPolicy::resolveWorkspaceOf($session->id)
+            ->flatMap(fn (FrozenWorkspace $workspace) => $this->mountsIn($session, $workspace));
     }
 
     /**
@@ -195,9 +196,12 @@ final readonly class ProjectService
     }
 
     /**
+     * The project's mounts as the session's start froze its access: writable only while the folder passed the write
+     * check, so a frozen writable grant on a folder that lost it runs read only.
+     *
      * @return Option<ProjectMounts>
      */
-    private function mountsIn(FrozenWorkspace $workspace): Option
+    private function mountsIn(AgentSession $session, FrozenWorkspace $workspace): Option
     {
         $folder = ProjectFolder::findReadyOfProject($workspace->projectId);
 
@@ -205,11 +209,15 @@ final readonly class ProjectService
             return None::create();
         }
 
+        $frozen = SessionPolicy::resolveAccessOf($session->id, $workspace->projectId);
+        $isWritable = $frozen->permitsWrites() && $folder->allows_direct_write;
+        $access = $isWritable ? ProjectAccess::Writable : ProjectAccess::ReadOnly;
+
         return $this->exports->find($folder->export_id)->map(fn (ProjectExport $export) => new ProjectMounts(
             $workspace->projectId,
             $export,
             Project::resolveContainerFolderOf($workspace->projectId),
-            true,
+            $access,
         ));
     }
 
@@ -219,7 +227,7 @@ final readonly class ProjectService
             $session->target,
             $mounts->projectId,
             $mounts->workingFolder(),
-            ProjectAccess::ReadOnly,
+            $mounts->access,
             SessionPolicy::resolveWorkspaceGenerationOf($session->id),
         );
 

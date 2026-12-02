@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Sessions;
 
+use App\Agents\Enums\ProjectAccess;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Models\Agents\AgentSession;
@@ -149,6 +150,20 @@ final class SessionPolicy extends JournalModel implements ReadableModel
         }
 
         return $policy->execution_policy->currentWorkspace();
+    }
+
+    /**
+     * The access to the project the session's start froze; read only for a session without a frozen policy.
+     */
+    public static function resolveAccessOf(string $sessionId, string $projectId): ProjectAccess
+    {
+        $policy = self::query()->ofSession($sessionId)->first();
+
+        if ($policy === null) {
+            return ProjectAccess::ReadOnly;
+        }
+
+        return $policy->execution_policy->accessOf($projectId);
     }
 
     /**

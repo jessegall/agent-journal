@@ -20,5 +20,6 @@ final class ProjectReader extends Data
         public readonly ProjectAgentList $assigned,
         public readonly ProjectAgentList $others,
         public readonly bool $isGrantable,
+        public readonly bool $isWritable,
     ) {}
 }

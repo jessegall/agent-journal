@@ -16,6 +16,14 @@ fine). Lines starting with `#` and blank lines are left out.
 4. The daemon is recreated with the new binds when the services start; end the agents' sessions first, so no running
    agent loses its folder mid turn.
 
+Connecting a folder on the Projects page prepares it with the project manager, which answers what agents may do there.
+Reading is checked on its own from writing: the manager writes a probe file as the agents' user (10001), makes it
+editable, reads it back and removes it, and checks that the `.journal` folder agents never see stays a plain folder.
+A folder that passes may be granted writable; one that fails keeps its diagnostic (`export_not_writable`,
+`write_not_kept` or `write_not_owned_by_agents`) and is offered read only. To allow writes, give the agents' user
+write access to the folder on the machine (for example `chown -R 10001` or an access list for it), then connect the
+folder again from the Projects page.
+
 ## Cutting over to the profile state at the bottom
 
 Every session's stack rests on the profile state. A stack opened before that change rests on a state that no longer

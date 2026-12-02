@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
+use App\Models\Agents\AgentProjectGrant;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Bus\AdvisoryLock;
 use App\Exceptions\AgentBusy;
 use App\Exceptions\StartRefused;
@@ -19,7 +21,6 @@ use App\Support\Lifecycle\AgentLocks;
 use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
 use Closure;
-use PhpOption\None;
 
 /**
  * Starts and ends agent sessions. A start takes the agent's exclusive start reservation before its shared lifecycle
@@ -92,7 +93,13 @@ final readonly class AgentSessions
 
         $open = function () use ($agent, $driver, $accountId, $model, $effort, $pin, $policy): AgentSession {
             $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin);
-            SessionPolicy::create($session, None::create(), $policy);
+            SessionPolicy::create(
+                $session,
+                FrozenWorkspace::ofAgent($agent),
+                $policy,
+                $agent->project_revision,
+                AgentProjectGrant::resolveFrozenOfAgent($agent),
+            );
             $agent->adoptRuntime($session);
 
             return $session;

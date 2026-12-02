@@ -70,6 +70,7 @@ final class ProjectsPage extends Data
         }
 
         $assigned = Agent::findListedInProject($project->id, $this->request->assignedPage());
+        $folder = ProjectFolder::findReadyOfProject($project->id);
 
         $changes = AgentProjectChange::findLatestOfAgents(array_values(array_map(
             fn (Agent $agent) => $agent->id,
@@ -83,7 +84,8 @@ final class ProjectsPage extends Data
                 Agent::findListedOutsideProject($project->id, $this->request->otherPage()),
                 $project->id,
             ),
-            'isGrantable' => ProjectFolder::findReadyOfProject($project->id) !== null,
+            'isGrantable' => $folder !== null,
+            'isWritable' => $folder !== null && $folder->allows_direct_write,
         ]);
     }
 

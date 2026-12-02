@@ -41,7 +41,7 @@ function removeProject(): void {
             <SettingGroup label="Agents in this project">
                 <template v-for="agent in assigned.agents" :key="agent.id">
                     <template v-if="reader.isGrantable">
-                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" />
+                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" :is-writable="reader.isWritable" />
                     </template>
                     <template v-else>
                         <SettingRow :title="agent.name" :hint="agent.line" data-project-agent />
@@ -58,7 +58,7 @@ function removeProject(): void {
                 </template>
                 <SettingGroup label="Other agents">
                     <template v-for="agent in others.agents" :key="agent.id">
-                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" />
+                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" :is-writable="reader.isWritable" />
                     </template>
                 </SettingGroup>
                 <ListPager :page="others.page" :last-page="others.lastPage" parameter="otherPage" />

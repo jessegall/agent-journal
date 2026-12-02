@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Projects;
 
+use App\Agents\Enums\ProjectAccess;
 use App\Docker\Enums\MountType;
 use App\Docker\Values\Mount;
 use App\Projects\Values\ProjectExport;
@@ -19,7 +20,7 @@ final class ProjectMountsTest extends TestCase
     public function test_the_export_is_mounted_at_its_folder_with_its_journal_folder_masked(): void
     {
         $export = new ProjectExport('orchard', '/srv/orchard', '/srv/journal/project-exports/orchard');
-        $mounts = new ProjectMounts('01m7y41pesrb3jvbxmhd5ssfer', $export, '/projects/orchard', true);
+        $mounts = new ProjectMounts('01m7y41pesrb3jvbxmhd5ssfer', $export, '/projects/orchard', ProjectAccess::ReadOnly);
 
         $this->assertSame('/projects/orchard', $mounts->workingFolder());
         $this->assertEquals(

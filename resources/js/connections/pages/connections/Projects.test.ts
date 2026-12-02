@@ -33,6 +33,7 @@ const reader: ProjectReader = {
         lastPage: 1,
     },
     isGrantable: false,
+    isWritable: false,
 };
 
 describe("the Projects page", () => {
@@ -53,6 +54,16 @@ describe("the Projects page", () => {
         expect(view.findAll("[data-move-here]")).toHaveLength(1);
         expect(view.findAll("[data-cancel-change]")).toHaveLength(1);
         expect(view.find("[data-remove-project]").exists()).toBe(true);
+    });
+
+    it("asks once before an agent may write to a folder that passed the write check", async () => {
+        const view = mount(Projects, {
+            props: { projects: [shop], shown: { ...reader, isGrantable: true, isWritable: true }, exports: [] },
+        });
+
+        await view.get("[data-project-grant='a-writer']").findAll("button").at(-1)?.trigger("click");
+
+        expect(view.find("[data-writes-warning]").exists()).toBe(true);
     });
 
     it("shows that there is no project yet", () => {

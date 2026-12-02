@@ -26,6 +26,7 @@ $receipt = [
         'allowsLinkedWrite' => false,
     ],
     'diagnostic' => null,
+    'writeDiagnostic' => null,
 ];
 
 try {
@@ -37,6 +38,8 @@ try {
 
     checkMarker($folderId);
     $receipt['capabilities']['allowsDirectRead'] = is_readable(ROOT) && scandir(ROOT) !== false;
+    $receipt['writeDiagnostic'] = writeRefusal($operationId);
+    $receipt['capabilities']['allowsDirectWrite'] = $receipt['writeDiagnostic'] === null;
 } catch (RuntimeException $refusal) {
     $receipt['diagnostic'] = $refusal->getMessage();
 }
@@ -80,6 +83,36 @@ function writeMarker(string $folderId): void
 
     fwrite($marker, json_encode(['folder' => $folderId], JSON_THROW_ON_ERROR));
     fclose($marker);
+}
+
+/**
+ * Why the agents' user cannot write the folder directly, or null when it can: a probe file is made, written, made
+ * editable and removable by its owner, read back and removed again, and the mask folder stays a plain folder.
+ */
+function writeRefusal(string $operationId): string|null
+{
+    $probe = ROOT.'/.journal-write-probe-'.$operationId;
+    $file = @fopen($probe, 'x');
+
+    if ($file === false) {
+        return 'export_not_writable';
+    }
+
+    $written = fwrite($file, 'probe') === 5;
+    fclose($file);
+    $isOwners = fileowner($probe) === posix_geteuid() && @chmod($probe, 0660);
+    $isReadBack = file_get_contents($probe) === 'probe';
+    $isRemoved = @unlink($probe);
+
+    if (! $written || ! $isReadBack || ! $isRemoved) {
+        return 'write_not_kept';
+    }
+
+    if (! $isOwners) {
+        return 'write_not_owned_by_agents';
+    }
+
+    return is_dir(MARKER_FOLDER) && ! is_link(MARKER_FOLDER) ? null : 'marker_folder_not_a_folder';
 }
 
 function checkMarker(string $folderId): void

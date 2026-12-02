@@ -25,12 +25,12 @@ final readonly class EditProjectGrantHandler implements CommandHandler
 
     public function handle(EditProjectGrantCommand $command): void
     {
-        if ($command->access === ProjectAccessSetting::Writable) {
-            throw ProjectFolderRefused::writesNotOffered();
-        }
-
         $folder = ProjectFolder::findReadyOfProject($command->projectId)
             ?? throw ProjectFolderRefused::notReady($command->projectId);
+
+        if ($command->access === ProjectAccessSetting::Writable && ! $folder->allows_direct_write) {
+            throw ProjectFolderRefused::writesNotOffered((string) $folder->write_diagnostic);
+        }
 
         $agent = Agent::findWithId($command->agentId)->getOrThrow(ModelMissing::for(Agent::class, $command->agentId));
         $grant = AgentProjectGrant::findOneOfAgentIn($agent->id, $command->projectId);

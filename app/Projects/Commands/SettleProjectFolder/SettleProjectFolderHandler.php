@@ -20,6 +20,10 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
             return;
         }
 
-        $folder->verify($receipt->operationId, $receipt->generation, $receipt->identity);
+        $writeDiagnostic = $receipt->capabilities->allowsDirectWrite
+            ? null
+            : $receipt->writeDiagnostic ?? 'direct_write_refused';
+
+        $folder->verify($receipt->operationId, $receipt->generation, $receipt->identity, $writeDiagnostic);
     }
 }

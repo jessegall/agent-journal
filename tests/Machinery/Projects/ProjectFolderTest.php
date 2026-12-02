@@ -43,10 +43,10 @@ final class ProjectFolderTest extends TestCase
     {
         $folder = ProjectFolder::create($this->journal->owner()->createProject('Orchard'), 'orchard');
 
-        $folder?->verify('01m8stale00000000000000000', 1, 'device:inode');
+        $folder?->verify('01m8stale00000000000000000', 1, 'device:inode', null);
         $this->assertSame(ProjectFolderStatus::Preparing, $folder?->status);
 
-        $folder?->verify((string) $folder?->operation_id, 1, 'device:inode');
+        $folder?->verify((string) $folder?->operation_id, 1, 'device:inode', null);
         $folder?->fail((string) $folder?->operation_id, 1, 'late');
 
         $this->assertSame([ProjectFolderStatus::Ready, null], [$folder?->refresh()->status, $folder?->diagnostic]);

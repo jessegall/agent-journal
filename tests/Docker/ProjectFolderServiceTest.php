@@ -46,7 +46,8 @@ final class ProjectFolderServiceTest extends DockerTestCase
         $this->assertTrue($prepared->answers('folder-1', 'operation-1', 1));
         $this->assertNull($prepared->diagnostic);
         $this->assertTrue($prepared->capabilities->allowsDirectRead);
-        $this->assertFalse($prepared->capabilities->allowsDirectWrite);
+        $this->assertTrue($prepared->capabilities->allowsDirectWrite);
+        $this->assertNull($prepared->writeDiagnostic);
         $this->assertNotNull($prepared->identity);
         $this->assertSame([$prepared->identity, null], [$readBack->identity, $readBack->diagnostic]);
     }

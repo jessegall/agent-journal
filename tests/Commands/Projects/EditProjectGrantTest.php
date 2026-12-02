@@ -21,8 +21,8 @@ use Tests\TestCase;
 
 /**
  * The owner sets an agent's access to an exported project: read only grants its verified folder, off takes the grant
- * away, writable is not offered yet, a folder not ready is refused, and an agent working in the project refuses the
- * change.
+ * away, writable only on a folder that passed the write check, a folder not ready is refused, and an agent working in
+ * the project refuses the change.
  */
 #[TestsCommand(EditProjectGrantCommand::class)]
 final class EditProjectGrantTest extends TestCase
@@ -60,13 +60,23 @@ final class EditProjectGrantTest extends TestCase
         $this->assertNull(AgentProjectGrant::findOneOfAgentIn($writer->id, $this->projectId));
     }
 
-    public function test_writable_access_is_not_offered_yet(): void
+    public function test_writable_access_is_refused_on_a_folder_that_failed_the_write_check(): void
     {
         $writer = $this->journal->agentCalled('Writer');
 
         $this->expectException(ProjectFolderRefused::class);
 
         $this->journal->asOwner(new EditProjectGrantCommand($this->projectId, $writer->id, ProjectAccessSetting::Writable));
+    }
+
+    public function test_writable_access_is_granted_on_a_folder_that_passed_the_write_check(): void
+    {
+        $writer = $this->journal->agentCalled('Writer');
+        $books = $this->journal->exportFolders(['books' => '/srv/books'])->readyFolder('books', 'Books', true)->project_id;
+
+        $this->journal->asOwner(new EditProjectGrantCommand($books, $writer->id, ProjectAccessSetting::Writable));
+
+        $this->assertSame(ProjectAccess::Writable, AgentProjectGrant::findOneOfAgentIn($writer->id, $books)?->access);
     }
 
     public function test_a_project_without_a_ready_folder_is_refused(): void

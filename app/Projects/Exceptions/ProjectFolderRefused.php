@@ -43,9 +43,9 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
         return new self("The folder of project {$projectId} is not verified and ready, so no agent may be granted it yet.", RefusalCode::Unavailable);
     }
 
-    public static function writesNotOffered(): self
+    public static function writesNotOffered(string $diagnostic): self
     {
-        return new self('An exported folder is offered read only for now: writable access comes once it is qualified.', RefusalCode::Unavailable);
+        return new self("The folder did not pass the write check ({$diagnostic}), so it is offered read only: give the agents' user write access and connect it again.", RefusalCode::Unavailable);
     }
 
     public function refusalCode(): RefusalCode

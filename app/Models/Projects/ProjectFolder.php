@@ -34,6 +34,8 @@ use Illuminate\Support\Str;
  * @property string $operation_id
  * @property ProjectFolderStatus $status
  * @property string|null $diagnostic
+ * @property bool $allows_direct_write
+ * @property string|null $write_diagnostic
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
@@ -53,6 +55,7 @@ final class ProjectFolder extends JournalModel implements ReadableModel
         return [
             'generation' => 'integer',
             'status' => ProjectFolderStatus::class,
+            'allows_direct_write' => 'boolean',
         ];
     }
 
@@ -80,8 +83,12 @@ final class ProjectFolder extends JournalModel implements ReadableModel
     /**
      * The preparation verified the folder: it is ready, once, unless its source is not the one verified before.
      */
-    public function verify(string $operation, int $generation, string $identity): void
-    {
+    public function verify(
+        string $operation,
+        int $generation,
+        string $identity,
+        string|null $writeDiagnostic,
+    ): void {
         if (! $this->awaits($operation, $generation)) {
             return;
         }
@@ -94,6 +101,8 @@ final class ProjectFolder extends JournalModel implements ReadableModel
 
         $this->source_identity = $identity;
         $this->diagnostic = null;
+        $this->allows_direct_write = $writeDiagnostic === null;
+        $this->write_diagnostic = $writeDiagnostic;
         $this->status = ProjectFolderStatus::Ready;
         $this->saveAndAssert();
         $this->raise(new ProjectFolderPrepared($this->project_id, CarbonImmutable::now()));

@@ -471,15 +471,20 @@ final class TestJournal
     }
 
     /**
-     * The exported folder connected as a project under the label and verified ready, as its preparation settles it;
-     * it is given back, its project named by the label.
+     * The exported folder connected as a project under the label and verified ready, as its preparation settles it,
+     * writable directly when asked; it is given back, its project named by the label.
      */
-    public function readyFolder(string $exportId, string $label): ProjectFolder
+    public function readyFolder(string $exportId, string $label, bool $isWritable = false): ProjectFolder
     {
         $project = Project::create("folder-{$exportId}", $label);
         Environment::createForDefault($project);
         $folder = ProjectFolder::create($project, $exportId) ?? throw FixtureRefused::exportTaken($exportId);
-        $folder->verify($folder->operation_id, $folder->generation, "identity-{$exportId}");
+        $folder->verify(
+            $folder->operation_id,
+            $folder->generation,
+            "identity-{$exportId}",
+            $isWritable ? null : 'export_not_writable',
+        );
 
         return $folder;
     }

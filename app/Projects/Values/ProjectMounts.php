@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Values;
 
+use App\Agents\Enums\ProjectAccess;
 use App\Docker\Values\Mount;
 
 /**
@@ -19,7 +20,7 @@ final readonly class ProjectMounts
         public string $projectId,
         private ProjectExport $export,
         private string $containerFolder,
-        private bool $isReadOnly,
+        public ProjectAccess $access,
     ) {}
 
     /**
@@ -36,7 +37,7 @@ final readonly class ProjectMounts
     public function mounts(): array
     {
         return [
-            new Mount($this->export->daemonPath, $this->workingFolder(), $this->isReadOnly),
+            new Mount($this->export->daemonPath, $this->workingFolder(), ! $this->access->permitsWrites()),
             Mount::mask($this->workingFolder().'/'.self::JOURNAL_FOLDER),
         ];
     }
