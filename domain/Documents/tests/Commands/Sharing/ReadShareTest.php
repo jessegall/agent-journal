@@ -2,15 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tests\Commands\Sharing;
+namespace Domain\Documents\Tests\Commands\Sharing;
 
 use App\Access\AccessSettings;
 use App\Access\Exceptions\StackLockTimedOut;
-use App\Models\Records\Link;
 use App\Models\Sharing\Share;
 use App\Models\Sharing\ShareAudit;
 use App\Models\Sharing\ShareGatewayConfiguration;
-use App\Models\Sharing\ShareMember;
 use App\Sharing\Commands\ReadShare\ReadShareCommand;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
@@ -18,36 +16,34 @@ use App\Sharing\Support\Gateways\GatewaySettings;
 use App\Sharing\Support\ReadPermits;
 use App\Sharing\Support\SharedPage;
 use App\Sharing\Support\ShareGrant;
-use App\Sharing\Support\ShareSelectedTarget;
 use App\Sharing\Support\ShareToken;
 use App\Support\RecordIdentity;
 use App\Support\StackOperationDeadline;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
-use Domain\Plans\Enums\PlanType;
-use Domain\Plans\Models\Plan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Support\CommitsHookRows;
+use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\Sharing\SelectsShareTargets;
 use Tests\Support\TestActors;
 use Tests\Support\TestProjects;
 use Tests\Support\TimeLimits\TimeLimit;
 use Throwable;
 
 /**
- * One public read: an active share reads its record, approved links and a page of comments, and audits it; an expired
- * share, lapsed grant or unapproved step is refused and audited, a nested read is refused, a cancelled link is refused
- * while its sibling reads, and a read waits for a revoke.
+ * One public read of a shared document: an active share reads its record and a page of comments, and audits it; an
+ * expired share or lapsed grant is refused and audited, a nested read is refused, and a read waits for a revoke. How
+ * linked records read is proven on a test domain in LinkedShareReadsTest.
  */
 #[TestsCommand(ReadShareCommand::class)]
 #[TimeLimit(seconds: 10, reason: 'It commits real bus reads and empties fourteen tables around each test.')]
 final class ReadShareTest extends SharingTestCase
 {
     use CommitsHookRows;
-    use SelectsShareTargets;
 
     private const array TABLES = [
         'share_audits',
@@ -61,16 +57,20 @@ final class ReadShareTest extends SharingTestCase
         'reports',
         'document_revisions',
         'documents',
-        'phases',
-        'plans',
         'number_groups',
     ];
 
     private Document $document;
 
-    private Plan $plan;
-
     private ShareGatewayConfiguration $configuration;
+
+    /**
+     * Documents, whose records these reads share.
+     */
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(DocumentsDomain::class);
+    }
 
     protected function setUp(): void
     {
@@ -85,10 +85,6 @@ final class ReadShareTest extends SharingTestCase
         TEXT, TestProjects::local()->id));
 
         $this->document = Document::query()->where('number', 1)->sole();
-
-        $this->plan = Plan::factory()->create(['title' => 'Version 6', 'type' => PlanType::Build]);
-
-        Link::createForModels($this->plan, $this->document);
 
         $this->configuration = ShareGatewayConfiguration::create(
             new GatewaySettings('press', '1.0.0', 'example.test', 'https://share.example.test', 8100, []),
@@ -141,26 +137,6 @@ final class ReadShareTest extends SharingTestCase
         $this->assertSame([ShareAuditType::ReadRefused, ShareAuditType::ReadRefused], $this->auditTypes());
     }
 
-    public function test_a_plan_reads_its_approved_linked_document_and_an_unapproved_step_is_refused(): void
-    {
-        $token = $this->activeShare($this->plan->shareIdentity(), CarbonImmutable::now()->addDay());
-        $share = Share::query()->sole();
-        $linkId = Link::query()->sole()->id;
-        $step = "records/documents.document/{$this->document->id}";
-
-        $this->assertFalse($this->read($token, $step)->isAllowed);
-
-        $target = new ShareSelectedTarget($this->document->shareIdentity(), $linkId, '1');
-        $selected = $this->selected($this->configuration, $this->plan->shareIdentity(), $target);
-        ShareMember::createMany($share, $selected);
-        $root = $this->read($token);
-        $linked = $this->read($token, $step);
-
-        $this->assertSame([$this->document->id], array_map(fn ($item) => $item->id, $root->linked));
-        $this->assertTrue($linked->isAllowed);
-        $this->assertSame('Design', $linked->title);
-    }
-
     public function test_comments_page_through_a_signed_cursor(): void
     {
         $token = $this->activeShare($this->document->shareIdentity(), CarbonImmutable::now()->addDay());
@@ -181,48 +157,6 @@ final class ReadShareTest extends SharingTestCase
 
         $this->assertThrows(fn () => DB::transaction(fn () => $this->read($token)), Throwable::class);
         $this->assertSame([], $this->auditTypes());
-    }
-
-    public function test_a_linked_record_whose_disclosure_is_cancelled_is_refused_while_its_sibling_still_reads(): void
-    {
-        $this->journal->asOwner(new CreateDocumentCommand('Notes', 'What we learned', <<<'TEXT'
-        # Notes
-        Keep it.
-
-        TEXT, TestProjects::local()->id));
-
-        $sibling = Document::query()->where('number', 2)->sole();
-        Link::createForModels($this->plan, $sibling);
-        $token = $this->activeShare($this->plan->shareIdentity(), CarbonImmutable::now()->addDay());
-        $share = Share::query()->sole();
-
-        $documents = [$this->document, $sibling];
-        $documentIds = array_map(fn (Document $document) => $document->id, $documents);
-
-        $links = Link::query()
-            ->whereIn('target_id', $documentIds)
-            ->orWhereIn('source_id', $documentIds)
-            ->get();
-
-        foreach ($documents as $document) {
-            $link = $links->sole(
-                fn (Link $link) => in_array($document->id, [$link->target_id, $link->source_id], true),
-            );
-
-            $target = new ShareSelectedTarget($document->shareIdentity(), $link->id, '1');
-            $selected = $this->selected($this->configuration, $this->plan->shareIdentity(), $target);
-            ShareMember::createMany($share, $selected);
-        }
-
-        $this->assertTrue($this->read($token, "records/documents.document/{$this->document->id}")->isAllowed);
-
-        DB::table('document_revisions')->where('document_id', $this->document->id)->update(['closed_at' => null]);
-
-        $cancelled = $this->read($token, "records/documents.document/{$this->document->id}");
-        $this->assertFalse($cancelled->isAllowed);
-        $this->assertSame('', $cancelled->body);
-        $this->assertSame([$sibling->id], array_map(fn ($item) => $item->id, $this->read($token)->linked));
-        $this->assertTrue($this->read($token, "records/documents.document/{$sibling->id}")->isAllowed);
     }
 
     public function test_a_read_waits_for_a_revoke_holding_the_share_and_is_refused_once_it_committed(): void

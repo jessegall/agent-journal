@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Machinery\Sharing;
+
+use App\Models\Records\Link;
+use App\Models\Sharing\Share;
+use App\Models\Sharing\ShareGatewayConfiguration;
+use App\Models\Sharing\ShareMember;
+use App\Sharing\Commands\ReadShare\ReadShareCommand;
+use App\Sharing\Enums\ShareStatus;
+use App\Sharing\Support\Gateways\GatewaySettings;
+use App\Sharing\Support\ReadPermits;
+use App\Sharing\Support\SharedPage;
+use App\Sharing\Support\ShareGrant;
+use App\Sharing\Support\ShareRecordRegistry;
+use App\Sharing\Support\ShareSelectedTarget;
+use App\Sharing\Support\ShareToken;
+use App\Support\RecordIdentity;
+use App\Values\ProjectOwner;
+use Carbon\CarbonImmutable;
+use Tests\Fixtures\Domains\Binders\BinderPublications;
+use Tests\Fixtures\Domains\Binders\BindersDomain;
+use Tests\Fixtures\Domains\Binders\BinderShareProvider;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\Sharing\RegistersShareDomains;
+use Tests\Support\Sharing\SelectsShareTargets;
+use Tests\Support\TestActors;
+use Tests\Support\TestIds;
+use Tests\TestCase;
+
+/**
+ * A shared root's linked records read only once approved for the share, and a linked record its owner no longer
+ * discloses is refused while its approved sibling still reads.
+ */
+#[TestsMachinery(SharedPage::class)]
+final class LinkedShareReadsTest extends TestCase
+{
+    use CommitsHookRows;
+    use RegistersShareDomains;
+    use SelectsShareTargets;
+
+    private const array TABLES = ['share_audits', 'share_members', 'shares', 'share_gateway_configurations', 'links'];
+
+    private const string SHEET = 'binders.sheet';
+
+    private ShareGatewayConfiguration $configuration;
+
+    private RecordIdentity $root;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->registerShareDomain(BindersDomain::class);
+        $this->app->make(ShareRecordRegistry::class)->checkRelations();
+        $this->app->instance(BinderPublications::class, new BinderPublications());
+        $this->journal->owner();
+        $this->configuration = ShareGatewayConfiguration::create(
+            new GatewaySettings('press', '1.0.0', 'example.test', 'https://share.example.test', 8100, []),
+        );
+        $this->root = TestActors::record('binders.binder', 1);
+    }
+
+    public function test_a_linked_record_reads_once_it_is_approved_and_an_unapproved_step_is_refused(): void
+    {
+        $sheet = $this->linkedSheet(TestIds::of(101));
+        $token = $this->activeShare();
+        $step = "records/{$sheet->record->type}/{$sheet->record->id}";
+
+        $this->assertFalse($this->read($token, $step)->isAllowed);
+
+        $this->approve($sheet);
+        $linked = $this->read($token, $step);
+
+        $this->assertSame([$sheet->record->id], array_map(fn ($item) => $item->id, $this->read($token)->linked));
+        $this->assertTrue($linked->isAllowed);
+        $this->assertSame("Page {$sheet->record->id}", $linked->title);
+    }
+
+    public function test_a_linked_record_no_longer_disclosed_is_refused_while_its_sibling_still_reads(): void
+    {
+        $sibling = $this->linkedSheet(TestIds::of(102));
+        $withdrawn = $this->linkedSheet(BinderShareProvider::INELIGIBLE_ID);
+        $token = $this->activeShare();
+        $this->approve($sibling);
+        $this->approve($withdrawn);
+
+        $refused = $this->read($token, "records/{$withdrawn->record->type}/{$withdrawn->record->id}");
+
+        $this->assertFalse($refused->isAllowed);
+        $this->assertSame('', $refused->body);
+        $this->assertSame([$sibling->record->id], array_map(fn ($item) => $item->id, $this->read($token)->linked));
+        $this->assertTrue($this->read($token, "records/{$sibling->record->type}/{$sibling->record->id}")->isAllowed);
+    }
+
+    private function linkedSheet(string $id): ShareSelectedTarget
+    {
+        $link = Link::create($this->root->type, $this->root->id, self::SHEET, $id, ProjectOwner::global());
+
+        return new ShareSelectedTarget(new RecordIdentity(self::SHEET, $id), $link->id, '1');
+    }
+
+    private function approve(ShareSelectedTarget $target): void
+    {
+        ShareMember::createMany(Share::query()->sole(), $this->selected($this->configuration, $this->root, $target));
+    }
+
+    private function activeShare(): string
+    {
+        $token = ShareToken::generate();
+        $share = Share::create(
+            $this->root,
+            ProjectOwner::global(),
+            CarbonImmutable::now()->addDay(),
+            new ShareGrant(
+                $this->journal->ownerUser()->id,
+                $this->configuration->id,
+                $this->configuration->configuration_version,
+                $token,
+            ),
+        );
+        $share->status = ShareStatus::Active;
+        $share->save();
+
+        return $token->token;
+    }
+
+    private function read(string $token, string $path = ''): SharedPage
+    {
+        $permit = $this->app->make(ReadPermits::class)->issue($token);
+
+        return $this->journal->throughEntry(new ReadShareCommand($permit->reference, $path, null, false));
+    }
+}
