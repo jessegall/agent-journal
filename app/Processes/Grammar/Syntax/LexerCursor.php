@@ -214,11 +214,11 @@ final class LexerCursor
     {
         $operators = self::OPERATORS[$first] ?? [];
 
-        if ($isExtended && isset(self::EXTENDED_OPERATORS[$first])) {
-            return self::EXTENDED_OPERATORS[$first] + $operators;
+        if (! $isExtended) {
+            return $operators;
         }
 
-        return $operators;
+        return (self::EXTENDED_OPERATORS[$first] ?? []) + $operators;
     }
 
     private function readRedirect(int $start, int $digits): bool
