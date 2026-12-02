@@ -245,7 +245,7 @@ final class SendMessageTest extends TestCase
         $this->assertSame($builder->id, $entry->actor()->id);
     }
 
-    public function test_an_agents_message_keeps_the_driver_it_was_written_on_and_a_persons_keeps_none(): void
+    public function test_an_agents_message_keeps_the_driver_it_was_written_on_and_a_users_keeps_none(): void
     {
         $builder = $this->journal->agentCalled('Builder');
         InboxMember::create($this->ownInboxId, ActorReference::of($builder), CarbonImmutable::now());

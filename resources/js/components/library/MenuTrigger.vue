@@ -7,7 +7,7 @@ import Spinner from "./Spinner.vue";
 /**
  * A button that shows what is chosen and opens a Menu, in the pill, field or who form, ending in a caret: the leading
  * slot holds its icon or avatar and the default slot the Menu's items. It opens with Enter, Space and Down, and can be
- * a drop target. Measures: docs/designs/kit-components.md.
+ * a drop target.
  */
 const props = withDefaults(
     defineProps<{

@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * The naming rules, judged from the grammar of each name with the code's own verbs, so no list of names is kept: an
  * object is a noun, an action starts with its verb, an event says what happened, and a yes-or-no answer reads as a
- * question. docs/naming/forbidden-words.txt adds the words no name may hold.
+ * question. tools/refactoring/naming/forbidden-words.txt adds the words no name may hold.
  */
 
 require_once __DIR__.'/name-word-splitting.php';

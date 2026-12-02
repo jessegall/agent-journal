@@ -15,7 +15,7 @@ const PlainSlot = (
 /**
  * An icon-only action: its required label is the aria-label and the tooltip's text, unless `tooltip` is off for an icon
  * that says it all, such as a close. md, sm and xs sizes, `dense` for the topbar's smaller icon, a badge slot, and
- * haspopup for a menu or dialog trigger. Measures: docs/designs/kit-components.md.
+ * haspopup for a menu or dialog trigger.
  */
 const props = withDefaults(
     defineProps<{

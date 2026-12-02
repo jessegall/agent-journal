@@ -586,7 +586,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     }
 
     /**
-     * The driver the agent's running session is on, for its message to keep; a person writes on none.
+     * The driver the agent's running session is on, for its message to keep; a user writes on none.
      */
     private static function driverKeyOf(ActorReference $from): string|null
     {

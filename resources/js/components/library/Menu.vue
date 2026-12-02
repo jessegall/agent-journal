@@ -8,7 +8,7 @@ import { isFocusLeaving } from "@/library/focus";
 /**
  * A button that opens a labelled menu: Enter, Space or Down open it on its first item and Up on its last, the arrows
  * move and wrap, typing jumps, Escape closes it with the focus back, and choosing an item closes it. Its items stay
- * mounted, so a form keeps its state. Measures: docs/designs/kit-components.md.
+ * mounted, so a form keeps its state.
  */
 withDefaults(
     defineProps<{

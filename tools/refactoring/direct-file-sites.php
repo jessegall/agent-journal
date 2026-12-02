@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 /**
- * Lists the direct file access sites outside the Files area, as docs/naming/direct-file-access-sites.txt keeps them.
+ * Lists the direct file access sites outside the Files area, as tools/refactoring/naming/direct-file-access-sites.txt keeps them.
  *
  *   php tools/refactoring/direct-file-sites.php           prints the list the code holds now
- *   php tools/refactoring/direct-file-sites.php --write   writes it to docs/naming/direct-file-access-sites.txt
+ *   php tools/refactoring/direct-file-sites.php --write   writes it to tools/refactoring/naming/direct-file-access-sites.txt
  */
 
 use Tests\Architecture\Support\DirectFileAccess;

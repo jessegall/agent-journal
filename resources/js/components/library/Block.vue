@@ -5,7 +5,7 @@ import { computed } from "vue";
 /**
  * One block of a document a reader comments on: a paragraph, heading, list item or code block, washed when selected and
  * barred in the margin when commented. Its line number is on data-line; a click picks it, Up and Down move the cursor
- * and C asks to comment. Measures: docs/designs/kit-components.md.
+ * and C asks to comment.
  */
 const props = defineProps<{
     kind: "paragraph" | "heading" | "item" | "code";

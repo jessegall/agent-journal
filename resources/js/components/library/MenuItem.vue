@@ -9,7 +9,7 @@ import Spinner from "./Spinner.vue";
 /**
  * One row of a Menu: a leading slot, the label and subline, and a trailing slot. It is a link with an href, else a
  * button; a ticked item is a menuitemcheckbox or menuitemradio, a pending item shows a spinner, and in a ListBox it is
- * an option with the active look. Measures: docs/designs/kit-components.md.
+ * an option with the active look.
  */
 const props = withDefaults(
     defineProps<{

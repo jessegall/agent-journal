@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * The names check: reads every name of the project fresh from the code and prints each that breaks a naming rule
- * (name-grammar.php, docs/naming/forbidden-words.txt). Nothing is written down; a bad pattern is added to the
+ * (name-grammar.php, tools/refactoring/naming/forbidden-words.txt). Nothing is written down; a bad pattern is added to the
  * forbidden words, or to the grammar when it is a shape. Run it at every phase end, plan end, or whenever asked.
  *
  *   php tools/refactoring/name-faults.php            every name of the project; writes the words it learned
@@ -52,7 +52,7 @@ if ($paths === []) {
     $vocabulary->writeTo(VOCABULARY_FILE);
 }
 
-$faults = nameFaults($names, $vocabulary, "{$root}/docs/naming/forbidden-words.txt");
+$faults = nameFaults($names, $vocabulary, "{$root}/tools/refactoring/naming/forbidden-words.txt");
 
 if ($faults === []) {
     echo "Every name follows the naming rules.\n";

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Lists every distinct word the project's names use, most used first, as "count<TAB>word<TAB>example names", so a word
- * that should not be there can be found and added to docs/naming/forbidden-words.txt. Run it now and then, beside the
+ * that should not be there can be found and added to tools/refactoring/naming/forbidden-words.txt. Run it now and then, beside the
  * names check (name-faults.php).
  *
  *   php tools/refactoring/name-words.php                        every word of every name

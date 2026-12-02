@@ -12,7 +12,7 @@ use Laravel\Mcp\Enums\ProtocolVersion;
 
 final readonly class ContractSnapshot
 {
-    public const string PATH = 'docs/mcp/contract-v1.json';
+    public const string PATH = 'resources/mcp/contract-v1.json';
 
     private const int JSON_FLAGS = JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
 

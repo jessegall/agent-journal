@@ -26,22 +26,19 @@ final readonly class SequencesController
         return $this->inertia->render(self::PAGE, SequencesPage::from());
     }
 
-    public function show(string $sequence): Response
+    public function show(): Response
     {
-        return $this->inertia->render(self::PAGE, SequencesPage::from(['sequenceId' => $sequence]));
+        return $this->inertia->render(self::PAGE, SequencesPage::from());
     }
 
     public function create(): Response
     {
-        return $this->inertia->render(self::PAGE, SequencesPage::from(['isEditing' => true]));
+        return $this->inertia->render(self::PAGE, SequencesPage::from());
     }
 
-    public function edit(string $sequence): Response
+    public function edit(): Response
     {
-        return $this->inertia->render(self::PAGE, SequencesPage::from([
-            'sequenceId' => $sequence,
-            'isEditing' => true,
-        ]));
+        return $this->inertia->render(self::PAGE, SequencesPage::from());
     }
 
     public function runs(): Response

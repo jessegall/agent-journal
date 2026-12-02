@@ -13,7 +13,7 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A resolver resolves exactly one thing (rule 149): every class named Resolver extends App\Resolvers\Resolver, and
+ * A resolver resolves exactly one value: every class named Resolver extends App\Resolvers\Resolver, and
  * its only public methods are resolve(), which takes no arguments, and the constructor that injects what it needs.
  */
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the app and the domains.')]
@@ -27,7 +27,7 @@ final class ResolverClassesTest extends TestCase
         );
     }
 
-    public function test_every_resolver_resolves_one_thing_from_nothing(): void
+    public function test_every_resolver_resolves_one_value_from_nothing(): void
     {
         $this->assertNoResults(self::faultsIn([app_path(), ...DomainFiles::domainCode()]));
     }
@@ -42,7 +42,7 @@ final class ResolverClassesTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new ResolverClassScan(), $folders) as $findings) {
             foreach ($findings as $finding) {
-                if (! self::resolvesOneThing($finding['class'])) {
+                if (! self::resolvesOneValue($finding['class'])) {
                     $faults[] = $finding['class'];
                 }
             }
@@ -53,7 +53,7 @@ final class ResolverClassesTest extends TestCase
         return $faults;
     }
 
-    private static function resolvesOneThing(string $class): bool
+    private static function resolvesOneValue(string $class): bool
     {
         if ($class === Resolver::class) {
             return true;

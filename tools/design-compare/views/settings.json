@@ -10,7 +10,7 @@
         "When off, its pages are hidden. Nothing is deleted.": "Turned off, the Tasks page and its windows are hidden. Nothing is deleted."
     },
     "design": {
-        "url": "docs/designs/home-v6/index.html",
+        "url": "tools/design-compare/designs/home-v6/index.html",
         "steps": [{"click": "role=button[name='Settings']"}],
         "part": ".reader"
     },

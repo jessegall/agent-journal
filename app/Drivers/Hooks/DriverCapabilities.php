@@ -14,7 +14,7 @@ use App\Support\Decisions\Decision;
 
 /**
  * What the journal's contract with one driver covers: the reply schema it was written against, the hooks it maps and
- * how it takes a rewrite. The evidence that a driver version was tested is in docs/hooks/driver-capabilities.md.
+ * how it takes a rewrite.
  */
 final readonly class DriverCapabilities implements HookDecider
 {

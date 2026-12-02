@@ -1,8 +1,7 @@
 <script setup lang="ts">
 /**
  * The bottom row of a Dialog: the secondary slot holds the secondary actions on the left, and the default slot holds
- * Cancel and the primary action on the right, unless it brings its own spacer. Measures:
- * docs/designs/kit-components.md.
+ * Cancel and the primary action on the right, unless it brings its own spacer.
  */
 </script>
 

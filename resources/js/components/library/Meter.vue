@@ -4,7 +4,7 @@ import { computed } from "vue";
 /**
  * A thin share bar from 0 to its maximum (100 unless given): a meter with its value, maximum and a label such as 72%
  * used, read aloud with its unit. Its width is fixed or fluid up to 220 px, and its track changes inside a selected
- * row. Measures: docs/designs/kit-components.md.
+ * row.
  */
 const props = withDefaults(
     defineProps<{

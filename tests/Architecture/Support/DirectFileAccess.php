@@ -14,7 +14,7 @@ use Tests\Support\ScanCache\ScanCache;
  */
 final readonly class DirectFileAccess
 {
-    public const string WAITING_LIST = 'docs/naming/direct-file-access-sites.txt';
+    public const string WAITING_LIST = 'tools/refactoring/naming/direct-file-access-sites.txt';
 
     /**
      * The Files area's code that touches the disk, behind the Files contract.

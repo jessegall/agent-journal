@@ -8,7 +8,7 @@ import Tooltip from "./Tooltip.vue";
 /**
  * How much of an allowance is used: a row's Meter with its numbers as a tip, a group of SettingRows with each window's
  * reset and meter, or the spend form with what is left and spent. A row with no reading says Usage unavailable, never
- * zero. Measures: docs/designs/kit-components.md.
+ * zero.
  */
 defineProps<{
     variant: "row" | "group" | "spend";

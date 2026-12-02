@@ -8,9 +8,9 @@ declare(strict_types=1);
  *
  *   php tools/refactoring/list-texts.php resources/js app
  *       prints every text.
- *   php tools/refactoring/list-texts.php --check docs/naming/reviewed-texts.txt resources/js app
+ *   php tools/refactoring/list-texts.php --check tools/refactoring/naming/reviewed-texts.txt resources/js app
  *       prints the texts not on the reviewed list and fails while there is one.
- *   php tools/refactoring/list-texts.php --accept docs/naming/reviewed-texts.txt resources/js app
+ *   php tools/refactoring/list-texts.php --accept tools/refactoring/naming/reviewed-texts.txt resources/js app
  *       writes every current text to the reviewed list, after they were read and the odd ones rewritten.
  */
 

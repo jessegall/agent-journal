@@ -11,7 +11,7 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Value objects are Spatie data classes in their subject's Data folder (rule 148): no Values folder is kept, and every
+ * Value objects are Spatie data classes in their subject's Data folder: no Values folder is kept, and every
  * concrete class of a Data folder extends Dto, Data or Resource, a builder of a Data class aside.
  */
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the app and the domains.')]

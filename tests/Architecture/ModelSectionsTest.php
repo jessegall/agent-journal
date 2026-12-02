@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 /**
  * An Eloquent model's methods sit in marked sections in a fixed order, each holding one type of method, with
  * constructors named create and Queries statics named by what they answer. The sections and names are in
- * docs/naming/model-sections.md; tools/refactoring/model-sections.php lists every fault and sorts with --fix.
+ * tools/refactoring/naming/model-sections.md; tools/refactoring/model-sections.php lists every fault and sorts with --fix.
  */
 #[TimeLimit(seconds: 60, reason: 'It parses every PHP file of app and domain.')]
 final class ModelSectionsTest extends TestCase

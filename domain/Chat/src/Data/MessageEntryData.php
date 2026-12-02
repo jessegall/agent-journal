@@ -26,7 +26,7 @@ final class MessageEntryData extends Data
         public readonly bool $isReadByViewer,
         public readonly DeliveryStatus $delivery,
         public readonly string|null $deliveryFailure,
-        // The driver the writing agent ran on when it wrote; none for a person, or for a message from before it was kept.
+        // The driver the writing agent ran on when it wrote; none for a user, or for a message from before it was kept.
         public readonly string|null $driverKey,
     ) {}
 }

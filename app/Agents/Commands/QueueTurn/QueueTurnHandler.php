@@ -15,7 +15,8 @@ final readonly class QueueTurnHandler implements CommandHandler
 
     public function handle(QueueTurnCommand $command): void
     {
-        AgentSession::findById($command->request->sessionId)->queueTurn();
+        $session = AgentSession::findById($command->request->sessionId);
+        $session->queueTurn();
         $this->jobs->dispatch(new RunSession($command->request));
     }
 }

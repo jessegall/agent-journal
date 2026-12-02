@@ -59357,7 +59357,7 @@
         "phase": 4,
         "batch": "Processes",
         "consumers": [
-            "docs/naming/direct-file-access-sites.txt"
+            "tools/refactoring/naming/direct-file-access-sites.txt"
         ],
         "ownership_checks": [],
         "detector_dependencies": []
@@ -64188,7 +64188,7 @@
         "phase": 4,
         "batch": "Profiles",
         "consumers": [
-            "docs/designs/account-settings-dialog/index.html"
+            "tools/design-compare/designs/account-settings-dialog/index.html"
         ],
         "ownership_checks": [],
         "detector_dependencies": []
@@ -69512,7 +69512,7 @@
         "phase": 4,
         "batch": "Skills",
         "consumers": [
-            "docs/naming/reviewed-names.txt",
+            "tools/refactoring/naming/reviewed-names.txt",
             "tools/refactoring/layout/baseline-pairs.json",
             "tools/refactoring/layout/baseline/command-pairs.json"
         ],
@@ -70920,7 +70920,7 @@
         "phase": 4,
         "batch": "Supervision",
         "consumers": [
-            "docs/naming/reviewed-names.txt",
+            "tools/refactoring/naming/reviewed-names.txt",
             "tools/refactoring/layout/baseline-pairs.json",
             "tools/refactoring/layout/baseline/command-pairs.json"
         ],
@@ -103168,7 +103168,7 @@
         "phase": 4,
         "batch": "Web",
         "consumers": [
-            "docs/naming/reviewed-names.txt",
+            "tools/refactoring/naming/reviewed-names.txt",
             "tools/refactoring/layout/baseline/routes-normal.json"
         ],
         "ownership_checks": [],

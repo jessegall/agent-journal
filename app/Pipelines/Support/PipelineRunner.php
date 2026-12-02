@@ -16,7 +16,7 @@ use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Container\Container;
 
 /**
- * Runs a pipeline: each step is handed the carried value and the rest, configured middleware first (docs/pipelines.md).
+ * Runs a pipeline: each step is handed the carried value and the rest, configured middleware first.
  * It builds every pipe once per request from the container in hand; a value out of order throws StepOutOfOrder.
  */
 #[Singleton]

@@ -8,7 +8,7 @@ import { dialogTitleIdKey } from "./dialogTitleId";
 /**
  * The shell of a Dialog: a modal dialog named by its title, sized sm, md or lg, with a DialogHeader unless header is
  * off or replaced, the DialogBody in the default slot, and a DialogFooter when the footer slot is given. Without a
- * header it is named by aria-label. Measures: docs/designs/kit-components.md.
+ * header it is named by aria-label.
  */
 const props = withDefaults(
     defineProps<{

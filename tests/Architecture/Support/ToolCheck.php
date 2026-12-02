@@ -20,7 +20,7 @@ final readonly class ToolCheck
     /**
      * The folders a check may read, its own code among them.
      */
-    private const array READ_FOLDERS = ['app', 'domain', 'tools', 'tests', 'database', 'config', 'routes', 'docs/naming'];
+    private const array READ_FOLDERS = ['app', 'domain', 'tools', 'tests', 'database', 'config', 'routes', 'tools/refactoring/naming'];
 
     /**
      * How many seconds after its last change a file's stamp is trusted, past the one-second precision of a

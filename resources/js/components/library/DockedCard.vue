@@ -6,7 +6,7 @@ import IconButton from "./IconButton.vue";
 /**
  * A card pinned to a chat, focusable and labelled with its title, docked: Enter opens the item. It shows its icon,
  * title and subline or the default slot, the trail slot's state, and Open and Undock at the end; it enters with a short
- * rise, none under reduced motion. Measures: docs/designs/kit-components.md.
+ * rise, none under reduced motion.
  */
 withDefaults(
     defineProps<{

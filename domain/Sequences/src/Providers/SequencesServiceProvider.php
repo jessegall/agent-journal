@@ -7,6 +7,7 @@ namespace Domain\Sequences\Providers;
 use App\Records\Contracts\RecordSummaries;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\AskedSequenceRunResolver;
+use Domain\Sequences\Resolvers\NamedSequenceResolver;
 use Domain\Sequences\Support\SequenceRunSummaryProvider;
 use Illuminate\Support\ServiceProvider;
 
@@ -19,6 +20,7 @@ final class SequencesServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(AskedSequenceRunResolver::class);
+        $this->app->scoped(NamedSequenceResolver::class);
     }
 
     public function boot(RecordSummaries $summaries): void

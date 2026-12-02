@@ -7,7 +7,7 @@ import type { TabItem } from "./tabs";
 /**
  * A tab list bound to its panels with the tablist, tab and tabpanel roles: Left and Right move and choose round the
  * ends, Home and End jump. The tabs come as data with a panel slot per key, or as Tab parts in the tabs slot, in the
- * inline, pagehead, filters or toolbar style. Measures: docs/designs/kit-components.md.
+ * inline, pagehead, filters or toolbar style.
  */
 const props = withDefaults(
     defineProps<{

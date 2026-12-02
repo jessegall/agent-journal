@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Renames a class member and its references, or a variable within a folder, file or function, by the rules in
- * docs/naming/renaming-members.md. Strings that spell the old name are listed for checking by hand, never changed.
+ * tools/refactoring/naming/renaming-members.md. Strings that spell the old name are listed for checking by hand, never changed.
  *
  *   php tools/refactoring/rename-member.php method   App\\Core\\Actors\\Support\\ActorIdentity isSameAs matches
  *   php tools/refactoring/rename-member.php property App\\Core\\Actors\\Support\\ActorIdentity kind type

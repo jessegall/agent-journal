@@ -3,7 +3,7 @@ import Icon from "@library/Icon";
 
 /**
  * Where the journal kept a mark in place of a secret: a dashed masked mark with a lock, never dots that look like a
- * value. Measures: docs/designs/request-log.
+ * value.
  */
 </script>
 

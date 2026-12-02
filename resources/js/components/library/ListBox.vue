@@ -5,7 +5,7 @@ import { listBoxActiveKey } from "./listBoxActive";
 /**
  * A list with one active option, driven from a field that keeps the focus: the field passes its keydown to controlKeys,
  * where Down, Up, Home and End move and wrap and Enter chooses, and names the list and the active option (the activeId
- * model) in its aria attributes. Measures: docs/designs/kit-components.md.
+ * model) in its aria attributes.
  */
 withDefaults(defineProps<{ label: string; size?: "popover" | "palette" | "bare" }>(), { size: "popover" });
 

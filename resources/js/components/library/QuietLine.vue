@@ -4,8 +4,7 @@ import type { IconName } from "./Icon.vue";
 
 /**
  * One clickable line in the chat: an icon, its text and a chevron, with bold parts stronger. A line that opens
- * something says whether it is open, turning its chevron a quarter, which stands still under reduced motion. Measures:
- * docs/designs/kit-components.md.
+ * something says whether it is open, turning its chevron a quarter, which stands still under reduced motion.
  */
 withDefaults(
     defineProps<{

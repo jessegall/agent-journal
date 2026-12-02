@@ -7,7 +7,7 @@ import Tooltip from "./Tooltip.vue";
 /**
  * A create action whose second way sits behind a chevron: a main button with its icon and label, and a chevron named
  * More ways to create a <noun> that opens a Menu of the other ways. The hint is the main half's tooltip, and disabled
- * disables both halves. Measures: docs/designs/kit-components.md.
+ * disables both halves.
  */
 defineProps<{
     label: string;

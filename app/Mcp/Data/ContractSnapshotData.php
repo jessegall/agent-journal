@@ -9,7 +9,7 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
- * The MCP contract as docs/mcp/contract-v1.json records it: its version, the protocol versions served, each
+ * The MCP contract as resources/mcp/contract-v1.json records it: its version, the protocol versions served, each
  * discovery profile's tools, the resources and the refusal codes.
  */
 #[MapName(SnakeCaseMapper::class)]

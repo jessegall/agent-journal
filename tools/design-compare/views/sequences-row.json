@@ -5,7 +5,7 @@
     "theme": "dark",
     "pairing": "order",
     "design": {
-        "url": "docs/designs/home-v6/index.html",
+        "url": "tools/design-compare/designs/home-v6/index.html",
         "steps": [
             {
                 "click": "role=button[name='Sequences']"

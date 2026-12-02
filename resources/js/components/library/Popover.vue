@@ -5,7 +5,7 @@ import { ANCHOR_GAP, placeNearAnchor, WINDOW_EDGE } from "@/composables/fixedPla
 /**
  * A labelled, non-modal dialog anchored below or above its anchor, kept inside the window with its own scroll, so
  * nothing around it moves; Escape or a press outside closes it. It is a dialog that takes the focus, or, keeping the
- * focus on its anchor as a combobox's list does, a plain panel. Measures: docs/designs/kit-components.md.
+ * focus on its anchor as a combobox's list does, a plain panel.
  */
 const props = withDefaults(
     defineProps<{
