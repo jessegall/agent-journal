@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Middleware;
+namespace Domain\Tasks\Tests\Middleware;
 
 use App\Access\Contracts\OperationResolver;
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
@@ -18,7 +18,6 @@ use App\Models\Records\AssignmentRecord;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
-use Domain\Rules\RulesDomain;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Contracts\Console\Kernel;
@@ -32,6 +31,7 @@ use Tests\Fixtures\Modules\Notes\Commands\RetainNote\RetainNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RoomNote\RoomNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote\TwoRoomsNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
+use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\ClearsStartRows;
 use Tests\Support\DomainBoot;
@@ -68,7 +68,7 @@ final class RecordReceiptTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(RulesDomain::class, TasksDomain::class);
+        return [...DomainBoot::withRequirements(TasksDomain::class), ...DomainBoot::requiredBy(NotesDomain::class)];
     }
 
     public function test_a_write_with_a_key_runs_once_and_a_repeat_returns_its_result_without_the_handler(): void

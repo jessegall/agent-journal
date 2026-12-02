@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Middleware;
+namespace Domain\Tasks\Tests\Middleware;
 
 use App\Bus\CommandCall;
 use App\Bus\CommandMiddleware\RunInTransaction;
@@ -26,7 +26,6 @@ use App\Bus\Values\TransactionOptions;
 use App\Support\ActiveEventUnits;
 use App\Support\StackTransaction;
 use Closure;
-use Domain\Rules\RulesDomain;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -57,6 +56,7 @@ use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Events\NoteAudited;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteQuotaReached;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
+use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\Bus\KeptListenerFailures;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\DomainBoot;
@@ -103,7 +103,7 @@ final class RunInTransactionTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(RulesDomain::class, TasksDomain::class);
+        return [...DomainBoot::withRequirements(TasksDomain::class), ...DomainBoot::requiredBy(NotesDomain::class)];
     }
 
     public function test_a_command_commits_in_its_isolation_and_a_repeatable_read_command_gets_its_own(): void

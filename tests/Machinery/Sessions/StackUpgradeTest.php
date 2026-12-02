@@ -6,11 +6,9 @@ namespace Tests\Machinery\Sessions;
 
 use App\Models\Agents\AgentStackRow;
 use App\Sessions\States\Support\SessionStateLifecycle;
+use App\Support\DomainRegistry;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
-use Domain\Memory\MemoryDomain;
-use Domain\Rules\RulesDomain;
-use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -25,11 +23,11 @@ final class StackUpgradeTest extends TestCase
     use RefreshHookDatabase;
 
     /**
-     * Rules and Memory, whose states every session opens with above the root.
+     * Every installed domain, so the states the domains give every session above the root are added.
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(RulesDomain::class, MemoryDomain::class);
+        return DomainRegistry::installedClasses(dirname(__DIR__, 3));
     }
 
     public function test_a_stack_without_its_root_and_base_states_gains_them_and_keeps_its_frames(): void
