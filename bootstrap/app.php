@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Http\Middleware\Agents\AuthenticateAgent;
 use App\Http\Middleware\Agents\ReadRequestKey;
 use App\Http\Middleware\AuthenticateUser;
-use App\Http\Middleware\MeasureReads;
+use App\Http\Middleware\RecordRequests;
 use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Http\Middleware\Web\ReadIdempotencyKey;
 use App\Http\Middleware\Web\RequireCheck;
@@ -33,7 +33,9 @@ return Application::configure(basePath: dirname(__DIR__))
     // Listeners are registered once, by App\Providers\DomainEventServiceProvider, through its checks.
     ->withEvents(discover: false)
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prepend(MeasureReads::class);
+        // Every request is timed and its reads counted and, after its response, kept in the rolling request log; it
+        // wraps all the rest.
+        $middleware->prepend(RecordRequests::class);
         // The app listens on 127.0.0.1 only, so whatever forwards to it is the server's own HTTPS proxy.
         $middleware->trustProxies(at: '*');
         // An agent call is authenticated before it is throttled: the MCP rate limit counts per agent session.

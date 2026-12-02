@@ -80,11 +80,11 @@ describe("AgentToolLog panel", () => {
 
         expect(line.attributes("aria-expanded")).toBe("true");
         expect(reads[1]).toEqual({ key: "web.agent-tool-call", input: { agentId: "agent-1", callId: "call-1" } });
-        const json = panel.get('[data-tool-call-json="arguments"]');
+        const json = panel.get('[data-json-view="arguments"]');
         expect(json.text()).toBe('{  "task": 7}');
         expect(json.get('[data-json-piece="key"]').text()).toBe('"task"');
         expect(json.get('[data-json-piece="number"]').classes()).toContain("text-sx-num");
-        expect(panel.get('[data-tool-call-json="answer"] [data-json-piece="literal"]').text()).toBe("true");
+        expect(panel.get('[data-json-view="answer"] [data-json-piece="literal"]').text()).toBe("true");
 
         await line.trigger("click");
         expect(panel.find("[data-tool-call-detail]").exists()).toBe(false);

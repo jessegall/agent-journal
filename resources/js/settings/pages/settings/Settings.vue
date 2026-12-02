@@ -16,6 +16,7 @@ import Toggle from "@library/Toggle";
 import { useListQuery } from "@library/useListQuery";
 import { reset, save, settings as settingsRoute, switchMethod } from "@generated/routes/settings";
 import type { SettingRowView, SettingsGroupView, SettingsPage } from "@library/CoreTypes";
+import RequestLogReader from "./partials/RequestLogReader.vue";
 
 /**
  * Settings as a list and a reader: each group a row, On or Off for a switched one, and the chosen group's settings
@@ -30,7 +31,12 @@ const { visit } = useListQuery();
 
 setLayoutProps({ title: "Settings" });
 
-const chosen = computed(() => props.groups.find((group) => group.key === props.section) ?? props.groups[0] ?? null);
+// The request log is no settings group: its section reads the log beside the list.
+const REQUEST_LOG = "request-log";
+const isRequestLog = computed(() => props.section === REQUEST_LOG);
+const chosen = computed(() =>
+    isRequestLog.value ? null : (props.groups.find((group) => group.key === props.section) ?? props.groups[0] ?? null),
+);
 
 // The journal's name is the row the design shows under General.
 const NAME_SETTING = "display_name";
@@ -69,7 +75,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
     <ListReaderLayout
         :narrow-shows="section ? 'reader' : 'list'"
         :back="{ href: settingsRoute.url(), label: 'Settings' }"
-        reader-width="settings"
+        :reader-width="isRequestLog ? 'unrestricted' : 'settings'"
     >
         <template #top>
             <PageHeader title="Settings" />
@@ -111,10 +117,27 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                     </template>
                 </ul>
                 </template>
+                <GroupLabel class="px-3 pt-3 pb-1">Diagnostics</GroupLabel>
+                <ul role="list">
+                    <li>
+                        <ListRow
+                            variant="two"
+                            opens
+                            :selected="isRequestLog"
+                            data-setting-group="request-log"
+                            @click="visit({ section: REQUEST_LOG })"
+                        >
+                            <template #title>Request log</template>
+                            <template #subline>The newest requests the journal served</template>
+                            <template #trail><StateBadge label="Recording" tone="good" /></template>
+                        </ListRow>
+                    </li>
+                </ul>
             </template>
         </template>
         <template #reader>
-            <template v-if="chosen">
+            <template v-if="isRequestLog"><RequestLogReader /></template>
+            <template v-else-if="chosen">
                 <section class="space-y-3 p-4" :data-setting-reader="chosen.key">
                     <header class="flex items-start gap-3">
                         <div class="flex-1">
