@@ -53,6 +53,6 @@ final class CreatePlanRequest extends FormRequest
 
     public function type(): PlanType
     {
-        return $this->enum('type', PlanType::class) ?? PlanType::Build;
+        return $this->enum('type', PlanType::class, PlanType::Build);
     }
 }

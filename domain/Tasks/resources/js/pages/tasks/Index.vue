@@ -57,7 +57,7 @@ function queryOf(filters: TaskFiltersData): Record<string, string | number> {
     return query;
 }
 
-const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?? "") !== "";
+const isFiltered = () => props.filters.state !== undefined || (props.filters.q !== null && props.filters.q !== "");
 </script>
 
 <template>
@@ -150,7 +150,12 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
         </template>
         <template #reader>
             <template v-if="reader"><TaskReader :key="reader.task.number" :view="reader" /></template>
-            <template v-else><ReaderStart icon="todos" title="Tasks" text="A task is one piece of work, for you or an agent. Choose one to read it." /></template>
+            <template v-else
+                ><ReaderStart
+                    icon="todos"
+                    title="Tasks"
+                    text="A task is one piece of work, for you or an agent. Choose one to read it."
+            /></template>
         </template>
     </ListReaderLayout>
 </template>

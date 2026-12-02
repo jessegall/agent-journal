@@ -37,7 +37,7 @@ const ENDINGS = computed(() =>
         { key: "block", term: "Blocked because", text: task.value.blockReason },
         { key: "result", term: "Result", text: task.value.resultNote },
         { key: "cancel", term: "Cancelled because", text: task.value.cancelReason },
-    ].filter((ending) => (ending.text ?? "") !== ""),
+    ].filter((ending) => ending.text !== undefined && ending.text !== ""),
 );
 
 function numbersOf(items: TaskWaitItemData[]): string[] {

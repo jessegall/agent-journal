@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router, setLayoutProps } from "@inertiajs/vue3";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import Button from "@library/Button";
 import CreationDialog from "@library/CreationDialog";
 import EmptyState from "@library/EmptyState";
@@ -56,6 +56,10 @@ function rowsOf(list: LibraryList | null | undefined, kind: Shown["kind"]): Show
 
 // A read that went on from a cursor adds its rows to the ones shown; any other read shows its own.
 const rows = ref<Shown[]>([...rowsOf(props.documents, "doc"), ...rowsOf(props.reports, "report")]);
+// A search that found nothing, which offers to clear itself.
+const isEmptySearch = computed(
+    () => rows.value.length === 0 && props.filters.query !== null && props.filters.query !== "",
+);
 watch(
     () => [props.documents, props.reports] as const,
     ([documents, reports]) => {
@@ -147,7 +151,7 @@ function isOpen(item: Shown): boolean {
             </PageHeader>
         </template>
         <template #list>
-            <template v-if="rows.length === 0 && (filters.query ?? '') !== ''">
+            <template v-if="isEmptySearch">
                 <EmptyState :title="`Nothing matches &quot;${filters.query}&quot;.`">
                     <Button size="small" @click="visit({ query: null, after: null })">Clear search</Button>
                 </EmptyState>
