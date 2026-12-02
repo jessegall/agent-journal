@@ -39,7 +39,7 @@ final class WriteNoteState extends AgentState implements DurableState
 
         yield from $event->marked;
 
-        if ($event->asksForGuide) {
+        if ($event->requestsForGuide) {
             yield new GuideNoteState();
         }
     }

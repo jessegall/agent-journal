@@ -24,7 +24,7 @@ enableAutoUnmount(afterEach);
 
 const { default: ChatTabs } = await import("./ChatTabs.vue");
 const { useOpenChats } = await import("../../../composables/useOpenChats");
-const { requestNewChat } = await import("../../../composables/useChatBarAsks");
+const { requestNewChat } = await import("../../../composables/useChatBarRequests");
 
 function agentWithChat(id: string, name: string, sessionState = "idle"): AgentOptionData {
     return {

@@ -12,7 +12,7 @@ import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat
 import { agentStateOf, driverOf } from "../../../sessionLooks";
 import { useOpenChats } from "../../../composables/useOpenChats";
 import ConversationMenu from "./ConversationMenu.vue";
-import { onChatChoiceRequest, onNewChatRequest } from "../../../composables/useChatBarAsks";
+import { onChatChoiceRequest, onNewChatRequest } from "../../../composables/useChatBarRequests";
 import { chooseChat } from "../../../chatChoice";
 import { router } from "@inertiajs/vue3";
 import { newChat } from "@generated/routes/chat";

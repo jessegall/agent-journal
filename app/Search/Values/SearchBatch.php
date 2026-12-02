@@ -85,7 +85,7 @@ final readonly class SearchBatch
         foreach ($matches as $match) {
             $identity = $match->identity($query->sourceKey());
 
-            if (! $query->asks($identity)) {
+            if (! $query->requests($identity)) {
                 throw SearchBatchInvalid::notRequested($identity->key());
             }
         }

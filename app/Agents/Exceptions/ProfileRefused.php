@@ -36,7 +36,7 @@ final class ProfileRefused extends RuntimeException implements CommandRefusal
         return new self('The agent runs a profile revision that was retired, so it takes no new turn. End its session and start a new one.');
     }
 
-    public static function asksUser(): self
+    public static function requestsUser(): self
     {
         return new self("the account start's settings would make the driver ask a user: it is not started");
     }

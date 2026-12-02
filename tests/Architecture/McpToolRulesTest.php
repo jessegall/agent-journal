@@ -79,7 +79,7 @@ final class McpToolRulesTest extends TestCase
         $this->assertNoResults($this->forbiddenUsesIn($this->mcpFiles()));
     }
 
-    public function test_every_tool_extends_a_journal_base_has_a_snake_case_name_and_asks_no_caller_identity(): void
+    public function test_every_tool_extends_a_journal_base_has_a_snake_case_name_and_requests_no_caller_identity(): void
     {
         // A tool is built the way an agent's call builds it, so its schema reads what that call binds.
         $this->journal->actAsAgentIds('agent', 'session');
