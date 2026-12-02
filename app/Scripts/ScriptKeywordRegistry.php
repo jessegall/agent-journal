@@ -103,12 +103,7 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
 
     public function statement(ScriptKeywordDefinition $keyword): ScriptStatement
     {
-        if ($keyword->implementation === null
-            || ! $this->reflectors->isSubclassOf($keyword->implementation, ScriptStatement::class)) {
-            throw ScriptDefinitionRefused::invalidKeyword($keyword->token);
-        }
-
-        return $this->container->make($keyword->implementation);
+        return $this->implementationOf($keyword, ScriptStatement::class);
     }
 
     /**
@@ -141,12 +136,7 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
 
     public function trigger(ScriptKeywordDefinition $keyword): ScriptTrigger
     {
-        if ($keyword->implementation === null
-            || ! $this->reflectors->isSubclassOf($keyword->implementation, ScriptTrigger::class)) {
-            throw ScriptDefinitionRefused::invalidKeyword($keyword->token);
-        }
-
-        return $this->container->make($keyword->implementation);
+        return $this->implementationOf($keyword, ScriptTrigger::class);
     }
 
     private function assertPorts(ScriptKeywordDefinition $keyword): void
@@ -156,5 +146,30 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
         if ($ports === [] || count(array_unique($ports)) !== count($ports)) {
             throw ScriptDefinitionRefused::invalidKeyword($keyword->token);
         }
+    }
+
+    /**
+     * The keyword's implementation made from the container, refused unless it is of the type the caller runs.
+     *
+     * @template TImplementation of object
+     *
+     * @param  class-string<TImplementation>  $type
+     * @return TImplementation
+     *
+     * @throws ScriptDefinitionRefused
+     */
+    private function implementationOf(ScriptKeywordDefinition $keyword, string $type): object
+    {
+        if ($keyword->implementation === null || ! $this->reflectors->isSubclassOf($keyword->implementation, $type)) {
+            throw ScriptDefinitionRefused::invalidKeyword($keyword->token);
+        }
+
+        $implementation = $this->container->make($keyword->implementation);
+
+        if (! $implementation instanceof $type) {
+            throw ScriptDefinitionRefused::invalidKeyword($keyword->token);
+        }
+
+        return $implementation;
     }
 }
