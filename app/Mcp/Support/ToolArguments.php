@@ -150,8 +150,8 @@ final readonly class ToolArguments
 
         try {
             return $type::from($argument);
-        } catch (CannotCreateData) {
-            throw ToolArgumentInvalid::for($name, "an object of {$type}'s fields");
+        } catch (CannotCreateData $unreadable) {
+            throw ToolArgumentInvalid::for($name, "an object of {$type}'s fields", $unreadable);
         }
     }
 

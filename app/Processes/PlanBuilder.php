@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Access\Values\ShellNode;
+use App\CommandRules\Enums\BuiltinCommand;
 use App\CommandRules\Enums\NodeType;
 use App\CommandRules\Enums\ParseOutcome;
 use App\CommandRules\Enums\StepType;
@@ -25,21 +26,6 @@ use App\Values\Word;
  */
 final class PlanBuilder
 {
-    /**
-     * Builtins that change or read the shell's own context, run inside it rather than as a program.
-     */
-    private const array BUILTINS = [
-        'cd',
-        'pwd',
-        'export',
-        'unset',
-        ':',
-        'true',
-        'false',
-        'echo',
-        'printf',
-    ];
-
     private const array SHELLS = [
         'sh' => ShellDialect::Sh,
         'bash' => ShellDialect::Bash,
@@ -162,7 +148,9 @@ final class PlanBuilder
             return $this->shell($node, $context, $argv, $redirects, $children, self::SHELLS[basename($program)]);
         }
 
-        $type = in_array($program, self::BUILTINS, true) && ! self::printsToAFile($program, $redirects)
+        $builtin = BuiltinCommand::tryFrom($program ?? '');
+
+        $type = $builtin !== null && ! self::printsToAFile($builtin, $redirects)
             ? StepType::Builtin
             : StepType::Command;
 
@@ -327,9 +315,9 @@ final class PlanBuilder
      *
      * @param  list<PlanRedirect>  $redirects
      */
-    private static function printsToAFile(string|null $program, array $redirects): bool
+    private static function printsToAFile(BuiltinCommand $builtin, array $redirects): bool
     {
-        return in_array($program, ['echo', 'printf'], true) && $redirects !== [];
+        return $builtin->printsWords() && $redirects !== [];
     }
 
     /**

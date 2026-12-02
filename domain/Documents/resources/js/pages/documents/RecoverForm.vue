@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Input from "@library/Input";
 import { useForm } from "@inertiajs/vue3";
+import { recoverDraft } from "@generated/routes/documents";
 import type { RecoverDraftPartData } from "@generated/types/documents";
 import Button from "@library/Button";
 import FormErrors from "@library/FormErrors";
@@ -19,7 +20,7 @@ const form = useForm({
 });
 
 function recover(): void {
-    form.post(`/documents/docs/${props.number}/recover`, {
+    form.post(recoverDraft.url(props.number), {
         preserveScroll: true,
         ...formSendingHooks(),
     });

@@ -30,6 +30,17 @@ enum BuiltinCommand: string
     case Printf = 'printf';
 
     /**
+     * Whether the builtin prints its words, so a run that sends them to a file is a real command and not a builtin.
+     */
+    public function printsWords(): bool
+    {
+        return match ($this) {
+            self::Echo, self::Printf => true,
+            default => false,
+        };
+    }
+
+    /**
      * @return class-string<Pipe>
      */
     public function pipe(): string

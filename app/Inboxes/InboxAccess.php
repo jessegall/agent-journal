@@ -55,7 +55,7 @@ final readonly class InboxAccess
         try {
             $this->actors->get($member);
         } catch (ActorUnavailable $missing) {
-            throw InvalidInboxMembers::unknownMember($member->text());
+            throw InvalidInboxMembers::unknownMember($member->text(), $missing);
         }
     }
 
