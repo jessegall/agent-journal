@@ -447,13 +447,13 @@ final readonly class MarkdownText
      */
     private static function withSafeLinks(string $html): string
     {
-        $html = (string) preg_replace(
+        $imagesAsLinks = (string) preg_replace(
             '/<img src="([^"]*)" alt="([^"]*)"[^>]*>/',
             '<a href="$1" rel="noopener noreferrer">$2</a>',
             $html,
         );
 
-        return (string) preg_replace('/<a href="/', '<a rel="noopener noreferrer" href="', $html);
+        return (string) preg_replace('/<a href="/', '<a rel="noopener noreferrer" href="', $imagesAsLinks);
     }
 
     /**

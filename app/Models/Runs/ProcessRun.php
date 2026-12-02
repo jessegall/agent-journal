@@ -615,7 +615,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
      */
     public static function findIdsOfActor(string $actorId): Builder
     {
-        return self::query()->withoutGlobalScopes()->ofActorId($actorId)->select('id');
+        return self::query()->acrossActors()->ofActorId($actorId)->select('id');
     }
 
     /**
@@ -652,7 +652,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
      */
     public static function hasUnfinishedOfActor(string $actorId): bool
     {
-        return self::query()->withoutGlobalScopes()->ofActorId($actorId)->unfinished()->exists();
+        return self::query()->acrossActors()->ofActorId($actorId)->unfinished()->exists();
     }
 
     /**

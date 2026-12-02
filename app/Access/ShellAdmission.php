@@ -89,6 +89,8 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     ): Admission {
         $tree = $this->syntax->parse($line, $dialect);
 
+        $admitting = $context;
+
         if ($this->currentProject->selection()->isForUnassignedAgent()) {
             $sessionId = $this->stack->target()->sessionId;
 
@@ -102,7 +104,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             }
 
             $scratch = $this->sessionPolicies->policyFor($sessionId)->execution->folderOf(null);
-            $context = $context->inScratch($scratch);
+            $admitting = $context->inScratch($scratch);
         }
 
         $actor = $this->actors->actor();
@@ -110,7 +112,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $earlier = ProcessRun::query()->ownedBy($actor)->ofAdmission($requestKey)->first();
 
         if ($earlier !== null) {
-            return $this->repeated($earlier, $tree, $line, $context, $actor);
+            return $this->repeated($earlier, $tree, $line, $admitting, $actor);
         }
 
         if ($tree->outcome !== ParseOutcome::Complete) {
@@ -123,8 +125,8 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         try {
             // Made here, inside the try: making the classifier reads the project rules, and an unreadable rule store
             // refuses the line instead of failing the admission itself.
-            $classification = ($this->classifier)()->classify($tree, $context);
-            $refusal = $this->firstRefusal($tree, $classification, $context, $actor);
+            $classification = ($this->classifier)()->classify($tree, $admitting);
+            $refusal = $this->firstRefusal($tree, $classification, $admitting, $actor);
         } catch (ClassificationUnavailable $unavailable) {
             return $this->failed(AdmissionRefusalCode::ClassificationUnavailable, $tree, $unavailable);
         } catch (CommandRuleConflict $conflict) {
@@ -136,7 +138,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         }
 
         try {
-            return $this->admitted($tree, $classification, $context, $actor, $requestKey);
+            return $this->admitted($tree, $classification, $admitting, $actor, $requestKey);
         } catch (ExecutionPlanRefused $refused) {
             $correction = AgentText::of('core.shell.dynamic_words');
 

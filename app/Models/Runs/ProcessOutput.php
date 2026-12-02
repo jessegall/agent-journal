@@ -126,7 +126,7 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
      */
     public static function findNewestOfActor(string $actorId): self|null
     {
-        return self::query()->withoutGlobalScopes()->ofActor($actorId)->newestNumberFirst()->first();
+        return self::query()->acrossProjects()->ofActor($actorId)->newestNumberFirst()->first();
     }
 
     public static function findByNumber(int $number): self|null
@@ -141,7 +141,7 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
      */
     public static function findNumberedRunIds(): Builder
     {
-        return self::query()->withoutGlobalScopes()->select('process_run_id');
+        return self::query()->acrossProjects()->select('process_run_id');
     }
 
     // ----------[ Scopes ]----------
