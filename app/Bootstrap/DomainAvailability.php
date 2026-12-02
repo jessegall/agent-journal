@@ -8,7 +8,7 @@ use App\Bootstrap\Contracts\Domains\DomainAvailability as DomainAvailabilityCont
 use App\Bootstrap\Exceptions\DomainNotFound;
 use App\Exceptions\SettingsUnavailable;
 use App\Settings\Contracts\SettingsSnapshot;
-use App\Settings\CurrentSettingsResolver;
+use App\Settings\CurrentSettingsLookup;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\DisabledSettingsGroup;
 use App\Settings\Exceptions\SettingStorageInvalid;
@@ -26,7 +26,7 @@ final readonly class DomainAvailability implements DomainAvailabilityContract
         private DomainRegistry $domains,
         private DomainSwitches $switches,
         private SettingRegistry $settings,
-        private CurrentSettingsResolver $currentSettings,
+        private CurrentSettingsLookup $currentSettings,
     ) {}
 
     /**

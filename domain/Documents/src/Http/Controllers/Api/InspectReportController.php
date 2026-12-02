@@ -6,7 +6,7 @@ namespace Domain\Documents\Http\Controllers\Api;
 
 use App\Support\RecordReference;
 use Domain\Documents\Api\InspectReportPayload;
-use Domain\Documents\Contracts\Reports\ReportResolver;
+use Domain\Documents\Contracts\Reports\ReportLookup;
 use Domain\Documents\Data\RecordInspection;
 
 /**
@@ -14,7 +14,7 @@ use Domain\Documents\Data\RecordInspection;
  */
 final readonly class InspectReportController
 {
-    public function __invoke(InspectReportPayload $call, ReportResolver $reports): RecordInspection
+    public function __invoke(InspectReportPayload $call, ReportLookup $reports): RecordInspection
     {
         return $reports->inspect(RecordReference::number($call->number));
     }

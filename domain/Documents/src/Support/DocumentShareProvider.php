@@ -14,7 +14,7 @@ use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
-use Domain\Comments\Contracts\PublicCommentResolver;
+use Domain\Comments\Contracts\PublicCommentLookup;
 use Domain\Documents\Concerns\SharesPublishedRecords;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
@@ -27,7 +27,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
 {
     use SharesPublishedRecords;
 
-    public function __construct(private PublicCommentResolver $comments) {}
+    public function __construct(private PublicCommentLookup $comments) {}
 
     public function canDisclose(RecordIdentity $record): bool
     {

@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\TaskActivityResolver;
+use Domain\Tasks\Contracts\TaskActivityLookup;
 use Domain\Tasks\Data\TaskTransition;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRunOfAnotherActor;
@@ -97,7 +97,7 @@ final class BlockTaskTest extends TestCase
         $this->runCommand(new BlockTaskCommand($task->id, 1, 'Waits for the schema.'));
         $this->runCommand(new StartTaskCommand($task->id));
 
-        $history = $this->app->make(TaskActivityResolver::class)->historyOf($task->id, null, 10);
+        $history = $this->app->make(TaskActivityLookup::class)->historyOf($task->id, null, 10);
 
         $this->assertSame(
             [

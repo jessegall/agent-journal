@@ -6,7 +6,7 @@ namespace Tests\Unit\Links;
 
 use App\Exceptions\UnknownLinkType;
 use App\Models\Records\Link;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Records\Exceptions\InvalidRecordIdentity;
 use App\Support\RecordIdentity;
 use Illuminate\Support\Str;
@@ -30,8 +30,8 @@ final class RecordLinksTest extends TestCase
         new RecordIdentity('App\\Models\\Agents\\Agent', (string) Str::ulid());
     }
 
-    private function records(): RecordResolver
+    private function records(): RecordLookup
     {
-        return $this->app->make(RecordResolver::class);
+        return $this->app->make(RecordLookup::class);
     }
 }

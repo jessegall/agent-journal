@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes\Comments;
 
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\RecordReference;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;
@@ -39,7 +39,7 @@ final class LocationGetTest extends GuardedRouteEntryTestCase
         );
 
         $reference = "doc {$document->number}";
-        $target = $journal->service(RecordResolver::class)->identify(RecordReference::parse($reference));
+        $target = $journal->service(RecordLookup::class)->identify(RecordReference::parse($reference));
         $commentId = $journal->run(new PostCommentCommand($target, 'Is this still open?', (string) Str::uuid()));
 
         return RouteCall::as(Caller::User)->query(['target' => $reference, 'comment' => $commentId]);

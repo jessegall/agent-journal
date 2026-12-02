@@ -34,7 +34,7 @@ final readonly class SettingsWriter
         private CommandTransaction $transaction,
         private SettingRegistry $registry,
         private SettingCodec $codec,
-        private SettingsResolver $resolver,
+        private SettingsLookup $resolver,
         private AnswerFrames $answers,
     ) {}
 

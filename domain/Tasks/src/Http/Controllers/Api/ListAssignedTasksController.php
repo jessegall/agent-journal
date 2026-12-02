@@ -6,7 +6,7 @@ namespace Domain\Tasks\Http\Controllers\Api;
 
 use App\Support\NumberedPage;
 use Domain\Tasks\Api\ListAssignedTasksPayload;
-use Domain\Tasks\Contracts\TaskResolver;
+use Domain\Tasks\Contracts\TaskLookup;
 use Domain\Tasks\Data\AssignedTaskListData;
 use Domain\Tasks\Data\TaskFilters;
 use Domain\Tasks\Enums\TaskStatus;
@@ -16,7 +16,7 @@ use Domain\Tasks\Enums\TaskStatus;
  */
 final readonly class ListAssignedTasksController
 {
-    public function __invoke(ListAssignedTasksPayload $call, TaskResolver $tasks): AssignedTaskListData
+    public function __invoke(ListAssignedTasksPayload $call, TaskLookup $tasks): AssignedTaskListData
     {
         $filters = new TaskFilters(
             search: $call->search,

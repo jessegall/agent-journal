@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Commands;
 use App\Bus\Contracts\CommandBus;
 use App\Exceptions\ProcessRunOfAnotherActor;
 use App\Models\Access\User;
-use App\Processes\Contracts\ProcessRunResolver;
+use App\Processes\Contracts\ProcessRunLookup;
 use App\Support\ActorReference;
 use Domain\Tasks\Commands\RunTaskCheck\RunTaskCheckCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
@@ -96,7 +96,7 @@ final class RunTaskCheckTest extends TestCase
      */
     private function actorsAre(array $actors): void
     {
-        $this->app->instance(ProcessRunResolver::class, new readonly class($actors) implements ProcessRunResolver
+        $this->app->instance(ProcessRunLookup::class, new readonly class($actors) implements ProcessRunLookup
         {
             /**
              * @param  array<string, ActorReference>  $actors

@@ -17,13 +17,13 @@ use App\Profiles\Data\ProfileDefinition;
 use App\Profiles\Data\ScriptDiff;
 use App\Profiles\Enums\ProfileChangeType;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
-use App\Profiles\PolicyResolver;
+use App\Profiles\PolicyLookup;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProposedProfile;
 use App\Scripts\Contracts\ScriptCompilation;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptSource;
-use App\Sessions\Contracts\ProfileResolver;
+use App\Sessions\Contracts\ProfileLookup;
 use App\Support\ActorReference;
 
 /**
@@ -33,8 +33,8 @@ use App\Support\ActorReference;
 final readonly class ActivateProfilesHandler implements CommandHandler
 {
     public function __construct(
-        private PolicyResolver $resolver,
-        private ProfileResolver $profiles,
+        private PolicyLookup $resolver,
+        private ProfileLookup $profiles,
         private PolicyCatalogue $catalogue,
         private ScriptCompilation $scripts,
     ) {}

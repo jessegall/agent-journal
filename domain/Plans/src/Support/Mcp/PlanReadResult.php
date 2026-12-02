@@ -10,7 +10,7 @@ use App\Mcp\Contracts\TextFields;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
-use Domain\Plans\Contracts\PlanResolver;
+use Domain\Plans\Contracts\PlanLookup;
 use Domain\Plans\Data\PhaseDetails;
 use Domain\Plans\Data\PlanDetails;
 
@@ -28,7 +28,7 @@ final readonly class PlanReadResult
     private const int INLINE_TEXT_BYTES = 600;
 
     public function __construct(
-        private PlanResolver $plans,
+        private PlanLookup $plans,
         private Continuations $continuations,
         private TextFields $fields,
     ) {}

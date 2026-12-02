@@ -7,8 +7,8 @@ namespace Domain\Documents\Http\View;
 use App\Navigation\Contracts\DraftProducers;
 use App\Projects\Data\ProjectOwner;
 use App\Projects\ProjectRowLabel;
-use Domain\Documents\Contracts\Documents\DocumentResolver;
-use Domain\Documents\Contracts\Reports\ReportResolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Contracts\Reports\ReportLookup;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;
@@ -46,10 +46,10 @@ final class DocumentsPage extends Data
     public function __construct(
         // ----------[ Dependencies ]----------
 
-        #[Hidden, FromContainer(DocumentResolver::class)]
-        public readonly DocumentResolver $documentResolver,
-        #[Hidden, FromContainer(ReportResolver::class)]
-        public readonly ReportResolver $reportResolver,
+        #[Hidden, FromContainer(DocumentLookup::class)]
+        public readonly DocumentLookup $documentResolver,
+        #[Hidden, FromContainer(ReportLookup::class)]
+        public readonly ReportLookup $reportResolver,
         #[Hidden, FromContainer(ProjectRowLabel::class)]
         public readonly ProjectRowLabel $projectLabels,
         #[Hidden, FromContainer(DraftProducers::class)]

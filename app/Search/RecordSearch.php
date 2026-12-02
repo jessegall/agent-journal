@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Search;
 
 use App\Exceptions\StatementTimedOut;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Search\Contracts\RecordSearch as RecordSearchContract;
 use App\Search\Data\BufferedHit;
 use App\Search\Data\DeclaredSearchable;
@@ -70,7 +70,7 @@ final readonly class RecordSearch implements RecordSearchContract
     public function __construct(
         private SearchSources $eligibility,
         private SearchStates $states,
-        private RecordResolver $records,
+        private RecordLookup $records,
         private SearchDiagnostics $diagnostics,
         private Container $container,
     ) {}

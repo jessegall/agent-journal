@@ -12,7 +12,7 @@ use App\Models\Runs\ProcessRun;
 use App\Processes\Commands\RevokeRunOutcomeAccess\RevokeRunOutcomeAccessCommand;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
-use App\Processes\Resolvers\Support\RunOutcomeSummaries;
+use App\Processes\Lookups\Support\RunOutcomeSummaries;
 use App\Processes\RunOutcomes;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Shelf;
 
-use App\Records\Contracts\CountResolver;
+use App\Records\Contracts\CountLookup;
 
-final readonly class CountedShelves implements CountResolver
+final readonly class CountedShelves implements CountLookup
 {
     public function __construct(private ReaderCalls $calls) {}
 

@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Api;
 use App\Actors\Contracts\CurrentActor;
 use App\Api\Assignments\ListAutoAssignmentsPayload;
 use App\Assignments\Contracts\AutoAssignmentAccess;
-use App\Assignments\Contracts\AutoAssignmentResolver;
+use App\Assignments\Contracts\AutoAssignmentLookup;
 use App\Assignments\Data\AutoAssignmentPageData;
 use App\Support\ActorReference;
 use App\Support\IdListPage;
@@ -21,7 +21,7 @@ final readonly class ListAutoAssignmentsController
         ListAutoAssignmentsPayload $call,
         CurrentActor $actors,
         AutoAssignmentAccess $access,
-        AutoAssignmentResolver $assignments,
+        AutoAssignmentLookup $assignments,
     ): AutoAssignmentPageData {
         $actor = ActorReference::fromStored($call->actorType, strtolower($call->actorId));
         $access->assertCanRead($actors->actor(), $actor);

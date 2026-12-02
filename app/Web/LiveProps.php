@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Web;
 
-use App\Actors\Contracts\CurrentUserResolver;
+use App\Actors\Contracts\CurrentUserLookup;
 use App\Actors\CurrentUser;
 use App\Web\Attributes\Live;
 use App\Web\Data\LiveListeners;
@@ -21,7 +21,7 @@ use Spatie\LaravelData\Data;
  */
 final readonly class LiveProps
 {
-    public function __construct(private CurrentUserResolver $users, private ResponseFactory $inertia) {}
+    public function __construct(private CurrentUserLookup $users, private ResponseFactory $inertia) {}
 
     /**
      * A prop read on every visit that does not leave it out.

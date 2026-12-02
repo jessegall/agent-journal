@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Api\Assignments\UnassignRecordPayload;
 use App\Assignments\Commands\UnassignRecord\UnassignRecordCommand;
-use App\Assignments\Contracts\AssigneeResolver;
+use App\Assignments\Contracts\AssigneeLookup;
 use App\Assignments\Data\AssignmentResultData;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
@@ -20,7 +20,7 @@ final readonly class UnassignRecordController
     public function __invoke(
         UnassignRecordPayload $call,
         CommandBus $commands,
-        AssigneeResolver $assignees,
+        AssigneeLookup $assignees,
     ): AssignmentResultData {
         $assignmentChange = $commands->run(new UnassignRecordCommand($call->record(), $call->expected()));
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Sharing\Concerns;
 
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
 
@@ -13,7 +13,7 @@ use App\Support\RecordReference;
  */
 trait ReadsShareRoot
 {
-    public function shareRoot(RecordResolver $records): RecordIdentity
+    public function shareRoot(RecordLookup $records): RecordIdentity
     {
         return $records->identify(RecordReference::parse($this->rootReference()));
     }

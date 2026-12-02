@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Api\Text\ReadTextVersionPayload;
 use App\Data\Pages\TextVersionSummary;
-use App\Reads\Contracts\TextResolver;
-use App\Records\Contracts\RecordResolver;
+use App\Reads\Contracts\TextLookup;
+use App\Records\Contracts\RecordLookup;
 use App\Support\RecordReference;
 
 /**
@@ -17,8 +17,8 @@ final readonly class ReadTextVersionController
 {
     public function __invoke(
         ReadTextVersionPayload $call,
-        TextResolver $text,
-        RecordResolver $records,
+        TextLookup $text,
+        RecordLookup $records,
     ): TextVersionSummary {
         return $text->version($records->identify(RecordReference::parse($call->target)), $call->version);
     }

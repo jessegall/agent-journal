@@ -6,7 +6,7 @@ namespace Domain\Reminders\Http\View;
 
 use Domain\Reminders\Data\ReminderList;
 use Domain\Reminders\Http\Requests\RemindersRequest;
-use Domain\Reminders\Resolvers\Support\ReminderReader;
+use Domain\Reminders\Lookups\Support\ReminderReader;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\View;
 
-use App\Records\Contracts\RecordResolver;
-use App\Sharing\Contracts\ShareStatusResolver;
+use App\Records\Contracts\RecordLookup;
+use App\Sharing\Contracts\ShareStatusLookup;
 use App\Support\MarkdownText;
 use App\Support\RecordReference;
-use Domain\Comments\Contracts\CommentResolver;
+use Domain\Comments\Contracts\CommentLookup;
 use Domain\Comments\Data\RecordCommentsPartData;
-use Domain\Documents\Contracts\Reports\ReportResolver;
+use Domain\Documents\Contracts\Reports\ReportLookup;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Support\RecordPageQuery;
 
@@ -20,10 +20,10 @@ use Domain\Documents\Support\RecordPageQuery;
 final readonly class ReportRecordRead
 {
     public function __construct(
-        private ReportResolver $reports,
-        private CommentResolver $comments,
-        private RecordResolver $records,
-        private ShareStatusResolver $shares,
+        private ReportLookup $reports,
+        private CommentLookup $comments,
+        private RecordLookup $records,
+        private ShareStatusLookup $shares,
         private RecordPageQuery $reads,
     ) {}
 

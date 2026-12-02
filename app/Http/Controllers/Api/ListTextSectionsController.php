@@ -6,9 +6,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Api\Text\ListTextSectionsPayload;
 use App\Data\Pages\TextSections;
-use App\Reads\Contracts\TextResolver;
+use App\Reads\Contracts\TextLookup;
 use App\Reads\Data\PageSize;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\RecordReference;
 
 /**
@@ -16,7 +16,7 @@ use App\Support\RecordReference;
  */
 final readonly class ListTextSectionsController
 {
-    public function __invoke(ListTextSectionsPayload $call, TextResolver $text, RecordResolver $records): TextSections
+    public function __invoke(ListTextSectionsPayload $call, TextLookup $text, RecordLookup $records): TextSections
     {
         $target = $records->identify(RecordReference::parse($call->target));
 

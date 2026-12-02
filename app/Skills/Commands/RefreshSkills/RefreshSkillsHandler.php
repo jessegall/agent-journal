@@ -14,7 +14,7 @@ use App\Skills\Data\SkillEntry;
 use App\Skills\Enums\GenerationStatus;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
-use App\Skills\Resolvers\SkillCatalogue;
+use App\Skills\Lookups\SkillCatalogue;
 use App\Skills\SkillRegistry;
 use App\Skills\StoredSkillSource;
 use Illuminate\Contracts\Container\Container;

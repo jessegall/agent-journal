@@ -7,7 +7,7 @@ namespace Domain\Documents\Http\Controllers\Api;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Projects\Contracts\ProjectDestination;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\RecordReference;
 use Domain\Documents\Api\MakeDocumentPayload;
 use Domain\Documents\Api\RecordFiled;
@@ -23,7 +23,7 @@ final readonly class MakeDocumentController
     public function __invoke(
         MakeDocumentPayload $call,
         CommandBus $commands,
-        RecordResolver $records,
+        RecordLookup $records,
         ProjectDestination $destination,
     ): RecordFiled {
         $relatedRecords = array_map(

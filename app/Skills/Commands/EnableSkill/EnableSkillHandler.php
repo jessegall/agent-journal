@@ -6,12 +6,12 @@ namespace App\Skills\Commands\EnableSkill;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Skills\DisabledSkill;
-use App\Skills\Contracts\SkillResolver;
+use App\Skills\Contracts\SkillLookup;
 use App\Skills\Data\SkillKey;
 
 final readonly class EnableSkillHandler implements CommandHandler
 {
-    public function __construct(private SkillResolver $skills) {}
+    public function __construct(private SkillLookup $skills) {}
 
     public function handle(EnableSkillCommand $command): void
     {

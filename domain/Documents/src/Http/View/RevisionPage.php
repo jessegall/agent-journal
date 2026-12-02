@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\View;
 
 use App\Support\MarkdownText;
-use Domain\Documents\Contracts\Documents\DocumentResolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
 use Domain\Documents\Data\RevisionView;
 use Domain\Documents\Http\Requests\RevisionPageRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -27,8 +27,8 @@ final class RevisionPage extends Data
     public function __construct(
         // ----------[ Dependencies ]----------
 
-        #[Hidden, FromContainer(DocumentResolver::class)]
-        public readonly DocumentResolver $documents,
+        #[Hidden, FromContainer(DocumentLookup::class)]
+        public readonly DocumentLookup $documents,
         #[Hidden, FromContainer(RevisionPageRequest::class)]
         public readonly RevisionPageRequest $request,
     ) {

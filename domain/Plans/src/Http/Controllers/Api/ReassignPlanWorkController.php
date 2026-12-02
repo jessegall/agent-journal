@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Controllers\Api;
 
-use App\Assignments\Contracts\AssigneeResolver;
+use App\Assignments\Contracts\AssigneeLookup;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use Domain\Plans\Api\ReassignPlanWorkPayload;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\Data\PlanWorkResultData;
@@ -21,8 +21,8 @@ final readonly class ReassignPlanWorkController
     public function __invoke(
         ReassignPlanWorkPayload $call,
         CommandBus $commands,
-        RecordResolver $records,
-        AssigneeResolver $assignees,
+        RecordLookup $records,
+        AssigneeLookup $assignees,
     ): PlanWorkResultData {
         $root = $call->rootRecord($records);
         $assignmentResult = $commands->run(new ReassignPlanWorkCommand($root, $call->expected(), $call->recipient()));

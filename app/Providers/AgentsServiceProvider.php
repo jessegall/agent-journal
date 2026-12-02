@@ -37,19 +37,19 @@ use App\Concerns\LoadsCoreRoutes;
 use App\Contracts\Domains\ApiRegistrar as ApiRegistrarContract;
 use App\Inboxes\Contracts\InboxParticipationEnding;
 use App\Inboxes\KeptInboxParticipation;
+use App\Lookups\AgentAuthority;
+use App\Lookups\AgentDirectory;
+use App\Lookups\AgentLabels;
 use App\Models\Agents\Agent;
 use App\Policies\ActivityPolicy;
 use App\Policies\AgentCleanupPolicy;
 use App\Policies\AgentPolicy;
 use App\Policies\AgentTerminalControlPolicy;
 use App\Reads\ReadGrant;
-use App\Resolvers\AgentAuthority;
-use App\Resolvers\AgentDirectory;
-use App\Resolvers\AgentLabels;
 use App\Sessions\AgentClientSettings;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Contracts\AgentDirectory as AgentDirectoryContract;
-use App\Sessions\Contracts\AgentResolver;
+use App\Sessions\Contracts\AgentLookup;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionPolicyReader as SessionPolicyReaderContract;
 use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;
@@ -88,7 +88,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bind(ActivityLogContract::class, ActivityLog::class);
         $this->app->bind(AgentDriversContract::class, AgentDrivers::class);
         $this->app->bind(ReadGrantContract::class, ReadGrant::class);
-        $this->app->bind(AgentResolver::class, AgentLabels::class);
+        $this->app->bind(AgentLookup::class, AgentLabels::class);
         $this->app->bind(RunningToolsContract::class, RunningTools::class);
 
         $this->app->scoped(RequestSession::class, static fn (Container $app) => new RequestSession(

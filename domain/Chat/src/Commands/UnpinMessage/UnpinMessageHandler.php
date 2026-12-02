@@ -6,8 +6,8 @@ namespace Domain\Chat\Commands\UnpinMessage;
 
 use App\Exceptions\MessageMissing;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Lookups\Support\MessagePinReader;
 use Domain\Chat\Models\MessagePin;
-use Domain\Chat\Resolvers\Support\MessagePinReader;
 
 final readonly class UnpinMessageHandler extends ChatCommandHandler
 {

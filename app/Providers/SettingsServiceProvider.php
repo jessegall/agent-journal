@@ -12,11 +12,11 @@ use App\Settings\ClosedSettingsAccess;
 use App\Settings\Contracts\SettingCommands as SettingCommandsContract;
 use App\Settings\Contracts\SettingsAccessPolicy;
 use App\Settings\Contracts\SettingsCatalogue as SettingsCatalogueContract;
-use App\Settings\Contracts\SettingsResolver as SettingsResolverContract;
+use App\Settings\Contracts\SettingsLookup as SettingsResolverContract;
 use App\Settings\SettingCodec;
 use App\Settings\SettingCommands;
 use App\Settings\SettingsCatalogue;
-use App\Settings\SettingsResolver;
+use App\Settings\SettingsLookup;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -30,8 +30,8 @@ final class SettingsServiceProvider extends ServiceProvider
         $this->app->bindIf(SettingsAccessPolicy::class, ClosedSettingsAccess::class);
         $this->app->singleton(SettingCodec::class);
         // One reader per request or job, so each owner's record is read once there; the writer forgets what it changes.
-        $this->app->scoped(SettingsResolver::class);
-        $this->app->alias(SettingsResolver::class, SettingsResolverContract::class);
+        $this->app->scoped(SettingsLookup::class);
+        $this->app->alias(SettingsLookup::class, SettingsResolverContract::class);
         $this->app->scoped(SettingsCatalogueContract::class, SettingsCatalogue::class);
     }
 

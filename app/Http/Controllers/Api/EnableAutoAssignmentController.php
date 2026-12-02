@@ -9,7 +9,7 @@ use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
 use App\Assignments\Data\AutoAssignmentChangeData;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 
 /**
  * Enables an auto-assignment and answers its revision.
@@ -19,7 +19,7 @@ final readonly class EnableAutoAssignmentController
     #[Dispatches(EnableAutoAssignmentCommand::class)]
     public function __invoke(
         EnableAutoAssignmentPayload $call,
-        RecordResolver $records,
+        RecordLookup $records,
         CommandBus $commands,
     ): AutoAssignmentChangeData {
         $command = new EnableAutoAssignmentCommand($call->input($records), $call->expectedRevision);

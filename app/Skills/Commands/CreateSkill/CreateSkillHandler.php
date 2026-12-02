@@ -11,7 +11,7 @@ use App\Skills\Data\SkillOwner;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
-use App\Skills\Resolvers\Support\SkillContextReader;
+use App\Skills\Lookups\Support\SkillContextReader;
 use App\Skills\StoredSkillWrites;
 
 final readonly class CreateSkillHandler implements CommandHandler

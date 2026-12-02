@@ -21,8 +21,8 @@ use App\Actors\ActorProviderRegistry;
 use App\Actors\ActorStore;
 use App\Actors\Contracts\ActiveActorCounterRegistry as ActiveActorCounterRegistryContract;
 use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorLookup;
 use App\Actors\Contracts\ActorProviderRegistration;
-use App\Actors\Contracts\ActorResolver;
 use App\Actors\Contracts\ActorRunner;
 use App\Actors\Contracts\ActorTypes;
 use App\Actors\Contracts\ActorVisibility;
@@ -78,7 +78,7 @@ final class ActorsServiceProvider extends ServiceProvider
         $this->app->bind(ActiveActorCounterRegistryContract::class, ActiveActorCounterRegistry::class);
         $this->app->bind(UserPresencesContract::class, UserPresences::class);
         $this->app->singleton(ActorProviderRegistry::class);
-        $this->app->alias(ActorProviderRegistry::class, ActorResolver::class);
+        $this->app->alias(ActorProviderRegistry::class, ActorLookup::class);
         $this->app->alias(ActorProviderRegistry::class, ActorProviderRegistration::class);
         $this->app->alias(ActorProviderRegistry::class, ActorLabels::class);
         $this->app->alias(ActorProviderRegistry::class, ActorVisibility::class);

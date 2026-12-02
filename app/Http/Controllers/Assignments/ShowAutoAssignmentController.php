@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Assignments;
 
-use App\Assignments\Contracts\AutoAssignmentResolver;
+use App\Assignments\Contracts\AutoAssignmentLookup;
 use App\Assignments\Data\AutoAssignmentStatusData;
 use App\Http\Requests\Assignments\ShowAutoAssignmentRequest;
 use Illuminate\Http\JsonResponse;
@@ -14,7 +14,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class ShowAutoAssignmentController
 {
-    public function __invoke(ShowAutoAssignmentRequest $request, AutoAssignmentResolver $assignments): JsonResponse
+    public function __invoke(ShowAutoAssignmentRequest $request, AutoAssignmentLookup $assignments): JsonResponse
     {
         return new JsonResponse(AutoAssignmentStatusData::of($assignments->status($request->key())));
     }

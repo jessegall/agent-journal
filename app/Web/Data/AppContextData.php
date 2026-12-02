@@ -9,7 +9,7 @@ use App\Access\Data\InboxMemberAuthority;
 use App\Accounts\AccountList;
 use App\Accounts\Data\EligibleAccountsData;
 use App\Actors\Contracts\CurrentActor;
-use App\Actors\Contracts\CurrentUserResolver;
+use App\Actors\Contracts\CurrentUserLookup;
 use App\Actors\CurrentUser;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Data\DriverLookData;
@@ -34,7 +34,7 @@ use App\Projects\Data\LocationQuery;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectLocationPageData;
 use App\Projects\Enums\ProjectSelectionType;
-use App\Settings\Contracts\SettingsResolver;
+use App\Settings\Contracts\SettingsLookup;
 use App\Settings\CoreSettings;
 use App\Support\ActorReference;
 use App\Web\AppContextFreshness;
@@ -132,12 +132,12 @@ final class AppContextData extends Data
 
         // ----------[ Dependencies ]----------
 
-        #[Hidden, FromContainer(SettingsResolver::class)]
-        public readonly SettingsResolver $settings,
+        #[Hidden, FromContainer(SettingsLookup::class)]
+        public readonly SettingsLookup $settings,
         #[Hidden, FromContainer(CoreSettings::class)]
         public readonly CoreSettings $core,
-        #[Hidden, FromContainer(CurrentUserResolver::class)]
-        public readonly CurrentUserResolver $users,
+        #[Hidden, FromContainer(CurrentUserLookup::class)]
+        public readonly CurrentUserLookup $users,
         #[Hidden, FromContainer(CurrentActor::class)]
         public readonly CurrentActor $actors,
         #[Hidden, FromContainer(NavigationRecords::class)]

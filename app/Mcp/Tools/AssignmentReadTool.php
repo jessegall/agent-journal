@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Assignments\Contracts\AssigneeResolver;
+use App\Assignments\Contracts\AssigneeLookup;
 use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\AssignmentData;
 use App\Support\AssignmentHolder;
 use App\Support\RecordIdentity;
@@ -28,8 +28,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 final class AssignmentReadTool extends JournalReadTool
 {
     public function __construct(
-        private readonly AssigneeResolver $assignees,
-        private readonly RecordResolver $records,
+        private readonly AssigneeLookup $assignees,
+        private readonly RecordLookup $records,
     ) {}
 
     public function schema(JsonSchema $schema): array

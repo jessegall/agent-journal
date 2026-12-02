@@ -13,7 +13,7 @@ use App\Models\Accounts\Account;
 use App\Profiles\Data\ProfileKey;
 use App\Projects\Data\NoProject;
 use App\Sessions\AgentSessions;
-use App\Sessions\Contracts\ProfileResolver;
+use App\Sessions\Contracts\ProfileLookup;
 use App\Support\ActorReference;
 
 final readonly class StartAgentHandler implements CommandHandler
@@ -22,7 +22,7 @@ final readonly class StartAgentHandler implements CommandHandler
         private DriverService $drivers,
         private AgentSessions $sessions,
         private PersonalInboxProvisioner $inboxes,
-        private ProfileResolver $profiles,
+        private ProfileLookup $profiles,
     ) {}
 
     /**

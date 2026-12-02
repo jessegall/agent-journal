@@ -11,8 +11,8 @@ use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
 use App\Text\TextPreview;
-use Domain\Documents\Contracts\Documents\DocumentResolver;
-use Domain\Documents\Contracts\Reports\ReportResolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Contracts\Reports\ReportLookup;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Enums\AttentionFilter;
@@ -20,8 +20,8 @@ use Domain\Documents\Enums\AttentionFilter;
 final readonly class PublicationLists
 {
     public function __construct(
-        private DocumentResolver $documents,
-        private ReportResolver $reports,
+        private DocumentLookup $documents,
+        private ReportLookup $reports,
         private Continuations $continuations,
     ) {}
 

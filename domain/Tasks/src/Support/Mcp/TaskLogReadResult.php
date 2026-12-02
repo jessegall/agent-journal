@@ -6,8 +6,8 @@ namespace Domain\Tasks\Support\Mcp;
 
 use App\CommandRules\Enums\ReadView;
 use App\Mcp\Data\ToolResult;
-use Domain\Tasks\Contracts\TaskActivityResolver;
-use Domain\Tasks\Contracts\TaskResolver;
+use Domain\Tasks\Contracts\TaskActivityLookup;
+use Domain\Tasks\Contracts\TaskLookup;
 use Domain\Tasks\Data\TaskLogLine;
 use Domain\Tasks\Data\TaskLogLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
@@ -27,8 +27,8 @@ final readonly class TaskLogReadResult
     private const int CONTEXT_LINES = 3;
 
     public function __construct(
-        private TaskResolver $tasks,
-        private TaskActivityResolver $log,
+        private TaskLookup $tasks,
+        private TaskActivityLookup $log,
     ) {}
 
     /**

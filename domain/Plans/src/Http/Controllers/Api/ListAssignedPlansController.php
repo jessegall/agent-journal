@@ -6,7 +6,7 @@ namespace Domain\Plans\Http\Controllers\Api;
 
 use App\Support\NumberedPage;
 use Domain\Plans\Api\ListAssignedPlansPayload;
-use Domain\Plans\Contracts\PlanResolver;
+use Domain\Plans\Contracts\PlanLookup;
 use Domain\Plans\Data\AssignedPlanFilters;
 use Domain\Plans\Data\AssignedPlanListData;
 use Domain\Plans\Enums\PlanStatus;
@@ -16,7 +16,7 @@ use Domain\Plans\Enums\PlanStatus;
  */
 final readonly class ListAssignedPlansController
 {
-    public function __invoke(ListAssignedPlansPayload $call, PlanResolver $plans): AssignedPlanListData
+    public function __invoke(ListAssignedPlansPayload $call, PlanLookup $plans): AssignedPlanListData
     {
         $filters = new AssignedPlanFilters(
             search: $call->search,

@@ -14,7 +14,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandClassifier;
-use App\Bus\Contracts\CommandPermissionResolver;
+use App\Bus\Contracts\CommandPermissionLookup;
 use App\CommandRules\ActiveRules;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Data\Classification;
@@ -64,7 +64,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private TreeParser $syntax,
         private Closure $classifier,
         private OutputPolicy $outputs,
-        private CommandPermissionResolver $permissions,
+        private CommandPermissionLookup $permissions,
         private VerificationTiming $timing,
         private ActiveRules $rules,
         private ExecutionPlanner $planner,

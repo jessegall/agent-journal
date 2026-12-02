@@ -6,7 +6,7 @@ namespace Domain\Documents\Http\Controllers\Api;
 
 use App\Support\RecordReference;
 use Domain\Documents\Api\ShowReportPayload;
-use Domain\Documents\Contracts\Reports\ReportResolver;
+use Domain\Documents\Contracts\Reports\ReportLookup;
 use Domain\Documents\Data\RecordText;
 
 /**
@@ -14,7 +14,7 @@ use Domain\Documents\Data\RecordText;
  */
 final readonly class ShowReportController
 {
-    public function __invoke(ShowReportPayload $call, ReportResolver $reports): RecordText
+    public function __invoke(ShowReportPayload $call, ReportLookup $reports): RecordText
     {
         return $reports->read(RecordReference::number($call->number), $call->selection);
     }

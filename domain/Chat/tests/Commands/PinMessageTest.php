@@ -6,8 +6,8 @@ namespace Domain\Chat\Tests\Commands;
 
 use App\Exceptions\MessageMissing;
 use Domain\Chat\Commands\PinMessage\PinMessageCommand;
+use Domain\Chat\Lookups\Support\MessagePinReader;
 use Domain\Chat\Models\MessagePin;
-use Domain\Chat\Resolvers\Support\MessagePinReader;
 use Domain\Chat\Tests\Support\OpensTeamInboxMessage;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRows;

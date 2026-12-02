@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Exceptions\ConsoleOwnerMissing;
 use App\Exceptions\SkillSessionHidden;
-use App\Resolvers\Support\SessionSkillStatusReader;
+use App\Lookups\Support\SessionSkillStatusReader;
 use App\Skills\Data\GenerationReport;
 use App\Skills\Data\HandedSkillsReport;
 use App\Skills\Data\SessionSkillStatus;

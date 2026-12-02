@@ -10,7 +10,7 @@ use App\Models\Runs\ProcessRun;
 use App\Processes\Data\PartOutputData;
 use App\Processes\Data\ProblemData;
 use App\Processes\Data\RunWindowData;
-use App\Processes\Resolvers\Support\RunSnapshotReader;
+use App\Processes\Lookups\Support\RunSnapshotReader;
 use App\Processes\StoredOutput;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;

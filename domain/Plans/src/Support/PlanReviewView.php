@@ -7,7 +7,7 @@ namespace Domain\Plans\Support;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssignmentGroup;
-use App\Assignments\Contracts\AssigneeResolver;
+use App\Assignments\Contracts\AssigneeLookup;
 use App\Support\AssigneeName;
 use App\Support\IdListPage;
 use Domain\Plans\Data\PlanReviewData;
@@ -31,7 +31,7 @@ final readonly class PlanReviewView
 
     public function __construct(
         private CurrentAuthorizer $authorizer,
-        private AssigneeResolver $assignees,
+        private AssigneeLookup $assignees,
     ) {}
 
     public function of(string $planId): PlanReviewData

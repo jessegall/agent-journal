@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandFacts;
 use App\Processes\Contracts\RunClaims;
 use App\Support\ActorReference;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Contracts\TaskWaitResolver;
+use Domain\Tasks\Contracts\TaskWaitLookup;
 use Domain\Tasks\Data\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskRunClaimed;
@@ -31,7 +31,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     public function __construct(
         private CommandFacts $facts,
         private RunClaims $claims,
-        private TaskWaitResolver $waits,
+        private TaskWaitLookup $waits,
         private TaskGraphLock $graphLock,
     ) {}
 

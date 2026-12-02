@@ -7,14 +7,14 @@ namespace Domain\Documents\Http\Controllers\Api;
 use App\Support\RecordReference;
 use Domain\Documents\Api\ListDocumentRevisionsPayload;
 use Domain\Documents\Api\RevisionList;
-use Domain\Documents\Contracts\Documents\DocumentResolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
 
 /**
  * Answers one page of a document's revisions.
  */
 final readonly class ListDocumentRevisionsController
 {
-    public function __invoke(ListDocumentRevisionsPayload $call, DocumentResolver $documents): RevisionList
+    public function __invoke(ListDocumentRevisionsPayload $call, DocumentLookup $documents): RevisionList
     {
         $revisions = $documents->revisions(RecordReference::number($call->number), $call->page);
 

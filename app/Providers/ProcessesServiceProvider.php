@@ -36,15 +36,15 @@ use App\Console\Commands\RunProcessCommand;
 use App\Notifications\Contracts\NotificationTargets;
 use App\Policies\ProcessAdministrationPolicy;
 use App\Policies\ProcessPolicy;
-use App\Processes\Contracts\ProcessRunResolver as ProcessRunResolverContract;
+use App\Processes\Contracts\ProcessRunLookup as ProcessRunResolverContract;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\Contracts\StoredOutput as StoredOutputContract;
 use App\Processes\ForegroundDeadline;
+use App\Processes\Lookups\RunNotificationTarget;
 use App\Processes\OutputRecorder;
-use App\Processes\ProcessRunResolver;
+use App\Processes\ProcessRunLookup;
 use App\Processes\ReceiptPublisher;
 use App\Processes\RequiredServices;
-use App\Processes\Resolvers\RunNotificationTarget;
 use App\Processes\ResultReceipts;
 use App\Processes\ShellCommandParser;
 use App\Processes\StoredOutput;
@@ -91,7 +91,7 @@ final class ProcessesServiceProvider extends ServiceProvider
         $this->app->scoped(VerificationTiming::class, OpenTiming::class);
         $this->app->scoped(ReceiptPublisher::class);
         $this->app->scoped(ResultReceiptsContract::class, ResultReceipts::class);
-        $this->app->scoped(ProcessRunResolverContract::class, ProcessRunResolver::class);
+        $this->app->scoped(ProcessRunResolverContract::class, ProcessRunLookup::class);
 
         $this->app->when(CommandClassifier::class)
             ->needs(CommandRuleRegistry::class)

@@ -20,8 +20,8 @@ use App\Processes\Data\ReadProgress;
 use App\Processes\Enums\ClaimedOutcome;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\ProblemCode;
-use App\Processes\Resolvers\Support\CheckpointBuilder;
-use App\Processes\Resolvers\Support\LineNormalizer;
+use App\Processes\Lookups\Support\CheckpointBuilder;
+use App\Processes\Lookups\Support\LineNormalizer;
 use App\Records\Enums\RecordRole;
 
 /**

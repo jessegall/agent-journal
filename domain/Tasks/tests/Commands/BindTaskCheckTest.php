@@ -10,7 +10,7 @@ use App\Bus\Contracts\ResultReceipts;
 use App\Bus\Enums\CommandEntry;
 use App\Exceptions\ProcessRunOfAnotherActor;
 use App\Models\Access\User;
-use App\Processes\Contracts\ProcessRunResolver;
+use App\Processes\Contracts\ProcessRunLookup;
 use App\Processes\Data\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use App\Support\ActorReference;
@@ -18,7 +18,7 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Commands\BindTaskCheck\BindTaskCheckCommand;
 use Domain\Tasks\Commands\RunTaskCheck\RunTaskCheckCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\TaskActivityResolver;
+use Domain\Tasks\Contracts\TaskActivityLookup;
 use Domain\Tasks\Data\TaskProof;
 use Domain\Tasks\Events\TaskCheckRecorded;
 use Domain\Tasks\Exceptions\TaskCheckRefused;
@@ -117,7 +117,7 @@ final class BindTaskCheckTest extends TestCase
 
         Event::assertDispatchedTimes(TaskCheckRecorded::class, 1);
 
-        $proofs = $this->app->make(TaskActivityResolver::class)->proofsOf($task->id, null, 10)->proofs;
+        $proofs = $this->app->make(TaskActivityLookup::class)->proofsOf($task->id, null, 10)->proofs;
 
         $this->assertSame(
             [['acme verify', 'passed', 1]],
@@ -154,7 +154,7 @@ final class BindTaskCheckTest extends TestCase
      */
     private function actorsAre(array $actors): void
     {
-        $this->app->instance(ProcessRunResolver::class, new readonly class($actors) implements ProcessRunResolver
+        $this->app->instance(ProcessRunLookup::class, new readonly class($actors) implements ProcessRunLookup
         {
             /**
              * @param  array<string, ActorReference>  $actors

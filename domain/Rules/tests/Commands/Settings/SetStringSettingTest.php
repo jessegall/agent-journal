@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Tests\Commands\Settings;
 
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\Contracts\SettingsResolver;
+use App\Settings\Contracts\SettingsLookup;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Enums\SettingsOutcome;
 use Domain\Rules\RulesDomain;
@@ -65,10 +65,10 @@ final class SetStringSettingTest extends TestCase
         $this->assertSame(['Reviews', $revision, $outcome], [$change->owner, $change->revision, $change->outcome]);
     }
 
-    private function settings(): SettingsResolver
+    private function settings(): SettingsLookup
     {
         $this->app->forgetScopedInstances();
 
-        return $this->app->make(SettingsResolver::class);
+        return $this->app->make(SettingsLookup::class);
     }
 }

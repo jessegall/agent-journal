@@ -9,7 +9,7 @@ use App\Api\Records\RemoveLinkPayload;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\RecordReference;
 
 /**
@@ -18,7 +18,7 @@ use App\Support\RecordReference;
 final readonly class RemoveLinkController
 {
     #[Dispatches(UnlinkRecordsCommand::class)]
-    public function __invoke(RemoveLinkPayload $call, CommandBus $commands, RecordResolver $records): LinkChanged
+    public function __invoke(RemoveLinkPayload $call, CommandBus $commands, RecordLookup $records): LinkChanged
     {
         $source = $records->identify(RecordReference::parse($call->source));
         $target = $records->identify(RecordReference::parse($call->target));

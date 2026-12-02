@@ -9,7 +9,7 @@ use App\Api\Records\LinkChanged;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Links\Commands\LinkRecords\LinkRecordsCommand;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\RecordReference;
 
 /**
@@ -18,7 +18,7 @@ use App\Support\RecordReference;
 final readonly class AddLinkController
 {
     #[Dispatches(LinkRecordsCommand::class)]
-    public function __invoke(AddLinkPayload $call, CommandBus $commands, RecordResolver $records): LinkChanged
+    public function __invoke(AddLinkPayload $call, CommandBus $commands, RecordLookup $records): LinkChanged
     {
         $source = $records->identify(RecordReference::parse($call->source));
         $target = $records->identify(RecordReference::parse($call->target));

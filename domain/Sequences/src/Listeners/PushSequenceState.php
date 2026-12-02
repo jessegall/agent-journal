@@ -9,7 +9,7 @@ use App\Contracts\Events\Listener;
 use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\AgentStacks;
 use Domain\Sequences\Events\SequenceStarted;
-use Domain\Sequences\Resolvers\Support\SequenceRunReader;
+use Domain\Sequences\Lookups\Support\SequenceRunReader;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 
 /**

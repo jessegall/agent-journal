@@ -10,7 +10,7 @@ use App\Models\Runs\ProcessRun;
 use App\Notifications\Contracts\Notifications;
 use App\Notifications\Data\NotificationTarget;
 use App\Processes\Exceptions\RunOutcomeAccessRefused;
-use App\Processes\Resolvers\RunNotificationTarget;
+use App\Processes\Lookups\RunNotificationTarget;
 use App\Support\ActorReference;
 
 final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler

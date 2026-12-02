@@ -8,7 +8,7 @@ use App\Exceptions\SubmissionKeyConflict;
 use App\Exceptions\TargetHasNoText;
 use App\Reads\Contracts\TextContent;
 use App\Records\Contracts\Commentable;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\ActorReference;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class CommentWriter
 {
     public function __construct(
-        private RecordResolver $records,
+        private RecordLookup $records,
     ) {}
 
     public function post(

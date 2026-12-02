@@ -33,15 +33,15 @@ use Domain\Comments\CommentsDomain;
 use Domain\Tasks\CommandMiddleware\RememberRefusedTaskStart;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\TaskActivityResolver;
-use Domain\Tasks\Contracts\TaskAssignmentResolver;
-use Domain\Tasks\Contracts\TaskGraphResolver;
+use Domain\Tasks\Contracts\TaskActivityLookup;
+use Domain\Tasks\Contracts\TaskAssignmentLookup;
+use Domain\Tasks\Contracts\TaskGraphLookup;
+use Domain\Tasks\Contracts\TaskLookup;
 use Domain\Tasks\Contracts\TaskProgressCounter;
-use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Contracts\TaskRunEndEvent;
 use Domain\Tasks\Contracts\TaskStateEvent;
 use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Contracts\TaskWaitResolver;
+use Domain\Tasks\Contracts\TaskWaitLookup;
 use Domain\Tasks\Data\TaskAssignmentCompletion;
 use Domain\Tasks\Data\TaskCard;
 use Domain\Tasks\Data\TaskDetails;
@@ -80,15 +80,15 @@ use Domain\Tasks\Events\TaskWaitChanged;
 use Domain\Tasks\Exceptions\TaskGraphChanged;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskWaitRefused;
+use Domain\Tasks\Lookups\TaskAssignmentProvider;
+use Domain\Tasks\Lookups\TaskRecords;
+use Domain\Tasks\Lookups\TaskRunAssignmentProvider;
 use Domain\Tasks\Mcp\Resources\TaskResource;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Policies\TaskRunPolicy;
 use Domain\Tasks\Policies\TaskStartWaitPolicy;
-use Domain\Tasks\Resolvers\TaskAssignmentProvider;
-use Domain\Tasks\Resolvers\TaskRecords;
-use Domain\Tasks\Resolvers\TaskRunAssignmentProvider;
 use Domain\Tasks\Support\Assignments\AssignedWorkProvider;
 use Domain\Tasks\Support\Assignments\AutoAssigner;
 use Domain\Tasks\Support\Assignments\NamedTaskCandidatesFactory;
@@ -164,12 +164,12 @@ final class TasksDomain extends Domain implements
                 TaskStateEvent::class,
                 TaskRunEndEvent::class,
                 TaskProgressCounter::class,
-                TaskActivityResolver::class,
-                TaskWaitResolver::class,
-                TaskGraphResolver::class,
+                TaskActivityLookup::class,
+                TaskWaitLookup::class,
+                TaskGraphLookup::class,
                 TaskVisibility::class,
-                TaskAssignmentResolver::class,
-                TaskResolver::class,
+                TaskAssignmentLookup::class,
+                TaskLookup::class,
             )
             ->values(
                 TaskProgress::class,

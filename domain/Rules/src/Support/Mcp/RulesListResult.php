@@ -8,7 +8,7 @@ use App\Mcp\Contracts\NumberedPages;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
-use Domain\Rules\Contracts\RuleResolver;
+use Domain\Rules\Contracts\RuleLookup;
 use Domain\Rules\Data\RuleFilters;
 use Domain\Rules\Enums\RuleStatus;
 
@@ -16,7 +16,7 @@ final readonly class RulesListResult
 {
     public const string TOOL = 'rules_list';
 
-    public function __construct(private RuleResolver $rules, private NumberedPages $pages) {}
+    public function __construct(private RuleLookup $rules, private NumberedPages $pages) {}
 
     public function read(ToolArguments $arguments): ToolResult
     {
@@ -48,6 +48,6 @@ final readonly class RulesListResult
             ];
         }
 
-        return new ListedPage($cards, $page->page, RuleResolver::PER_PAGE, $page->total);
+        return new ListedPage($cards, $page->page, RuleLookup::PER_PAGE, $page->total);
     }
 }

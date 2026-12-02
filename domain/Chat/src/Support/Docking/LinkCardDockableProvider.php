@@ -8,7 +8,7 @@ use App\Data\Pages\RecordCard;
 use App\Exceptions\RecordUnavailable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Data\ProjectOwner;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\RecordIdentity;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
@@ -23,7 +23,7 @@ use Domain\Chat\Support\Cards\ComposedCard;
  */
 final readonly class LinkCardDockableProvider implements DockableProvider
 {
-    public function __construct(private RecordResolver $records, private DeclaredPageRoutes $pages) {}
+    public function __construct(private RecordLookup $records, private DeclaredPageRoutes $pages) {}
 
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {

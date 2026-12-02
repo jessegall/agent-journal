@@ -6,7 +6,7 @@ namespace Domain\Rules\Tests\Commands\Settings;
 
 use App\Settings\Commands\SetDecimalSetting\SetDecimalSettingCommand;
 use App\Settings\Contracts\EnabledSettingsGroup;
-use App\Settings\Contracts\SettingsResolver;
+use App\Settings\Contracts\SettingsLookup;
 use App\Settings\Data\Decimal;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Enums\SettingsOutcome;
@@ -59,7 +59,7 @@ final class SetDecimalSettingTest extends TestCase
     private function reviewGroup(): EnabledSettingsGroup
     {
         $this->app->forgetScopedInstances();
-        $group = $this->app->make(SettingsResolver::class)->group($this->reviews->review);
+        $group = $this->app->make(SettingsLookup::class)->group($this->reviews->review);
         $this->assertInstanceOf(EnabledSettingsGroup::class, $group);
 
         return $group;

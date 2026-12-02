@@ -8,7 +8,7 @@ use App\Mcp\Contracts\OverviewContribution;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\OverviewSection;
 use App\Support\NumberedPage;
-use Domain\Plans\Contracts\PlanResolver;
+use Domain\Plans\Contracts\PlanLookup;
 use Domain\Plans\Data\AssignedPlanFilters;
 use Domain\Plans\Enums\PlanStatus;
 
@@ -17,7 +17,7 @@ use Domain\Plans\Enums\PlanStatus;
  */
 final readonly class HeldPlansOverview implements OverviewContribution
 {
-    public function __construct(private PlanResolver $plans) {}
+    public function __construct(private PlanLookup $plans) {}
 
     public function section(): string
     {

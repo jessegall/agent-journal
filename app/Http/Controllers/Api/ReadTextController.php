@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Api\Text\ReadTextPayload;
-use App\Reads\Contracts\TextResolver;
-use App\Records\Contracts\RecordResolver;
+use App\Reads\Contracts\TextLookup;
+use App\Records\Contracts\RecordLookup;
 use App\Support\RecordReference;
 use App\Support\TextPart;
 
@@ -15,7 +15,7 @@ use App\Support\TextPart;
  */
 final readonly class ReadTextController
 {
-    public function __invoke(ReadTextPayload $call, TextResolver $text, RecordResolver $records): TextPart
+    public function __invoke(ReadTextPayload $call, TextLookup $text, RecordLookup $records): TextPart
     {
         $target = $records->identify(RecordReference::parse($call->target));
 

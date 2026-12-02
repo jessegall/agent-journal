@@ -6,7 +6,7 @@ namespace Domain\Documents\Http\Controllers\Api;
 
 use App\Support\RecordReference;
 use Domain\Documents\Api\ShowDocumentPayload;
-use Domain\Documents\Contracts\Documents\DocumentResolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
 use Domain\Documents\Data\RecordText;
 
 /**
@@ -14,7 +14,7 @@ use Domain\Documents\Data\RecordText;
  */
 final readonly class ShowDocumentController
 {
-    public function __invoke(ShowDocumentPayload $call, DocumentResolver $documents): RecordText
+    public function __invoke(ShowDocumentPayload $call, DocumentLookup $documents): RecordText
     {
         $number = RecordReference::number($call->number);
 

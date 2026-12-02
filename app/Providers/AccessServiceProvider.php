@@ -24,7 +24,7 @@ use App\Access\UserLabels;
 use App\Access\UserVisibility;
 use App\Actors\Contracts\ActiveActorCounterRegistry;
 use App\Actors\Contracts\ActorProviderRegistration;
-use App\Actors\Contracts\CurrentUserResolver as CurrentUserResolverContract;
+use App\Actors\Contracts\CurrentUserLookup as CurrentUserResolverContract;
 use App\Agents\Enums\AccessType;
 use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
@@ -32,12 +32,12 @@ use App\Assignments\Contracts\AssignmentRegistration;
 use App\Http\Responses\SignOutResponse;
 use App\Inboxes\Contracts\InboxEligibility as InboxEligibilityContract;
 use App\Inboxes\Contracts\InboxMemberRoutes as InboxMemberRoutesContract;
+use App\Lookups\CurrentUserLookup;
 use App\Messages\Contracts\AdmittedRecipients as AdmittedRecipientsContract;
 use App\Models\Access\Passkey;
 use App\Models\Access\User;
 use App\Policies\EnvironmentAccessPolicy;
 use App\Reflection\Contracts\TypeReflections;
-use App\Resolvers\CurrentUserResolver;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -54,7 +54,7 @@ class AccessServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(CurrentUserResolverContract::class, CurrentUserResolver::class);
+        $this->app->bind(CurrentUserResolverContract::class, CurrentUserLookup::class);
         $this->app->bind(JournalAdmissionContract::class, JournalAdmission::class);
         $this->app->bind(AdmittedRecipientsContract::class, AdmittedRecipients::class);
         $this->app->bind(InboxEligibilityContract::class, InboxEligibility::class);

@@ -8,7 +8,7 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Links\LinkRecordsRequest;
 use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -18,7 +18,7 @@ final readonly class UnlinkRecordsController
     public function __invoke(
         LinkRecordsRequest $request,
         CommandBus $commands,
-        RecordResolver $records,
+        RecordLookup $records,
         Redirector $redirect,
     ): RedirectResponse {
         $commands->run(new UnlinkRecordsCommand($request->source($records), $request->target($records)));

@@ -7,9 +7,9 @@ namespace App\Records;
 use App\Data\Pages\RecordCard;
 use App\Exceptions\UnknownLinkType;
 use App\Models\Records\Link;
+use App\Records\Contracts\RecordLookup;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Contracts\RecordProviderRegistration;
-use App\Records\Contracts\RecordResolver;
 use App\Records\Exceptions\RecordProviderInvalid;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Model;
  * registered is refused by name before any class is resolved.
  */
 #[Singleton]
-final class RecordProviders implements RecordProviderRegistration, RecordResolver
+final class RecordProviders implements RecordLookup, RecordProviderRegistration
 {
     public const int MOST_LINKS_SHOWN = 200;
 

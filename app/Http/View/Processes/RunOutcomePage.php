@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\View\Processes;
 
 use App\Processes\Data\RunOutcomeSummaryData;
-use App\Processes\Resolvers\Support\RunOutcomeSummaries;
+use App\Processes\Lookups\Support\RunOutcomeSummaries;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;

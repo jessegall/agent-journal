@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Api\Assignments\ReassignRecordPayload;
 use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
-use App\Assignments\Contracts\AssigneeResolver;
+use App\Assignments\Contracts\AssigneeLookup;
 use App\Assignments\Data\AssignmentResultData;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
@@ -20,7 +20,7 @@ final readonly class ReassignRecordController
     public function __invoke(
         ReassignRecordPayload $call,
         CommandBus $commands,
-        AssigneeResolver $assignees,
+        AssigneeLookup $assignees,
     ): AssignmentResultData {
         $command = new ReassignRecordCommand($call->record(), $call->expected(), $call->recipient());
         $assignmentChange = $commands->run($command);

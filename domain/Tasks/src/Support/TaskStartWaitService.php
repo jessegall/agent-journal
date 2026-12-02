@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Support\ActorReference;
-use Domain\Tasks\Contracts\TaskWaitResolver;
+use Domain\Tasks\Contracts\TaskWaitLookup;
 use Domain\Tasks\Data\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Enums\TaskStatus;
@@ -18,7 +18,7 @@ use Domain\Tasks\Models\TaskStartWait;
  */
 final readonly class TaskStartWaitService
 {
-    public function __construct(private TaskGraphLock $lock, private TaskWaitResolver $waits) {}
+    public function __construct(private TaskGraphLock $lock, private TaskWaitLookup $waits) {}
 
     /**
      * Keeps the wait of an agent whose start was refused, once that start rolled back: the task is read again under

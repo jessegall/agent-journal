@@ -11,7 +11,7 @@ use App\Support\IdListPage;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
 use App\Text\TextPreview;
-use Domain\Comments\Contracts\CommentResolver;
+use Domain\Comments\Contracts\CommentLookup;
 use Domain\Documents\Data\DocumentReadCard;
 use Domain\Documents\Data\ReportReadCard;
 
@@ -20,7 +20,7 @@ final readonly class PublicationPages
     private const int OUTLINE_ENTRIES = 20;
 
     public function __construct(
-        private CommentResolver $comments,
+        private CommentLookup $comments,
         private Continuations $continuations,
         private PublicationChunks $chunks,
     ) {}

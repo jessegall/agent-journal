@@ -6,7 +6,7 @@ namespace Domain\Documents\Http\Controllers\Api;
 
 use App\Support\RecordReference;
 use Domain\Documents\Api\ShowDraftPayload;
-use Domain\Documents\Contracts\Drafts\DraftResolver;
+use Domain\Documents\Contracts\Drafts\DraftLookup;
 use Domain\Documents\Data\DraftView;
 
 /**
@@ -14,7 +14,7 @@ use Domain\Documents\Data\DraftView;
  */
 final readonly class ShowDraftController
 {
-    public function __invoke(ShowDraftPayload $call, DraftResolver $drafts): DraftView
+    public function __invoke(ShowDraftPayload $call, DraftLookup $drafts): DraftView
     {
         return $drafts->current(RecordReference::number($call->number));
     }

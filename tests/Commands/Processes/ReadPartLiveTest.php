@@ -10,7 +10,7 @@ use App\Processes\Commands\ReadPartLive\ReadPartLiveCommand;
 use App\Processes\Enums\InterpretationStatus;
 use App\Processes\Enums\PositionPurpose;
 use App\Processes\LiveReader;
-use App\Processes\Resolvers\Support\ActivityProjection;
+use App\Processes\Lookups\Support\ActivityProjection;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Support\RefreshHookDatabase;

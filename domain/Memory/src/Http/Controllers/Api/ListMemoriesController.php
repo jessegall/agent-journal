@@ -6,14 +6,14 @@ namespace Domain\Memory\Http\Controllers\Api;
 
 use Domain\Memory\Api\ListMemoriesPayload;
 use Domain\Memory\Api\MemoryPage;
-use Domain\Memory\Contracts\MemoryResolver;
+use Domain\Memory\Contracts\MemoryLookup;
 
 /**
  * Answers one page of the caller's memories.
  */
 final readonly class ListMemoriesController
 {
-    public function __invoke(ListMemoriesPayload $call, MemoryResolver $memories): MemoryPage
+    public function __invoke(ListMemoriesPayload $call, MemoryLookup $memories): MemoryPage
     {
         $page = $memories->own($call->page);
 

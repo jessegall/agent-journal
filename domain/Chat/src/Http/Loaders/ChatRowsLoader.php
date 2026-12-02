@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Loaders;
 
 use Domain\Chat\Data\ChatRowsInput;
 use Domain\Chat\Data\ChatRowsPageData;
-use Domain\Chat\Resolvers\Support\ChatWindowReader;
+use Domain\Chat\Lookups\Support\ChatWindowReader;
 use Domain\Chat\Support\ChatDirectory;
 
 /**

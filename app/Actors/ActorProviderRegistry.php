@@ -7,9 +7,9 @@ namespace App\Actors;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorLabelProvider;
 use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\ActorLookup;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Contracts\ActorProviderRegistration;
-use App\Actors\Contracts\ActorResolver;
 use App\Actors\Contracts\ActorTypes;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\ActorVisibilityProvider;
@@ -39,8 +39,8 @@ use PhpOption\Option;
  */
 final class ActorProviderRegistry implements
     ActorLabels,
+    ActorLookup,
     ActorProviderRegistration,
-    ActorResolver,
     ActorStackSessions,
     ActorTypes,
     ActorVisibility

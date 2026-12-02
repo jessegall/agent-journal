@@ -11,7 +11,7 @@ use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
-use Domain\Plans\Contracts\PlanResolver;
+use Domain\Plans\Contracts\PlanLookup;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -24,7 +24,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 final class PhaseReadTool extends JournalReadTool
 {
     public function __construct(
-        private readonly PlanResolver $plans,
+        private readonly PlanLookup $plans,
         private readonly Continuations $continuations,
     ) {}
 
@@ -41,7 +41,7 @@ final class PhaseReadTool extends JournalReadTool
         $phase = $this->plans->phase($arguments->ulid('phase_id'));
         $cursor = $arguments->continuation();
         $offset = $cursor === null ? 0 : $this->offset($cursor, $phase->id, $phase->revision);
-        $next = $offset + PlanResolver::TASKS_PER_READ;
+        $next = $offset + PlanLookup::TASKS_PER_READ;
         $position = new Continuation($this->name(), $phase->id, [], $next, revision: $phase->revision);
 
         return ToolResult::succeeded([
@@ -50,7 +50,7 @@ final class PhaseReadTool extends JournalReadTool
             'number' => $phase->number,
             'title' => $phase->title,
             'revision' => $phase->revision,
-            'task_ids' => array_slice($phase->taskIds, $offset, PlanResolver::TASKS_PER_READ),
+            'task_ids' => array_slice($phase->taskIds, $offset, PlanLookup::TASKS_PER_READ),
         ], $next < count($phase->taskIds) ? [$this->continuations->link($position, 'phase_id')] : []);
     }
 

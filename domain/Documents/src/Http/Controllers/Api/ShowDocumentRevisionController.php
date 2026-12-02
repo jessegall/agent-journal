@@ -6,7 +6,7 @@ namespace Domain\Documents\Http\Controllers\Api;
 
 use App\Support\RecordReference;
 use Domain\Documents\Api\ShowDocumentRevisionPayload;
-use Domain\Documents\Contracts\Documents\DocumentResolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
 use Domain\Documents\Data\RevisionView;
 
 /**
@@ -14,7 +14,7 @@ use Domain\Documents\Data\RevisionView;
  */
 final readonly class ShowDocumentRevisionController
 {
-    public function __invoke(ShowDocumentRevisionPayload $call, DocumentResolver $documents): RevisionView
+    public function __invoke(ShowDocumentRevisionPayload $call, DocumentLookup $documents): RevisionView
     {
         return $documents->revision(RecordReference::number($call->number), $call->revision);
     }

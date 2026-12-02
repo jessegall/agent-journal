@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Skills\Contracts\SkillResolver;
+use App\Skills\Contracts\SkillLookup;
 use App\Skills\Data\SkillKey;
 use App\Skills\Exceptions\SkillAlwaysOn;
 use App\Skills\Shipped\JournalSkill;
@@ -17,7 +17,7 @@ final readonly class SkillSwitches
     /**
      * The key, once the catalogue knows the skill and it is not the always-on journal skill.
      */
-    public static function switchable(SkillResolver $skills, SkillKey $key): SkillKey
+    public static function switchable(SkillLookup $skills, SkillKey $key): SkillKey
     {
         $skills->find($key);
 

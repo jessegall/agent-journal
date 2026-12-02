@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Links;
 
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
 use Illuminate\Foundation\Http\FormRequest;
@@ -33,12 +33,12 @@ final class LinkRecordsRequest extends FormRequest
         ];
     }
 
-    public function source(RecordResolver $records): RecordIdentity
+    public function source(RecordLookup $records): RecordIdentity
     {
         return $records->identify(RecordReference::parse($this->sourceReference()));
     }
 
-    public function target(RecordResolver $records): RecordIdentity
+    public function target(RecordLookup $records): RecordIdentity
     {
         return $records->identify(RecordReference::parse($this->targetReference()));
     }

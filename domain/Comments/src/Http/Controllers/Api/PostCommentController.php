@@ -6,7 +6,7 @@ namespace Domain\Comments\Http\Controllers\Api;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\RecordReference;
 use Domain\Comments\Api\CommentPosted;
 use Domain\Comments\Api\PostCommentPayload;
@@ -24,7 +24,7 @@ final readonly class PostCommentController
      */
     #[Dispatches(PostCommentCommand::class)]
     #[Dispatches(PostTextCommentCommand::class)]
-    public function __invoke(PostCommentPayload $call, CommandBus $commands, RecordResolver $records): CommentPosted
+    public function __invoke(PostCommentPayload $call, CommandBus $commands, RecordLookup $records): CommentPosted
     {
         $target = $records->identify(RecordReference::parse($call->target));
 

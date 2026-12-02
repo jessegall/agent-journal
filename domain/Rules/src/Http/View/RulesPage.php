@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\View;
 
-use Domain\Rules\Contracts\RuleResolver;
+use Domain\Rules\Contracts\RuleLookup;
 use Domain\Rules\Data\RuleFiltersData;
 use Domain\Rules\Data\RuleList;
 use Domain\Rules\Http\Requests\RulesRequest;
@@ -27,8 +27,8 @@ final class RulesPage extends Data
     public function __construct(
         // ----------[ Dependencies ]----------
 
-        #[Hidden, FromContainer(RuleResolver::class)]
-        public readonly RuleResolver $resolver,
+        #[Hidden, FromContainer(RuleLookup::class)]
+        public readonly RuleLookup $resolver,
         #[Hidden, FromContainer(RulesRequest::class)]
         public readonly RulesRequest $request,
     ) {

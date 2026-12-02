@@ -6,11 +6,11 @@ namespace Tests\Unit\Skills;
 
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
-use App\Skills\Contracts\SkillResolver;
+use App\Skills\Contracts\SkillLookup;
 use App\Skills\Data\SkillOwner;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
+use App\Skills\Lookups\SkillCatalogue;
 use App\Skills\MarkdownParts;
-use App\Skills\Resolvers\SkillCatalogue;
 use App\Skills\SkillRegistry;
 use App\Skills\StoredSkillSource;
 use Tests\Fixtures\Skills\Guide\GuideSkill;
@@ -36,12 +36,12 @@ final class SkillCatalogueTest extends TestCase
 
     public function test_each_request_scope_builds_its_own_catalogue(): void
     {
-        $first = $this->app->make(SkillResolver::class);
-        $this->assertSame($first, $this->app->make(SkillResolver::class));
+        $first = $this->app->make(SkillLookup::class);
+        $this->assertSame($first, $this->app->make(SkillLookup::class));
 
         $this->app->forgetScopedInstances();
 
-        $this->assertNotSame($first, $this->app->make(SkillResolver::class));
+        $this->assertNotSame($first, $this->app->make(SkillLookup::class));
     }
 
     private function catalogue(SkillRegistry $registry): SkillCatalogue

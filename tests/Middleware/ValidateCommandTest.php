@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Access\Contracts\OperationResolver;
+use App\Access\Contracts\OperationLookup;
 use App\Access\Exceptions\OperationUnavailable;
 use App\Actors\ActorStore;
 use App\Api\Exceptions\InputRefused;
@@ -110,7 +110,7 @@ final class ValidateCommandTest extends TestCase
 
         $this->assertThrows(fn () => $bus->run(new LimitNoteCommand('sixsix')), CommandInputInvalid::class);
         $this->assertThrows(
-            fn () => $this->app->make(OperationResolver::class)->operation(self::KEY),
+            fn () => $this->app->make(OperationLookup::class)->operation(self::KEY),
             OperationUnavailable::class,
         );
 

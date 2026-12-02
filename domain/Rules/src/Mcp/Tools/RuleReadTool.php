@@ -11,7 +11,7 @@ use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
 use App\Reads\Data\ReadRequest;
-use Domain\Rules\Contracts\RuleResolver;
+use Domain\Rules\Contracts\RuleLookup;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -27,7 +27,7 @@ final class RuleReadTool extends JournalReadTool
     public const string ID_ARGUMENT = 'rule_id';
 
     public function __construct(
-        private readonly RuleResolver $rules,
+        private readonly RuleLookup $rules,
         private readonly Continuations $continuations,
         private readonly TextFields $fields,
     ) {}

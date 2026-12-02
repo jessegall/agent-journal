@@ -10,7 +10,7 @@ use Domain\Plans\Data\PlanGraphUndo;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
-use Domain\Tasks\Contracts\TaskGraphResolver;
+use Domain\Tasks\Contracts\TaskGraphLookup;
 use Domain\Tasks\Data\TaskGraph;
 use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Data\TaskGraphNode;
@@ -23,7 +23,7 @@ use Domain\Tasks\Data\TaskWaitPair;
 final readonly class PlanGraphEditor
 {
     public function __construct(
-        private TaskGraphResolver $graphs,
+        private TaskGraphLookup $graphs,
         private PlanWaitSuggester $suggester,
         private PlanGraphCache $changes,
         private CommandBus $commands,

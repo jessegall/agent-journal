@@ -6,7 +6,7 @@ namespace Domain\Tasks\Http\View;
 
 use App\Navigation\Contracts\DraftProducers;
 use App\Projects\ProjectRowLabel;
-use Domain\Tasks\Contracts\TaskResolver;
+use Domain\Tasks\Contracts\TaskLookup;
 use Domain\Tasks\Data\TaskCard;
 use Domain\Tasks\Data\TaskFiltersData;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
@@ -42,8 +42,8 @@ final class TasksPage extends Data
     public function __construct(
         // ----------[ Dependencies ]----------
 
-        #[Hidden, FromContainer(TaskResolver::class)]
-        public readonly TaskResolver $resolver,
+        #[Hidden, FromContainer(TaskLookup::class)]
+        public readonly TaskLookup $resolver,
         #[Hidden, FromContainer(ProjectRowLabel::class)]
         public readonly ProjectRowLabel $projectLabels,
         #[Hidden, FromContainer(DraftProducers::class)]

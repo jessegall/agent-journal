@@ -6,7 +6,7 @@ namespace App\Skills;
 
 use App\Models\Skills\Skill;
 use App\Models\Skills\SkillRevision;
-use App\Skills\Resolvers\Support\SkillContextReader;
+use App\Skills\Lookups\Support\SkillContextReader;
 
 /**
  * The current revision of every unretired stored skill visible in this environment, read in two queries.

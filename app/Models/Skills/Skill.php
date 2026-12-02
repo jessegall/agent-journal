@@ -16,7 +16,7 @@ use App\Skills\Data\SkillKey;
 use App\Skills\Exceptions\SkillOwnerRequired;
 use App\Skills\Exceptions\SkillRetired;
 use App\Skills\Exceptions\SkillRevisionConflict;
-use App\Skills\Resolvers\Support\SkillContextReader;
+use App\Skills\Lookups\Support\SkillContextReader;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

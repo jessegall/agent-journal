@@ -17,8 +17,8 @@ use Domain\Chat\ChatDomain;
 use Domain\Comments\Api\ListCommentsPayload;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
-use Domain\Comments\Contracts\CommentResolver;
-use Domain\Comments\Contracts\PublicCommentResolver;
+use Domain\Comments\Contracts\CommentLookup;
+use Domain\Comments\Contracts\PublicCommentLookup;
 use Domain\Comments\Data\CommentDetails;
 use Domain\Comments\Data\CommentList;
 use Domain\Comments\Data\RecordCommentLocation;
@@ -30,9 +30,9 @@ use Domain\Comments\Data\TextCommentView;
 use Domain\Comments\Enums\CommentType;
 use Domain\Comments\Enums\WholeRecord;
 use Domain\Comments\Events\CommentPosted;
+use Domain\Comments\Lookups\CommentRecordProvider;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Policies\CommentPolicy;
-use Domain\Comments\Resolvers\CommentRecordProvider;
 use Domain\Comments\Support\CommentShareProvider;
 use Domain\Comments\Support\PublicComment;
 use Domain\Comments\Support\PublicCommentPage;
@@ -64,7 +64,7 @@ final class CommentsDomain extends Domain implements
         return Exports::make()
             ->commands(PostCommentCommand::class, PostTextCommentCommand::class)
             ->events(CommentPosted::class)
-            ->contracts(CommentResolver::class, PublicCommentResolver::class)
+            ->contracts(CommentLookup::class, PublicCommentLookup::class)
             ->values(
                 CommentDetails::class,
                 CommentList::class,

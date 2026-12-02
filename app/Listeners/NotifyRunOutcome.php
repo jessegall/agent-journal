@@ -11,7 +11,7 @@ use App\Models\Runs\ProcessRun;
 use App\Notifications\Contracts\Notifications;
 use App\Notifications\Data\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
-use App\Processes\Resolvers\RunNotificationTarget;
+use App\Processes\Lookups\RunNotificationTarget;
 
 /**
  * Notifies the actor responsible for a run of its attempt's logical result, in the transaction that recorded it: one

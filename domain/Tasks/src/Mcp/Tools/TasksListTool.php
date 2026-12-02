@@ -7,7 +7,7 @@ namespace Domain\Tasks\Mcp\Tools;
 use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Contracts\NumberedPages;
 use App\Mcp\Enums\DiscoveryProfile;
-use Domain\Tasks\Contracts\TaskResolver;
+use Domain\Tasks\Contracts\TaskLookup;
 use Domain\Tasks\Data\TaskFilters;
 use Domain\Tasks\Data\TaskList;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description('List visible tasks by title or state, 20 at a time by default.')]
 final class TasksListTool extends TaskListTool
 {
-    public function __construct(NumberedPages $pages, private readonly TaskResolver $reader)
+    public function __construct(NumberedPages $pages, private readonly TaskLookup $reader)
     {
         parent::__construct($pages);
     }

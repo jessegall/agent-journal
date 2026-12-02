@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Api\Assignments\Concerns;
 
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\AutoAssignmentInput;
 use App\Support\CandidatesReference;
 use App\Support\RecordReference;
@@ -14,7 +14,7 @@ use App\Support\RecordReference;
  */
 trait NamesAssignmentCandidates
 {
-    public function input(RecordResolver $records): AutoAssignmentInput
+    public function input(RecordLookup $records): AutoAssignmentInput
     {
         $ids = array_map(fn (string $name) => $records->identify(RecordReference::parse($name))->id, $this->records);
         $target = $this->target === null ? null : $records->identify(RecordReference::parse($this->target));

@@ -7,14 +7,14 @@ namespace App\Links;
 use App\Bus\Contracts\CommandTransaction;
 use App\Models\Records\Link;
 use App\Records\Contracts\RecordLinker as RecordLinkerContract;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\RecordIdentity;
 use Illuminate\Database\Eloquent\Model;
 
 final readonly class RecordLinker implements RecordLinkerContract
 {
     public function __construct(
-        private RecordResolver $records,
+        private RecordLookup $records,
         private CommandTransaction $transaction,
         private LinkRemoval $removal,
     ) {}

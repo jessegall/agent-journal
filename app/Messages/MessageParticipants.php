@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Messages;
 
 use App\Actors\Contracts\Actor;
-use App\Actors\Contracts\ActorResolver;
+use App\Actors\Contracts\ActorLookup;
 use App\Messages\Contracts\MessageParticipants as MessageParticipantsContract;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
@@ -23,7 +23,7 @@ final class MessageParticipants implements MessageParticipantsContract
      */
     private array $models = [];
 
-    public function __construct(private readonly ActorResolver $actors) {}
+    public function __construct(private readonly ActorLookup $actors) {}
 
     /**
      * @throws MessageParticipantRefused

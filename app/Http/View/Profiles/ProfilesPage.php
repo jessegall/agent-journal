@@ -10,7 +10,7 @@ use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
 use App\Models\Skills\ProfileSkill;
 use App\Profiles\Data\ProfileKey;
-use App\Sessions\Contracts\ProfileResolver;
+use App\Sessions\Contracts\ProfileLookup;
 use App\Sessions\Contracts\ProfileRules;
 use App\Skills\Enums\SkillAccess;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -43,8 +43,8 @@ final class ProfilesPage extends Data
 
         #[Hidden, FromContainer(ProfilesRequest::class)]
         public readonly ProfilesRequest $request,
-        #[Hidden, FromContainer(ProfileResolver::class)]
-        public readonly ProfileResolver $resolver,
+        #[Hidden, FromContainer(ProfileLookup::class)]
+        public readonly ProfileLookup $resolver,
         #[Hidden, FromContainer(ProfileRules::class)]
         public readonly ProfileRules $rules,
         #[Hidden, FromContainer(SkillRows::class)]

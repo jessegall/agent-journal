@@ -12,7 +12,7 @@ use App\Notifications\Data\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\NotificationDelivery;
 use App\Notifications\NotificationScopes;
-use App\Processes\Resolvers\RunNotificationTarget;
+use App\Processes\Lookups\RunNotificationTarget;
 use App\Support\ActorReference;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;

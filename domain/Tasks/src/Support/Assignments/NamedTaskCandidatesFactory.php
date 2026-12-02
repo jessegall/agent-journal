@@ -11,7 +11,7 @@ use App\Assignments\Contracts\AssignmentCandidatesFactory;
 use App\Assignments\Enums\CandidatesInputType;
 use App\Support\ActorReference;
 use App\Support\CandidatesReference;
-use Domain\Tasks\Contracts\TaskAssignmentResolver;
+use Domain\Tasks\Contracts\TaskAssignmentLookup;
 use Domain\Tasks\Exceptions\TaskCandidatesRefused;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Illuminate\Container\Attributes\Scoped;
@@ -25,7 +25,7 @@ final readonly class NamedTaskCandidatesFactory implements AssignmentCandidatesF
 {
     public const string KEY = 'tasks.named';
 
-    public function __construct(private TaskAssignmentResolver $tasks) {}
+    public function __construct(private TaskAssignmentLookup $tasks) {}
 
     /**
      * @throws TaskCandidatesRefused

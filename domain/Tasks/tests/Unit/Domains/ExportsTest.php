@@ -16,7 +16,7 @@ use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
 use Domain\Tasks\Data\TaskSummary;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Exceptions\TaskMissing;
-use Domain\Tasks\Resolvers\TaskVisibility;
+use Domain\Tasks\Lookups\TaskVisibility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Domains\Leaky\LeakyDomain;

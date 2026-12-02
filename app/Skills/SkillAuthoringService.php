@@ -8,7 +8,7 @@ use App\Bus\ConsoleOwner;
 use App\Exceptions\ConsoleOwnerMissing;
 use App\Models\Skills\Skill;
 use App\Models\Skills\SkillRevision;
-use App\Skills\Contracts\SkillResolver;
+use App\Skills\Contracts\SkillLookup;
 use App\Skills\Data\SectionDraft;
 use App\Skills\Data\SkillDraft;
 use App\Skills\Data\SkillKey;
@@ -34,7 +34,7 @@ final readonly class SkillAuthoringService
 {
     public function __construct(
         private ConsoleOwner $console,
-        private SkillResolver $skills,
+        private SkillLookup $skills,
     ) {}
 
     /**

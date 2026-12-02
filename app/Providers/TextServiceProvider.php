@@ -10,8 +10,8 @@ use App\Concerns\LoadsCoreRoutes;
 use App\Console\Commands\TextReadCommand;
 use App\Console\Commands\TextSectionsCommand;
 use App\Console\Commands\TextVersionCommand;
-use App\Reads\Contracts\TextResolver as TextResolverContract;
-use App\Resolvers\RecordTextReader;
+use App\Lookups\RecordTextReader;
+use App\Reads\Contracts\TextLookup as TextResolverContract;
 use Illuminate\Support\ServiceProvider;
 
 /**

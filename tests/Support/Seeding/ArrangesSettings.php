@@ -7,7 +7,7 @@ namespace Tests\Support\Seeding;
 use App\Models\Records\SettingsRecord;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingCommands;
-use App\Settings\Contracts\SettingsResolver;
+use App\Settings\Contracts\SettingsLookup;
 use App\Settings\Data\Decimal;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\DecimalSetting;
@@ -52,7 +52,7 @@ trait ArrangesSettings
     private function settingOf(Setting $setting): string|bool|int|Decimal
     {
         $this->app->forgetScopedInstances();
-        $settings = $this->app->make(SettingsResolver::class);
+        $settings = $this->app->make(SettingsLookup::class);
 
         return match (true) {
             $setting instanceof StringSetting => $settings->string($setting),

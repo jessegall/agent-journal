@@ -11,7 +11,7 @@ use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Contracts\TaskWaitResolver;
+use Domain\Tasks\Contracts\TaskWaitLookup;
 use Domain\Tasks\Data\TaskSummary;
 use Spatie\LaravelData\Optional;
 
@@ -28,7 +28,7 @@ final readonly class PlanOutline
 
     public function __construct(
         private TaskVisibility $tasks,
-        private TaskWaitResolver $waits,
+        private TaskWaitLookup $waits,
     ) {}
 
     public function of(string $planId, int|null $currentPhase, OutlinePageRequest $ask): PlanOutlineData

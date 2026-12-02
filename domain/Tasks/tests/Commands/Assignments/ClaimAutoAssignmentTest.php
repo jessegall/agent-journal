@@ -11,7 +11,7 @@ use App\Assignments\AutoAssignmentOutcome;
 use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
 use App\Assignments\Commands\ClaimAutoAssignment\ClaimAutoAssignmentCommand;
 use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
-use App\Assignments\Contracts\AutoAssignmentResolver;
+use App\Assignments\Contracts\AutoAssignmentLookup;
 use App\Assignments\Contracts\CleanupAssignmentWriter;
 use App\Assignments\Enums\AutoAssignmentClaimType;
 use App\Assignments\Exceptions\AssignmentConflict;
@@ -151,6 +151,6 @@ final class ClaimAutoAssignmentTest extends TestCase
 
     private function fact(): AutoAssignmentFact
     {
-        return $this->app->make(AutoAssignmentResolver::class)->forActor($this->key)->get();
+        return $this->app->make(AutoAssignmentLookup::class)->forActor($this->key)->get();
     }
 }

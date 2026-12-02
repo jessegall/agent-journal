@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Api\Assignments\ShowAutoAssignmentPayload;
-use App\Assignments\Contracts\AutoAssignmentResolver;
+use App\Assignments\Contracts\AutoAssignmentLookup;
 use App\Assignments\Data\AutoAssignmentStatusData;
 
 /**
@@ -15,7 +15,7 @@ final readonly class ShowAutoAssignmentController
 {
     public function __invoke(
         ShowAutoAssignmentPayload $call,
-        AutoAssignmentResolver $assignments,
+        AutoAssignmentLookup $assignments,
     ): AutoAssignmentStatusData {
         return AutoAssignmentStatusData::of($assignments->status($call->key()));
     }

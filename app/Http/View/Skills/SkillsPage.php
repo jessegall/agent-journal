@@ -8,7 +8,7 @@ use App\Http\Requests\Skills\SkillsRequest;
 use App\Models\Profiles\Profile;
 use App\Models\Skills\DisabledSkill;
 use App\Models\Skills\ProfileSkill;
-use App\Skills\Contracts\SkillResolver;
+use App\Skills\Contracts\SkillLookup;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\FrontMatter;
 use App\Support\MarkdownText;
@@ -39,8 +39,8 @@ final class SkillsPage extends Data
 
         #[Hidden, FromContainer(SkillsRequest::class)]
         public readonly SkillsRequest $request,
-        #[Hidden, FromContainer(SkillResolver::class)]
-        public readonly SkillResolver $catalogue,
+        #[Hidden, FromContainer(SkillLookup::class)]
+        public readonly SkillLookup $catalogue,
         #[Hidden, FromContainer(SkillRows::class)]
         public readonly SkillRows $rows,
     ) {

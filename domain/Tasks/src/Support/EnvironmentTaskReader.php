@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Contracts\AssignmentResolver;
+use App\Assignments\Contracts\AssignmentLookup;
 use App\Connections\Contracts\Work\EnvironmentTasks as EnvironmentTasksContract;
 use App\Connections\Data\EnvironmentTask;
 use App\Connections\Data\EnvironmentTaskList;
@@ -18,7 +18,7 @@ use Domain\Tasks\Models\Task;
  */
 final readonly class EnvironmentTaskReader implements EnvironmentTasksContract
 {
-    public function __construct(private CurrentActor $actors, private AssignmentResolver $assignments) {}
+    public function __construct(private CurrentActor $actors, private AssignmentLookup $assignments) {}
 
     public function assignedToActor(string $environmentId, int $most): EnvironmentTaskList
     {

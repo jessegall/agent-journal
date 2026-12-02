@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Notifications\Contracts\NotificationTargetResolver;
+use App\Notifications\Contracts\NotificationTargetLookup;
 use App\Notifications\Contracts\NotificationTargets as NotificationTargetsContract;
 use App\Notifications\Exceptions\NotificationTargetUnregistered;
 use App\Support\Registry;
@@ -17,7 +17,7 @@ use Illuminate\Container\Container;
 final class NotificationTargets implements NotificationTargetsContract
 {
     /**
-     * @var Registry<class-string<NotificationTargetResolver>>
+     * @var Registry<class-string<NotificationTargetLookup>>
      */
     private readonly Registry $resolvers;
 
@@ -30,7 +30,7 @@ final class NotificationTargets implements NotificationTargetsContract
     }
 
     /**
-     * @param  class-string<NotificationTargetResolver>  $resolverClass
+     * @param  class-string<NotificationTargetLookup>  $resolverClass
      */
     public function register(string $key, string $resolverClass): void
     {
@@ -40,7 +40,7 @@ final class NotificationTargets implements NotificationTargetsContract
     /**
      * @throws NotificationTargetUnregistered
      */
-    public function resolverFor(string $key): NotificationTargetResolver
+    public function resolverFor(string $key): NotificationTargetLookup
     {
         return Container::getInstance()->make($this->resolvers->get($key));
     }

@@ -10,7 +10,7 @@ use App\Models\Sharing\Share;
 use App\Models\Sharing\ShareMember;
 use App\Models\Sharing\SharePreview;
 use App\Reads\Contracts\ReadMeter;
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Sharing\Data\RootShareData;
 use App\Sharing\Data\SavedSharePreviewData;
 use App\Sharing\Data\ShareCandidateData;
@@ -44,8 +44,8 @@ final class SharePreviewPage extends Data
         public readonly ReadMeter $meter,
         #[Hidden, FromContainer(CurrentActor::class)]
         public readonly CurrentActor $actors,
-        #[Hidden, FromContainer(RecordResolver::class)]
-        public readonly RecordResolver $records,
+        #[Hidden, FromContainer(RecordLookup::class)]
+        public readonly RecordLookup $records,
     ) {
         $this->preview = Lazy::closure(fn () => $this->resolvePreview());
     }

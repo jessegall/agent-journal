@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Api\Assignments\ShowAssignmentPayload;
-use App\Assignments\Contracts\AssigneeResolver;
+use App\Assignments\Contracts\AssigneeLookup;
 use App\Assignments\Data\RecordHolderData;
 
 /**
@@ -13,7 +13,7 @@ use App\Assignments\Data\RecordHolderData;
  */
 final readonly class ShowAssignmentController
 {
-    public function __invoke(ShowAssignmentPayload $call, AssigneeResolver $assignees): RecordHolderData
+    public function __invoke(ShowAssignmentPayload $call, AssigneeLookup $assignees): RecordHolderData
     {
         $record = $call->record();
 

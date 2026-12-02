@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Api\Concerns;
 
-use App\Records\Contracts\RecordResolver;
+use App\Records\Contracts\RecordLookup;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
 use App\Web\Exceptions\InvalidRecordReference;
@@ -20,7 +20,7 @@ trait NamesPlanWorkRoot
     /**
      * @throws InvalidRecordReference
      */
-    public function rootRecord(RecordResolver $records): RecordIdentity
+    public function rootRecord(RecordLookup $records): RecordIdentity
     {
         if (Str::isUlid($this->rootId)) {
             return new RecordIdentity($this->rootType, strtolower($this->rootId));
