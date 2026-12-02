@@ -39,9 +39,11 @@ final readonly class ContainerScope
         try {
             return $work();
         } finally {
-            $before->isDefined()
-                ? $this->container->instance($type, $before->get())
-                : $this->container->forgetInstance($type);
+            if ($before->isDefined()) {
+                $this->container->instance($type, $before->get());
+            } else {
+                $this->container->forgetInstance($type);
+            }
         }
     }
 

@@ -61,7 +61,7 @@ final readonly class HandlerAnswer
                 $returned->send($reply);
             }
 
-            $returned = $returned->getReturn();
+            return $frame->finish($frame->accept($returned->getReturn(), AnswerSlot::Returned));
         }
 
         return $frame->finish($frame->accept($returned, AnswerSlot::Returned));

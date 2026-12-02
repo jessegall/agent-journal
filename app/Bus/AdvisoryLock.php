@@ -63,12 +63,14 @@ final readonly class AdvisoryLock
         $ordered = array_values(array_unique($names));
         rsort($ordered);
 
+        $locked = $work;
+
         foreach ($ordered as $name) {
-            $inner = $work;
-            $work = fn () => $this->lock($name, $inner);
+            $inner = $locked;
+            $locked = fn () => $this->lock($name, $inner);
         }
 
-        return $work();
+        return $locked();
     }
 
     /**
