@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Tests\Routes\Links;
+
+use App\Links\Commands\LinkRecords\LinkRecordsCommand;
+use App\Support\RecordIdentity;
+use Domain\Documents\DocumentsDomain;
+use Domain\Documents\Models\Document;
+use Domain\Documents\Tests\Fixtures\DocumentFixtures;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * The owner links two documents.
+ */
+#[TestsRoute('POST', 'links.add')]
+final class AddPostTest extends GuardedRouteEntryTestCase
+{
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(DocumentsDomain::class);
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner();
+        $documents = $journal->fixtures(DocumentFixtures::class)
+            ->publishedDocument('Design', 'Owner', 'The design.')
+            ->publishedDocument('Spec', 'Owner', 'The spec.');
+        $design = $documents->documentCalled('Design');
+        $spec = $documents->documentCalled('Spec');
+
+        return RouteCall::as(Caller::User)
+            ->payload([
+                'source' => 'doc '.$design->number,
+                'target' => 'doc '.$spec->number,
+            ])
+            ->expects(LinkRecordsCommand::class, [
+                'source' => new RecordIdentity(Document::linkType(), $design->id),
+                'target' => new RecordIdentity(Document::linkType(), $spec->id),
+            ]);
+    }
+}
