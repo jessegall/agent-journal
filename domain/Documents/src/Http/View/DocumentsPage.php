@@ -4,21 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\View;
 
-use App\Navigation\Contracts\DraftProducers;
-use App\Projects\Data\ProjectOwner;
-use App\Projects\ProjectRowLabel;
-use Domain\Documents\Contracts\Documents\DocumentLookup;
-use Domain\Documents\Contracts\Reports\ReportLookup;
+use App\Attributes\Web\Resolver;
 use Domain\Documents\Data\DocumentFilters;
-use Domain\Documents\Data\PublicationCard;
-use Domain\Documents\Data\PublicationList;
 use Domain\Documents\Enums\LibraryTypeFilter;
-use Domain\Documents\Http\Requests\ListRecordsRequest;
-use Domain\Documents\Http\Requests\RecordPageRequest;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
+use Domain\Documents\Resolvers\DocumentDraftOfferResolver;
+use Domain\Documents\Resolvers\LibraryDocumentsResolver;
+use Domain\Documents\Resolvers\LibraryFiltersResolver;
+use Domain\Documents\Resolvers\LibraryReportsResolver;
+use Domain\Documents\Resolvers\LibraryTypeResolver;
+use Domain\Documents\Resolvers\OpenRecordResolver;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -28,91 +23,19 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class DocumentsPage extends Data
 {
-    public readonly DocumentFilters $filters;
-
-    public readonly LibraryTypeFilter $type;
-
-    public readonly Lazy|LibraryList|null $documents;
-
-    public readonly Lazy|LibraryList|null $reports;
-
-    /**
-     * Whether an agent can draft a new document after asking a few questions.
-     */
-    public readonly bool $canDraft;
-
-    public readonly Lazy|DocumentRecordView|ReportRecordView|null $record;
-
     public function __construct(
-        // ----------[ Dependencies ]----------
-
-        #[Hidden, FromContainer(DocumentLookup::class)]
-        public readonly DocumentLookup $documentResolver,
-        #[Hidden, FromContainer(ReportLookup::class)]
-        public readonly ReportLookup $reportResolver,
-        #[Hidden, FromContainer(ProjectRowLabel::class)]
-        public readonly ProjectRowLabel $projectLabels,
-        #[Hidden, FromContainer(DraftProducers::class)]
-        public readonly DraftProducers $producers,
-        #[Hidden, FromContainer(ListRecordsRequest::class)]
-        public readonly ListRecordsRequest $request,
-        #[Hidden, FromContainer(DocumentRecordRead::class)]
-        public readonly DocumentRecordRead $documentRead,
-        #[Hidden, FromContainer(ReportRecordRead::class)]
-        public readonly ReportRecordRead $reportRead,
-        #[Hidden]
-        public readonly RecordPageRequest|null $recordRequest = null,
-    ) {
-        $this->filters = $this->request->filters();
-        $this->type = $this->request->typeFilter();
-        $this->canDraft = $this->producers->offersGuided('document');
-        $this->documents = Lazy::closure(fn () => $this->resolveDocuments());
-        $this->reports = Lazy::closure(fn () => $this->resolveReports());
-        $this->record = Lazy::closure(fn () => $this->resolveRecord());
-    }
-
-    // ----------[ Resolvers ]----------
-
-    private function resolveDocuments(): LibraryList|null
-    {
-        if ($this->type->isForDocuments()) {
-            return $this->listOf($this->documentResolver->list($this->filters));
-        }
-
-        return null;
-    }
-
-    private function resolveReports(): LibraryList|null
-    {
-        if ($this->type->isForReports()) {
-            return $this->listOf($this->reportResolver->list($this->filters));
-        }
-
-        return null;
-    }
-
-    private function listOf(PublicationList $list): LibraryList
-    {
-        return LibraryList::from([
-            'rows' => array_map(fn (PublicationCard $card) => [
-                'card' => $card,
-                'project' => $this->projectLabels->labelFor(ProjectOwner::fromKey($card->ownerKey)),
-            ], $list->rows),
-            'next' => $list->next,
-            'total' => $list->total,
-        ]);
-    }
-
-    private function resolveRecord(): DocumentRecordView|ReportRecordView|null
-    {
-        if ($this->recordRequest === null) {
-            return null;
-        }
-
-        if ($this->recordRequest->isForReport()) {
-            return $this->reportRead->read($this->recordRequest);
-        }
-
-        return $this->documentRead->read($this->recordRequest);
-    }
+        #[Resolver(LibraryFiltersResolver::class)]
+        public readonly DocumentFilters $filters,
+        #[Resolver(LibraryTypeResolver::class)]
+        public readonly LibraryTypeFilter $type,
+        #[Resolver(LibraryDocumentsResolver::class)]
+        public readonly LibraryList|null $documents,
+        #[Resolver(LibraryReportsResolver::class)]
+        public readonly LibraryList|null $reports,
+        // Whether an agent can draft a new document after asking a few questions.
+        #[Resolver(DocumentDraftOfferResolver::class)]
+        public readonly bool $canDraft,
+        #[Resolver(OpenRecordResolver::class)]
+        public readonly DocumentRecordView|ReportRecordView|null $record,
+    ) {}
 }

@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Resolvers;
+
+use App\Projects\ProjectRowLabel;
+use App\Resolvers\Resolver;
+use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Http\Requests\ListRecordsRequest;
+use Domain\Documents\Http\View\LibraryList;
+
+/**
+ * The documents the library's filters find, while the library shows documents.
+ *
+ * @extends Resolver<LibraryList|null>
+ */
+final class LibraryDocumentsResolver extends Resolver
+{
+    public function __construct(
+        private readonly DocumentLookup $documents,
+        private readonly ProjectRowLabel $projects,
+        private readonly ListRecordsRequest $request,
+    ) {}
+
+    public function resolve(): LibraryList|null
+    {
+        if (! $this->request->typeFilter()->isForDocuments()) {
+            return null;
+        }
+
+        return LibraryList::ofPublications($this->documents->list($this->request->filters()), $this->projects);
+    }
+}

@@ -135,6 +135,14 @@ final class RecordPageRequest extends FormRequest
     }
 
     /**
+     * Whether the page's route names a document or a report to read beside the list.
+     */
+    public function isForRecord(): bool
+    {
+        return $this->route('document') !== null || $this->isForReport();
+    }
+
+    /**
      * Whether the page's route names a report rather than a document.
      */
     public function isForReport(): bool
