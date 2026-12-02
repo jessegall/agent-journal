@@ -166,7 +166,7 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
 
         $implementation = $this->container->make($keyword->implementation);
 
-        if (! $implementation instanceof $type) {
+        if (! $this->reflectors->make($type)->isInstance($implementation)) {
             throw ScriptDefinitionRefused::invalidKeyword($keyword->token);
         }
 

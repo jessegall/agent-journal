@@ -61,7 +61,6 @@ final class RequestLogEntry extends JournalModel implements ReadableModel
             'request_headers' => DataCollection::class.':'.RequestHeaderData::class,
             'is_request_body_cut' => 'boolean',
             'is_response_body_cut' => 'boolean',
-            'created_at' => 'immutable_datetime',
         ];
     }
 

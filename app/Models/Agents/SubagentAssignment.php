@@ -8,6 +8,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Agents\SubagentAssignmentCancelled;
 use App\Events\Agents\SubagentAssignmentClosed;
+use App\Events\Agents\SubagentBriefCharged;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
@@ -117,6 +118,7 @@ final class SubagentAssignment extends JournalModel implements ReadableModel
     {
         $this->starts_used++;
         $this->saveAndAssert();
+        $this->raise(new SubagentBriefCharged($this->id, $this->root_agent_id));
     }
 
     // ----------[ Predicates ]----------

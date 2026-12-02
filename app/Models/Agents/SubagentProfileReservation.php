@@ -6,6 +6,8 @@ namespace App\Models\Agents;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\InsertsAbsentRows;
+use App\Concerns\Linkable;
+use App\Events\Agents\SubagentProfileReleased;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
@@ -25,6 +27,7 @@ final class SubagentProfileReservation extends JournalModel implements ReadableM
 {
     use BoundedReads;
     use InsertsAbsentRows;
+    use Linkable;
 
     // ----------[ Constructors ]----------
 
@@ -48,6 +51,7 @@ final class SubagentProfileReservation extends JournalModel implements ReadableM
     public function release(): void
     {
         $this->delete();
+        $this->raise(new SubagentProfileReleased($this->profile_key, $this->job_id));
     }
 
     // ----------[ Queries ]----------

@@ -11,7 +11,6 @@ use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
-use App\Models\Agents\Agent;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -37,8 +36,8 @@ final class ListSubagentsTool extends JournalReadTool
 
     protected function read(ToolArguments $arguments): ToolResult
     {
-        $parent = Agent::findWithId($this->actors->actor()->id)->get();
-        $branch = $this->reader->ownBranch($parent, $arguments->optionalText('continuation'));
+        $branch = $this->reader->ownBranch($this->actors->actor()->id, $arguments->optionalText('continuation'));
+
         $nextActions = $branch->nextCursor === null
             ? []
             : [new NextAction(self::NAME, ['continuation' => $branch->nextCursor])];

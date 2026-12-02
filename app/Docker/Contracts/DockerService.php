@@ -80,5 +80,8 @@ interface DockerService
      */
     public function runDetachedExec(string $execId): void;
 
+    /**
+     * Whether the command still runs inside its container, and its exit code once it ended.
+     */
     public function execState(string $execId): ExecStateData;
 }

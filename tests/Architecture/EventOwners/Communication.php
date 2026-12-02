@@ -17,6 +17,7 @@ use App\Events\Messages\MessageHandlingGranted;
 use App\Events\Messages\MessageRead;
 use App\Events\Messages\MessageReadAgain;
 use App\Events\Messages\MessageSent;
+use App\Events\Messages\MessageTaggedWithJob;
 use App\Events\Messages\NotificationReceiptHidden;
 use App\Events\Messages\NotificationReceiptRead;
 use App\Events\Messages\NotificationReceiptRevealed;
@@ -211,5 +212,12 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new InboxLeft('inbox', ActorReference::ofClass(Agent::class, 'agent')),
+    ],
+    MessageTaggedWithJob::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Message::tagJob',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new MessageTaggedWithJob('message', 'job'),
     ],
 ];

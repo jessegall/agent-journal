@@ -8,7 +8,6 @@ use App\Agents\Enums\ProjectAccess;
 use App\Agents\Values\ProjectAccessEdit;
 use App\Contracts\Work\StackTransaction;
 use App\Events\Connections\ProjectChangeRequested;
-use App\Exceptions\ModelMissing;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
 use App\Models\Agents\AgentProjectGrant;
@@ -118,7 +117,7 @@ final readonly class ProjectService
      */
     public function choose(string $agentId, string $projectId, string $requestId): void
     {
-        $agent = Agent::findWithId($agentId)->getOrThrow(ModelMissing::for(Agent::class, $agentId));
+        $agent = Agent::findExisting($agentId);
 
         $grant = AgentProjectGrant::findOneOfAgentIn($agent->id, $projectId)
             ?? throw ProjectLocationRefused::inaccessible();

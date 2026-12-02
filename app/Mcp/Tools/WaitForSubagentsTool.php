@@ -19,8 +19,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
-#[IsDestructive(false)]
 #[Name('agents_wait')]
+#[IsDestructive(false)]
 #[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Dispatches(WaitForSubagentsCommand::class)]
 #[Description('Wait on up to eight jobs you delegated: answers each result in order, pending ones too, and keeps you from stopping until they all ended. Read a result with agents_result.')]

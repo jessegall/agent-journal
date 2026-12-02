@@ -11,6 +11,11 @@ use App\Agents\Values\SubagentOutcome;
 use App\Agents\Values\SubagentPosition;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
+use App\Events\Agents\SubagentJobAcknowledged;
+use App\Events\Agents\SubagentJobCleanupFinished;
+use App\Events\Agents\SubagentJobCleanupScheduled;
+use App\Events\Agents\SubagentJobSessionOpened;
+use App\Events\Agents\SubagentJobSessionStartScheduled;
 use App\Events\Agents\SubagentJobSettled;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -128,6 +133,7 @@ final class SubagentJob extends JournalModel implements ReadableModel
 
         $this->acknowledged_at = $at;
         $this->saveAndAssert();
+        $this->raise(new SubagentJobAcknowledged($this->id));
     }
 
     /**
@@ -137,6 +143,7 @@ final class SubagentJob extends JournalModel implements ReadableModel
     {
         $this->launch_due_at = $at;
         $this->saveAndAssert();
+        $this->raise(new SubagentJobSessionStartScheduled($this->id));
     }
 
     /**
@@ -146,6 +153,7 @@ final class SubagentJob extends JournalModel implements ReadableModel
     {
         $this->launch_due_at = null;
         $this->saveAndAssert();
+        $this->raise(new SubagentJobSessionOpened($this->id));
     }
 
     /**
@@ -155,6 +163,7 @@ final class SubagentJob extends JournalModel implements ReadableModel
     {
         $this->cleanup_due_at = $at;
         $this->saveAndAssert();
+        $this->raise(new SubagentJobCleanupScheduled($this->id));
     }
 
     /**
@@ -164,6 +173,7 @@ final class SubagentJob extends JournalModel implements ReadableModel
     {
         $this->cleanup_due_at = null;
         $this->saveAndAssert();
+        $this->raise(new SubagentJobCleanupFinished($this->id));
     }
 
     // ----------[ Predicates ]----------
@@ -430,6 +440,7 @@ final class SubagentJob extends JournalModel implements ReadableModel
     protected function afterPosition(Builder $query, SubagentPosition $position): void
     {
         $at = $position->createdAt;
+
         $query->where(fn (Builder $later) => $later->where('created_at', '>', $at)
             ->orWhere(fn (Builder $same) => $same->where('created_at', $at)->where('id', '>', $position->jobId)))
             ->orderBy('created_at')

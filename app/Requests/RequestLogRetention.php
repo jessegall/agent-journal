@@ -12,7 +12,8 @@ use Illuminate\Container\Attributes\Config;
  */
 final readonly class RequestLogRetention
 {
-    public function __construct(#[Config('journal.request_log.limit')] private int $limit) {}
+    public function __construct(#[Config('journal.request_log.limit')]
+        private int $limit) {}
 
     public function prune(): void
     {

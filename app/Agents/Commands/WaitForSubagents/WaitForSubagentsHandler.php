@@ -41,6 +41,7 @@ final readonly class WaitForSubagentsHandler implements CommandHandler
             }
 
             $outcome = $job->outcome;
+
             $results[] = $outcome === null
                 ? SubagentResultData::pending($job->id)
                 : SubagentResultData::ended($job, $outcome);

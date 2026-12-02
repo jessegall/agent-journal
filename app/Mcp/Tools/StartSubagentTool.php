@@ -21,8 +21,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('agents_start')]
-#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Dispatches(StartSubagentCommand::class)]
+#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description('Delegate a bounded job to a fresh child agent of a profile you may delegate to, under your owner\'s open assignment; the brief is its first message. Keep request_key when retrying.')]
 final class StartSubagentTool extends JournalWriteTool
 {

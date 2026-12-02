@@ -24,6 +24,8 @@ use App\Events\Processes\ProcessOutputMoved;
 use App\Events\Processes\ProcessOutputNumbered;
 use App\Events\Processes\ProcessRunConsumed;
 use App\Events\Processes\ProcessRunEnded;
+use App\Events\Processes\ProcessRunExecRecorded;
+use App\Events\Processes\ProcessRunGroupRecorded;
 use App\Events\Processes\ProcessRunLost;
 use App\Events\Processes\ProcessRunMarkedStale;
 use App\Events\Processes\ProcessRunOutcomeUserRevoked;
@@ -357,5 +359,19 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new RuleProposalRefusedByOwner('proposal'),
+    ],
+    ProcessRunExecRecorded::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProcessRun::recordExec',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProcessRunExecRecorded('run'),
+    ],
+    ProcessRunGroupRecorded::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProcessRun::recordProcessGroup',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProcessRunGroupRecorded('run'),
     ],
 ];

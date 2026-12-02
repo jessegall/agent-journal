@@ -64,8 +64,15 @@ final readonly class WatchedProcessService
      */
     public function startSupervisor(string $runId): void
     {
-        $words = [php_binary(), base_path(artisan_binary()), 'process:supervise', $runId];
+        $words = [
+            php_binary(),
+            base_path(artisan_binary()),
+            'process:supervise',
+            $runId,
+        ];
+
         $supervisor = implode(' ', array_map(escapeshellarg(...), $words));
+
         $this->processes->newPendingProcess()
             ->run("setsid {$supervisor} </dev/null >>/proc/1/fd/2 2>&1 &")
             ->throw();
@@ -120,7 +127,11 @@ final readonly class WatchedProcessService
     {
         $run = ProcessRun::findLockedForAnyActor($runId);
 
-        return $run->isStale() ? null : $run->consumeFor((string) Str::ulid(), $this->appKey);
+        if ($run->isStale()) {
+            return null;
+        }
+
+        return $run->consumeFor((string) Str::ulid(), $this->appKey);
     }
 
     /**

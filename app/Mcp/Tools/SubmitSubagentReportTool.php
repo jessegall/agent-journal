@@ -19,12 +19,12 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('agents_report')]
+#[Dispatches(SubmitSubagentReportCommand::class)]
 #[VisibleToProfiles(
     DiscoveryProfile::Agent,
     DiscoveryProfile::WritingSubagent,
     DiscoveryProfile::ReadOnlySubagent,
 )]
-#[Dispatches(SubmitSubagentReportCommand::class)]
 #[Description('Report on the job you were delegated: the report replies to its brief and ends the job, so send it once, last.')]
 final class SubmitSubagentReportTool extends MessageWriteTool
 {

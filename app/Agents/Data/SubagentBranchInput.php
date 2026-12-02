@@ -26,9 +26,21 @@ final class SubagentBranchInput extends Data
     public static function rules(): array
     {
         return [
-            'rootId' => ['required', 'string', 'max:64'],
-            'parentId' => ['required', 'string', 'max:64'],
-            'cursor' => ['nullable', 'string', 'max:4096'],
+            'rootId' => [
+                'required',
+                'string',
+                'max:64',
+            ],
+            'parentId' => [
+                'required',
+                'string',
+                'max:64',
+            ],
+            'cursor' => [
+                'nullable',
+                'string',
+                'max:4096',
+            ],
         ];
     }
 }

@@ -19,8 +19,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 /**
  * Sends the child of an open job the caller delegated what it forgot or means, and answers the message's id.
  */
-#[IsDestructive(false)]
 #[Name('agents_send')]
+#[IsDestructive(false)]
 #[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Dispatches(SendSubagentMessageCommand::class)]
 #[Description('Tell the agent working on a job you delegated what you forgot or mean, while the job is open; it reaches the agent at once as a reply to its brief.')]

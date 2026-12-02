@@ -24,8 +24,16 @@ final class SubagentJobInput extends Data
     public static function rules(): array
     {
         return [
-            'rootId' => ['required', 'string', 'max:64'],
-            'jobId' => ['required', 'string', 'max:64'],
+            'rootId' => [
+                'required',
+                'string',
+                'max:64',
+            ],
+            'jobId' => [
+                'required',
+                'string',
+                'max:64',
+            ],
         ];
     }
 }

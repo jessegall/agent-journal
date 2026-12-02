@@ -92,9 +92,16 @@ final class WatchedRunReport
     public function ended(ExecStateData $state, bool $isDrained): void
     {
         $hasExited = $state->hasExited();
+
         $end = $hasExited
-            ? ['end' => PartEndType::Exited, 'code' => $state->exitCode]
-            : ['end' => PartEndType::Unavailable, 'reason' => self::NO_EXIT_CODE];
+            ? [
+                'end' => PartEndType::Exited,
+                'code' => $state->exitCode,
+            ]
+            : [
+                'end' => PartEndType::Unavailable,
+                'reason' => self::NO_EXIT_CODE,
+            ];
 
         $runStatus = $hasExited ? $state->exitCode : self::UNKNOWN_STATUS;
 
@@ -141,7 +148,11 @@ final class WatchedRunReport
      */
     private function runEvent(RunEventType $type, array $facts = []): array
     {
-        return ['sequence' => ++$this->sequence, 'type' => $type, ...$facts];
+        return [
+            'sequence' => ++$this->sequence,
+            'type' => $type,
+            ...$facts,
+        ];
     }
 
     /**
@@ -150,6 +161,7 @@ final class WatchedRunReport
     private function send(array $events): void
     {
         $batch = RunEventBatch::from(['events' => $events])->toJson();
+
         $this->commands->runAsJournal(
             CommandEntry::Application,
             self::ENTRY,

@@ -20,7 +20,8 @@ final readonly class RequestLogPageLoader
      */
     public const int PAGE_LIMIT = 50;
 
-    public function __construct(#[Config('journal.request_log.limit')] private int $limit) {}
+    public function __construct(#[Config('journal.request_log.limit')]
+        private int $limit) {}
 
     public function __invoke(RequestLogPageInput $input): RequestLogPageData
     {

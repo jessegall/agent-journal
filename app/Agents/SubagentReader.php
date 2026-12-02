@@ -14,7 +14,6 @@ use App\Agents\Data\SubagentSummaryData;
 use App\Agents\Enums\SubagentStatus;
 use App\Agents\Exceptions\SubagentReadRefused;
 use App\Agents\Values\SubagentPosition;
-use App\Exceptions\ModelMissing;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentToolCall;
@@ -66,7 +65,7 @@ final readonly class SubagentReader
         string $parentId,
         string|null $cursor,
     ): SubagentBranchData {
-        $root = Agent::findWithId($rootId)->getOrThrow(ModelMissing::for(Agent::class, $rootId));
+        $root = Agent::findExisting($rootId);
         $after = $cursor === null ? SubagentPosition::start() : $this->positionOf($cursor, $viewer, $root, $parentId);
         $jobs = SubagentJob::findPageOfParent($root->id, $parentId, $after, self::PAGE_LIMIT + 1);
         $page = array_slice($jobs, 0, self::PAGE_LIMIT);
@@ -87,8 +86,10 @@ final readonly class SubagentReader
      *
      * @throws SubagentReadRefused
      */
-    public function ownBranch(Agent $parent, string|null $cursor): SubagentBranchData
+    public function ownBranch(string $parentId, string|null $cursor): SubagentBranchData
     {
+        $parent = Agent::findExisting($parentId);
+
         return $this->branch(ActorReference::of($parent), $parent->root_id, $parent->id, $cursor);
     }
 
@@ -100,7 +101,10 @@ final readonly class SubagentReader
         $evidence = [];
 
         foreach ($this->evidence as $source) {
-            $evidence = [...$evidence, ...$source->evidenceOf($job)];
+            $evidence = [
+                ...$evidence,
+                ...$source->evidenceOf($job),
+            ];
         }
 
         return $evidence;
@@ -137,16 +141,14 @@ final readonly class SubagentReader
     {
         $job = $this->jobInTree($root, $jobId);
         $child = Agent::findWithId($job->child_agent_id)->getOrThrow(SubagentReadRefused::outsideTree($job->id));
+
         $calls = AgentToolCall::findNewestOfDuring(
             ActorReference::of($child),
             $job->created_at,
             $job->settled_at ?? CarbonImmutable::now(),
         );
 
-        return SubagentActivityData::from([
-            'jobId' => $job->id,
-            'calls' => $calls,
-        ]);
+        return SubagentActivityData::from(['jobId' => $job->id, 'calls' => $calls]);
     }
 
     private function summaryOf(SubagentJob $job): SubagentSummaryData

@@ -18,8 +18,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
 #[Name('agents_stop')]
-#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Dispatches(StopSubagentCommand::class)]
+#[VisibleToProfiles(DiscoveryProfile::Agent)]
 #[Description('Stop a job you delegated: it ends as cancelled unless it already ended, and its child stops. Answers the outcome the job holds.')]
 final class StopSubagentTool extends JournalWriteTool
 {

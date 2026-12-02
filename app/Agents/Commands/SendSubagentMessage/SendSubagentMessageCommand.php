@@ -22,5 +22,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 #[Authorize(AgentPolicy::class, AccessType::Create)]
 final readonly class SendSubagentMessageCommand extends Command
 {
-    public function __construct(#[Required] public string $jobId, #[Required] public string $body) {}
+    public function __construct(#[Required]
+        public string $jobId, #[Required]
+        public string $body) {}
 }

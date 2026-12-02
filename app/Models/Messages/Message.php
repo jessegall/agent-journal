@@ -10,6 +10,7 @@ use App\Events\Messages\DelegationMessageSent;
 use App\Events\Messages\MessageDeliveryChanged;
 use App\Events\Messages\MessageHandlingAdvanced;
 use App\Events\Messages\MessageSent;
+use App\Events\Messages\MessageTaggedWithJob;
 use App\Messages\Contracts\MessageParticipant;
 use App\Models\Inboxes\Inbox;
 use App\Models\Support\Accessor;
@@ -201,6 +202,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     {
         $this->subagent_job_id = $jobId;
         $this->saveAndAssert();
+        $this->raise(new MessageTaggedWithJob($this->id, $jobId));
     }
 
     // ----------[ Accessors ]----------

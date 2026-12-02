@@ -80,6 +80,7 @@ final readonly class LayoutRoots
         'Reads',
         'Records',
         'Reflection',
+        'Requests',
         'Scripts',
         'Search',
         'Sessions',

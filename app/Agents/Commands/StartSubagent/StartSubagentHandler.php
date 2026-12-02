@@ -46,6 +46,7 @@ final readonly class StartSubagentHandler implements CommandHandler
             new StackTarget($parent->id, $issuing->id),
             $this->states->makeAs(SubagentState::class, new SubagentStart($job->id, $parent->id)),
         );
+
         $this->jobs->dispatch(new OpenSubagentSession($job->id));
 
         return StartedSubagentData::fromJob($job);

@@ -167,6 +167,7 @@ final readonly class DockerService implements DockerServiceContract
         }
 
         $body = json_encode(['Detach' => false, 'Tty' => false], JSON_THROW_ON_ERROR);
+
         fwrite($connection, implode("\r\n", [
             "POST /exec/{$execId}/start HTTP/1.1",
             'Host: docker',
@@ -177,6 +178,7 @@ final readonly class DockerService implements DockerServiceContract
             '',
             $body,
         ]));
+
         $status = (string) fgets($connection);
 
         if (! str_contains($status, ' 101 ') && ! str_contains($status, ' 200 ')) {

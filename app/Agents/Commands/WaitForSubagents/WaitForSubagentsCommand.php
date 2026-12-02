@@ -31,5 +31,6 @@ final readonly class WaitForSubagentsCommand extends Command
     /**
      * @param  list<string>  $jobIds
      */
-    public function __construct(#[Min(1), Max(self::JOB_LIMIT)] public array $jobIds) {}
+    public function __construct(#[Min(1), Max(self::JOB_LIMIT)]
+        public array $jobIds) {}
 }

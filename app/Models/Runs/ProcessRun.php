@@ -10,6 +10,8 @@ use App\Concerns\Linkable;
 use App\Events\Processes\OutputReadAcknowledged;
 use App\Events\Processes\ProcessRunConsumed;
 use App\Events\Processes\ProcessRunEnded;
+use App\Events\Processes\ProcessRunExecRecorded;
+use App\Events\Processes\ProcessRunGroupRecorded;
 use App\Events\Processes\ProcessRunLost;
 use App\Events\Processes\ProcessRunMarkedStale;
 use App\Events\Processes\ProcessRunOutcomeUserRevoked;
@@ -321,6 +323,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     {
         $this->exec_id = $execId;
         $this->saveAndAssert();
+        $this->raise(new ProcessRunExecRecorded($this->id));
     }
 
     /**
@@ -330,6 +333,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     {
         $this->process_group_id = $groupId;
         $this->saveAndAssert();
+        $this->raise(new ProcessRunGroupRecorded($this->id));
     }
 
     /**

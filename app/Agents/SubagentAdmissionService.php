@@ -87,6 +87,7 @@ final readonly class SubagentAdmissionService
         $child = $command->reuseChildId === null
             ? $this->createChild($parent, $command->name, $profile)
             : $this->reusedChild($parent, $command->reuseChildId, $profile);
+
         $sender = ActorReference::of($parent);
         $pair = new InboxMembers([$sender, ActorReference::of($child)]);
         $inbox = $this->inboxes->open($pair, null);
@@ -110,6 +111,7 @@ final readonly class SubagentAdmissionService
             ),
             $this->deadlineOf($assignment, $rights, $now, $authorizing),
         );
+
         $brief->tagJob($job->id);
         $this->assertProfileFree($job, $profile);
         $job->scheduleSessionStart($now->addMinute());
@@ -139,9 +141,18 @@ final readonly class SubagentAdmissionService
     private function assertWithinLimits(Agent $parent, SubagentAssignment $assignment, DelegationPolicy $rights): void
     {
         $counters = [
-            'direct children' => [SubagentJob::countOpenOfParent($parent->id), $rights->directLimit],
-            'children of the tree' => [SubagentJob::countOpenOfAssignment($assignment->id), $rights->treeLimit],
-            'briefs' => [$assignment->starts_used, $rights->briefLimit],
+            'direct children' => [
+                SubagentJob::countOpenOfParent($parent->id),
+                $rights->directLimit,
+            ],
+            'children of the tree' => [
+                SubagentJob::countOpenOfAssignment($assignment->id),
+                $rights->treeLimit,
+            ],
+            'briefs' => [
+                $assignment->starts_used,
+                $rights->briefLimit,
+            ],
         ];
 
         foreach ($counters as $counter => [$used, $limit]) {
@@ -164,6 +175,7 @@ final readonly class SubagentAdmissionService
         }
 
         $child = Agent::findWithId($childId)->getOrThrow(SubagentStartRefused::notReusable($childId));
+
         $fits = $child->parent_agent_id === $parent->id
             && $child->profile_key === $profile->key->key
             && $profile->instances === InstancePolicy::Reusable
@@ -231,7 +243,10 @@ final readonly class SubagentAdmissionService
         CarbonImmutable $now,
         SubagentJob|null $authorizing,
     ): CarbonImmutable {
-        $deadlines = [$now->addMinutes($rights->jobMinutes), $assignment->deadline_at];
+        $deadlines = [
+            $now->addMinutes($rights->jobMinutes),
+            $assignment->deadline_at,
+        ];
 
         if ($authorizing !== null) {
             $deadlines[] = $authorizing->deadline_at;

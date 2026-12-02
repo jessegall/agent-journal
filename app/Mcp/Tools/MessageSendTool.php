@@ -17,14 +17,14 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
+#[IsDestructive(false)]
+#[Name('messages_send')]
+#[Dispatches(SendMessageCommand::class)]
 #[VisibleToProfiles(
     DiscoveryProfile::Agent,
     DiscoveryProfile::WritingSubagent,
     DiscoveryProfile::ReadOnlySubagent,
 )]
-#[IsDestructive(false)]
-#[Name('messages_send')]
-#[Dispatches(SendMessageCommand::class)]
 #[Description('Send a message into an inbox you are attached to; name target_message_number to reply to that message of the inbox.')]
 final class MessageSendTool extends MessageWriteTool
 {

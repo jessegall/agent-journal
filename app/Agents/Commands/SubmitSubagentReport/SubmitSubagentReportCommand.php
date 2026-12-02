@@ -23,5 +23,6 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 #[Authorize(MessagePolicy::class, AccessType::Create)]
 final readonly class SubmitSubagentReportCommand extends Command
 {
-    public function __construct(public string $jobId, #[Required] public string $body) {}
+    public function __construct(public string $jobId, #[Required]
+        public string $body) {}
 }

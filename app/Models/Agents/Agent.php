@@ -332,6 +332,16 @@ final class Agent extends JournalModel implements
     }
 
     /**
+     * The agent of this id, refused as missing when there is none.
+     *
+     * @throws ModelMissing
+     */
+    public static function findExisting(string $id): self
+    {
+        return self::findWithId($id)->getOrThrow(ModelMissing::for(self::class, $id));
+    }
+
+    /**
      * The owner of the agent's records, Global if it has no project.
      *
      * @throws ModelMissing when there is no such agent

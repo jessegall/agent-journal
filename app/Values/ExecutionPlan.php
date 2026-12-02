@@ -87,8 +87,10 @@ final class ExecutionPlan extends Data
      */
     private function actions(): array
     {
-        return in_array($this->root->type, [StepType::Sequence, StepType::Group], true)
-            ? $this->root->children
-            : [$this->root];
+        if (in_array($this->root->type, [StepType::Sequence, StepType::Group], true)) {
+            return $this->root->children;
+        }
+
+        return [$this->root];
     }
 }

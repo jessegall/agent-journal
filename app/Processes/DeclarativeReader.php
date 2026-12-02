@@ -343,14 +343,10 @@ final readonly class DeclarativeReader
      */
     private function claimOf(OutputRecord|null $summary, array $outcomes, bool $isEmpty): ClaimedOutcome
     {
-        $field = $this->definition->failureField;
+        $summaryClaim = $this->summaryClaimOf($summary);
 
-        if ($field !== null && $summary !== null) {
-            $failures = $summary->count($field);
-
-            if ($failures !== null) {
-                return $failures === 0 ? ClaimedOutcome::Passed : ClaimedOutcome::Failed;
-            }
+        if ($summaryClaim !== ClaimedOutcome::Unknown) {
+            return $summaryClaim;
         }
 
         if ($outcomes !== []) {
@@ -362,5 +358,29 @@ final readonly class DeclarativeReader
         }
 
         return ClaimedOutcome::Unknown;
+    }
+
+    /**
+     * What the summary's failure count claims, unknown when the reader names no count or the output has no summary.
+     */
+    private function summaryClaimOf(OutputRecord|null $summary): ClaimedOutcome
+    {
+        $field = $this->definition->failureField;
+
+        if ($field === null || $summary === null) {
+            return ClaimedOutcome::Unknown;
+        }
+
+        $failures = $summary->count($field);
+
+        if ($failures === null) {
+            return ClaimedOutcome::Unknown;
+        }
+
+        if ($failures === 0) {
+            return ClaimedOutcome::Passed;
+        }
+
+        return ClaimedOutcome::Failed;
     }
 }
