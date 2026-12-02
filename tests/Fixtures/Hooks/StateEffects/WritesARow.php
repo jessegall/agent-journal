@@ -16,7 +16,7 @@ final class WritesARow extends AgentState
 {
     public function __construct(private readonly Model $row) {}
 
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         $this->row->save();
 

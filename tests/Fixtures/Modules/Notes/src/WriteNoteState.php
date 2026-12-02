@@ -23,7 +23,7 @@ use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 #[StateType('notes.writing', schemaVersion: 1)]
 final class WriteNoteState extends AgentState implements DurableState
 {
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         return Decision::deny(AgentText::of('tests.said', ['text' => 'Finish the note first.']));
     }

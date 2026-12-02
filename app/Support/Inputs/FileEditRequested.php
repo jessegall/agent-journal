@@ -34,7 +34,7 @@ final readonly class FileEditRequested implements HookInput
 
     public function methodName(): string
     {
-        return 'onFileEdit';
+        return 'onFileEditRequested';
     }
 
     public function accepts(AnswerType $type): bool
@@ -47,7 +47,7 @@ final readonly class FileEditRequested implements HookInput
      */
     public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|iterable
     {
-        return $state->onFileEdit($this);
+        return $state->onFileEditRequested($this);
     }
 
     public function leavesAgentIdle(AnswerType $type): bool

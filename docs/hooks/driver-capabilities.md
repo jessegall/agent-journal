@@ -103,17 +103,17 @@ A driver that exits or is killed without an end hook is handled by `StartHeartbe
 
 | Callback | Journal input |
 |---|---|
-| SessionStart (startup, resume, clear, compact) | onSessionStart, with its source |
-| UserPromptSubmit | onPrompt; a denial blocks the prompt with its reason |
-| PreToolUse, Bash | onShellCommand, read by the Processes parser |
-| PreToolUse, Edit, MultiEdit, Write, NotebookEdit | onFileEdit, with the path; Write counts as a create |
+| SessionStart (startup, resume, clear, compact) | onSessionStarted, with its source |
+| UserPromptSubmit | onPromptSubmitted; a denial blocks the prompt with its reason |
+| PreToolUse, Bash | onShellCommandRequested, read by the Processes parser |
+| PreToolUse, Edit, MultiEdit, Write, NotebookEdit | onFileEditRequested, with the path; Write counts as a create |
 | PreToolUse, Read, Glob, Grep, LS, WebFetch, WebSearch, TodoWrite | not judged: the neutral reply, so Claude Code's own permissions decide |
 | PostToolUse | onToolFinished |
-| Stop | onStop |
+| Stop | onStopRequested |
 | StopFailure | not judged: its checked `error` code is kept once per callback id and published as `ProgramFailed`; `error_details` is never read; the empty reply |
-| SessionEnd | onSessionEnd |
+| SessionEnd | onSessionEnded |
 | PreCompact, SubagentStop, Notification, any other callback or tool, `Agent` among them | refused by name (`UnsupportedHook`) |
-| onCompaction | not mapped yet: the compaction signal and its correlation are plan 2, task 71 |
+| onContextCompacted | not mapped yet: the compaction signal and its correlation are plan 2, task 71 |
 
 | Evidence | State |
 |---|---|
@@ -136,15 +136,15 @@ A driver that exits or is killed without an end hook is handled by `StartHeartbe
 
 | Callback | Journal input |
 |---|---|
-| SessionStart | onSessionStart, with its source |
-| UserPromptSubmit | onPrompt; a denial blocks the prompt with its reason |
-| PreToolUse, Bash | onShellCommand, read from `tool_input.command` |
-| PreToolUse, apply_patch | onFileEdit, naming every file the patch in `tool_input.command` adds, updates or deletes |
+| SessionStart | onSessionStarted, with its source |
+| UserPromptSubmit | onPromptSubmitted; a denial blocks the prompt with its reason |
+| PreToolUse, Bash | onShellCommandRequested, read from `tool_input.command` |
+| PreToolUse, apply_patch | onFileEditRequested, naming every file the patch in `tool_input.command` adds, updates or deletes |
 | PostToolUse | onToolFinished |
-| Stop | onStop, noting when the stop already continued once |
-| SessionEnd | onSessionEnd |
+| Stop | onStopRequested, noting when the stop already continued once |
+| SessionEnd | onSessionEnded |
 | PreCompact, any other callback or tool | refused by name (`UnsupportedHook`) |
-| onCompaction | not mapped: `codex exec` raised no PreCompact, so none is verified |
+| onContextCompacted | not mapped: `codex exec` raised no PreCompact, so none is verified |
 
 | Evidence | State |
 |---|---|

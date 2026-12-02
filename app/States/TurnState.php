@@ -94,7 +94,7 @@ final class TurnState extends AgentState implements BaseState, UniqueState
      *
      * @return Generator<int, AcceptTurnPromptCommand|Decision>
      */
-    public function onPrompt(PromptSubmitted $input): Generator
+    public function onPromptSubmitted(PromptSubmitted $input): Generator
     {
         if ($this->attempt !== null) {
             yield new AcceptTurnPromptCommand($this->sessionId, $this->attempt->id, $input->prompt->text);

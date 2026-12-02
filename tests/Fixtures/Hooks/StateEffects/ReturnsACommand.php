@@ -14,7 +14,7 @@ use App\Support\RecordIdentity;
  */
 final class ReturnsACommand extends AgentState
 {
-    public function onStop(StopRequested $input): UnlinkRecordsCommand
+    public function onStopRequested(StopRequested $input): UnlinkRecordsCommand
     {
         return new UnlinkRecordsCommand(new RecordIdentity('tasks.task', '1'), new RecordIdentity('tasks.task', '2'));
     }

@@ -32,12 +32,12 @@ final class MisplacedState extends AgentState
         return None::create();
     }
 
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         return Decision::delegate();
     }
 
-    public function onSessionStart(SessionStarted $input): Decision
+    public function onSessionStarted(SessionStarted $input): Decision
     {
         return Decision::delegate();
     }

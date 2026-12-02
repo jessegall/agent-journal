@@ -9,6 +9,7 @@ use App\Events\Sessions\StopHoldReleased;
 use App\Models\Agents\Agent;
 use App\Models\Inboxes\InboxMember;
 use App\States\Attributes\StateType;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\WorkHold;
 use App\States\References\SubjectReference;
@@ -20,7 +21,7 @@ use App\Support\ActorReference;
  * retry runs. A user's message in the agent's conversation, a Resume, or the owner's release of this exact hold ends it.
  */
 #[StateType(self::TYPE, schemaVersion: 1)]
-final class StopHoldState extends AgentState implements UniqueState, WorkHold
+final class StopHoldState extends AgentState implements FinishingState, UniqueState, WorkHold
 {
     public const string TYPE = 'core.agents.stop-hold';
 

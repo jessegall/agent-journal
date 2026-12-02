@@ -13,5 +13,13 @@ use App\Values\AgentText;
  */
 final readonly class MessageLine implements AnswerPart
 {
-    public function __construct(public AgentText $text) {}
+    public readonly AgentText $text;
+
+    /**
+     * @param  AgentText|string  $text  the text, or the key of a text that has no values
+     */
+    public function __construct(AgentText|string $text)
+    {
+        $this->text = AgentText::from($text);
+    }
 }

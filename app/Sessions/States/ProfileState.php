@@ -99,7 +99,7 @@ final class ProfileState extends AgentState implements BaseState, UniqueState
         return $this->decide([$input->operation]);
     }
 
-    public function onFileEdit(FileEditRequested $input): Decision
+    public function onFileEditRequested(FileEditRequested $input): Decision
     {
         return $this->decide($input->changes->operations());
     }
@@ -110,7 +110,7 @@ final class ProfileState extends AgentState implements BaseState, UniqueState
      *
      * @return Generator<int, Decision|MessageLine|Command<mixed>|Event>
      */
-    public function onStop(StopRequested $input): Generator
+    public function onStopRequested(StopRequested $input): Generator
     {
         if (! $this->policies->isFrozenFor($this->sessionId)) {
             return;
@@ -234,7 +234,7 @@ final class ProfileState extends AgentState implements BaseState, UniqueState
 
         return StopCheck::findOpenedFor(StopIdentity::ofHook($stop))
             ->map(fn (StopCheck $attempt) => $this->checkedAnswers($attempt, $stop))
-            ->getOrElse([$open, new MessageLine(AgentText::of('core.stop.checks_running'))]);
+            ->getOrElse([$open, new MessageLine('core.stop.checks_running')]);
     }
 
     /**
@@ -248,7 +248,7 @@ final class ProfileState extends AgentState implements BaseState, UniqueState
 
         return match ($stopOutcome->status) {
             StopCheckStatus::Pending => [
-                new MessageLine(AgentText::of('core.stop.checks_running')),
+                new MessageLine('core.stop.checks_running'),
             ],
             StopCheckStatus::Passed => [
                 $this->passed(),

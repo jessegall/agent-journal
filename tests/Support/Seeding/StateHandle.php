@@ -78,6 +78,24 @@ final class StateHandle
     }
 
     /**
+     * The session's context starts, and the reply to its hook is rendered and saved as the journal saves it.
+     *
+     * @param  Closure(StateAssert): mixed  $check
+     */
+    public function sessionStarted(Closure $check): self
+    {
+        return $this->steps([SessionHook::sessionStarted()], $check);
+    }
+
+    /**
+     * @param  Closure(StateAssert): mixed  $check
+     */
+    public function contextCompacted(Closure $check): self
+    {
+        return $this->steps([SessionHook::contextCompacted()], $check);
+    }
+
+    /**
      * A prompt reaches the agent, and the reply to its hook is rendered and saved as the journal saves it.
      *
      * @param  Closure(StateAssert): mixed  $check

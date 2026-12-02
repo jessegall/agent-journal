@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use App\States\Decisions\ContextLine;
+use App\States\Decisions\MessageLine;
+use PhpParser\Node;
+use PhpParser\Node\Expr\BinaryOp\Concat;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Scalar\InterpolatedString;
+use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\ClassConst;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * The text each answer line is made with, when it is written as a string: a literal or a constant of the same class
+ * is found by its key, for the test to check that it names a registered agent text; a string built from pieces is
+ * found as raw words.
+ *
+ * @implements FileScan<array{line: int, key: string|null}>
+ */
+final readonly class AnswerPartTexts implements FileScan
+{
+    private const array ANSWER_PARTS = [ContextLine::class, MessageLine::class];
+
+    public function key(): string
+    {
+        return 'answer-part-texts-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $finder = new NodeFinder();
+        $constants = self::stringConstantsIn($finder->findInstanceOf($file->statements, ClassConst::class));
+        $found = [];
+
+        foreach ($finder->findInstanceOf($file->statements, New_::class) as $new) {
+            $isAnswerPart = $new->class instanceof Name && in_array($new->class->toString(), self::ANSWER_PARTS, true);
+            $text = $new->args[0]->value ?? null;
+
+            if (! $isAnswerPart || ! $text instanceof Node) {
+                continue;
+            }
+
+            $found = [...$found, ...self::textOf($text, $constants)];
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param  array<string, string>  $constants
+     * @return list<array{line: int, key: string|null}>
+     */
+    private static function textOf(Node $text, array $constants): array
+    {
+        $isOwnConstant = $text instanceof ClassConstFetch && $text->name instanceof Identifier
+            && array_key_exists($text->name->toString(), $constants);
+
+        return match (true) {
+            $text instanceof String_ => [['line' => $text->getStartLine(), 'key' => $text->value]],
+            $isOwnConstant => [['line' => $text->getStartLine(), 'key' => $constants[$text->name->toString()]]],
+            $text instanceof Concat, $text instanceof InterpolatedString => [['line' => $text->getStartLine(), 'key' => null]],
+            default => [],
+        };
+    }
+
+    /**
+     * @param  array<ClassConst>  $declarations
+     * @return array<string, string>
+     */
+    private static function stringConstantsIn(array $declarations): array
+    {
+        $constants = [];
+
+        foreach ($declarations as $declaration) {
+            foreach ($declaration->consts as $constant) {
+                if ($constant->value instanceof String_) {
+                    $constants[$constant->name->toString()] = $constant->value->value;
+                }
+            }
+        }
+
+        return $constants;
+    }
+}

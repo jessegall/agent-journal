@@ -13,6 +13,7 @@ use App\Models\Messages\Message;
 use App\States\Attributes\StateType;
 use App\States\Concerns\ToolBudgetDecisions;
 use App\States\Contracts\Work\DurableState;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\InboxReading;
@@ -33,7 +34,7 @@ use PhpOption\Some;
  * the answering state for that message; it finishes when nothing is unread.
  */
 #[StateType('core.messages.read', schemaVersion: 1)]
-final class ReadMessageState extends AgentState implements DurableState, UniqueSubjectState
+final class ReadMessageState extends AgentState implements DurableState, FinishingState, UniqueSubjectState
 {
     use ToolBudgetDecisions;
 
@@ -110,7 +111,7 @@ final class ReadMessageState extends AgentState implements DurableState, UniqueS
 
     // ----------[ Hooks ]----------
 
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         if ($this->isFinished() || $input->stop->isAfterRefusedStop) {
             return Decision::delegate();

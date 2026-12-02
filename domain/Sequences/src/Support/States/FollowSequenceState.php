@@ -8,6 +8,7 @@ use App\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\DurableState;
+use App\States\Contracts\Work\FinishingState;
 use App\States\References\SubjectReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
@@ -24,7 +25,7 @@ use PhpOption\Some;
  * on when it receives the next step reached, and ends when it receives the run ended; a stop waits on the step in hand.
  */
 #[StateType('sequences.follow', schemaVersion: 1)]
-final class FollowSequenceState extends AgentState implements DurableState
+final class FollowSequenceState extends AgentState implements DurableState, FinishingState
 {
     private bool $isFollowing = true;
 
@@ -77,7 +78,7 @@ final class FollowSequenceState extends AgentState implements DurableState
 
     // ----------[ Hooks ]----------
 
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         return Decision::deny($this->stepText());
     }

@@ -1,19 +1,19 @@
 {
     "driver": "Codex",
     "mapping": {
-        "session start": "onSessionStart",
-        "prompt": "onPrompt",
-        "shell command": "onShellCommand",
-        "patch updating a file": "onFileEdit",
-        "patch adding a file": "onFileEdit",
+        "session start": "onSessionStarted",
+        "prompt": "onPromptSubmitted",
+        "shell command": "onShellCommandRequested",
+        "patch updating a file": "onFileEditRequested",
+        "patch adding a file": "onFileEditRequested",
         "tool finished": "onToolFinished",
-        "stop": "onStop",
-        "stop continuing": "onStop",
-        "session end": "onSessionEnd",
+        "stop": "onStopRequested",
+        "stop continuing": "onStopRequested",
+        "session end": "onSessionEnded",
         "pre-compaction": "unsupported",
         "unknown tool": "unsupported"
     },
     "unmapped inputs": [
-        "onCompaction"
+        "onContextCompacted"
     ]
 }

@@ -14,7 +14,7 @@ use Tests\Support\TestText;
  */
 final class GatesToolsOnly extends AgentState
 {
-    public function onFileEdit(FileEditRequested $input): Decision
+    public function onFileEditRequested(FileEditRequested $input): Decision
     {
         return Decision::deny(TestText::of('Edits wait.'));
     }

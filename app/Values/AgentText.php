@@ -29,6 +29,18 @@ final readonly class AgentText
     }
 
     /**
+     * The text given, or the text registered under the key given, which has no values.
+     */
+    public static function from(self|string $text): self
+    {
+        if ($text instanceof self) {
+            return $text;
+        }
+
+        return new self($text, []);
+    }
+
+    /**
      * The text itself, or the text registered under a key with no values; the key is checked where it is written.
      */
     public static function ofKeyOrText(self|string $text): self

@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use App\Agents\Inputs\Values\CompactionDetails;
 use App\Agents\Inputs\Values\FileChange;
 use App\Agents\Inputs\Values\FileChanges;
 use App\Agents\Inputs\Values\PromptDetails;
+use App\Agents\Inputs\Values\SessionStartDetails;
 use App\Agents\Inputs\Values\StopDetails;
+use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Files\Enums\FileOperation;
 use App\Processes\Enums\ShellDialect;
+use App\Support\Inputs\ContextCompacted;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\PromptSubmitted;
+use App\Support\Inputs\SessionStarted;
 use App\Support\Inputs\ShellCommandRequested;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\ToolFinished;
@@ -52,6 +57,28 @@ final readonly class SessionHook
         return new self($command, 'hook-input', fn (HookIdentity $identity) => new ToolFinished(
             $identity,
             new ToolResult('Bash', ToolOutcome::Succeeded, new DriverToolInput(['command' => $command])),
+        ));
+    }
+
+    /**
+     * The driver starts the session's context afresh.
+     */
+    public static function sessionStarted(): self
+    {
+        return new self('', 'hook-input', fn (HookIdentity $identity) => new SessionStarted(
+            $identity,
+            new SessionStartDetails('vendor-session-1', ContextStartType::Start, null),
+        ));
+    }
+
+    /**
+     * The driver compacted the session's context, so the agent lost what it was told before.
+     */
+    public static function contextCompacted(): self
+    {
+        return new self('', 'hook-input', fn (HookIdentity $identity) => new ContextCompacted(
+            $identity,
+            new CompactionDetails('compaction-1'),
         ));
     }
 

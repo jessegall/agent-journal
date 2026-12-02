@@ -33,7 +33,7 @@ final readonly class PromptSubmitted implements HookInput
 
     public function methodName(): string
     {
-        return 'onPrompt';
+        return 'onPromptSubmitted';
     }
 
     public function accepts(AnswerType $type): bool
@@ -46,7 +46,7 @@ final readonly class PromptSubmitted implements HookInput
      */
     public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|iterable
     {
-        return $state->onPrompt($this);
+        return $state->onPromptSubmitted($this);
     }
 
     public function leavesAgentIdle(AnswerType $type): bool

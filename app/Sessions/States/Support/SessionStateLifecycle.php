@@ -7,6 +7,7 @@ namespace App\Sessions\States\Support;
 use App\Events\Sessions\SessionOpened;
 use App\Models\Agents\AgentStackRow;
 use App\States\AgentState;
+use App\States\RootState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use App\States\StateLoading\StateValues;
@@ -69,6 +70,19 @@ final readonly class SessionStateLifecycle
         AgentStackRow::create($target, $frames, $this->types->ticking());
 
         AgentStackRow::findLockedAuthorizedFor($target)->frames->checkBottom();
+    }
+
+    /**
+     * The stored frames of a stack, with a fresh root put under a stack that was opened before the root was its bottom;
+     * a stack that has its root already is given back as it is.
+     */
+    public function rooted(FrameRecords $records, StackTarget $target): FrameRecords
+    {
+        if ($records->hasBottomOf(StateTypes::keyOf(RootState::class))) {
+            return $records;
+        }
+
+        return $records->withRootBelow($this->baseFrameOf($this->states->makeAs(RootState::class, new SessionStart($target)), true));
     }
 
     public function close(StackTarget $target): void

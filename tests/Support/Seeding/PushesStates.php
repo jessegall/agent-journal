@@ -115,8 +115,16 @@ trait PushesStates
     {
         return new DriverCapabilities(
             'Test driver',
-            'prompt, pre-tool, post-tool and stop replies',
-            ['onPrompt', 'onShellCommand', 'onFileEdit', 'onToolFinished', 'onStop'],
+            'session start, compaction, prompt, pre-tool, post-tool and stop replies',
+            [
+                'onSessionStarted',
+                'onContextCompacted',
+                'onPromptSubmitted',
+                'onShellCommandRequested',
+                'onFileEditRequested',
+                'onToolFinished',
+                'onStopRequested',
+            ],
             RewriteSupport::WithoutApproval,
         );
     }

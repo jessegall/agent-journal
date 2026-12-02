@@ -10,6 +10,7 @@ use App\Engine\Enums\NoSubject;
 use App\Engine\Enums\StackMoment;
 use App\States\AgentState;
 use App\States\Contracts\Work\ConditionalState;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Decisions\Contracts\AnswerPart;
@@ -117,7 +118,7 @@ final readonly class Frame
 
     public function isFinished(): bool
     {
-        return $this->state->isFinished();
+        return $this->state instanceof FinishingState && $this->state->isFinished();
     }
 
     /**

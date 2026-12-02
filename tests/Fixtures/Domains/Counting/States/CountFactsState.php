@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Counting\States;
 
+use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\References\SubjectReference;
@@ -17,7 +18,7 @@ use Tests\Support\TestText;
  * its limit, and is finished then.
  */
 #[StateType('counting.count_facts', schemaVersion: 1)]
-final class CountFactsState extends AgentState
+final class CountFactsState extends AgentState implements FinishingState
 {
     private int $received = 0;
 
@@ -40,7 +41,7 @@ final class CountFactsState extends AgentState
 
     // ----------[ Hooks ]----------
 
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         return Decision::deny(TestText::of("Count {$this->subject} first."));
     }

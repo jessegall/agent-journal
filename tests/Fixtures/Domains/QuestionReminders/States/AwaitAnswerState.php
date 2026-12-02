@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\QuestionReminders\States;
 
+use App\States\Contracts\Work\FinishingState;
 use App\Contracts\Work\TickableState;
 use App\Engine\Ticks\TickContext;
 use App\States\AgentState;
@@ -19,7 +20,7 @@ use Tests\Fixtures\Domains\QuestionReminders\Events\QuestionAnswered;
  */
 #[StateType('question_reminders.awaiting', schemaVersion: 1)]
 #[Ticks(guard: AwaitAnswerGuard::class)]
-final class AwaitAnswerState extends AgentState implements TickableState
+final class AwaitAnswerState extends AgentState implements TickableState, FinishingState
 {
     public const int REMIND_AFTER_SECONDS = 60;
 

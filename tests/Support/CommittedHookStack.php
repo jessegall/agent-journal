@@ -176,7 +176,7 @@ trait CommittedHookStack
         return new DriverCapabilities(
             'Test driver',
             'pre-tool, post-tool and stop replies',
-            ['onShellCommand', 'onToolFinished', 'onStop'],
+            ['onShellCommandRequested', 'onToolFinished', 'onStopRequested'],
             $rewrites,
         );
     }

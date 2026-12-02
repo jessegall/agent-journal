@@ -17,7 +17,7 @@ use App\Values\AgentText;
  */
 trait ToolBudgetDecisions
 {
-    public function onShellCommand(ShellCommandRequested $input): Decision
+    public function onShellCommandRequested(ShellCommandRequested $input): Decision
     {
         return ToolBudgetDecider::answer(! $input->isReadOnly() && $this->mustActNow(), $this->actNowText(...));
     }
@@ -27,7 +27,7 @@ trait ToolBudgetDecisions
         return ToolBudgetDecider::answer(! $input->isReadOnly() && $this->mustActNow(), $this->actNowText(...));
     }
 
-    public function onFileEdit(FileEditRequested $input): Decision
+    public function onFileEditRequested(FileEditRequested $input): Decision
     {
         return ToolBudgetDecider::answer($this->mustActNow(), $this->actNowText(...));
     }

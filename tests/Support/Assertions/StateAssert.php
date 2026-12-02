@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Assertions;
 
+use App\Actors\Contracts\AgentTexts;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\AgentStack;
 use App\States\AgentState;
@@ -11,6 +12,7 @@ use App\States\Contracts\FrameFactory;
 use App\States\Frames\Frame;
 use App\States\HookAnswer;
 use App\Support\Storage\WalkStep;
+use App\Values\AgentText;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\Assert as PHPUnit;
 use Tests\Support\Assertions\Facts\StateFacts;
@@ -173,6 +175,17 @@ final class StateAssert extends Assert
             $words,
             TestText::words($this->hookAnswer()->decision->refusalReason()),
         );
+
+        return $this;
+    }
+
+    /**
+     * The answer carries the agent text of this key as one of its context lines.
+     */
+    public function notifies(string $textKey): static
+    {
+        $text = Container::getInstance()->make(AgentTexts::class)->render(AgentText::of($textKey));
+        PHPUnit::assertContains($text, $this->hookAnswer()->context);
 
         return $this;
     }

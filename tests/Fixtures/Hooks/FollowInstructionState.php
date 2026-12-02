@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
+use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use App\Values\AgentText;
 use PhpOption\Option;
@@ -13,7 +14,7 @@ use PhpOption\Some;
  * A test state that waits on its agent or not, as it was made, and counts how often it was asked for its
  * instruction.
  */
-final class FollowInstructionState extends AgentState
+final class FollowInstructionState extends AgentState implements FinishingState
 {
     public int $instructionRequests = 0;
 

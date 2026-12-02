@@ -7,6 +7,7 @@ namespace Domain\Questions\Support\States;
 use App\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\References\SubjectReference;
 use App\Support\RecordIdentity;
@@ -23,7 +24,7 @@ use PhpOption\Some;
  * lost wake and a new session, and ends only when the agent itself read the answered question.
  */
 #[StateType('questions.await_answer', schemaVersion: 1)]
-final class AwaitQuestionAnswerState extends AgentState implements UniqueSubjectState
+final class AwaitQuestionAnswerState extends AgentState implements FinishingState, UniqueSubjectState
 {
     private bool $isRead = false;
 

@@ -74,17 +74,17 @@ final class ProjectState extends AgentState implements AcknowledgesContextLines,
 
     // ----------[ Hooks ]----------
 
-    public function onSessionStart(SessionStarted $input): ContextLine|Decision
+    public function onSessionStarted(SessionStarted $input): ContextLine|Decision
     {
         return $this->arrival();
     }
 
-    public function onPrompt(PromptSubmitted $input): ContextLine|Decision
+    public function onPromptSubmitted(PromptSubmitted $input): ContextLine|Decision
     {
         return $this->arrival();
     }
 
-    public function onCompaction(ContextCompacted $input): ContextLine|Decision
+    public function onContextCompacted(ContextCompacted $input): ContextLine|Decision
     {
         $this->lastToldRevision = null;
 

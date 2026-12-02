@@ -7,6 +7,7 @@ namespace Domain\Tasks\Support\States;
 use App\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\References\SubjectReference;
 use App\Support\Decisions\Decision;
@@ -28,7 +29,7 @@ use PhpOption\Some;
  * journal's own tools, until it logs on the task. It finishes the moment it receives the task logged.
  */
 #[StateType('tasks.log_due', schemaVersion: 1)]
-final class LogDueState extends AgentState implements UniqueSubjectState
+final class LogDueState extends AgentState implements FinishingState, UniqueSubjectState
 {
     /**
      * The tool uses left before other work is refused.
@@ -84,7 +85,7 @@ final class LogDueState extends AgentState implements UniqueSubjectState
 
     // ----------[ Hooks ]----------
 
-    public function onShellCommand(ShellCommandRequested $input): Decision
+    public function onShellCommandRequested(ShellCommandRequested $input): Decision
     {
         if ($input->command->readsOnly()) {
             return Decision::delegate();
@@ -98,7 +99,7 @@ final class LogDueState extends AgentState implements UniqueSubjectState
         return $this->workDecision();
     }
 
-    public function onFileEdit(FileEditRequested $input): Decision
+    public function onFileEditRequested(FileEditRequested $input): Decision
     {
         return $this->workDecision();
     }

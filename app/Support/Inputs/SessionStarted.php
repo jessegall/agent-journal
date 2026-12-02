@@ -33,7 +33,7 @@ final readonly class SessionStarted implements HookInput
 
     public function methodName(): string
     {
-        return 'onSessionStart';
+        return 'onSessionStarted';
     }
 
     public function accepts(AnswerType $type): bool
@@ -46,7 +46,7 @@ final readonly class SessionStarted implements HookInput
      */
     public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|iterable
     {
-        return $state->onSessionStart($this);
+        return $state->onSessionStarted($this);
     }
 
     public function leavesAgentIdle(AnswerType $type): bool

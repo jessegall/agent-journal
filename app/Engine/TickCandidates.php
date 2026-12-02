@@ -11,6 +11,7 @@ use App\Engine\Values\TickBatch;
 use App\Engine\Values\TickCandidate;
 use App\Models\Agents\AgentStackRow;
 use App\States\AgentState;
+use App\States\Contracts\Work\FinishingState;
 use App\States\Exceptions\StateSchemaUnknown;
 use App\Support\References\WorkOccurrence;
 use App\Support\StateCatalog\Contracts\StateTypes;
@@ -150,7 +151,7 @@ final class TickCandidates
 
             $state = $this->builder->restore($type, $frame->record->values);
 
-            if (! $state->isFinished()) {
+            if (! ($state instanceof FinishingState && $state->isFinished())) {
                 $candidates[] = $this->candidate($frame, $state);
             }
         }

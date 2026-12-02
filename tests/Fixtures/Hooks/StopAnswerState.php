@@ -24,7 +24,7 @@ final class StopAnswerState extends AgentState
     /**
      * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>
      */
-    public function onStop(StopRequested $input): AnswerPart|Command|Event|AgentState|Generator
+    public function onStopRequested(StopRequested $input): AnswerPart|Command|Event|AgentState|Generator
     {
         return $this->answer;
     }

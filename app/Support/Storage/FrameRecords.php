@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Storage;
 
 use App\Exceptions\InvalidBottomState;
-use App\Sessions\States\ProfileState;
+use App\States\RootState;
 use App\States\StateTypes;
 use App\Support\Ticks\TickingTypes;
 use App\Values\WorkReference;
@@ -103,6 +103,20 @@ final readonly class FrameRecords
     /**
      * @throws InvalidBottomState unless the first frame, and only the first, is the profile bottom state
      */
+    /**
+     * The frames with the root under them as the stack's bottom, and the frame that was the bottom kept as it was,
+     * its id, values and place, only no longer the bottom.
+     */
+    public function withRootBelow(FrameRecord $root): self
+    {
+        $above = array_map(
+            fn (FrameRecord $record) => $record->isBottom ? $record->aboveTheBottom() : $record,
+            $this->records,
+        );
+
+        return new self([$root, ...$above]);
+    }
+
     public function checkBottom(): void
     {
         $first = $this->records[0] ?? null;
@@ -111,7 +125,7 @@ final readonly class FrameRecords
             throw InvalidBottomState::missing();
         }
 
-        if ($first->typeKey !== StateTypes::keyOf(ProfileState::class)) {
+        if ($first->typeKey !== StateTypes::keyOf(RootState::class)) {
             throw InvalidBottomState::ofAnotherType($first->typeKey);
         }
 

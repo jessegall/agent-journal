@@ -18,7 +18,7 @@ final class RunsTheBus extends AgentState
 {
     public function __construct(private readonly Runner $runner) {}
 
-    public function onStop(StopRequested $input): Decision
+    public function onStopRequested(StopRequested $input): Decision
     {
         $command = new UnlinkRecordsCommand(new RecordIdentity('tasks.task', '1'), new RecordIdentity('tasks.task', '2'));
 
