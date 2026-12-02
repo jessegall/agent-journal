@@ -25,7 +25,7 @@ function connectFolder(folder: ProjectExportRowData): void {
 
 <template>
     <section class="border-t border-line px-3 pt-3 pb-2" data-exported-folders>
-        <GroupLabel>Exported folders</GroupLabel>
+        <GroupLabel>Folders on this machine</GroupLabel>
         <ul role="list" class="mt-1.5 flex flex-col gap-1">
             <template v-for="folder in exports" :key="folder.id">
                 <li class="flex items-center gap-2 rounded-field px-1.5 py-1" data-exported-folder>
