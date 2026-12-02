@@ -15,7 +15,18 @@ use Spatie\LaravelData\Mappers\StudlyCaseMapper;
 final class ExecStateData extends Data
 {
     public function __construct(
-        public readonly bool $running,
+        #[MapInputName('Running')]
+        public readonly bool $isRunning,
         public readonly int|null $exitCode,
     ) {}
+
+    /**
+     * Whether the command ended and Docker knows its exit code.
+     *
+     * @phpstan-assert-if-true !null $this->exitCode
+     */
+    public function hasExited(): bool
+    {
+        return ! $this->isRunning && $this->exitCode !== null;
+    }
 }

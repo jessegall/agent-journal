@@ -19,7 +19,7 @@ final readonly class RunOutcomes
 {
     public function record(ProcessRun $run, RunLogicalResult $result, RunResultSource $source): void
     {
-        $locked = ProcessRun::findLockedForOutcome($run->id);
+        $locked = ProcessRun::findLockedForAnyActor($run->id);
         $attemptId = $locked->attempt_id;
 
         RunOutcome::findLockedForAttempt($attemptId)

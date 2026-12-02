@@ -60,7 +60,7 @@ final readonly class RecordedRequest
         );
     }
 
-    private static function requestBodyOf(Request $request, RequestMask $mask, int $bodyLimit): CutText|null
+    private static function requestBodyOf(Request $request, RequestMask $mask, int $limit): CutText|null
     {
         $fields = $request->isJson() ? $request->json()->all() : $request->request->all();
 
@@ -68,7 +68,7 @@ final readonly class RecordedRequest
             return null;
         }
 
-        return self::maskedBody($fields, $mask, $bodyLimit);
+        return self::maskedBody($fields, $mask, $limit);
     }
 
     /**
@@ -78,7 +78,7 @@ final readonly class RecordedRequest
         Response $response,
         string|null $contentType,
         RequestMask $mask,
-        int $bodyLimit,
+        int $limit,
     ): CutText|null {
         if ($contentType === null || ! str_contains($contentType, 'json')) {
             return null;
@@ -90,7 +90,7 @@ final readonly class RecordedRequest
             return null;
         }
 
-        return self::maskedBody($decoded, $mask, $bodyLimit);
+        return self::maskedBody($decoded, $mask, $limit);
     }
 
     /**
@@ -98,11 +98,11 @@ final readonly class RecordedRequest
      *
      * @param  array<array-key, mixed>  $fields
      */
-    private static function maskedBody(array $fields, RequestMask $mask, int $bodyLimit): CutText
+    private static function maskedBody(array $fields, RequestMask $mask, int $limit): CutText
     {
         $flags = JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR;
         $json = json_encode($mask->fields($fields), $flags);
 
-        return CutText::of($json, $bodyLimit);
+        return CutText::of($json, $limit);
     }
 }

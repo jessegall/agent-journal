@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ShellAdmission as ShellAdmissionContract;
 use App\Access\ShellAdmission;
+use App\Access\SystemEntryPolicies;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
@@ -47,6 +48,7 @@ use App\Processes\Resolvers\RunNotificationTarget;
 use App\Processes\ResultReceipts;
 use App\Processes\ShellCommandParser;
 use App\Processes\StoredOutput;
+use App\Processes\Watched\WatchedRunReport;
 use App\Projects\Contracts\ServedEnvironment as ServedEnvironmentContract;
 use App\Projects\ServedEnvironment;
 use App\Reads\Contracts\OutputRecorder as OutputRecorderContract;
@@ -111,6 +113,7 @@ final class ProcessesServiceProvider extends ServiceProvider
         PolicyCatalogue $policies,
         NotificationTargets $notificationTargets,
         ForegroundDeadline $deadline,
+        SystemEntryPolicies $systemEntries,
     ): void {
         // An out-of-range foreground setting stops the journal at start, before any admission snapshots it.
         $deadline->seconds();
@@ -125,6 +128,8 @@ final class ProcessesServiceProvider extends ServiceProvider
             ProcessAdministrationPolicy::class,
             [AccessType::Create, AccessType::Edit, AccessType::Test],
         ));
+
+        $systemEntries->allow(WatchedRunReport::ENTRY, ProcessPolicy::class);
 
         RequiredServices::check($this->app);
 

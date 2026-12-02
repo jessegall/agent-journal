@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Values;
 
 use App\CommandRules\Enums\StepType;
+use App\Processes\Exceptions\StartProcessRefused;
 use App\Processes\Values\PlanStep;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
@@ -45,10 +46,49 @@ final class ExecutionPlan extends Data
      */
     public function startsOnlyInBackground(): bool
     {
-        $actions = in_array($this->root->type, [StepType::Sequence, StepType::Group], true)
-            ? $this->root->children
-            : [$this->root];
+        $actions = $this->actions();
 
         return count($actions) === 1 && $actions[0]->type === StepType::Background;
+    }
+
+    /**
+     * The plan's one simple command, which a watched run executes itself with no shell around it: no list, pipe,
+     * redirect, assignment, substitution or builtin.
+     *
+     * @throws StartProcessRefused
+     */
+    public function watchedCommand(): PlanStep
+    {
+        $actions = $this->actions();
+
+        if (count($actions) !== 1 || ! $actions[0]->isSimpleCommand()) {
+            throw StartProcessRefused::notOneCommand();
+        }
+
+        return $actions[0];
+    }
+
+    /**
+     * The words of the plan's one simple command.
+     *
+     * @return list<string>
+     *
+     * @throws StartProcessRefused
+     */
+    public function watchedArguments(): array
+    {
+        return $this->watchedCommand()->literalArguments();
+    }
+
+    /**
+     * The steps the plan runs at its top, looking through one sequence or group around them.
+     *
+     * @return list<PlanStep>
+     */
+    private function actions(): array
+    {
+        return in_array($this->root->type, [StepType::Sequence, StepType::Group], true)
+            ? $this->root->children
+            : [$this->root];
     }
 }

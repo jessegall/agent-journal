@@ -22,7 +22,7 @@ final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
      */
     public function handle(RevokeRunOutcomeAccessCommand $command): void
     {
-        $run = ProcessRun::findLockedForOutcome($command->runId);
+        $run = ProcessRun::findLockedForAnyActor($command->runId);
 
         if (! $run->isByActor($command->dispatchedBy())) {
             throw RunOutcomeAccessRefused::ofAnotherActor($run->id);

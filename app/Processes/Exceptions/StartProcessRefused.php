@@ -23,6 +23,14 @@ final class StartProcessRefused extends RuntimeException implements CodedRefusal
         return new self('Your session runs in no container, so start_process has nowhere to run the command.');
     }
 
+    public static function notOneCommand(): self
+    {
+        return new self(
+            'start_process runs one command of plain words: no pipe, list, redirect, assignment, substitution or shell'
+            .' builtin. Start each command on its own.',
+        );
+    }
+
     public static function refused(string $code, string $reason): self
     {
         return new self("The command was refused ({$code}): {$reason}");

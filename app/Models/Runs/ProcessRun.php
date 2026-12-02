@@ -17,6 +17,7 @@ use App\Events\Processes\ProcessRunOutlasted;
 use App\Events\Processes\ProcessRunSpawned;
 use App\Events\Processes\ProcessRunStopped;
 use App\Events\Processes\ProcessRunUpdateCounted;
+use App\Events\Processes\ProcessRunWatched;
 use App\Models\Access\User;
 use App\Models\Support\Accessor;
 use App\Models\Support\BelongsToOneActor;
@@ -30,6 +31,7 @@ use App\Processes\Enums\RunOrigin;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\RetryRefused;
+use App\Processes\Exceptions\RunNotWatched;
 use App\Projects\Contracts\ProjectOwned;
 use App\Reads\Values\RelationRead;
 use App\Records\Contracts\ReadableModel;
@@ -308,17 +310,38 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
         $this->initiating_session_id = $sessionId;
         $this->container_id = $containerId;
         $this->watched_accepted_at = $at;
-        $this->save();
+        $this->saveAndAssert();
+        $this->raise(new ProcessRunWatched($this->id));
     }
 
     /**
-     * The watched run's exec started and named the process group it leads.
+     * The watched run's supervisor made the exec its command runs in, before it starts it.
      */
-    public function recordProcessGroup(string $execId, int $processGroupId): void
+    public function recordExec(string $execId): void
     {
         $this->exec_id = $execId;
-        $this->process_group_id = $processGroupId;
-        $this->save();
+        $this->saveAndAssert();
+    }
+
+    /**
+     * The watched run's command started and named the process group it leads.
+     */
+    public function recordProcessGroup(int $groupId): void
+    {
+        $this->process_group_id = $groupId;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * The container a watched run executes in.
+     *
+     * @throws RunNotWatched
+     */
+    public function watchedContainerId(): string
+    {
+        $this->assertWatched();
+
+        return $this->container_id;
     }
 
     /**
@@ -591,6 +614,20 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses to handle as watched a run no agent started with start_process.
+     *
+     * @phpstan-assert !null $this->container_id
+     *
+     * @throws RunNotWatched
+     */
+    private function assertWatched(): void
+    {
+        if ($this->container_id === null) {
+            throw RunNotWatched::of($this->id);
+        }
+    }
+
+    /**
      * Refuses to stop what survived a run that was not lost.
      *
      * @throws RetryRefused
@@ -660,9 +697,9 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     }
 
     /**
-     * The run under its row lock, whichever actor owns it: the lock its attempt's one result is recorded under.
+     * The run under its row lock, whichever actor owns it, so its result and its output are each recorded once.
      */
-    public static function findLockedForOutcome(string $id): self
+    public static function findLockedForAnyActor(string $id): self
     {
         return self::query()->acrossActors()->whereKey($id)->lockForUpdate()->firstOrFail();
     }

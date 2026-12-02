@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
+use App\Docker\ExecFrames;
 use App\Docker\Values\ContainerStart;
 use App\Docker\Values\ExecFrame;
 use App\Docker\Values\ExecStart;
@@ -22,10 +23,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 600, reason: 'A first run builds the test driver image; later runs reuse its cache.')]
 final class ExecLifecycleTest extends DockerTestCase
 {
-    /**
-     * The handshake the watched command starts with: a new session and process group whose id it prints first.
-     */
-    private const array HANDSHAKE = ['setsid', '--wait', 'sh', '-c', 'printf "%s\n" "$$"; exec "$@"', 'sh'];
+    private const int READ_BYTE_LIMIT = 65536;
 
     #[Test]
     public function a_second_exec_ends_one_group_and_its_sibling_keeps_running(): void
@@ -40,8 +38,9 @@ final class ExecLifecycleTest extends DockerTestCase
         $this->started($container);
         [$stoppedRun, $stoppedOutput] = $this->watched($container->id, 'a');
         [$siblingRun, $siblingOutput] = $this->watched($container->id, 'b');
-        $stoppedGroup = $this->firstLineOf($stoppedOutput);
-        $siblingGroup = $this->firstLineOf($siblingOutput);
+        $siblingFrames = new ExecFrames();
+        $stoppedGroup = $this->firstLineOf($stoppedOutput, new ExecFrames());
+        $siblingGroup = $this->firstLineOf($siblingOutput, $siblingFrames);
 
         $signal = $this->docker()->createExec(
             $container->id,
@@ -52,9 +51,9 @@ final class ExecLifecycleTest extends DockerTestCase
 
         $this->assertMatchesRegularExpression('/^\d+$/', $stoppedGroup);
         $this->assertNotSame($stoppedGroup, $siblingGroup);
-        $this->assertFalse($this->docker()->execState($stoppedRun)->running);
-        $this->assertTrue($this->docker()->execState($siblingRun)->running);
-        $this->assertStringContainsString('b', $this->nextTextOf($siblingOutput));
+        $this->assertFalse($this->docker()->execState($stoppedRun)->isRunning);
+        $this->assertTrue($this->docker()->execState($siblingRun)->isRunning);
+        $this->assertStringContainsString('b', $this->nextTextOf($siblingOutput, $siblingFrames));
     }
 
     /**
@@ -62,39 +61,46 @@ final class ExecLifecycleTest extends DockerTestCase
      */
     private function watched(string $containerId, string $word): array
     {
-        $run = $this->docker()->createExec($containerId, new ExecStart(
-            [...self::HANDSHAKE, 'sh', '-c', "while true; do echo {$word}; sleep 0.2; done"],
-            '',
-            null,
-        ));
+        $run = $this->docker()->createExec(
+            $containerId,
+            ExecStart::watched(['sh', '-c', "while true; do echo {$word}; sleep 0.2; done"]),
+        );
 
         return [$run, $this->docker()->streamExec($run)];
     }
 
-    private function firstLineOf(StreamInterface $output): string
+    private function firstLineOf(StreamInterface $output, ExecFrames $frames): string
     {
         $text = '';
 
         while (! str_contains($text, "\n")) {
-            $text .= $this->nextTextOf($output);
+            $text .= $this->nextTextOf($output, $frames);
         }
 
         return explode("\n", $text, 2)[0];
     }
 
-    private function nextTextOf(StreamInterface $output): string
+    /**
+     * The bytes of the next whole frames the output brings.
+     */
+    private function nextTextOf(StreamInterface $output, ExecFrames $frames): string
     {
-        $frame = ExecFrame::readFrom($output);
-        $this->assertInstanceOf(ExecFrame::class, $frame);
+        $whole = [];
 
-        return $frame->bytes;
+        while ($whole === [] && ! $output->eof()) {
+            $whole = $frames->add($output->read(self::READ_BYTE_LIMIT));
+        }
+
+        $this->assertNotSame([], $whole);
+
+        return implode('', array_map(fn (ExecFrame $frame) => $frame->bytes, $whole));
     }
 
     private function waitUntilEnded(string $run): void
     {
         $deadline = microtime(true) + 5;
 
-        while ($this->docker()->execState($run)->running && microtime(true) < $deadline) {
+        while ($this->docker()->execState($run)->isRunning && microtime(true) < $deadline) {
             usleep(100_000);
         }
     }

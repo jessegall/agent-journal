@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Docker\Contracts;
 
 use App\Docker\Data\ExecStateData;
+use App\Docker\Exceptions\ExecStreamFailed;
 use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
 use App\Docker\Values\ExecStart;
@@ -67,7 +68,10 @@ interface DockerService
 
     /**
      * Starts the prepared run with its output attached, and answers the raw stream: frames of an eight-byte header
-     * (the stream, then the length) and that many bytes.
+     * (the stream, then the length) and that many bytes. A read waits at most a second, so it may answer no bytes
+     * while the run is silent; the stream ends when the run does.
+     *
+     * @throws ExecStreamFailed
      */
     public function streamExec(string $execId): StreamInterface;
 

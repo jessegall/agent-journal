@@ -53,6 +53,8 @@ final readonly class StartProcessHandler implements CommandHandler
         }
 
         $run = ProcessRun::findForAnyActor($admission->runId());
+        // The run executes its words itself, with no shell, so a line it cannot run that way is refused before it is kept.
+        $run->plan->watchedArguments();
         $run->watchIn($session->id, $session->container_id, CarbonImmutable::now());
 
         return ProcessOutput::create($run)->number;

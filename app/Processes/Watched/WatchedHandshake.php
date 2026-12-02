@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes\Watched;
+
+use App\Processes\Exceptions\WatchedStartFailed;
+use Closure;
+
+/**
+ * Reads the first line a watched command's start prints on its standard output, the id of the process group the
+ * command leads, and passes on every byte after it as the command's own output.
+ */
+final class WatchedHandshake
+{
+    /**
+     * The most digits a process id has.
+     */
+    private const int GROUP_DIGIT_LIMIT = 10;
+
+    private string $line = '';
+
+    private bool $isRead = false;
+
+    /**
+     * The command's own output among the bytes; the group's id goes to the closure once, when its line is whole.
+     *
+     * @param  Closure(int): void  $groupRead
+     *
+     * @throws WatchedStartFailed
+     */
+    public function read(string $bytes, Closure $groupRead): string
+    {
+        if ($this->isRead) {
+            return $bytes;
+        }
+
+        $this->line .= $bytes;
+        $end = strpos($this->line, "\n");
+
+        if ($end === false) {
+            $this->assertDigitsSoFar($this->line);
+
+            return '';
+        }
+
+        $group = self::groupOf(substr($this->line, 0, $end));
+        $this->isRead = true;
+        $groupRead($group);
+
+        return substr($this->line, $end + 1);
+    }
+
+    /**
+     * @throws WatchedStartFailed
+     */
+    public function assertRead(): void
+    {
+        if (! $this->isRead) {
+            throw WatchedStartFailed::silent();
+        }
+    }
+
+    /**
+     * @throws WatchedStartFailed
+     */
+    private function assertDigitsSoFar(string $line): void
+    {
+        if (preg_match('/^[0-9]{0,'.self::GROUP_DIGIT_LIMIT.'}$/', $line) !== 1) {
+            throw WatchedStartFailed::malformed($line);
+        }
+    }
+
+    /**
+     * The group id the line names: a process id above 1, as the first process of the container is never a group.
+     *
+     * @throws WatchedStartFailed
+     */
+    private static function groupOf(string $line): int
+    {
+        if (preg_match('/^[0-9]{1,'.self::GROUP_DIGIT_LIMIT.'}$/', $line) !== 1 || (int) $line < 2) {
+            throw WatchedStartFailed::malformed($line);
+        }
+
+        return (int) $line;
+    }
+}

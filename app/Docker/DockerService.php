@@ -40,6 +40,11 @@ final readonly class DockerService implements DockerServiceContract
      */
     private const int ATTACH_SECONDS_LIMIT = 10;
 
+    /**
+     * The longest a read of an attached output waits for bytes, so a silent command still lets its reader go on.
+     */
+    private const int READ_WAIT_SECOND_LIMIT = 1;
+
     public function __construct(
         private Factory $http,
         private Files $files,
@@ -183,6 +188,8 @@ final readonly class DockerService implements DockerServiceContract
         while (! in_array(fgets($connection), ["\r\n", false], true)) {
             continue;
         }
+
+        stream_set_timeout($connection, self::READ_WAIT_SECOND_LIMIT);
 
         return Utils::streamFor($connection);
     }

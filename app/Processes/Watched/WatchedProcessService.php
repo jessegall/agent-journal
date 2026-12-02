@@ -1,0 +1,175 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes\Watched;
+
+use App\Bus\JournalCommands;
+use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\Data\ExecStateData;
+use App\Docker\Exceptions\ExecStreamFailed;
+use App\Docker\ExecFrames;
+use App\Docker\Values\ExecFrame;
+use App\Docker\Values\ExecStart;
+use App\Models\Runs\ProcessRun;
+use App\Processes\Enums\OutputStream;
+use App\Processes\Exceptions\WatchedStartFailed;
+use App\Processes\Values\PartKey;
+use App\Support\StackTransaction;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Process\Factory as ProcessFactory;
+use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
+
+use function Illuminate\Support\artisan_binary;
+use function Illuminate\Support\php_binary;
+
+/**
+ * Runs the commands agents start with start_process: each run's supervisor starts as a process of its own once the
+ * run is kept, claims the run once, runs its one command as an exec in the agent's container and reports what it
+ * prints and how it ends, as a host reports a host run.
+ */
+final readonly class WatchedProcessService
+{
+    /**
+     * The most bytes one read of the command's output takes.
+     */
+    private const int READ_BYTE_LIMIT = 65536;
+
+    /**
+     * How often the supervisor reports to the journal that it still watches, well inside the time after which a run
+     * is lost.
+     */
+    private const int HEARTBEAT_SECONDS = 2;
+
+    /**
+     * How often, and how far apart, Docker is asked for the exit code of a command whose output ended.
+     */
+    private const int EXIT_LOOK_LIMIT = 20;
+
+    private const int EXIT_LOOK_MILLISECONDS = 250;
+
+    public function __construct(
+        private Docker $docker,
+        private JournalCommands $commands,
+        private ProcessFactory $processes,
+        private StackTransaction $transaction,
+        #[Config('app.key')]
+        private string $appKey,
+    ) {}
+
+    /**
+     * Starts the run's supervisor as a process of its own that outlives the request, so the command runs as long as
+     * it takes; the supervisor writes what goes wrong to the container's log.
+     */
+    public function startSupervisor(string $runId): void
+    {
+        $words = [php_binary(), base_path(artisan_binary()), 'process:supervise', $runId];
+        $supervisor = implode(' ', array_map(escapeshellarg(...), $words));
+        $this->processes->newPendingProcess()
+            ->run("setsid {$supervisor} </dev/null >>/proc/1/fd/2 2>&1 &")
+            ->throw();
+    }
+
+    /**
+     * Claims the run under a key of its own, so a second supervisor of the same run finds it taken and leaves it, then
+     * runs and reports its command to its end.
+     */
+    public function supervise(string $runId): void
+    {
+        $run = ProcessRun::findForAnyActor($runId);
+        $claim = $this->transaction->run(fn () => $run->consumeFor((string) Str::ulid(), $this->appKey));
+
+        if ($claim === null) {
+            return;
+        }
+
+        $command = $run->plan->watchedCommand();
+        $containerId = $run->watchedContainerId();
+        $part = new PartKey($command->node, 1, $command->operation);
+        $report = new WatchedRunReport($this->commands, $run->id, $part, $containerId);
+        $report->queued();
+        $execId = $this->docker->createExec($containerId, ExecStart::watched($command->literalArguments()));
+        $this->transaction->run(fn () => $run->recordExec($execId));
+
+        try {
+            $isDrained = $this->follow($run, $execId, $report);
+        } catch (WatchedStartFailed|ExecStreamFailed $failure) {
+            $report->failedToStart($failure->getMessage());
+
+            return;
+        }
+
+        $report->ended($this->endOf($execId), $isDrained);
+    }
+
+    /**
+     * Reads the command's output to its end, passing each frame on and beating while it is silent, and answers
+     * whether the output ended on a whole frame.
+     *
+     * @throws WatchedStartFailed
+     * @throws ExecStreamFailed
+     */
+    private function follow(ProcessRun $run, string $execId, WatchedRunReport $report): bool
+    {
+        $output = $this->docker->streamExec($execId);
+        $frames = new ExecFrames();
+        $handshake = new WatchedHandshake();
+        $lastHeartbeat = hrtime(true);
+
+        while (! $output->eof()) {
+            foreach ($frames->add($output->read(self::READ_BYTE_LIMIT)) as $frame) {
+                $this->pass($frame, $handshake, $run, $report);
+            }
+
+            if (hrtime(true) - $lastHeartbeat >= self::HEARTBEAT_SECONDS * 1_000_000_000) {
+                $report->heartbeat();
+                $lastHeartbeat = hrtime(true);
+            }
+        }
+
+        $handshake->assertRead();
+
+        return ! $frames->hasPartialFrame();
+    }
+
+    /**
+     * @throws WatchedStartFailed
+     */
+    private function pass(
+        ExecFrame $frame,
+        WatchedHandshake $handshake,
+        ProcessRun $run,
+        WatchedRunReport $report,
+    ): void {
+        if ($frame->isStandardError()) {
+            $report->output(OutputStream::Stderr, $frame->bytes);
+
+            return;
+        }
+
+        $bytes = $handshake->read($frame->bytes, function (int $group) use ($run, $report): void {
+            $this->transaction->run(fn () => $run->recordProcessGroup($group));
+            $report->started();
+        });
+
+        if ($bytes !== '') {
+            $report->output(OutputStream::Stdout, $bytes);
+        }
+    }
+
+    /**
+     * The exec as Docker reports it once its output ended; it may show the exec running for a moment after that.
+     */
+    private function endOf(string $execId): ExecStateData
+    {
+        $state = $this->docker->execState($execId);
+
+        for ($look = 1; $look < self::EXIT_LOOK_LIMIT && $state->isRunning; $look++) {
+            Sleep::for(self::EXIT_LOOK_MILLISECONDS)->milliseconds();
+            $state = $this->docker->execState($execId);
+        }
+
+        return $state;
+    }
+}
