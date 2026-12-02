@@ -7,6 +7,7 @@ use App\Support\ActorReference;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionAnswerNoticeDelivered;
 use Domain\Questions\Events\QuestionAnswerNoticeWritten;
+use Domain\Questions\Events\QuestionAnswerRead;
 use Domain\Questions\Events\QuestionAsked;
 use Tests\Architecture\Support\EventRole;
 
@@ -36,6 +37,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new QuestionAnswerNoticeWritten('notice', 'question', ActorReference::ofClass(Agent::class, 'agent')),
+    ],
+    QuestionAnswerRead::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'QuestionAnswerNotice::markRead',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new QuestionAnswerRead('notice', 'question'),
     ],
     QuestionAnswerNoticeDelivered::class => [
         'role' => EventRole::RowFact,

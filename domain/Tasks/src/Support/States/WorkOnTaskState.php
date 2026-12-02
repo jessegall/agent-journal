@@ -85,6 +85,14 @@ final class WorkOnTaskState extends AgentState implements DurableState, WorkStat
         return ! $this->isWorking;
     }
 
+    /**
+     * Foreground work may take the place before the last of a full stack.
+     */
+    public function placesLeftFree(): int
+    {
+        return 1;
+    }
+
     public function isWaitingOnAgent(): bool
     {
         return $this->isWorking;

@@ -41,6 +41,7 @@ use App\States\AgentFocusStore;
 use App\States\AgentStacks;
 use App\States\AgentState;
 use App\States\Contracts\FrameFactory as FrameFactoryContract;
+use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
 use App\States\Contracts\Work\AgentStacks as AgentStacksContract;
 use App\States\Contracts\Work\CurrentState as CurrentStateContract;
@@ -94,6 +95,7 @@ final class HooksServiceProvider extends ServiceProvider
         Event::clearResolvedInstance('events');
 
         $this->app->bind(AgentStacksContract::class, AgentStacks::class);
+        $this->app->bind(StateBuilder::class, States::class);
         $this->app->scoped(StatePushes::class, StackStatePushes::class);
         $this->app->bind(AgentFocusStoreContract::class, AgentFocusStore::class);
         $this->app->bind(CurrentStateContract::class, CurrentState::class);

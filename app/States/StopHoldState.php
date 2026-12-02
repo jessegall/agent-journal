@@ -49,6 +49,14 @@ final class StopHoldState extends AgentState implements UniqueState, WorkHold
         return $this->isReleased;
     }
 
+    /**
+     * A hold may take the last place of a full stack.
+     */
+    public function placesLeftFree(): int
+    {
+        return 0;
+    }
+
     public function isWaitingOnAgent(): bool
     {
         return false;

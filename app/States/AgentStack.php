@@ -287,11 +287,30 @@ final readonly class AgentStack implements HookDecider
             return $this;
         }
 
-        if (count($this->frames) >= self::DEPTH_LIMIT) {
-            throw StackTooDeep::for($this->target->description(), self::DEPTH_LIMIT);
+        $limit = self::DEPTH_LIMIT - $frame->state->placesLeftFree();
+        $stack = count($this->frames) >= $limit ? $this->withoutBuriedFinishedFrames() : $this;
+
+        if (count($stack->frames) >= $limit) {
+            throw StackTooDeep::for($this->target->description(), $limit);
         }
 
-        return clone ($this, ['frames' => [...$this->frames, $frame]]);
+        return clone ($stack, ['frames' => [...$stack->frames, $frame]]);
+    }
+
+    /**
+     * The stack without the frames below the top whose work is done, each taken off by its own id so the work between
+     * them stays as it is; the bottom and the top stay.
+     */
+    private function withoutBuriedFinishedFrames(): self
+    {
+        $top = $this->top();
+
+        $kept = array_filter(
+            $this->frames,
+            fn (Frame $frame) => $frame->isBottom() || $frame->id === $top->id || ! $frame->isFinished(),
+        );
+
+        return clone ($this, ['frames' => array_values($kept)]);
     }
 
     /**

@@ -7,27 +7,26 @@ namespace App\Drivers\Hooks\Pipes\Answer;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\WalkedCall;
 use App\Models\Agents\PendingAgentMessage;
+use App\States\Values\ContextReceipt;
 
 /**
- * Hands the agent the messages that waited for it, oldest first, before the answer's own reminders, and removes them
- * as they are handed over.
+ * Hands the agent the messages that waited for it, oldest first, before the answer's own reminders, each line with a
+ * receipt: a message stops waiting only once the saved reply held all its lines, so a line left out comes again.
  */
 final readonly class HandOverWaitingMessages implements Pipe
 {
     public function handle(WalkedCall $walked): WalkedCall
     {
-        $agent = $walked->agent();
+        $lines = [];
+        $receipts = [];
 
-        $waiting = PendingAgentMessage::query()
-            ->ownedBy($agent)
-            ->byCreatedAt()
-            ->lockForUpdate()
-            ->limit(PendingAgentMessage::DELIVERY_LIMIT)
-            ->get();
+        foreach (PendingAgentMessage::findLockedWaitingFor($walked->agent()) as $message) {
+            foreach ($message->lines as $line) {
+                $lines[] = $line;
+                $receipts[] = new ContextReceipt($line, $message->receipt_key);
+            }
+        }
 
-        PendingAgentMessage::query()->ownedBy($agent)->whereKey($waiting->modelKeys())->delete();
-        $lines = array_values($waiting->flatMap(fn (PendingAgentMessage $message) => $message->lines)->all());
-
-        return $walked->answeredBy($walked->answer->withRemindersFirst($lines));
+        return $walked->answeredBy($walked->answer->withRemindersFirst($lines, $receipts));
     }
 }

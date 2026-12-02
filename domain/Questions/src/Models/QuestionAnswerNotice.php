@@ -13,6 +13,7 @@ use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Domain\Questions\Events\QuestionAnswerNoticeDelivered;
 use Domain\Questions\Events\QuestionAnswerNoticeWritten;
+use Domain\Questions\Events\QuestionAnswerRead;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $recipient_type
  * @property string $recipient_id
  * @property CarbonImmutable|null $delivered_at
+ * @property CarbonImmutable|null $read_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read mixed $delivery_key
@@ -41,7 +43,10 @@ final class QuestionAnswerNotice extends JournalModel implements ReadableModel
      */
     protected function casts(): array
     {
-        return ['delivered_at' => 'immutable_datetime'];
+        return [
+            'delivered_at' => 'immutable_datetime',
+            'read_at' => 'immutable_datetime',
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -75,6 +80,20 @@ final class QuestionAnswerNotice extends JournalModel implements ReadableModel
         $this->save();
 
         $this->raise(new QuestionAnswerNoticeDelivered($this->id, $this->question_id));
+    }
+
+    /**
+     * The asker read the answered question: only then does the answer count as reached, and only once.
+     */
+    public function markRead(CarbonImmutable $at): void
+    {
+        if ($this->read_at !== null) {
+            return;
+        }
+
+        $this->read_at = $at;
+        $this->saveAndAssert();
+        $this->raise(new QuestionAnswerRead($this->id, $this->question_id));
     }
 
     // ----------[ Accessors ]----------

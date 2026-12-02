@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Questions;
 
+use App\Concerns\HasStates;
 use App\Mcp\Contracts\McpToolProvider;
+use App\Records\Contracts\StateProvider;
 use App\Support\Domain;
 use App\Support\Exports;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
@@ -12,11 +14,14 @@ use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionAsked;
 use Domain\Questions\Support\ShownQuestion;
+use Domain\Questions\Support\States\AwaitQuestionAnswerState;
 use Domain\Questions\Values\QuestionNotificationKeys;
 use Domain\Questions\Values\QuestionSummary;
 
-final class QuestionsDomain extends Domain implements McpToolProvider
+final class QuestionsDomain extends Domain implements McpToolProvider, StateProvider
 {
+    use HasStates;
+
     public function description(): string
     {
         return 'Questions an actor asks another in an inbox, open or with options, and their answers.';
@@ -48,5 +53,12 @@ final class QuestionsDomain extends Domain implements McpToolProvider
     public function overviewContributions(): array
     {
         return [];
+    }
+
+    public function states(): array
+    {
+        return [
+            AwaitQuestionAnswerState::class,
+        ];
     }
 }

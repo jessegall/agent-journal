@@ -89,10 +89,35 @@ final readonly class HookAnswer
      * The same answer with reminders read before the walk put first in its context.
      *
      * @param  list<string>  $reminders
+     * @param  list<ContextReceipt>  $receipts  the reminders' receipts, so each is consumed only once a reply held it
      */
-    public function withRemindersFirst(array $reminders): self
+    public function withRemindersFirst(array $reminders, array $receipts = []): self
     {
-        return clone ($this, ['context' => [...$reminders, ...$this->context]]);
+        return clone ($this, [
+            'context' => [...$reminders, ...$this->context],
+            'receipts' => [...$receipts, ...$this->receipts],
+        ]);
+    }
+
+    /**
+     * The receipt keys whose every line the reply the driver received holds.
+     *
+     * @return list<string>
+     */
+    public function receiptKeysHeldBy(string $reply): array
+    {
+        $held = [];
+        $missed = [];
+
+        foreach ($this->receipts as $receipt) {
+            if ($receipt->isHeldBy($reply)) {
+                $held[$receipt->receiptKey] = true;
+            } else {
+                $missed[$receipt->receiptKey] = true;
+            }
+        }
+
+        return array_map(strval(...), array_keys(array_diff_key($held, $missed)));
     }
 
     /**
