@@ -158,7 +158,7 @@ final class InboxMember extends JournalModel implements ReadableModel
         $members = self::query()->active()->ofInbox($inboxId)->oldestFirst()->get();
 
         return array_values($members->map(
-            fn (self $member): ActorReference => ActorReference::fromStored($member->actor_type, $member->actor_id),
+            fn (self $member) => ActorReference::fromStored($member->actor_type, $member->actor_id),
         )->all());
     }
 
@@ -297,7 +297,9 @@ final class InboxMember extends JournalModel implements ReadableModel
         $query->select('inbox_id');
     }
 
-    /** @param  Builder<self>  $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function agentInboxIds(Builder $query): void
     {

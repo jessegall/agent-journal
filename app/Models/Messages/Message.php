@@ -274,7 +274,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
             ->limit(count($inboxIds))
             ->toBase()
             ->pluck('unread_count', 'inbox_id')
-            ->map(fn (mixed $count): int => intval($count))
+            ->map(fn (mixed $count) => intval($count))
             ->all();
     }
 
@@ -289,7 +289,9 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         $query->whereNull('delivered_at')->whereNull('delivery_failed_at');
     }
 
-    /** @param  Builder<self>  $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function inIdOrder(Builder $query): void
     {
@@ -476,7 +478,9 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         $query->orderByDesc('number');
     }
 
-    /** @param  Builder<self>  $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function countUnreadPerInbox(Builder $query): void
     {

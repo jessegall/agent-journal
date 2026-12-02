@@ -75,7 +75,9 @@ final readonly class UserAssignees implements AssigneeProvider
             ->all());
     }
 
-    /** @return CursorPage<AssigneeName> */
+    /**
+     * @return CursorPage<AssigneeName>
+     */
     public function eligible(IdListPage $page): CursorPage
     {
         $this->actors->actor();

@@ -76,7 +76,9 @@ final readonly class DocumentResolver implements DocumentResolverContract
         ]);
     }
 
-    /** @return Builder<Document> */
+    /**
+     * @return Builder<Document>
+     */
     private function matching(DocumentFilters $filters): Builder
     {
         $words = $filters->searchWords();

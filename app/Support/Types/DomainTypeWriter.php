@@ -59,7 +59,9 @@ final readonly class DomainTypeWriter implements Writer
         ];
     }
 
-    /** @param list<Transformed> $types */
+    /**
+     * @param  list<Transformed>  $types
+     */
     private function assertUniqueSymbols(array $types): void
     {
         $names = [];

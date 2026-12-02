@@ -32,7 +32,7 @@ final class SkillPreviewCommand extends Command
 
     public function handle(SkillResolver $skills, SkillAuthoringService $authoring, SkillPreview $preview): int
     {
-        return $authoring->within(fn (): int => $this->printPreview($skills, $preview));
+        return $authoring->within(fn () => $this->printPreview($skills, $preview));
     }
 
     private function printPreview(SkillResolver $skills, SkillPreview $preview): int

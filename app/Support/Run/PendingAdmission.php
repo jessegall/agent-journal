@@ -32,7 +32,9 @@ final readonly class PendingAdmission
         'LANGUAGE',
     ];
 
-    /** The locale variables, LC_ALL, LC_CTYPE and the rest, which a command reads under their shared prefix. */
+    /**
+     * The locale variables, LC_ALL, LC_CTYPE and the rest, which a command reads under their shared prefix.
+     */
     private const string LOCALE_PREFIX = 'LC_';
 
     /**

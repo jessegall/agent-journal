@@ -132,7 +132,9 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
     protected function personalActor(): Attribute
     {
         return Accessor::get(function (): Option {
-            /** @var Option<ActorReference> $actor */
+            /**
+             * @var Option<ActorReference> $actor
+             */
             $actor = $this->name !== null && str_starts_with($this->name, self::PERSONAL_NAME_PREFIX)
                 ? new Some(ActorReference::fromText(substr($this->name, strlen(self::PERSONAL_NAME_PREFIX))))
                 : None::create();
@@ -298,7 +300,9 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, Reada
         $query->where('name', $name);
     }
 
-    /** @param  Builder<self>  $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function ofActiveMemberships(Builder $query, ActorReference $actor): void
     {

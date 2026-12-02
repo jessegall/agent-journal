@@ -28,7 +28,9 @@ final class ProfilesPage extends Data
 {
     private const int ROWS = 100;
 
-    /** @var list<ProfileRow> */
+    /**
+     * @var list<ProfileRow>
+     */
     #[DataCollectionOf(ProfileRow::class)]
     public readonly Lazy|array $profiles;
 

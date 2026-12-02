@@ -29,7 +29,7 @@ final class SkillStatusCommand extends Command
     public function handle(SkillAuthoringService $authoring, SessionSkillStatusReader $statuses): int
     {
         try {
-            return $authoring->within(fn (): int => $this->printStatusOf($statuses));
+            return $authoring->within(fn () => $this->printStatusOf($statuses));
         } catch (ConsoleOwnerMissing $refusal) {
             $this->error($refusal->getMessage());
 

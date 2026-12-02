@@ -110,7 +110,7 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
      */
     protected function workspace(): Attribute
     {
-        return Accessor::get(fn (): ProjectWorkspace => new ProjectWorkspace(
+        return Accessor::get(fn () => new ProjectWorkspace(
             $this->project_id,
             $this->environment_id,
             $this->source_type,

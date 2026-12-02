@@ -117,7 +117,9 @@ final readonly class DomainRegistry
         return ClientDeclarations::check($this->clientOwners(...$coreDeclarations));
     }
 
-    /** @return list<DomainClient> */
+    /**
+     * @return list<DomainClient>
+     */
     public function clientOwners(DomainClient ...$coreDeclarations): array
     {
         $domainDeclarations = array_map(fn (DomainEntry $entry) => $entry->client(), $this->all());

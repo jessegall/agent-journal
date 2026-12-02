@@ -30,7 +30,9 @@ final readonly class ContainerScope
      */
     public function with(string $type, object $instance, Closure $work): mixed
     {
-        /** @var Option<object> $before */
+        /**
+         * @var Option<object> $before
+         */
         $before = $this->holdsInstance($type) ? new Some($this->container->make($type)) : None::create();
         $this->container->instance($type, $instance);
 

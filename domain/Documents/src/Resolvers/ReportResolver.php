@@ -60,7 +60,9 @@ final readonly class ReportResolver implements ReportResolverContract
         ]);
     }
 
-    /** @return Builder<Report> */
+    /**
+     * @return Builder<Report>
+     */
     private function matching(DocumentFilters $filters): Builder
     {
         $words = $filters->searchWords();

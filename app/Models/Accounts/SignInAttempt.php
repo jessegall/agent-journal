@@ -158,7 +158,7 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
      */
     protected function type(): Attribute
     {
-        return Accessor::get(fn (): SignInType => SignInType::forAccount($this->account_id));
+        return Accessor::get(fn () => SignInType::forAccount($this->account_id));
     }
 
     // ----------[ Asserts ]----------

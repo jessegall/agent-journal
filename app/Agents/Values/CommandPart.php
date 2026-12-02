@@ -25,7 +25,9 @@ final readonly class CommandPart
         public PartJoin $join = PartJoin::End,
     ) {}
 
-    /** @param list<string> $executables */
+    /**
+     * @param  list<string>  $executables
+     */
     public function hasExecutableIn(array $executables): bool
     {
         return in_array(basename($this->program), $executables, true);

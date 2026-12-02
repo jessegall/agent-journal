@@ -23,7 +23,9 @@ final class AutoAssignmentPageData extends Data
         public readonly string|null $nextAfterId = null,
     ) {}
 
-    /** @param CursorPage<AutoAssignmentFact> $page */
+    /**
+     * @param  CursorPage<AutoAssignmentFact>  $page
+     */
     public static function of(CursorPage $page): self
     {
         return self::from(['facts' => $page->items, 'nextAfterId' => $page->nextAfterId]);

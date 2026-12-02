@@ -47,8 +47,8 @@ final readonly class ChildCommands
         $trusted = $this->trusted->of($producer, $command::class);
 
         $dispatch = $trusted === null
-            ? fn (Command $child): mixed => $this->bus->run($child)
-            : fn (Command $child): mixed => $this->journal->runAsJournal($trusted->entry, $trusted->reason, $child);
+            ? fn (Command $child) => $this->bus->run($child)
+            : fn (Command $child) => $this->journal->runAsJournal($trusted->entry, $trusted->reason, $child);
 
         return new ChildCommand($command, $this->scopeNow(), $dispatch, $this);
     }
@@ -88,10 +88,10 @@ final readonly class ChildCommands
             ? $work()
             : $this->entrance->through($scope->entry->get(), $work);
 
-        $entered = fn (): mixed => $this->runner->within(
+        $entered = fn () => $this->runner->within(
             $scope->actor,
             $scope->authority,
-            fn (): mixed => $this->session->within($scope->session, $throughEntry),
+            fn () => $this->session->within($scope->session, $throughEntry),
         );
 
         if ($scope->engineFrame->isEmpty()) {

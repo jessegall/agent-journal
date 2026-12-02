@@ -40,7 +40,9 @@ final readonly class LiveListeners
         );
     }
 
-    /** @param class-string $event */
+    /**
+     * @param  class-string  $event
+     */
     private static function eventName(string $event): string
     {
         $name = $event.'::NAME';

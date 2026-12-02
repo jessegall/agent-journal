@@ -21,7 +21,9 @@ use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Optional;
 
-/** Reads the chat controls and the single conversation selected by this visit. */
+/**
+ * Reads the chat controls and the single conversation selected by this visit.
+ */
 final readonly class ChatReader
 {
     public function __construct(
@@ -99,7 +101,8 @@ final readonly class ChatReader
         return route('accounts.accounts', ['add' => '1'], false);
     }
 
-    /** @param Option<HomeAgent> $agent
+    /**
+     * @param  Option<HomeAgent>  $agent
      * @return list<string>
      */
     private function idOf(Option $agent): array

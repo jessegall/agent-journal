@@ -170,14 +170,18 @@ final class CommandRequest extends JournalModel implements ProjectOwned, Readabl
         return self::query()->with('project')->whereKey($id)->lockForUpdate()->sole();
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function withOperation(Builder $query, string $operation): void
     {
         $query->where('operation', $operation);
     }
 
-    /** @param Builder<self> $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function withStatus(Builder $query, RequestStatus $status): void
     {

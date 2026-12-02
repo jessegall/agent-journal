@@ -29,7 +29,9 @@ final class SequencesPage extends Data
 {
     private const int LIST_LIMIT = 200;
 
-    /** @var list<SequenceRow> */
+    /**
+     * @var list<SequenceRow>
+     */
     #[DataCollectionOf(SequenceRow::class)]
     public readonly Lazy|array $sequences;
 
@@ -37,10 +39,14 @@ final class SequencesPage extends Data
 
     public readonly Lazy|SequenceEditorPartData|null $editor;
 
-    /** Whether an agent can draft a new sequence after asking a few questions. */
+    /**
+     * Whether an agent can draft a new sequence after asking a few questions.
+     */
     public readonly bool $canDraft;
 
-    /** Whether the caller may read every owner's runs, so the Runs view is offered. */
+    /**
+     * Whether the caller may read every owner's runs, so the Runs view is offered.
+     */
     public readonly bool $canReadRuns;
 
     public function __construct(

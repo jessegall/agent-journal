@@ -23,7 +23,9 @@ final readonly class PendingSteps
         private bool|null $runsOnSuccess,
     ) {}
 
-    /** @param list<PlanStep> $remaining */
+    /**
+     * @param  list<PlanStep>  $remaining
+     */
     public static function inOrder(array $remaining, StepOutcome $outcome, RunState $state): self
     {
         return new self($remaining, $outcome, $state, null);

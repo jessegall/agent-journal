@@ -13,7 +13,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Live(Live::AGENT_ACTIVITY)]
 final class ChatWindowData extends Data
 {
-    /** @use Buildable<ChatWindowDataFields> */
+    /**
+     * @use Buildable<ChatWindowDataFields>
+     */
     use Buildable;
 
     use ChatProperties;

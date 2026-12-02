@@ -25,7 +25,9 @@ final class GatewaysPage extends Data
 {
     public readonly Lazy|bool $isSharingRunning;
 
-    /** @var list<GatewayRevisionData> */
+    /**
+     * @var list<GatewayRevisionData>
+     */
     #[DataCollectionOf(GatewayRevisionData::class)]
     public readonly Lazy|array $revisions;
 

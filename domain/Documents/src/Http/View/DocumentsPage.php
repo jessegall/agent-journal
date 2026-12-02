@@ -36,7 +36,9 @@ final class DocumentsPage extends Data
 
     public readonly Lazy|LibraryList|null $reports;
 
-    /** Whether an agent can draft a new document after asking a few questions. */
+    /**
+     * Whether an agent can draft a new document after asking a few questions.
+     */
     public readonly bool $canDraft;
 
     public readonly Lazy|DocumentRecordView|ReportRecordView|null $record;

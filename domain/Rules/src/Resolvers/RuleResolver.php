@@ -75,7 +75,9 @@ final readonly class RuleResolver implements RuleResolverContract
         return Rule::query()->active()->count();
     }
 
-    /** @return Builder<Rule> */
+    /**
+     * @return Builder<Rule>
+     */
     private function matching(RuleFilters $filters): Builder
     {
         $this->actors->actor();

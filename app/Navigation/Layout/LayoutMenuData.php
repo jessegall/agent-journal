@@ -16,7 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class LayoutMenuData extends Data
 {
-    /** @use Buildable<LayoutMenuDataFields> */
+    /**
+     * @use Buildable<LayoutMenuDataFields>
+     */
     use Buildable;
 
     protected const string FIELDS = LayoutMenuDataFields::class;

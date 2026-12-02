@@ -39,12 +39,16 @@ final class SettingsPage extends Data
 
     private const string DOMAIN_SWITCH = 'domain_';
 
-    /** The key of the group asked for, or '' for the first. */
+    /**
+     * The key of the group asked for, or '' for the first.
+     */
     public readonly string $section;
 
     public readonly bool $isSetupRequired;
 
-    /** @var list<SettingsGroupView> */
+    /**
+     * @var list<SettingsGroupView>
+     */
     #[DataCollectionOf(SettingsGroupView::class)]
     public readonly Lazy|array $groups;
 

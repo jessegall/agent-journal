@@ -20,7 +20,9 @@ final class ProblemConsoleData extends Data
         public readonly string $readKey,
         public readonly ProblemSection $section,
         public readonly ProblemSeverity|null $severity,
-        /** @var list<ProblemRowData> */
+        /**
+         * @var list<ProblemRowData>
+         */
         #[DataCollectionOf(ProblemRowData::class)]
         public readonly array $rows,
         public readonly string|null $previous,
