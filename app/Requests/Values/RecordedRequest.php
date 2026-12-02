@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Requests\Values;
 
+use App\Reads\Values\ReadCounts;
 use App\Requests\RequestMask;
 use App\Support\ActorReference;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * One served request as the request log keeps it: what came in and went out with every secret masked, each body cut
- * to the limit, how long it took and who asked.
+ * to the limit, how long it took, what it read and who asked.
  */
 final readonly class RecordedRequest
 {
@@ -24,6 +25,7 @@ final readonly class RecordedRequest
         public string|null $routeName,
         public int $status,
         public int $durationMs,
+        public ReadCounts $reads,
         public ActorReference|null $actor,
         public array $requestHeaders,
         public CutText|null $requestBody,
@@ -35,6 +37,7 @@ final readonly class RecordedRequest
         Request $request,
         Response $response,
         int $durationMs,
+        ReadCounts $reads,
         ActorReference|null $actor,
         RequestMask $mask,
         int $bodyLimit,
@@ -43,10 +46,11 @@ final readonly class RecordedRequest
 
         return new self(
             $request->method(),
-            '/'.ltrim($request->path(), '/'),
+            $mask->path('/'.ltrim($request->path(), '/')),
             $request->route()?->getName(),
             $response->getStatusCode(),
             $durationMs,
+            $reads,
             $actor,
             $mask->headers($request->headers->all()),
             self::requestBodyOf($request, $mask, $bodyLimit),

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Requests;
 
 /**
- * Masks what a request log must never keep: a header or a field whose name says it holds a secret, such as a
- * password, a token, a key, a cookie, a signature or a sign-in code, at any depth.
+ * Masks what a request log must never keep: the secret in an install or share path, and a header or a field whose
+ * name says it holds a secret, such as a password, a token, a key, a cookie, a signature or a sign-in code.
  */
 final readonly class RequestMask
 {
@@ -14,6 +14,11 @@ final readonly class RequestMask
      * What a masked value is stored as.
      */
     public const string MASKED = '[masked]';
+
+    /**
+     * The paths that carry a secret: an install line's invitation code and a share's token.
+     */
+    private const string SECRET_PATH = '#^/(install|s)/[^/]+#';
 
     private const string SECRET_NAME = '/pass|token|secret|key|credential|cookie|auth|signature|code|ticket|stdin/i';
 
@@ -49,6 +54,14 @@ final readonly class RequestMask
         }
 
         return $masked;
+    }
+
+    /**
+     * The path with the secret it carries masked, as an install line's or a share's path does.
+     */
+    public function path(string $path): string
+    {
+        return (string) preg_replace(self::SECRET_PATH, '/$1/'.self::MASKED, $path);
     }
 
     private function isSecretName(string $name): bool

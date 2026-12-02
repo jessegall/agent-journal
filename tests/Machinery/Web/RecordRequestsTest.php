@@ -14,8 +14,8 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * Every request is kept only once its response has gone out, with secret headers and fields masked at any depth, and
- * the log keeps no more than its newest requests.
+ * Every request is kept only once its response has gone out, with what it read, with secret paths, headers and fields
+ * masked at any depth, and the log keeps no more than its newest requests.
  */
 #[TestsMachinery(RecordRequests::class)]
 final class RecordRequestsTest extends TestCase
@@ -58,12 +58,22 @@ final class RecordRequestsTest extends TestCase
         $this->assertSame(['second', 'third'], $titles);
     }
 
-    public function test_a_served_page_request_is_kept_without_its_page(): void
+    public function test_a_served_page_request_is_kept_without_its_page_and_with_what_it_read(): void
     {
         $this->get('/login');
 
         $entry = RequestLogEntry::query()->sole();
         $this->assertSame(['GET', '/login', null], [$entry->method, $entry->path, $entry->response_body]);
+        $this->assertGreaterThan(0, $entry->queries_run);
+    }
+
+    public function test_the_secret_in_an_install_or_share_path_is_masked(): void
+    {
+        $this->get('/install/invite-code-1');
+        $this->get('/s/share-token-1/page');
+
+        $paths = RequestLogEntry::query()->orderBy('id')->pluck('path')->all();
+        $this->assertSame(['/install/'.RequestMask::MASKED, '/s/'.RequestMask::MASKED.'/page'], $paths);
     }
 
     /**

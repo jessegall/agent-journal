@@ -6,6 +6,8 @@ namespace App\Http\Middleware;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Models\Requests\RequestLogEntry;
+use App\Reads\Contracts\ReadMeter;
+use App\Reads\Values\ReadCounts;
 use App\Requests\RequestLogRetention;
 use App\Requests\RequestMask;
 use App\Requests\Values\RecordedRequest;
@@ -15,8 +17,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The first middleware of every request: it times the request and, once the response has gone out, keeps it in the
- * rolling request log with its secrets masked, so no request waits on the log.
+ * The first middleware of every request: it times the request and counts what it read and, once the response has gone
+ * out, keeps it in the rolling request log with its secrets masked, so no request waits on the log.
  */
 final readonly class RecordRequests
 {
@@ -24,8 +26,11 @@ final readonly class RecordRequests
 
     private const string ACTOR = 'journal.request_log.actor';
 
+    private const string READS = 'journal.request_log.reads';
+
     public function __construct(
         private CurrentActor $actors,
+        private ReadMeter $meter,
         private RequestMask $mask,
         private RequestLogRetention $retention,
         #[Config('journal.request_log.body_character_limit')]
@@ -35,10 +40,12 @@ final readonly class RecordRequests
     public function handle(Request $request, Closure $next): Response
     {
         $request->attributes->set(self::STARTED_AT, hrtime(true));
-        $response = $next($request);
+        $label = $request->method().' '.$this->mask->path('/'.ltrim($request->path(), '/'));
+        $measurement = $this->meter->measure($label, fn (): Response => $next($request));
+        $request->attributes->set(self::READS, $measurement->counts);
         $request->attributes->set(self::ACTOR, $this->actors->hasActor() ? $this->actors->actor() : null);
 
-        return $response;
+        return $measurement->measuredAnswer;
     }
 
     /**
@@ -47,8 +54,9 @@ final readonly class RecordRequests
     public function terminate(Request $request, Response $response): void
     {
         $startedAt = $request->attributes->get(self::STARTED_AT);
+        $reads = $request->attributes->get(self::READS);
 
-        if (! is_int($startedAt)) {
+        if (! is_int($startedAt) || ! $reads instanceof ReadCounts) {
             return;
         }
 
@@ -57,6 +65,7 @@ final readonly class RecordRequests
             $request,
             $response,
             $durationMs,
+            $reads,
             $request->attributes->get(self::ACTOR),
             $this->mask,
             $this->bodyLimit,

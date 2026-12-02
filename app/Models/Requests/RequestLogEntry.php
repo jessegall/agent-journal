@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string|null $route_name
  * @property int $status
  * @property int $duration_ms
+ * @property int $queries_run
+ * @property int $models_loaded
  * @property string|null $actor_type
  * @property string|null $actor_id
  * @property array<string, list<string|null>|string> $request_headers
@@ -45,6 +47,8 @@ final class RequestLogEntry extends JournalModel
         return [
             'status' => 'integer',
             'duration_ms' => 'integer',
+            'queries_run' => 'integer',
+            'models_loaded' => 'integer',
             'request_headers' => 'array',
             'is_request_body_cut' => 'boolean',
             'is_response_body_cut' => 'boolean',
@@ -65,6 +69,8 @@ final class RequestLogEntry extends JournalModel
         $entry->route_name = $request->routeName;
         $entry->status = $request->status;
         $entry->duration_ms = $request->durationMs;
+        $entry->queries_run = $request->reads->queriesRun;
+        $entry->models_loaded = $request->reads->modelsLoaded;
         $entry->actor_type = $request->actor?->type;
         $entry->actor_id = $request->actor?->id;
         $entry->request_headers = $request->requestHeaders;
