@@ -6,11 +6,11 @@ namespace Domain\Documents\Commands\CreateDocument;
 
 use App\Records\Contracts\RecordLinker;
 use App\Sessions\Contracts\SessionProvenance;
-use App\Support\MarkdownText;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
+use Domain\Documents\Support\MarkdownCheck;
 use Domain\Documents\Support\UploadStore;
 use Domain\Documents\Values\CreatedRecord;
 
@@ -32,7 +32,7 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
             $document,
             trim($command->title),
             trim($command->abstract),
-            MarkdownText::body($body)->text,
+            MarkdownCheck::publication($body)->text,
             $actor->actorType(),
             $actor->actorId(),
         ));
