@@ -33,7 +33,7 @@ final class PhaseReaderDataFields
 
     public function __construct()
     {
-        $this->checkReceipt = new Optional();
+        $this->checkReceipt = Optional::create();
     }
 
     public function planNumber(string $number): self

@@ -29,8 +29,8 @@ final class SharePreviewDataFields
 
     public function __construct()
     {
-        $this->savedPreview = new Optional();
-        $this->liveShare = new Optional();
+        $this->savedPreview = Optional::create();
+        $this->liveShare = Optional::create();
     }
 
     public function rootReference(string $reference): self

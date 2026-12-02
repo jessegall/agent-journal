@@ -36,10 +36,10 @@ abstract class ChatFields
      */
     public function __construct()
     {
-        $this->addAccountAddress = new Optional();
-        $this->selectedAgentId = new Optional();
-        $this->conversation = new Optional();
-        $this->selectedInboxId = new Optional();
+        $this->addAccountAddress = Optional::create();
+        $this->selectedAgentId = Optional::create();
+        $this->conversation = Optional::create();
+        $this->selectedInboxId = Optional::create();
     }
 
     /**
