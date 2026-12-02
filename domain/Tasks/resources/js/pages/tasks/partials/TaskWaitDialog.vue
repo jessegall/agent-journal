@@ -8,7 +8,7 @@ import Dialog from "@library/Dialog";
 import SendNotices from "@library/SendNotices";
 import OptionCards from "@library/OptionCards";
 import { useRecordQuery } from "@library/useRecordQuery";
-import { addWait, removeWait, waiveWait } from "@generated/routes/tasks";
+import { addWait, removeWait, skipWait } from "@generated/routes/tasks";
 import type { TaskWaitChoiceData } from "@generated/types/tasks";
 import { useHostProp } from "@library/hostProp";
 
@@ -18,7 +18,7 @@ import { useHostProp } from "@library/hostProp";
  * a lost answer shows Outcome unknown.
  */
 const props = defineProps<{
-    change: "add" | "remove" | "waive";
+    change: "add" | "remove" | "skip";
     number: string;
     prerequisite: string | undefined;
     choices: TaskWaitChoiceData[];
@@ -53,7 +53,7 @@ const title = computed(
         ({
             add: `Add a prerequisite to task ${props.number}`,
             remove: `Remove the wait of task ${props.number}`,
-            waive: `Waive the wait of task ${props.number}`,
+            skip: `Skip the wait of task ${props.number}`,
         })[props.change],
 );
 const effect = computed(
@@ -61,7 +61,7 @@ const effect = computed(
         ({
             add: `Task ${props.number} will not be ready until the chosen task is finished.`,
             remove: `Task ${props.number} will no longer wait for task ${chosen.value}.`,
-            waive: `Task ${props.number} will no longer wait for task ${chosen.value}; the reason is kept with the wait.`,
+            skip: `Task ${props.number} will no longer wait for task ${chosen.value}; the reason is kept with the wait.`,
         })[props.change],
 );
 
@@ -75,7 +75,7 @@ function find(): void {
 function routeOf(): string {
     const task = { task: props.number };
 
-    return { add: addWait, remove: removeWait, waive: waiveWait }[props.change].url(task);
+    return { add: addWait, remove: removeWait, skip: skipWait }[props.change].url(task);
 }
 
 function send(): void {
@@ -83,7 +83,7 @@ function send(): void {
     status.value = "sending";
     keyedPost(
         routeOf(),
-        props.change === "waive"
+        props.change === "skip"
             ? { prerequisite: chosen.value, reason: reason.value }
             : { prerequisite: chosen.value },
         key.value,
@@ -93,7 +93,7 @@ function send(): void {
                 status.value = "editing";
                 refusal.value = message ?? "This change was refused.";
 
-                if (props.change === "waive" && reason.value.trim() === "") {
+                if (props.change === "skip" && reason.value.trim() === "") {
                     await nextTick();
                     reasonField.value?.focus();
                 }
@@ -140,7 +140,7 @@ function checkTask(): void {
                     />
                 </fieldset>
             </template>
-            <template v-if="change === 'waive'">
+            <template v-if="change === 'skip'">
                 <label class="flex flex-col gap-1 text-small text-text-2">
                     <span>Reason</span>
                     <Textarea ref="reasonField" v-model="reason" :rows="3" required />
@@ -159,7 +159,7 @@ function checkTask(): void {
             </template>
             <template v-else>
                 <Button variant="primary" :pending="status === 'sending'" :disabled="chosen === ''" @click="send">{{
-                    { add: "Add prerequisite", remove: "Remove wait", waive: "Waive wait" }[change]
+                    { add: "Add prerequisite", remove: "Remove wait", skip: "Skip wait" }[change]
                 }}</Button>
             </template>
         </template>

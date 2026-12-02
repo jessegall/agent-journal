@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use App\Support\ActorNames;
 use Domain\Tasks\Values\TaskWaitLink;
 use Domain\Tasks\Values\TaskWaits;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -27,11 +28,11 @@ final class TaskWaitsData extends Data
         public readonly array $holdsUp,
     ) {}
 
-    public static function ofWaits(TaskWaits $waits): self
+    public static function ofWaits(TaskWaits $waits, ActorNames $names): self
     {
         return new self(
-            array_map(fn (TaskWaitLink $link) => TaskWaitItemData::ofLink($link), $waits->waitsFor),
-            array_map(fn (TaskWaitLink $link) => TaskWaitItemData::ofLink($link), $waits->holdsUp),
+            array_map(fn (TaskWaitLink $link) => TaskWaitItemData::ofLink($link, $names), $waits->waitsFor),
+            array_map(fn (TaskWaitLink $link) => TaskWaitItemData::ofLink($link, $names), $waits->holdsUp),
         );
     }
 }

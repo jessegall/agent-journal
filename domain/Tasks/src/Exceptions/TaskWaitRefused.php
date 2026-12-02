@@ -56,6 +56,6 @@ final class TaskWaitRefused extends RuntimeException implements CommandRefusal
 
     public static function alreadySkipped(int $dependent, int $prerequisite): self
     {
-        return new self("The wait of task {$dependent} on task {$prerequisite} is already waived.");
+        return new self("The wait of task {$dependent} on task {$prerequisite} is already skipped.");
     }
 }

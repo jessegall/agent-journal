@@ -69,6 +69,23 @@ final class TaskGetTest extends GuardedRouteEntryTestCase
                 ->etc());
     }
 
+    public function test_a_skipped_wait_names_who_skipped_it_and_the_status_of_its_task(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $tasks = $journal->fixtures(TaskFixtures::class)
+            ->taskIn('Design', TaskStatus::Open)
+            ->taskIn('Ship', TaskStatus::Open)
+            ->waitFor('Ship', 'Design')
+            ->skipWait('Ship', 'Design', 'Not needed.');
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('tasks.task', ['task' => $tasks->taskCalled('Ship')->number]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('reader.task.waits.waitsFor.0.skippedBy', $journal->ownerUser()->name)
+                ->where('reader.task.waits.waitsFor.0.status', TaskStatus::Open->value)
+                ->etc());
+    }
+
     public function test_the_tab_asked_for_is_the_one_read(): void
     {
         $journal = $this->journal->owner()->installProfiles();

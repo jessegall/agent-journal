@@ -11,5 +11,5 @@ enum TaskWaitChange: string
 {
     case Added = 'added';
     case Removed = 'removed';
-    case Skipped = 'waived';
+    case Skipped = 'skipped';
 }

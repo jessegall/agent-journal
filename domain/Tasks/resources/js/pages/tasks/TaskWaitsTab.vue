@@ -21,7 +21,7 @@ const props = defineProps<{
     number: string;
 }>();
 
-const dialog = ref<{ change: "add" | "remove" | "waive"; prerequisite: string | undefined } | null>(null);
+const dialog = ref<{ change: "add" | "remove" | "skip"; prerequisite: string | undefined } | null>(null);
 
 const reload = useRecordQuery();
 const list = useTemplateRef<HTMLElement>("list");
@@ -80,7 +80,7 @@ function metText(item: TaskWaitItemData): string {
     if (item.skippedAt !== undefined) {
         const when = new Date(item.skippedAt).toLocaleString();
 
-        return `Waived by ${item.skippedByType} ${item.skippedById} on ${when}: ${item.skipReason}`;
+        return `Skipped by ${item.skippedBy} on ${when}: ${item.skipReason}`;
     }
 
     return item.isSatisfied ? "Met" : "Outstanding";
@@ -169,8 +169,8 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
                                     <template v-if="actions?.canSkip && !item.isSatisfied">
                                         <Button
                                             size="small"
-                                            @click="dialog = { change: 'waive', prerequisite: item.number }"
-                                            >Waive</Button
+                                            @click="dialog = { change: 'skip', prerequisite: item.number }"
+                                            >Skip</Button
                                         >
                                     </template>
                                 </template>

@@ -24,10 +24,10 @@ use Illuminate\Database\Eloquent\Collection;
  * @property string $prerequisite_task_id
  * @property string $created_by_type
  * @property string $created_by_id
- * @property CarbonImmutable|null $waived_at
- * @property string|null $waived_by_type
- * @property string|null $waived_by_id
- * @property string|null $waive_reason
+ * @property CarbonImmutable|null $skipped_at
+ * @property string|null $skipped_by_type
+ * @property string|null $skipped_by_id
+ * @property string|null $skip_reason
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
@@ -45,7 +45,7 @@ final class TaskWait extends JournalModel implements ReadableModel
     protected function casts(): array
     {
         return [
-            'waived_at' => 'datetime',
+            'skipped_at' => 'datetime',
         ];
     }
 
@@ -77,14 +77,14 @@ final class TaskWait extends JournalModel implements ReadableModel
     // ----------[ Mutations ]----------
 
     /**
-     * Waives the wait for the actor with a reason; the dependent no longer waits on it.
+     * Skips the wait for the actor with a reason; the dependent no longer waits on it.
      */
     public function skipWait(ActorReference $actor, string $reason): void
     {
-        $this->waived_at = CarbonImmutable::now();
-        $this->waived_by_type = $actor->type;
-        $this->waived_by_id = $actor->id;
-        $this->waive_reason = $reason;
+        $this->skipped_at = CarbonImmutable::now();
+        $this->skipped_by_type = $actor->type;
+        $this->skipped_by_id = $actor->id;
+        $this->skip_reason = $reason;
         $this->saveAndAssert();
 
         $this->raise(new TaskWaitChanged(
@@ -114,7 +114,7 @@ final class TaskWait extends JournalModel implements ReadableModel
 
     public function isSkipped(): bool
     {
-        return $this->waived_at !== null;
+        return $this->skipped_at !== null;
     }
 
     /**
@@ -273,7 +273,7 @@ final class TaskWait extends JournalModel implements ReadableModel
     {
         $finished = Task::query()->keys()->finished();
 
-        $query->whereNull('waived_at')->whereNotIn('prerequisite_task_id', $finished);
+        $query->whereNull('skipped_at')->whereNotIn('prerequisite_task_id', $finished);
     }
 
     /**

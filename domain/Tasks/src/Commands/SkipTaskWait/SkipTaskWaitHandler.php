@@ -17,7 +17,7 @@ final readonly class SkipTaskWaitHandler extends TaskCommandHandler
     public function __construct(private TaskGraphLock $lock) {}
 
     /**
-     * Waives an unresolved wait of a task that has not ended, with the actor and reason kept in its history.
+     * Skips an unresolved wait of a task that has not ended, with the actor and reason kept in its history.
      *
      * @throws TaskWaitRefused
      */

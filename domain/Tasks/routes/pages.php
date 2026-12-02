@@ -44,6 +44,6 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Tasks'])->grou
     Route::post('tasks/{task}/waits/remove', RemoveTaskWaitPageController::class)
         ->name('tasks.remove-wait');
 
-    Route::post('tasks/{task}/waits/waive', SkipTaskWaitPageController::class)
-        ->name('tasks.waive-wait');
+    Route::post('tasks/{task}/waits/skip', SkipTaskWaitPageController::class)
+        ->name('tasks.skip-wait');
 });

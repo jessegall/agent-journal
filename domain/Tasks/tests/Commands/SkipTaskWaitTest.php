@@ -55,7 +55,7 @@ final class SkipTaskWaitTest extends TestCase
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
     }
 
-    public function test_a_waiver_needs_a_reason_and_keeps_who_and_when(): void
+    public function test_a_skip_needs_a_reason_and_keeps_who_and_when(): void
     {
         $this->runCommand(new AddTaskWaitCommand($this->second->id, $this->first->id));
 
@@ -66,14 +66,14 @@ final class SkipTaskWaitTest extends TestCase
         $this->runCommand(new SkipTaskWaitCommand($this->second->id, $this->first->id, 'Done by hand.'));
 
         $wait = TaskWait::findBetween($this->second->id, $this->first->id);
-        $this->assertNotNull($wait?->waived_at);
+        $this->assertNotNull($wait?->skipped_at);
 
         $this->assertSame([
             $this->journal->ownerUser()->id,
             'Done by hand.',
         ], [
-            $wait->waived_by_id,
-            $wait->waive_reason,
+            $wait->skipped_by_id,
+            $wait->skip_reason,
         ]);
 
         $this->assertSame([$this->second->id], $this->waits()->readyAmong([$this->second->id]));

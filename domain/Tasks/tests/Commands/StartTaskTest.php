@@ -173,7 +173,7 @@ final class StartTaskTest extends TestCase
         $this->assertSame(1, $this->runCommand(new StartTaskCommand($this->dependent->id)));
     }
 
-    public function test_a_waiver_makes_the_task_startable(): void
+    public function test_a_skipped_wait_makes_the_task_startable(): void
     {
         $this->prerequisite = $this->tasks()->createTask('Prepare records');
         $this->dependent = $this->tasks()->createTask('Publish records');
