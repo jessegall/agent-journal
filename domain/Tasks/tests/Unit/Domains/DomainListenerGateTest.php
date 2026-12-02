@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Domains;
+namespace Domain\Tasks\Tests\Unit\Domains;
 
 use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Bus\AvailableListener;
 use App\Bus\ListenerRegistry;
 use App\Engine\Enums\ListenerLane;
 use App\Providers\DomainEventServiceProvider;
-use Domain\Memory\MemoryDomain;
 use Domain\Tasks\Listeners\BindTaskCheckResults;
 use Domain\Tasks\TasksDomain;
 use stdClass;
@@ -31,7 +30,7 @@ final class DomainListenerGateTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(MemoryDomain::class, TasksDomain::class);
+        return DomainBoot::withRequirements(TasksDomain::class);
     }
 
     public function test_a_gated_listener_runs_only_while_its_domain_is_available_asked_at_delivery(): void

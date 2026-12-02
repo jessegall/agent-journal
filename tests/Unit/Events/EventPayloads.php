@@ -38,38 +38,9 @@ use App\Events\Sharing\ShareScopeChanged;
 use App\Events\Skills\SkillReadAsked;
 use App\Events\Skills\SkillsChanged;
 use App\Events\Web\PageChanged;
-use Domain\Comments\Events\CommentPosted;
-use Domain\Documents\Events\DocumentClosed;
-use Domain\Documents\Events\DocumentCreated;
-use Domain\Documents\Events\DocumentDraftSaved;
-use Domain\Documents\Events\DocumentOpened;
-use Domain\Documents\Events\DocumentPublished;
-use Domain\Documents\Events\DraftKept;
-use Domain\Documents\Events\RecordSettled;
-use Domain\Documents\Events\ReportFiled;
-use Domain\Plans\Events\PlanCancelled;
-use Domain\Plans\Events\PlanFinished;
-use Domain\Plans\Events\PlanProgressChanged;
-use Domain\Plans\Events\PlanReviewCancelled;
-use Domain\Plans\Events\PlanReviewDecided;
-use Domain\Plans\Events\PlanReviewRequested;
-use Domain\Plans\Events\PlanStarted;
-use Domain\Rules\Events\RuleApproved;
-use Domain\Rules\Events\RuleRefused;
-use Domain\Rules\Events\RuleRemoved;
-use Domain\Sequences\Events\SequenceStarted;
-use Domain\Tasks\Events\TaskBlocked;
-use Domain\Tasks\Events\TaskCancelled;
-use Domain\Tasks\Events\TaskCheckRecorded;
-use Domain\Tasks\Events\TaskDescribed;
-use Domain\Tasks\Events\TaskFinished;
-use Domain\Tasks\Events\TaskLogged;
-use Domain\Tasks\Events\TaskStartCommitted;
-use Domain\Tasks\Events\TaskStarted;
-use Domain\Tasks\Events\TaskWaitChanged;
 
 /**
- * The published shape of every event: whether it is delivered
+ * The published shape of every core event, each domain pinning its own in its tests: whether it is delivered
  * after the commit, and its public fields with their types, actor fields included. Requests and projections are
  * named apart, since they do not move.
  */
@@ -107,12 +78,6 @@ final class EventPayloads
                     'reason' => 'App\Assignments\Enums\AssignmentReason',
                     'changes' => 'array',
                     'occurredAt' => 'DateTimeImmutable',
-                ],
-            ],
-            CommentPosted::class => [
-                'fields' => [
-                    'commentId' => 'string',
-                    'target' => 'App\Support\RecordIdentity',
                 ],
             ],
             MessageRead::class => [
@@ -277,176 +242,6 @@ final class EventPayloads
                     'revision' => 'int',
                 ],
             ],
-            DocumentClosed::class => [
-                'fields' => [
-                    'documentId' => 'string',
-                    'number' => 'int',
-                    'revisionNumber' => 'int',
-                    'draftId' => 'string',
-                ],
-            ],
-            DocumentCreated::class => [
-                'fields' => [
-                    'documentId' => 'string',
-                    'number' => 'int',
-                    'actor' => 'App\Support\ActorReference',
-                ],
-            ],
-            DocumentDraftSaved::class => [
-                'fields' => [
-                    'documentId' => 'string',
-                    'version' => 'int',
-                    'draftId' => 'string',
-                ],
-            ],
-            DocumentOpened::class => [
-                'fields' => [
-                    'documentId' => 'string',
-                    'number' => 'int',
-                    'draftId' => 'string',
-                    'author' => 'App\Support\ActorReference',
-                    'version' => 'int',
-                ],
-            ],
-            DocumentPublished::class => [
-                'fields' => [
-                    'documentId' => 'string',
-                    'number' => 'int',
-                    'revisionNumber' => 'int',
-                ],
-            ],
-            DraftKept::class => [
-                'fields' => [
-                    'draftId' => 'string',
-                    'documentId' => 'string',
-                    'keptDraftId' => 'string',
-                ],
-            ],
-            RecordSettled::class => [
-                'fields' => [
-                    'recordType' => 'string',
-                    'recordId' => 'string',
-                ],
-            ],
-            ReportFiled::class => [
-                'fields' => [
-                    'reportId' => 'string',
-                    'number' => 'int',
-                    'actor' => 'App\Support\ActorReference',
-                ],
-            ],
-            PlanCancelled::class => [
-                'fields' => [
-                    'planId' => 'string',
-                    'cancelledBy' => 'App\Support\ActorReference',
-                ],
-            ],
-            PlanFinished::class => [
-                'fields' => [
-                    'planId' => 'string',
-                    'finishedBy' => 'App\Support\ActorReference',
-                ],
-            ],
-            PlanReviewDecided::class => [
-                'fields' => [
-                    'planId' => 'string',
-                    'editionId' => 'string',
-                    'decision' => 'Domain\Plans\Enums\PlanReviewStatus',
-                ],
-            ],
-            PlanReviewRequested::class => [
-                'fields' => [
-                    'planId' => 'string',
-                    'editionId' => 'string',
-                    'reviewers' => 'array',
-                    'planNumber' => 'int',
-                ],
-            ],
-            PlanReviewCancelled::class => [
-                'fields' => [
-                    'planId' => 'string',
-                    'editionId' => 'string',
-                ],
-            ],
-            PlanStarted::class => [
-                'fields' => [
-                    'planId' => 'string',
-                    'startedBy' => 'App\Support\ActorReference',
-                ],
-            ],
-            RuleApproved::class => [
-                'fields' => [
-                    'ruleId' => 'string',
-                ],
-            ],
-            RuleRefused::class => [
-                'fields' => [
-                    'ruleId' => 'string',
-                ],
-            ],
-            RuleRemoved::class => [
-                'fields' => [
-                    'ruleId' => 'string',
-                ],
-            ],
-            SequenceStarted::class => [
-                'fields' => [
-                    'runId' => 'string',
-                    'target' => 'App\Values\StackTarget',
-                ],
-            ],
-            TaskBlocked::class => [
-                'fields' => [
-                    'taskId' => 'string',
-                    'previousState' => 'Domain\Tasks\Enums\TaskStatus',
-                    'historyEntryId' => 'string',
-                ],
-            ],
-            TaskDescribed::class => [
-                'fields' => ['taskId' => 'string'],
-            ],
-            TaskCancelled::class => [
-                'fields' => [
-                    'taskId' => 'string',
-                    'previousState' => 'Domain\Tasks\Enums\TaskStatus',
-                    'historyEntryId' => 'string',
-                ],
-            ],
-            TaskFinished::class => [
-                'fields' => [
-                    'taskId' => 'string',
-                    'previousState' => 'Domain\Tasks\Enums\TaskStatus',
-                    'historyEntryId' => 'string',
-                ],
-            ],
-            TaskCheckRecorded::class => [
-                'fields' => [
-                    'taskId' => 'string',
-                    'checkId' => 'string',
-                ],
-            ],
-            TaskLogged::class => [
-                'fields' => [
-                    'taskId' => 'string',
-                    'entryId' => 'string',
-                ],
-            ],
-            TaskWaitChanged::class => [
-                'fields' => [
-                    'waitId' => 'string',
-                    'taskId' => 'string',
-                    'prerequisiteTaskId' => 'string',
-                    'change' => 'Domain\Tasks\Enums\TaskWaitChange',
-                ],
-            ],
-            TaskStarted::class => [
-                'fields' => [
-                    'taskId' => 'string',
-                    'actor' => 'App\Support\ActorReference',
-                    'previousState' => 'Domain\Tasks\Enums\TaskStatus',
-                    'historyEntryId' => 'string',
-                ],
-            ],
         ];
     }
 
@@ -464,8 +259,6 @@ final class EventPayloads
             ToolCallFinished::class => 'request',
             RunChanged::class => 'projection',
             PageChanged::class => 'projection',
-            PlanProgressChanged::class => 'projection',
-            TaskStartCommitted::class => 'projection',
         ];
     }
 }
