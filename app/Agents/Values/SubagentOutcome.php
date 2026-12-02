@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Values;
+
+use App\Agents\Enums\SubagentOutcomeType;
+
+/**
+ * The end of a delegated job as its parent reads it: how it ended, why when it did not report, and the report message
+ * when the child sent one.
+ */
+final readonly class SubagentOutcome
+{
+    public function __construct(
+        public SubagentOutcomeType $type,
+        public string|null $reason,
+        public string|null $reportMessageId,
+    ) {}
+
+    public static function reported(string $messageId): self
+    {
+        return new self(SubagentOutcomeType::Reported, null, $messageId);
+    }
+}

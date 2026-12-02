@@ -6,6 +6,7 @@ namespace App\Profiles\Data;
 
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Exceptions\ProfileProposalRefused;
+use App\Values\DelegationPolicy;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
@@ -38,6 +39,8 @@ final class ProposedProfileData extends Data
         public readonly array $refusedGrants = [],
         public readonly array $refusedCommands = [],
         public readonly string $instances = 'reusable',
+        // The profiles this one may delegate a job to and its tree's limits; without it, it delegates nothing.
+        public readonly DelegationPolicy $delegation = new DelegationPolicy(),
     ) {}
 
     /**

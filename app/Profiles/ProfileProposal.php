@@ -140,6 +140,7 @@ final readonly class ProfileProposal
             $fields->refusedCommands,
             $fields->instancePolicy($key),
             $fields->description,
+            $fields->delegation,
         );
     }
 

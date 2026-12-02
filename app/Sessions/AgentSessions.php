@@ -17,6 +17,7 @@ use App\Models\Sessions\SessionPolicy;
 use App\Profiles\StartProfilePin;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Sessions\Values\FrozenWorkspace;
+use App\Sessions\Values\SubagentJobBinding;
 use App\Support\Lifecycle\AgentLocks;
 use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
@@ -79,8 +80,14 @@ final readonly class AgentSessions
      *
      * @throws StartRefused
      */
-    public function start(Agent $agent, string $driver, string $accountId, string $model, string $effort): AgentSession
-    {
+    public function start(
+        Agent $agent,
+        string $driver,
+        string $accountId,
+        string $model,
+        string $effort,
+        SubagentJobBinding|null $jobBinding = null,
+    ): AgentSession {
         $profile = Profile::findByKey(ProfileKey::from($agent->profile_key));
         $revision = ProfileRevision::findCurrentOf($profile);
 
@@ -91,8 +98,17 @@ final readonly class AgentSessions
         $pin = new StartProfilePin($profile->key, $revision->revision);
         $policy = $revision->start_policy->freeze($profile->key, $revision->revision);
 
-        $open = function () use ($agent, $driver, $accountId, $model, $effort, $pin, $policy): AgentSession {
-            $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin);
+        $open = function () use (
+            $agent,
+            $driver,
+            $accountId,
+            $model,
+            $effort,
+            $pin,
+            $policy,
+            $jobBinding,
+        ): AgentSession {
+            $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin, $jobBinding);
 
             SessionPolicy::create(
                 $session,

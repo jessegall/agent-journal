@@ -70,8 +70,15 @@ final readonly class PolicyResolver
                         ? PolicyOriginType::GlobalDefault
                         : PolicyOriginType::Profile,
                     ],
+                    [
+                        'field' => 'delegation',
+                        'origin' => $profile->delegation->isDisabled()
+                        ? PolicyOriginType::GlobalDefault
+                        : PolicyOriginType::Profile,
+                    ],
                 ],
             ]),
+            $profile->delegation,
         );
 
         return new ProfileDefinition(

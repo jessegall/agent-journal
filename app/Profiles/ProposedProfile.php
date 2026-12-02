@@ -8,6 +8,7 @@ use App\Agents\Enums\ExecutionModeType;
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Values\RefusedGrant;
+use App\Values\DelegationPolicy;
 use App\Values\ProfileBase;
 use App\Values\ProfileKey;
 use App\Values\StopCondition;
@@ -38,5 +39,6 @@ final readonly class ProposedProfile
         public array $refusedCommands = [],
         public InstancePolicy $instances = InstancePolicy::Reusable,
         public string $description = '',
+        public DelegationPolicy $delegation = new DelegationPolicy(),
     ) {}
 }
