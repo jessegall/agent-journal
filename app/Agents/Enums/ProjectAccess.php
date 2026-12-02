@@ -18,6 +18,17 @@ enum ProjectAccess: string
     }
 
     /**
+     * The access as words in a sentence the agent reads after "Your access is": what it may do in the folder.
+     */
+    public function words(): string
+    {
+        return match ($this) {
+            self::ReadOnly => 'read only: run any command that reads, but its files cannot be changed',
+            self::Writable => 'writable: you may change its files',
+        };
+    }
+
+    /**
      * The words the user reads for it beside the agent that holds it, as the Assign choice names it.
      */
     public function label(): string

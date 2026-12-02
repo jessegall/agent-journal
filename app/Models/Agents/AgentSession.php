@@ -10,6 +10,7 @@ use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Events\Sessions\AgentSessionEnded;
 use App\Events\Sessions\AgentSessionHeartbeatRecorded;
+use App\Events\Sessions\SessionDepartureRequested;
 use App\Events\Sessions\SessionOpened;
 use App\Events\Sessions\SessionSettingsChanged;
 use App\Events\Sessions\SessionSkillsHanded;
@@ -45,12 +46,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $effort
  * @property string $profile_key
  * @property int $profile_revision
+ * @property string|null $turn_failure
  * @property string|null $skill_generation_id
  * @property list<string> $skill_keys
  * @property string|null $container_id
  * @property TurnStatus $turn_status
  * @property SessionStatus $status
  * @property CarbonImmutable|null $ended_at
+ * @property CarbonImmutable|null $departure_requested_at
  * @property CarbonImmutable|null $last_heartbeat_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -62,6 +65,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 final class AgentSession extends JournalModel implements ReadableModel
 {
+    /**
+     * The most characters of a failed turn's reason a session keeps.
+     */
+    private const int TURN_FAILURE_LIMIT = 500;
+
     use BoundedReads;
     use Linkable;
     use OrdersById;
@@ -83,6 +91,7 @@ final class AgentSession extends JournalModel implements ReadableModel
         return [
             'status' => SessionStatus::class,
             'ended_at' => 'immutable_datetime',
+            'departure_requested_at' => 'immutable_datetime',
             'last_heartbeat_at' => 'immutable_datetime',
             'profile_revision' => 'integer',
             'skill_keys' => 'array',
@@ -119,6 +128,18 @@ final class AgentSession extends JournalModel implements ReadableModel
     public function endTurn(bool $isClean): void
     {
         $this->turn_status = $isClean ? TurnStatus::Idle : TurnStatus::Failed;
+        $this->turn_failure = null;
+        $this->saveAndAssert();
+        $this->raise(new SessionTurnChanged($this->id, $this->turn_status));
+    }
+
+    /**
+     * The turn failed, and the driver's own words say why, so the start screen and the agent bar can show them.
+     */
+    public function failTurn(string $reason): void
+    {
+        $this->turn_status = TurnStatus::Failed;
+        $this->turn_failure = mb_substr($reason, 0, self::TURN_FAILURE_LIMIT);
         $this->saveAndAssert();
         $this->raise(new SessionTurnChanged($this->id, $this->turn_status));
     }
@@ -174,6 +195,39 @@ final class AgentSession extends JournalModel implements ReadableModel
         $this->effort = $effort;
         $this->saveAndAssert();
         $this->raise(new SessionSettingsChanged($this->id));
+    }
+
+    /**
+     * Ends the turn of the session with this id.
+     */
+    public static function endTurnOf(string $sessionId, bool $hasSucceeded): void
+    {
+        $session = self::findById($sessionId);
+        $session->endTurn($hasSucceeded);
+    }
+
+    /**
+     * The session's turn failed for the reason the driver gave, such as a refused sign-in.
+     */
+    public static function failTurnOf(string $sessionId, string $reason): void
+    {
+        $session = self::findById($sessionId);
+        $session->failTurn($reason);
+    }
+
+    /**
+     * Records that the session is to leave, kept apart from any turn: it takes no new turn from here on, and it ends
+     * once its last attempt is confirmed gone. Asking again keeps the first time.
+     */
+    public function requestDeparture(CarbonImmutable $time): void
+    {
+        if ($this->departure_requested_at !== null) {
+            return;
+        }
+
+        $this->departure_requested_at = $time;
+        $this->saveAndAssert();
+        $this->raise(new SessionDepartureRequested($this->id));
     }
 
     /**
@@ -460,6 +514,15 @@ final class AgentSession extends JournalModel implements ReadableModel
     /**
      * Only the id of each session, as a subquery.
      *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function staying(Builder $query): void
+    {
+        $query->where('status', SessionStatus::Active)->whereNull('departure_requested_at');
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

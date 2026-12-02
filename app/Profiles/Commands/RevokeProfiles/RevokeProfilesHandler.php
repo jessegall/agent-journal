@@ -4,41 +4,29 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\RevokeProfiles;
 
-use App\Bus\Answers\AfterCommit;
-use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Events\Accounts\ProfileRevisionRevoked;
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
-use App\Sessions\Commands\HoldProfileRevision\HoldProfileRevisionCommand;
+use App\Models\Profiles\ProfileRevisionRetirement;
+use App\Time\Contracts\ServerClock;
 use App\Values\ProfileKey;
-use Generator;
 
 /**
- * Retires each profile, retains the hold of the sessions started from its current revision in the same transaction,
- * and notifies other subscribers once the revocation committed.
+ * Retires each profile under its lock and its current revision exactly, in one transaction: sessions started from that
+ * revision are refused new turns, and the revocation is raised once it commits.
  */
-#[AtomicChildren('Each revision is held in the transaction that retires its profile.')]
 final readonly class RevokeProfilesHandler implements CommandHandler
 {
-    /**
-     * @return Generator<int, HoldProfileRevisionCommand|AfterCommit, string|null, int>
-     */
-    public function handle(RevokeProfilesCommand $command): Generator
+    public function __construct(private ServerClock $clock) {}
+
+    public function handle(RevokeProfilesCommand $command): int
     {
         $profiles = array_map(Profile::findLockedByKey(...), $command->keys);
 
         foreach ($profiles as $profile) {
             $revision = ProfileRevision::findCurrentOf($profile);
             $profile->retire();
-
-            yield new HoldProfileRevisionCommand($profile->key, $revision->revision);
-
-            yield new AfterCommit(new ProfileRevisionRevoked(
-                ProfileKey::from($profile->key),
-                $revision->revision,
-                $revision->id,
-            ));
+            ProfileRevisionRetirement::create(ProfileKey::from($profile->key), $revision, $this->clock->now());
         }
 
         return count($profiles);

@@ -23,18 +23,18 @@ final class WatchTurn implements ShouldQueueAfterCommit
      */
     private const int SECOND_INTERVAL = 2;
 
-    public function __construct(public readonly string $sessionId) {}
+    public function __construct(public readonly string $turnId) {}
 
     public function handle(JournalCommands $commands, Dispatcher $jobs): void
     {
         $isRunning = $commands->runAsJournal(
             CommandEntry::DriverWorker,
             'turn watch',
-            new WatchTurnCommand($this->sessionId),
+            new WatchTurnCommand($this->turnId),
         );
 
         if ($isRunning) {
-            $jobs->dispatch(new self($this->sessionId)->delay(self::SECOND_INTERVAL));
+            $jobs->dispatch(new self($this->turnId)->delay(self::SECOND_INTERVAL));
         }
     }
 }

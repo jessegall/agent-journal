@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Contracts\AgentNotices as AgentNoticesContract;
-use App\Agents\Jobs\RunSession;
+use App\Events\Sessions\TurnWorkArrived;
 use App\Models\Agents\AgentSession;
-use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Hands a journal notice to the agent as a run of its live session, so the agent reads it at once; an agent with no
@@ -15,15 +15,17 @@ use Illuminate\Contracts\Bus\Dispatcher;
  */
 final readonly class AgentNotices implements AgentNoticesContract
 {
-    public function __construct(private Dispatcher $jobs) {}
+    public function __construct(private Dispatcher $events) {}
 
     public function notify(string $agentId, string $text, string $key): bool
     {
-        if (AgentSession::findLiveOf($agentId) === null) {
+        $session = AgentSession::findLiveOf($agentId);
+
+        if ($session === null) {
             return false;
         }
 
-        $this->jobs->dispatch(new RunSession($agentId, $text));
+        $this->events->dispatch(new TurnWorkArrived($agentId, $session->id, "notice:{$key}", $text));
 
         return true;
     }

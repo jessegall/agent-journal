@@ -25,6 +25,7 @@ Add another
 Add it as a new account
 Agent pages
 Agents in this project
+Agents' worktrees
 Alias
 All
 All caught up
@@ -33,9 +34,9 @@ All sources
 All states
 All {{ total }}
 Allow one sample run of this exact line
+Allow writes
 Always on
 An agent asks a few questions, then drafts it.
-Answered
 Any
 Anywhere
 Approve proposal {{ proposal.number }}
@@ -49,6 +50,7 @@ Before you share
 Breadcrumb
 Build
 Cancel
+Cancel change
 Cancel sign-in
 Cancel start
 Cancelling the sign-in…
@@ -76,12 +78,10 @@ Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
 Close
 Code from the sign-in page
-Code theme
 Codex
 Coding where the way is clear.
 Color scheme
 Command
-Command output
 Command palette
 Command review
 Commands, pages and records
@@ -106,7 +106,6 @@ Couldn't load notifications
 Couldn't refresh notifications
 Dark
 Default
-Default for new chats
 Default for new starts
 Delete
 Detail
@@ -114,8 +113,6 @@ Disable
 Disabled
 Disabling revokes these shares:
 Dismiss
-Dismissed
-Doc {{ number }} · {{ title }}
 Documents
 Domain off
 Domains
@@ -132,7 +129,7 @@ Email
 End session
 Enter this code there when it asks.
 Errors {{ summary.errors }}
-Estimated USD value observed by the journal. It covers only the sessions the journal ran.
+Every agent works in this project.
 Every host reaches the journal and runs its release, and nothing else needs your attention.
 Every profile reads it
 Every skill is added
@@ -141,13 +138,14 @@ Examples
 Exceptional work
 Exit codes not seen in a sample yet: {{ data.unsampledStatuses.join(", ") }}
 Expires before
-Expires {{ dateOnly(account.expiresAt) }}
 Failed
 Find
 Find an agent
 First
 Fixed for you
 Fixed public address
+Folder
+Folders on this machine
 Follow the system color scheme
 From line
 Full
@@ -171,6 +169,7 @@ Invalid settings
 It has no email, so give it a name you'll recognise.
 It is
 It waits until it expires. Resume it from the Accounts header, or cancel it now.
+Its sign-in is deleted; agents can no longer start on it.
 Journal operation
 Keep me signed in
 Keep the sign-in waiting?
@@ -205,7 +204,6 @@ More agents
 More pages
 Name
 Name this account
-Needs sign-in
 Network
 New compared with the rule in use: {{ revision.addedClasses.join(", ") || "none" }}
 New notifications
@@ -221,7 +219,6 @@ No linked record can be shared with it.
 No linked record is shared with it.
 No matches
 No matches in {{ search.within.value.label }}
-No memories yet
 No module bundle is waiting.
 No output yet. Status {{ part.lifecycle }}, ended by {{ part.end }}.
 No profiles yet
@@ -256,17 +253,16 @@ Open
 Open ${item.label}
 Open commands
 Open full run
-Open in the document reader
 Open it on Skills
 Open journal
 Open keyboard help
-Open terminal
 Open the chat
 Open the draft
 Open the {{ label }} sign-in page and sign in.
 Open ↗
 Operation
 Ordinary
+Other agents
 Other ways to write it: {{ revision.spellings.join(", ") || "none" }}
 Outcome
 Outcome unknown: {{ unknown }}
@@ -274,6 +270,7 @@ Outcomes
 Output removed
 Output {{ part.capture }}, after {{ part.elapsedSeconds }} seconds: {{ JSON.stringify(part.bytes) }} bytes
 Over capacity
+Own worktree
 Package install
 Page {{ page }} of {{ lastPage }}
 Pages
@@ -290,7 +287,6 @@ Problems
 Process control
 Profile
 Profiles
-Project files
 Projects
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
 Provider host
@@ -309,25 +305,26 @@ Readers and proofs
 Reading problems
 Reading the questions
 Reading {{ group.label }}
-Reading {{ row.entry.name }}
 Reading, sorting and small chores.
 Reads it before it starts.
 Ready
 Reason
 Reason to retire it
+Reattach
 Reconnecting to the sign-in…
 Reconnecting…
 Record type
 Recorded
 Reject
+Removal
+Remove
 Remove account
+Remove project
 Remove stored output ({{ storedBytes }} bytes)
-Removed
-Removing
+Removed, branch kept
 Reply
 Request: ${props.detail.request.operation}
 Requests
-Reset
 Reset to defaults
 Resize panes
 Restore revision {{ revision }}
@@ -353,7 +350,6 @@ Save
 Save gateway
 Save preview
 Save revision {{ revision + 1 }}
-Saved, but {{ recipientName }} was not told.
 Script of ${props.profile}
 Scripts
 Search
@@ -368,8 +364,6 @@ Secrets
 Send
 Send again
 Send code
-Sent
-Session not verified
 Settings
 Settings are being set up
 Severity
@@ -391,13 +385,11 @@ Show problems
 Show skills
 Show the account
 Show them again
-Showing earlier results. {{ reason }}
 Shown in the account list and the agent bar.
 Sign in
 Sign in again
 Sign out
 Sign-in
-Signed in
 Signed in as {{ accountIdentity }}.
 Simplest work
 Since {{ clock.format(new Date(problem.since)) }}
@@ -415,7 +407,6 @@ State
 Status unknown
 Status: {{ part.lifecycle }}, ended by {{ part.end }}
 Still to do: {{ data.steps.join("; ") }}
-Stop
 Stopping
 Stops after {{ sample.byteCap }} bytes or {{ sample.secondsCap }} seconds
 Switch
@@ -429,7 +420,6 @@ That conversation was for other work; start a new conversation instead.
 That item is no longer available.
 The address is not available.
 The agent gets the problem, what happened and what was tried in its chat.
-The comment was not sent. Your text is kept.
 The desk
 The draft is ready. Drafted by {{ draft.agent }}.
 The driver a start chooses first; you can still choose another.
@@ -439,17 +429,14 @@ The gateway provider can see the public address and everything a share shows.
 The kind of agent it is.
 The model new starts run on this account; the driver's own when none is chosen.
 The project has no rule of its own yet.
-The project's files could not be read.
 The rule in use
 The search could not be completed.
 The source holds Markdown marks (such as ** or a link) that the page shows as formatting.
-This account must sign in again.
 This cannot be shown here.
 This driver cannot run in a container.
 This item is unavailable
 This journal
 This profile is retired.
-This project is empty
 This run was removed.
 This search expired.
 This sign-in is already running
@@ -466,16 +453,13 @@ Unknown
 Update share {{ liveShare.number }}
 Usage
 Usage unavailable
-Use
 Use the dark color scheme
 Use the light color scheme
 Use these lines
 Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
-Verifying session
 Version control
 Version {{ version }}, lines {{ firstLine }}–{{ lastLine }}
 Waiting
-Waiting for an answer
 Waiting for sign-in
 Waiting for you to finish on the {{ label }} sign-in page…
 Warnings {{ summary.warnings }}
@@ -490,6 +474,7 @@ Whether one is reused or a new one starts for each job.
 Who
 Who helps
 Why
+Work here
 Work it does
 Working
 Write
@@ -506,7 +491,6 @@ as {{ sample.approvedClasses.join(", ") }}
 characters
 classes
 cleared
-default for new starts
 depth
 errors
 executable parts
@@ -537,30 +521,25 @@ to
 tools
 unresolved
 warnings
+{{ agent.name }} can then change the live folder, its Git hooks, branches and Git settings.
 {{ completed }} of {{ total }}
-{{ counted(memories.length, "memory", "memories") }} · the number is its weight, heaviest first
 {{ data.request.state }}: waiting because {{ data.request.pauseReason }}
 {{ failure }} Choose fewer lines, or comment on the lines instead of a quote.
 {{ guidedWay }} instead
 {{ list.total }} requests
-{{ name }} could not be read.
-{{ name }} is a Markdown file.
 {{ name }}'s chat
 {{ output.stream }}: bytes {{ output.startsAt }} to {{ output.size }} of {{ output.size }}
 {{ revision.gatewayKey }} version {{ revision.version }}
 {{ revision.publicOrigin }} through {{ revision.providerHost }}, version {{ revision.executableVersion }}
-{{ row.entry.name }} could not be read
 {{ row.ruleId }} ({{ row.owner }}) revision {{ row.revision }}
 {{ run.operations.join(", ") }} · {{ run.mode === "evidence" ? "evidence only" : "normal" }} · started {{ run.startedAt }}
 {{ runtime.isHealthy ? "Running" : "Not answering: no sign of life in the last 45 seconds" }}. Version {{ runtime.endpointVersion }}, last seen {{ runtime.lastHealthAt ?? "never" }}.
 {{ summary.length }} more outcomes
 {{ window.value }}% used
-· Drag onto an agent
 · device sign-in
 · sign-in page
 ← Back
 ← Stay
 ↑ ↓ choose · Enter runs it · Esc closes
 ↑ ↓ move · Esc closes
-✓ Saved
 ✓ {{ method.title }} works.

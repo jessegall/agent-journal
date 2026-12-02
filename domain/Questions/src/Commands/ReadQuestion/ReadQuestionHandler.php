@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\ReadQuestion;
 
+use Carbon\CarbonImmutable;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Support\ShownQuestion;
 
 /**
@@ -24,6 +26,13 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler
 
         if (! $question->sender->isSameAs($reader) && ! $question->target->isSameAs($reader)) {
             throw QuestionRefused::notInvolved($question->id);
+        }
+
+        // Only the asker's own read of the answered question counts as the answer reaching it.
+        $notice = QuestionAnswerNotice::findOfQuestion($question);
+
+        if ($notice !== null && $question->sender->isSameAs($reader) && $question->answered_at !== null) {
+            $notice->markRead(CarbonImmutable::now());
         }
 
         return $question->shown;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RetireAgent;
 
 use App\Access\Contracts\CurrentAuthorizer;
+use App\Agents\AgentStopService;
 use App\Agents\Enums\AccessType;
 use App\Agents\Exceptions\AgentRetirementRefused;
 use App\Assignments\Contracts\AssignmentStorage;
@@ -16,8 +17,6 @@ use App\Inboxes\Contracts\InboxParticipationEnding;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Policies\AgentPolicy;
-use App\Sessions\AgentSessions;
-use App\Sessions\SessionTokens;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use App\Support\AssignmentResult;
@@ -34,8 +33,7 @@ final readonly class RetireAgentHandler implements CommandHandler
     public function __construct(
         private CurrentAuthorizer $authorizer,
         private AgentLocks $lifecycle,
-        private AgentSessions $sessions,
-        private SessionTokens $credentials,
+        private AgentStopService $stops,
         private AssignmentStorage $store,
         private InboxParticipationEnding $inboxes,
     ) {}
@@ -89,13 +87,9 @@ final readonly class RetireAgentHandler implements CommandHandler
             ->withSessionToken()
             ->get();
 
-        // The session row before its credential, the order every other ending and a heartbeat take.
+        // Each session leaves as a stopped one does: its departure first, its container and live turn, then its row.
         foreach ($sessions->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
-            $this->sessions->end($session);
-
-            if ($session->sessionToken !== null) {
-                $this->credentials->revoke($session);
-            }
+            $this->stops->stop($session);
         }
     }
 }

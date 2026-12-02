@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace App\Messages;
 
 use App\Contracts\Work\StackTransaction;
+use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Inboxes\InboxMember;
 use App\Models\Messages\Message;
 use App\Models\Messages\MessageHandling;
 use App\States\Contracts\Work\AgentStacks;
 use App\States\StartPayloads\AnswerMessageStart;
-use App\States\States;
+use App\States\StartPayloads\InboxReading;
+use App\States\StateBuilder;
 use App\Support\ActorReference;
 use App\Time\Contracts\ServerClock;
 
@@ -22,10 +24,16 @@ use App\Time\Contracts\ServerClock;
  */
 final readonly class GrantedWorkDelivery
 {
+    /**
+     * The most unread inboxes and unanswered messages one pass takes up, so a pass never fills the reader's stack;
+     * the next pass, at the reader's next turn end or session start, takes up the rest.
+     */
+    private const int MESSAGE_LIMIT = 20;
+
     public function __construct(
         private StackTransaction $transaction,
         private AgentStacks $stacks,
-        private States $states,
+        private StateBuilder $states,
         private ServerClock $clock,
     ) {}
 
@@ -36,6 +44,36 @@ final readonly class GrantedWorkDelivery
         }
 
         $this->transaction->run(fn () => $this->deliverLocked($messageId, $reader));
+    }
+
+    /**
+     * Finds the agent's messages again in a pass of its own: each inbox with unread messages since the agent joined
+     * gets its reading state, and each message it was granted and never answered gets its answering state once.
+     */
+    public function reconcile(Agent $agent): void
+    {
+        if (AgentSession::findLiveOf($agent->id) === null) {
+            return;
+        }
+
+        $this->transaction->run(fn () => $this->reconcileLocked($agent));
+    }
+
+    /**
+     * Inside an open stack transaction: the reconcile pass of the agent, a bounded page of each kind of work.
+     */
+    public function reconcileLocked(Agent $agent): void
+    {
+        $reader = ActorReference::of($agent);
+        $inboxIds = Message::query()->unreadBy($agent)->limit(self::MESSAGE_LIMIT)->pluck('inbox_id')->unique();
+
+        foreach ($inboxIds as $inboxId) {
+            $this->stacks->pushFor($reader, $this->states->make(new InboxReading((string) $inboxId, $reader->id)));
+        }
+
+        foreach (Message::query()->unansweredBy($agent)->limit(self::MESSAGE_LIMIT)->get() as $message) {
+            $this->deliverLocked($message->id, $reader);
+        }
     }
 
     /**

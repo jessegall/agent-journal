@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Sessions\Commands\ReleaseStopHold;
+
+use App\Agents\Enums\AccessType;
+use App\Attributes\Commands\Authorize;
+use App\Policies\AgentPolicy;
+use App\Support\Command;
+
+/**
+ * The owner releases one exact hold of an agent's running session, named by its id, so the agent may stop again with
+ * its failures counted afresh.
+ *
+ * @extends Command<void>
+ */
+#[Authorize(AgentPolicy::class, AccessType::Edit)]
+final readonly class ReleaseStopHoldCommand extends Command
+{
+    public function __construct(
+        public string $agentId,
+        public string $holdId,
+    ) {}
+}

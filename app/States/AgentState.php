@@ -66,6 +66,15 @@ abstract class AgentState implements HookDecider, HookHandler
     }
 
     /**
+     * How many places at the top of a full stack this state leaves free when it is pushed: ordinary work leaves two,
+     * one for foreground work and the last for a hold, so neither is ever refused by work that filled the stack.
+     */
+    public function placesLeftFree(): int
+    {
+        return 2;
+    }
+
+    /**
      * The instruction the agent is shown while this is the top live state that has one; none by default.
      *
      * @return Option<AgentText>

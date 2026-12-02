@@ -23,6 +23,11 @@ interface DockerService
     public function startContainer(ContainerStart $start): Container;
 
     /**
+     * The container under the name, running or not, if Docker holds one.
+     */
+    public function findNamed(string $name): Container|null;
+
+    /**
      * Whether the container of the id still runs.
      */
     public function isRunning(string $containerId): bool;
@@ -36,6 +41,11 @@ interface DockerService
      * What the container printed so far, its output and its errors in the order they came.
      */
     public function outputOf(string $containerId): string;
+
+    /**
+     * Waits until the container's command ends, at most the seconds given, and answers its exit code.
+     */
+    public function waitForExit(string $containerId, int $seconds): int;
 
     /**
      * The exit code of a container that stopped; none while it runs.

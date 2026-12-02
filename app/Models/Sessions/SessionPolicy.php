@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Sessions;
 
+use App\Agents\Enums\ProjectAccess;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Models\Agents\AgentSession;
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -34,6 +36,8 @@ use PhpOption\Option;
  * @property StopConditions $stop_conditions
  * @property ExecutionPolicy $execution_policy
  * @property string $policy_digest
+ * @property string|null $scratch_identity
+ * @property int $workspace_generation
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read mixed $policy
@@ -123,6 +127,69 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * Whether the session's start froze its policy.
+     */
+    public static function hasPolicyOf(string $sessionId): bool
+    {
+        return self::query()->ofSession($sessionId)->exists();
+    }
+
+    /**
+     * The workspace the session's start froze, if it froze one.
+     *
+     * @return Option<FrozenWorkspace>
+     */
+    public static function resolveWorkspaceOf(string $sessionId): Option
+    {
+        $policy = self::query()->ofSession($sessionId)->first();
+
+        if ($policy === null) {
+            return None::create();
+        }
+
+        return $policy->execution_policy->currentWorkspace();
+    }
+
+    /**
+     * The access to the project the session's start froze; read only for a session without a frozen policy.
+     */
+    public static function resolveAccessOf(string $sessionId, string $projectId): ProjectAccess
+    {
+        $policy = self::query()->ofSession($sessionId)->first();
+
+        if ($policy === null) {
+            return ProjectAccess::ReadOnly;
+        }
+
+        return $policy->execution_policy->accessOf($projectId);
+    }
+
+    /**
+     * The workspace generation the session's start froze; 0 for a session without a frozen policy.
+     */
+    public static function resolveWorkspaceGenerationOf(string $sessionId): int
+    {
+        return (int) self::query()->ofSession($sessionId)->value('workspace_generation');
+    }
+
+    /**
+     * The ids of the sessions whose start froze a workspace in the project, among the given sessions.
+     *
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    public static function resolveSessionIdsInProject(array $ids, string $projectId): array
+    {
+        $policies = self::query()->ofSessions($ids)->get()->all();
+
+        $inProject = array_filter($policies, fn (self $policy) => $policy->execution_policy->currentWorkspace()
+            ->map(fn (FrozenWorkspace $workspace) => $workspace->projectId === $projectId)
+            ->getOrElse(false));
+
+        return array_values(array_map(fn (self $policy) => $policy->session_id, $inProject));
+    }
 
     /**
      * The policies of the sessions.

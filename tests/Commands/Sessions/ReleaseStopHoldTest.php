@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Sessions;
+
+use App\Exceptions\StartRefused;
+use App\Sessions\Commands\ReleaseStopHold\ReleaseStopHoldCommand;
+use App\States\StartPayloads\StopHoldStart;
+use App\States\StateBuilder;
+use App\States\StopHoldState;
+use App\Values\StackTarget;
+use Tests\Support\Assertions\StateAssert;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Seeding\StateHandle;
+use Tests\TestCase;
+
+/**
+ * The owner releases an exact hold of an agent's running session; an agent with no running session is refused.
+ */
+#[TestsCommand(ReleaseStopHoldCommand::class)]
+final class ReleaseStopHoldTest extends TestCase
+{
+    use CommitsHookRows;
+
+    /**
+     * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
+     */
+    private const array TABLES = ['agent_stacks', 'command_receipts'];
+
+    public function test_the_named_hold_ends(): void
+    {
+        $this->journal->owner()->agent('Writer');
+        $writer = $this->journal->agentCalled('Writer');
+        $hold = $this->app->make(StateBuilder::class)->makeAs(StopHoldState::class, new StopHoldStart(
+            new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id),
+            'hold-1',
+        ));
+
+        $this->journal->pushState('Writer', $hold);
+        $this->journal->asOwner(new ReleaseStopHoldCommand($writer->id, 'hold-1'));
+
+        $this->journal->stateOn('Writer', $hold, fn (StateHandle $state) => $state
+            ->steps([], fn (StateAssert $held) => $held->isFinished()));
+    }
+
+    public function test_an_agent_with_no_running_session_is_refused(): void
+    {
+        $this->journal->owner()->idleAgent('Writer');
+
+        $this->expectException(StartRefused::class);
+
+        $this->journal->asOwner(new ReleaseStopHoldCommand($this->journal->agentCalled('Writer')->id, 'hold-1'));
+    }
+}

@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agents at work: bar button and side panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.th{--focus:#262422;--bg:#ffffff;--raised:#f7f6f4;--hover:#efedea;--sel:#e8e5e1;--bubble:#f4f2ef;--bubble-agent:#f8f7f5;--border-2:#dcd8d3;--border-3:#ccc7c1;--line:#e9e6e2;--text:#1c1a18;--text-2:#4a4540;--text-3:#625c56;--text-4:#6f6962;--danger:#bf4f3d;--ok:#2c7a4b;--warn:#955800;--page:#eceae8;--shadow-pop:0 6px 20px rgba(20,22,30,.13);--skel:#ebe8e4;--flash:#e7efe9}
+.th.dark{--focus:#e8e6e3;--bg:#141312;--raised:#1a1817;--hover:#201e1c;--sel:#252220;--bubble:#1c1a18;--bubble-agent:#181716;--border-2:#33302d;--border-3:#3f3b37;--line:#252220;--text:#e9e6e2;--text-2:#b0aaa3;--text-3:#a09a93;--text-4:#9a948d;--danger:#df8b7e;--ok:#84c99b;--warn:#e2ac5e;--page:#060505;--shadow-pop:0 8px 22px rgba(0,0,0,.5);--skel:#24211f;--flash:#1b2a20}
+.th{font-family:'Geist',-apple-system,'Segoe UI',system-ui,sans-serif;font-size:13px;line-height:1.45;color:var(--text);background:var(--page);-webkit-font-smoothing:antialiased}
+.th svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.sechead{margin:0 0 20px}
+.sechead h2{margin:0;font-size:16px;font-weight:600}
+.sechead p{margin:2px 0 0;font-size:12px;color:var(--text-3);max-width:900px}
+.grid{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:32px 24px}
+.cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cell.wide{grid-column:1 / -1}
+.cap{font-size:12px;color:var(--text-2);min-height:18px}
+.cap b{font-weight:600;color:var(--text)}
+.page{display:flex;flex-direction:column;height:620px;border:1px solid var(--border-2);border-radius:12px;overflow:hidden;background:var(--bg)}
+.bar{display:flex;align-items:center;gap:4px;height:38px;flex:none;border-bottom:1px solid var(--border-2);padding:0 12px 0 6px;background:var(--bg)}
+.tab{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px 0 8px;border-radius:7px;background:var(--sel);font-size:12.5px;color:var(--text)}
+.tab svg.i{width:14px;height:14px;color:#D97757}
+.grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 9px 0 7px;border:1px solid var(--border-2);border-radius:999px;background:var(--bg);font:inherit;font-size:12px;color:var(--text);cursor:pointer}
+.pill:hover{background:var(--hover)}
+.pill[aria-pressed=true]{background:var(--sel);border-color:var(--border-3)}
+.pill:focus-visible,.arow:focus-visible,.fold:focus-visible,.ib:focus-visible,.retry:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.pill svg.i{width:14px;height:14px;color:var(--text-3)}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:6px;height:6px;border-radius:50%;display:block}
+.urg{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:0 6px;line-height:17px;border-radius:999px}
+.urg.failed{color:var(--danger);background:color-mix(in srgb, var(--danger) 10%, transparent)}
+.urg.waiting{color:var(--warn);background:color-mix(in srgb, var(--warn) 12%, transparent)}
+.urg.done{color:var(--text-3);background:var(--hover)}
+.urg.working{color:var(--ok);background:color-mix(in srgb, var(--ok) 10%, transparent)}
+.body{flex:1;min-height:0;display:flex}
+.chat{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 28px}
+.stream{flex:1;display:flex;flex-direction:column;gap:20px;padding-top:24px;max-width:760px;width:100%;margin:0 auto}
+.me{align-self:flex-end;max-width:70%;background:var(--bubble);border-radius:10px 10px 4px 10px;padding:8px 12px}
+.ag{max-width:80%;width:fit-content;background:var(--bubble-agent);border-radius:10px 10px 10px 4px;padding:8px 12px}
+.ag .m{font-size:11.5px;color:var(--text-3);margin-bottom:2px}
+.ag .m b{font-weight:500;color:var(--text-2)}
+.comp{margin:0 auto 14px;max-width:760px;width:100%;box-sizing:border-box;height:58px;border:1px solid var(--border-3);border-radius:14px;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 8px 7px;position:relative}
+.comp .ph{position:absolute;left:12px;top:9px;color:var(--text-4)}
+.agb{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;border-radius:8px;padding:3px 8px 3px 4px;font:inherit;font-size:12.5px;color:var(--text)}
+.split{width:5px;flex:none;background:var(--line)}
+.lp{width:420px;height:560px;flex:none;display:flex;flex-direction:column;background:var(--raised);border:1px solid var(--border-2);border-radius:12px;overflow:hidden;box-sizing:border-box}
+.body .lp{height:100%;border:0;border-radius:0}
+.lph{display:flex;align-items:center;gap:8px;height:52px;flex:none;padding:0 8px 0 14px;border-bottom:1px solid var(--line)}
+.lph .tt{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.25}
+.lph b{font-weight:600}
+.lph small{font-size:11.5px;color:var(--text-3)}
+.ib{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:var(--text-3);border:0;background:transparent;padding:0;cursor:pointer;flex:none}
+.ib:hover{background:var(--hover);color:var(--text)}
+.lpbody{flex:1;min-height:0;overflow-y:auto}
+.rows{list-style:none;margin:0;padding:4px 0}
+.it{position:relative}
+.it.agent{border-bottom:1px solid var(--line)}
+.it.flash>.arow{background:var(--flash)}
+.guide{position:absolute;top:0;bottom:0;width:1px;background:var(--border-2)}
+.arow{display:flex;align-items:flex-start;gap:9px;width:100%;padding:9px 12px 9px 0;border:0;background:transparent;font:inherit;color:var(--text);text-align:left;cursor:pointer;box-sizing:border-box}
+.arow:hover{background:var(--hover)}
+.mk{width:16px;height:18px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.mk svg{width:12px;height:12px;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 color-mix(in srgb, var(--ok) 50%, transparent);animation:beat 1.8s ease-out infinite}
+@keyframes beat{70%{box-shadow:0 0 0 5px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.dot,.sk{animation:none}}
+.ab{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.l1{display:flex;align-items:center;gap:6px;min-width:0}
+.nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.role{flex:none;font-size:11px;line-height:16px;padding:0 5px;border-radius:4px;border:1px solid var(--border-2);color:var(--text-3)}
+.new{flex:none;font-size:11px;line-height:16px;padding:0 5px;border-radius:4px;color:var(--ok);border:1px solid color-mix(in srgb, var(--ok) 45%, transparent)}
+.tm{margin-left:auto;flex:none;font-size:11.5px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.job{font-size:12.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:11.5px;color:var(--text-3)}
+.why{font-size:11.5px}
+.why.waiting{color:var(--warn)}
+.why.failed{color:var(--danger)}
+.why.idle{color:var(--text-3)}
+.go{width:14px;height:14px;color:var(--text-4);margin-top:2px}
+.fold{display:flex;align-items:center;gap:6px;width:100%;height:28px;border:0;background:transparent;font:inherit;font-size:12px;color:var(--text-3);cursor:pointer;text-align:left;padding:0 12px 0 0;box-sizing:border-box}
+.fold:hover{background:var(--hover);color:var(--text)}
+.fold svg.i{width:13px;height:13px;transition:transform 120ms cubic-bezier(0.2,0,0,1)}
+.fold.open svg.i{transform:rotate(90deg)}
+.it.group{border-top:1px solid var(--line);margin-top:6px}
+.it.group .fold{height:34px;font-weight:500;color:var(--text-2)}
+.center{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 40px;gap:4px}
+.center b{font-weight:500;color:var(--text-2);font-size:14px}
+.center p{margin:0;font-size:12px;color:var(--text-3)}
+.retry{margin-top:10px;height:26px;padding:0 10px;border:1px solid var(--border-2);border-radius:7px;background:var(--bg);font:inherit;font-size:12px;color:var(--text);cursor:pointer}
+.srow{display:flex;gap:9px;padding:11px 12px 11px 14px;border-bottom:1px solid var(--line)}
+.sk{height:9px;border-radius:3px;background:var(--skel);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+.bars{display:flex;flex-direction:column;gap:10px;border:1px solid var(--border-2);border-radius:12px;padding:14px;background:var(--bg)}
+.brow{display:grid;grid-template-columns:200px minmax(0, 1fr);align-items:center;gap:16px}
+.brow p{margin:0;font-size:12px;color:var(--text-2)}
+.brow .bar{border:1px solid var(--border-2);border-radius:8px}
+.hide{font-size:11.5px;color:var(--text-4);font-style:italic}
+</style>
+</helmet>
+<div style="width: 2744px; height: 2900px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-family: Geist, -apple-system, system-ui, sans-serif">
+<sc-for list="{{ themes }}" as="t" hint-placeholder-count="2">
+<div class="{{ t.cls }}" style="padding: 40px 32px; box-sizing: border-box">
+<div class="sechead">
+<h2>{{ t.name }}</h2>
+<p>The agents Ada started, and the agents they started in turn, open from a button at the right of the chat bar and dock beside the chat in the same side panel the recent activity and documents use. Click a row to see that agent. Rows stay in the order they started, so a status change never moves them.</p>
+</div>
+<div class="grid">
+<div class="cell wide">
+<div class="cap"><b>In the chat</b> the button at the right of the chat bar is pressed while the panel is open</div>
+<div class="page">
+<div class="bar">
+<span class="tab"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4"></path></svg>Ada</span>
+<span class="grow"></span>
+<button class="pill" type="button" aria-pressed="true" aria-label="Agents under Ada: 8, 1 failed"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="3.5" r="1.6"></circle><circle cx="11" cy="8" r="1.6"></circle><circle cx="11" cy="12.5" r="1.6"></circle><path d="M4 5.1v5.4a2 2 0 0 0 2 2h3.4M4 6.5a1.5 1.5 0 0 0 1.5 1.5h3.9"></path></svg>8 agents<span class="urg failed">1 failed</span></button>
+</div>
+<div class="body">
+<div class="chat">
+<div class="stream">
+<div class="me">Is anyone already on the tool log panel?</div>
+<div class="ag"><div class="m"><b>Ada</b> · 14:32</div>Grace is building it as task 4812, and Florence will review the merge once Grace asks for it.</div>
+</div>
+<div class="comp"><span class="ph">Message Ada…</span><span class="agb"><svg class="i" viewBox="0 0 16 16" style="color:#D97757;width:14px;height:14px" aria-hidden="true"><path d="M8 2v12M2 8h12M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4"></path></svg>Ada</span></div>
+</div>
+<div class="split" aria-hidden="true"></div>
+<section class="lp" aria-label="Agents at work">
+<header class="lph"><span class="tt"><b>Agents at work</b><small>{{ t.ctx.sub }}</small></span><button class="ib" type="button" aria-label="Close agents at work"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></header>
+<div class="lpbody">
+<ul class="rows">
+<sc-for list="{{ t.ctx.items }}" as="a" hint-placeholder-count="6">
+<li class="{{ a.cls }}">
+<sc-for list="{{ a.guides }}" as="g"><span class="guide" style="{{ g.style }}"></span></sc-for>
+<sc-if value="{{ a.isAgent }}" hint-placeholder-val="{{ true }}">
+<button class="arow" type="button" style="{{ a.pad }}" aria-label="{{ a.aria }}" title="Open {{ a.name }}">
+<span class="mk" title="{{ a.word }}">
+<sc-if value="{{ a.isWorking }}" hint-placeholder-val="{{ true }}"><span class="dot"></span></sc-if>
+<sc-if value="{{ a.isIdle }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 12 12" style="stroke:var(--text-4)" aria-hidden="true"><circle cx="6" cy="6" r="4"></circle></svg></sc-if>
+<sc-if value="{{ a.isWaiting }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 12 12" style="stroke:var(--warn)" aria-hidden="true"><circle cx="6" cy="6" r="4.8"></circle><path d="M6 3.4V6l1.7 1.1"></path></svg></sc-if>
+<sc-if value="{{ a.isFailed }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 12 12" style="stroke:var(--danger)" aria-hidden="true"><circle cx="6" cy="6" r="4.8"></circle><path d="M4.3 4.3l3.4 3.4M7.7 4.3L4.3 7.7"></path></svg></sc-if>
+<sc-if value="{{ a.isDone }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 12 12" style="stroke:var(--text-3)" aria-hidden="true"><path d="M2.5 6.3l2.3 2.3 4.7-5"></path></svg></sc-if>
+</span>
+<span class="ab">
+<span class="l1"><span class="nm">{{ a.name }}</span><span class="role">{{ a.role }}</span><sc-if value="{{ a.isNew }}" hint-placeholder-val="{{ false }}"><span class="new">new</span></sc-if><span class="tm">{{ a.time }}</span></span>
+<span class="job">{{ a.job }}</span>
+<span class="meta">{{ a.meta }}</span>
+<sc-if value="{{ a.hasWhy }}" hint-placeholder-val="{{ false }}"><span class="{{ a.whyCls }}">{{ a.why }}</span></sc-if>
+</span>
+<svg class="i go" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"></path></svg>
+</button>
+</sc-if>
+<sc-if value="{{ a.isFold }}" hint-placeholder-val="{{ false }}">
+<button class="{{ a.foldCls }}" type="button" style="{{ a.pad }}" aria-expanded="{{ a.expanded }}" onClick="{{ a.toggle }}"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"></path></svg>{{ a.label }}</button>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+</div>
+</section>
+</div>
+</div>
+</div>
+<div class="cell wide">
+<div class="cap"><b>The button in the chat bar</b> it names how many agents work under Ada and, beside it, the one thing that most needs a look: failed before waits, waits before working</div>
+<div class="bars">
+<sc-for list="{{ t.bars }}" as="b" hint-placeholder-count="5">
+<div class="brow">
+<p>{{ b.label }}</p>
+<div class="bar">
+<span class="tab"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4"></path></svg>Ada</span>
+<span class="grow"></span>
+<sc-if value="{{ b.isShown }}" hint-placeholder-val="{{ true }}">
+<button class="pill" type="button" aria-pressed="false" aria-label="{{ b.aria }}"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="3.5" r="1.6"></circle><circle cx="11" cy="8" r="1.6"></circle><circle cx="11" cy="12.5" r="1.6"></circle><path d="M4 5.1v5.4a2 2 0 0 0 2 2h3.4M4 6.5a1.5 1.5 0 0 0 1.5 1.5h3.9"></path></svg>{{ b.count }}<span class="{{ b.urgCls }}">{{ b.urg }}</span></button>
+</sc-if>
+<sc-if value="{{ b.isHidden }}" hint-placeholder-val="{{ false }}"><span class="hide">no button: Ada has started no agent</span></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+<sc-for list="{{ t.panels }}" as="p" hint-placeholder-count="7">
+<div class="cell">
+<div class="cap"><b>{{ p.label }}</b> {{ p.hint }}</div>
+<section class="lp" aria-label="Agents at work">
+<header class="lph"><span class="tt"><b>Agents at work</b><small>{{ p.sub }}</small></span><button class="ib" type="button" aria-label="Close agents at work"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></header>
+<div class="lpbody">
+<sc-if value="{{ p.isList }}" hint-placeholder-val="{{ true }}">
+<ul class="rows">
+<sc-for list="{{ p.items }}" as="a" hint-placeholder-count="6">
+<li class="{{ a.cls }}">
+<sc-for list="{{ a.guides }}" as="g"><span class="guide" style="{{ g.style }}"></span></sc-for>
+<sc-if value="{{ a.isAgent }}" hint-placeholder-val="{{ true }}">
+<button class="arow" type="button" style="{{ a.pad }}" aria-label="{{ a.aria }}" title="Open {{ a.name }}">
+<span class="mk" title="{{ a.word }}">
+<sc-if value="{{ a.isWorking }}" hint-placeholder-val="{{ true }}"><span class="dot"></span></sc-if>
+<sc-if value="{{ a.isIdle }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 12 12" style="stroke:var(--text-4)" aria-hidden="true"><circle cx="6" cy="6" r="4"></circle></svg></sc-if>
+<sc-if value="{{ a.isWaiting }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 12 12" style="stroke:var(--warn)" aria-hidden="true"><circle cx="6" cy="6" r="4.8"></circle><path d="M6 3.4V6l1.7 1.1"></path></svg></sc-if>
+<sc-if value="{{ a.isFailed }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 12 12" style="stroke:var(--danger)" aria-hidden="true"><circle cx="6" cy="6" r="4.8"></circle><path d="M4.3 4.3l3.4 3.4M7.7 4.3L4.3 7.7"></path></svg></sc-if>
+<sc-if value="{{ a.isDone }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 12 12" style="stroke:var(--text-3)" aria-hidden="true"><path d="M2.5 6.3l2.3 2.3 4.7-5"></path></svg></sc-if>
+</span>
+<span class="ab">
+<span class="l1"><span class="nm">{{ a.name }}</span><span class="role">{{ a.role }}</span><sc-if value="{{ a.isNew }}" hint-placeholder-val="{{ false }}"><span class="new">new</span></sc-if><span class="tm">{{ a.time }}</span></span>
+<span class="job">{{ a.job }}</span>
+<span class="meta">{{ a.meta }}</span>
+<sc-if value="{{ a.hasWhy }}" hint-placeholder-val="{{ false }}"><span class="{{ a.whyCls }}">{{ a.why }}</span></sc-if>
+</span>
+<svg class="i go" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"></path></svg>
+</button>
+</sc-if>
+<sc-if value="{{ a.isFold }}" hint-placeholder-val="{{ false }}">
+<button class="{{ a.foldCls }}" type="button" style="{{ a.pad }}" aria-expanded="{{ a.expanded }}" onClick="{{ a.toggle }}"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"></path></svg>{{ a.label }}</button>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ p.isReading }}" hint-placeholder-val="{{ false }}">
+<div aria-label="Reading the agents">
+<sc-for list="{{ skeletonRows }}" as="s" hint-placeholder-count="6">
+<div class="srow"><div class="sk" style="width:10px;height:10px;border-radius:50%"></div><div style="flex:1;display:flex;flex-direction:column;gap:7px"><div class="sk" style="{{ s.a }}"></div><div class="sk" style="{{ s.b }}"></div><div class="sk" style="width:38%"></div></div></div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ p.isEmpty }}" hint-placeholder-val="{{ false }}">
+<div class="center"><b>No agents under Ada</b><p>When Ada starts a helper or a worker, it shows here with what it works on.</p></div>
+</sc-if>
+<sc-if value="{{ p.isUnreadable }}" hint-placeholder-val="{{ false }}">
+<div class="center" role="alert"><b>The agents could not be read</b><p>The journal did not answer. The agents keep working.</p><button class="retry" type="button">Try again</button></div>
+</sc-if>
+</div>
+</section>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2744,"height":2900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { flips: {} };
+  }
+
+  agent(name, role, job, model, driver, status, time, extra) {
+    return Object.assign({ name, role, job, model, driver, status, time, children: [] }, extra || {});
+  }
+
+  team() {
+    const a = (...args) => this.agent(...args);
+    return {
+      running: [
+        a('Grace Hopper', 'worker', 'Task 4812 · Build the agents-at-work panel', 'Opus 5.5', 'Claude Code', 'working', '12 min', { children: [
+          a('Alan Turing', 'helper', 'Read the side panel split for reuse', 'Haiku 5.5', 'Claude Code', 'working', '2 min'),
+          a('Emmy Noether', 'helper', 'Check the names in the chat bar', 'Haiku 5.5', 'Codex', 'done', 'took 1 min')
+        ] }),
+        a('Florence Nightingale', 'helper', 'Review worker 555 before its merge', 'Sonnet 5.5', 'Claude Code', 'waiting', '6 min', { why: 'Waits on worker 555 to ask for the merge' }),
+        a('Charles Babbage', 'worker', 'Task 4815 · Move the clock button into the header', 'Sonnet 5.5', 'Claude Code', 'failed', '3 min', { why: 'Failed: its worktree could not be made' }),
+        a('Marie Curie', 'helper', 'Find doc 190 and what links to it', 'Haiku 5.5', 'Claude Code', 'idle', 'idle 4 min', { why: 'Reported; ready for a related job' })
+      ],
+      finished: [
+        a('Isaac Newton', 'worker', 'Task 4790 · The tool log rows', 'Opus 5.5', 'Claude Code', 'done', 'took 22 min'),
+        a('Rosalind Franklin', 'helper', 'Read doc 190 for the panel split', 'Haiku 5.5', 'Claude Code', 'done', 'took 3 min')
+      ]
+    };
+  }
+
+  crowd() {
+    const names = ['Johannes Kepler', 'Ibn al-Haytham', 'Mary Somerville', 'Leonhard Euler', 'Hypatia', 'Carl Gauss', 'Sophie Germain', 'Niels Bohr', 'Lise Meitner', 'Srinivasa Ramanujan', 'Dorothy Hodgkin', 'Michael Faraday'];
+    const jobs = ['Read the chat bar layout', 'Task 4820 · Rename the panel props', 'Search the record for the split', 'Task 4821 · Status marks', 'Review the merge of worker 560', 'Find the tool log loader'];
+    const st = ['working', 'working', 'idle', 'working', 'waiting', 'working'];
+    const running = names.map((n, i) => this.agent(n, i % 2 ? 'worker' : 'helper', jobs[i % 6], i % 3 ? 'Haiku 5.5' : 'Sonnet 5.5', i % 4 === 3 ? 'Codex' : 'Claude Code', st[i % 6], (i + 2) + ' min', st[i % 6] === 'waiting' ? { why: 'Waits on your answer to question 518' } : (st[i % 6] === 'idle' ? { why: 'Reported; ready for a related job' } : {})));
+    const finished = [];
+    for (let i = 0; i < 9; i++) { finished.push(this.agent('Finished agent ' + (i + 1), 'helper', 'A finished job', 'Haiku 5.5', 'Claude Code', 'done', 'took ' + (i + 1) + ' min')); }
+    return { running, finished };
+  }
+
+  words() {
+    return { working: 'Working', idle: 'Idle', waiting: 'Waiting', failed: 'Failed', done: 'Done' };
+  }
+
+  isFolded(key, id, startsFolded) {
+    const flipped = Boolean(this.state.flips[key + ':' + id]);
+    return flipped ? !startsFolded : startsFolded;
+  }
+
+  toggler(key, id) {
+    const k = key + ':' + id;
+    return () => this.setState({ flips: { ...this.state.flips, [k]: !this.state.flips[k] } });
+  }
+
+  guides(depth) {
+    const out = [];
+    for (let d = 1; d <= depth; d++) { out.push({ style: 'left:' + (d * 18 + 1) + 'px' }); }
+    return out;
+  }
+
+  agentItem(x, depth, look) {
+    const w = this.words()[x.status];
+    const isNew = look.fresh === x.name;
+    const flash = look.flash === x.name;
+    return {
+      isAgent: true, isFold: false,
+      cls: flash ? 'it agent flash' : 'it agent',
+      guides: this.guides(depth),
+      pad: 'padding-left:' + (10 + depth * 18) + 'px',
+      name: x.name, role: x.role, job: x.job, time: x.time,
+      meta: x.model + ' · ' + x.driver,
+      word: w,
+      aria: x.name + ', ' + x.role + ', ' + w + ': ' + x.job + ', ' + x.model + ' on ' + x.driver + ', ' + x.time,
+      isWorking: x.status === 'working', isIdle: x.status === 'idle', isWaiting: x.status === 'waiting', isFailed: x.status === 'failed', isDone: x.status === 'done',
+      hasWhy: Boolean(x.why), why: x.why || '', whyCls: 'why ' + x.status,
+      isNew
+    };
+  }
+
+  foldItem(key, id, depth, label, folded, group) {
+    return {
+      isAgent: false, isFold: true,
+      cls: group ? 'it group' : 'it',
+      guides: this.guides(depth),
+      pad: 'padding-left:' + (12 + depth * 18) + 'px',
+      foldCls: folded ? 'fold' : 'fold open',
+      expanded: folded ? 'false' : 'true',
+      label, toggle: this.toggler(key, id)
+    };
+  }
+
+  tree(key, list, depth, look, out) {
+    list.forEach((x) => {
+      out.push(this.agentItem(x, depth, look));
+      if (x.children.length) {
+        const folded = this.isFolded(key, x.name, look.foldAgents);
+        const busy = x.children.filter((c) => c.status === 'working').length;
+        const label = x.children.length + ' under ' + x.name.split(' ')[0] + (busy ? ' · ' + busy + ' working' : '');
+        out.push(this.foldItem(key, x.name, depth + 1, label, folded, false));
+        if (!folded) { this.tree(key, x.children, depth + 1, look, out); }
+      }
+    });
+    return out;
+  }
+
+  items(key, team, look) {
+    const out = this.tree(key, team.running, 0, look, []);
+    if (team.finished.length) {
+      const folded = this.isFolded(key, 'finished', !look.finishedOpen);
+      out.push(this.foldItem(key, 'finished', 0, 'Finished · ' + team.finished.length, folded, true));
+      if (!folded) { this.tree(key, team.finished, 0, look, out); }
+    }
+    return out;
+  }
+
+  count(team) {
+    let all = 0, working = 0;
+    const walk = (l) => l.forEach((x) => { all++; if (x.status === 'working') { working++; } walk(x.children); });
+    walk(team.running);
+    return { all: all + team.finished.length, running: all, working };
+  }
+
+  sub(team) {
+    const c = this.count(team);
+    return c.all + ' under Ada · ' + c.working + ' working';
+  }
+
+  live() {
+    const t = this.team();
+    t.running[0].status = 'done';
+    t.running[0].time = 'took 13 min';
+    t.running[0].children[0].status = 'done';
+    t.running[0].children[0].time = 'took 2 min';
+    t.running.unshift(this.agent('Hedy Lamarr', 'worker', 'Task 4816 · Status marks for the panel', 'Sonnet 5.5', 'Claude Code', 'working', '0 min'));
+    return t;
+  }
+
+  views() {
+    return [
+      { id: 'mixed', label: 'Agents under Ada', hint: 'helpers sit under the agent that started them', team: this.team(), look: {} },
+      { id: 'folded', label: 'Folded and finished', hint: 'a branch folds to one line; finished agents open below', team: this.team(), look: { foldAgents: true, finishedOpen: true } },
+      { id: 'live', label: 'A change arrives', hint: 'rows change in place; a new agent comes in at the top, marked new', team: this.live(), look: { fresh: 'Hedy Lamarr', flash: 'Grace Hopper' } },
+      { id: 'many', label: 'Many agents', hint: 'the list scrolls; finished ones stay folded', team: this.crowd(), look: {} },
+      { id: 'reading', label: 'Reading the agents', hint: 'skeleton rows at the row height', state: 'reading' },
+      { id: 'empty', label: 'Nobody under Ada', hint: 'only reached through a link; the button hides', state: 'empty' },
+      { id: 'unreadable', label: 'Could not be read', hint: '', state: 'unreadable' }
+    ];
+  }
+
+  panel(themeKey, v) {
+    const state = v.state || 'list';
+    const key = themeKey + ':' + v.id;
+    return {
+      label: v.label, hint: v.hint,
+      sub: state === 'list' ? this.sub(v.team) : (state === 'empty' ? 'Under Ada' : 'Under Ada · reading'),
+      isList: state === 'list', isReading: state === 'reading', isEmpty: state === 'empty', isUnreadable: state === 'unreadable',
+      items: state === 'list' ? this.items(key, v.team, v.look) : []
+    };
+  }
+
+  bars() {
+    return [
+      { label: 'Working, nothing wrong', count: '3 agents', urg: '3 working', urgCls: 'urg working', aria: 'Agents under Ada: 3, all working' },
+      { label: 'One waits', count: '4 agents', urg: '1 waits', urgCls: 'urg waiting', aria: 'Agents under Ada: 4, 1 waits' },
+      { label: 'One failed', count: '6 agents', urg: '1 failed', urgCls: 'urg failed', aria: 'Agents under Ada: 6, 1 failed' },
+      { label: 'All done', count: '5 agents', urg: 'all done', urgCls: 'urg done', aria: 'Agents under Ada: 5, all done' },
+      { label: 'None started', hidden: true }
+    ].map((b) => Object.assign({ isShown: !b.hidden, isHidden: Boolean(b.hidden), count: '', urg: '', urgCls: '', aria: '' }, b));
+  }
+
+  renderVals() {
+    const themes = [{ key: 'light', name: 'Light', cls: 'th' }, { key: 'dark', name: 'Dark', cls: 'th dark' }];
+    const widths = [[46, 72], [38, 64], [52, 80], [42, 58], [48, 70], [36, 62]];
+    return {
+      skeletonRows: widths.map((w) => ({ a: 'width:' + w[0] + '%', b: 'width:' + w[1] + '%' })),
+      themes: themes.map((t) => {
+        const team = this.team();
+        return {
+          name: t.name, cls: t.cls,
+          ctx: { sub: this.sub(team), items: this.items(t.key + ':ctx', team, {}) },
+          bars: this.bars(),
+          panels: this.views().map((v) => this.panel(t.key, v))
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

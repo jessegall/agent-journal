@@ -80,8 +80,6 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         Http::preventStrayRequests();
-        // A message's session run starts a container on the queue; the normal suite records it instead.
-        Bus::fake([RunSession::class]);
         $this->withoutVite();
         $this->app->make(Translator::class)->addNamespace('tests', base_path('tests/Fixtures/AgentTexts/lang'));
         $this->beforeApplicationDestroyed(fn () => $this->closeConnections());
@@ -245,6 +243,9 @@ abstract class TestCase extends BaseTestCase
     protected function refreshApplication(): void
     {
         parent::refreshApplication();
+        // A message's session run starts a container on the queue; the normal suite records it instead, from before
+        // any trait seeds, so a service a seed makes holds the recording dispatcher.
+        Bus::fake([RunSession::class]);
 
         if (! in_array(RefreshHookDatabase::class, class_uses_recursive(static::class), true)) {
             $this->refuseQueries($this->app->make(DatabaseManager::class));

@@ -4,23 +4,31 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
+use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\ReadQuestion\ReadQuestionCommand;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Tests\Fixtures\QuestionFixtures;
 use Domain\Questions\Tests\TestCase;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
- * The asker and the target of a question read it; anyone else is refused.
+ * The asker and the target of a question read it, and only the asker's read of the answered question marks its
+ * answer read; anyone else is refused.
  */
 #[TestsCommand(ReadQuestionCommand::class)]
 final class ReadQuestionTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['questions'];
+    private const array TABLES = [
+        'questions',
+        'question_answer_notices',
+        'agent_stacks',
+        'command_receipts',
+    ];
 
     private Question $question;
 
@@ -47,6 +55,19 @@ final class ReadQuestionTest extends TestCase
             $this->question->text,
             $this->journal->run(new ReadQuestionCommand($this->question->id))->text,
         );
+    }
+
+    public function test_only_the_askers_read_of_the_answered_question_marks_the_answer_read(): void
+    {
+        $this->journal->run(new AnswerQuestionCommand($this->question->id, 'Postgres.'));
+        $this->journal->run(new ReadQuestionCommand($this->question->id));
+
+        $this->assertNull(QuestionAnswerNotice::findOfQuestion($this->question)?->read_at);
+
+        $this->journal->actAs('Planner');
+        $this->journal->run(new ReadQuestionCommand($this->question->id));
+
+        $this->assertNotNull(QuestionAnswerNotice::findOfQuestion($this->question)?->read_at);
     }
 
     public function test_anyone_else_is_refused(): void

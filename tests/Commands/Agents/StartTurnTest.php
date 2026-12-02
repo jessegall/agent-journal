@@ -5,36 +5,65 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\StartTurn\StartTurnCommand;
+use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Bus\Enums\CommandEntry;
+use App\Models\Agents\AgentSession;
+use App\Models\Sessions\SessionTurn;
+use App\Models\Sessions\TurnOriginReceipt;
+use App\Sessions\Data\TurnRequest;
+use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Enums\TurnStatus;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The queue worker marks the agent's running session as starting a turn before its container is made; an agent with
- * no running session has no turn to start.
+ * The queue worker admits a turn request once: it reserves the turn with its origins and shows the session starting;
+ * a second request waits behind the live turn, the same request again is closed, and a session that ended closes it.
  */
 #[TestsCommand(StartTurnCommand::class)]
 final class StartTurnTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_running_session_starts_a_turn(): void
+    public function test_a_request_is_admitted_once_with_its_origins(): void
     {
-        $agent = $this->journal->owner()->createAgent('Main');
+        $session = $this->sessionOf($this->journal->owner()->createAgent('Main')->id);
+        $request = TurnRequest::forSession($session, 'Go on.', ['message:1']);
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($agent->id));
+        $first = $this->admit($request);
+        $again = $this->admit($request);
 
-        $this->assertSame(TurnStatus::Starting, $this->journal->sessionOf('Main')->refresh()->turn_status);
+        $turn = SessionTurn::findOfRequest($request->id) ?? $this->fail('No turn was reserved.');
+        $this->assertSame([TurnAdmission::Admitted, TurnAdmission::Closed], [$first, $again]);
+        $this->assertSame(['message:1'], TurnOriginReceipt::query()->where('turn_id', $turn->id)->orderBy('id')->pluck('origin_key')->all());
+        $this->assertSame(TurnStatus::Starting, $session->refresh()->turn_status);
     }
 
-    public function test_an_agent_without_a_running_session_starts_nothing(): void
+    public function test_a_second_request_waits_behind_the_live_turn(): void
     {
-        $this->journal->owner()->createAgent('Main');
+        $session = $this->sessionOf($this->journal->owner()->createAgent('Main')->id);
+        $this->admit(TurnRequest::forSession($session, 'Go on.', []));
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand('01jnoagent00000000000000000'));
+        $this->assertSame(TurnAdmission::Busy, $this->admit(TurnRequest::forSession($session, 'And then.', [])));
+    }
 
-        $this->assertSame(TurnStatus::Idle, $this->journal->sessionOf('Main')->refresh()->turn_status);
+    public function test_an_ended_session_closes_the_request(): void
+    {
+        $agent = $this->journal->owner()->createAgent('Main');
+        $session = $this->sessionOf($agent->id);
+        $this->journal->asOwner(new StopAgentCommand($agent->id));
+
+        $this->assertSame(TurnAdmission::Closed, $this->admit(TurnRequest::forSession($session, 'Go on.', [])));
+    }
+
+    private function sessionOf(string $agentId): AgentSession
+    {
+        return AgentSession::findLiveOf($agentId) ?? $this->fail('The agent runs no session.');
+    }
+
+    private function admit(TurnRequest $request): TurnAdmission
+    {
+        return $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
     }
 }

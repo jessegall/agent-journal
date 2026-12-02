@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions\Values;
 
 use App\Agents\Enums\ExecutionModeType;
+use App\Agents\Enums\ProjectAccess;
 use App\Sessions\Exceptions\ExecutionPolicyInvalid;
 use App\Values\ExecutionBudgets;
 use PhpOption\None;
@@ -111,6 +112,20 @@ final class ExecutionPolicy extends Data
         }
 
         return self::SCRATCH_FOLDER;
+    }
+
+    /**
+     * The access the start froze for the project: its grant's, or read only for a project it holds no grant in.
+     */
+    public function accessOf(string $projectId): ProjectAccess
+    {
+        foreach ($this->grants as $grant) {
+            if ($grant->workspace->projectId === $projectId) {
+                return $grant->access;
+            }
+        }
+
+        return ProjectAccess::ReadOnly;
     }
 
     /**

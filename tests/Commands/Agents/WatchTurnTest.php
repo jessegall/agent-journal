@@ -4,30 +4,36 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Commands\WatchTurn\WatchTurnCommand;
 use App\Bus\Enums\CommandEntry;
-use App\Sessions\Enums\TurnStatus;
+use App\Models\Agents\AgentSession;
+use App\Sessions\Data\TurnRequest;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The queue worker looks at a session's turn once: a session that runs no turn needs no watching. The Docker suite
- * watches a turn's container to its exit.
+ * The queue worker watches only a turn whose container runs; a turn still reserved, or one never reserved, needs no
+ * watching.
  */
 #[TestsCommand(WatchTurnCommand::class)]
 final class WatchTurnTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_session_that_runs_no_turn_needs_no_watching(): void
+    public function test_a_turn_not_running_needs_no_watching(): void
     {
-        $this->journal->owner()->createAgent('Main');
-        $session = $this->journal->sessionOf('Main');
+        $session = AgentSession::findLiveOf($this->journal->owner()->createAgent('Main')->id) ?? $this->fail('No session.');
+        $request = TurnRequest::forSession($session, 'Go on.', []);
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 
-        $isRunning = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn watch', new WatchTurnCommand($session->id));
+        $this->assertFalse($this->watch($request->id));
+        $this->assertFalse($this->watch('01jnoturn000000000000000000'));
+    }
 
-        $this->assertFalse($isRunning);
-        $this->assertSame(TurnStatus::Idle, $session->refresh()->turn_status);
+    private function watch(string $turnId): bool
+    {
+        return $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn watch', new WatchTurnCommand($turnId));
     }
 }

@@ -9,10 +9,13 @@ use App\Bus\Enums\CommandEntry;
 use App\Support\Command;
 
 /**
- * The queue worker marks the turn of the agent's running session as failed, when its container could not be started.
+ * The queue worker marks a turn as failed when its container could not be started; a turn that ran or never was
+ * reserved is left as it is.
+ *
+ * @extends Command<null>
  */
 #[Entry(CommandEntry::DriverWorker)]
 final readonly class FailTurnCommand extends Command
 {
-    public function __construct(public string $agentId) {}
+    public function __construct(public string $turnId) {}
 }

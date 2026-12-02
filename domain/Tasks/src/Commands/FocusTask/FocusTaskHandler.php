@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\FocusTask;
 
+use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\AgentFocusStore;
 use App\States\Contracts\Work\AgentStacks;
 use App\States\Exceptions\FrameNotHeld;
-use App\States\States;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Models\Task;
@@ -18,7 +18,7 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
     public function __construct(
         private AgentStacks $stacks,
         private AgentFocusStore $focuses,
-        private States $states,
+        private StateBuilder $states,
     ) {}
 
     /**

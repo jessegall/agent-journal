@@ -843,6 +843,29 @@
                 "outputSchema": null,
                 "title": "Read Document Tool"
             },
+            "inbox_history": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "limit": {
+                            "maximum": 50,
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "type": "object"
+                },
+                "name": "inbox_history",
+                "outputSchema": null,
+                "title": "Inbox History Tool"
+            },
             "memories_create": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -2904,6 +2927,29 @@
                 "outputSchema": null,
                 "title": "Read Document Tool"
             },
+            "inbox_history": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "limit": {
+                            "maximum": 50,
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "type": "object"
+                },
+                "name": "inbox_history",
+                "outputSchema": null,
+                "title": "Inbox History Tool"
+            },
             "operations_read": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -4126,6 +4172,29 @@
                 "name": "docs_read",
                 "outputSchema": null,
                 "title": "Read Document Tool"
+            },
+            "inbox_history": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "limit": {
+                            "maximum": 50,
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "type": "object"
+                },
+                "name": "inbox_history",
+                "outputSchema": null,
+                "title": "Inbox History Tool"
             },
             "memories_create": {
                 "inputSchema": {

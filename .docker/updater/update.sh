@@ -53,7 +53,7 @@ fetch_commit() {
 extract_files() {
     cp "$images" "$state/images-built-here.json" 2>/dev/null || rm -f "$state/images-built-here.json"
     git -C "$mirror" archive "$newest" | tar -x -C "$root"
-    python3 .docker/updater/keep-built-images.py "$state/images-built-here.json" "$images"
+    php .docker/updater/php/keep-built-images.php "$state/images-built-here.json" "$images"
     remove_deleted_files
     remove_stray_code
     write_version_file
@@ -127,11 +127,17 @@ install() {
         artisan run access:owner-ensure &&
         artisan run projects:local-provision &&
         roll_app &&
+        write_project_exports &&
         start_services &&
         restart_changed_mounts &&
         activate_profiles &&
         artisan exec cache:forget installed-version &&
         check_front_door
+}
+
+# The exported project folders bind into the agent daemon through their own override, which start_services applies.
+write_project_exports() {
+    sh .docker/updater/write-project-exports.sh && use_compose_file compose.exports.yaml
 }
 
 prune_docker() {
@@ -204,7 +210,7 @@ restart_changed_mounts() {
     has_installed_commit || return 0
     changed_files > "$state/changed-files"
     services=$(docker compose $profiles config --format json |
-        python3 .docker/updater/services-mounting.py "$root" "$state/changed-files")
+        php .docker/updater/php/services-mounting.php "$root" "$state/changed-files")
     [ -z "$services" ] || docker compose $profiles restart $services
 }
 

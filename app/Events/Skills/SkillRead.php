@@ -16,5 +16,6 @@ final readonly class SkillRead implements SkillEvent, SkillSessionEvent
         public string $sessionId,
         public string $skillKey,
         public ReadEvidence $evidence,
+        public int $readAtMicroseconds,
     ) {}
 }

@@ -1,21 +1,63 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { usePage } from "@inertiajs/vue3";
+import FormErrors from "@library/FormErrors";
 import ListPager from "@library/ListPager";
 import SettingGroup from "@library/SettingGroup";
 import SettingRow from "@library/SettingRow";
 import type { ProjectReader } from "@library/CoreTypes";
+import { sendPageAction } from "@library/pageActions";
+import { remove } from "@generated/routes/connections/projects";
+import { remove as removeWorktree } from "@generated/routes/connections/worktrees";
+import ConfirmAction from "@library/ConfirmAction";
+import ProjectWorkspacePicker from "./ProjectWorkspacePicker.vue";
 
 /**
- * One project read beside the list: the agents working in it, each with how it holds the project.
+ * One project read beside the list: the agents working in it and the other agents, each page on its own; on a project
+ * whose folder is verified the owner sets each agent's access there.
  */
 const props = defineProps<{ reader: ProjectReader }>();
+// A refused change, such as agents still working in the project, comes back as the page's errors.
+const page = usePage<{ errors: Record<string, string> }>();
 const project = computed(() => props.reader.project);
 const assigned = computed(() => props.reader.assigned);
+const others = computed(() => props.reader.others);
+const worktrees = computed(() => props.reader.worktrees);
+
+function removeTree(tree: string): void {
+    sendPageAction(removeWorktree(tree), {}, { only: ["shown"] });
+}
+
+function removeProject(): void {
+    sendPageAction(remove(project.value.id), {}, { only: ["projects", "shown", "exports"] });
+}
 </script>
 
 <template>
     <article class="space-y-4 p-4" data-project-reader>
-        <h2 class="text-title font-semibold">{{ project.label }}</h2>
+        <div class="flex items-center justify-between gap-2">
+            <h2 class="text-title font-semibold">{{ project.label }}</h2>
+            <template v-if="reader.isGrantable">
+                <span data-remove-project>
+                    <ConfirmAction
+                        label="Remove project"
+                        :question="`Remove ${project.label}? Its folder and history stay; agents lose their access.`"
+                        confirm-label="Remove"
+                        @confirm="removeProject"
+                    />
+                </span>
+            </template>
+        </div>
+        <FormErrors :errors="page.props.errors" />
+        <template v-if="reader.isGrantable">
+            <p class="text-small text-text-3" data-worktree-availability>
+                {{
+                    reader.allowsWorktrees
+                        ? "Git worktrees: each agent may have its own."
+                        : `Git worktrees: not offered (${reader.worktreeDiagnostic ?? "not checked"}).`
+                }}
+            </p>
+        </template>
         <section>
             <h3 class="mb-2 font-medium">Agents in this project</h3>
             <template v-if="assigned.agents.length === 0">
@@ -23,10 +65,60 @@ const assigned = computed(() => props.reader.assigned);
             </template>
             <SettingGroup label="Agents in this project">
                 <template v-for="agent in assigned.agents" :key="agent.id">
-                    <SettingRow :title="agent.name" :hint="agent.line" data-project-agent />
+                    <template v-if="reader.isGrantable">
+                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" :is-writable="reader.isWritable"
+                            :allows-worktrees="reader.allowsWorktrees"
+                        />
+                    </template>
+                    <template v-else>
+                        <SettingRow :title="agent.name" :hint="agent.line" data-project-agent />
+                    </template>
                 </template>
             </SettingGroup>
             <ListPager :page="assigned.page" :last-page="assigned.lastPage" parameter="assignedPage" />
         </section>
+        <template v-if="reader.isGrantable">
+            <section data-project-others>
+                <h3 class="mb-2 font-medium">Other agents</h3>
+                <template v-if="others.agents.length === 0">
+                    <p class="text-small text-text-3">Every agent works in this project.</p>
+                </template>
+                <SettingGroup label="Other agents">
+                    <template v-for="agent in others.agents" :key="agent.id">
+                        <ProjectWorkspacePicker :agent="agent" :project-id="project.id" :project-label="project.label" :is-writable="reader.isWritable"
+                            :allows-worktrees="reader.allowsWorktrees"
+                        />
+                    </template>
+                </SettingGroup>
+                <ListPager :page="others.page" :last-page="others.lastPage" parameter="otherPage" />
+            </section>
+        </template>
+        <template v-if="worktrees.worktrees.length > 0">
+            <section data-project-worktrees>
+                <h3 class="mb-2 font-medium">Agents' worktrees</h3>
+                <SettingGroup label="Agents' worktrees">
+                    <template v-for="tree in worktrees.worktrees" :key="tree.id">
+                        <SettingRow
+                            :title="`${tree.agentName}: ${tree.branch}`"
+                            :hint="tree.diagnostic ?? `${tree.path}, from ${tree.baseCommit?.slice(0, 7) ?? 'its first commit'}`"
+                            data-project-worktree
+                        >
+                            <template v-if="tree.status === 'removed'">
+                                <small class="text-badge text-text-3">Removed, branch kept</small>
+                            </template>
+                            <template v-else>
+                                <ConfirmAction
+                                    label="Remove"
+                                    :question="`Remove the checkout of ${tree.branch}? Its branch stays.`"
+                                    confirm-label="Remove"
+                                    @confirm="removeTree(tree.id)"
+                                />
+                            </template>
+                        </SettingRow>
+                    </template>
+                </SettingGroup>
+                <ListPager :page="worktrees.page" :last-page="worktrees.lastPage" parameter="worktreePage" />
+            </section>
+        </template>
     </article>
 </template>

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use App\Agents\Enums\DispatchDecision;
 use App\Events\Agents\AgentDispatchDecided;
+use App\Events\Agents\AgentToolCallDropped;
+use App\Events\Agents\PendingAgentMessageDelivered;
 use App\Events\Sessions\ActivityRecorded;
 use App\Events\Sessions\AgentFocusCleared;
 use App\Events\Sessions\AgentFocusMoved;
 use App\Events\Sessions\AgentProjectAssigned;
+use App\Events\Sessions\AgentProjectChangeApplied;
 use App\Events\Sessions\AgentProjectChangeCancelled;
 use App\Events\Sessions\AgentProjectChangeFailed;
 use App\Events\Sessions\AgentProjectChangeReplaced;
@@ -18,8 +21,10 @@ use App\Events\Sessions\AgentRuntimeAdopted;
 use App\Events\Sessions\AgentSessionEnded;
 use App\Events\Sessions\AgentSessionHeartbeatRecorded;
 use App\Events\Sessions\AgentStartChoiceMade;
+use App\Events\Sessions\AgentWorkspaceLeft;
 use App\Events\Sessions\AgentWorkspaceSelected;
 use App\Events\Sessions\SessionClosed;
+use App\Events\Sessions\SessionDepartureRequested;
 use App\Events\Sessions\SessionOpened;
 use App\Events\Sessions\SessionSettingsChanged;
 use App\Events\Sessions\SessionSkillsHanded;
@@ -27,10 +32,14 @@ use App\Events\Sessions\SessionTokenIssued;
 use App\Events\Sessions\SessionTokenRevoked;
 use App\Events\Sessions\SessionTokenRotated;
 use App\Events\Sessions\SessionTurnChanged;
+use App\Events\Sessions\SessionTurnRecorded;
 use App\Events\Sessions\StartSettingsRequested;
 use App\Events\Sessions\StopCheckCertified;
 use App\Events\Sessions\StopCheckOpened;
 use App\Events\Sessions\StopCheckSettled;
+use App\Events\Sessions\StopHoldReleased;
+use App\Events\Sessions\TurnWorkArrived;
+use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Enums\TurnStatus;
 use Tests\Architecture\Support\EventRole;
@@ -55,12 +64,26 @@ return [
         'producers' => [],
         'sample' => fn () => new AgentWorkspaceSelected('agent', 'project', 'grant'),
     ],
+    AgentWorkspaceLeft::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Agent::leaveWorkspace',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentWorkspaceLeft('agent', 'project'),
+    ],
     AgentProjectGrantRevoked::class => [
         'role' => EventRole::RowFact,
         'owner' => 'AgentProjectGrant::revoke',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentProjectGrantRevoked('grant', 'agent', 'project'),
+    ],
+    AgentProjectChangeApplied::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentProjectChange::apply',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentProjectChangeApplied('change', 'agent'),
     ],
     AgentProjectChangeCancelled::class => [
         'role' => EventRole::RowFact,
@@ -167,10 +190,37 @@ return [
     ],
     SessionTurnChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['AgentSession::runIn', 'AgentSession::startTurn', 'AgentSession::endTurn'],
+        'owner' => [
+            'AgentSession::runIn',
+            'AgentSession::startTurn',
+            'AgentSession::endTurn',
+            'AgentSession::failTurn',
+        ],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SessionTurnChanged('session', TurnStatus::Working),
+    ],
+    TurnWorkArrived::class => [
+        'role' => EventRole::CommandFact,
+        'migrated' => false,
+        'producers' => [
+            'app/Actors/ActorAttention.php',
+            'app/Agents/AgentNotices.php',
+        ],
+    ],
+    StopHoldReleased::class => [
+        'role' => EventRole::CommandFact,
+        'migrated' => false,
+        'producers' => [
+            'app/Sessions/Commands/ReleaseStopHold/ReleaseStopHoldHandler.php',
+        ],
+    ],
+    SessionTurnRecorded::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['SessionTurn::create', 'SessionTurn::settleAs'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionTurnRecorded('turn', 'session', SessionTurnStatus::Reserved),
     ],
     SessionSettingsChanged::class => [
         'role' => EventRole::RowFact,
@@ -234,5 +284,26 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentDispatchDecided('request', DispatchDecision::Approved),
+    ],
+    SessionDepartureRequested::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentSession::requestDeparture',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new SessionDepartureRequested('session'),
+    ],
+    AgentToolCallDropped::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentToolCall::drop',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentToolCallDropped('call', 'agent'),
+    ],
+    PendingAgentMessageDelivered::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'PendingAgentMessage::consume',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new PendingAgentMessageDelivered('message', 'agent'),
     ],
 ];

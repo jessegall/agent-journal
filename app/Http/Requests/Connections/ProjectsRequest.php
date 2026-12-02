@@ -27,6 +27,16 @@ final class ProjectsRequest extends FormRequest
                 'integer',
                 'min:1',
             ],
+            'otherPage' => [
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+            'worktreePage' => [
+                'nullable',
+                'integer',
+                'min:1',
+            ],
         ];
     }
 
@@ -42,5 +52,15 @@ final class ProjectsRequest extends FormRequest
     public function assignedPage(): int
     {
         return $this->integer('assignedPage', 1);
+    }
+
+    public function otherPage(): int
+    {
+        return $this->integer('otherPage', 1);
+    }
+
+    public function worktreePage(): int
+    {
+        return $this->integer('worktreePage', 1);
     }
 }

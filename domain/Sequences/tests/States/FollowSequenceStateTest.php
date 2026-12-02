@@ -6,7 +6,7 @@ namespace Domain\Sequences\Tests\States;
 
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\AgentState;
-use App\States\States;
+use App\States\Contracts\StateBuilder;
 use App\Support\ActorReference;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Events\SequenceEnded;
@@ -107,7 +107,7 @@ final class FollowSequenceStateTest extends TestCase
 
         $run->current_step = 1;
 
-        return $this->app->make(States::class)->make(new SequenceRunStart($run));
+        return $this->app->make(StateBuilder::class)->make(new SequenceRunStart($run));
     }
 
     private function follower(): ActorReference

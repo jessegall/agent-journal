@@ -8,8 +8,8 @@ use App\Events\Sessions\SessionOpened;
 use App\Models\Agents\AgentStackRow;
 use App\States\AgentState;
 use App\States\StartPayloads\SessionStart;
+use App\States\StateBuilder;
 use App\States\StateLoading\StateValues;
-use App\States\States;
 use App\States\StateTypes;
 use App\Support\StackTransaction;
 use App\Support\Storage\FrameRecord;
@@ -20,7 +20,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
 /**
- * The life of a session's states: its stack opens on its base states, the ready state at the bottom, and closes when
+ * The life of a session's states: its stack opens on its base states, the profile state at the bottom, and closes when
  * the session ends. Only a session's start does this, so it reads the stack through the explicit authorized query,
  * not the caller's own.
  */
@@ -33,7 +33,7 @@ final readonly class SessionStateLifecycle
         private StackTransaction $transaction,
         private ServerClock $clock,
         private StateTypes $types,
-        private States $states,
+        private StateBuilder $states,
         private array $baseStates,
     ) {}
 
@@ -46,7 +46,7 @@ final readonly class SessionStateLifecycle
     }
 
     /**
-     * Opens the stack on its base states, the ready state at the bottom, or leaves the one a racing start opened
+     * Opens the stack on its base states, the profile state at the bottom, or leaves the one a racing start opened
      * first.
      */
     public function open(StackTarget $target): void

@@ -7,6 +7,7 @@ import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
 import { useListQuery } from "@library/useListQuery";
 import type { ProjectsPage } from "@library/CoreTypes";
+import ExportedFolders from "./partials/ExportedFolders.vue";
 import ProjectReader from "./partials/ProjectReader.vue";
 
 /**
@@ -15,6 +16,7 @@ import ProjectReader from "./partials/ProjectReader.vue";
 defineProps<{
     projects: NonNullable<ProjectsPage["projects"]>;
     shown: ProjectsPage["shown"];
+    exports: NonNullable<ProjectsPage["exports"]>;
 }>();
 const { visit } = useListQuery();
 
@@ -46,6 +48,9 @@ setLayoutProps({ title: "Projects" });
                         </li>
                     </template>
                 </ul>
+                <template v-if="exports.length > 0">
+                    <ExportedFolders :exports="exports" />
+                </template>
             </template>
             <template #reader>
                 <template v-if="shown">

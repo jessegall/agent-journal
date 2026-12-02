@@ -7,7 +7,7 @@ namespace Tests\Support;
 use App\Engine\Enums\NoSubject;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStackRow;
-use App\Sessions\States\ReadyState;
+use App\Sessions\States\ProfileState;
 use App\States\References\SubjectReference;
 use App\States\StateTypes;
 use App\Support\Storage\FrameRecord;
@@ -37,10 +37,10 @@ trait BuildsTickingStacks
             ->sessionCalled('Ticking agent');
         $agent = $this->journal->agentCalled('Ticking agent');
         $records = [
-            // The ready state is saved with its agent and session, as a session's opening writes them.
+            // The profile state is saved with its agent and session, as a session's opening writes them.
             new FrameRecord(
-                "{$session->id}-ready",
-                StateTypes::keyOf(ReadyState::class),
+                "{$session->id}-profile",
+                StateTypes::keyOf(ProfileState::class),
                 NoSubject::None,
                 true,
                 1,

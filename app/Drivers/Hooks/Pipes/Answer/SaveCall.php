@@ -7,6 +7,7 @@ namespace App\Drivers\Hooks\Pipes\Answer;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\RenderedCall;
 use App\Drivers\Hooks\DriverReply;
+use App\Models\Agents\PendingAgentMessage;
 use App\Models\Drivers\HookCall;
 use App\Models\Records\Link;
 use App\States\StateTypes;
@@ -23,6 +24,18 @@ final readonly class SaveCall implements Pipe
     public function handle(RenderedCall $rendered): DriverReply
     {
         $answer = $rendered->answer;
+
+        // Only a line the reply really holds is acknowledged, on this same stack before it is saved, and a waiting
+        // message is consumed; a replay returns the saved reply and never reaches here, so nothing settles twice.
+        foreach ($answer->receiptKeysHeldBy($rendered->reply->stdout) as $receiptKey) {
+            $answer->stack->acknowledgeContextLine($receiptKey);
+            $waiting = PendingAgentMessage::findLockedOfReceipt($receiptKey);
+
+            if ($waiting !== null) {
+                $waiting->consume();
+            }
+        }
+
         $rendered->row->saveFrames($answer->stack->records(), $this->types->ticking());
         $call = new HookCall();
 

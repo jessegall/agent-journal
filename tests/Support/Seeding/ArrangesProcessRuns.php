@@ -8,12 +8,9 @@ use App\Access\Contracts\ShellAdmission;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessOutput;
 use App\Models\Runs\ProcessRun;
-use App\Models\Sessions\SessionPolicy;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Values\PartKey;
 use App\Projects\Values\NoProject;
-use App\Sessions\Values\FrozenWorkspace;
-use App\Sessions\Values\StartPolicy;
 use App\Values\ExecutionContext;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
@@ -35,11 +32,6 @@ trait ArrangesProcessRuns
     {
         config(['journal.processes.runner' => true]);
         $start = $this->signedStart($name, project: new NoProject());
-        SessionPolicy::create(
-            $start->session,
-            FrozenWorkspace::ofAgent($start->agent),
-            StartPolicy::mainInContainer('scratch-image'),
-        );
         $start->startRequest($this->app);
 
         return $this;

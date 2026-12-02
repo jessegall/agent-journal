@@ -21,6 +21,19 @@ set_setting() {
     fi
 }
 
+# Adds a compose file to COMPOSE_FILE once, after the files compose reads by default when the setting is unset.
+use_compose_file() {
+    local files
+    files=$(read_setting COMPOSE_FILE)
+    [ -n "$files" ] || files=$(list_default_compose_files)
+    case ":$files:" in *":$1:"*) return 0 ;; esac
+    set_setting COMPOSE_FILE "$files:$1"
+}
+
+list_default_compose_files() {
+    if [ -f compose.override.yaml ]; then echo compose.yaml:compose.override.yaml; else echo compose.yaml; fi
+}
+
 # Writes a new random key of 32 bytes, base64, into a setting that has none yet; a key already set is kept.
 keep_random_key() {
     [ -n "$(read_setting "$1")" ] && return 0

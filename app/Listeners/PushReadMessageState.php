@@ -11,7 +11,7 @@ use App\Models\Agents\Agent;
 use App\Models\Inboxes\InboxMember;
 use App\States\Contracts\Work\AgentStacks;
 use App\States\StartPayloads\InboxReading;
-use App\States\States;
+use App\States\StateBuilder;
 
 /**
  * Puts the reading state of the inbox on the stack of every agent attached to it but the sender, in the same
@@ -21,7 +21,7 @@ use App\States\States;
 #[InCommandTransaction]
 final readonly class PushReadMessageState implements Listener
 {
-    public function __construct(private AgentStacks $stacks, private States $states) {}
+    public function __construct(private AgentStacks $stacks, private StateBuilder $states) {}
 
     public function handle(MessageSent $event): void
     {

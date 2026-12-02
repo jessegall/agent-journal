@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
+use App\Docker\Values\ContainerStart;
+use App\Docker\Values\Mount;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
@@ -11,6 +14,8 @@ use PHPUnit\Framework\Attributes\Test;
  */
 final class DockerServiceTest extends DockerTestCase
 {
+    private const string WROTE = 'wrote-through-the-mask';
+
     private const string IMAGE = 'alpine:3.20';
 
     private const array COMMAND = ['sleep', '300'];
@@ -66,5 +71,36 @@ final class DockerServiceTest extends DockerTestCase
         $this->docker()->removeContainer($container->id);
 
         $this->assertSame(404, $this->engine()->get("/containers/{$container->id}/json")->status());
+    }
+
+    #[Test]
+    public function a_container_is_found_by_its_name_and_a_missing_one_is_not(): void
+    {
+        $container = $this->start(self::IMAGE, self::COMMAND);
+
+        $this->assertSame($container->id, $this->docker()->findNamed($container->name)?->id);
+        $this->assertNull($this->docker()->findNamed('journal-docker-test-missing'));
+    }
+
+    #[Test]
+    public function a_container_starts_in_its_working_folder_with_its_folder_masked_where_asked(): void
+    {
+        $volume = 'journal-test-mounts-'.Str::lower(Str::random(8));
+        $this->engine()->post('/volumes/create', ['Name' => $volume])->throw();
+        $container = $this->docker()->startContainer(new ContainerStart(
+            self::IMAGE,
+            'journal-docker-test-'.Str::lower(Str::random(8)),
+            ['sh', '-c', 'pwd; ls -A .journal; touch .journal/x && echo '.self::WROTE],
+            mounts: [new Mount($volume, '/work', false), Mount::mask('/work/.journal')],
+            workingFolder: '/work',
+        ));
+        $this->started($container);
+
+        $this->exitCodeOf($container);
+        $output = $this->logsOf($container);
+        $this->engine()->delete("/volumes/{$volume}?force=true");
+
+        $this->assertStringContainsString('/work', $output);
+        $this->assertStringNotContainsString(self::WROTE, $output);
     }
 }

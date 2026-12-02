@@ -43,10 +43,10 @@ final readonly class AccountLoginService
     }
 
     /**
-     * Removes the account's folder and the login in it.
+     * Removes the account's folder and the login in it, with the driver's own folders a sign-in leaves inside it.
      */
     public function remove(string $accountId): void
     {
-        $this->files->deleteFolder(FilePath::in(Place::Accounts, $accountId), Depth::one());
+        $this->files->deleteFolder(FilePath::in(Place::Accounts, $accountId), Depth::levels(Depth::LEVEL_LIMIT));
     }
 }

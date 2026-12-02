@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Sessions\Data;
+
+use App\Models\Agents\AgentSession;
+use Illuminate\Support\Str;
+use Spatie\LaravelData\Data;
+
+/**
+ * One immutable request to run a turn of a session: its id, the session and generations it was decided for, the
+ * prompt, and the exact origins it answers. The worker that runs it is handed this, never a fresh lookup by agent.
+ */
+final class TurnRequest extends Data
+{
+    /**
+     * @param  list<string>  $originKeys
+     */
+    public function __construct(
+        public readonly string $id,
+        public readonly string $agentId,
+        public readonly string $sessionId,
+        public readonly int $runtimeGeneration,
+        public readonly int|null $folderGeneration,
+        public readonly string $prompt,
+        public readonly array $originKeys,
+    ) {}
+
+    /**
+     * A new request to run a turn of the session with the prompt, answering the origins.
+     *
+     * @param  list<string>  $originKeys
+     */
+    public static function forSession(AgentSession $session, string $prompt, array $originKeys): self
+    {
+        return new self(
+            strtolower((string) Str::ulid()),
+            $session->agent_id,
+            $session->id,
+            1,
+            null,
+            $prompt,
+            $originKeys,
+        );
+    }
+
+    /**
+     * The same request, moved to the agent's new session when the session it named was ended and started again.
+     */
+    public function inSession(AgentSession $session): self
+    {
+        return self::from([...$this->toArray(), 'sessionId' => $session->id]);
+    }
+
+    /**
+     * The container name the turn's attempt runs under, the same for every try of this request.
+     */
+    public function containerName(): string
+    {
+        return "journal-agent-{$this->agentId}-{$this->id}";
+    }
+}

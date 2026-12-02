@@ -6,8 +6,8 @@ namespace Domain\Tasks\Listeners;
 
 use App\Attributes\Listeners\InCommandTransaction;
 use App\Contracts\Events\Listener;
+use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\AgentStacks;
-use App\States\States;
 use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Resolvers\Support\TaskFinder;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
@@ -21,7 +21,7 @@ final readonly class PushTaskState implements Listener
     public function __construct(
         private TaskFinder $tasks,
         private AgentStacks $stacks,
-        private States $states,
+        private StateBuilder $states,
     ) {}
 
     public function handle(TaskStarted $event): void

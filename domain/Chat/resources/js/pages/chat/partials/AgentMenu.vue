@@ -2,19 +2,20 @@
 import Button from "@library/Button";
 import DriverMark from "@library/DriverMark";
 import Icon from "@library/Icon";
+import IconButton from "@library/IconButton";
 import Popover from "@library/Popover";
 import type { AgentOptionData } from "@generated/types/chat";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import AgentRunSettings from "./AgentRunSettings.vue";
-import AgentToolLog from "./AgentToolLog.vue";
 import StopConfirmation from "./StopConfirmation.vue";
+import { useChatSplit } from "../../../composables/useChatSplit";
 import { useSessionEnd } from "../../../composables/useSessionEnd";
 import { driverOf } from "../../../sessionLooks";
 
 /**
- * The agent's own menu, opened upward from its name above the composer: a header naming the agent and its driver, its
- * Model and Effort, Switch driver, Open log, which shows its MCP tool calls, and End session in a section of its own,
- * which asks first. It holds only this agent.
+ * The agent's own menu, opened upward from its name above the composer: a header naming the agent and its driver, with
+ * the clock that shows its recent activity beside the chat, its Model and Effort, Switch driver, and End session in a
+ * section of its own, which asks first. It holds only this agent.
  */
 const props = defineProps<{ agent: AgentOptionData }>();
 
@@ -40,7 +41,7 @@ const isWorking = computed(() => props.agent.status.actions.some((action) => act
 
 // The controls the arrows move between, in the order they show; a disabled End session is skipped.
 const MENU_CONTROLS =
-    "button[data-agent-model], button[data-agent-effort], [data-switch-driver], [data-open-tool-log], [data-end-session]:not([disabled])";
+    "button[data-agent-model], button[data-agent-effort], [data-switch-driver], [data-end-session]:not([disabled])";
 
 function focusables(): HTMLElement[] {
     return [...(controls.value?.querySelectorAll<HTMLElement>(MENU_CONTROLS) ?? [])];
@@ -58,7 +59,7 @@ watch(isOpen, async (open) => {
         return;
     }
 
-    if (!isEndAsked.value && !isSwitchAsked && !isLogOpen.value) {
+    if (!isEndAsked.value && !isSwitchAsked) {
         anchor.value?.focus();
     }
 
@@ -86,15 +87,24 @@ function switchDriver(): void {
 
 const isEndAsked = ref(false);
 const sessionEnd = useSessionEnd();
-const isLogOpen = ref(false);
+const split = useChatSplit();
+const TOOL_LOG_TYPE = "chat.agent-tool-log";
+const isLogShown = computed(
+    () => split.shown.value?.recordType === TOOL_LOG_TYPE && split.shown.value.recordKey === props.agent.id,
+);
 
-function openLog(): void {
-    isLogOpen.value = true;
+// The clock shows the agent's recent activity beside the chat, and hides it again while it is shown; the menu closes
+// either way, as the narrowed chat moves its trigger.
+function toggleLog(): void {
     isOpen.value = false;
-}
 
-function closeLog(): void {
-    isLogOpen.value = false;
+    if (isLogShown.value) {
+        split.close();
+
+        return;
+    }
+
+    split.open({ recordType: TOOL_LOG_TYPE, recordKey: props.agent.id, label: "Recent activity" });
 }
 
 function askEnd(): void {
@@ -142,9 +152,9 @@ function endSession(): void {
             align="right"
         >
             <div ref="controls" class="flex flex-col" data-agent-menu @keydown="move">
-                <div class="flex items-center gap-2 border-b border-line px-3 py-2.5">
+                <div class="flex items-center gap-2 border-b border-line py-2.5 pr-2 pl-3">
                     <DriverMark :driver="driverOf(agent) ?? ''" :size="16" />
-                    <span class="flex min-w-0 flex-col leading-[1.25]">
+                    <span class="flex min-w-0 flex-1 flex-col leading-[1.25]">
                         <b class="truncate text-body font-medium text-text">{{ agent.name }}</b>
                         <template v-if="driverLine !== ''">
                             <small class="truncate text-badge text-text-3" data-agent-driver-line>{{
@@ -152,6 +162,13 @@ function endSession(): void {
                             }}</small>
                         </template>
                     </span>
+                    <IconButton
+                        icon="clock"
+                        label="Recent activity"
+                        :pressed="isLogShown"
+                        data-tool-log-button
+                        @click="toggleLog"
+                    />
                 </div>
                 <AgentRunSettings :agent="agent" @chose="(setting, value) => emit('chose', setting, value)" />
                 <div class="px-1.5 py-1">
@@ -165,17 +182,6 @@ function endSession(): void {
                     >
                         <span class="text-body text-text">Switch driver</span>
                         <small class="text-badge text-text-3">Another driver or account</small>
-                    </Button>
-                    <Button
-                        variant="bare"
-                        type="button"
-                        class="flex w-full flex-col items-start rounded-field px-1.5 py-1 text-left leading-[1.25] hover:bg-hover focus-visible:bg-hover"
-                        aria-haspopup="dialog"
-                        data-open-tool-log
-                        @click="openLog"
-                    >
-                        <span class="text-body text-text">Open log</span>
-                        <small class="text-badge text-text-3">Its last 1,000 tool calls</small>
                     </Button>
                 </div>
                 <div class="border-t border-line px-1.5 py-1">
@@ -193,14 +199,6 @@ function endSession(): void {
                 </div>
             </div>
         </Popover>
-        <template v-if="isLogOpen">
-            <AgentToolLog
-                :agent-id="agent.id"
-                :agent-name="agent.name"
-                :return-focus="anchor ?? undefined"
-                @close="closeLog"
-            />
-        </template>
         <template v-if="isEndAsked">
             <StopConfirmation
                 :agent-name="agent.name"

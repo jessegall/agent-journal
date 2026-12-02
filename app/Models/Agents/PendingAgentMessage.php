@@ -9,11 +9,14 @@ use App\Concerns\BoundedReads;
 use App\Concerns\InsertsRowSets;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersByCreation;
+use App\Events\Agents\PendingAgentMessageDelivered;
+use App\Models\Support\Accessor;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
  * @property string $id
@@ -25,6 +28,7 @@ use Carbon\CarbonImmutable;
  * @property bool $requests_attention
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read string $receipt_key
  *
  * @mixin \Eloquent
  */
@@ -40,6 +44,11 @@ final class PendingAgentMessage extends JournalModel implements ReadableModel
      * The most deliveries one hook hands over, with all their lines.
      */
     public const int DELIVERY_LIMIT = 50;
+
+    /**
+     * How a waiting message's lines are named as context lines with a receipt: this, then the row's id.
+     */
+    private const string RECEIPT_PREFIX = 'pending-message:';
 
     /**
      * @return array<string, string>
@@ -79,7 +88,58 @@ final class PendingAgentMessage extends JournalModel implements ReadableModel
         return self::insertRows($messages);
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * The reply the agent received held every line of the message, so it is no longer waiting.
+     */
+    public function consume(): void
+    {
+        $this->deleteAndAssert();
+        $this->raise(new PendingAgentMessageDelivered($this->id, $this->actor_id));
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The receipt key the message's lines carry into a reply.
+     *
+     * @return Attribute<non-falsy-string, never>
+     */
+    protected function receiptKey(): Attribute
+    {
+        return Accessor::get(fn () => self::RECEIPT_PREFIX.$this->id);
+    }
+
     // ----------[ Queries ]----------
+
+    /**
+     * The messages waiting for the agent, oldest first and locked, as many as one hook hands over.
+     *
+     * @return list<self>
+     */
+    public static function findLockedWaitingFor(ActorReference $agent): array
+    {
+        return array_values(self::query()
+            ->ownedBy($agent)
+            ->byCreatedAt()
+            ->lockForUpdate()
+            ->limit(self::DELIVERY_LIMIT)
+            ->get()
+            ->all());
+    }
+
+    /**
+     * The waiting message a receipt key names, locked; none for a key of anything else or a message already consumed.
+     */
+    public static function findLockedOfReceipt(string $receiptKey): self|null
+    {
+        if (! str_starts_with($receiptKey, self::RECEIPT_PREFIX)) {
+            return null;
+        }
+
+        return self::query()->whereKey(substr($receiptKey, strlen(self::RECEIPT_PREFIX)))->lockForUpdate()->first();
+    }
 
     public static function countFor(ActorReference $agent): int
     {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Connections;
 
 use App\Http\View\Projects\ProjectsPage;
+use App\Web\LiveProps;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -16,10 +17,19 @@ final readonly class ProjectsController
 {
     public const string PAGE = 'connections/Projects';
 
-    public function __construct(private ResponseFactory $inertia) {}
+    /**
+     * The props a page change reloads while the page is open, such as a folder that became ready.
+     */
+    private const array LIVE = [
+        'projects',
+        'shown',
+        'exports',
+    ];
+
+    public function __construct(private ResponseFactory $inertia, private LiveProps $live) {}
 
     public function index(): Response
     {
-        return $this->inertia->render(self::PAGE, ProjectsPage::from());
+        return $this->inertia->render(self::PAGE, $this->live->page(ProjectsPage::from(), self::LIVE));
     }
 }

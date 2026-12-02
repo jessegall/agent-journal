@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Commands\RemoveProjectWorktree;
+
+use App\Agents\Enums\AccessType;
+use App\Attributes\Commands\Authorize;
+use App\Policies\ConnectionsPolicy;
+use App\Support\Command;
+
+/**
+ * The owner removes an agent's clean worktree checkout while no session of it works in the project; its branch stays.
+ *
+ * @extends Command<null>
+ */
+#[Authorize(ConnectionsPolicy::class, AccessType::Delete)]
+final readonly class RemoveProjectWorktreeCommand extends Command
+{
+    public function __construct(public string $worktreeId) {}
+}

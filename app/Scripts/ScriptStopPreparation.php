@@ -106,7 +106,7 @@ final readonly class ScriptStopPreparation implements StopPreparer
             $generation = $this->reader->read('workspace', 'generation', $entry);
 
             if ($generation->unread !== null) {
-                return $this->suspend($run, 0, $generation->unread);
+                return $this->suspend($run, 0);
             }
 
             $run->startOn((int) $generation->value);
@@ -133,7 +133,7 @@ final readonly class ScriptStopPreparation implements StopPreparer
             $outcome = $run->outcomeOf($step)->getOrCall(fn () => $this->take($instruction, $run, $request, $next));
 
             if ($outcome->status->isUnresolved()) {
-                return $this->suspend($run, $instruction->source->line, $outcome);
+                return $this->suspend($run, $instruction->source->line);
             }
 
             if (! $run->hasRecordedStep($step)) {
@@ -185,9 +185,9 @@ final readonly class ScriptStopPreparation implements StopPreparer
     /**
      * Suspends the run on a line: a host read or command is still owed there, or its outcome is not known yet.
      */
-    private function suspend(ProfileRun $run, int $line, StepOutcome $outcome): StopPreparation
+    private function suspend(ProfileRun $run, int $line): StopPreparation
     {
-        $run->suspendOn($line, (string) $outcome->evidence);
+        $run->suspendOn($line);
 
         return StopPreparation::preparing();
     }

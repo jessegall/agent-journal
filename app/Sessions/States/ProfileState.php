@@ -6,13 +6,17 @@ namespace App\Sessions\States;
 
 use App\Agents\Enums\StopPreparationStatus;
 use App\Contracts\Events\Event;
+use App\Events\Accounts\ProfileRevisionRevoked;
+use App\Events\Sessions\StopHoldReleased;
 use App\Models\Sessions\StopCheck;
 use App\Processes\Contracts\StopEvidence;
 use App\Processes\Contracts\StopPreparer;
 use App\Processes\Values\StopPreparation;
 use App\Processes\Values\StopPreparationRequest;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
+use App\Sessions\Commands\HoldStop\HoldStopCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
+use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\States\Values\UnchangedFailures;
@@ -21,25 +25,28 @@ use App\Sessions\Values\StopIdentity;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\BaseState;
+use App\States\Contracts\Work\UniqueState;
 use App\States\Decisions\MessageLine;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
 use App\Support\Command;
 use App\Support\Decisions\Decision;
+use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\StopRequested;
+use App\Support\Inputs\ToolRequested;
 use App\Support\Inputs\Values\HookIdentity;
 use App\Values\AgentText;
+use App\Values\Operation;
 use App\Values\StackTarget;
 use App\Values\WorkReference;
 use Generator;
 
 /**
- * The session's profile, for the whole life of the session: a stop runs the profile's stop script and then its final
- * stop conditions, and is refused while they fail. A run of the same failure, unchanged, holds the work instead and
- * notifies its owner. A session with no profile, or none frozen, stops freely.
+ * The bottom of every stack, the session's frozen profile: it grants tool calls and file changes by the profile's
+ * access, runs the stop script and final stop conditions at a stop, and refuses every tool once the revision is retired.
  */
 #[StateType('core.profile', schemaVersion: 1)]
-final class ProfileState extends AgentState implements BaseState
+final class ProfileState extends AgentState implements BaseState, UniqueState
 {
     /**
      * How many failed stops in a row, with the same failures and no change between them, hold the work.
@@ -52,6 +59,8 @@ final class ProfileState extends AgentState implements BaseState
     private const string OWN_WORK = 'own-work';
 
     private UnchangedFailures $unchangedFailures;
+
+    private bool $isRevoked = false;
 
     private readonly string $agentId;
 
@@ -78,7 +87,22 @@ final class ProfileState extends AgentState implements BaseState
         return false;
     }
 
+    public function listensTo(Event $event): bool
+    {
+        return ! $event instanceof SessionFact || $event->sessionId === $this->sessionId;
+    }
+
     // ----------[ Hooks ]----------
+
+    public function onToolRequested(ToolRequested $input): Decision
+    {
+        return $this->decide([$input->operation]);
+    }
+
+    public function onFileEdit(FileEditRequested $input): Decision
+    {
+        return $this->decide($input->changes->operations());
+    }
 
     /**
      * A delegate lets the agent stop, a message line lets it stop with that line, a deny refuses the stop; the stop's
@@ -114,7 +138,64 @@ final class ProfileState extends AgentState implements BaseState
         }
     }
 
+    // ----------[ Events ]----------
+
+    /**
+     * The revision this session started from was retired: from now on it uses no more tools.
+     */
+    public function onProfileRevisionRevoked(ProfileRevisionRevoked $event): void
+    {
+        if (! $this->policies->isFrozenFor($this->sessionId)) {
+            return;
+        }
+
+        $policy = $this->policies->policyFor($this->sessionId);
+
+        if ($policy->profileKey === $event->key->key && $policy->profileRevision === $event->revision) {
+            $this->isRevoked = true;
+        }
+    }
+
+    /**
+     * The owner released the hold of this session: its failures are counted afresh.
+     */
+    public function onStopHoldReleased(StopHoldReleased $event): void
+    {
+        if ($event->sessionId === $this->sessionId) {
+            $this->unchangedFailures->passStop();
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * Passes the call when the frozen profile grants every operation of it, refuses it with the first refusal's reason
+     * otherwise, and refuses everything once the revision was retired; a session with no profile frozen passes.
+     *
+     * @param  list<Operation>  $operations
+     */
+    private function decide(array $operations): Decision
+    {
+        if ($this->isRevoked) {
+            return Decision::deny(AgentText::of('core.access.revoked'));
+        }
+
+        if (! $this->policies->isFrozenFor($this->sessionId)) {
+            return Decision::delegate();
+        }
+
+        $access = $this->policies->policyFor($this->sessionId)->access;
+
+        foreach ($operations as $operation) {
+            $decision = $access->decide($operation);
+
+            if (! $decision->isAllowed) {
+                return Decision::deny(AgentText::of('core.access.refused', ['reason' => $decision->reason]));
+            }
+        }
+
+        return Decision::delegate();
+    }
 
     /**
      * Prepares the stop by the session's profile revision; a session started without a profile needs none.
@@ -193,7 +274,7 @@ final class ProfileState extends AgentState implements BaseState
     /**
      * Refuses a failed stop, or holds the work once this failure is the last of a run of unchanged failures.
      *
-     * @return list<Decision|MessageLine|Event>
+     * @return list<Decision|MessageLine|Command<mixed>>
      */
     private function refuseOrHold(StopCheck $attempt, string $failureSummary): array
     {
@@ -209,6 +290,7 @@ final class ProfileState extends AgentState implements BaseState
 
         return [
             new MessageLine(AgentText::of('core.stop.held', ['conditions' => $failureSummary])),
+            new HoldStopCommand($this->agentId, $this->sessionId, $attempt->id),
         ];
     }
 }

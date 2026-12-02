@@ -10,6 +10,7 @@ use App\Drivers\Codex\CodexDriver;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Values\AgentRun;
 use Illuminate\Support\Str;
+use PhpOption\None;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -72,8 +73,10 @@ final class AgentDriversTest extends DockerTestCase
         $container = $this->app->make(AgentContainerService::class)->start(
             $driver,
             $run,
+            'turn-'.Str::lower(Str::random(8)),
             'journal-docker-test-'.Str::lower(Str::random(8)),
             'no-session',
+            None::create(),
         );
         $this->started($container);
 

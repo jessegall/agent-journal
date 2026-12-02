@@ -1,0 +1,218 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models\Sessions;
+
+use App\Concerns\BoundedReads;
+use App\Concerns\InsertsAbsentRows;
+use App\Concerns\Linkable;
+use App\Events\Sessions\SessionTurnRecorded;
+use App\Exceptions\StartRefused;
+use App\Models\Agents\AgentSession;
+use App\Models\Support\JournalModel;
+use App\Records\Contracts\ReadableModel;
+use App\Sessions\Data\TurnRequest;
+use App\Sessions\Enums\SessionTurnStatus;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * One turn of a session, reserved under its request's id: a session holds one live turn at a time through its live
+ * claim, so a repeated or racing reservation leaves exactly one durable winner, and the attempt's container is named
+ * by the request for every try.
+ *
+ * @property string $id
+ * @property string $session_id
+ * @property int $runtime_generation
+ * @property int|null $folder_generation
+ * @property string $container_name
+ * @property string|null $live_session_claim
+ * @property SessionTurnStatus $status
+ * @property string $prompt
+ * @property string|null $container_id
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ *
+ * @mixin \Eloquent
+ */
+#[Table('session_turns')]
+final class SessionTurn extends JournalModel implements ReadableModel
+{
+    use BoundedReads;
+    use InsertsAbsentRows;
+    use Linkable;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'runtime_generation' => 'integer',
+            'folder_generation' => 'integer',
+            'status' => SessionTurnStatus::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Reserves the request's turn and answers the winner: the same request again answers its own row, and a request
+     * meeting another live turn of the session answers nothing. A session started before its policy was frozen takes
+     * no turn: it must be started fresh.
+     *
+     * @throws StartRefused
+     */
+    public static function create(TurnRequest $request): self|null
+    {
+        self::assertPolicyFrozen($request->sessionId);
+
+        $turn = new self();
+        $turn->id = $request->id;
+        $turn->session_id = $request->sessionId;
+        $turn->runtime_generation = $request->runtimeGeneration;
+        $turn->folder_generation = $request->folderGeneration;
+        $turn->container_name = $request->containerName();
+        $turn->live_session_claim = $request->sessionId;
+        $turn->status = SessionTurnStatus::Reserved;
+        $turn->prompt = $request->prompt;
+
+        if ($turn->insertIfAbsent()) {
+            $turn->raise(new SessionTurnRecorded($turn->id, $turn->session_id, SessionTurnStatus::Reserved));
+        }
+
+        return self::findOfRequest($request->id);
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * The attempt's container started under the reserved name.
+     */
+    public function run(string $containerId): void
+    {
+        if ($this->status !== SessionTurnStatus::Reserved) {
+            return;
+        }
+
+        $this->container_id = $containerId;
+        $this->settleAs(SessionTurnStatus::Running);
+    }
+
+    /**
+     * The attempt's container exited; the session may take its next turn.
+     */
+    public function exit(): void
+    {
+        $this->closeAs(SessionTurnStatus::Exited);
+    }
+
+    /**
+     * The attempt could not run; the session may take its next turn.
+     */
+    public function fail(): void
+    {
+        $this->closeAs(SessionTurnStatus::Failed);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * @throws StartRefused when the session started before its policy was frozen, so it must be started fresh
+     */
+    private static function assertPolicyFrozen(string $sessionId): void
+    {
+        if (! SessionPolicy::hasPolicyOf($sessionId)) {
+            throw StartRefused::withoutFrozenPolicy($sessionId);
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Ends a live turn as exited or failed and frees the session's claim.
+     */
+    private function closeAs(SessionTurnStatus $status): void
+    {
+        if ($this->status->isLive()) {
+            $this->live_session_claim = null;
+            $this->settleAs($status);
+        }
+    }
+
+    private function settleAs(SessionTurnStatus $status): void
+    {
+        $this->status = $status;
+        $this->saveAndAssert();
+        $this->raise(new SessionTurnRecorded($this->id, $this->session_id, $status));
+    }
+
+    // ----------[ Queries ]----------
+
+    public static function findOfRequest(string $requestId): self|null
+    {
+        return self::query()->whereKey($requestId)->first();
+    }
+
+    /**
+     * The session's live turn, reserved or running, if it has one.
+     */
+    public static function findLiveOf(string $sessionId): self|null
+    {
+        return self::query()->liveOf($sessionId)->first();
+    }
+
+    /**
+     * Whether the session had a turn admitted.
+     */
+    public static function hasTurnsOf(string $sessionId): bool
+    {
+        return self::query()->ofSession($sessionId)->exists();
+    }
+
+    /**
+     * The ids of the sessions that had a turn admitted, are still running and were not asked to leave.
+     *
+     * @return list<string>
+     */
+    public static function resolveAdmittedLiveSessionIds(): array
+    {
+        $ids = self::query()->inLiveSessions()->pluck('session_id')->map(strval(...))->all();
+
+        return array_values(array_unique($ids));
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofSession(Builder $query, string $sessionId): void
+    {
+        $query->where('session_id', $sessionId);
+    }
+
+    /**
+     * Turns of sessions that are still running and were not asked to leave.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inLiveSessions(Builder $query): void
+    {
+        $query->whereIn('session_id', AgentSession::query()->staying()->ids());
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function liveOf(Builder $query, string $sessionId): void
+    {
+        $query->where('live_session_claim', $sessionId);
+    }
+}

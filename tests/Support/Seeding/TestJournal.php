@@ -10,6 +10,8 @@ use App\Accounts\Enums\SignInMethod;
 use App\Agents\AgentCreation;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Bus\Enums\CommandEntry;
+use App\Files\Contracts\Files;
+use App\Files\Enums\Place;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Values\InboxMembers;
 use App\Messages\Enums\InboxPermission;
@@ -23,6 +25,7 @@ use App\Models\Messages\Message;
 use App\Models\Profiles\Profile;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
+use App\Models\Projects\ProjectFolder;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
@@ -34,6 +37,7 @@ use App\Support\ActorReference;
 use App\Support\Command;
 use App\Support\DomainRegistry;
 use App\Time\Contracts\ServerClock;
+use App\Values\FilePath;
 use App\Values\ProjectSelection;
 use App\Values\StackTarget;
 use Carbon\Carbon;
@@ -441,6 +445,54 @@ final class TestJournal
         $this->projects[$name] = Project::create(Str::slug($name), $name);
 
         return $this;
+    }
+
+    /**
+     * The project the naming verb makes, given back at once instead of read back by its name.
+     */
+    public function createProject(string $name): Project
+    {
+        return $this->project($name)->projectCalled($name);
+    }
+
+    /**
+     * The installation exports these folders to the agent daemon, as its export list names them: id => machine path.
+     *
+     * @param  array<string, string>  $folders
+     */
+    public function exportFolders(array $folders): self
+    {
+        $list = 'storage/framework/testing/project-exports-'.Str::lower(Str::random(8)).'.list';
+        $lines = array_map(fn (string $id, string $path) => "{$id} {$path}", array_keys($folders), $folders);
+        $this->app->make(Files::class)->write(FilePath::in(Place::Project, $list), implode("\n", $lines)."\n");
+        $this->app['config']->set('project-exports.list', $list);
+
+        return $this;
+    }
+
+    /**
+     * The exported folder connected as a project under the label and verified ready, as its preparation settles it,
+     * writable directly when asked and offering Git worktrees unless told not to; it is given back, its project named
+     * by the label.
+     */
+    public function readyFolder(
+        string $exportId,
+        string $label,
+        bool $isWritable = false,
+        bool $allowsWorktrees = true,
+    ): ProjectFolder {
+        $project = Project::create("folder-{$exportId}", $label);
+        Environment::createForDefault($project);
+        $folder = ProjectFolder::create($project, $exportId) ?? throw FixtureRefused::exportTaken($exportId);
+        $folder->verify(
+            $folder->operation_id,
+            $folder->generation,
+            "identity-{$exportId}",
+            $isWritable ? null : 'export_not_writable',
+            $allowsWorktrees ? null : 'not_a_plain_git_checkout',
+        );
+
+        return $folder;
     }
 
     /**

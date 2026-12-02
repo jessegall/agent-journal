@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Jobs;
+
+use App\Bus\Enums\CommandEntry;
+use App\Bus\JournalCommands;
+use App\Models\Projects\ProjectFolder;
+use App\Projects\Commands\SettleProjectFolder\SettleProjectFolderCommand;
+use App\Projects\Enums\ProjectFolderOperationType;
+use App\Projects\Exceptions\ProjectFolderReceiptMissing;
+use App\Projects\ProjectExportCatalogue;
+use App\Projects\ProjectFolderService;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
+use Illuminate\Foundation\Queue\Queueable;
+
+/**
+ * Prepares a connected folder in the project manager once the change that reserved it commits, and settles it with the
+ * receipt; an answer lost on the way is read back from the folder under the same operation.
+ */
+final class PrepareProjectFolder implements ShouldQueueAfterCommit
+{
+    use Queueable;
+
+    public function __construct(public readonly string $folderId) {}
+
+    public function handle(
+        ProjectFolderService $manager,
+        ProjectExportCatalogue $exports,
+        JournalCommands $commands,
+    ): void {
+        $folder = ProjectFolder::query()->findOrFail($this->folderId);
+        $source = $exports->find($folder->export_id)->get()->daemonPath;
+
+        $run = fn (ProjectFolderOperationType $type) => $manager->run(
+            $type,
+            $source,
+            $folder->id,
+            $folder->operation_id,
+            $folder->generation,
+        );
+
+        try {
+            $receipt = $run(ProjectFolderOperationType::Prepare);
+        } catch (ProjectFolderReceiptMissing) {
+            $receipt = $run(ProjectFolderOperationType::Inspect);
+        }
+
+        $commands->runAsJournal(
+            CommandEntry::DriverWorker,
+            'folder preparation',
+            new SettleProjectFolderCommand($receipt),
+        );
+    }
+}

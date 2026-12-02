@@ -8,8 +8,8 @@ use App\Bus\Contracts\CommandRefusal;
 use RuntimeException;
 
 /**
- * A profile cannot make a start safe: an unresolved path, account settings that would undo the profile, or an
- * argument that would.
+ * A profile cannot make a start or a turn safe: an unresolved path, account settings or an argument that would undo
+ * the profile, or a session whose profile revision was retired.
  */
 final class ProfileRefused extends RuntimeException implements CommandRefusal
 {
@@ -29,6 +29,11 @@ final class ProfileRefused extends RuntimeException implements CommandRefusal
     public static function settingReplaced(string $path): self
     {
         return new self("the account's protection setting {$path} would replace the start's own");
+    }
+
+    public static function retiredRevision(): self
+    {
+        return new self('The agent runs a profile revision that was retired, so it takes no new turn. End its session and start a new one.');
     }
 
     public static function asksUser(): self

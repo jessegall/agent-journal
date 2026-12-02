@@ -68,7 +68,7 @@ final class RunOutcome extends JournalModel implements ReadableModel
         $outcome->id = $outcome->newUniqueId();
 
         if ($outcome->insertIfAbsent()) {
-            $outcome->raise(new RunOutcomeRecorded($run->id, $attemptId, $result, false));
+            $outcome->raise(new RunOutcomeRecorded($run->id, $attemptId, $result, false, $outcome->version));
         }
 
         return $outcome;
@@ -85,7 +85,7 @@ final class RunOutcome extends JournalModel implements ReadableModel
         $this->source = $source;
         $this->version++;
         $this->saveAndAssert();
-        $this->raise(new RunOutcomeRecorded($this->run_id, $this->attempt_id, $result, true));
+        $this->raise(new RunOutcomeRecorded($this->run_id, $this->attempt_id, $result, true, $this->version));
     }
 
     // ----------[ Predicates ]----------
@@ -101,6 +101,14 @@ final class RunOutcome extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * The version of the run's result now; 0 while it has none.
+     */
+    public static function resolveVersionOf(string $runId): int
+    {
+        return (int) self::query()->ofRun($runId)->max('version');
+    }
 
     /**
      * When the newest outcome of the actor's runs that went on under an output number was recorded, if one was.
@@ -156,6 +164,15 @@ final class RunOutcome extends JournalModel implements ReadableModel
     /**
      * The attempt's outcome.
      *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofRun(Builder $query, string $runId): void
+    {
+        $query->where('run_id', $runId);
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

@@ -123,7 +123,7 @@ return [
         'answered' => 'Your question {question} was answered: read the answer with questions_read',
     ],
     'projects' => [
-        'folder' => 'Your commands run in {folder} now: use absolute paths with your file tools.',
+        'arrived' => 'Your commands run in {folder}, the project you work in. Your access is {access}. Use absolute paths with your file tools.',
     ],
     'processes' => [
         'output_ended' => 'Output {number} has ended with the result {result}: read it with outputs_read to take the result in.',
@@ -142,6 +142,7 @@ return [
     ],
     'access' => [
         'refused' => 'Not allowed: {reason}',
+        'revoked' => 'Not allowed: the profile revision this session started from was retired, so it uses no more tools. Stop now.',
         'policy_denies' => 'The policy denies {operation}.',
         'protected_path' => '{operation} reaches a protected path, which no policy grants.',
         'unclassified' => '{operation} declares no access or an operand that cannot be judged, so it cannot be granted.',
@@ -158,7 +159,6 @@ return [
         'profile_does_not_grant' => 'The profile does not grant {name}.',
         'profile_holds' => 'The profile holds {name}.',
         'profile_does_not_hold' => 'The profile does not hold {name}.',
-        'no_profile' => 'An actor without a profile is not held to one.',
         'profile_grants_pair' => 'The profile grants the pair.',
         'profile_does_not_grant_pair' => 'The profile does not grant the pair.',
     ],

@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Exceptions;
+
+use App\Bus\Contracts\CommandRefusal;
+use App\Concerns\RendersRefusal;
+use App\Contracts\Refusals\CodedRefusal;
+use App\Engine\Enums\RefusalCode;
+use RuntimeException;
+
+/**
+ * A folder that cannot be connected or granted: the installation does not export it, another project holds it, it is
+ * not verified and ready yet, or the access asked for is not offered yet.
+ */
+final class ProjectFolderRefused extends RuntimeException implements CodedRefusal, CommandRefusal
+{
+    use RendersRefusal;
+
+    private function __construct(string $message, private readonly RefusalCode $codeForRefusal)
+    {
+        parent::__construct($message);
+    }
+
+    public static function unknownExport(string $export): self
+    {
+        return new self("The installation exports no folder {$export}: add it to the export list first.", RefusalCode::RecordUnavailable);
+    }
+
+    public static function exportTaken(string $export): self
+    {
+        return new self("The exported folder {$export} already belongs to another project.", RefusalCode::Conflict);
+    }
+
+    public static function removed(string $export): self
+    {
+        return new self("The exported folder {$export} belongs to a removed project: reattach that project instead.", RefusalCode::Conflict);
+    }
+
+    public static function worktreeInUse(string $treeId): self
+    {
+        return new self("The worktree {$treeId} is in use by its agent's running session: end that session first.", RefusalCode::Conflict);
+    }
+
+    public static function worktreesRetained(string $projectId): self
+    {
+        return new self("Project {$projectId} still keeps agents' worktrees: remove each clean one first, or keep the project.", RefusalCode::Conflict);
+    }
+
+    public static function worktreesNotOffered(string $diagnostic): self
+    {
+        return new self("The folder offers no Git worktrees ({$diagnostic}): it needs a plain Git checkout with a commit.", RefusalCode::Unavailable);
+    }
+
+    public static function worktreeNotMade(string $diagnostic): self
+    {
+        return new self("The agent's worktree of the project could not be made ({$diagnostic}): the project needs a plain Git checkout with a commit.", RefusalCode::Unavailable);
+    }
+
+    public static function notReady(string $projectId): self
+    {
+        return new self("The folder of project {$projectId} is not verified and ready, so no agent may be granted it yet.", RefusalCode::Unavailable);
+    }
+
+    public static function writesNotOffered(string $diagnostic): self
+    {
+        return new self("The folder did not pass the write check ({$diagnostic}), so it is offered read only: give the agents' user write access and connect it again.", RefusalCode::Unavailable);
+    }
+
+    public function refusalCode(): RefusalCode
+    {
+        return $this->codeForRefusal;
+    }
+
+    protected function status(): int
+    {
+        if ($this->codeForRefusal === RefusalCode::Conflict) {
+            return 409;
+        }
+
+        return 422;
+    }
+}

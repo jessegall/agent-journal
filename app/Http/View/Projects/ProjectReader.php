@@ -18,5 +18,11 @@ final class ProjectReader extends Data
     public function __construct(
         public readonly ProjectData $project,
         public readonly ProjectAgentList $assigned,
+        public readonly ProjectAgentList $others,
+        public readonly bool $isGrantable,
+        public readonly bool $isWritable,
+        public readonly bool $allowsWorktrees,
+        public readonly string|null $worktreeDiagnostic,
+        public readonly ProjectWorktreeList $worktrees,
     ) {}
 }

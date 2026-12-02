@@ -8,11 +8,15 @@ use App\Bus\AdvisoryLock;
 use App\Exceptions\AgentBusy;
 use App\Exceptions\StartRefused;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentSession;
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
+use App\Models\Profiles\ProfileRevisionRetirement;
+use App\Models\Sessions\SessionPolicy;
 use App\Profiles\StartProfilePin;
 use App\Sessions\Exceptions\AgentNotAvailable;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Support\Lifecycle\AgentLocks;
 use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
@@ -69,32 +73,45 @@ final readonly class AgentSessions
     }
 
     /**
-     * Opens a session of the agent on the driver and account, with its profile's current revision pinned, and makes it
-     * the agent's current one.
+     * Opens a session of the agent on the driver and account, with its profile's current revision pinned and that
+     * revision's policy frozen before the session's stack opens, and makes it the agent's current one; a revision that
+     * was retired starts nothing.
      *
      * @throws StartRefused
      */
     public function start(Agent $agent, string $driver, string $accountId, string $model, string $effort): AgentSession
     {
-        $pin = $this->pinOf($agent);
+        $profile = Profile::findByKey(ProfileKey::from($agent->profile_key));
+        $revision = ProfileRevision::findCurrentOf($profile);
 
-        return $this->lockForStart($agent, function () use ($agent, $driver, $accountId, $model, $effort, $pin) {
+        if (ProfileRevisionRetirement::isRetired($profile->key, $revision->revision)) {
+            throw StartRefused::retiredProfileRevision($profile->key, $revision->revision);
+        }
+
+        $pin = new StartProfilePin($profile->key, $revision->revision);
+        $policy = $revision->start_policy->freeze($profile->key, $revision->revision);
+
+        $open = function () use ($agent, $driver, $accountId, $model, $effort, $pin, $policy): AgentSession {
             $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin);
+
+            SessionPolicy::create(
+                $session,
+                FrozenWorkspace::ofAgent($agent),
+                $policy,
+                $agent->project_revision,
+                AgentProjectGrant::resolveFrozenOfAgent($agent),
+            );
+
             $agent->adoptRuntime($session);
 
             return $session;
-        });
+        };
+
+        return $this->lockForStart($agent, $open);
     }
 
     public function end(AgentSession $session): void
     {
         $session->endAt(CarbonImmutable::now());
-    }
-
-    private function pinOf(Agent $agent): StartProfilePin
-    {
-        $profile = Profile::findByKey(ProfileKey::from($agent->profile_key));
-
-        return new StartProfilePin($profile->key, ProfileRevision::findCurrentOf($profile)->revision);
     }
 }

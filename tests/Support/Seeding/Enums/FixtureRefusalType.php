@@ -9,6 +9,7 @@ namespace Tests\Support\Seeding\Enums;
  */
 enum FixtureRefusalType
 {
+    case ExportTaken;
     case NoOwner;
     case SecondOwner;
     case NoServerClock;

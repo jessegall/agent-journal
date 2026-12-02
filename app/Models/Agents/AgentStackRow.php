@@ -345,6 +345,27 @@ final class AgentStackRow extends JournalModel implements ReadableModel
     }
 
     /**
+     * The targets of every active stack whose session runs and whose bottom is not of the state type, of any agent:
+     * the stacks a change of the bottom state leaves to rebuild.
+     *
+     * @return list<StackTarget>
+     */
+    public static function targetsWithBottomOtherThan(string $typeKey): array
+    {
+        $targets = [];
+
+        self::query()->runningOpen()->chunkById(100, function ($rows) use ($typeKey, &$targets): void {
+            foreach ($rows as $row) {
+                if (! $row->frames->hasBottomOf($typeKey)) {
+                    $targets[] = $row->target;
+                }
+            }
+        });
+
+        return $targets;
+    }
+
+    /**
      * The engine's read of every active stack that holds a ticking frame and whose session still runs, of any agent.
      *
      * @param  Builder<self>  $query

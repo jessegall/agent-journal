@@ -6,7 +6,7 @@ namespace Domain\Sequences\Tests\Commands;
 
 use App\Agents\Exceptions\StackAlreadyClosed;
 use App\Models\Agents\AgentStackRow;
-use App\States\States;
+use App\States\Contracts\StateBuilder;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
 use Domain\Sequences\Enums\SequenceRunStatus;
@@ -58,7 +58,7 @@ final class StartSequenceTest extends TestCase
 
         $this->journal->stateOn(
             'Writer',
-            $this->app->make(States::class)->make(new SequenceRunStart($this->runs->runCalled(self::RUN))),
+            $this->app->make(StateBuilder::class)->make(new SequenceRunStart($this->runs->runCalled(self::RUN))),
             fn (StateHandle $following) => $following->steps([], fn (StateAssert $state) => $state->isOnTop()),
         );
     }

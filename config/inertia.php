@@ -70,4 +70,32 @@ return [
 
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Dev tools
+    |--------------------------------------------------------------------------
+    |
+    | The development tool records each request under storage/inertia-devtools.
+    | Every value under these keys is redacted before it is stored, so a token,
+    | key or sign-in code typed into a page never lands in a recording.
+    |
+    */
+
+    'devtools' => [
+
+        'redact' => [
+            'keys' => [
+                'code',
+                'token',
+                'secret',
+                'password',
+                'password_confirmation',
+                'key',
+                'apiKey',
+                'journalToken',
+            ],
+        ],
+
+    ],
+
 ];

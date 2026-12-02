@@ -78,6 +78,16 @@ final class StateHandle
     }
 
     /**
+     * A prompt reaches the agent, and the reply to its hook is rendered and saved as the journal saves it.
+     *
+     * @param  Closure(StateAssert): mixed  $check
+     */
+    public function prompt(Closure $check): self
+    {
+        return $this->steps([SessionHook::prompt()], $check);
+    }
+
+    /**
      * @param  Closure(StateAssert): mixed  $check
      */
     public function toolFinished(string $command, Closure $check): self

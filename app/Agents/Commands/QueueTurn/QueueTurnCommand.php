@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Commands\QueueTurn;
+
+use App\Agents\Enums\AccessType;
+use App\Attributes\Commands\Authorize;
+use App\Bus\Contracts\AgentStackCommand;
+use App\Policies\AgentPolicy;
+use App\Sessions\Data\TurnRequest;
+use App\Support\Command;
+use App\Values\StackTarget;
+
+/**
+ * A session's turn state queues the turn it claimed, to run once the change that claimed it commits.
+ *
+ * @extends Command<null>
+ */
+#[Authorize(AgentPolicy::class, AccessType::Edit)]
+final readonly class QueueTurnCommand extends Command implements AgentStackCommand
+{
+    public function __construct(public TurnRequest $request) {}
+
+    public function target(): StackTarget
+    {
+        return new StackTarget($this->request->agentId, $this->request->sessionId);
+    }
+}

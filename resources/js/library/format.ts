@@ -65,6 +65,18 @@ export function timeOfDay(at: Moment): string {
 }
 
 /**
+ * A moment's time of day to the second on a 24-hour clock in the viewer's zone, such as 14:32:07.
+ */
+export function timeOfDayToTheSecond(at: Moment): string {
+    return dateOf(at).toLocaleTimeString(undefined, {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+    });
+}
+
+/**
  * A moment's short weekday in the viewer's zone, such as Tue.
  */
 export function weekday(at: Moment): string {

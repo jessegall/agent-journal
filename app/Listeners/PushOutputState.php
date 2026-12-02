@@ -10,7 +10,7 @@ use App\Events\Processes\ProcessOutputNumbered;
 use App\Models\Runs\ProcessRun;
 use App\States\Contracts\Work\AgentStacks;
 use App\States\StartPayloads\OutputStart;
-use App\States\States;
+use App\States\StateBuilder;
 
 /**
  * Puts the output's state on the stack of the agent that runs it, in the same transaction as its number, so the
@@ -19,7 +19,7 @@ use App\States\States;
 #[InCommandTransaction]
 final readonly class PushOutputState implements Listener
 {
-    public function __construct(private AgentStacks $stacks, private States $states) {}
+    public function __construct(private AgentStacks $stacks, private StateBuilder $states) {}
 
     public function handle(ProcessOutputNumbered $event): void
     {

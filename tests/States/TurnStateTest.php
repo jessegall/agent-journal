@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\States;
+
+use App\Agents\Jobs\RunSession;
+use App\Events\Sessions\SessionTurnRecorded;
+use App\Events\Sessions\TurnWorkArrived;
+use App\Sessions\Enums\SessionTurnStatus;
+use App\States\StartPayloads\SessionStart;
+use App\States\StateBuilder;
+use App\States\TurnState;
+use Illuminate\Support\Facades\Bus;
+use Tests\Support\Assertions\StateAssert;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsState;
+use Tests\Support\Seeding\StateHandle;
+use Tests\TestCase;
+
+/**
+ * The turn state keeps the work waiting for its session and runs one turn at a time: new work while a turn runs waits
+ * for it, a failed turn puts its work back to try again, and work whose turns failed past the limit is parked.
+ */
+#[TestsState(TurnState::class)]
+final class TurnStateTest extends TestCase
+{
+    use CommitsHookRows;
+
+    /**
+     * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
+     */
+    private const array TABLES = ['agent_stacks', 'command_receipts'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Bus::fake([RunSession::class]);
+        $this->journal->owner()->agent('Writer');
+    }
+
+    public function test_new_work_runs_one_turn_and_more_work_waits_for_it(): void
+    {
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive())
+            ->event($this->work('message:2'), fn (StateAssert $state) => $state->isLive()));
+
+        Bus::assertDispatchedTimes(RunSession::class, 1);
+    }
+
+    public function test_a_failed_turn_puts_its_work_back_until_the_limit_then_parks_it(): void
+    {
+        $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+            ->event($this->work('message:1'), fn (StateAssert $state) => $state->isLive()));
+
+        foreach (range(1, TurnState::RETRY_LIMIT + 1) as $failure) {
+            $this->journal->stateOn('Writer', $this->turnState(), fn (StateHandle $turns) => $turns
+                ->event($this->failed($this->lastRequestId()), fn (StateAssert $state) => $state->isLive()));
+        }
+
+        Bus::assertDispatchedTimes(RunSession::class, TurnState::RETRY_LIMIT + 1);
+    }
+
+    private function work(string $originKey): TurnWorkArrived
+    {
+        $session = $this->journal->sessionCalled('Writer');
+
+        return new TurnWorkArrived($session->agent_id, $session->id, $originKey, 'Read your new messages.');
+    }
+
+    private function failed(string $turnId): SessionTurnRecorded
+    {
+        return new SessionTurnRecorded($turnId, $this->journal->sessionCalled('Writer')->id, SessionTurnStatus::Failed);
+    }
+
+    private function lastRequestId(): string
+    {
+        return Bus::dispatched(RunSession::class)->last()->request->id;
+    }
+
+    private function turnState(): TurnState
+    {
+        return $this->app->make(StateBuilder::class)->makeAs(
+            TurnState::class,
+            new SessionStart($this->journal->sessionCalled('Writer')->target),
+        );
+    }
+}

@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Listeners;
+
+use App\Bus\Enums\CommandEntry;
+use App\Bus\JournalCommands;
+use App\Contracts\Events\Listener;
+use App\Events\Accounts\ProfileRevisionRevoked;
+use App\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;
+
+/**
+ * Once a profile revision's retirement commits, the sessions started from it stop.
+ */
+final readonly class StopRevokedSessions implements Listener
+{
+    public function __construct(private JournalCommands $commands) {}
+
+    public function handle(ProfileRevisionRevoked $event): void
+    {
+        $this->commands->runAsJournal(
+            CommandEntry::DriverWorker,
+            'retired profile revision',
+            new StopRevokedSessionsCommand($event->key->key, $event->revision),
+        );
+    }
+}

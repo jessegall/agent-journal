@@ -22,6 +22,7 @@
     "docs_list",
     "docs_open",
     "docs_read",
+    "inbox_history",
     "memories_create",
     "memories_edit",
     "memories_list",

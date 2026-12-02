@@ -8,10 +8,10 @@ use App\Contracts\Events\Event;
 use App\Events\Assignments\AssignmentsEnded;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
+use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\WorkState;
 use App\States\References\SubjectReference;
-use App\States\States;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\ToolFinished;
@@ -68,7 +68,7 @@ final class WorkOnTaskState extends AgentState implements DurableState, WorkStat
 
     private readonly int $runNumber;
 
-    public function __construct(TaskWorkStart $start, private readonly States $states)
+    public function __construct(TaskWorkStart $start, private readonly StateBuilder $states)
     {
         $this->taskId = $start->task->id;
         $this->number = $start->task->number;
@@ -83,6 +83,14 @@ final class WorkOnTaskState extends AgentState implements DurableState, WorkStat
     public function isFinished(): bool
     {
         return ! $this->isWorking;
+    }
+
+    /**
+     * Foreground work may take the place before the last of a full stack.
+     */
+    public function placesLeftFree(): int
+    {
+        return 1;
     }
 
     public function isWaitingOnAgent(): bool

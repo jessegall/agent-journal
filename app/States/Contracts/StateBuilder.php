@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\States\Contracts;
+
+use App\States\AgentState;
+use App\States\Exceptions\StartPayloadRefused;
+
+/**
+ * Makes a new state from what it starts from, the one way a domain builds a state to push.
+ */
+interface StateBuilder
+{
+    /**
+     * The new state the payload starts: the one registered state class whose constructor takes it.
+     *
+     * @throws StartPayloadRefused when no state, or more than one, takes the payload
+     */
+    public function make(StartPayload $payload): AgentState;
+}

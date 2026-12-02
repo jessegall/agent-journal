@@ -84,6 +84,12 @@
     --color-bubble: var(--bubble);
     --color-bubble-agent: var(--bubble-agent);
     --color-code-bg: var(--code-bg);
+    --color-sx-key: var(--sx-key);
+    --color-sx-str: var(--sx-str);
+    --color-sx-num: var(--sx-num);
+    --color-sx-lit: var(--sx-lit);
+    --color-sx-punct: var(--sx-punct);
+    --color-skel: var(--skel);
     --color-term: var(--term);
     --color-term-text: var(--term-text);
     --color-term-dim: var(--term-dim);
@@ -182,6 +188,13 @@
     /* A message of someone else sits on a fainter bubble than your own. */
     --bubble-agent: #f8f7f5;
     --code-bg: #f6f5f2;
+    /* Highlighted JSON: keys, strings, numbers, true/false/null and punctuation, each readable on --code-bg. */
+    --sx-key: #9a4a12;
+    --sx-str: #2e6b34;
+    --sx-num: #1f5fae;
+    --sx-lit: #8a3e8c;
+    --sx-punct: #7a736c;
+    --skel: #ebe8e4;
     --term: #181715;
     --border-inner: #f0eeeb;
     --border-2: #dcd8d3;
@@ -264,6 +277,12 @@
     --bubble: #1c1a18;
     --bubble-agent: #181716;
     --code-bg: #131211;
+    --sx-key: #e6a679;
+    --sx-str: #a3cf9b;
+    --sx-num: #93b8ee;
+    --sx-lit: #d7a2db;
+    --sx-punct: #8f8983;
+    --skel: #24211f;
     --term: #0b0a0a;
     --border: #282523;
     --border-inner: #201e1c;

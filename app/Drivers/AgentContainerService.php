@@ -10,7 +10,9 @@ use App\Docker\Values\ContainerStart;
 use App\Docker\Values\Mount;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Values\AgentRun;
+use App\Projects\Values\ProjectMounts;
 use Illuminate\Container\Attributes\Config;
+use PhpOption\Option;
 use SensitiveParameter;
 
 /**
@@ -26,6 +28,10 @@ final readonly class AgentContainerService
     public const string JOURNAL_HOST = 'journal';
 
     public const string JOURNAL_URL = 'http://'.self::JOURNAL_HOST.':8000';
+
+    public const string TURN_LABEL = 'journal.turn';
+
+    public const string SESSION_LABEL = 'journal.session';
 
     /**
      * The home folder of the agent's user in every agent image.
@@ -44,14 +50,19 @@ final readonly class AgentContainerService
     ) {}
 
     /**
-     * Builds the driver's image when it changed, and starts the agent's container under the name.
+     * Builds the driver's image when it changed, and starts the agent's container under the turn's name, labelled with the
+     * turn and its session so the container is found by them again; a session in a project starts in its folder.
+     *
+     * @param  Option<ProjectMounts>  $project
      */
     public function start(
         AgentDriver $driver,
         AgentRun $run,
+        string $turnId,
         string $name,
         #[SensitiveParameter]
         string $journalToken,
+        Option $project,
     ): Container {
         $image = $this->images->prepare($driver);
         $this->docker->buildImage($image);
@@ -67,7 +78,10 @@ final readonly class AgentContainerService
                 $this->credentialsOf($driver, $run),
                 $this->accountOf($run),
                 $this->skillsOf($driver, $run),
+                ...$project->map(fn (ProjectMounts $mounts) => $mounts->mounts())->getOrElse([]),
             ],
+            [self::TURN_LABEL => $turnId, self::SESSION_LABEL => $run->session],
+            $project->map(fn (ProjectMounts $mounts) => $mounts->workingFolder())->getOrElse(null),
         ));
     }
 

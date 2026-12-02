@@ -35,8 +35,8 @@ main "$@"
 
 A script holds shell and nothing else.
 
-- Python, PHP or any other language is a file of its own with a plain name, next to the script that calls it:
-  `python3 .docker/updater/services-mounting.py "$root" "$changed"`.
+- PHP is a file of its own with a plain name, next to the script that calls it:
+  `php .docker/updater/php/services-mounting.php "$root" "$changed"`. The project uses no Python.
 - JSON or other text a script writes comes from a template file, filled with `fill_template`.
 - A script another program runs, such as a command of a compose service or a line run in a container, is a file too,
   never text inside `compose.yaml` or inside another script.

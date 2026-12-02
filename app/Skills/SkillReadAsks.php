@@ -10,8 +10,10 @@ use App\Events\Skills\SkillReadAsked;
 use App\States\Contracts\Work\AgentStacks;
 use App\States\ReadSkillState;
 use App\States\StartPayloads\SessionStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\Values\StackTarget;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 
 /**
  * The one place that asks an agent to read skills whole: it puts the reading state on the agent's stack, which stays
@@ -23,7 +25,7 @@ final readonly class SkillReadAsks
         private AgentStacks $stacks,
         private AnswerFrames $answers,
         private StackTransactionRunner $transactions,
-        private States $states,
+        private StateBuilder $states,
     ) {}
 
     /**
@@ -37,7 +39,13 @@ final readonly class SkillReadAsks
 
         $this->transactions->run(function () use ($target, $keys): void {
             $this->stacks->push($target, $this->states->makeAs(ReadSkillState::class, new SessionStart($target)));
-            $this->answers->afterCommit(new SkillReadAsked($target->sessionId, $keys));
+
+            $this->answers->afterCommit(new SkillReadAsked(
+                $target->sessionId,
+                $keys,
+                strtolower((string) Str::ulid()),
+                (int) CarbonImmutable::now()->format('Uu'),
+            ));
         });
     }
 }

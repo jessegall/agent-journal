@@ -11,7 +11,7 @@ use App\Processes\Enums\RunLogicalResult;
 use App\States\AgentState;
 use App\States\OutputState;
 use App\States\StartPayloads\OutputStart;
-use App\States\States;
+use App\States\StateBuilder;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -50,10 +50,10 @@ final class OutputStateTest extends TestCase
                     ->where('number', 7)
                     ->where('revision', 0))
                 ->event(
-                    new RunOutcomeRecorded(self::RUN, 'attempt-1', RunLogicalResult::Succeeded, false),
+                    new RunOutcomeRecorded(self::RUN, 'attempt-1', RunLogicalResult::Succeeded, false, 1),
                     fn (StateAssert $state) => $state->where('revision', 1)->where('readRevision', 0),
                 )
-                ->event(new OutputReadAcknowledged(self::RUN), fn (StateAssert $state) => $state->isFinished()));
+                ->event(new OutputReadAcknowledged(self::RUN, 1), fn (StateAssert $state) => $state->isFinished()));
     }
 
     public function test_a_correction_before_the_read_is_told_as_its_own_revision(): void
@@ -62,12 +62,24 @@ final class OutputStateTest extends TestCase
             ->pushState('Writer', $this->outputState())
             ->stateOn('Writer', $this->outputState(), fn (StateHandle $output) => $output
                 ->event(
-                    new RunOutcomeRecorded(self::RUN, 'attempt-1', RunLogicalResult::Succeeded, false),
+                    new RunOutcomeRecorded(self::RUN, 'attempt-1', RunLogicalResult::Succeeded, false, 1),
                     fn (StateAssert $state) => $state->where('revision', 1),
                 )
                 ->event(
-                    new RunOutcomeRecorded(self::RUN, 'attempt-1', RunLogicalResult::Failed, true),
+                    new RunOutcomeRecorded(self::RUN, 'attempt-1', RunLogicalResult::Failed, true, 2),
                     fn (StateAssert $state) => $state->where('revision', 2)->where('result', 'failed'),
+                ));
+    }
+
+    public function test_a_read_that_arrives_before_its_result_does_not_wake_the_agent_again(): void
+    {
+        $this->journal
+            ->pushState('Writer', $this->outputState())
+            ->stateOn('Writer', $this->outputState(), fn (StateHandle $output) => $output
+                ->event(new OutputReadAcknowledged(self::RUN, 1), fn (StateAssert $state) => $state->where('readRevision', 1))
+                ->event(
+                    new RunOutcomeRecorded(self::RUN, 'attempt-1', RunLogicalResult::Succeeded, false, 1),
+                    fn (StateAssert $state) => $state->where('revision', 1)->isFinished(),
                 ));
     }
 
@@ -76,14 +88,14 @@ final class OutputStateTest extends TestCase
         $this->journal
             ->pushState('Writer', $this->outputState())
             ->stateOn('Writer', $this->outputState(), fn (StateHandle $output) => $output->event(
-                new RunOutcomeRecorded('run-2', 'attempt-1', RunLogicalResult::Succeeded, false),
+                new RunOutcomeRecorded('run-2', 'attempt-1', RunLogicalResult::Succeeded, false, 1),
                 fn (StateAssert $state) => $state->where('revision', 0),
             ));
     }
 
     private function outputState(): AgentState
     {
-        return $this->app->make(States::class)->make(
+        return $this->app->make(StateBuilder::class)->make(
             new OutputStart(self::RUN, $this->journal->agentCalled('Writer')->id),
         );
     }

@@ -36,19 +36,75 @@ final class ProjectAgentList extends Data
      */
     public static function inProject(LengthAwarePaginator $page, array $changes, string $projectId): self
     {
-        $grants = AgentProjectGrant::findOfAgents(array_values(array_map(fn (Agent $agent) => $agent->id, $page->items())));
+        $grants = self::grantsOf($page);
 
         return new self(
             array_map(
                 fn (Agent $agent) => ProjectAgentRow::inProject(
                     $agent,
                     $changes[$agent->id] ?? null,
-                    $grants[$agent->id][$projectId]->access,
+                    $grants[$agent->id][$projectId],
                 ),
                 array_values($page->items()),
             ),
             $page->currentPage(),
             $page->lastPage(),
         );
+    }
+
+    /**
+     * The agents that work elsewhere or nowhere, each with its grant in the project, off where it holds none.
+     *
+     * @param  LengthAwarePaginator<int, Agent>  $page
+     */
+    public static function outsideProject(LengthAwarePaginator $page, string $projectId): self
+    {
+        $grants = self::grantsOf($page);
+        $changes = AgentProjectChange::findLatestOfAgents(self::idsOf($page));
+
+        return new self(
+            array_map(
+                fn (Agent $agent) => ProjectAgentRow::outsideProject(
+                    $agent,
+                    $grants[$agent->id][$projectId] ?? null,
+                    self::pendingIn($changes[$agent->id] ?? null, $projectId),
+                ),
+                array_values($page->items()),
+            ),
+            $page->currentPage(),
+            $page->lastPage(),
+        );
+    }
+
+    /**
+     * The grants of the page's agents, by agent and then by project.
+     *
+     * @param  LengthAwarePaginator<int, Agent>  $page
+     * @return array<string, array<string, AgentProjectGrant>>
+     */
+    private static function grantsOf(LengthAwarePaginator $page): array
+    {
+        return AgentProjectGrant::findOfAgents(self::idsOf($page));
+    }
+
+    /**
+     * @param  LengthAwarePaginator<int, Agent>  $page
+     * @return list<string>
+     */
+    private static function idsOf(LengthAwarePaginator $page): array
+    {
+        return array_values(array_map(fn (Agent $agent) => $agent->id, $page->items()));
+    }
+
+    /**
+     * The agent's change when it still waits to move the agent into this project.
+     */
+    private static function pendingIn(AgentProjectChange|null $change, string $projectId): AgentProjectChange|null
+    {
+        if ($change === null || ! $change->isPending() || $change->project_id !== $projectId) {
+            return null;
+        }
+
+        return $change;
     }
 }

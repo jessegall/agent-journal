@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Sessions;
+
+use App\Bus\Enums\CommandEntry;
+use App\Models\Agents\AgentSession;
+use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
+use App\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;
+use App\Sessions\Enums\SessionStatus;
+use App\Values\ProfileKey;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\TestCase;
+
+/**
+ * Sessions started from a retired profile revision stop, and a revision that was never retired stops none.
+ */
+#[TestsCommand(StopRevokedSessionsCommand::class)]
+final class StopRevokedSessionsTest extends TestCase
+{
+    use CommitsHookRows;
+
+    /**
+     * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
+     */
+    private const array TABLES = ['agent_stacks', 'command_receipts'];
+
+    public function test_a_session_of_a_retired_revision_stops(): void
+    {
+        $this->journal->owner()->agent('Writer');
+        $session = $this->journal->sessionOf('Writer');
+        $revision = (int) $session->profile_revision;
+
+        $this->assertSame(0, $this->journal->runAsJournal(
+            CommandEntry::DriverWorker,
+            'retired profile revision',
+            new StopRevokedSessionsCommand('agent', $revision),
+        ));
+
+        $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::from('agent')]));
+
+        $this->assertSame(SessionStatus::Ended, AgentSession::findById($session->id)->status);
+    }
+}

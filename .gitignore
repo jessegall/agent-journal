@@ -96,3 +96,7 @@ secrets/*
 !/storage/logs/
 /storage/framework/*.txt
 .claude/hooks/phase-end.reason
+
+# The installation's own project exports and the override written from them
+project-exports.list
+compose.exports.yaml

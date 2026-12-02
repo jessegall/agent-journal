@@ -9,11 +9,6 @@ use App\Contracts\Events\Listener;
 use App\Events\Sessions\SessionOpened;
 use App\Messages\GrantedWorkDelivery;
 use App\Models\Agents\Agent;
-use App\Models\Messages\Message;
-use App\States\Contracts\Work\AgentStacks;
-use App\States\StartPayloads\InboxReading;
-use App\States\States;
-use App\Support\ActorReference;
 
 /**
  * A session that opens finds its agent's messages again: each inbox with unread messages since the agent joined gets
@@ -23,31 +18,11 @@ use App\Support\ActorReference;
 #[InCommandTransaction]
 final readonly class ReconcileMessageStates implements Listener
 {
-    private const int MESSAGE_LIMIT = 100;
-
-    public function __construct(
-        private AgentStacks $stacks,
-        private States $states,
-        private GrantedWorkDelivery $delivery,
-    ) {}
+    public function __construct(private GrantedWorkDelivery $delivery) {}
 
     public function handle(SessionOpened $event): void
     {
-        $model = Agent::query()->findOrFail($event->agentId);
-        $agent = ActorReference::of($model);
-
-        $inboxIds = Message::query()->unreadBy($model)->limit(self::MESSAGE_LIMIT)->pluck('inbox_id')->unique();
-
-        foreach ($inboxIds as $inboxId) {
-            $reading = $this->states->make(new InboxReading((string) $inboxId, $agent->id));
-
-            $this->stacks->pushFor($agent, $reading);
-        }
-
-        $unanswered = Message::query()->unansweredBy($model)->limit(self::MESSAGE_LIMIT)->get();
-
-        foreach ($unanswered as $message) {
-            $this->delivery->deliverLocked($message->id, $agent);
-        }
+        $agent = Agent::query()->findOrFail($event->agentId);
+        $this->delivery->reconcileLocked($agent);
     }
 }

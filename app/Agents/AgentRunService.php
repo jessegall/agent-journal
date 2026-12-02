@@ -9,9 +9,10 @@ use App\Drivers\AgentContainerService;
 use App\Drivers\DriverService;
 use App\Drivers\Values\AgentRun;
 use App\Models\Agents\AgentSession;
+use App\Models\Sessions\SessionTurn;
+use App\Projects\ProjectService;
 use App\Sessions\SessionTokens;
 use App\Skills\SessionSkillService;
-use Illuminate\Support\Str;
 
 /**
  * Runs an agent's driver on one prompt, in a new container of its session's driver: the first run of a session
@@ -25,9 +26,10 @@ final readonly class AgentRunService
         private AgentContainerService $containers,
         private SessionTokens $tokens,
         private SessionSkillService $skills,
+        private ProjectService $projects,
     ) {}
 
-    public function run(AgentSession $session, string $prompt): Container
+    public function run(AgentSession $session, SessionTurn $turn): Container
     {
         $continues = $session->container_id !== null;
         $this->skills->hand($session);
@@ -36,18 +38,20 @@ final readonly class AgentRunService
         $run = new AgentRun(
             $session->model,
             $session->effort,
-            $prompt,
+            $turn->prompt,
             $session->account_id,
             $session->agent_id,
             $continues,
             $session->id,
         );
 
-        $name = "journal-agent-{$session->id}-".Str::lower((string) Str::ulid());
-        $container = $this->containers->start($this->drivers->get($session->driver_key), $run, $name, $token);
-
-        $session->runIn($container->id);
-
-        return $container;
+        return $this->containers->start(
+            $this->drivers->get($session->driver_key),
+            $run,
+            $turn->id,
+            $turn->container_name,
+            $token,
+            $this->projects->mountsOf($session),
+        );
     }
 }

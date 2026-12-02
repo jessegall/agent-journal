@@ -37,7 +37,7 @@ final class RevokeRunOutcomeAccessTest extends TestCase
         $run = ProcessRun::create($atlas, TestRunAdmissions::of(outcomeUserId: $kim->id));
         $this->app->make(RunOutcomes::class)->record($run, RunLogicalResult::Failed, RunResultSource::Signed);
         $this->app->make(NotifyRunOutcome::class)
-            ->handle(new RunOutcomeRecorded($run->id, $run->attempt_id, RunLogicalResult::Failed, false));
+            ->handle(new RunOutcomeRecorded($run->id, $run->attempt_id, RunLogicalResult::Failed, false, 1));
 
         $summary = $this->app->make(RunOutcomeSummaries::class)->summaryOf($run->id)->get();
 

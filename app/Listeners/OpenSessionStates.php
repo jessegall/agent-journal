@@ -10,7 +10,7 @@ use App\Events\Sessions\SessionOpened;
 use App\Sessions\States\Support\SessionStateLifecycle;
 
 /**
- * Opens the session's stack on its base, the ready state and the profile state, in the start transaction. A start
+ * Opens the session's stack on its base, the profile state at the bottom, in the start transaction. A start
  * with no parser to read its shell commands is refused before the driver starts.
  */
 #[InCommandTransaction]

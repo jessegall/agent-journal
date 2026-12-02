@@ -8,6 +8,7 @@ use App\Accounts\AccountLoginService;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Values\AgentRun;
 use Illuminate\Support\Str;
+use PhpOption\None;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Docker\Fixtures\TestDriver;
 use Tests\Docker\Fixtures\TestSignIn;
@@ -61,8 +62,10 @@ final class AgentContainerServiceTest extends DockerTestCase
                 false,
                 $this->newSessionId(['journal' => self::SKILL]),
             ),
+            'turn-'.Str::lower(Str::random(8)),
             'journal-docker-test-'.Str::lower(Str::random(8)),
             'no-session',
+            None::create(),
         );
         $this->started($container);
 

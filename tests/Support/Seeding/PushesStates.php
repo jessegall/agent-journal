@@ -108,15 +108,15 @@ trait PushesStates
     }
 
     /**
-     * The driver a state test answers hooks for: shell lines, file edits, finished tools and stops, rewrites without
-     * approval.
+     * The driver a state test answers hooks for: prompts, shell lines, file edits, finished tools and stops, rewrites
+     * without approval.
      */
     private static function testDriver(): DriverCapabilities
     {
         return new DriverCapabilities(
             'Test driver',
-            'pre-tool, post-tool and stop replies',
-            ['onShellCommand', 'onFileEdit', 'onToolFinished', 'onStop'],
+            'prompt, pre-tool, post-tool and stop replies',
+            ['onPrompt', 'onShellCommand', 'onFileEdit', 'onToolFinished', 'onStop'],
             RewriteSupport::WithoutApproval,
         );
     }

@@ -311,7 +311,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     public function noteReadBy(ActorReference $reader): void
     {
         if ($this->isByActor($reader)) {
-            $this->raise(new OutputReadAcknowledged($this->id));
+            $this->raise(new OutputReadAcknowledged($this->id, RunOutcome::resolveVersionOf($this->id)));
         }
     }
 

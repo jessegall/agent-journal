@@ -13,15 +13,15 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * An agent's tool call log lists its calls newest first, each with its tool, outcome and duration and no JSON; an
- * agent the viewer cannot find has no log to read.
+ * An agent's tool call log lists its calls newest first under the agent's name, each with its tool, outcome and
+ * duration and no JSON; an agent the viewer cannot find has no log to read.
  */
 #[TestsRead(AgentToolCallsLoader::class)]
 final class AgentToolCallsLoaderTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_log_lists_the_agents_calls_newest_first(): void
+    public function test_the_log_lists_the_agents_calls_newest_first_under_its_name(): void
     {
         $start = $this->journal->owner()->signedStart('Planner');
         $this->journal->mcpTool($start, 'projects_list', []);
@@ -36,6 +36,7 @@ final class AgentToolCallsLoaderTest extends TestCase
             [[true, 'projects_list'], [false, 'projects_list']],
             array_map(fn (AgentToolCallRowData $call) => [$call->isRefused, $call->tool], $log->calls),
         );
+        $this->assertSame('Planner', $log->agentName);
     }
 
     public function test_an_unknown_agent_has_no_log(): void

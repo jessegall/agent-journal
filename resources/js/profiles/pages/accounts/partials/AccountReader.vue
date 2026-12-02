@@ -2,6 +2,7 @@
 import { router } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import Button from "@library/Button";
+import ConfirmAction from "@library/ConfirmAction";
 import Input from "@library/Input";
 import Select from "@library/Select";
 import SettingGroup from "@library/SettingGroup";
@@ -12,13 +13,13 @@ import UsageMeter from "@library/UsageMeter";
 import { useAppContext } from "@library/appContext";
 import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
-import { accounts, rename, startDefaults } from "@generated/routes/accounts";
+import { accounts, remove, rename, startDefaults } from "@generated/routes/accounts";
 import type { AccountReader } from "@library/CoreTypes";
 import { accountTypeOf, dayOf, hasExpired, resetTimeOf, stateToneOf, stateWordOf, windowLabelOf } from "./accountWords";
 
 /**
  * One account read in full: its name, for a signed-in account whether new starts run on it and their model and
- * effort, its sign-in, and its usage windows. Each change is sent on its own as it is made.
+ * effort, its sign-in, its usage windows, and its removal. Each change is sent on its own as it is made.
  */
 const props = defineProps<{ reader: AccountReader }>();
 const { driverLook, driverLabel } = useAppContext();
@@ -76,6 +77,14 @@ function saveStartDefaults(change: { isDefault?: boolean; model?: string | null;
         isDefault: isDefault ? "1" : "0",
         model: (change.model === undefined ? account.value.startModel : change.model) ?? "",
         effort: (change.effort === undefined ? account.value.startEffort : change.effort) ?? "",
+    });
+}
+
+function removeAccount(): void {
+    router.delete(remove.url(account.value.id), {
+        preserveScroll: true,
+        headers: { "Idempotency-Key": newRequestId() },
+        onError: (errors) => (refusal.value = Object.values(errors)[0] ?? null),
     });
 }
 
@@ -167,5 +176,17 @@ const effortOptions = computed(() => [
                 </template>
             </SettingGroup>
         </template>
+        <SettingGroup label="Removal">
+            <SettingRow title="Remove account" hint="Its sign-in is deleted; agents can no longer start on it.">
+                <span data-remove-account>
+                    <ConfirmAction
+                        label="Remove"
+                        :question="`Remove ${account.label} and its sign-in?`"
+                        confirm-label="Remove"
+                        @confirm="removeAccount"
+                    />
+                </span>
+            </SettingRow>
+        </SettingGroup>
     </article>
 </template>

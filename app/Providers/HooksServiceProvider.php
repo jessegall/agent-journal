@@ -34,13 +34,14 @@ use App\Processes\Readers\WorkProgress;
 use App\Resolvers\StopEvidence;
 use App\Scripts\NoStopPreparation;
 use App\Sessions\Contracts\StartTransaction;
-use App\Sessions\States\ReadyState;
+use App\Sessions\States\ProfileState;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\States\ActorStackSessionProvider;
 use App\States\AgentFocusStore;
 use App\States\AgentStacks;
 use App\States\AgentState;
 use App\States\Contracts\FrameFactory as FrameFactoryContract;
+use App\States\Contracts\StateBuilder as StateBuilderContract;
 use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
 use App\States\Contracts\Work\AgentStacks as AgentStacksContract;
 use App\States\Contracts\Work\CurrentState as CurrentStateContract;
@@ -53,7 +54,7 @@ use App\States\FrameFactory;
 use App\States\IncomingWorkRegistry;
 use App\States\StackStatePushes;
 use App\States\StartPayloads\SessionStart;
-use App\States\States;
+use App\States\StateBuilder;
 use App\States\StateTypes;
 use App\States\UserStack;
 use App\Support\AgentContext;
@@ -94,6 +95,7 @@ final class HooksServiceProvider extends ServiceProvider
         Event::clearResolvedInstance('events');
 
         $this->app->bind(AgentStacksContract::class, AgentStacks::class);
+        $this->app->bind(StateBuilderContract::class, StateBuilder::class);
         $this->app->scoped(StatePushes::class, StackStatePushes::class);
         $this->app->bind(AgentFocusStoreContract::class, AgentFocusStore::class);
         $this->app->bind(CurrentStateContract::class, CurrentState::class);
@@ -176,7 +178,7 @@ final class HooksServiceProvider extends ServiceProvider
     }
 
     /**
-     * The base states config/journal.php lists, read once at boot; a list that does not start with the ready state,
+     * The base states config/journal.php lists, read once at boot; a list that does not start with the profile state,
      * or names a class that is no state starting from its session, fails the boot.
      *
      * @param  array<array-key, mixed>  $entries
@@ -188,8 +190,8 @@ final class HooksServiceProvider extends ServiceProvider
     {
         $states = array_values(array_map(self::baseStateOf(...), $entries));
 
-        if (($states[0] ?? null) !== ReadyState::class) {
-            throw InvalidBaseState::notReadyFirst();
+        if (($states[0] ?? null) !== ProfileState::class) {
+            throw InvalidBaseState::notProfileFirst();
         }
 
         return $states;
@@ -208,7 +210,8 @@ final class HooksServiceProvider extends ServiceProvider
 
         $type = Reflector::of($entry);
 
-        if (! $type->isSubclassOf(AgentState::class) || ! States::startsFrom($type->name(), SessionStart::class)) {
+        if (! $type->isSubclassOf(AgentState::class)
+            || ! StateBuilder::startsFrom($type->name(), SessionStart::class)) {
             throw InvalidBaseState::for($entry);
         }
 
