@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
-use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipelines\ReadSimpleCommandPipeline;
 use App\Processes\Grammar\UnparsedCommand;
 use App\Processes\Grammar\UnparsedOptionStatement;
+use App\Processes\Support\PipelineAdapter;
 
 /**
  * Reads a shell option statement as a simple command, then marks it not supported.

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Api\Communication\ReadMessagePayload;
+use App\Api\Data\MessageView;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
-use App\Messages\Data\MessageView;
 
 /**
  * Reads one message and records the read.

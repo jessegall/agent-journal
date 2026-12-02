@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ChooseNextStart;
 
-use App\Accounts\Data\ChosenAccount;
+use App\Agents\Data\ChosenAccount;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Profiles\Policies\ProfileAdministrationPolicy;

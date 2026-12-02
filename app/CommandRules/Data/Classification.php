@@ -8,7 +8,6 @@ use App\Access\Data\ClassFact;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\WaitPolicy;
-use App\Processes\Data\ClassificationSummaryData;
 use App\Processes\Data\ShellTree;
 use App\Processes\Data\WaitDecision;
 use App\Processes\Data\Word;

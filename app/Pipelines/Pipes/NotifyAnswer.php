@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Pipelines\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\Bus\Data\ApiAnswer;
+use App\Pipelines\Data\ApiAnswer;
 use App\Processes\Data\CommandReport;
 
 /**

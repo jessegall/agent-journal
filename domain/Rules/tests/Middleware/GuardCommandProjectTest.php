@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Rules\Tests\Middleware;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Data\NoProject;
 use App\Bus\CommandCall;
 use App\Bus\CommandMiddleware\GuardCommandProject;
 use App\Bus\Exceptions\CrossProjectWrite;
 use App\CommandRules\Enums\ReceiptStatus;
 use App\Projects\CurrentProject;
-use App\Projects\Data\NoProject;
 use App\Projects\Data\ProjectOwner;
 use App\Projects\Data\ProjectSelection;
 use App\Records\Exceptions\RecordUnavailable;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
-use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\PipedCommands;
 use App\Processes\Grammar\Pipelines\ReadCommandPipeline;
 use App\Processes\Grammar\UnparsedCommand;
+use App\Processes\Support\PipelineAdapter;
 
 /**
  * Reads the command after a | or |& through the command pipeline.

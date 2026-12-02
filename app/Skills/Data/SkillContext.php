@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
-use App\Agents\Data\ProviderKey;
 use App\Drivers\Data\DriverKey;
 use App\Support\ActorReference;
 use Spatie\LaravelData\Dto;

@@ -12,8 +12,8 @@ use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\AdmittedRecipients;
 use App\Navigation\Contracts\AgentActivityUpdate;
 use App\Navigation\Contracts\ClientUpdate;
+use App\Navigation\Support\Contracts\Events\InboxScopedFact;
 use App\Support\ActorReference;
-use App\Support\Contracts\Events\InboxScopedFact;
 use Illuminate\Contracts\Events\Dispatcher;
 use Psr\Log\LoggerInterface;
 

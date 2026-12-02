@@ -7,8 +7,8 @@ namespace App\Processes\Pipes\Supervision;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Execution\SpawnedPart;
+use App\Processes\Support\Execution\PipelinePump;
 use App\Support\Execution\PipedCommands;
-use App\Support\Execution\PipelinePump;
 use App\Support\Execution\StepOutcome;
 
 /**

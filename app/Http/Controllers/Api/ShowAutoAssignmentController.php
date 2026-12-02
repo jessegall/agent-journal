@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Api\Assignments\ShowAutoAssignmentPayload;
+use App\Api\Data\AutoAssignmentStatusData;
 use App\Assignments\Contracts\AutoAssignmentLookup;
-use App\Assignments\Data\AutoAssignmentStatusData;
 
 /**
  * Answers an auto-assignment's state.

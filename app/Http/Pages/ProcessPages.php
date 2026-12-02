@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
+use App\CommandRules\Data\ClassificationSummaryData;
+use App\CommandRules\Data\PartSummaryData;
 use App\CommandRules\Enums\AdmissionRefusalCode;
 use App\CommandRules\Enums\AnalysisLimit;
 use App\CommandRules\Enums\BindingType;
@@ -47,13 +49,11 @@ use App\Navigation\Enums\Icon;
 use App\Processes\Data\BundleListPartData;
 use App\Processes\Data\BundleRowData;
 use App\Processes\Data\ClassificationRuleRowData;
-use App\Processes\Data\ClassificationSummaryData;
 use App\Processes\Data\ExplainedNodeData;
 use App\Processes\Data\ExplanationData;
 use App\Processes\Data\HeldPartData;
 use App\Processes\Data\PartOutputData;
 use App\Processes\Data\PartSnapshotData;
-use App\Processes\Data\PartSummaryData;
 use App\Processes\Data\ProblemData;
 use App\Processes\Data\ReaderProofData;
 use App\Processes\Data\RequestRowData;

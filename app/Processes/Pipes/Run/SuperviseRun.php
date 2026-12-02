@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Pipes\Run;
 
 use App\Pipelines\SuperviseRunPipeline;
-use App\Pipelines\Support\PipelineAdapter;
+use App\Processes\Support\PipelineAdapter;
 use App\Support\Execution\PlannedRun;
 use App\Support\Execution\StepOutcome;
 use App\Support\Run\ChannelRunEnded;

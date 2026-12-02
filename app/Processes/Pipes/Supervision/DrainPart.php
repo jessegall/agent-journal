@@ -8,7 +8,7 @@ use App\Bus\Contracts\Pipe;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Execution\SpawnedPart;
 use App\Processes\Execution\SpawnedProcess;
-use App\Support\Execution\DrainedPart;
+use App\Processes\Support\Execution\DrainedPart;
 use App\Support\Execution\StepOutcome;
 
 /**

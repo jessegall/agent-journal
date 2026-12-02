@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Records\Exceptions\InvalidRecordIdentity;
+use App\Sharing\Exceptions\InvalidRecordIdentity;
 use App\Support\Concerns\ComparesTypeAndId;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;

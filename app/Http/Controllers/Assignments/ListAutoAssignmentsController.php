@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Assignments;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Api\Data\AutoAssignmentPageData;
 use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\Contracts\AutoAssignmentLookup;
-use App\Assignments\Data\AutoAssignmentPageData;
 use App\Http\Requests\Assignments\ListAutoAssignmentsRequest;
 use Illuminate\Http\JsonResponse;
 

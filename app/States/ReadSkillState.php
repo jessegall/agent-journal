@@ -6,8 +6,6 @@ namespace App\States;
 
 use App\Agents\Data\AgentText;
 use App\Skills\Contracts\SkillSessionEvent;
-use App\Skills\Data\PendingSkillRead;
-use App\Skills\Data\PendingSkillReads;
 use App\Skills\Events\SkillRead;
 use App\Skills\Events\SkillReadAsked;
 use App\States\Attributes\StateType;
@@ -18,6 +16,8 @@ use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\WaitingState;
+use App\States\Data\PendingSkillRead;
+use App\States\Data\PendingSkillReads;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
 use App\Support\Decisions\Decision;

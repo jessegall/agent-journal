@@ -7,7 +7,7 @@ namespace App\Sessions\Models;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
-use App\Scripts\Data\StopConditionResultLine;
+use App\Sessions\Data\StopConditionResultLine;
 use App\Sessions\Enums\StopConditionResultType;
 use App\Support\Concerns\InsertsRowSets;
 use App\Support\Eloquent\JournalModel;

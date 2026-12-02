@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Contracts;
 
-use App\Accounts\Data\SignInChallenge;
+use App\Drivers\Data\SignInChallenge;
 
 /**
  * A sign-in the driver's own login runs, in a container of its image: it prints what the user approves, and a code the

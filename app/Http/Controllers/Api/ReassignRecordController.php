@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Api\Assignments\ReassignRecordPayload;
+use App\Api\Data\AssignmentResultData;
 use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
 use App\Assignments\Contracts\AssigneeLookup;
-use App\Assignments\Data\AssignmentResultData;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 

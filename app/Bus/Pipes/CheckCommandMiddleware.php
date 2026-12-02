@@ -11,9 +11,9 @@ use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Contracts\Pipe;
 use App\Bus\MiddlewareDeclaration;
 use App\Bus\RegisteredMiddleware;
+use App\Bus\Support\Exceptions\MiddlewareDeclarationInvalid;
+use App\Bus\Support\Exceptions\MiddlewareListedTwice;
 use App\Engine\Enums\CommandScopeType;
-use App\Support\Exceptions\MiddlewareDeclarationInvalid;
-use App\Support\Exceptions\MiddlewareListedTwice;
 use App\Support\Reflector;
 
 /**

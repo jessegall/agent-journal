@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Skills;
 
-use App\Agents\Data\ProviderKey;
 use App\Drivers\Data\DriverKey;
 use App\Reads\Data\MarkdownPart;
 use App\Skills\Conditions\Conditions;
+use App\Skills\Data\ProviderKey;
 use App\Skills\Data\SkillAvailability;
 use App\Skills\Data\SkillContext;
 use App\Skills\Data\SkillKey;

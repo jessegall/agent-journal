@@ -7,7 +7,7 @@ namespace App\Api\Assignments;
 use App\Api\Assignments\Concerns\NamesAutoAssignment;
 use App\Api\Attributes\Endpoint;
 use App\Api\Contracts\Domains\ApiPayload;
-use App\Assignments\Data\AutoAssignmentStatusData;
+use App\Api\Data\AutoAssignmentStatusData;
 use App\Processes\Enums\ApiEffect;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Max;

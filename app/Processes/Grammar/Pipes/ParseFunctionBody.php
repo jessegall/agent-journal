@@ -6,12 +6,12 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Agents\Data\AgentText;
 use App\CommandRules\Enums\NodeType;
-use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipelines\ReadCompoundPipeline;
 use App\Processes\Grammar\UnparsedCompound;
 use App\Processes\Grammar\UnparsedFunction;
+use App\Processes\Support\PipelineAdapter;
 
 /**
  * A function definition is not supported, but its body must still be a complete group or subshell: the body is read

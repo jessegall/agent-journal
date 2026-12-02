@@ -11,7 +11,7 @@ use App\Engine\Ticks\TickContext;
 use App\States\AgentState;
 use App\States\Attributes\Ticks;
 use App\States\References\SubjectReference;
-use App\Support\Ticks\TickCommands;
+use App\Engine\Support\Ticks\TickCommands;
 use Tests\Fixtures\Hooks\States\FinishedSubjects;
 
 /**

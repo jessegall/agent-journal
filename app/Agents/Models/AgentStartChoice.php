@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Accounts\Data\ChosenAccount;
+use App\Agents\Data\ChosenAccount;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;

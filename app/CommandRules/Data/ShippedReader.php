@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\CommandRules\Data;
 
-use App\Processes\Data\ProofManifestData;
-use App\Processes\Data\ProofSample;
 use App\Support\ProjectCode;
 use Spatie\LaravelData\Dto;
 

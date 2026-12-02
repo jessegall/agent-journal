@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
+use App\Pipelines\Data\PendingPayload;
 use App\Pipelines\Pipes\NotifyAnswer;
 use App\Pipelines\Pipes\SendPayload;
 use App\Processes\Data\CommandReport;
-use App\Processes\Data\PendingPayload;
 
 /**
  * Runs one signed call for a console command: sends it and reports its answer.

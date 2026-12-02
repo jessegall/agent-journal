@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Docker\Fixtures;
 
-use App\Accounts\Data\SignInCard;
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\Contracts\PastedSignIn;
+use App\Drivers\Data\SignInCard;
 
 /**
  * The test driver's one sign-in: the pasted secret is its login file as it is.

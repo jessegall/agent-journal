@@ -6,7 +6,7 @@ namespace Domain\Documents\Api;
 
 use App\Api\Attributes\Endpoint;
 use App\Api\Contracts\Domains\ApiPayload;
-use App\Bus\Data\ApiAccepted;
+use App\Api\Data\ApiAccepted;
 use App\Processes\Enums\ApiEffect;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Data;

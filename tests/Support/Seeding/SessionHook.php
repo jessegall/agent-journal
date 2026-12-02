@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Agents\Inputs\Data\CompactionDetails;
 use App\Agents\Inputs\Data\FileChange;
 use App\Agents\Inputs\Data\FileChanges;
-use App\Agents\Inputs\Data\PromptDetails;
-use App\Agents\Inputs\Data\SessionStartDetails;
-use App\Agents\Inputs\Data\StopDetails;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ToolOutcome;
+use App\Drivers\Inputs\Data\CompactionDetails;
+use App\Drivers\Inputs\Data\PromptDetails;
+use App\Drivers\Inputs\Data\SessionStartDetails;
+use App\Drivers\Inputs\Data\StopDetails;
 use App\Files\Enums\FileOperation;
 use App\Processes\Enums\ShellDialect;
 use App\States\Data\StackTarget;

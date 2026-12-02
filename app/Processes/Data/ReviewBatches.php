@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\CommandRules\Data\CommandShape;
 use App\Processes\Enums\ReviewLimit;
 use Spatie\LaravelData\Dto;
 

@@ -6,9 +6,9 @@ namespace App\Drivers\Hooks;
 
 use App\Actors\Contracts\AgentTexts;
 use App\Agents\Data\AgentText;
-use App\Agents\Exceptions\InvalidObservationAnswer;
-use App\Agents\Exceptions\InvalidShellAnswer;
-use App\Agents\Exceptions\InvalidStopAnswer;
+use App\Drivers\Exceptions\InvalidObservationAnswer;
+use App\Drivers\Exceptions\InvalidShellAnswer;
+use App\Drivers\Exceptions\InvalidStopAnswer;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\Drivers\Hooks\Enums\DriverPermission;
 use App\Drivers\Hooks\Enums\DriverStopDecision;

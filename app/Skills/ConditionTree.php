@@ -6,7 +6,6 @@ namespace App\Skills;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Data\PolicyDefinition;
-use App\Agents\Data\ProviderKey;
 use App\Agents\Enums\AccessType;
 use App\CommandRules\Attributes\DecodesAnyJson;
 use App\Drivers\Data\DriverKey;
@@ -28,6 +27,7 @@ use App\Skills\Conditions\RegisteredCondition;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\AccessRequirement;
 use App\Skills\Data\ConditionNode;
+use App\Skills\Data\ProviderKey;
 use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Support\Text\StableKey;
 use Closure;

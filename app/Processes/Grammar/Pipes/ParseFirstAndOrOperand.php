@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
-use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\AndOrChain;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipelines\ReadPipedCommandsPipeline;
 use App\Processes\Grammar\UnparsedNode;
+use App\Processes\Support\PipelineAdapter;
 
 /**
  * Reads the first pipeline of an and-or chain.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Contracts\Work;
 
+use App\Engine\Support\Ticks\TickCommands;
 use App\Engine\Ticks\TickContext;
-use App\Support\Ticks\TickCommands;
 
 /**
  * A state the engine ticks: it reads only its own snapshot and the context, and answers the commands to run, in order.

@@ -10,7 +10,7 @@ use App\Assignments\AssignmentOutcome;
 use App\Assignments\AssignmentSet;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Exceptions\AssignmentGroupTooLarge;
-use App\Records\Exceptions\InvalidRecordIdentity;
+use App\Sharing\Exceptions\InvalidRecordIdentity;
 use App\Support\AssigneeIdentity;
 use App\Support\Assignment;
 use App\Support\AssignmentReference;

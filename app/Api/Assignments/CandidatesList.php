@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Api\Assignments;
 
-use App\Assignments\Data\CandidatesDefinitionData;
+use App\Api\Data\CandidatesDefinitionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 

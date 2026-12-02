@@ -6,7 +6,7 @@ namespace App\Api\Assignments;
 
 use App\Api\Attributes\Endpoint;
 use App\Api\Contracts\Domains\ApiPayload;
-use App\Assignments\Data\AutoAssignmentPageData;
+use App\Api\Data\AutoAssignmentPageData;
 use App\Processes\Enums\ApiEffect;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

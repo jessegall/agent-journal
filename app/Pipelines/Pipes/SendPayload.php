@@ -6,8 +6,8 @@ namespace App\Pipelines\Pipes;
 
 use App\Api\Contracts\Domains\ApiSender;
 use App\Bus\Contracts\Pipe;
-use App\Bus\Data\ApiAnswer;
-use App\Processes\Data\PendingPayload;
+use App\Pipelines\Data\ApiAnswer;
+use App\Pipelines\Data\PendingPayload;
 
 /**
  * Sends any declared call and keeps its typed answer.

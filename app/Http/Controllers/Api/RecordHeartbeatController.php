@@ -6,9 +6,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Api\Agents\RecordHeartbeatPayload;
+use App\Api\Data\ApiAccepted;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Data\ApiAccepted;
 use App\Support\AgentContext;
 
 /**

@@ -6,7 +6,7 @@ namespace Tests\Unit\Sharing;
 
 use App\Records\Data\ShareRecordDefinition;
 use App\Records\Enums\ShareRelationType;
-use App\Records\Exceptions\InvalidRecordIdentity;
+use App\Sharing\Exceptions\InvalidRecordIdentity;
 use App\Sharing\Exceptions\ShareGatewayInvalid;
 use App\Sharing\Exceptions\ShareRecordInvalid;
 use App\Sharing\Exceptions\UnknownShareGateway;

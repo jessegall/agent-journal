@@ -6,12 +6,12 @@ namespace App\CommandRules\Models;
 
 use App\Bus\CommandName;
 use App\Bus\Contracts\TargetedCommand;
-use App\Bus\Receipts\Data\ReceiptResultData;
 use App\CommandRules\Enums\ReceiptStatus;
 use App\CommandRules\Exceptions\RefusalReplayed;
 use App\CommandRules\Exceptions\RequestKeyExpired;
 use App\CommandRules\ReceiptCaller;
 use App\CommandRules\ReceiptCallers;
+use App\CommandRules\Receipts\Data\ReceiptResultData;
 use App\Engine\Enums\RefusalCode;
 use App\Engine\Events\CommandReceiptCompleted;
 use App\Engine\Events\CommandReceiptRefused;

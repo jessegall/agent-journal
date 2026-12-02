@@ -11,7 +11,7 @@ use App\Processes\Enums\ShellDialect;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\Data\WordSegment;
 use App\Processes\Grammar\Exceptions\ShellLineUnreadable;
-use App\Support\Syntax\WordBuilder;
+use App\Processes\Support\Syntax\WordBuilder;
 
 /**
  * Reads one shell word, preserving its quoting, escapes and expansions.

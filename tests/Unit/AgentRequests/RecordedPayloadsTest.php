@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\AgentRequests;
 
 use App\Api\Exceptions\StateBlocked;
+use App\Pipelines\Data\PendingPayload;
 use App\Pipelines\RunSignedCallPipeline;
 use App\Pipelines\Support\PipelineRunner;
 use App\Processes\Data\CommandReport;
-use App\Processes\Data\PendingPayload;
 use Tests\Fixtures\AgentRequests\NoteAnswer;
 use Tests\Fixtures\AgentRequests\WriteNotePayload;
 use Tests\Support\RecordedPayloads;

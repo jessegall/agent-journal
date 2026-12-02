@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Api\Sharing;
 
-use App\Sharing\Data\ShareProposalStatusData;
+use App\Api\Data\ShareProposalStatusData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 

@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Api\Assignments\CandidatesList;
 use App\Api\Assignments\ListAssignmentCandidatesPayload;
+use App\Api\Data\CandidatesDefinitionData;
 use App\Assignments\Contracts\AssignmentProviders;
-use App\Assignments\Data\CandidatesDefinitionData;
 
 /**
  * Lists the candidate sets of one kind of record.

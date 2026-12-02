@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Links;
 
 use App\Records\Contracts\RecordLookup;
-use App\Records\Exceptions\InvalidRecordIdentity;
 use App\Records\Exceptions\UnknownLinkType;
 use App\Records\Models\Link;
+use App\Sharing\Exceptions\InvalidRecordIdentity;
 use App\Support\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\TestCase;

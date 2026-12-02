@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Api\Agents\RetireAgentPayload;
-use App\Assignments\Data\AssignmentResultData;
+use App\Api\Data\AssignmentResultData;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Support\AssignmentHolders;

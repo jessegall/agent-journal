@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Api\Communication;
 
-use App\Messages\Data\MessageView;
+use App\Api\Data\MessageView;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 

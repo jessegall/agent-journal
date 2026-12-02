@@ -8,7 +8,7 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Execution\SpawnedProcess;
 use App\Processes\Execution\StopSignal;
 use App\Processes\Models\ProcessRun;
-use App\Support\Execution\PipelinePump;
+use App\Processes\Support\Execution\PipelinePump;
 use Tests\Fixtures\Processes\CollectedOutput;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;

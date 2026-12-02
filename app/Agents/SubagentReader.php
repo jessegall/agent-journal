@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Contracts\SubagentWorkEvidence;
+use App\Agents\Data\ProfileResource;
 use App\Agents\Data\SubagentActivityData;
 use App\Agents\Data\SubagentBranchData;
 use App\Agents\Data\SubagentCursorData;
@@ -19,7 +20,6 @@ use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentToolCall;
 use App\Agents\Models\SubagentJob;
 use App\Messages\Models\Message;
-use App\Profiles\Data\ProfileResource;
 use App\Profiles\Models\Profile;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\TurnStatus;

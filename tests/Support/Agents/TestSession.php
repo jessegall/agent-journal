@@ -6,12 +6,12 @@ namespace Tests\Support\Agents;
 
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
-use App\Agents\Inputs\Data\CompactionDetails;
-use App\Agents\Inputs\Data\SessionStartDetails;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\FinishedToolCalls;
+use App\Drivers\Inputs\Data\CompactionDetails;
+use App\Drivers\Inputs\Data\SessionStartDetails;
 use App\Sessions\SessionTokens;
 use App\States\Data\StackTarget;
 use App\Support\Inputs\ContextCompacted;

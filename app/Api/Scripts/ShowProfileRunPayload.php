@@ -6,8 +6,8 @@ namespace App\Api\Scripts;
 
 use App\Api\Attributes\Endpoint;
 use App\Api\Contracts\Domains\ApiPayload;
+use App\Api\Data\ProfileRunData;
 use App\Processes\Enums\ApiEffect;
-use App\Profiles\Data\ProfileRunData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 

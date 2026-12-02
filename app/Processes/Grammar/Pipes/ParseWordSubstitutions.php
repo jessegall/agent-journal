@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Pipes;
 
-use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\Pipelines\ReadSubstitutionsPipeline;
 use App\Processes\Grammar\SubstitutionsRead;
 use App\Processes\Grammar\UnparsedSubstitutions;
 use App\Processes\Grammar\UnparsedWord;
+use App\Processes\Support\PipelineAdapter;
 
 /**
  * The substitutions of an argument or assignment are read as children of its command.

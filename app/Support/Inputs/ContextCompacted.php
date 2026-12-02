@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Support\Inputs;
 
 use App\Agents\Contracts\RunningTools;
-use App\Agents\Inputs\Data\CompactionDetails;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\Drivers\Hooks\Enums\ContextStartType;
+use App\Drivers\Inputs\Data\CompactionDetails;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;

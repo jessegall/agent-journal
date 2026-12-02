@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Files\Contracts;
 
-use App\Projects\Data\WorkspaceFacts;
+use App\Files\Data\WorkspaceFacts;
 use App\Projects\Data\WorkspaceReadReference;
 use App\States\Data\WorkReference;
 use App\Support\ActorReference;

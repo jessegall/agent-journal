@@ -9,7 +9,6 @@ use App\Access\Data\ShellNode;
 use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\OutputRequirement;
 use App\CommandRules\Enums\WaitPolicy;
-use App\Processes\Data\PartSummaryData;
 use App\Processes\Data\ProgramIdentity;
 use App\Processes\Data\ShellTree;
 use App\Processes\Declarations\VerificationContract;

@@ -6,7 +6,7 @@ namespace App\Mcp\Support;
 
 use App\Bus\Data\MappedRefusal;
 use App\Engine\Enums\RefusalCode;
-use App\Support\Text\TextPreview;
+use App\Mcp\Support\Text\TextPreview;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 

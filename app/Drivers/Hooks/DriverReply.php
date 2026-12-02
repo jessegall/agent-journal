@@ -6,7 +6,7 @@ namespace App\Drivers\Hooks;
 
 use App\Drivers\Exceptions\DriverReplyMalformed;
 use App\Drivers\Hooks\Enums\AnswerType;
-use App\Support\Storage\RecordedAnswer;
+use App\Drivers\Support\Storage\RecordedAnswer;
 use JsonException;
 use JsonSerializable;
 use Spatie\LaravelData\Data;

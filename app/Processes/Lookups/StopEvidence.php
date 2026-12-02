@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Lookups;
 
 use App\Processes\Contracts\StopEvidence as StopEvidenceContract;
+use App\Processes\Data\StopCheckResult;
+use App\Processes\Support\Exceptions\StopCheckMissing;
 use App\Scripts\Data\StopCheckReference;
-use App\Scripts\Data\StopCheckResult;
 use App\Sessions\Models\StopCheck;
-use App\Support\Exceptions\StopCheckMissing;
 
 /**
  * Reads a stop attempt of the current session and its results from the records the host's command stored.

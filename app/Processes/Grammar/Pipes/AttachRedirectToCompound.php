@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Http\Data\Redirect;
-use App\Pipelines\Support\PipelineAdapter;
 use App\Processes\Grammar\CompoundParts;
 use App\Processes\Grammar\Pipelines\ReadRedirectPipeline;
 use App\Processes\Grammar\UnparsedRedirect;
+use App\Processes\Support\PipelineAdapter;
 
 /**
  * Reads a redirect after a subshell or group through the redirect pipeline.

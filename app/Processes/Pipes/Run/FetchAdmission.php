@@ -6,7 +6,7 @@ namespace App\Processes\Pipes\Run;
 
 use App\Api\Processes\ProcessApi;
 use App\Bus\Contracts\Pipe;
-use App\Support\Exceptions\EvidencePermitRequired;
+use App\Processes\Support\Exceptions\EvidencePermitRequired;
 use App\Support\Run\FetchedAdmission;
 use App\Support\Run\PendingAdmission;
 

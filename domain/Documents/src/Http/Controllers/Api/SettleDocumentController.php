@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Controllers\Api;
 
+use App\Api\Data\ApiAccepted;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Data\ApiAccepted;
 use App\Support\RecordReference;
 use Domain\Documents\Api\SettleDocumentPayload;
 use Domain\Documents\Commands\SettleDocument\SettleDocumentCommand;

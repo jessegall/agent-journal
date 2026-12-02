@@ -10,7 +10,7 @@ use App\Engine\Ticks\TickContext;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Attributes\Ticks;
-use App\Support\Ticks\TickCommands;
+use App\Engine\Support\Ticks\TickCommands;
 use Tests\Fixtures\Domains\QuestionReminders\Commands\SendQuestionReminder\SendQuestionReminderCommand;
 use Tests\Fixtures\Domains\QuestionReminders\Events\QuestionAnswered;
 

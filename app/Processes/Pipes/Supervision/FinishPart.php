@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Pipes\Supervision;
 
 use App\Bus\Contracts\Pipe;
-use App\Support\Execution\DrainedPart;
+use App\Processes\Support\Execution\DrainedPart;
 use App\Support\Execution\StepOutcome;
 
 /**

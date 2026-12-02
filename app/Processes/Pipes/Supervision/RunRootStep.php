@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Pipes\Supervision;
 
 use App\Pipelines\ExecuteStepPipeline;
-use App\Pipelines\Support\PipelineAdapter;
+use App\Processes\Support\PipelineAdapter;
 use App\Support\Execution\ActiveRun;
 use App\Support\Execution\PendingStep;
 use App\Support\Execution\RunEnded;

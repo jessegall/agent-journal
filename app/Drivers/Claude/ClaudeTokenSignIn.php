@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
-use App\Accounts\Data\SignInCard;
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\Contracts\PastedSignIn;
+use App\Drivers\Data\SignInCard;
 
 /**
  * Signs in with a setup token the owner made with claude setup-token, written as Claude Code's credentials.

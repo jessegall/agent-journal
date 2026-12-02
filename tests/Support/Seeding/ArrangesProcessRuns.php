@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Access\Contracts\ShellAdmission;
+use App\Agents\Data\NoProject;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\PartKey;
 use App\Processes\Enums\ShellDialect;
@@ -14,7 +15,6 @@ use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Watched\WatchedProcessService;
-use App\Projects\Data\NoProject;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;

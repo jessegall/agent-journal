@@ -6,12 +6,12 @@ namespace Tests\Unit\Hooks;
 
 use App\Access\Data\Operation;
 use App\Access\Data\ResourceRequest;
+use App\Agents\Data\ShownShellLine;
 use App\Agents\Data\ToolLine;
 use App\Agents\Enums\AccessType;
 use App\Agents\Inputs\Data\FileChange;
 use App\Agents\Inputs\Data\FileChanges;
 use App\Files\Enums\FileOperation;
-use App\Processes\Data\ShownShellLine;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 

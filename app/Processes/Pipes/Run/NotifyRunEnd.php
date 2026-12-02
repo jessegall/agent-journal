@@ -6,8 +6,8 @@ namespace App\Processes\Pipes\Run;
 
 use App\Bus\Contracts\Pipe;
 use App\Processes\Data\CommandReport;
+use App\Processes\Support\Run\SupervisedRun;
 use App\Support\Run\ChannelRunEnded;
-use App\Support\Run\SupervisedRun;
 
 /**
  * Reports the root status over the channel last, spooled before the local report; the report keeps the end of the

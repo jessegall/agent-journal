@@ -6,7 +6,6 @@ namespace App\Agents\Data;
 
 use App\Access\Data\Operation;
 use App\Agents\Inputs\Data\FileChanges;
-use App\Processes\Data\ShownShellLine;
 use Spatie\LaravelData\Dto;
 
 /**

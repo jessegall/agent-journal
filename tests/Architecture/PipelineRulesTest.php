@@ -6,8 +6,8 @@ namespace Tests\Architecture;
 
 use App\Bus\Contracts\Pipe;
 use App\Bus\Contracts\PipelineDefinition;
-use App\Pipelines\Support\PipelineAdapter;
 use App\Pipelines\Support\PipelineRunner;
+use App\Processes\Support\PipelineAdapter;
 use App\Support\DeclaredType;
 use App\Support\ReflectedMethod;
 use App\Support\Reflector;

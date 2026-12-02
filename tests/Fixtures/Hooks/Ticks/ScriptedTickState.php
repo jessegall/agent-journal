@@ -10,7 +10,7 @@ use App\Engine\Ticks\TickContext;
 use App\States\AgentState;
 use App\States\Attributes\Ticks;
 use App\States\References\SubjectReference;
-use App\Support\Ticks\TickCommands;
+use App\Engine\Support\Ticks\TickCommands;
 
 /**
  * A ticking state whose tick answers what the test's script says for its subject.
