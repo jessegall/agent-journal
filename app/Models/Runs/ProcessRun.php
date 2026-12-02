@@ -69,6 +69,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $wait_veto_reason
  * @property int $foreground_seconds
  * @property-read int $foreground_seconds_left
+ * @property-read int $reader_seconds_left
+ * @property CarbonImmutable|null $reader_deadline_at
  * @property CarbonImmutable|null $consumed_at
  * @property CarbonImmutable|null $heartbeat_at
  * @property CarbonImmutable|null $shown_at
@@ -107,6 +109,11 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     public const int PART_LIMIT = 500;
 
     /**
+     * The seconds a run's readers may still take after it ended before the waiting agent is answered without them.
+     */
+    public const int READER_GRACE_SECONDS = 5;
+
+    /**
      * @var array<string, mixed>
      */
     protected $attributes = [
@@ -127,6 +134,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
             'started_at' => 'immutable_datetime',
             'stop_requested_at' => 'immutable_datetime',
             'ended_at' => 'immutable_datetime',
+            'reader_deadline_at' => 'immutable_datetime',
             'plan' => ExecutionPlan::class,
             'wait_policy' => WaitPolicy::class,
             'wait_veto_node' => 'integer',
@@ -275,6 +283,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     public function markEnded(): void
     {
         $this->lifecycle = LifecycleStatus::Ended;
+        $this->reader_deadline_at = CarbonImmutable::now()->addSeconds(self::READER_GRACE_SECONDS);
         $this->save();
         $this->raise(new ProcessRunEnded($this->id));
     }
@@ -502,6 +511,19 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The seconds the run's readers still have to give their results after it ended; none before its end or once the
+     * deadline passed.
+     *
+     * @return Attribute<int<0, max>, never>
+     */
+    protected function readerSecondsLeft(): Attribute
+    {
+        return Accessor::get(fn (): int => $this->reader_deadline_at === null
+            ? 0
+            : max(0, (int) ceil(CarbonImmutable::now()->diffInSeconds($this->reader_deadline_at, false))));
+    }
 
     /**
      * How many seconds of its foreground wait are left, counted from its real start; the whole wait before it starts.

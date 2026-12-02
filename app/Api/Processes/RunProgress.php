@@ -20,5 +20,6 @@ final class RunProgress extends Data
         public readonly bool $isTimed,
         public readonly int $foregroundSecondsLeft,
         public readonly bool $hasMovedOn,
+        public readonly int $readerSecondsLeft = 0,
     ) {}
 }

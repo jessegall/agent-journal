@@ -66,4 +66,21 @@ final class ReaderCheckpoint extends Data
     {
         return array_values(array_filter($this->records, fn (OutputRecord $record) => $record->role === $role));
     }
+
+    /**
+     * How far the read got, from its newest progress record: kept with the offsets in this one value, so a resumed
+     * reader and a reply both read the progress the offsets stand for.
+     */
+    public function progress(): ReadProgress
+    {
+        $records = $this->recordsOf(RecordRole::Progress);
+
+        if ($records === []) {
+            return ReadProgress::none();
+        }
+
+        $last = $records[array_key_last($records)];
+
+        return new ReadProgress($last->count('completed') ?? count($records), $last->count('total'));
+    }
 }

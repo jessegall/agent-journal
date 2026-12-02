@@ -216,6 +216,7 @@
     "plan:assigned",
     "plan:reassign-work",
     "plan:unassign-work",
+    "process:catch-up-readers",
     "process:export",
     "process:install-shipped-readers",
     "process:migrate-output",

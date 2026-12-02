@@ -136,6 +136,11 @@ final class ProcessesServiceProvider extends ServiceProvider
             fn (Schedule $schedule) => $schedule->command('process:reconcile')->everyMinute(),
         );
 
+        $this->callAfterResolving(
+            Schedule::class,
+            fn (Schedule $schedule) => $schedule->command('process:catch-up-readers')->everyMinute(),
+        );
+
         $this->loadCoreRoutes('processes/processes.php');
 
         $this->commands([

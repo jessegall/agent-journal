@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
+use App\Models\Runs\ProcessRun;
 use App\Models\Runs\RunOutcome;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
@@ -61,7 +62,7 @@ final class RecordRunEventsTest extends TestCase
         );
     }
 
-    public function test_a_run_that_finishes_is_no_longer_running_and_keeps_its_result(): void
+    public function test_a_run_that_finishes_keeps_its_result_and_gives_its_readers_their_grace(): void
     {
         $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
             ->processRun('Build', 'go build ./...')
@@ -78,5 +79,8 @@ final class RecordRunEventsTest extends TestCase
             [LifecycleStatus::Ended, RunLogicalResult::Succeeded],
             [$run->refresh()->lifecycle, RunOutcome::query()->where('run_id', $run->id)->sole()->result],
         );
+        $this->assertSame(ProcessRun::READER_GRACE_SECONDS, $run->reader_seconds_left);
+        $this->travel(ProcessRun::READER_GRACE_SECONDS + 1)->seconds();
+        $this->assertSame(0, $run->reader_seconds_left);
     }
 }

@@ -20,6 +20,7 @@ final readonly class ReadRunProgressController
             'isTimed' => $processRun->isTimed(),
             'foregroundSecondsLeft' => $processRun->foreground_seconds_left,
             'hasMovedOn' => $processRun->hasMovedOn(),
+            'readerSecondsLeft' => $processRun->reader_seconds_left,
         ]);
     }
 }
