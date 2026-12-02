@@ -8,6 +8,7 @@ import type { ConversationIntent } from "../../../composables/useConversationInt
 vi.mock("@inertiajs/vue3", () => ({
     Link: { template: "<a><slot /></a>" },
     router: { on: vi.fn(), post: vi.fn() },
+    usePage: () => ({ props: { drivers: [] } }),
 }));
 vi.mock("@generated/routes/chat", () => ({
     react: () => ({ url: "/chat/react" }),
@@ -42,6 +43,7 @@ function message(
         deliveryFailure?: string;
         isReadByViewer?: boolean;
         bodyHtml?: string;
+        driverKey?: string;
     } = {},
 ): ChatEntryData {
     const targetNumber = options.targetNumber ?? null;
@@ -63,6 +65,7 @@ function message(
             isReadByViewer: options.isReadByViewer ?? true,
             delivery: options.delivery ?? "sent",
             deliveryFailure: options.deliveryFailure ?? null,
+            driverKey: options.driverKey ?? null,
         },
     } as ChatEntryData;
 }
@@ -75,6 +78,7 @@ function listOf(
         viewer?: string;
         startWait?: string | null;
         runs?: ChatRun[];
+        participants?: object[];
     } = {},
 ) {
     return mount(MessageList, {
@@ -84,7 +88,7 @@ function listOf(
             pending: props.pending ?? [],
             refused: props.refused ?? [],
             viewer: props.viewer ?? "user:user-1",
-            participants: [],
+            participants: props.participants ?? [],
             conversationProp: "page",
             inboxId: "inbox-chat",
             startWait: props.startWait ?? null,
@@ -95,6 +99,19 @@ function listOf(
 }
 
 describe("MessageList", () => {
+    it("marks each reply with the driver it was written on, not the agent's driver now", () => {
+        const list = listOf({
+            entries: [
+                message(1, "agent:agent-3", "Agent 3", { driverKey: "codex" }),
+                message(2, "agent:agent-3", "Agent 3", { driverKey: "claude" }),
+            ],
+            participants: [{ actor: "agent:agent-3", driver: "claude" }],
+        });
+
+        expect(list.html()).toContain("Agent 3 · codex");
+        expect(list.html()).toContain("Agent 3 · claude");
+    });
+
     it("shows a send still settling as Sending with no reply or other action", () => {
         const list = listOf({ pending: [intent("sending")] });
 

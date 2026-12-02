@@ -235,6 +235,7 @@ final readonly class ChatWindowReader
             'isReadByViewer' => in_array($message->id, $ids, true),
             'delivery' => DeliveryStatus::of($message, in_array($message->id, $byOthers, true)),
             'deliveryFailure' => $message->delivery_failure,
+            'driverKey' => $message->driver_key,
         ])];
     }
 

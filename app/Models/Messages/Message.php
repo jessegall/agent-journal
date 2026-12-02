@@ -12,6 +12,7 @@ use App\Events\Messages\MessageHandlingAdvanced;
 use App\Events\Messages\MessageSent;
 use App\Events\Messages\MessageTaggedWithJob;
 use App\Messages\Contracts\MessageParticipant;
+use App\Models\Agents\AgentSession;
 use App\Models\Inboxes\Inbox;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
@@ -31,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $inbox_id
  * @property string $sender_type
  * @property string $sender_id
+ * @property string|null $driver_key
  * @property string $body
  * @property int $number
  * @property string|null $target_message_id
@@ -86,6 +88,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         $message->number = $number;
         $message->sender_type = $from->type;
         $message->sender_id = $from->id;
+        $message->driver_key = self::driverKeyOf($from);
         $message->body = $body;
         $message->target_message_id = $target?->id;
         $message->saveAndAssert();
@@ -114,6 +117,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         $message->number = $number;
         $message->sender_type = $from->type;
         $message->sender_id = $from->id;
+        $message->driver_key = self::driverKeyOf($from);
         $message->body = $body;
         $message->target_message_id = $target->id;
         $message->subagent_job_id = $jobId;
@@ -579,5 +583,17 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     protected function countUnreadPerInbox(Builder $query): void
     {
         $query->reorder()->groupBy('inbox_id')->selectRaw('inbox_id, count(*) as unread_count');
+    }
+
+    /**
+     * The driver the agent's running session is on, for its message to keep; a person writes on none.
+     */
+    private static function driverKeyOf(ActorReference $from): string|null
+    {
+        if (! $from->isAgent()) {
+            return null;
+        }
+
+        return AgentSession::findLiveOf($from->id)?->driver_key;
     }
 }
