@@ -48,6 +48,6 @@ final readonly class ActorAttention implements ActorAttentionContract
         }
 
         return AgentSession::findLatestOf($agentId) !== null
-            && Agent::findWithId($agentId)->exists(fn (Agent $agent) => ! $agent->isRetired());
+            && Agent::findWithId($agentId)->map(fn (Agent $agent) => ! $agent->isRetired())->getOrElse(false);
     }
 }

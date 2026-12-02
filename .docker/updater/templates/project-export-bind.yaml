@@ -1,0 +1,6 @@
+            - type: bind
+              source: '{{source}}'
+              target: /srv/journal/project-exports/{{id}}
+              bind:
+                  create_host_path: false
+                  propagation: private

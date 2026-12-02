@@ -127,11 +127,17 @@ install() {
         artisan run access:owner-ensure &&
         artisan run projects:local-provision &&
         roll_app &&
+        write_project_exports &&
         start_services &&
         restart_changed_mounts &&
         activate_profiles &&
         artisan exec cache:forget installed-version &&
         check_front_door
+}
+
+# The exported project folders bind into the agent daemon through their own override, which start_services applies.
+write_project_exports() {
+    sh .docker/updater/write-project-exports.sh && use_compose_file compose.exports.yaml
 }
 
 prune_docker() {

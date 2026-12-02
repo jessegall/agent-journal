@@ -95,6 +95,11 @@ final readonly class DockerService implements DockerServiceContract
         return $this->engine()->get("/containers/{$containerId}/logs", ['stdout' => 1, 'stderr' => 1])->throw()->body();
     }
 
+    public function waitForExit(string $containerId, int $seconds): int
+    {
+        return (int) $this->engine()->timeout($seconds)->post("/containers/{$containerId}/wait")->throw()->json('StatusCode');
+    }
+
     public function exitCodeOf(string $containerId): int|null
     {
         $inspection = $this->engine()->get("/containers/{$containerId}/json")->throw();

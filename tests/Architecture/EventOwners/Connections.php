@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Events\Connections\EnvironmentOpened;
 use App\Events\Connections\ProjectCreated;
+use App\Events\Connections\ProjectFolderPrepared;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -25,5 +26,12 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProjectCreated('project', new DateTimeImmutable('2026-01-01')),
+    ],
+    ProjectFolderPrepared::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProjectFolder::verify',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProjectFolderPrepared('project', new DateTimeImmutable('2026-01-01')),
     ],
 ];

@@ -7,8 +7,12 @@ namespace App\Http\View\Projects;
 use App\Http\Requests\Connections\ProjectsRequest;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
+use App\Models\Projects\ProjectFolder;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
+use App\Projects\Data\ProjectExportRowData;
+use App\Projects\ProjectExportCatalogue;
+use App\Projects\Values\ProjectExport;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -28,6 +32,12 @@ final class ProjectsPage extends Data
 
     public readonly Lazy|ProjectReader|null $shown;
 
+    /**
+     * @var list<ProjectExportRowData>
+     */
+    #[DataCollectionOf(ProjectExportRowData::class)]
+    public readonly Lazy|array $exports;
+
     /** @var list<ProjectData>|null */
     #[Hidden]
     private array|null $listed = null;
@@ -39,9 +49,12 @@ final class ProjectsPage extends Data
         public readonly ProjectDirectory $directory,
         #[Hidden, FromContainer(ProjectsRequest::class)]
         public readonly ProjectsRequest $request,
+        #[Hidden, FromContainer(ProjectExportCatalogue::class)]
+        public readonly ProjectExportCatalogue $catalogue,
     ) {
         $this->projects = Lazy::closure(fn () => $this->listed());
         $this->shown = Lazy::closure(fn () => $this->resolveShown());
+        $this->exports = Lazy::closure(fn () => $this->resolveExports());
     }
 
     // ----------[ Resolvers ]----------
@@ -67,6 +80,23 @@ final class ProjectsPage extends Data
             'project' => $project,
             'assigned' => ProjectAgentList::inProject($assigned, $changes, $project->id),
         ]);
+    }
+
+    /**
+     * Every folder the installation exports, with the project each belongs to once connected; the page is the owner's
+     * alone, so its machine paths reach no one else.
+     *
+     * @return list<ProjectExportRowData>
+     */
+    private function resolveExports(): array
+    {
+        $exports = $this->catalogue->all();
+        $folders = ProjectFolder::findOfExports(array_map(fn (ProjectExport $export) => $export->id, $exports));
+
+        return array_map(
+            fn (ProjectExport $export) => ProjectExportRowData::fromExport($export, $folders[$export->id] ?? null),
+            $exports,
+        );
     }
 
     /**

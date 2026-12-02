@@ -10,4 +10,5 @@ return [
     'Environment::create',
     'Environment::createForDefault',
     'Project::create',
+    'ProjectFolder::verify',
 ];

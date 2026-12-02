@@ -1,0 +1,206 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models\Projects;
+
+use App\Concerns\BoundedReads;
+use App\Concerns\InsertsAbsentRows;
+use App\Concerns\Linkable;
+use App\Events\Connections\ProjectFolderPrepared;
+use App\Models\Support\JournalModel;
+use App\Projects\Enums\ProjectFolderStatus;
+use App\Records\Contracts\ReadableModel;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
+
+/**
+ * The exported folder a project lives in: which export, the identity of its source once verified, and the preparation
+ * under way. Only the preparation of the current generation and operation may settle it, so a late callback of an
+ * earlier one changes nothing.
+ *
+ * @property string $id
+ * @property string $project_id
+ * @property string $export_id
+ * @property string|null $source_identity
+ * @property int $generation
+ * @property string $operation_id
+ * @property ProjectFolderStatus $status
+ * @property string|null $diagnostic
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ *
+ * @mixin \Eloquent
+ */
+final class ProjectFolder extends JournalModel implements ReadableModel
+{
+    use BoundedReads;
+    use InsertsAbsentRows;
+    use Linkable;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'generation' => 'integer',
+            'status' => ProjectFolderStatus::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Reserves the export for the project and starts its first preparation; reserving the same pair again answers
+     * the row already there, and an export or project taken by another pair answers nothing.
+     */
+    public static function create(Project $project, string $export): self|null
+    {
+        $folder = new self();
+        $folder->project_id = $project->id;
+        $folder->export_id = $export;
+        $folder->generation = 1;
+        $folder->operation_id = strtolower((string) Str::ulid());
+        $folder->status = ProjectFolderStatus::Preparing;
+        $folder->insertIfAbsent();
+
+        return self::findOfPair($project->id, $export);
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * The preparation verified the folder: it is ready, once, unless its source is not the one verified before.
+     */
+    public function verify(string $operation, int $generation, string $identity): void
+    {
+        if (! $this->awaits($operation, $generation)) {
+            return;
+        }
+
+        if ($this->source_identity !== null && $this->source_identity !== $identity) {
+            $this->fail($operation, $generation, 'source_identity_changed');
+
+            return;
+        }
+
+        $this->source_identity = $identity;
+        $this->diagnostic = null;
+        $this->status = ProjectFolderStatus::Ready;
+        $this->saveAndAssert();
+        $this->raise(new ProjectFolderPrepared($this->project_id, CarbonImmutable::now()));
+    }
+
+    /**
+     * A failed folder is prepared again under a new generation and operation, so a late answer to the failed one
+     * changes nothing; a folder preparing or ready is left as it is.
+     */
+    public function retry(): void
+    {
+        if ($this->status !== ProjectFolderStatus::Failed) {
+            return;
+        }
+
+        $this->generation++;
+        $this->operation_id = strtolower((string) Str::ulid());
+        $this->status = ProjectFolderStatus::Preparing;
+        $this->diagnostic = null;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * The preparation failed with the diagnostic.
+     */
+    public function fail(string $operation, int $generation, string $diagnostic): void
+    {
+        if (! $this->awaits($operation, $generation)) {
+            return;
+        }
+
+        $this->status = ProjectFolderStatus::Failed;
+        $this->diagnostic = $diagnostic;
+        $this->saveAndAssert();
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the folder waits on this very preparation: the current generation's operation, still preparing.
+     */
+    public function awaits(string $operation, int $generation): bool
+    {
+        return $this->status === ProjectFolderStatus::Preparing
+            && $this->generation === $generation
+            && $this->operation_id === $operation;
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The folder of the export, whichever project holds it.
+     */
+    public static function findOfExport(string $export): self|null
+    {
+        return self::query()->ofExport($export)->first();
+    }
+
+    /**
+     * The folders of these exports, by export id; an export no project holds is left out.
+     *
+     * @param  list<string>  $exports
+     * @return array<string, self>
+     */
+    public static function findOfExports(array $exports): array
+    {
+        return self::query()->ofExports($exports)->limit(count($exports))->get()->keyBy('export_id')->all();
+    }
+
+    /**
+     * The folder with this id, locked until the transaction ends.
+     */
+    public static function findLocked(string $id): self
+    {
+        return self::query()->whereKey($id)->lockForUpdate()->sole();
+    }
+
+    /**
+     * The folder reserved for exactly this project and export, if they were reserved together.
+     */
+    public static function findOfPair(string $projectId, string $export): self|null
+    {
+        return self::query()->ofProject($projectId)->ofExport($export)->first();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $exports
+     */
+    #[Scope]
+    protected function ofExports(Builder $query, array $exports): void
+    {
+        $query->whereIn('export_id', $exports);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofExport(Builder $query, string $export): void
+    {
+        $query->where('export_id', $export);
+    }
+}

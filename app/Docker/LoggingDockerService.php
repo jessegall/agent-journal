@@ -44,6 +44,11 @@ final readonly class LoggingDockerService implements DockerServiceContract
         return $this->logged('read output', $containerId, fn () => $this->docker->outputOf($containerId));
     }
 
+    public function waitForExit(string $containerId, int $seconds): int
+    {
+        return $this->logged('wait for exit', $containerId, fn () => $this->docker->waitForExit($containerId, $seconds));
+    }
+
     public function exitCodeOf(string $containerId): int|null
     {
         return $this->logged('read exit code', $containerId, fn () => $this->docker->exitCodeOf($containerId));

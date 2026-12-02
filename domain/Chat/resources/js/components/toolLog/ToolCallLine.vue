@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from "@library/Button";
 import Icon from "@library/Icon";
 import Spinner from "@library/Spinner";
 import SwitchCase from "@library/SwitchCase";
@@ -43,7 +44,8 @@ function toggle(): void {
 
 <template>
     <li class="border-b border-line" data-tool-call>
-        <button
+        <Button
+            variant="bare"
             type="button"
             class="flex h-[34px] w-full items-center gap-2 pr-3 pl-2.5 text-left text-text hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             :class="isOpen && 'bg-sel hover:bg-sel'"
@@ -70,7 +72,7 @@ function toggle(): void {
             <span class="w-[56px] flex-none text-right text-badge text-text-3 tabular-nums">{{
                 timeOfDayToTheSecond(call.calledAt)
             }}</span>
-        </button>
+        </Button>
         <template v-if="isOpen">
             <div :id="detailId" class="flex flex-col gap-2.5 pt-1.5 pr-3 pb-3 pl-8" data-tool-call-detail>
                 <template v-if="isLongName">
