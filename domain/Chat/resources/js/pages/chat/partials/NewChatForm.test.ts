@@ -105,7 +105,13 @@ function formText(view: ReturnType<typeof form>): string {
 }
 
 function form() {
-    return mount(NewChatForm, { props: { agentName: "Agent 4" } });
+    return mount(NewChatForm, {
+        props: {
+            agentName: "Agent 4",
+            profiles: [{ key: "agent", label: "Main agent", description: "Talks with you." }],
+            selectedProfileKey: "agent",
+        },
+    });
 }
 
 /** Opens the Project list and chooses the row at the index. */
@@ -152,6 +158,7 @@ describe("the New chat form", () => {
             accountId: "acc-1",
             model: "sonnet",
             effort: "medium",
+            profileKey: "agent",
         });
         expect(posts[0].body).not.toHaveProperty("firstMessage");
     });

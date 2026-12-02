@@ -26,17 +26,19 @@ use App\Support\ActorReference;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
+use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\CommitsHookRows;
+use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\FakeShareGateway;
 use Tests\Support\TestIds;
 use Tests\Support\TestProjects;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Commands\Sharing\SharingTestCase;
 
 /**
  * An agent proposes sharing a document it may read and learns only the proposal's number and status; it may not create
@@ -86,6 +88,14 @@ final class RequestShareTest extends SharingTestCase
     private TestStart $start;
 
     private Document $document;
+
+    /**
+     * Documents, whose records these shares hold.
+     */
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(DocumentsDomain::class);
+    }
 
     protected function setUp(): void
     {

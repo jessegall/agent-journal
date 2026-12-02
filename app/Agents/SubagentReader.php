@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Contracts\SubagentWorkEvidence;
-use App\Agents\Data\StartableProfileData;
 use App\Agents\Data\SubagentActivityData;
 use App\Agents\Data\SubagentBranchData;
 use App\Agents\Data\SubagentCursorData;
@@ -22,6 +21,7 @@ use App\Models\Agents\SubagentJob;
 use App\Models\Messages\Message;
 use App\Models\Profiles\Profile;
 use App\Models\Sessions\SessionTurn;
+use App\Profiles\Data\ProfileResource;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\TurnStatus;
 use App\Support\ActorReference;
@@ -61,20 +61,13 @@ final readonly class SubagentReader
      * The current profiles the session's frozen delegation rights let it start a subagent of, by key; admission still
      * decides each start.
      *
-     * @return list<StartableProfileData>
+     * @return array<int, ProfileResource>
      */
     public function startableProfiles(string $sessionId): array
     {
         $rights = $this->policies->policyFor($sessionId)->delegationRights();
 
-        return array_map(
-            fn (Profile $profile) => StartableProfileData::from([
-                'key' => $profile->key,
-                'label' => $profile->label,
-                'description' => $profile->description,
-            ]),
-            Profile::findCurrentWithKeys($rights->profiles),
-        );
+        return ProfileResource::collect(Profile::findCurrentWithKeys($rights->profiles));
     }
 
     /**

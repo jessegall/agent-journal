@@ -44,13 +44,16 @@ use App\Support\StackOperationDeadline;
 use App\Values\ProjectOwner;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\Binders\BinderPublications;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
 use Tests\Support\CommitsHookRows;
+use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\FakeShareGateway;
 use Tests\Support\Sharing\RegistersShareDomains;
@@ -58,7 +61,6 @@ use Tests\Support\TestActors;
 use Tests\Support\TestIds;
 use Tests\Support\TestProjects;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Commands\Sharing\SharingTestCase;
 
 /**
  * The owner creates a share from a fresh preview under a request key: it holds a new token, the selected members at
@@ -108,6 +110,14 @@ final class CreateShareTest extends SharingTestCase
     private Document $document;
 
     private User $owner;
+
+    /**
+     * Documents, whose records these shares hold.
+     */
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(DocumentsDomain::class);
+    }
 
     protected function setUp(): void
     {

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Data;
+namespace App\Profiles\Data;
 
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A profile the calling agent may start a subagent of: the key agents_start takes, its name and what it does.
+ * A profile as a page or an agent sees it: the key a start names, its name and what it does.
  */
 #[TypeScript]
-final class StartableProfileData extends Data
+final class ProfileResource extends Resource
 {
     public function __construct(
         public readonly string $key,

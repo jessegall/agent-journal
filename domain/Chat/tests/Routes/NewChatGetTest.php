@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use App\Models\Inboxes\Inbox;
+use App\Values\ProfileBase;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Controllers\ChatController;
 use Inertia\Testing\AssertableInertia;
@@ -16,7 +17,8 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * New chat is a page of its own: the chat bar's agents and no conversation, and reading it opens no chat.
+ * New chat is a page of its own: the chat bar's agents, the profiles a chat starts on with the main agent's chosen, and
+ * no conversation; reading it opens no chat.
  */
 #[TestsRoute('GET', 'chat.new-chat')]
 final class NewChatGetTest extends GuardedRouteEntryTestCase
@@ -29,6 +31,8 @@ final class NewChatGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component(ChatController::NEW_CHAT_PAGE)
                 ->has('chat.agents', 1)
                 ->missing('chat.conversation')
+                ->where('selectedProfileKey', ProfileBase::agent()->key)
+                ->where('profiles.0.key', ProfileBase::agent()->key)
                 ->etc(),
         );
 

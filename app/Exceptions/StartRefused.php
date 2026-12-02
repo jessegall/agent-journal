@@ -21,6 +21,11 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
      */
     use ThrowsLater;
 
+    public static function profileOnlyForSubagents(string $profileKey): self
+    {
+        return new self("The profile {$profileKey} runs only as a subagent, so the owner cannot start it.");
+    }
+
     public static function accountOfOtherDriver(string $account, string $driver): self
     {
         return new self("The account {$account} is not an account of {$driver}.");

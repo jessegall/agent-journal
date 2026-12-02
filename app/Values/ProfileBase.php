@@ -51,7 +51,7 @@ final readonly class ProfileBase
     {
         return new self(
             'agent',
-            'Agent',
+            'Main agent',
             'Reads, changes and runs anything in its project, and talks with you.',
             ModelTier::Inventive,
             [...self::looking(), ...self::changing(), AccessType::Delegate, ...self::running()],

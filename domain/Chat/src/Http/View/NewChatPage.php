@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\View;
+
+use App\Attributes\Web\Resolver;
+use App\Profiles\Data\ProfileResource;
+use App\Profiles\Resolvers\DefaultProfileResolver;
+use App\Profiles\Resolvers\StartableProfilesResolver;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The New chat page: the profiles a new chat's agent can start on, and the one selected until the owner picks another.
+ */
+#[TypeScript]
+final class NewChatPage extends Data
+{
+    /**
+     * @param  Collection<int, ProfileResource>  $profiles
+     */
+    public function __construct(
+        #[DataCollectionOf(ProfileResource::class), Resolver(StartableProfilesResolver::class)]
+        public readonly Collection $profiles,
+        #[Resolver(DefaultProfileResolver::class)]
+        public readonly string $selectedProfileKey,
+    ) {}
+}

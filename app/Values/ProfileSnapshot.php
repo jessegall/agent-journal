@@ -32,6 +32,14 @@ final class ProfileSnapshot extends Data
     ) {}
 
     /**
+     * Whether an agent of this revision runs attached to its terminal, as the main agent does; a subagent's does not.
+     */
+    public function isAttachable(): bool
+    {
+        return $this->base->isAttachable();
+    }
+
+    /**
      * What this revision lets a start run, from its access declaration.
      */
     public function processGrants(): ProcessGrants

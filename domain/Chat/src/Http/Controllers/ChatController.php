@@ -6,12 +6,15 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Web\Attributes\Live;
 use App\Web\LiveProps;
+use Closure;
 use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Http\Requests\ConversationRequest;
+use Domain\Chat\Http\View\NewChatPage;
 use Domain\Chat\Support\ChatDirectory;
 use Domain\Chat\Support\ChatReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
+use Inertia\LiveProp;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -48,7 +51,7 @@ final readonly class ChatController
 
     public function newChat(ConversationRequest $request): Response
     {
-        return $this->render(self::NEW_CHAT_PAGE, $request);
+        return $this->inertia->render(self::NEW_CHAT_PAGE, NewChatPage::from())->with('chat', $this->chat($request));
     }
 
     public function conversation(ConversationRequest $request): Response
@@ -58,8 +61,16 @@ final readonly class ChatController
 
     private function render(string $page, ConversationRequest $request): Response
     {
+        return $this->inertia->render($page, ['chat' => $this->chat($request)]);
+    }
+
+    /**
+     * The chat prop, read again whenever the agents' activity changes.
+     */
+    private function chat(ConversationRequest $request): LiveProp|Closure
+    {
         $read = fn () => $this->reader->fill($request, ChatWindowData::build())->finish();
 
-        return $this->inertia->render($page, ['chat' => $this->live->value($read, new Live(Live::AGENT_ACTIVITY))]);
+        return $this->live->value($read, new Live(Live::AGENT_ACTIVITY));
     }
 }

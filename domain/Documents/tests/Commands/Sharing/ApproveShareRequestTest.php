@@ -26,15 +26,17 @@ use App\Sharing\Support\ShareProposalStatus;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
 use Illuminate\Support\Facades\Event;
+use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\CommitsHookRows;
+use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\FakeShareGateway;
 use Tests\Support\TestProjects;
 use Tests\Support\TimeLimits\TimeLimit;
-use Tests\Commands\Sharing\SharingTestCase;
 
 /**
  * An agent proposes sharing a document it may read and learns only the proposal's number and state; it may not create
@@ -80,6 +82,14 @@ final class ApproveShareRequestTest extends SharingTestCase
     private ShareGatewayConfiguration $configuration;
 
     private TestStart $start;
+
+    /**
+     * Documents, whose records these shares hold.
+     */
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(DocumentsDomain::class);
+    }
 
     protected function setUp(): void
     {

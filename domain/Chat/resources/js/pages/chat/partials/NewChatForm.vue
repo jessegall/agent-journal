@@ -3,7 +3,9 @@ import { router } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import Icon from "@library/Icon";
 import Input from "@library/Input";
+import Select from "@library/Select";
 import { useAppContext } from "@library/appContext";
+import type { NewChatPage } from "@generated/types/chat";
 import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
 import { accountsPage, startAgent } from "@library/sessionStarts";
@@ -14,10 +16,14 @@ import { keepNewChatDraft, takeNewChatDraft } from "../../../newChatChoice";
 import AgentChoiceCard from "./AgentChoiceCard.vue";
 
 /**
- * New chat, centered on its page: it starts an agent on the chosen account, with an optional name, and the start opens
- * the new chat.
+ * New chat, centered on its page: it starts an agent of the chosen profile, the main agent unless another is picked,
+ * on the chosen account with an optional name, and the start opens the new chat.
  */
-const props = defineProps<{ agentName: string }>();
+const props = defineProps<{
+    agentName: string;
+    profiles: NewChatPage["profiles"];
+    selectedProfileKey: NewChatPage["selectedProfileKey"];
+}>();
 
 const TITLE_MAXIMUM = 120;
 
@@ -25,6 +31,9 @@ const { viewer, startAccounts } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
 const choice = useStartDriverChoice(() => takeNewChatDraft(viewerId));
 const title = ref("");
+// The page names the profile a chat starts on unless another is chosen.
+const profileKey = ref<string | null>(props.selectedProfileKey);
+const profileOptions = computed(() => props.profiles.map((profile) => ({ value: profile.key, label: profile.label })));
 const isStarting = ref(false);
 const refusal = ref<string | null>(null);
 let requestId = newRequestId();
@@ -35,6 +44,7 @@ let requestId = newRequestId();
 const notReady = computed<string | null>(() => {
     if (startAccounts.value.length === 0) return "No driver is set up to start agents yet.";
     if (choice.choice() === null) return "Choose a signed-in account, a model and an effort.";
+    if (profileKey.value === null) return "Choose the profile the agent starts on.";
 
     return null;
 });
@@ -78,6 +88,7 @@ function start(): void {
         startAgent.url(),
         {
             name: title.value.trim() || props.agentName,
+            profileKey: profileKey.value,
             driver: chosen.family,
             accountId: chosen.accountId,
             model: chosen.model,
@@ -121,6 +132,16 @@ function startFromAnywhere(event: KeyboardEvent): void {
                         autofocus
                         data-new-chat-title
                         @keydown.enter.prevent="start"
+                    />
+                </div>
+                <div class="flex items-center gap-3 py-2.5" data-new-chat-row="profile">
+                    <span class="w-16 flex-none text-small text-text-3">Profile</span>
+                    <Select
+                        v-model="profileKey"
+                        :options="profileOptions"
+                        :disabled="isStarting"
+                        aria-label="Profile"
+                        data-new-chat-profile
                     />
                 </div>
                 <div class="flex items-start gap-3 py-2.5" data-new-chat-row="agent">

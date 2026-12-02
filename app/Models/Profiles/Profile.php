@@ -14,6 +14,7 @@ use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @property string $id
@@ -101,6 +102,16 @@ final class Profile extends JournalModel implements ReadableModel
     public static function hasCurrent(ProfileKey $key): bool
     {
         return self::query()->withKey($key)->unretired()->exists();
+    }
+
+    /**
+     * Every current profile, by key.
+     *
+     * @return Collection<int, self>
+     */
+    public static function findCurrent(): Collection
+    {
+        return self::query()->unretired()->inKeyOrder()->get();
     }
 
     /**
