@@ -8,6 +8,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\InsertsAbsentRows;
 use App\Concerns\Linkable;
 use App\Files\Values\RelativeWorkspacePath;
+use App\Models\Agents\Agent;
 use App\Models\Support\JournalModel;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Enums\ProjectWorktreeStatus;
@@ -16,6 +17,8 @@ use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
 /**
@@ -43,6 +46,11 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
     use BoundedReads;
     use InsertsAbsentRows;
     use Linkable;
+
+    /**
+     * The most worktrees one page of the Projects page shows.
+     */
+    private const int PAGE_SIZE_LIMIT = 20;
 
     /**
      * @return array<string, string>
@@ -84,6 +92,10 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
      */
     public function prepareFor(ProjectFolder $folder): void
     {
+        if ($this->status === ProjectWorktreeStatus::Removed) {
+            $this->base_commit = null;
+        }
+
         $this->folder_generation = $folder->generation;
         $this->operation_id = strtolower((string) Str::ulid());
         $this->status = ProjectWorktreeStatus::Preparing;
@@ -115,6 +127,32 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
         $this->saveAndAssert();
     }
 
+    /**
+     * Marks the owner's removal under a new operation, so only the manager's answer to it settles the removal.
+     */
+    public function startRemoving(): void
+    {
+        $this->operation_id = strtolower((string) Str::ulid());
+        $this->status = ProjectWorktreeStatus::Removing;
+        $this->diagnostic = null;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * Takes the manager's answer to the removal: the checkout is gone with its branch kept, or it stays ready with the
+     * diagnostic why it was kept; an answer to another operation changes nothing.
+     */
+    public function settleRemoval(WorktreeReceiptData $receipt): void
+    {
+        if ($this->status !== ProjectWorktreeStatus::Removing || ! $receipt->answers($this->id, $this->operation_id)) {
+            return;
+        }
+
+        $this->status = $receipt->isRemoved ? ProjectWorktreeStatus::Removed : ProjectWorktreeStatus::Ready;
+        $this->diagnostic = $receipt->diagnostic;
+        $this->saveAndAssert();
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -130,7 +168,18 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
      */
     public function needsPreparingFor(ProjectFolder $folder): bool
     {
-        return $this->status === ProjectWorktreeStatus::Failed || $this->folder_generation !== $folder->generation;
+        return in_array($this->status, [ProjectWorktreeStatus::Failed, ProjectWorktreeStatus::Removed], true)
+            || $this->folder_generation !== $folder->generation;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Agent, $this>
+     */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class);
     }
 
     // ----------[ Asserts ]----------
@@ -146,6 +195,35 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * The worktree under its id, locked for the change.
+     */
+    public static function findLocked(string $id): self
+    {
+        return self::query()->whereKey($id)->lockForUpdate()->sole();
+    }
+
+    /**
+     * One page of the project's worktrees, newest first, with their agents loaded.
+     *
+     * @return LengthAwarePaginator<int, self>
+     */
+    public static function findPageOfProject(string $projectId, int $page): LengthAwarePaginator
+    {
+        $query = self::query()->inProject($projectId)->with('agent')->newestFirst();
+        $last = max(1, (int) ceil($query->count() / self::PAGE_SIZE_LIMIT));
+
+        return $query->paginate(self::PAGE_SIZE_LIMIT, page: min($page, $last));
+    }
+
+    /**
+     * Whether the project still keeps a checkout of an agent on disk.
+     */
+    public static function hasRetainedIn(string $projectId): bool
+    {
+        return self::query()->inProject($projectId)->retained()->exists();
+    }
 
     /**
      * The agent's worktree of the project in the environment, once it is reserved.
@@ -164,6 +242,33 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->latest();
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function retained(Builder $query): void
+    {
+        $query->whereNot('status', ProjectWorktreeStatus::Removed);
+    }
 
     /**
      * @param  Builder<self>  $query

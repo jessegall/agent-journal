@@ -19,6 +19,7 @@ final class WorktreeReceiptData extends Data
         public readonly string|null $baseCommit,
         public readonly string $relativePath,
         public readonly string|null $diagnostic,
+        public readonly bool $isRemoved = false,
     ) {}
 
     /**

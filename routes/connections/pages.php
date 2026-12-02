@@ -10,6 +10,7 @@ use App\Http\Controllers\Connections\EditProjectGrantController;
 use App\Http\Controllers\Connections\ProjectsController;
 use App\Http\Controllers\Connections\ReattachProjectFolderController;
 use App\Http\Controllers\Connections\RemoveProjectController;
+use App\Http\Controllers\Connections\RemoveProjectWorktreeController;
 use App\Navigation\DeclaredPages;
 use Illuminate\Support\Facades\Route;
 
@@ -35,5 +36,8 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
     Route::post('connections/projects/{project}/reattach', ReattachProjectFolderController::class)
         ->name('connections.projects.reattach')
+        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+    Route::delete('connections/worktrees/{tree}', RemoveProjectWorktreeController::class)
+        ->name('connections.worktrees.remove')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
 });

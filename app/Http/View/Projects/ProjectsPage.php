@@ -8,6 +8,7 @@ use App\Http\Requests\Connections\ProjectsRequest;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
 use App\Models\Projects\ProjectFolder;
+use App\Models\Projects\ProjectWorktree;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectExportRowData;
@@ -88,6 +89,9 @@ final class ProjectsPage extends Data
             'isWritable' => $folder !== null && $folder->allows_direct_write,
             'allowsWorktrees' => $folder !== null && $folder->allows_worktrees,
             'worktreeDiagnostic' => $folder?->worktree_diagnostic,
+            'worktrees' => ProjectWorktreeList::of(
+                ProjectWorktree::findPageOfProject($project->id, $this->request->worktreePage()),
+            ),
         ]);
     }
 

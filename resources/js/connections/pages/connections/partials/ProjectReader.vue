@@ -7,6 +7,8 @@ import type { ProjectReader } from "@library/CoreTypes";
 import Button from "@library/Button";
 import { sendPageAction } from "@library/pageActions";
 import { remove } from "@generated/routes/connections/projects";
+import { remove as removeWorktree } from "@generated/routes/connections/worktrees";
+import ConfirmAction from "@library/ConfirmAction";
 import ProjectWorkspacePicker from "./ProjectWorkspacePicker.vue";
 
 /**
@@ -17,6 +19,11 @@ const props = defineProps<{ reader: ProjectReader }>();
 const project = computed(() => props.reader.project);
 const assigned = computed(() => props.reader.assigned);
 const others = computed(() => props.reader.others);
+const worktrees = computed(() => props.reader.worktrees);
+
+function removeTree(tree: string): void {
+    sendPageAction(removeWorktree(tree), {}, { only: ["shown"] });
+}
 
 function removeProject(): void {
     sendPageAction(remove(project.value.id), {}, { only: ["projects", "shown", "exports"] });
@@ -75,6 +82,33 @@ function removeProject(): void {
                     </template>
                 </SettingGroup>
                 <ListPager :page="others.page" :last-page="others.lastPage" parameter="otherPage" />
+            </section>
+        </template>
+        <template v-if="worktrees.worktrees.length > 0">
+            <section data-project-worktrees>
+                <h3 class="mb-2 font-medium">Agents' worktrees</h3>
+                <SettingGroup label="Agents' worktrees">
+                    <template v-for="tree in worktrees.worktrees" :key="tree.id">
+                        <SettingRow
+                            :title="`${tree.agentName}: ${tree.branch}`"
+                            :hint="tree.diagnostic ?? `${tree.path}, from ${tree.baseCommit?.slice(0, 7) ?? 'its first commit'}`"
+                            data-project-worktree
+                        >
+                            <template v-if="tree.status === 'removed'">
+                                <small class="text-badge text-text-3">Removed, branch kept</small>
+                            </template>
+                            <template v-else>
+                                <ConfirmAction
+                                    label="Remove"
+                                    :question="`Remove the checkout of ${tree.branch}? Its branch stays.`"
+                                    confirm-label="Remove"
+                                    @confirm="removeTree(tree.id)"
+                                />
+                            </template>
+                        </SettingRow>
+                    </template>
+                </SettingGroup>
+                <ListPager :page="worktrees.page" :last-page="worktrees.lastPage" parameter="worktreePage" />
             </section>
         </template>
     </article>

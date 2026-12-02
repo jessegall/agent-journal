@@ -23,5 +23,6 @@ final class ProjectReader extends Data
         public readonly bool $isWritable,
         public readonly bool $allowsWorktrees,
         public readonly string|null $worktreeDiagnostic,
+        public readonly ProjectWorktreeList $worktrees,
     ) {}
 }

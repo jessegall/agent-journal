@@ -14,9 +14,8 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * The project manager makes an agent's linked worktree in an exported repository mounted at its machine path: a new
- * branch from the committed head that Git on the machine path lists, the same checkout with its changed files on the
- * next ask, a numbered branch when the name is taken, and a refusal for a plain folder or an unknown folder in the way.
+ * The project manager makes an agent's linked worktree at the repository's machine path on its own branch, keeps it
+ * with its changes, numbers a taken branch, refuses a plain folder or one in the way, and removes only a clean one.
  */
 #[TimeLimit(seconds: 600, reason: 'A first run builds the project manager image; later runs reuse its cache.')]
 final class ProjectWorktreeManagerTest extends DockerTestCase
@@ -83,9 +82,34 @@ final class ProjectWorktreeManagerTest extends DockerTestCase
         $this->assertSame(['not_a_plain_git_checkout', 'unknown_folder_at_worktree_path'], [$plain->diagnostic, $blocked->diagnostic]);
     }
 
-    private function worktree(string $branch): WorktreeReceiptData
+    #[Test]
+    public function a_checkout_with_local_files_is_kept_and_a_clean_one_is_removed_with_its_branch(): void
     {
-        $command = [ProjectFolderService::MANAGER_FOLDER.'/worktree.php', 'folder-1', 'operation-1', 'tree-1', $branch, self::TREE_PATH];
+        $this->repository();
+        $this->worktree('journal/environment-1/agent-1');
+        $this->inExport("echo draft > '".self::MACHINE_PATH.'/'.self::TREE_PATH."/notes.txt'");
+
+        $kept = $this->worktree('journal/environment-1/agent-1', 'remove');
+        $this->inExport("rm '".self::MACHINE_PATH.'/'.self::TREE_PATH."/notes.txt'");
+        $removed = $this->worktree('journal/environment-1/agent-1', 'remove');
+        $branches = $this->inExport('git -c safe.directory=* -C '.self::MACHINE_PATH.' branch --list');
+
+        $this->assertSame([false, 'worktree_has_local_files'], [$kept->isRemoved, $kept->diagnostic]);
+        $this->assertSame([true, null], [$removed->isRemoved, $removed->diagnostic]);
+        $this->assertStringContainsString('journal/environment-1/agent-1', $branches);
+    }
+
+    private function worktree(string $branch, string $action = 'make'): WorktreeReceiptData
+    {
+        $command = [
+            ProjectFolderService::MANAGER_FOLDER.'/worktree.php',
+            $action,
+            'folder-1',
+            'operation-1',
+            'tree-1',
+            $branch,
+            self::TREE_PATH,
+        ];
 
         return $this->app->make(ProjectFolderService::class)
             ->runManager($command, $this->folder, self::MACHINE_PATH, 'operation-1', WorktreeReceiptData::class);

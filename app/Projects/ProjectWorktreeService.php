@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
+use App\Models\Agents\AgentSession;
 use App\Models\Projects\Environment;
 use App\Models\Projects\ProjectFolder;
 use App\Models\Projects\ProjectWorktree;
+use App\Models\Sessions\SessionPolicy;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Exceptions\ProjectFolderRefused;
 
@@ -41,12 +43,33 @@ final readonly class ProjectWorktreeService
             $tree->prepareFor($folder);
         }
 
-        $tree->settle($this->receiptOf($folder, $tree));
+        $tree->settle($this->receiptOf($folder, $tree, 'make'));
 
         return $tree;
     }
 
-    private function receiptOf(ProjectFolder $folder, ProjectWorktree $tree): WorktreeReceiptData
+    /**
+     * Removes an agent's checkout for the owner, keeping its branch, while no session of the agent works in the
+     * project: the manager removes it only when nothing in it would be lost, and otherwise it stays with the reason.
+     *
+     * @throws ProjectFolderRefused when a session of the agent still works in the project
+     */
+    public function remove(string $treeId): ProjectWorktree
+    {
+        $tree = ProjectWorktree::findLocked($treeId);
+        $live = AgentSession::findLiveOf($tree->agent_id);
+
+        if ($live !== null && SessionPolicy::resolveWorkspaceOf($live->id)->isDefined()) {
+            throw ProjectFolderRefused::worktreeInUse($tree->id);
+        }
+
+        $tree->startRemoving();
+        $tree->settleRemoval($this->receiptOf(ProjectFolder::findLockedOfProject($tree->project_id), $tree, 'remove'));
+
+        return $tree;
+    }
+
+    private function receiptOf(ProjectFolder $folder, ProjectWorktree $tree, string $action): WorktreeReceiptData
     {
         $export = $this->exports->find($folder->export_id)->getOrThrow(
             ProjectFolderRefused::unknownExport($folder->export_id),
@@ -54,6 +77,7 @@ final readonly class ProjectWorktreeService
 
         $command = [
             ProjectFolderService::MANAGER_FOLDER.'/worktree.php',
+            $action,
             $folder->id,
             $tree->operation_id,
             $tree->id,

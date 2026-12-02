@@ -36,6 +36,14 @@ const reader: ProjectReader = {
     isWritable: false,
     allowsWorktrees: false,
     worktreeDiagnostic: "not_a_plain_git_checkout",
+    worktrees: {
+        worktrees: [
+            { id: "t-1", agentName: "Writer", branch: "journal/e/w", baseCommit: "abcdef123", path: ".journal/worktrees/e/w", status: "ready", diagnostic: null },
+            { id: "t-2", agentName: "Mover", branch: "journal/e/m", baseCommit: null, path: ".journal/worktrees/e/m", status: "removed", diagnostic: null },
+        ],
+        page: 1,
+        lastPage: 1,
+    },
 };
 
 describe("the Projects page", () => {
@@ -67,6 +75,15 @@ describe("the Projects page", () => {
         expect(plain.get("[data-worktree-availability]").text()).toContain("not_a_plain_git_checkout");
         expect(git.find("[data-project-mode='a-writer']").exists()).toBe(true);
         expect(git.get("[data-worktree-note]").text()).toContain("shares the repository");
+    });
+
+    it("lists the agents' worktrees, removing a kept one and showing a removed one's branch", () => {
+        const view = mount(Projects, { props: { projects: [shop], shown: reader, exports: [] } });
+
+        const trees = view.findAll("[data-project-worktree]");
+        expect(trees).toHaveLength(2);
+        expect(trees[0]?.text()).toContain("Remove");
+        expect(trees[1]?.text()).toContain("branch kept");
     });
 
     it("asks once before an agent may write to a folder that passed the write check", async () => {

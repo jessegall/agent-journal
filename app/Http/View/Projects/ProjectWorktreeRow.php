@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\View\Projects;
+
+use App\Models\Projects\ProjectWorktree;
+use App\Projects\Enums\ProjectWorktreeStatus;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One agent's worktree of the shown project: whose it is, its branch, the commit it started from, its path inside the
+ * project, where it stands and why it was kept.
+ */
+#[TypeScript]
+final class ProjectWorktreeRow extends Data
+{
+    public function __construct(
+        public readonly string $id,
+        public readonly string $agentName,
+        public readonly string $branch,
+        public readonly string|null $baseCommit,
+        public readonly string $path,
+        public readonly ProjectWorktreeStatus $status,
+        public readonly string|null $diagnostic,
+    ) {}
+
+    public static function of(ProjectWorktree $tree): self
+    {
+        return new self(
+            $tree->id,
+            $tree->agent->name,
+            $tree->branch,
+            $tree->base_commit,
+            $tree->relative_path,
+            $tree->status,
+            $tree->diagnostic,
+        );
+    }
+}

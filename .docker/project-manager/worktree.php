@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 /*
- * Makes or finds one agent's linked Git worktree in the exported repository mounted at its machine path, and prints one
- * receipt line: RECEIPT, then JSON with the operation and worktree echoed, its branch, base commit and a diagnostic.
- * Usage: worktree.php <folder> <operation> <worktree> <branch> <relative path>
+ * Makes, finds or removes one agent's linked worktree in the exported repository mounted at its machine path, and
+ * prints one receipt line: RECEIPT, then JSON with the operation and worktree echoed, branch, base and a diagnostic.
+ * Usage: worktree.php <make|remove> <folder> <operation> <worktree> <branch> <relative path>
  */
 
 require __DIR__.'/folder.php';
 
 const MOST_BRANCH_TRIES = 20;
 
-[, $folderId, $operationId, $treeId, $branch, $relativePath] = $argv;
+[, $action, $folderId, $operationId, $treeId, $branch, $relativePath] = $argv;
 
 $receipt = [
     'operationId' => $operationId,
@@ -20,6 +20,7 @@ $receipt = [
     'branch' => null,
     'baseCommit' => null,
     'relativePath' => $relativePath,
+    'isRemoved' => false,
     'diagnostic' => null,
 ];
 
@@ -27,8 +28,14 @@ try {
     identityOfRoot();
     checkMarker($folderId);
     assertSupportedRepository();
-    [$receipt['branch'], $receipt['baseCommit']] = checkout(ROOT.'/'.$relativePath, $branch);
-    excludeJournalFolder();
+
+    if ($action === 'remove') {
+        $receipt['branch'] = removeCleanCheckout(ROOT.'/'.$relativePath, $branch);
+        $receipt['isRemoved'] = true;
+    } else {
+        [$receipt['branch'], $receipt['baseCommit']] = checkout(ROOT.'/'.$relativePath, $branch);
+        excludeJournalFolder();
+    }
 } catch (RuntimeException $refusal) {
     $receipt['diagnostic'] = $refusal->getMessage();
 }
@@ -115,6 +122,50 @@ function checkout(string $path, string $branch): array
     }
 
     return [$free, $base];
+}
+
+/**
+ * Removes the agent's checkout through Git only when nothing in it would be lost, and keeps its branch: it must be the
+ * worktree Git lists at the path on that branch, unlocked, with no merge, rebase or other operation going on, and no
+ * changed, staged, untracked or ignored file. Nothing is forced, and a checkout already gone counts as removed.
+ */
+function removeCleanCheckout(string $path, string $branch): string
+{
+    $listed = listedWorktrees();
+
+    if (! isset($listed[$path])) {
+        if (file_exists($path) || is_link($path)) {
+            throw new RuntimeException('unknown_folder_at_worktree_path');
+        }
+
+        return $branch;
+    }
+
+    if ($listed[$path] !== $branch) {
+        throw new RuntimeException('worktree_on_another_branch');
+    }
+
+    $gitFolder = trim(git(['-C', $path, 'rev-parse', '--absolute-git-dir'], 'worktree_git_folder_unreadable'));
+
+    foreach (['locked', 'MERGE_HEAD', 'rebase-merge', 'rebase-apply', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'BISECT_LOG'] as $mark) {
+        if (file_exists("{$gitFolder}/{$mark}")) {
+            throw new RuntimeException('worktree_busy_or_locked');
+        }
+    }
+
+    $status = git(['-C', $path, 'status', '--porcelain=v1', '--ignored', '--untracked-files=all', '-z'], 'worktree_status_unreadable');
+
+    if ($status !== '') {
+        throw new RuntimeException('worktree_has_local_files');
+    }
+
+    git(['worktree', 'remove', '--', $path], 'worktree_not_removed');
+
+    if (isset(listedWorktrees()[$path]) || file_exists($path)) {
+        throw new RuntimeException('worktree_still_there');
+    }
+
+    return $branch;
 }
 
 /**

@@ -25,6 +25,7 @@ Add another
 Add it as a new account
 Agent pages
 Agents in this project
+Agents' worktrees
 Alias
 All
 All caught up
@@ -314,8 +315,10 @@ Reconnecting…
 Record type
 Recorded
 Reject
+Remove
 Remove project
 Remove stored output ({{ storedBytes }} bytes)
+Removed, branch kept
 Reply
 Request: ${props.detail.request.operation}
 Requests
