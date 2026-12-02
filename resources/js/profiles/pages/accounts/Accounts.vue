@@ -26,7 +26,7 @@ defineProps<{
     chosen: AccountsPage["chosen"];
     back: AccountsPage["back"];
     accounts: NonNullable<AccountsPage["accounts"]>;
-    reader: AccountsPage["reader"];
+    reader?: AccountsPage["reader"];
 }>();
 const { driverLabel } = useAppContext();
 

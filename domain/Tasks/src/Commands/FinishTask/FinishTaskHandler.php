@@ -7,6 +7,7 @@ namespace Domain\Tasks\Commands\FinishTask;
 use App\Bus\Contracts\CommandFacts;
 use App\Processes\Contracts\RunClaims;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
+use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Exceptions\TaskRunFinished;
 use Domain\Tasks\Exceptions\TaskRunOfAnotherActor;
 use Domain\Tasks\Models\Task;
@@ -23,10 +24,15 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
      *
      * @throws TaskRunOfAnotherActor
      * @throws TaskRunFinished
+     * @throws TaskChangedSinceRead
      */
     public function handle(FinishTaskCommand $command, Task $task): void
     {
         $this->assertCurrentTaskRun($task, $command->runNumber);
+
+        if ($command->expectedRevision !== null && $command->expectedRevision !== $task->revision) {
+            throw TaskChangedSinceRead::now($task->number, $task->status, $task->run_number);
+        }
 
         $this->facts->holdUntilReturn(function () use ($command, $task): void {
             $task->finish($command->note);

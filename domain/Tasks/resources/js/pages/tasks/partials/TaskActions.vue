@@ -4,20 +4,31 @@ import Button from "@library/Button";
 import Input from "@library/Input";
 import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
-import { block, cancel, start } from "@generated/routes/tasks";
+import { block, cancel, finish, start } from "@generated/routes/tasks";
 import type { TaskReaderData } from "@generated/types/tasks";
 
 /**
- * What the reader may do with the task: Start, or why it cannot, and Block and Cancel with their reason when allowed.
- * Each is one keyed change of the task at the revision and run the reader shows; a refusal shows under the actions.
+ * What the reader may do with the task: Start, or why it cannot, Block and Cancel with their reason, and Finish with
+ * what was done, each when allowed: one keyed change at the revision and run the reader shows, refusals below.
  */
 const props = defineProps<{ task: TaskReaderData }>();
 
-const ROUTES = { start, block, cancel } as const;
+const ROUTES = { start, block, cancel, finish } as const;
 type Change = keyof typeof ROUTES;
 
+type AskedChange = Exclude<Change, "start">;
+
+/**
+ * What each change that asks for words before it is sent labels its box with, shows in it and submits as.
+ */
+const ASKED: Record<AskedChange, { label: string; placeholder: string; submit: string }> = {
+    block: { label: "Why it is blocked", placeholder: "Reason", submit: "Block" },
+    cancel: { label: "Why it is cancelled", placeholder: "Reason", submit: "Cancel task" },
+    finish: { label: "What was done", placeholder: "What was done", submit: "Finish task" },
+};
+
 const pending = ref<Change | null>(null);
-const asking = ref<Change | null>(null);
+const asking = ref<AskedChange | null>(null);
 const reason = ref("");
 const refusal = ref<string | null>(null);
 
@@ -57,6 +68,9 @@ function send(change: Change): void {
             <template v-else-if="task.actions.offersStart">
                 <Button size="small" disabled :title="task.actions.startReason" data-task-start>Start</Button>
             </template>
+            <template v-if="task.actions.canFinish">
+                <Button variant="primary" size="small" data-task-finish @click="asking = 'finish'">Finish</Button>
+            </template>
             <template v-if="task.actions.canBlock">
                 <Button size="small" data-task-block @click="asking = 'block'">Block</Button>
             </template>
@@ -71,12 +85,10 @@ function send(change: Change): void {
             <form class="flex items-center gap-2" @submit.prevent="send(asking)">
                 <Input
                     v-model="reason"
-                    :aria-label="asking === 'block' ? 'Why it is blocked' : 'Why it is cancelled'"
-                    placeholder="Reason"
+                    :aria-label="ASKED[asking].label"
+                    :placeholder="ASKED[asking].placeholder"
                 />
-                <Button type="submit" size="small" :pending="pending === asking">{{
-                    asking === "block" ? "Block" : "Cancel task"
-                }}</Button>
+                <Button type="submit" size="small" :pending="pending === asking">{{ ASKED[asking].submit }}</Button>
             </form>
         </template>
         <template v-if="refusal"

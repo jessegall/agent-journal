@@ -6,6 +6,7 @@ type Handler = (event: { detail: Record<string, unknown> }) => void;
 const handlers: Record<string, Handler> = {};
 const calls: string[] = [];
 const visits: string[] = [];
+let refusal: ((response: { status: number }) => boolean | void) | undefined;
 
 window.history.replaceState(null, "", "/tasks?project=01jd8x0g9m3qz6v4k2t7r5w1ca");
 
@@ -14,9 +15,10 @@ vi.mock("@inertiajs/vue3", () => ({
     router: {
         on: (name: string, handler: Handler) => (handlers[name] = handler),
         cancelAll: () => calls.push("cancelAll"),
-        visit: (address: string) => {
+        visit: (address: string, options?: { onHttpException?: (response: { status: number }) => boolean | void }) => {
             calls.push("visit");
             visits.push(address);
+            refusal = options?.onHttpException ?? refusal;
         },
     },
 }));
@@ -46,6 +48,21 @@ describe("useProject", () => {
         expect(calls).toEqual(["cancelAll", "visit"]);
         expect(visits).toEqual(["/tasks?project=01jd8x0g9m3qz6v4k2t7r5w1cb"]);
         expect(headersOfNextVisit()).toEqual({ "X-Journal-Project": "01jd8x0g9m3qz6v4k2t7r5w1cb" });
+    });
+
+    it("opens the section's list when the open record is not in the chosen project", () => {
+        window.history.replaceState(null, "", "/documents/docs/2?project=01jd8x0g9m3qz6v4k2t7r5w1cb");
+        visits.length = 0;
+
+        useProject().choose("01jd8x0g9m3qz6v4k2t7r5w1ca");
+        const isHandled = refusal?.({ status: 404 });
+
+        expect(isHandled).toBe(false);
+        expect(visits).toEqual([
+            "/documents/docs/2?project=01jd8x0g9m3qz6v4k2t7r5w1ca",
+            "/documents?project=01jd8x0g9m3qz6v4k2t7r5w1ca",
+        ]);
+        useProject().choose("01jd8x0g9m3qz6v4k2t7r5w1cb");
     });
 
     it("keeps the choice in the address after a link that named none", () => {

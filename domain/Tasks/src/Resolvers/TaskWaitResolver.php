@@ -98,11 +98,11 @@ final readonly class TaskWaitResolver implements TaskWaitResolverContract
             $other?->title,
             $other?->status,
             $wait->isSatisfiedBy($prerequisite?->status),
-            $wait->waive_reason,
-            $wait->waived_at === null ? null : CarbonImmutable::parse($wait->waived_at),
-            $wait->waived_by_type === null || $wait->waived_by_id === null
+            $wait->skip_reason,
+            $wait->skipped_at === null ? null : CarbonImmutable::parse($wait->skipped_at),
+            $wait->skipped_by_type === null || $wait->skipped_by_id === null
                 ? null
-                : ActorReference::fromStored($wait->waived_by_type, $wait->waived_by_id),
+                : ActorReference::fromStored($wait->skipped_by_type, $wait->skipped_by_id),
         );
     }
 }

@@ -32,7 +32,8 @@ const base = `/documents/docs/${props.number}`;
 watch(
     () => props.draft,
     (draft) => {
-        if (draft.token !== form.token || !form.isDirty || takesNextDraft.value) {
+        // A draft that arrives while this editor's own save is sending is that save's result, never a conflict.
+        if (draft.token !== form.token || !form.isDirty || form.processing || takesNextDraft.value) {
             form.defaults({
                 token: draft.token,
                 version: draft.version,
@@ -63,7 +64,8 @@ function close(): void {
     router.post(
         `${base}/close`,
         { token: form.token, version: form.version },
-        { preserveScroll: true, ...formSendingHooks() },
+        // A refused close, such as Markdown that cannot be published, shows beside the text it is about.
+        { preserveScroll: true, onError: (errors) => form.setError(errors), ...formSendingHooks() },
     );
 }
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useHostProp } from "@library/hostProp";
 import { router } from "@inertiajs/vue3";
 import { ref, watch } from "vue";
 import type { CommentList, RecordCommentView, TextCommentView } from "@generated/types/comments";
@@ -22,6 +23,7 @@ const props = defineProps<{
     reads?: RecordReadsData;
     thread?: CommentThread;
 }>();
+const hostProp = useHostProp();
 
 const items = ref<(RecordCommentView | TextCommentView)[]>([...props.comments.items]);
 const nextAfter = ref<string | null>(props.comments.nextAfter);
@@ -70,7 +72,7 @@ function readMore(): void {
     isReadingMore = true;
     failure.value = "";
     router.reload({
-        only: ["page"],
+        only: [hostProp],
         data: { commentsAfter: nextAfter.value ?? "" },
         onError: () => {
             isReadingMore = false;

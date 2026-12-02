@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useHostProp } from "@library/hostProp";
 import { ref, watch } from "vue";
 import { router, useForm } from "@inertiajs/vue3";
 import type { RecordReadsData } from "@generated/types/comments";
@@ -19,6 +20,7 @@ import { clearCommentThread, type CommentThread } from "./commentThreads";
  * keeps the draft across tabs, and a refusal clears it.
  */
 const props = defineProps<{ target: string; version?: string; reads?: RecordReadsData; thread?: CommentThread }>();
+const hostProp = useHostProp();
 
 const form = useForm({
     target: props.target,
@@ -67,7 +69,7 @@ watch(
 );
 
 function loadSections(): void {
-    router.reload({ only: ["page"], data: { sectionsVersion: props.version ?? "" } });
+    router.reload({ only: [hostProp], data: { sectionsVersion: props.version ?? "" } });
 }
 
 function freshKey(): void {

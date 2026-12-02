@@ -205,7 +205,10 @@ final class WebServiceProvider extends ServiceProvider
             return;
         }
 
-        $exceptions->renderable(function (Throwable $failure, Request $request): JsonResponse|RedirectResponse|null {
+        $exceptions->renderable(function (
+            Throwable $failure,
+            Request $request,
+        ): JsonResponse|RedirectResponse|Response|null {
             if (! $failure instanceof CommandRefusal || $failure instanceof ValidationException) {
                 return null;
             }
@@ -214,6 +217,11 @@ final class WebServiceProvider extends ServiceProvider
 
             if ($request->expectsJson()) {
                 return $this->refusalAnswer($reason->code, $failure->getMessage(), [], $reason->status);
+            }
+
+            // A refused read answers with its status: sent back, it would read the same page and be refused again.
+            if ($request->isMethodSafe()) {
+                return new Response($failure->getMessage(), $reason->status);
             }
 
             return $this->app->make(Redirector::class)

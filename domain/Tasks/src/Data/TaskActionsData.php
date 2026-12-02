@@ -21,6 +21,7 @@ final class TaskActionsData extends Data
         public readonly bool $canStart,
         public readonly bool $canBlock,
         public readonly bool $canCancel,
+        public readonly bool $canFinish,
         public readonly int $runNumber,
         public readonly string|Optional $startReason = new Optional(),
     ) {}

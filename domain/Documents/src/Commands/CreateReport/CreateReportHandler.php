@@ -6,10 +6,10 @@ namespace Domain\Documents\Commands\CreateReport;
 
 use App\Records\Contracts\RecordLinker;
 use App\Sessions\Contracts\SessionProvenance;
-use App\Support\MarkdownText;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Report;
+use Domain\Documents\Support\MarkdownCheck;
 use Domain\Documents\Support\UploadStore;
 use Domain\Documents\Values\CreatedRecord;
 
@@ -29,7 +29,7 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
         $report = Report::create(
             $command->title,
             $command->abstract,
-            MarkdownText::body($body),
+            MarkdownCheck::publication($body),
             $actor,
             $command->owner(),
         );

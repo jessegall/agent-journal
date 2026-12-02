@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use App\Support\ActorNames;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskWaitTargetType;
 use Domain\Tasks\Values\TaskWaitLink;
@@ -26,22 +27,20 @@ final class TaskWaitItemData extends Data
         public readonly string|Optional $title = new Optional(),
         public readonly TaskStatus|Optional $status = new Optional(),
         public readonly string|Optional $skippedAt = new Optional(),
-        public readonly string|Optional $skippedByType = new Optional(),
-        public readonly string|Optional $skippedById = new Optional(),
+        public readonly string|Optional $skippedBy = new Optional(),
         public readonly string|Optional $skipReason = new Optional(),
     ) {}
 
-    public static function ofLink(TaskWaitLink $link): self
+    public static function ofLink(TaskWaitLink $link, ActorNames $names): self
     {
         return self::from(array_filter([
             'type' => $link->number === null ? TaskWaitTargetType::Removed : TaskWaitTargetType::Task,
             'isSatisfied' => $link->isSatisfied,
             'number' => $link->number === null ? null : (string) $link->number,
             'title' => $link->title,
-            'state' => $link->status,
+            'status' => $link->status,
             'skippedAt' => $link->skippedAt?->toIso8601String(),
-            'skippedByType' => $link->skippedBy?->type,
-            'skippedById' => $link->skippedBy?->id,
+            'skippedBy' => $link->skippedBy === null ? null : $names->nameOf($link->skippedBy) ?? 'Someone who is gone',
             'skipReason' => $link->skipReason,
         ], fn (mixed $itemValue) => $itemValue !== null));
     }

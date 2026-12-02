@@ -80,7 +80,7 @@ final class TaskFixturesTest extends TestCase
         $this->journal->run(new FinishTaskCommand($this->tasks->taskCalled('Design')->id, 1, 'Done.'));
 
         $this->tasks->withTask('Build', fn (TestTask $task) => $task->assertWait('Design', isSatisfied: true))
-            ->withTask('Ship', fn (TestTask $task) => $task->assertWait('Design', isSatisfied: true, isWaived: true));
+            ->withTask('Ship', fn (TestTask $task) => $task->assertWait('Design', isSatisfied: true, isSkipped: true));
     }
 
     public function test_a_task_in_a_state_stands_in_it_with_no_run_and_the_owner_as_creator(): void

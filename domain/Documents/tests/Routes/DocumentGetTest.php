@@ -54,6 +54,15 @@ final class DocumentGetTest extends GuardedRouteEntryTestCase
                 ->etc());
     }
 
+    public function test_a_document_it_cannot_read_answers_not_found_instead_of_sending_it_back_to_itself(): void
+    {
+        $this->arrangedCall();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('documents.document', ['document' => 99]))
+            ->assertNotFound();
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(DocumentsDomain::class);

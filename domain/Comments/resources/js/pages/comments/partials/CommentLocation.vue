@@ -3,6 +3,7 @@ import { Link, router } from "@inertiajs/vue3";
 import { onMounted, ref, watch } from "vue";
 import type { RecordCommentLocation, TextCommentLocation } from "@generated/types/comments";
 import Button from "@library/Button";
+import { useHostProp } from "@library/hostProp";
 import SwitchItem from "@library/SwitchItem";
 import CommentSource from "./CommentSource.vue";
 
@@ -21,6 +22,7 @@ type Loaded =
     | { state: "found"; place: RecordCommentLocation | TextCommentLocation };
 
 const loaded = ref<Loaded>({ state: "loading" });
+const hostProp = useHostProp();
 
 // The page answers the location it was asked for beside the record.
 watch(
@@ -34,7 +36,7 @@ watch(
 
 onMounted(() => {
     router.reload({
-        only: ["page"],
+        only: [hostProp],
         data: { commentLocation: props.commentId },
         onError: (errors) => {
             loaded.value = { state: "unavailable", message: Object.values(errors)[0] ?? "it could not be read" };

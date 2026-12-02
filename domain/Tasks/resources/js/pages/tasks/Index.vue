@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { provideHostProp } from "@library/hostProp";
 import { Link, setLayoutProps } from "@inertiajs/vue3";
 import Button from "@library/Button";
 import ChipButton from "@library/ChipButton";
@@ -30,6 +31,8 @@ const props = defineProps<{
 }>();
 const { visit } = useListQuery();
 provideRecordQuery(["reader"]);
+// The reader is what a form drawn in it changes, such as a task's waits: it reloads after one sends.
+provideHostProp("reader");
 
 setLayoutProps({ title: "Tasks" });
 

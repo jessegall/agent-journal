@@ -10,6 +10,7 @@ import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
 import StateBadge from "@library/StateBadge";
 import { useListQuery } from "@library/useListQuery";
+import { provideHostProp } from "@library/hostProp";
 import { provideRecordQuery } from "@library/useRecordQuery";
 import {
     createDocument,
@@ -36,6 +37,8 @@ const props = defineProps<{
 }>();
 const { visit } = useListQuery();
 provideRecordQuery(["record"]);
+// The record is what a form or a comment drawn in it changes or reads: it reloads after one sends.
+provideHostProp("record");
 
 setLayoutProps({ title: "Documents" });
 

@@ -76,55 +76,58 @@ function cancelChange(change: string): void {
 
 <template>
     <SettingRow :title="agent.name" :hint="agent.line" data-project-agent>
-        <div class="flex items-center gap-2">
-            <template v-if="agent.waitingChangeId">
-                <Button size="small" variant="bordered" data-cancel-change @click="cancelChange(agent.waitingChangeId)"
-                    >Cancel change</Button
-                >
-            </template>
-            <template v-if="agent.canMoveHere">
-                <Button size="small" variant="bordered" data-move-here @click="moveHere">Work here</Button>
-            </template>
-            <SegmentedControl
-                :model-value="agent.access"
-                :label="`${agent.name}: ${projectLabel}`"
-                :items="choices"
-                :data-project-grant="agent.id"
-                @update:model-value="setAccess"
-            />
-            <template v-if="allowsWorktrees && agent.access !== 'off'">
+        <!-- The controls, the worktree note and the writes warning stack in one column that wraps within the row. -->
+        <div class="flex max-w-md flex-col items-end gap-1">
+            <div class="flex items-center gap-2">
+                <template v-if="agent.waitingChangeId">
+                    <Button size="small" variant="bordered" data-cancel-change @click="cancelChange(agent.waitingChangeId)"
+                        >Cancel change</Button
+                    >
+                </template>
+                <template v-if="agent.canMoveHere">
+                    <Button size="small" variant="bordered" data-move-here @click="moveHere">Work here</Button>
+                </template>
                 <SegmentedControl
-                    :model-value="agent.mode"
-                    :label="`${agent.name}: where in ${projectLabel}`"
-                    :items="MODES"
-                    :data-project-mode="agent.id"
-                    @update:model-value="setMode"
+                    :model-value="agent.access"
+                    :label="`${agent.name}: ${projectLabel}`"
+                    :items="choices"
+                    :data-project-grant="agent.id"
+                    @update:model-value="setAccess"
                 />
+                <template v-if="allowsWorktrees && agent.access !== 'off'">
+                    <SegmentedControl
+                        :model-value="agent.mode"
+                        :label="`${agent.name}: where in ${projectLabel}`"
+                        :items="MODES"
+                        :data-project-mode="agent.id"
+                        @update:model-value="setMode"
+                    />
+                </template>
+            </div>
+            <template v-if="agent.mode === 'worktree' && agent.access !== 'off'">
+                <p class="text-small text-text-3" data-worktree-note>
+                    {{
+                        agent.access === "writable"
+                            ? "Its worktree shares the repository: it can change branches and Git settings for all of it."
+                            : "Its worktree shares the repository's history and settings, read only."
+                    }}
+                </p>
+            </template>
+            <template v-if="askingWrites">
+                <div
+                    role="alertdialog"
+                    aria-label="Allow writes"
+                    class="flex flex-wrap items-center justify-end gap-2"
+                    data-writes-warning
+                    @keydown.escape.prevent="askingWrites = false"
+                >
+                    <span class="text-small text-text-2"
+                        >{{ agent.name }} can then change the live folder, its Git hooks, branches and Git settings.</span
+                    >
+                    <Button variant="bordered" size="small" @click="askingWrites = false">Cancel</Button>
+                    <Button variant="danger" size="small" data-allow-writes @click="allowWrites">Allow writes</Button>
+                </div>
             </template>
         </div>
-        <template v-if="agent.mode === 'worktree' && agent.access !== 'off'">
-            <p class="mt-1 text-small text-text-3" data-worktree-note>
-                {{
-                    agent.access === "writable"
-                        ? "Its worktree shares the repository: it can change branches and Git settings for all of it."
-                        : "Its worktree shares the repository's history and settings, read only."
-                }}
-            </p>
-        </template>
-        <template v-if="askingWrites">
-            <div
-                role="alertdialog"
-                aria-label="Allow writes"
-                class="mt-2 flex flex-wrap items-center gap-2"
-                data-writes-warning
-                @keydown.escape.prevent="askingWrites = false"
-            >
-                <span class="text-small text-text-2"
-                    >{{ agent.name }} can then change the live folder, its Git hooks, branches and Git settings.</span
-                >
-                <Button variant="bordered" size="small" @click="askingWrites = false">Cancel</Button>
-                <Button variant="danger" size="small" data-allow-writes @click="allowWrites">Allow writes</Button>
-            </div>
-        </template>
     </SettingRow>
 </template>

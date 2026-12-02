@@ -17,7 +17,7 @@ use Tests\Support\Seeding\TestJournal;
 /**
  * The owner skips the wait of a task on another task, with a reason.
  */
-#[TestsRoute('POST', 'tasks.waive-wait')]
+#[TestsRoute('POST', 'tasks.skip-wait')]
 final class SkipWaitPostTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array

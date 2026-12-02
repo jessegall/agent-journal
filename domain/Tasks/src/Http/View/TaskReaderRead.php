@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\View;
 
 use App\Access\Contracts\CurrentAuthorizer;
+use App\Actors\Contracts\ActorLabels;
 use App\Agents\Enums\AccessType;
 use App\CommandRules\Enums\ReadView;
 use App\Records\Contracts\RecordHolderLabel;
@@ -51,6 +52,7 @@ final readonly class TaskReaderRead
         private CommentResolver $comments,
         private TaskWaitResolver $waits,
         private CurrentAuthorizer $authorizer,
+        private ActorLabels $labels,
     ) {}
 
     public function read(string $taskId, TaskRequest $input): TaskReaderData
@@ -62,9 +64,16 @@ final readonly class TaskReaderRead
             $this->holders->labelOf(new RecordIdentity(Task::linkType(), $taskId)),
             $this->logsOf($input, $taskId),
             $this->proofsOf($input, $taskId),
-            TaskWaitsData::ofWaits($this->waits->waitsOf($taskId)),
+            $this->waitsOf($taskId),
             $input->isAskingForWaits() ? $this->waitActionsOf($input, $taskId) : Optional::create(),
         );
+    }
+
+    private function waitsOf(string $taskId): TaskWaitsData
+    {
+        $waits = $this->waits->waitsOf($taskId);
+
+        return TaskWaitsData::ofWaits($waits, $this->labels->labelsFor($waits->skippers()));
     }
 
     private function logsOf(TaskRequest $input, string $taskId): TaskLogsData|Optional
@@ -186,6 +195,7 @@ final readonly class TaskReaderRead
             'canStart' => $offersStart && $startReason === null,
             'canBlock' => $canEditRun && $task->status === TaskStatus::Started,
             'canCancel' => $canEditRun && ! $task->status->hasEnded(),
+            'canFinish' => $canEditRun && $task->status === TaskStatus::Started,
             'runNumber' => $task->run_number,
             'startReason' => $startReason,
         ], fn (mixed $actionValue) => $actionValue !== null));

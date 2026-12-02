@@ -23,8 +23,7 @@ const waits = {
             title: "Check records",
             status: "open",
             skippedAt: "2026-11-22T10:00:00+00:00",
-            skippedByType: "user",
-            skippedById: "owner",
+            skippedBy: "Owner",
             skipReason: "Done by hand.",
         },
     ],
@@ -51,7 +50,7 @@ describe("TaskWaitsTab", () => {
 
         expect(items[1].text()).toContain("A prerequisite you cannot see");
         expect(items[1].find("a").exists()).toBe(false);
-        expect(items[2].text()).toContain("Waived by user owner");
+        expect(items[2].text()).toContain("Skipped by Owner");
         expect(items[2].text()).toContain("Done by hand.");
     });
 
@@ -69,7 +68,7 @@ describe("TaskWaitsTab", () => {
 });
 
 describe("TaskWaitsTab changes", () => {
-    it("offers no change to a caller the domain gives none, and Add, Remove and Waive to an editor", () => {
+    it("offers no change to a caller the domain gives none, and Add, Remove and Skip to an editor", () => {
         const reader = mount(TaskWaitsTab, { props: { waits, actions: undefined, number: "31" } });
         expect(reader.findAll("button").map((button) => button.text())).not.toContain("Add prerequisite");
 
@@ -79,6 +78,6 @@ describe("TaskWaitsTab changes", () => {
         const labels = editor.findAll("button").map((button) => button.text());
         expect(labels).toContain("Add prerequisite");
         expect(labels).toContain("Remove");
-        expect(labels).toContain("Waive");
+        expect(labels).toContain("Skip");
     });
 });

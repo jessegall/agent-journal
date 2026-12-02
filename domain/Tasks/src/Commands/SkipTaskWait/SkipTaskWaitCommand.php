@@ -15,7 +15,7 @@ use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
- * Waives a task's wait on another with the reason it no longer has to wait, for whoever may resolve the waiting task.
+ * Skips a task's wait on another with the reason it no longer has to wait, for whoever may resolve the waiting task.
  *
  * @extends Command<null>
  */

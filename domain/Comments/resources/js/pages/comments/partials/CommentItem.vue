@@ -8,8 +8,8 @@ import { dateTime } from "@library/format";
 import { computed } from "vue";
 
 /**
- * One comment in a list: who left it and when, what it is about, and its text. A whole-record comment offers to open
- * its record; a text comment names its version and lines, says when that version is older, and opens its place.
+ * One comment in a list: who left it and when, what it is about, and its text. A whole-record comment says so, as the
+ * list sits on its record; a text comment names its version and lines, says when that version is older, and opens its place.
  */
 const props = defineProps<{
     item: RecordCommentView | TextCommentView;
@@ -33,9 +33,7 @@ const author = computed(() =>
         </p>
         <SwitchItem :item="item" by="type">
             <template #record>
-                <TextLink class="self-start text-small" @click="$emit('open', comment.id)">
-                    On the whole record: open record
-                </TextLink>
+                <p class="text-small text-text-3">On the whole record</p>
             </template>
             <template #text="{ item: text }">
                 <TextLink class="self-start text-small" @click="$emit('open', comment.id)">
