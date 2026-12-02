@@ -46,6 +46,7 @@ start_part() {
     local key="$1"
     local scope="$CONTROL/part-$key"
     local work="$STATE/work/$key"
+    check_control
     take_lock
     mkdir "$scope" || refuse "the scope exists already: a key is never reused"
     exec 9< "$scope"
@@ -53,6 +54,11 @@ start_part() {
     exec 8>&-
     prepare_pumps "$work"
     run_child "$key" "$work"
+}
+
+# Without a delegated control cgroup nothing could hold the part's processes, so no part starts.
+check_control() {
+    [ -f "$CONTROL/cgroup.procs" ] || refuse "the control folder is no delegated cgroup"
 }
 
 take_lock() {

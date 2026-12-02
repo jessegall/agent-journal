@@ -34,6 +34,9 @@ return [
         'dynamic_words' => 'Write the line without words only known when it runs.',
         'output_hidden' => 'Its output would be hidden.',
         'run_unpiped' => 'Run it unpiped and read its stored output.',
+        'container_unsupported' => 'Your own container runs no pipe, background command, process substitution, here '
+            .'document or NUL byte.',
+        'run_each_alone' => 'Run each command on its own and read its stored output by its number.',
         'disk_full' => 'The output disk is full.',
         'disk_unknown' => 'The output disk does not say how much room it has, so a command that can outlast your wait does not start.',
         'free_disk' => 'Free space on the output disk, then run it again.',

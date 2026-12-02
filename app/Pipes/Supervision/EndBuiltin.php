@@ -25,7 +25,8 @@ final readonly class EndBuiltin implements Pipe
             OutputStream::Stderr->value => $ended->stderr,
         ];
 
-        foreach (array_filter($printed) as $stream => $bytes) {
+        // A stream holding just "0" is output too; a plain filter would take it for nothing.
+        foreach (array_filter($printed, fn (string $bytes) => $bytes !== '') as $stream => $bytes) {
             $events->output($queued->part, OutputStream::from($stream), $bytes);
         }
 

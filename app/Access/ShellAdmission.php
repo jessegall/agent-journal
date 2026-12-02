@@ -9,6 +9,7 @@ use App\Access\Exceptions\ClassificationUnavailable;
 use App\Access\Values\Admission;
 use App\Access\Values\AdmittedRun;
 use App\Access\Values\ClassFact;
+use App\Access\Values\ShellNode;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandClassifier;
@@ -91,8 +92,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         if ($this->currentProject->selection()->isForUnassignedAgent()) {
             $sessionId = $this->stack->target()->sessionId;
 
-            if (! $this->sessionPolicies->isFrozenFor($sessionId)
-                || ! $this->sessionPolicies->policyFor($sessionId)->runsInOwnContainer()) {
+            if (! $this->runsInOwnContainer($sessionId)) {
                 return $this->refused(
                     AdmissionRefusalCode::RunnerUnavailable,
                     $tree,
@@ -153,7 +153,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ExecutionContext $context,
         ActorReference $actor,
     ): AdmissionRefusal|null {
-        $unknown = $this->unknownRefusal($tree, $classification, $context);
+        $unknown = $this->unknownRefusal($tree, $classification, $context) ?? $this->containerRefusal($tree);
 
         if ($unknown !== null) {
             return $unknown;
@@ -470,6 +470,39 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             $tree->source,
             $stored->working_folder,
         );
+    }
+
+    /**
+     * A line for an agent's own container is refused whole when any node of its tree is one the container's exec
+     * cannot supervise, nested ones included, before any part of it starts.
+     */
+    private function containerRefusal(ShellTree $tree): AdmissionRefusal|null
+    {
+        if (! $this->stack->isAgentCall() || ! $this->runsInOwnContainer($this->stack->target()->sessionId)) {
+            return null;
+        }
+
+        $unsupported = array_filter(
+            $tree->nodes,
+            fn (ShellNode $node) => $node->type->isUnsupervisedInContainer(),
+        );
+
+        if ($unsupported === [] && ! str_contains($tree->source, "\0")) {
+            return null;
+        }
+
+        return $this->refusal(
+            AdmissionRefusalCode::SyntaxUnsupported,
+            $tree,
+            AgentText::of('core.shell.container_unsupported'),
+            AgentText::of('core.shell.run_each_alone'),
+        );
+    }
+
+    private function runsInOwnContainer(string $sessionId): bool
+    {
+        return $this->sessionPolicies->isFrozenFor($sessionId)
+            && $this->sessionPolicies->policyFor($sessionId)->runsInOwnContainer();
     }
 
     private function refusal(

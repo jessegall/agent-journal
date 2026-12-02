@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Docker\Contracts;
 
+use App\Docker\Data\ExecInspection;
+use App\Docker\ExecConnection;
 use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
+use App\Docker\Values\PartControllerTarget;
 
 /**
  * The journal's way to Docker: it builds the images agents run on, and starts and stops their containers.
@@ -56,4 +59,20 @@ interface DockerService
      * Removes the container of the id, stopping it first when it still runs.
      */
     public function removeContainer(string $containerId): void;
+
+    /**
+     * Makes, without starting it, the exec of the part controller in the target's container, run as root with no
+     * terminal, no input and a fixed environment; the exec's id.
+     */
+    public function createController(PartControllerTarget $target): string;
+
+    /**
+     * Sends the start of the exec on its own connection; the caller awaits the daemon's upgrade apart from it.
+     */
+    public function attachExec(string $execId): ExecConnection;
+
+    /**
+     * What the daemon says of the exec now.
+     */
+    public function inspectExec(string $execId): ExecInspection;
 }

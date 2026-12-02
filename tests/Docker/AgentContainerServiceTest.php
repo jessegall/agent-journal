@@ -29,9 +29,10 @@ final class AgentContainerServiceTest extends DockerTestCase
     private const string SKILL = 'journal-test-skill';
 
     /**
-     * The exit code of curl when the journal refuses the call: the agent has no session yet, so its token is refused.
+     * The hook's exit when the journal refuses a moment other than a tool call: the agent has no session yet, so its
+     * token is refused, and the hook fails without blocking.
      */
-    private const int REFUSED_BY_THE_JOURNAL = 22;
+    private const int REFUSED_BY_THE_JOURNAL = 1;
 
     private string $account;
 
