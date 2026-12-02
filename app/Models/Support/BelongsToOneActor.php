@@ -48,6 +48,18 @@ trait BelongsToOneActor
     }
 
     /**
+     * The actor the row was made by and belongs to, or the system actor for a row nobody's.
+     */
+    public function author(): ActorReference
+    {
+        if ($this->getAttribute('actor_type') === null || $this->getAttribute('actor_id') === null) {
+            return ActorReference::system();
+        }
+
+        return $this->owningActor();
+    }
+
+    /**
      * The actor the row belongs to, once it was given to one.
      */
     public function owningActor(): ActorReference

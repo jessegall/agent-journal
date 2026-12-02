@@ -39,6 +39,7 @@ use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Exceptions\RunNotWatched;
 use App\Projects\Contracts\ProjectOwned;
 use App\Reads\Data\RelationRead;
+use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
@@ -102,7 +103,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class ProcessRun extends JournalModel implements ProjectOwned, ReadableModel
+final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwned, ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;

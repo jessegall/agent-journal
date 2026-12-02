@@ -80,18 +80,6 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     // ----------[ Constructors ]----------
 
     /**
-     * The actor the run was started for, or the system actor for a run nobody follows.
-     */
-    public function author(): ActorReference
-    {
-        if ($this->actor_type === null || $this->actor_id === null) {
-            return ActorReference::system();
-        }
-
-        return ActorReference::fromStored($this->actor_type, $this->actor_id);
-    }
-
-    /**
      * The runs this actor follows, within a read already across owners.
      *
      * @param  Builder<self>  $query

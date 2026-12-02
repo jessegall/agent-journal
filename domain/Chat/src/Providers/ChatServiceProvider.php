@@ -9,6 +9,7 @@ use App\Access\Data\ReadEntitlement;
 use App\Inboxes\Contracts\InboxMemberPolicies;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Inboxes\Contracts\InboxParticipationEnding;
+use App\Models\Runs\ProcessRun;
 use App\Notifications\Contracts\NotificationTargets;
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
 use App\Providers\TypeScriptServiceProvider;
@@ -69,7 +70,7 @@ final class ChatServiceProvider extends ServiceProvider
         NotificationTargets $notificationTargets,
         DockRegistrationContract $docks,
     ): void {
-        $docks->register(RunDockableProvider::DOCK_TYPE, DockedRun::class, RunDockableProvider::class);
+        $docks->register(ProcessRun::linkType(), DockedRun::class, RunDockableProvider::class);
         $docks->register(OutputDockableProvider::DOCK_TYPE, DockedOutput::class, OutputDockableProvider::class);
         $members->allow(MessagePinPolicy::class);
         $memberRoutes->open('chat.');
