@@ -7,7 +7,7 @@ namespace App\Support\Eloquent;
 use App\States\Contracts\Events\Event;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\Contracts\EventSource;
-use App\Support\Exceptions\RowWriteRefused;
+use App\Support\Eloquent\Exceptions\RowWriteRefused;
 use App\Support\Reads\Contracts\RowCapture;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;

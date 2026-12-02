@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Exceptions;
+namespace App\Processes\Exceptions;
 
 use App\Api\Exceptions\CommandStopped;
 

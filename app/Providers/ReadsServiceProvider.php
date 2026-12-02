@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Mcp\Concerns\Linkable;
+use App\Providers\Exceptions\ReadPolicyMissing;
 use App\Records\Contracts\ReadableModel;
-use App\Support\Exceptions\ReadPolicyMissing;
 use App\Support\Reads\Contracts\ReadLog as ReadLogContract;
 use App\Support\Reads\Contracts\ReadMeter as ReadMeterContract;
 use App\Support\Reads\ReadLog;

@@ -12,7 +12,7 @@ use App\Records\Exceptions\NumberLimitReached;
 use App\Records\Models\GlobalGroup;
 use App\Records\Models\NumberGroup;
 use App\Records\Numbers\LockingNumberAllocator;
-use App\Support\Exceptions\NumberChanged;
+use App\Support\Eloquent\Exceptions\NumberChanged;
 use App\Support\StackOperationDeadline;
 use Domain\Rules\RulesDomain;
 use Domain\Rules\Tests\TestCase;

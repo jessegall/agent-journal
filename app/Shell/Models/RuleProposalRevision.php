@@ -6,6 +6,7 @@ namespace App\Shell\Models;
 
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
+use App\Processes\Exceptions\RevisionImmutable;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Data\CommandRule;
 use App\Shell\Data\ProposedRule;
@@ -13,7 +14,6 @@ use App\Shell\Data\RuleExample;
 use App\Support\ActorReference;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Exceptions\RevisionImmutable;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

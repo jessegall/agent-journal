@@ -7,7 +7,7 @@ namespace App\Support\Types;
 use App\Actors\Contracts\Actor;
 use App\Support\ClientDeclarations;
 use App\Support\DomainRegistry;
-use App\Support\Exceptions\TypeOwnerRepeated;
+use App\Support\Types\Exceptions\TypeOwnerRepeated;
 use Illuminate\Support\Str;
 
 /**

@@ -6,10 +6,10 @@ namespace App\Http\Middleware\Web;
 
 use App\Access\Data\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
+use App\Http\Exceptions\ProjectUnavailable;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\CurrentProject;
 use App\Projects\Data\ProjectSelection;
-use App\Support\Exceptions\ProjectUnavailable;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

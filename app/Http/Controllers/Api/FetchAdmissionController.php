@@ -9,9 +9,9 @@ use App\Api\Processes\AdmissionAlreadyStarted;
 use App\Api\Processes\AdmissionFetched;
 use App\Api\Processes\FetchAdmissionPayload;
 use App\Api\Processes\StartableAdmission;
+use App\Http\Exceptions\RunAdmissionStale;
 use App\Processes\Models\ProcessRun;
 use App\Processes\RunnerCapability;
-use App\Support\Exceptions\RunAdmissionStale;
 use App\Support\StackTransaction;
 use Illuminate\Container\Attributes\Config;
 

@@ -9,8 +9,8 @@ use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\Support\Decisions\Contracts\Answer;
 use App\Support\Decisions\Enums\SimpleAnswer;
-use App\Support\Exceptions\NoRefusalReason;
-use App\Support\Exceptions\NoReplacementLine;
+use App\Support\Decisions\Exceptions\NoRefusalReason;
+use App\Support\Decisions\Exceptions\NoReplacementLine;
 
 /**
  * A state's decision on one hook: a deny, a rewrite, or a delegate that hands the hook to the state below. The allow

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Pipes\Run;
 
 use App\Bus\Contracts\Pipe;
-use App\Support\Exceptions\AdmittedPlanChanged;
+use App\Processes\Exceptions\AdmittedPlanChanged;
 use App\Support\Run\FetchedAdmission;
 
 /**

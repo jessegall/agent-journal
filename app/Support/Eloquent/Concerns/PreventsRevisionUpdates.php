@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent\Concerns;
 
-use App\Support\Exceptions\ProfileRevisionImmutable;
+use App\Support\Eloquent\Exceptions\ProfileRevisionImmutable;
 
 /**
  * Keeps an appended profile revision immutable.

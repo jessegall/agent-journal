@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Exceptions;
+namespace App\Support\Decisions\Exceptions;
 
 use LogicException;
 

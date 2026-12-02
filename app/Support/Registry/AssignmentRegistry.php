@@ -23,11 +23,11 @@ use App\Assignments\Exceptions\AssignmentProviderInvalid;
 use App\Assignments\Exceptions\AssignmentTypeInternal;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Records\LinkTypeRegistry;
-use App\Support\Exceptions\AssignmentTypeRepeated;
-use App\Support\Exceptions\AutoAssignmentDeclarationRefused;
 use App\Support\RecordIdentity;
 use App\Support\Reflector;
 use App\Support\Registry;
+use App\Support\Registry\Exceptions\AssignmentTypeRepeated;
+use App\Support\Registry\Exceptions\AutoAssignmentDeclarationRefused;
 use Illuminate\Container\Container;
 
 /**

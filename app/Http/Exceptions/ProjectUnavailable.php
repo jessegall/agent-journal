@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Exceptions;
+namespace App\Http\Exceptions;
 
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;

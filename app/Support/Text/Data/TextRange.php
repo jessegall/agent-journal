@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Support\Text\Data;
 
 use App\Records\Enums\TextAnchorType;
-use App\Support\Exceptions\AnchorMismatch;
-use App\Support\Exceptions\InvalidTextRange;
+use App\Support\Text\Exceptions\AnchorMismatch;
+use App\Support\Text\Exceptions\InvalidTextRange;
 use Spatie\LaravelData\Dto;
 
 /**

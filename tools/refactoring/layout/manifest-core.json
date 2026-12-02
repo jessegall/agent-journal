@@ -34075,10 +34075,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c3c1aaa4255b704208ea84ffd3d0f0978ad5b15d",
-        "old_path": "app/Support/Exceptions/AdmissionAnswerUnknown.php",
-        "old_class": "App\\Support\\Exceptions\\AdmissionAnswerUnknown",
-        "final_path": "app/Support/Exceptions/AdmissionAnswerUnknown.php",
-        "final_class": "App\\Support\\Exceptions\\AdmissionAnswerUnknown",
+        "old_path": "app/Support/Run/Exceptions/AdmissionAnswerUnknown.php",
+        "old_class": "App\\Support\\Run\\Exceptions\\AdmissionAnswerUnknown",
+        "final_path": "app/Support/Run/Exceptions/AdmissionAnswerUnknown.php",
+        "final_class": "App\\Support\\Run\\Exceptions\\AdmissionAnswerUnknown",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -34113,10 +34113,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ba0327e63a1a71add5fff69092c76d0134547b2b",
-        "old_path": "app/Support/Exceptions/AdmittedPlanChanged.php",
-        "old_class": "App\\Support\\Exceptions\\AdmittedPlanChanged",
-        "final_path": "app/Support/Exceptions/AdmittedPlanChanged.php",
-        "final_class": "App\\Support\\Exceptions\\AdmittedPlanChanged",
+        "old_path": "app/Processes/Exceptions/AdmittedPlanChanged.php",
+        "old_class": "App\\Processes\\Exceptions\\AdmittedPlanChanged",
+        "final_path": "app/Processes/Exceptions/AdmittedPlanChanged.php",
+        "final_class": "App\\Processes\\Exceptions\\AdmittedPlanChanged",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -34303,10 +34303,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "022497fc1d70df33fcd06603da8354504e723345",
-        "old_path": "app/Support/Exceptions/AnchorMismatch.php",
-        "old_class": "App\\Support\\Exceptions\\AnchorMismatch",
-        "final_path": "app/Support/Exceptions/AnchorMismatch.php",
-        "final_class": "App\\Support\\Exceptions\\AnchorMismatch",
+        "old_path": "app/Support/Text/Exceptions/AnchorMismatch.php",
+        "old_class": "App\\Support\\Text\\Exceptions\\AnchorMismatch",
+        "final_path": "app/Support/Text/Exceptions/AnchorMismatch.php",
+        "final_class": "App\\Support\\Text\\Exceptions\\AnchorMismatch",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -34645,10 +34645,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "3cc36067f9a3acd8a823e51b897a1b11d362dc9f",
-        "old_path": "app/Support/Exceptions/AssignmentTypeRepeated.php",
-        "old_class": "App\\Support\\Exceptions\\AssignmentTypeRepeated",
-        "final_path": "app/Support/Exceptions/AssignmentTypeRepeated.php",
-        "final_class": "App\\Support\\Exceptions\\AssignmentTypeRepeated",
+        "old_path": "app/Support/Registry/Exceptions/AssignmentTypeRepeated.php",
+        "old_class": "App\\Support\\Registry\\Exceptions\\AssignmentTypeRepeated",
+        "final_path": "app/Support/Registry/Exceptions/AssignmentTypeRepeated.php",
+        "final_class": "App\\Support\\Registry\\Exceptions\\AssignmentTypeRepeated",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -34778,10 +34778,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a0716cf5d45ca3fa394dc9c983822d2866d9548e",
-        "old_path": "app/Support/Exceptions/AutoAssignmentDeclarationRefused.php",
-        "old_class": "App\\Support\\Exceptions\\AutoAssignmentDeclarationRefused",
-        "final_path": "app/Support/Exceptions/AutoAssignmentDeclarationRefused.php",
-        "final_class": "App\\Support\\Exceptions\\AutoAssignmentDeclarationRefused",
+        "old_path": "app/Support/Registry/Exceptions/AutoAssignmentDeclarationRefused.php",
+        "old_class": "App\\Support\\Registry\\Exceptions\\AutoAssignmentDeclarationRefused",
+        "final_path": "app/Support/Registry/Exceptions/AutoAssignmentDeclarationRefused.php",
+        "final_class": "App\\Support\\Registry\\Exceptions\\AutoAssignmentDeclarationRefused",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38198,10 +38198,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "74247bcda2e49352bfbf27ef3a9d233a439c5a09",
-        "old_path": "app/Support/Exceptions/InvalidBottomState.php",
-        "old_class": "App\\Support\\Exceptions\\InvalidBottomState",
-        "final_path": "app/Support/Exceptions/InvalidBottomState.php",
-        "final_class": "App\\Support\\Exceptions\\InvalidBottomState",
+        "old_path": "app/Support/Storage/Exceptions/InvalidBottomState.php",
+        "old_class": "App\\Support\\Storage\\Exceptions\\InvalidBottomState",
+        "final_path": "app/Support/Storage/Exceptions/InvalidBottomState.php",
+        "final_class": "App\\Support\\Storage\\Exceptions\\InvalidBottomState",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38521,10 +38521,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "0c9d9ee4d4fb77ce69a4023c8da640e8d4fe1559",
-        "old_path": "app/Support/Exceptions/InvalidTextRange.php",
-        "old_class": "App\\Support\\Exceptions\\InvalidTextRange",
-        "final_path": "app/Support/Exceptions/InvalidTextRange.php",
-        "final_class": "App\\Support\\Exceptions\\InvalidTextRange",
+        "old_path": "app/Support/Text/Exceptions/InvalidTextRange.php",
+        "old_class": "App\\Support\\Text\\Exceptions\\InvalidTextRange",
+        "final_path": "app/Support/Text/Exceptions/InvalidTextRange.php",
+        "final_class": "App\\Support\\Text\\Exceptions\\InvalidTextRange",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38654,10 +38654,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "d33778bb18d17d7d5e01f5025991339f8c58bcd9",
-        "old_path": "app/Support/Exceptions/KeyedWriteWithoutReceipt.php",
-        "old_class": "App\\Support\\Exceptions\\KeyedWriteWithoutReceipt",
-        "final_path": "app/Support/Exceptions/KeyedWriteWithoutReceipt.php",
-        "final_class": "App\\Support\\Exceptions\\KeyedWriteWithoutReceipt",
+        "old_path": "app/Http/Exceptions/KeyedWriteWithoutReceipt.php",
+        "old_class": "App\\Http\\Exceptions\\KeyedWriteWithoutReceipt",
+        "final_path": "app/Http/Exceptions/KeyedWriteWithoutReceipt.php",
+        "final_class": "App\\Http\\Exceptions\\KeyedWriteWithoutReceipt",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38730,10 +38730,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "fbd66b4ab225d55b4becd4d9b23c85c5852461f4",
-        "old_path": "app/Support/Exceptions/LineRefused.php",
-        "old_class": "App\\Support\\Exceptions\\LineRefused",
-        "final_path": "app/Support/Exceptions/LineRefused.php",
-        "final_class": "App\\Support\\Exceptions\\LineRefused",
+        "old_path": "app/Http/Exceptions/LineRefused.php",
+        "old_class": "App\\Http\\Exceptions\\LineRefused",
+        "final_path": "app/Http/Exceptions/LineRefused.php",
+        "final_class": "App\\Http\\Exceptions\\LineRefused",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -39338,10 +39338,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "0a98a71a80aaa2b80739bf435f1e5cfadd5177f0",
-        "old_path": "app/Support/Exceptions/NoRefusalReason.php",
-        "old_class": "App\\Support\\Exceptions\\NoRefusalReason",
-        "final_path": "app/Support/Exceptions/NoRefusalReason.php",
-        "final_class": "App\\Support\\Exceptions\\NoRefusalReason",
+        "old_path": "app/Support/Decisions/Exceptions/NoRefusalReason.php",
+        "old_class": "App\\Support\\Decisions\\Exceptions\\NoRefusalReason",
+        "final_path": "app/Support/Decisions/Exceptions/NoRefusalReason.php",
+        "final_class": "App\\Support\\Decisions\\Exceptions\\NoRefusalReason",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -39357,10 +39357,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "121d703783dbca93cd1a3487a121336cf244bfb8",
-        "old_path": "app/Support/Exceptions/NoReplacementLine.php",
-        "old_class": "App\\Support\\Exceptions\\NoReplacementLine",
-        "final_path": "app/Support/Exceptions/NoReplacementLine.php",
-        "final_class": "App\\Support\\Exceptions\\NoReplacementLine",
+        "old_path": "app/Support/Decisions/Exceptions/NoReplacementLine.php",
+        "old_class": "App\\Support\\Decisions\\Exceptions\\NoReplacementLine",
+        "final_path": "app/Support/Decisions/Exceptions/NoReplacementLine.php",
+        "final_class": "App\\Support\\Decisions\\Exceptions\\NoReplacementLine",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -39528,10 +39528,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "74c5a4e75642569408fdb6f79806004672df85a2",
-        "old_path": "app/Support/Exceptions/NumberChanged.php",
-        "old_class": "App\\Support\\Exceptions\\NumberChanged",
-        "final_path": "app/Support/Exceptions/NumberChanged.php",
-        "final_class": "App\\Support\\Exceptions\\NumberChanged",
+        "old_path": "app/Support/Eloquent/Exceptions/NumberChanged.php",
+        "old_class": "App\\Support\\Eloquent\\Exceptions\\NumberChanged",
+        "final_path": "app/Support/Eloquent/Exceptions/NumberChanged.php",
+        "final_class": "App\\Support\\Eloquent\\Exceptions\\NumberChanged",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -40098,10 +40098,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a2e3a75709fa38867002250bf18ea8f0fbecbe40",
-        "old_path": "app/Support/Exceptions/ProfileRevisionImmutable.php",
-        "old_class": "App\\Support\\Exceptions\\ProfileRevisionImmutable",
-        "final_path": "app/Support/Exceptions/ProfileRevisionImmutable.php",
-        "final_class": "App\\Support\\Exceptions\\ProfileRevisionImmutable",
+        "old_path": "app/Support/Eloquent/Exceptions/ProfileRevisionImmutable.php",
+        "old_class": "App\\Support\\Eloquent\\Exceptions\\ProfileRevisionImmutable",
+        "final_path": "app/Support/Eloquent/Exceptions/ProfileRevisionImmutable.php",
+        "final_class": "App\\Support\\Eloquent\\Exceptions\\ProfileRevisionImmutable",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -40383,10 +40383,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "eeca82649cba6366381ef2e2269e9a1b6df8b205",
-        "old_path": "app/Support/Exceptions/ReadPolicyMissing.php",
-        "old_class": "App\\Support\\Exceptions\\ReadPolicyMissing",
-        "final_path": "app/Support/Exceptions/ReadPolicyMissing.php",
-        "final_class": "App\\Support\\Exceptions\\ReadPolicyMissing",
+        "old_path": "app/Providers/Exceptions/ReadPolicyMissing.php",
+        "old_class": "App\\Providers\\Exceptions\\ReadPolicyMissing",
+        "final_path": "app/Providers/Exceptions/ReadPolicyMissing.php",
+        "final_class": "App\\Providers\\Exceptions\\ReadPolicyMissing",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -40915,10 +40915,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "1cf53343a82d72f82dd357ade7e74fab4a7c4c90",
-        "old_path": "app/Support/Exceptions/RevisionImmutable.php",
-        "old_class": "App\\Support\\Exceptions\\RevisionImmutable",
-        "final_path": "app/Support/Exceptions/RevisionImmutable.php",
-        "final_class": "App\\Support\\Exceptions\\RevisionImmutable",
+        "old_path": "app/Processes/Exceptions/RevisionImmutable.php",
+        "old_class": "App\\Processes\\Exceptions\\RevisionImmutable",
+        "final_path": "app/Processes/Exceptions/RevisionImmutable.php",
+        "final_class": "App\\Processes\\Exceptions\\RevisionImmutable",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -40934,10 +40934,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "0c2d70f89e5966b5094358f88ddbffbe4f555426",
-        "old_path": "app/Support/Exceptions/RowWriteRefused.php",
-        "old_class": "App\\Support\\Exceptions\\RowWriteRefused",
-        "final_path": "app/Support/Exceptions/RowWriteRefused.php",
-        "final_class": "App\\Support\\Exceptions\\RowWriteRefused",
+        "old_path": "app/Support/Eloquent/Exceptions/RowWriteRefused.php",
+        "old_class": "App\\Support\\Eloquent\\Exceptions\\RowWriteRefused",
+        "final_path": "app/Support/Eloquent/Exceptions/RowWriteRefused.php",
+        "final_class": "App\\Support\\Eloquent\\Exceptions\\RowWriteRefused",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -40991,10 +40991,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "e140af458d1b8bf0f1ccb6ff396d98d33d578997",
-        "old_path": "app/Support/Exceptions/RunAdmissionStale.php",
-        "old_class": "App\\Support\\Exceptions\\RunAdmissionStale",
-        "final_path": "app/Support/Exceptions/RunAdmissionStale.php",
-        "final_class": "App\\Support\\Exceptions\\RunAdmissionStale",
+        "old_path": "app/Http/Exceptions/RunAdmissionStale.php",
+        "old_class": "App\\Http\\Exceptions\\RunAdmissionStale",
+        "final_path": "app/Http/Exceptions/RunAdmissionStale.php",
+        "final_class": "App\\Http\\Exceptions\\RunAdmissionStale",
         "status": "stay",
         "kind": "class",
         "generator": {

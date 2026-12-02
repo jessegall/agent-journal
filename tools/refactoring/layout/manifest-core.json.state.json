@@ -1418,7 +1418,7 @@
             "result": "23869835a0a17ba1171d846fde45719df9a1dc31",
             "move": "batch"
         },
-        "app/Support/Exceptions/LineRefused.php": {
+        "app/Http/Exceptions/LineRefused.php": {
             "prior": "fbd66b4ab225d55b4becd4d9b23c85c5852461f4",
             "result": "56e135ce3605bd3880304e3055cec1e686cc1e9f",
             "move": "batch"
