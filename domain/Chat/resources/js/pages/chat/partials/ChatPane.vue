@@ -422,27 +422,28 @@ watch(isShown, readOnOpen);
                         :class="isEmptyChat ? 'mt-auto' : 'flex-1'"
                         data-chat-shown
                     >
-                        <MessageList
-                            v-if="!isEmptyChat"
-                            :key="conversation.inboxId"
-                            :runs="runs"
-                            :entries="timeline.entries.value"
-                            :has-older="timeline.hasOlder.value"
-                            :pending="pending"
-                            :refused="refused"
-                            :viewer="conversation.viewer"
-                            :participants="conversation.participants"
-                            :conversation-prop="protectedProp"
-                            :inbox-id="conversation.inboxId"
-                            :start-wait="startWait"
-                            :addressee-name="selected?.name ?? 'the chat'"
-                            @reply="(target) => (replyingTo = target)"
-                            @older="timeline.loadOlder"
-                            @check-again="(intent) => owner?.retry(intent, protectedProp)"
-                            @restore="(intentKey) => owner?.restore(intentKey)"
-                            @discard="(intentKey) => owner?.discardRecovery(intentKey)"
-                            @open-record="openRecord"
-                        />
+                        <template v-if="!isEmptyChat">
+                            <MessageList
+                                :key="conversation.inboxId"
+                                :runs="runs"
+                                :entries="timeline.entries.value"
+                                :has-older="timeline.hasOlder.value"
+                                :pending="pending"
+                                :refused="refused"
+                                :viewer="conversation.viewer"
+                                :participants="conversation.participants"
+                                :conversation-prop="protectedProp"
+                                :inbox-id="conversation.inboxId"
+                                :start-wait="startWait"
+                                :addressee-name="selected?.name ?? 'the chat'"
+                                @reply="(target) => (replyingTo = target)"
+                                @older="timeline.loadOlder"
+                                @check-again="(intent) => owner?.retry(intent, protectedProp)"
+                                @restore="(intentKey) => owner?.restore(intentKey)"
+                                @discard="(intentKey) => owner?.discardRecovery(intentKey)"
+                                @open-record="openRecord"
+                            />
+                        </template>
                         <template v-if="openedRecord !== null">
                             <RecordPanel :card="openedRecord" @close="closeRecord" />
                         </template>
@@ -468,20 +469,21 @@ watch(isShown, readOnOpen);
                     </div>
                 </Transition>
                 <!-- While the start's steps play they stand alone; the composer comes once the start is done. -->
-                <Composer
-                    v-if="!startsChat"
-                    ref="composerView"
-                    :class="{ 'mb-auto': isEmptyChat }"
-                    :draft-key="key"
-                    :agent="agentIdsInChat.length === 1 ? (selected?.id ?? null) : null"
-                    :addressee-name="selected?.name ?? null"
-                    :session-id="conversation.sessionId"
-                    :inbox-id="conversation.inboxId"
-                    :replying-to="replyingTo"
-                    :conversation-prop="protectedProp"
-                    @replied="replyingTo = null"
-                    @cancel-reply="replyingTo = null"
-                />
+                <template v-if="!startsChat">
+                    <Composer
+                        ref="composerView"
+                        :class="{ 'mb-auto': isEmptyChat }"
+                        :draft-key="key"
+                        :agent="agentIdsInChat.length === 1 ? (selected?.id ?? null) : null"
+                        :addressee-name="selected?.name ?? null"
+                        :session-id="conversation.sessionId"
+                        :inbox-id="conversation.inboxId"
+                        :replying-to="replyingTo"
+                        :conversation-prop="protectedProp"
+                        @replied="replyingTo = null"
+                        @cancel-reply="replyingTo = null"
+                    />
+                </template>
             </template>
             <template v-else>
                 <p class="m-auto text-empty text-text-3" role="status">Loading the conversation…</p>

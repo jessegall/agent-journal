@@ -25,12 +25,13 @@ const isUnfolded = ref(false);
             <WorkingLabel :active="run.state === 'active'">{{ run.label }}</WorkingLabel>
             <Icon name="caret" :size="10" :class="{ 'rotate-180': isUnfolded }" />
         </Button>
-        <AgentLogLines
-            v-if="isUnfolded"
-            class="pl-4"
-            :lines="run.lines"
-            :failed="run.state === 'failed'"
-            @open="emit('open', $event)"
-        />
+        <template v-if="isUnfolded">
+            <AgentLogLines
+                class="pl-4"
+                :lines="run.lines"
+                :failed="run.state === 'failed'"
+                @open="emit('open', $event)"
+            />
+        </template>
     </div>
 </template>
