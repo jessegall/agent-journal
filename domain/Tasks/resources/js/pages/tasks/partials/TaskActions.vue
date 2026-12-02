@@ -35,11 +35,8 @@ const refusal = ref<string | null>(null);
 function send(change: Change): void {
     pending.value = change;
     refusal.value = null;
-    const data = {
-        revision: props.task.revision,
-        run: props.task.actions.runNumber,
-        ...(change === "start" ? {} : { reason: reason.value }),
-    };
+    const version = { revision: props.task.revision, run: props.task.actions.runNumber };
+    const data = change === "start" ? version : { ...version, reason: reason.value };
     keyedPost(ROUTES[change].url(props.task.number), data, newRequestId(), {
         onAccepted: () => {
             asking.value = null;
