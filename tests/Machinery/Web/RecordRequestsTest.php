@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Machinery\Web;
+
+use App\Http\Middleware\RecordRequests;
+use App\Models\Requests\RequestLogEntry;
+use App\Requests\RequestMask;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * Every request is kept only once its response has gone out, with secret headers and fields masked at any depth, and
+ * the log keeps no more than its newest requests.
+ */
+#[TestsMachinery(RecordRequests::class)]
+final class RecordRequestsTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_a_request_is_kept_after_its_response_with_its_secrets_masked(): void
+    {
+        $request = $this->jsonRequest(['title' => 'Plan', 'account' => ['api_key' => 'sk-1', 'label' => 'Main']]);
+        $middleware = $this->app->make(RecordRequests::class);
+
+        $response = $middleware->handle($request, fn () => new JsonResponse(['token' => 'tk-1', 'id' => 7], 201));
+        $keptBeforeTheResponse = RequestLogEntry::query()->count();
+        $middleware->terminate($request, $response);
+        $entry = RequestLogEntry::query()->sole();
+
+        $this->assertSame(0, $keptBeforeTheResponse);
+        $this->assertSame(['POST', '/agent/plans', 201], [$entry->method, $entry->path, $entry->status]);
+        $this->assertSame(RequestMask::MASKED, $entry->request_headers['authorization']);
+        $this->assertSame(
+            ['title' => 'Plan', 'account' => ['api_key' => RequestMask::MASKED, 'label' => 'Main']],
+            json_decode((string) $entry->request_body, true),
+        );
+        $answer = json_decode((string) $entry->response_body, true);
+        $this->assertSame(['token' => RequestMask::MASKED, 'id' => 7], $answer);
+    }
+
+    public function test_the_log_keeps_only_its_newest_requests(): void
+    {
+        config(['journal.request_log.limit' => 2]);
+        $middleware = $this->app->make(RecordRequests::class);
+
+        foreach (['first', 'second', 'third'] as $title) {
+            $request = $this->jsonRequest(['title' => $title]);
+            $middleware->terminate($request, $middleware->handle($request, fn () => new JsonResponse([])));
+        }
+
+        $titles = RequestLogEntry::query()->orderBy('id')->pluck('request_body')
+            ->map(fn (string $body) => json_decode($body, true)['title'])->all();
+        $this->assertSame(['second', 'third'], $titles);
+    }
+
+    public function test_a_served_page_request_is_kept_without_its_page(): void
+    {
+        $this->get('/login');
+
+        $entry = RequestLogEntry::query()->sole();
+        $this->assertSame(['GET', '/login', null], [$entry->method, $entry->path, $entry->response_body]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $fields
+     */
+    private function jsonRequest(array $fields): Request
+    {
+        return Request::create('/agent/plans', 'POST', server: [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_AUTHORIZATION' => 'Bearer secret-1',
+        ], content: (string) json_encode($fields));
+    }
+}

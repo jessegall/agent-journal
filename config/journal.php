@@ -241,6 +241,15 @@ return [
         ],
     ],
 
+    'request_log' => [
+        /*
+        | How many of the newest requests the rolling request log keeps, and the most characters of a request's or
+        | response's body it stores; a longer body is cut and marked as cut.
+        */
+        'limit' => (int) env('REQUEST_LOG_LIMIT', 1000),
+        'body_character_limit' => (int) env('REQUEST_LOG_BODY_CHARACTER_LIMIT', 16384),
+    ],
+
     'files' => [
         /*
         |--------------------------------------------------------------------------
