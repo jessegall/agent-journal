@@ -123,7 +123,7 @@ return [
         'answered' => 'Your question {question} was answered: read the answer with questions_read',
     ],
     'projects' => [
-        'arrived' => 'Your commands run in {folder}. Your access is {access}: use absolute paths with your file tools.',
+        'arrived' => 'Your commands run in {folder}, the project you work in. Your access is {access}. Use absolute paths with your file tools.',
     ],
     'processes' => [
         'output_ended' => 'Output {number} has ended with the result {result}: read it with outputs_read to take the result in.',

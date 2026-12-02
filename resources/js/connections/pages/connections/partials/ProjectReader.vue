@@ -4,7 +4,6 @@ import ListPager from "@library/ListPager";
 import SettingGroup from "@library/SettingGroup";
 import SettingRow from "@library/SettingRow";
 import type { ProjectReader } from "@library/CoreTypes";
-import Button from "@library/Button";
 import { sendPageAction } from "@library/pageActions";
 import { remove } from "@generated/routes/connections/projects";
 import { remove as removeWorktree } from "@generated/routes/connections/worktrees";
@@ -35,9 +34,14 @@ function removeProject(): void {
         <div class="flex items-center justify-between gap-2">
             <h2 class="text-title font-semibold">{{ project.label }}</h2>
             <template v-if="reader.isGrantable">
-                <Button size="small" variant="bordered" data-remove-project @click="removeProject"
-                    >Remove project</Button
-                >
+                <span data-remove-project>
+                    <ConfirmAction
+                        label="Remove project"
+                        :question="`Remove ${project.label}? Its folder and history stay; agents lose their access.`"
+                        confirm-label="Remove"
+                        @confirm="removeProject"
+                    />
+                </span>
             </template>
         </div>
         <template v-if="reader.isGrantable">

@@ -124,6 +124,15 @@ final class ProjectFolder extends JournalModel implements ReadableModel
     }
 
     /**
+     * A ready folder is checked again under a new generation and operation, such as after its owner gave the agents'
+     * user write access; until the new check answers, no agent is granted it.
+     */
+    public function checkAgain(): void
+    {
+        $this->prepareAgainFrom(ProjectFolderStatus::Ready);
+    }
+
+    /**
      * Removes the folder from the projects agents may work in: its contents, history and ids stay, and the generation
      * moves on, so a late answer of an earlier preparation changes nothing.
      */

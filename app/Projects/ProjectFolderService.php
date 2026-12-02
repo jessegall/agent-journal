@@ -60,6 +60,7 @@ final readonly class ProjectFolderService
         }
 
         $folder->retry();
+        $folder->checkAgain();
         $this->jobs->dispatch(new PrepareProjectFolder($folder->id));
 
         return $folder;

@@ -7,7 +7,7 @@ import { connect, reattach } from "@generated/routes/connections/projects";
 
 /**
  * The folders the installation exports to agents, each with its machine path: one not connected yet is connected as a
- * project named after it, one whose preparation failed shows why and is tried again.
+ * project named after it, one whose preparation failed shows why and is tried again, and a connected one is checked again.
  */
 defineProps<{ exports: ProjectExportRowData[] }>();
 
@@ -16,6 +16,12 @@ const STATUS_WORDS: Record<NonNullable<ProjectExportRowData["status"]>, string> 
     ready: "Connected",
     failed: "Failed",
     removed: "Removed",
+};
+
+const CONNECT_WORDS: Record<"new" | "failed" | "ready", string> = {
+    new: "Connect",
+    failed: "Retry",
+    ready: "Check again",
 };
 
 function connectFolder(folder: ProjectExportRowData): void {
@@ -54,9 +60,9 @@ function reattachFolder(projectId: string): void {
                             >Reattach</Button
                         >
                     </template>
-                    <template v-if="folder.status === null || folder.status === 'failed'">
+                    <template v-if="folder.status !== 'removed' && folder.status !== 'preparing'">
                         <Button size="small" variant="bordered" data-connect-folder @click="connectFolder(folder)">{{
-                            folder.status === "failed" ? "Retry" : "Connect"
+                            CONNECT_WORDS[folder.status ?? "new"]
                         }}</Button>
                     </template>
                 </li>

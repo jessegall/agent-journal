@@ -117,7 +117,8 @@ describe("the Projects page", () => {
         });
 
         const folders = view.findAll("[data-exported-folder]");
-        expect(folders.map((folder) => folder.find("[data-connect-folder]").exists())).toEqual([true, true, false, false]);
+        expect(folders.map((folder) => folder.find("[data-connect-folder]").exists())).toEqual([true, true, true, false]);
+        expect(folders[2]?.get("[data-connect-folder]").text()).toBe("Check again");
         expect(folders[3]?.find("[data-reattach-folder]").exists()).toBe(true);
         expect(folders[1]?.text()).toContain("export_missing");
         expect(folders[2]?.text()).toContain("Connected");

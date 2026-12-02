@@ -178,13 +178,14 @@ const effortOptions = computed(() => [
         </template>
         <SettingGroup label="Removal">
             <SettingRow title="Remove account" hint="Its sign-in is deleted; agents can no longer start on it.">
-                <ConfirmAction
-                    label="Remove"
-                    :question="`Remove ${account.label} and its sign-in?`"
-                    confirm-label="Remove"
-                    data-remove-account
-                    @confirm="removeAccount"
-                />
+                <span data-remove-account>
+                    <ConfirmAction
+                        label="Remove"
+                        :question="`Remove ${account.label} and its sign-in?`"
+                        confirm-label="Remove"
+                        @confirm="removeAccount"
+                    />
+                </span>
             </SettingRow>
         </SettingGroup>
     </article>

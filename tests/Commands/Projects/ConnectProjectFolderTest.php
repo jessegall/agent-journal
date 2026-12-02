@@ -64,4 +64,16 @@ final class ConnectProjectFolderTest extends TestCase
 
         $this->journal->asOwner(new ConnectProjectFolderCommand('elsewhere', 'Elsewhere'));
     }
+
+    public function test_connecting_a_ready_folder_again_checks_it_again(): void
+    {
+        $this->journal->asOwner(new ConnectProjectFolderCommand('orchard', 'Orchard'));
+        $folder = ProjectFolder::findOfExport('orchard');
+        $folder?->verify((string) $folder?->operation_id, 1, 'device:inode', 'export_not_writable', null);
+
+        $this->journal->asOwner(new ConnectProjectFolderCommand('orchard', 'Orchard'));
+
+        $checked = ProjectFolder::findOfExport('orchard');
+        $this->assertSame([ProjectFolderStatus::Preparing, 2], [$checked?->status, $checked?->generation]);
+    }
 }
