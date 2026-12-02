@@ -145,18 +145,6 @@ final readonly class Classification
     }
 
     /**
-     * Whether the command must run through a saved alias: an unknown command must, and so must a part whose purpose
-     * needs one.
-     */
-    public function needsAlias(): bool
-    {
-        return ! $this->isKnown() || array_any(
-            $this->parts,
-            fn (PartClassification $part) => $part->purpose->needsAlias(),
-        );
-    }
-
-    /**
      * The classification as plain data, as the corpus freezes it and an evidence digest hashes it.
      */
     public function summary(): ClassificationSummaryData

@@ -26,18 +26,6 @@ final class ListedCommandParser implements ShellCommandParser
                 CommandEffect::ChangesFiles,
                 CommandType::Verification,
             )),
-            'journal run tests' => self::known($line, $dialect, new CommandPart(
-                'journal',
-                ['run', 'tests'],
-                CommandEffect::ReadsOnly,
-                CommandType::Alias,
-            )),
-            'journal run tests --write' => self::known($line, $dialect, new CommandPart(
-                'journal',
-                ['run', 'tests', '--write'],
-                CommandEffect::ChangesFiles,
-                CommandType::Alias,
-            )),
             'git status' => self::known(
                 $line,
                 $dialect,

@@ -27,6 +27,5 @@ return [
     'PartRun::skip',
     'ClassificationRule::activate',
     'ClassificationRule::restoreFrom',
-    'CommandAlias::recordLine',
     'RuleProposal::approve',
 ];

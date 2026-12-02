@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace Tests\Machinery\Processes;
 
 use App\Access\Values\ShellNode;
-use App\Actors\Contracts\AliasResolver;
 use App\Bus\Contracts\CommandClassifier;
 use App\CommandRules\Enums\ParseOutcome;
 use App\Processes\Enums\ShellDialect;
 use App\Support\Syntax\TreeParser;
 use App\Values\ExecutionContext;
-use Tests\Fixtures\Processes\NoAliases;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ShellCorpusCase;
 use Tests\Support\Processes\ShellCorpusManifest;
@@ -99,7 +97,6 @@ final class ShellCorpusTest extends TestCase
     #[TimeLimit(15, 'It classifies all 1,591 complete corpus cases with the real classifier.')]
     public function test_every_complete_case_classifies_as_its_frozen_expectation(): void
     {
-        $this->app->instance(AliasResolver::class, new NoAliases());
         $syntax = $this->app->make(TreeParser::class);
         $classifier = $this->app->make(CommandClassifier::class);
         $context = new ExecutionContext(ShellDialect::Bash, '/work', '/work');

@@ -8,7 +8,6 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ShellAdmission as ShellAdmissionContract;
 use App\Access\ShellAdmission;
 use App\Access\Values\PolicyDefinition;
-use App\Actors\Contracts\AliasResolver as AliasResolverContract;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
 use App\Bus\Contracts\ResultReceipts as ResultReceiptsContract;
@@ -36,7 +35,6 @@ use App\Console\Commands\RunProcessCommand;
 use App\Notifications\Contracts\NotificationTargets;
 use App\Policies\ProcessAdministrationPolicy;
 use App\Policies\ProcessPolicy;
-use App\Processes\AliasResolver;
 use App\Processes\Contracts\ProcessRunResolver as ProcessRunResolverContract;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\Contracts\StoredOutput as StoredOutputContract;
@@ -97,7 +95,6 @@ final class ProcessesServiceProvider extends ServiceProvider
             ->needs(CommandRuleRegistry::class)
             ->give(fn (Application $app): CommandRuleRegistry => $app->make(ActiveRules::class)->registry());
 
-        $this->app->scoped(AliasResolverContract::class, AliasResolver::class);
         $this->app->scoped(OutputRecorderContract::class, OutputRecorder::class);
 
         $this->app->singleton(

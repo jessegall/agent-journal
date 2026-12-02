@@ -12,7 +12,6 @@ enum CommandType: string
     case Ordinary = 'ordinary';
     case Verification = 'verification';
     case Build = 'build';
-    case Alias = 'alias';
     case Unknown = 'unknown';
 
     /**
@@ -24,7 +23,6 @@ enum CommandType: string
             self::Ordinary => 'Ordinary',
             self::Verification => 'Tests and checks',
             self::Build => 'Build',
-            self::Alias => 'Alias',
             self::Unknown => 'Unknown',
         };
     }
@@ -36,15 +34,7 @@ enum CommandType: string
     {
         return match ($this) {
             self::Verification, self::Build => OutputRequirement::Full,
-            self::Ordinary, self::Alias, self::Unknown => OutputRequirement::Ordinary,
-        };
-    }
-
-    public function needsAlias(): bool
-    {
-        return match ($this) {
-            self::Verification, self::Build, self::Unknown => true,
-            self::Ordinary, self::Alias => false,
+            self::Ordinary, self::Unknown => OutputRequirement::Ordinary,
         };
     }
 }
