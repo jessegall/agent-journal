@@ -212,6 +212,7 @@ return [
         'producers' => [
             'app/Actors/ActorAttention.php',
             'app/Agents/AgentNotices.php',
+            'app/Agents/Commands/OpenSubagentSession/OpenSubagentSessionHandler.php',
         ],
     ],
     StopHoldReleased::class => [

@@ -406,6 +406,14 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
+     * The child's session still running for the delegated job, or null when none runs for it.
+     */
+    public static function findLiveOfJob(string $jobId): self|null
+    {
+        return self::query()->ofJob($jobId)->running()->newestFirst()->first();
+    }
+
+    /**
      * The agent's most recent session, or null when it never started.
      */
     public static function findLatestOf(string $agentId): self|null
@@ -494,6 +502,17 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Sessions opened for this delegated job.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofJob(Builder $query, string $jobId): void
+    {
+        $query->where('subagent_job_id', $jobId);
+    }
 
     /**
      * @param  Builder<self>  $query

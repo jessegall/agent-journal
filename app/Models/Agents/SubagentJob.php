@@ -129,6 +129,16 @@ final class SubagentJob extends JournalModel implements ReadableModel
         }
     }
 
+    // ----------[ Queries ]----------
+
+    /**
+     * The job of this id that has not ended yet.
+     */
+    public static function findOpen(string $id): self
+    {
+        return self::query()->whereKey($id)->open()->firstOrFail();
+    }
+
     // ----------[ Scopes ]----------
 
     /**

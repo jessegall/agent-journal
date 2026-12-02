@@ -225,6 +225,14 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     // ----------[ Queries ]----------
 
     /**
+     * The words of the message of this id.
+     */
+    public static function resolveBody(string $id): string
+    {
+        return self::query()->whereKey($id)->firstOrFail()->body;
+    }
+
+    /**
      * These messages by their ids alone, each row locked for update in ascending id order.
      *
      * @param  Collection<int, self>  $messages
