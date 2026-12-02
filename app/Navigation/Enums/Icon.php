@@ -19,6 +19,7 @@ enum Icon: string
     case Accounts = 'accounts';
     case Connections = 'connections';
     case Sequence = 'sequence';
+    case Reminder = 'clock';
     case Settings = 'settings';
     case Profiles = 'agents';
     case Skills = 'skill';

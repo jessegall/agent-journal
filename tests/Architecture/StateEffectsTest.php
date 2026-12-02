@@ -17,9 +17,9 @@ use Tests\Support\TimeLimits\TimeLimit;
 final class StateEffectsTest extends TestCase
 {
     /**
-     * Where the states live: Core's areas and every domain.
+     * Where the states live: Core's areas and every domain's code.
      */
-    private const array STATE_FOLDERS = ['app', 'domain'];
+    private const array STATE_FOLDERS = ['app', 'domain/*/src'];
 
     private const string FIXTURES = 'tests/Fixtures/Hooks/StateEffects';
 

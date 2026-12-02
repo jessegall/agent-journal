@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
+import Chip from "@library/Chip";
 import ListRow from "@library/ListRow";
 import ProgressMeter from "@library/ProgressMeter";
 import StateBadge from "@library/StateBadge";
@@ -20,7 +21,7 @@ defineProps<{ card: PlanCardData; project: string | null; href: string; selected
             >
             <template #title>{{ card.title }}</template>
             <template #trail>
-                <template v-if="project"><StateBadge :label="project" tone="quiet" outlined /></template>
+                <template v-if="project"><Chip variant="faint">{{ project }}</Chip></template>
                 <template v-if="card.status === 'cancelled'"><StateBadge label="Cancelled" tone="quiet" /></template>
                 <template v-if="card.totalTasks === 0">
                     <span class="text-small text-text-3">No tasks</span>

@@ -29,7 +29,6 @@ use App\Values\DelegationPolicy;
 use App\Values\ProfileKey;
 use App\Values\ProfileSnapshot;
 use Carbon\CarbonImmutable;
-use Illuminate\Container\Attributes\Config;
 
 /**
  * Admits a delegated job while delegation is switched on, a nested one only while nesting is too, under its owner's open assignment and the limits its
@@ -43,16 +42,6 @@ final readonly class SubagentAdmissionService
         private ProfileResolver $profiles,
         private PersonalInboxProvisioner $personalInboxes,
         private InboxAddresses $inboxes,
-        #[Config('journal.agents.delegation')]
-        private bool $isDelegationOn,
-        #[Config('journal.agents.nested_delegation')]
-        private bool $isNestingOn,
-        #[Config('journal.agents.writing_delegation')]
-        private bool $isWritingOn,
-        #[Config('journal.agents.subagent_reuse')]
-        private bool $isReuseOn,
-        #[Config('journal.agents.single_profiles')]
-        private bool $isSingleOn,
     ) {}
 
     /**
@@ -60,19 +49,11 @@ final readonly class SubagentAdmissionService
      */
     public function admit(Agent $parent, AgentSession $issuing, StartSubagentCommand $command): SubagentJob
     {
-        if (! $this->isDelegationOn) {
-            throw SubagentStartRefused::delegationOff();
-        }
-
         $rights = $this->policies->policyFor($issuing->id)->delegationRights();
         $profile = $this->profiles->snapshotFor(ProfileKey::from($command->profileKey));
 
         if (! $rights->permits($profile->key)) {
             throw SubagentStartRefused::profileNotDelegable($command->profileKey);
-        }
-
-        if ($parent->depth > 0 && ! $this->isNestingOn) {
-            throw SubagentStartRefused::nestedNotAdmitted($parent->id);
         }
 
         // The parent's own job is locked open, so a cancel that drains its subtree and this start go one after the other.
@@ -170,10 +151,6 @@ final readonly class SubagentAdmissionService
      */
     private function reusedChild(Agent $parent, string $childId, ProfileSnapshot $profile): Agent
     {
-        if (! $this->isReuseOn) {
-            throw SubagentStartRefused::reuseOff();
-        }
-
         $child = Agent::findWithId($childId)->getOrThrow(SubagentStartRefused::notReusable($childId));
 
         $fits = $child->parent_agent_id === $parent->id
@@ -196,7 +173,7 @@ final readonly class SubagentAdmissionService
      */
     private function assertProfileFree(SubagentJob $job, ProfileSnapshot $profile): void
     {
-        $isSingle = $this->isSingleOn && $profile->instances === InstancePolicy::Single;
+        $isSingle = $profile->instances === InstancePolicy::Single;
 
         if ($isSingle && ! SubagentProfileReservation::create($job, $profile->key->key)) {
             throw SubagentStartRefused::profileInUse($profile->key->key);
@@ -204,15 +181,15 @@ final readonly class SubagentAdmissionService
     }
 
     /**
-     * A fresh child that reads the parent's workspace, or, while writing delegation is on and its profile changes
-     * files, writes in a linked worktree of its own, so its changes land only on its own branch.
+     * A fresh child that reads the parent's workspace, or, when its profile changes files, writes in a linked worktree
+     * of its own, so its changes land only on its own branch.
      *
      * @throws SubagentStartRefused when it would write in a project whose folder allows no worktrees
      */
     private function createChild(Agent $parent, string $name, ProfileSnapshot $profile): Agent
     {
         $child = Agent::createForParent($parent, $name, $profile->key->key);
-        $writes = $this->isWritingOn && $profile->base->canChangeWorkspaceFiles();
+        $writes = $profile->base->canChangeWorkspaceFiles();
 
         foreach ($parent->currentWorkspace() as $workspace) {
             if ($writes && ! ProjectFolder::hasWorktreesIn($workspace->projectId)) {

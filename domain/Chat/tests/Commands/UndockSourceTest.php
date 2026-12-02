@@ -18,12 +18,14 @@ use Domain\Chat\Support\DockRequests;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
 use Domain\Chat\Values\DockResult;
-use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksDomain;
 use Illuminate\Support\Str;
+use Tests\Fixtures\Modules\Cards\CardsDomain;
+use Tests\Fixtures\Modules\Notes\Models\Note;
+use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\InstallsNotesModule;
 
 /**
  * A user undocks a placement: undocking on chat's own page returns there, a retried dock under the first key answers
@@ -33,6 +35,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 final class UndockSourceTest extends TestCase
 {
     use CommitsHookRows;
+    use InstallsNotesModule;
 
     private const array TABLES = [
         'users',
@@ -46,7 +49,6 @@ final class UndockSourceTest extends TestCase
         'assignments',
         'command_receipts',
         'links',
-        'tasks',
         'dock_placements',
     ];
 
@@ -56,20 +58,25 @@ final class UndockSourceTest extends TestCase
 
     private string $conversationId;
 
-    private Task $task;
+    private Note $note;
 
     /**
-     * Chat with Tasks beside it, since a task is what these tests dock.
+     * Chat, and what the notes module requires, since a note is what these tests dock.
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(ChatDomain::class, TasksDomain::class);
+        return [
+            ...DomainBoot::withRequirements(ChatDomain::class, CardsDomain::class),
+            ...DomainBoot::requiredBy(NotesDomain::class),
+        ];
     }
 
     protected function setUp(): void
     {
         parent::setUp();
 
+        $this->createNotesTables();
+        $this->installNotesModule();
         $this->owner = $this->journal->owner()->ownerUser();
 
         $this->agentId = $this->journal->idleAgent('Builder')
@@ -81,22 +88,31 @@ final class UndockSourceTest extends TestCase
             ActorReference::ofClass(Agent::class, $this->agentId),
         );
 
-        $this->task = Task::factory()->create(['title' => 'Ship the dock']);
+        $this->note = new Note(['text' => 'Ship the dock']);
+        $this->note->belongTo(ActorReference::of($this->owner));
+        $this->note->save();
         $this->journal->actAsUserId($this->owner->id);
         $this->conversationId = $this->app->make(DockRequests::class)->inboxWith($this->agentId)->id;
+    }
+
+    protected function tearDown(): void
+    {
+        $this->dropNotesTables();
+
+        parent::tearDown();
     }
 
     public function test_a_retried_dock_after_its_removal_answers_the_first_time_and_docks_nothing(): void
     {
         $key = (string) Str::ulid();
-        $added = $this->runKeyed($this->dockTask(), $key);
+        $added = $this->runKeyed($this->dockNote(), $key);
 
         $this->runKeyed(
-            new UndockSourceCommand($this->conversationId, (string) $added->placementId, 'tasks.task', $this->task->id),
+            new UndockSourceCommand($this->conversationId, (string) $added->placementId, Note::linkType(), $this->note->id),
             (string) Str::ulid(),
         );
 
-        $retried = $this->runKeyed($this->dockTask(), $key);
+        $retried = $this->runKeyed($this->dockNote(), $key);
 
         $this->assertEquals($added, $retried);
         $dockPlacement = DockPlacement::query()->count();
@@ -105,14 +121,14 @@ final class UndockSourceTest extends TestCase
 
     public function test_a_guessed_placement_is_nothing_to_act_on(): void
     {
-        $this->runKeyed($this->dockTask(), (string) Str::ulid());
+        $this->runKeyed($this->dockNote(), (string) Str::ulid());
 
         $guessed = $this->runKeyed(
             new UndockSourceCommand(
                 $this->conversationId,
                 strtolower((string) Str::ulid()),
-                'tasks.task',
-                $this->task->id,
+                Note::linkType(),
+                $this->note->id,
             ),
             (string) Str::ulid(),
         );
@@ -122,9 +138,9 @@ final class UndockSourceTest extends TestCase
         $this->assertSame(1, $dockPlacement);
     }
 
-    private function dockTask(): DockSourceCommand
+    private function dockNote(): DockSourceCommand
     {
-        return new DockSourceCommand($this->conversationId, 'tasks.task', $this->task->id);
+        return new DockSourceCommand($this->conversationId, Note::linkType(), $this->note->id);
     }
 
     /**

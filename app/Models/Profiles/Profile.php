@@ -14,6 +14,7 @@ use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * @property string $id
@@ -104,6 +105,27 @@ final class Profile extends JournalModel implements ReadableModel
     }
 
     /**
+     * Every current profile, by key.
+     *
+     * @return Collection<int, self>
+     */
+    public static function findCurrent(): Collection
+    {
+        return self::query()->unretired()->inKeyOrder()->get();
+    }
+
+    /**
+     * The current profiles among these keys, by key; a retired or unknown key is left out.
+     *
+     * @param  list<string>  $keys
+     * @return list<self>
+     */
+    public static function findCurrentWithKeys(array $keys): array
+    {
+        return array_values(self::query()->withKeys($keys)->unretired()->inKeyOrder()->get()->all());
+    }
+
+    /**
      * Every profile, current ones and retired ones, by key.
      *
      * @return list<self>
@@ -122,6 +144,16 @@ final class Profile extends JournalModel implements ReadableModel
     protected function withKey(Builder $query, ProfileKey $key): void
     {
         $query->where('key', $key->key);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function withKeys(Builder $query, array $keys): void
+    {
+        $query->whereIn('key', $keys);
     }
 
     /**

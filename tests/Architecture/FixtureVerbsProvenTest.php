@@ -47,6 +47,7 @@ final class FixtureVerbsProvenTest extends TestCase
     {
         $journalTests = [
             ...glob(base_path('tests/Machinery/Seeding/*Test.php')) ?: [],
+            ...glob(base_path('domain/*/tests/Machinery/Seeding/*Test.php')) ?: [],
             ...glob(base_path('tests/Wire/Seeding/*Test.php')) ?: [],
         ];
         $unproven = $this->unprovenOf(Reflector::of(TestJournal::class), $journalTests);

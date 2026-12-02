@@ -2,6 +2,7 @@
 import { provideHostProp } from "@library/hostProp";
 import { Link, setLayoutProps } from "@inertiajs/vue3";
 import Button from "@library/Button";
+import Chip from "@library/Chip";
 import ChipButton from "@library/ChipButton";
 import CreationDialog from "@library/CreationDialog";
 import EmptyState from "@library/EmptyState";
@@ -133,8 +134,8 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q !
                                             <StateBadge :label="`In focus of ${row.focusedBy}`" tone="quiet" />
                                         </template>
                                         <template v-if="row.project"
-                                            ><StateBadge :label="row.project" tone="quiet" outlined
-                                        /></template>
+                                            ><Chip variant="faint">{{ row.project }}</Chip></template
+                                        >
                                         <StateBadge
                                             :label="TASK_STATUS[row.status].label"
                                             :tone="TASK_STATUS[row.status].tone"

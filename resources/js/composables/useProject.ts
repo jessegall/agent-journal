@@ -8,18 +8,21 @@ import type { ProjectData } from "@/generated/types/core";
 export const PROJECT_HEADER = "X-Journal-Project";
 export const PROJECT_PARAMETER = "project";
 
+// Only an address's path and query are read or written, so any origin serves to parse it, in the browser and on the server.
+const ADDRESS_ORIGIN = "http://journal.local";
+
 /**
  * The project named by an address, or null when the address names none and every project is shown.
  */
 export function projectOfAddress(address: string): string | null {
-    return new URL(address, window.location.origin).searchParams.get(PROJECT_PARAMETER);
+    return new URL(address, ADDRESS_ORIGIN).searchParams.get(PROJECT_PARAMETER);
 }
 
 /**
  * The address with its project parameter set to the project, or taken out for every project.
  */
 export function addressWith(address: string, projectId: string | null): string {
-    const url = new URL(address, window.location.origin);
+    const url = new URL(address, ADDRESS_ORIGIN);
     url.searchParams.delete(PROJECT_PARAMETER);
 
     if (projectId !== null) {
@@ -29,14 +32,17 @@ export function addressWith(address: string, projectId: string | null): string {
     return url.pathname + url.search + url.hash;
 }
 
-// The tab's choice, read from the address it opened at; each tab keeps its own.
-const chosen = ref<string | null>(projectOfAddress(window.location.href));
+// The tab's choice, read from the address it opened at when the app starts in the browser; each tab keeps its own.
+const chosen = ref<string | null>(null);
 
 /**
- * Makes every visit, form post and partial reload name the tab's choice in its header, keeps the address naming
- * it, and takes the choice back from the address when Back or Forward moves through history.
+ * Reads the tab's choice from the address it opened at, makes every visit, form post and partial reload name it in
+ * its header, keeps the address naming it, and takes the choice back from the address when Back or Forward moves
+ * through history.
  */
 export function followProjectChoice(): void {
+    chosen.value = projectOfAddress(window.location.href);
+
     router.on("before", (event) => {
         if (chosen.value !== null) {
             event.detail.visit.headers[PROJECT_HEADER] = chosen.value;
@@ -102,7 +108,9 @@ export function useProject() {
     const page = usePage();
     const projects = computed(() => page.props.projects ?? []);
     const isOffered = computed(() => page.props.projects !== undefined);
-    const selected = computed(() => projects.value.find((project) => project.id === chosen.value) ?? null);
+    // The server render has no tab: it reads the choice from the page's own address, as the tab opened at it.
+    const choice = computed(() => (import.meta.env.SSR ? projectOfAddress(page.url) : chosen.value));
+    const selected = computed(() => projects.value.find((project) => project.id === choice.value) ?? null);
 
-    return { projects, isOffered, selected, chosen, choose };
+    return { projects, isOffered, selected, chosen: choice, choose };
 }

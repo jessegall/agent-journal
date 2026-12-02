@@ -135,7 +135,7 @@ defineSlots<{
 <template>
     <div ref="root" class="relative" @mouseup="onTextSelected" @keydown.esc="clear">
         <template v-if="wholeLabel !== undefined">
-            <Button size="sm" class="mb-2" @click="commentOnAll">{{ wholeLabel }}</Button>
+            <Button variant="bordered" size="sm" class="mb-2 self-start" @click="commentOnAll">{{ wholeLabel }}</Button>
         </template>
         <template v-for="line in lines" :key="line">
             <slot

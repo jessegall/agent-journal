@@ -26,7 +26,7 @@ final class SubagentActivityLoaderTest extends TestCase
 
     public function test_the_childs_calls_during_the_job_are_listed(): void
     {
-        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
         $this->journal->owner()->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
             ->delegatedJob('Lead', 'Reader', 'Read the code.');
         $this->journal->mcpTool($this->journal->testStartCalled('Reader'), 'projects_list', []);

@@ -12,8 +12,9 @@ use App\Exceptions\StartRefused;
 use App\Models\Accounts\Account;
 use App\Projects\Values\NoProject;
 use App\Sessions\AgentSessions;
+use App\Sessions\Contracts\ProfileResolver;
 use App\Support\ActorReference;
-use App\Values\ProfileBase;
+use App\Values\ProfileKey;
 
 final readonly class StartAgentHandler implements CommandHandler
 {
@@ -21,6 +22,7 @@ final readonly class StartAgentHandler implements CommandHandler
         private DriverService $drivers,
         private AgentSessions $sessions,
         private PersonalInboxProvisioner $inboxes,
+        private ProfileResolver $profiles,
     ) {}
 
     /**
@@ -35,7 +37,13 @@ final readonly class StartAgentHandler implements CommandHandler
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
         }
 
-        $agent = AgentCreation::create($command->name, ProfileBase::agent()->key, new NoProject());
+        $profile = $this->profiles->snapshotFor(ProfileKey::from($command->profileKey));
+
+        if (! $profile->isAttachable()) {
+            throw StartRefused::profileOnlyForSubagents($command->profileKey);
+        }
+
+        $agent = AgentCreation::create($command->name, $profile->key->key, new NoProject());
         $this->inboxes->provision(ActorReference::of($agent), $agent->name);
         $this->sessions->start($agent, $driver->key(), $account->id, $command->model, $command->effort);
 

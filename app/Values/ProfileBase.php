@@ -51,7 +51,7 @@ final readonly class ProfileBase
     {
         return new self(
             'agent',
-            'Agent',
+            'Main agent',
             'Reads, changes and runs anything in its project, and talks with you.',
             ModelTier::Inventive,
             [...self::looking(), ...self::changing(), AccessType::Delegate, ...self::running()],
@@ -184,6 +184,23 @@ final readonly class ProfileBase
         $processes = $this->canChangeWorkspaceFiles() ? ProcessGrants::everything() : ProcessGrants::readingOnly();
 
         return AccessPolicy::forPaths($this->paths, $processes);
+    }
+
+    /**
+     * The profiles its built-in profile may delegate jobs to, within doc 192's limits: a coordinator delegates to every
+     * subagent base, any other to none.
+     */
+    public function defaultDelegation(): DelegationPolicy
+    {
+        if (! $this->isCoordinator) {
+            return DelegationPolicy::from([]);
+        }
+
+        $subagents = array_filter(self::all(), fn (self $base) => ! $base->isCoordinator);
+
+        $keys = array_map(fn (self $base) => $base->key, $subagents);
+
+        return DelegationPolicy::from(['profiles' => array_values($keys)]);
     }
 
     /**

@@ -9,11 +9,7 @@ use App\Models\Records\Link;
 use App\Records\Contracts\RecordResolver;
 use App\Records\Exceptions\InvalidRecordIdentity;
 use App\Support\RecordIdentity;
-use Domain\Documents\DocumentsDomain;
-use Domain\Plans\PlansDomain;
-use Domain\Tasks\TasksDomain;
 use Illuminate\Support\Str;
-use Tests\Support\DomainBoot;
 use Tests\TestCase;
 
 /**
@@ -22,14 +18,6 @@ use Tests\TestCase;
  */
 final class RecordLinksTest extends TestCase
 {
-    /**
-     * The domains this test uses beside core.
-     */
-    protected static function bootedDomains(): array
-    {
-        return DomainBoot::withRequirements(DocumentsDomain::class, PlansDomain::class, TasksDomain::class);
-    }
-
     public function test_an_unknown_alias_and_a_class_name_are_refused_before_any_class_is_resolved(): void
     {
         try {
@@ -39,7 +27,7 @@ final class RecordLinksTest extends TestCase
             $this->expectException(InvalidRecordIdentity::class);
         }
 
-        new RecordIdentity('Domain\\Tasks\\Models\\Task', (string) Str::ulid());
+        new RecordIdentity('App\\Models\\Agents\\Agent', (string) Str::ulid());
     }
 
     private function records(): RecordResolver

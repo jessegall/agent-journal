@@ -62,7 +62,7 @@ final class AgentSessionsTest extends TestCase
             ->update(['delegation_policy' => null, 'policy_digest' => $older->digest()]);
         $historical = SessionPolicy::query()->where('session_id', $session->id)->sole();
 
-        $this->assertSame([$frozen->policy_digest, true], [$frozen->policy->digest(), $frozen->policy->delegationRights()->isDisabled()]);
+        $this->assertSame([$frozen->policy_digest, false], [$frozen->policy->digest(), $frozen->policy->delegationRights()->isDisabled()]);
         $this->assertSame([$historical->policy_digest, true], [$historical->policy->digest(), $historical->policy->delegationRights()->isDisabled()]);
         $this->assertNotSame($frozen->policy_digest, $historical->policy_digest);
     }

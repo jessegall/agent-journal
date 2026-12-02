@@ -30,9 +30,8 @@ final class EndNestedSubagentsTest extends TestCase
     {
         parent::setUp();
 
-        config(['journal.agents.nested_delegation' => true]);
         $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['nester']));
-        $nester = TestProposals::profile('nester', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $nester = TestProposals::profile('nester', ProfileBase::readOnlySubagent(), delegation: new DelegationPolicy(['read-only-helper']));
         $this->journal->owner()->activatedProfile(TestProposals::of($lead, $nester))->installInboxes()
             ->agent('Lead', 'lead')
             ->delegatedJob('Lead', 'Planner', 'Plan the change.', 'nester')

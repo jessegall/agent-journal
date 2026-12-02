@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Agents;
+
+use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Exceptions\StartRefused;
+use App\Models\Agents\Agent;
+use App\Values\ProfileBase;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * The owner starts an agent of the profile a new chat picked, the main agent's by default; a profile that runs only as
+ * a subagent is refused before anything is made.
+ */
+#[TestsCommand(StartAgentCommand::class)]
+final class StartAgentTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_an_agent_of_the_picked_profile_starts(): void
+    {
+        $account = $this->journal->owner()->installProfiles()->createAccount('Work');
+
+        $agentId = $this->journal->asOwner($this->start($account->id, ProfileBase::agent()->key));
+
+        $this->assertSame(ProfileBase::agent()->key, Agent::findWithId($agentId)->get()->profile_key);
+    }
+
+    public function test_a_profile_that_runs_only_as_a_subagent_is_refused(): void
+    {
+        $account = $this->journal->owner()->installProfiles()->createAccount('Work');
+        $key = ProfileBase::readOnlySubagent()->key;
+        $this->expectExceptionObject(StartRefused::profileOnlyForSubagents($key));
+
+        $this->journal->asOwner($this->start($account->id, $key));
+    }
+
+    private function start(string $accountId, string $profileKey): StartAgentCommand
+    {
+        return new StartAgentCommand('Writer', 'claude', $accountId, 'haiku', 'low', $profileKey);
+    }
+}

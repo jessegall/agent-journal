@@ -47,7 +47,7 @@ final class CancelSubagentAssignmentTest extends TestCase
 
     public function test_cancelling_ends_the_open_jobs_of_its_tree_as_cancelled(): void
     {
-        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
         $this->journal->owner()->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
             ->delegatedJob('Lead', 'Reader', 'Read the code.');
         $job = $this->journal->jobOf('Reader');

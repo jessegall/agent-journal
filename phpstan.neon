@@ -35,6 +35,8 @@ parameters:
         - tests/Fixtures/StaticFactories/*
         # The core domain text fixture is a small project tree read as text; CoreNamesNoDomainTest reads it.
         - tests/Fixtures/CoreDomainText/*
+        # The tests boundary fixture is a small project tree of made-up domains; TestsBoundaryTest reads its syntax trees.
+        - tests/Fixtures/TestsBoundary/*
         # The nested call fixture is read as a syntax tree only; NestedCallsTest reads it.
         - tests/Fixtures/NestedCalls/*
         # The affected tests' fixture is a small code tree read only for its syntax; AffectedTestsTest reads it.

@@ -186,6 +186,7 @@ Keep me signed in
 Keep the sign-in waiting?
 Keep waiting
 Kept in the account's own folder and never shown again.
+Key
 Keyboard help
 Keyboard shortcuts
 KiB
@@ -460,6 +461,7 @@ The gateway provider can see the public address and everything a share shows.
 The kind of agent it is.
 The log could not be read
 The model new starts run on this account; the driver's own when none is chosen.
+The name an agent gives to start one of this profile.
 The newest requests the journal served
 The project has no rule of its own yet.
 The rule in use

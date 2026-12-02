@@ -145,7 +145,6 @@ onBeforeUnmount(() => clearInterval(rereading));
                             <ToolCallLine :agent-id="recordKey" :call="call" />
                         </template>
                     </ul>
-                    <p class="pt-3.5 pb-4.5 text-center text-badge text-text-3">Older calls are not kept.</p>
                 </template>
             </SwitchCase>
         </div>

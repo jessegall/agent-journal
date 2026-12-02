@@ -145,7 +145,7 @@ function open(row: AccountRowData): void {
                     <AccountReader :reader="reader" />
                 </template>
                 <template v-else>
-                    <ReaderStart icon="accounts" title="Accounts" text="Agents run on an account. Choose one to see its usage and sign-in, or add another.">
+                    <ReaderStart icon="accounts" title="Accounts" text="Agents run on an account. Choose one to see its sign-in and what new starts run on, or add another.">
                         <Button size="small" @click="adding">Add account</Button>
                     </ReaderStart>
                 </template>

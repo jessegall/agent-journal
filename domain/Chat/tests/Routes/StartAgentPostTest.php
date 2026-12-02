@@ -38,6 +38,7 @@ final class StartAgentPostTest extends GuardedRouteEntryTestCase
                 'accountId' => $account->id,
                 'model' => 'sonnet',
                 'effort' => 'medium',
+                'profileKey' => 'agent',
             ])
             ->reply(StartAgentCommand::class, $agentId)
             ->reply(StartChatCommand::class, strtolower((string) Str::ulid()))
@@ -47,6 +48,7 @@ final class StartAgentPostTest extends GuardedRouteEntryTestCase
                 'accountId' => $account->id,
                 'model' => 'sonnet',
                 'effort' => 'medium',
+                'profileKey' => 'agent',
             ])
             ->expects(StartChatCommand::class);
     }

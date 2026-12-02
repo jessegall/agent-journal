@@ -1,0 +1,266 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Tests\Commands\Sharing;
+
+use App\Access\AccessSettings;
+use App\Access\Exceptions\StackLockTimedOut;
+use App\Models\Sharing\Share;
+use App\Models\Sharing\ShareAudit;
+use App\Models\Sharing\ShareGatewayConfiguration;
+use App\Sharing\Commands\ReadShare\ReadShareCommand;
+use App\Sharing\Enums\ShareAuditType;
+use App\Sharing\Enums\ShareStatus;
+use App\Sharing\Support\Gateways\GatewaySettings;
+use App\Sharing\Support\ReadPermits;
+use App\Sharing\Support\SharedPage;
+use App\Sharing\Support\ShareGrant;
+use App\Sharing\Support\ShareToken;
+use App\Support\RecordIdentity;
+use App\Support\StackOperationDeadline;
+use Carbon\CarbonImmutable;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\DocumentsDomain;
+use Domain\Documents\Models\Document;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Tests\Commands\Sharing\SharingTestCase;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\TestActors;
+use Tests\Support\TestProjects;
+use Tests\Support\TimeLimits\TimeLimit;
+use Throwable;
+
+/**
+ * One public read of a shared document: an active share reads its record and a page of comments, and audits it; an
+ * expired share or lapsed grant is refused and audited, a nested read is refused, and a read waits for a revoke. How
+ * linked records read is proven on a test domain in LinkedShareReadsTest.
+ */
+#[TestsCommand(ReadShareCommand::class)]
+#[TimeLimit(seconds: 10, reason: 'It commits real bus reads and empties fourteen tables around each test.')]
+final class ReadShareTest extends SharingTestCase
+{
+    use CommitsHookRows;
+
+    private const array TABLES = [
+        'share_audits',
+        'share_members',
+        'shares',
+        'share_gateway_configurations',
+        'links',
+        'comments',
+        'document_closes',
+        'document_drafts',
+        'reports',
+        'document_revisions',
+        'documents',
+        'number_groups',
+    ];
+
+    private Document $document;
+
+    private ShareGatewayConfiguration $configuration;
+
+    /**
+     * Documents, whose records these reads share.
+     */
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(DocumentsDomain::class);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->journal->owner();
+
+        $this->journal->asOwner(new CreateDocumentCommand('Design', 'What we build', <<<'TEXT'
+        # Goal
+        Ship it.
+
+        TEXT, TestProjects::local()->id));
+
+        $this->document = Document::query()->where('number', 1)->sole();
+
+        $this->configuration = ShareGatewayConfiguration::create(
+            new GatewaySettings('press', '1.0.0', 'example.test', 'https://share.example.test', 8100, []),
+        );
+    }
+
+    public function test_an_active_share_reads_its_record_and_audits_the_read(): void
+    {
+        $token = $this->activeShare($this->document->shareIdentity(), CarbonImmutable::now()->addDay());
+
+        $page = $this->read($token);
+
+        $this->assertTrue($page->isAllowed);
+
+        $this->assertSame(
+            [
+                'Design',
+                '1',
+                <<<'TEXT'
+                # Goal
+                Ship it.
+    
+                TEXT,
+            ],
+            [$page->title, $page->publicationVersion, $page->body],
+        );
+
+        $this->assertSame([ShareAuditType::ReadAllowed], $this->auditTypes());
+    }
+
+    public function test_a_head_read_carries_no_body(): void
+    {
+        $token = $this->activeShare($this->document->shareIdentity(), CarbonImmutable::now()->addDay());
+
+        $this->assertSame('', $this->read($token, isHead: true)->body);
+    }
+
+    public function test_an_expired_share_and_a_lapsed_grant_are_refused_and_audited(): void
+    {
+        $expired = $this->activeShare($this->document->shareIdentity(), CarbonImmutable::now()->subMinute());
+        $this->assertFalse($this->read($expired)->isAllowed);
+
+        $current = $this->activeShare($this->document->shareIdentity(), CarbonImmutable::now()->addDay());
+        $this->app->instance(AccessSettings::class, TestActors::accessSettings(8));
+        $refused = $this->read($current);
+
+        $this->assertFalse($refused->isAllowed);
+        $this->assertSame('', $refused->body);
+
+        $this->assertSame([ShareAuditType::ReadRefused, ShareAuditType::ReadRefused], $this->auditTypes());
+    }
+
+    public function test_comments_page_through_a_signed_cursor(): void
+    {
+        $token = $this->activeShare($this->document->shareIdentity(), CarbonImmutable::now()->addDay());
+        $this->insertComments(60);
+
+        $first = $this->read($token);
+        $second = $this->read($token, cursor: $first->nextCursor);
+
+        $this->assertCount(50, $first->children);
+        $this->assertNotNull($first->nextCursor);
+        $this->assertCount(10, $second->children);
+        $this->assertNull($second->nextCursor);
+    }
+
+    public function test_a_read_nested_in_another_transaction_is_refused_before_anything_is_read(): void
+    {
+        $token = $this->activeShare($this->document->shareIdentity(), CarbonImmutable::now()->addDay());
+
+        $this->assertThrows(fn () => DB::transaction(fn () => $this->read($token)), Throwable::class);
+        $this->assertSame([], $this->auditTypes());
+    }
+
+    public function test_a_read_waits_for_a_revoke_holding_the_share_and_is_refused_once_it_committed(): void
+    {
+        $token = $this->activeShare($this->document->shareIdentity(), CarbonImmutable::now()->addDay());
+        $shareId = Share::query()->sole()->id;
+        config(['database.connections.revoker' => config('database.connections.'.config('database.default'))]);
+        $revoker = DB::connection('revoker');
+        $revoker->beginTransaction();
+
+        try {
+            $revoker->table('shares')->where('id', $shareId)->lockForUpdate()->sole();
+            $this->app->instance(StackOperationDeadline::class, new StackOperationDeadline(500));
+
+            $this->assertThrows(fn () => $this->read($token), StackLockTimedOut::class);
+
+            $revoker->table('shares')->where('id', $shareId)->update(
+                [
+                    'status' => ShareStatus::Revoked->value,
+                    'token_ciphertext' => null,
+                    'terminal_at' => CarbonImmutable::now(),
+                ],
+            );
+
+            $revoker->commit();
+        } finally {
+            if ($revoker->transactionLevel() > 0) {
+                $revoker->rollBack();
+            }
+
+            DB::purge('revoker');
+        }
+
+        $this->app->forgetScopedInstances();
+        $after = $this->read($token);
+
+        $this->assertFalse($after->isAllowed);
+        $this->assertSame('', $after->body);
+    }
+
+    private function activeShare(RecordIdentity $root, CarbonImmutable $expiresAt): string
+    {
+        $token = ShareToken::generate();
+
+        $share = Share::create(
+            $root,
+            TestProjects::localOwner(),
+            $expiresAt,
+            new ShareGrant(
+                $this->journal->ownerUser()->id,
+                $this->configuration->id,
+                $this->configuration->configuration_version,
+                $token,
+            ),
+        );
+
+        $share->status = ShareStatus::Active;
+        $share->save();
+
+        return $token->token;
+    }
+
+    private function read(
+        string $token,
+        string $path = '',
+        string|null $cursor = null,
+        bool $isHead = false,
+    ): SharedPage {
+        $permit = $this->app->make(ReadPermits::class)->issue($token);
+
+        return $this->journal->throughEntry(new ReadShareCommand($permit->reference, $path, $cursor, $isHead));
+    }
+
+    /**
+     * @return list<ShareAuditType>
+     */
+    private function auditTypes(): array
+    {
+        return array_values(
+            ShareAudit::query()->orderBy('created_at')->orderBy('id')->get()->map(
+                fn (ShareAudit $audit) => $audit->type,
+            )->all(),
+        );
+    }
+
+    private function insertComments(int $count): void
+    {
+        $now = CarbonImmutable::now();
+        $rows = [];
+
+        for ($position = 0; $position < $count; $position++) {
+            $rows[] = [
+                'id' => strtolower((string) Str::ulid()),
+                'target_type' => Document::linkType(),
+                'target_id' => $this->document->id,
+                'author_type' => 'user',
+                'author_id' => $this->journal->ownerUser()->id,
+                'body' => "Comment {$position}",
+                'submission_key' => "key-{$position}",
+                'submission_hash' => str_repeat('a', 64),
+                'created_at' => $now->addSeconds($position),
+            ];
+        }
+
+        DB::table('comments')->insert($rows);
+    }
+}

@@ -8,6 +8,9 @@ use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Mcp\Contracts\McpToolProvider;
+use App\Navigation\Contracts\NavigationProvider;
+use App\Navigation\Declarations\NavigationItem;
+use App\Navigation\Enums\Icon;
 use App\Skills\Contracts\SkillProvider;
 use App\Support\Domain;
 use App\Support\Exports;
@@ -16,12 +19,18 @@ use Domain\Reminders\Support\Skills\RemindersSkill;
 
 final class RemindersDomain extends Domain implements
     McpToolProvider,
+    NavigationProvider,
     PolicyProvider,
     SkillProvider
 {
     public function description(): string
     {
         return 'Something to do at a time.';
+    }
+
+    public function navigation(): array
+    {
+        return [NavigationItem::link('list', 'Reminders', 'reminders.list', Icon::Reminder, position: 35)->offSidebar()];
     }
 
     /**

@@ -29,6 +29,8 @@ export function stateWordOf(account: AccountRowData): string {
 }
 
 export function stateToneOf(account: AccountRowData): StateTone {
+    if (account.status === "authenticated") return "good";
+
     return account.status === "unauthenticated" ? "waiting" : "quiet";
 }
 

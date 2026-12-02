@@ -312,7 +312,7 @@ final class MoveToolTest extends TestCase
      * What the merged Kept class holds, read from its syntax tree: its imports, the interfaces it implements, its
      * members in order, the comments above each method, and the classes it reads a constant of.
      *
-     * @return array{imports: list<string>, implements: list<string>, members: list<string>, comments: array<string, list<string>>, classes read: list<string>}
+     * @return array{imports: list<string>, implements: list<string>, members: list<string>, comments: array<string, list<string>>, 'classes read': list<string>}
      */
     private function shapeOfKept(): array
     {

@@ -119,12 +119,11 @@ final class ClientManifestTest extends TestCase
         $this->assertStringContainsString(self::LOADER_DESCRIPTOR, $loaders);
     }
 
-    public function test_a_types_owner_is_core_its_domain_or_shared(): void
+    public function test_a_types_owner_is_core_web_or_shared(): void
     {
         $owners = TypeOwners::of($this->app->make(DomainRegistry::class), $this->app->make(ClientDeclarations::class));
 
         $this->assertSame('core', $owners->ownerOf('App\\Support\\AssignmentData'));
-        $this->assertSame('plans', $owners->ownerOf('Domain\\Plans\\Data\\AssignedPlanListData'));
         $this->assertSame('web', $owners->ownerOf('App\\Web\\Data\\AppContextData'));
         $this->assertSame('shared', $owners->ownerOf('Tests\\Fixtures\\ClientDeclarations\\RecentNotesData'));
     }

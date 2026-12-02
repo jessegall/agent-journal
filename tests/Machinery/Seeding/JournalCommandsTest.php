@@ -52,7 +52,7 @@ final class JournalCommandsTest extends TestCase
 
         $this->journal->assertRefused(
             CommandInputInvalid::class,
-            fn () => $this->journal->run(new StartAgentCommand('   ', 'claude', 'account', 'haiku', 'low')),
+            fn () => $this->journal->run(new StartAgentCommand('   ', 'claude', 'account', 'haiku', 'low', 'agent')),
         );
         $this->journal->runUnkeyed(new SetStringSettingCommand(new SettingReference(SettingRegistry::CORE, 'display_name'), 'Renamed', 0));
 

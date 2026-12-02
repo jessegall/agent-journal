@@ -7,12 +7,16 @@ namespace Tests\Commands\Profiles;
 use App\Bus\Enums\CommandEntry;
 use App\Models\Profiles\Profile;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
+use App\Sessions\Contracts\ProfileResolver;
+use App\Values\ProfileBase;
+use App\Values\ProfileKey;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The journal installs its built-in profiles, the main agent's among them; installing again adds no profile.
+ * The journal installs its built-in profiles, the main agent's among them, which may delegate to each subagent
+ * profile; installing again adds no profile.
  */
 #[TestsCommand(InstallBuiltInProfilesCommand::class)]
 final class InstallBuiltInProfilesTest extends TestCase
@@ -32,5 +36,21 @@ final class InstallBuiltInProfilesTest extends TestCase
 
         $this->assertTrue(Profile::query()->where('key', 'agent')->exists());
         $this->assertSame($installed, Profile::query()->count());
+    }
+
+    public function test_the_main_agents_allowlist_holds_each_subagent_profile_and_a_subagents_holds_none(): void
+    {
+        $this->journal->owner();
+        Profile::query()->delete();
+
+        $this->journal->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallBuiltInProfilesCommand());
+        $profiles = $this->app->make(ProfileResolver::class);
+
+        $this->assertSame(
+            [ProfileBase::writingSubagent()->key, ProfileBase::readOnlySubagent()->key],
+            $profiles->snapshotFor(ProfileKey::from('agent'))->start->delegation->profiles,
+        );
+        $this->assertTrue($profiles->snapshotFor(ProfileKey::from('read-only-helper'))->start->delegation->isDisabled());
+        $this->assertTrue($profiles->snapshotFor(ProfileKey::from('writing-helper'))->start->delegation->isDisabled());
     }
 }

@@ -26,7 +26,7 @@ final class RetireAgentTest extends TestCase
 
     public function test_a_retired_parents_open_jobs_end_as_failed_and_their_children_stop(): void
     {
-        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
         $this->journal->owner()->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
             ->delegatedJob('Lead', 'Reader', 'Read the code.');
         $job = $this->journal->jobOf('Reader');

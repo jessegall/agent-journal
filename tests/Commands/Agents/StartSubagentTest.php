@@ -53,7 +53,7 @@ final class StartSubagentTest extends TestCase
     {
         parent::setUp();
 
-        $rights = new DelegationPolicy(['agent'], directLimit: 1);
+        $rights = new DelegationPolicy(['read-only-helper', 'writing-helper'], directLimit: 1);
         $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: $rights);
         $this->journal->owner()->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead');
     }
@@ -103,21 +103,12 @@ final class StartSubagentTest extends TestCase
         $this->start('Second reader');
     }
 
-    public function test_an_agent_on_a_delegated_job_is_refused_a_start_while_nesting_is_off(): void
-    {
-        $this->arrangeNester();
-        $this->expectExceptionObject(SubagentStartRefused::nestedNotAdmitted($this->journal->agentCalled('Planner')->id));
-
-        $this->journal->runAs('Planner', new StartSubagentCommand('agent', 'Helper', self::BRIEF));
-    }
-
     public function test_a_nested_job_is_held_to_the_job_it_was_delegated_under(): void
     {
         $this->arrangeNester();
-        config(['journal.agents.nested_delegation' => true]);
         $planner = $this->journal->jobOf('Planner');
 
-        $started = $this->journal->runAs('Planner', new StartSubagentCommand('agent', 'Helper', self::BRIEF));
+        $started = $this->journal->runAs('Planner', new StartSubagentCommand('read-only-helper', 'Helper', self::BRIEF));
         $nested = SubagentJob::query()->findOrFail($started->jobId);
 
         $this->assertSame([$planner->id, $planner->assignment_id], [$nested->authorizing_parent_job_id, $nested->assignment_id]);
@@ -127,56 +118,36 @@ final class StartSubagentTest extends TestCase
     public function test_a_child_that_would_write_where_it_can_have_no_branch_of_its_own_is_refused(): void
     {
         $this->authorize();
-        config(['journal.agents.writing_delegation' => true]);
         $projectId = TestProjects::localWorkspace()->projectId;
         $this->expectExceptionObject(SubagentStartRefused::noOwnBranch($projectId));
 
-        $this->start('Writer');
+        $this->journal->runAs('Lead', new StartSubagentCommand('writing-helper', 'Writer', self::BRIEF));
     }
 
     public function test_an_idle_child_takes_a_new_job_in_the_same_inbox(): void
     {
         $this->authorize();
-        config(['journal.agents.subagent_reuse' => true]);
         $first = $this->start('Reader');
         $this->journal->runAs('Lead', new StopSubagentCommand($first->jobId));
 
         $again = $this->journal->runAs(
             'Lead',
-            new StartSubagentCommand('agent', 'Reader', self::BRIEF, reuseChildId: $first->childId),
+            new StartSubagentCommand('read-only-helper', 'Reader', self::BRIEF, reuseChildId: $first->childId),
         );
 
         $this->assertSame([$first->childId, $first->inboxId], [$again->childId, $again->inboxId]);
         $this->assertNotSame($first->jobId, $again->jobId);
     }
 
-    public function test_with_reuse_switched_off_a_named_child_is_refused(): void
-    {
-        $this->authorize();
-        $this->expectExceptionObject(SubagentStartRefused::reuseOff());
-
-        $this->journal->runAs('Lead', new StartSubagentCommand('agent', 'Reader', self::BRIEF, reuseChildId: 'child-1'));
-    }
-
     public function test_a_profile_that_runs_one_at_a_time_is_held_by_one_job(): void
     {
-        config(['journal.agents.single_profiles' => true]);
-        $single = TestProposals::profile('single', ProfileBase::agent(), instances: InstancePolicy::Single);
+        $single = TestProposals::profile('single', ProfileBase::readOnlySubagent(), instances: InstancePolicy::Single);
         $chief = TestProposals::profile('chief', ProfileBase::agent(), delegation: new DelegationPolicy(['single']));
         $this->journal->activatedProfile(TestProposals::of($chief, $single))->agent('Chief', 'chief')
             ->delegatedJob('Chief', 'First', self::BRIEF, 'single');
         $this->expectExceptionObject(SubagentStartRefused::profileInUse('single'));
 
         $this->journal->runAs('Chief', new StartSubagentCommand('single', 'Second', self::BRIEF));
-    }
-
-    public function test_with_delegation_switched_off_every_start_is_refused(): void
-    {
-        $this->authorize();
-        config(['journal.agents.delegation' => false]);
-        $this->expectExceptionObject(SubagentStartRefused::delegationOff());
-
-        $this->start('Reader');
     }
 
     public function test_the_owners_leave_carries_a_job_through_to_the_parents_result(): void
@@ -202,7 +173,7 @@ final class StartSubagentTest extends TestCase
 
     private function start(string $name): StartedSubagentData
     {
-        return $this->journal->runAs('Lead', new StartSubagentCommand('agent', $name, self::BRIEF));
+        return $this->journal->runAs('Lead', new StartSubagentCommand('read-only-helper', $name, self::BRIEF));
     }
 
     private function authorize(): void
@@ -225,7 +196,7 @@ final class StartSubagentTest extends TestCase
      */
     private function arrangeNester(): void
     {
-        $nester = TestProposals::profile('nester', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $nester = TestProposals::profile('nester', ProfileBase::readOnlySubagent(), delegation: new DelegationPolicy(['read-only-helper']));
         $chief = TestProposals::profile('chief', ProfileBase::agent(), delegation: new DelegationPolicy(['nester']));
         $this->journal->activatedProfile(TestProposals::of($chief, $nester))->agent('Chief', 'chief')
             ->delegatedJob('Chief', 'Planner', self::BRIEF, 'nester');

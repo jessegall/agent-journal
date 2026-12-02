@@ -36,7 +36,7 @@ final class SubmitSubagentReportTest extends TestCase
     {
         parent::setUp();
 
-        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
         $this->journal->owner()->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
             ->delegatedJob('Lead', 'Reader', 'Read the code.');
     }
@@ -72,8 +72,7 @@ final class SubmitSubagentReportTest extends TestCase
 
     public function test_a_job_with_open_jobs_delegated_under_it_cannot_report_yet(): void
     {
-        config(['journal.agents.nested_delegation' => true]);
-        $nester = TestProposals::profile('nester', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $nester = TestProposals::profile('nester', ProfileBase::readOnlySubagent(), delegation: new DelegationPolicy(['read-only-helper']));
         $chief = TestProposals::profile('chief', ProfileBase::agent(), delegation: new DelegationPolicy(['nester']));
         $this->journal->activatedProfile(TestProposals::of($chief, $nester))->agent('Chief', 'chief')
             ->delegatedJob('Chief', 'Planner', 'Plan the change.', 'nester')

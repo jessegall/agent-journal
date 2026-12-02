@@ -1,5 +1,6 @@
 [
     "agents_list",
+    "agents_profiles",
     "agents_report",
     "agents_result",
     "agents_send",

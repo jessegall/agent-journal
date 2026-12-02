@@ -27,7 +27,7 @@ final class MarkSubagentOriginsDeliveredTest extends TestCase
 
     public function test_the_briefs_origin_is_marked_and_other_work_is_left_alone(): void
     {
-        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
         $this->journal->owner()->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead')
             ->delegatedJob('Lead', 'Reader', 'Read the code.');
         $key = SubagentOriginType::Brief->keyFor($this->journal->jobOf('Reader')->id);

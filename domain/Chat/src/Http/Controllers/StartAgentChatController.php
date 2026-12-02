@@ -34,6 +34,7 @@ final readonly class StartAgentChatController
             $request->accountId(),
             $request->model(),
             $request->effort(),
+            $request->profileKey(),
         ));
 
         $inboxId = $commands->run(new StartChatCommand([$actors->actor(), ActorReference::forAgent($agentId)]));

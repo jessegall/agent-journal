@@ -36,5 +36,7 @@ final readonly class StartAgentCommand extends Command
         public string $model,
         #[Required]
         public string $effort,
+        #[Required]
+        public string $profileKey,
     ) {}
 }

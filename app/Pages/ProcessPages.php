@@ -40,7 +40,10 @@ use App\CommandRules\Enums\WordPlace;
 use App\CommandRules\Enums\WordSegmentType;
 use App\Data\Pages\RequestWindowData;
 use App\Http\View\Processes\RequestList;
+use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Declarations\DomainClient;
+use App\Navigation\Declarations\NavigationItem;
+use App\Navigation\Enums\Icon;
 use App\Processes\Data\BundleListPartData;
 use App\Processes\Data\BundleRowData;
 use App\Processes\Data\ClassificationRuleRowData;
@@ -89,8 +92,20 @@ use App\Records\Enums\RecordRole;
  * state, the active and retired rules and the module bundles waiting, and one request with everything its approval
  * binds.
  */
-final class ProcessPages implements TypeProvider
+final class ProcessPages implements NavigationProvider, TypeProvider
 {
+    /**
+     * The command requests and the runs, found in the command palette; the design's sidebar does not draw them.
+     */
+    public function navigation(): array
+    {
+        return [
+            NavigationItem::link('command-requests', 'Command requests', 'processes.command-requests', Icon::Activity)
+                ->offSidebar(),
+            NavigationItem::link('runs', 'Process runs', 'processes.runs', Icon::Activity)->offSidebar(),
+        ];
+    }
+
     /**
      * The data classes and enums these pages own, generated in the processes module.
      */

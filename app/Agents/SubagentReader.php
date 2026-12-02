@@ -19,7 +19,10 @@ use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentToolCall;
 use App\Models\Agents\SubagentJob;
 use App\Models\Messages\Message;
+use App\Models\Profiles\Profile;
 use App\Models\Sessions\SessionTurn;
+use App\Profiles\Data\ProfileResource;
+use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\TurnStatus;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
@@ -51,7 +54,21 @@ final readonly class SubagentReader
         private Encrypter $encrypter,
         #[Tag(SubagentWorkEvidence::TAG)]
         private iterable $evidence,
+        private SessionPolicyReader $policies,
     ) {}
+
+    /**
+     * The current profiles the session's frozen delegation rights let it start a subagent of, by key; admission still
+     * decides each start.
+     *
+     * @return array<int, ProfileResource>
+     */
+    public function startableProfiles(string $sessionId): array
+    {
+        $rights = $this->policies->policyFor($sessionId)->delegationRights();
+
+        return ProfileResource::collect(Profile::findCurrentWithKeys($rights->profiles));
+    }
 
     /**
      * A page of the children the parent delegated to in the root's tree, oldest first; a cursor made for another

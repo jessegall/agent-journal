@@ -4,15 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Events;
 
-use App\Contracts\Events\AnsweredAtOnce;
-use App\Support\DeclaredType;
-use App\Support\DomainRegistry;
-use App\Support\ReflectedMethod;
-use App\Support\Reflector;
-use Closure;
-use Illuminate\Contracts\Container\Container;
-use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Assertions\AssertsEventPayloads;
 use Tests\TestCase;
 
 /**
@@ -21,18 +14,7 @@ use Tests\TestCase;
  */
 final class EventPayloadTest extends TestCase
 {
-    /**
-     * The domains this test uses beside core.
-     */
-    protected static function bootedDomains(): array
-    {
-        return DomainRegistry::installedClasses(dirname(__DIR__, 3));
-    }
-
-    /**
-     * The kinds a fact's payload may not hold anywhere inside it.
-     */
-    private const array UNQUEUEABLE = [Model::class, Container::class, Closure::class];
+    use AssertsEventPayloads;
 
     /**
      * @return iterable<string, array{class-string, array<string, string>}>
@@ -53,22 +35,7 @@ final class EventPayloadTest extends TestCase
     #[DataProvider('facts')]
     public function test_a_fact_keeps_its_published_shape(string $event, array $fields): void
     {
-        $declaration = Reflector::of($event);
-        $declared = [];
-        $parameters = $declaration->constructor()
-            ->map(fn (ReflectedMethod $constructor) => $constructor->parameters())
-            ->getOrElse([]);
-
-        foreach ($parameters as $parameter) {
-            $declared[$parameter->name()] = $parameter->type()
-                ->map(fn (DeclaredType $type) => $type->text)
-                ->getOrElse('');
-        }
-
-        $this->assertSame($fields, $declared);
-        // A published fact is received after its command commits, never as a question answered at once.
-        $this->assertFalse($declaration->implements(AnsweredAtOnce::class));
-        $this->assertSame([], $this->unqueueableTypesIn($event, []));
+        $this->assertKeepsItsPublishedShape($event, $fields);
     }
 
     public function test_requests_and_projections_are_named_and_skipped(): void
@@ -78,39 +45,5 @@ final class EventPayloadTest extends TestCase
             array_values(array_unique(array_values(EventPayloads::skipped()))),
         );
         $this->assertSame([], array_intersect_key(EventPayloads::skipped(), EventPayloads::facts()));
-    }
-
-    /**
-     * The classes inside the type, its value objects' properties followed, that a queued payload cannot carry.
-     *
-     * @param  list<string>  $seen
-     * @return list<string>
-     */
-    private function unqueueableTypesIn(string $type, array $seen): array
-    {
-        $declaration = Reflector::find($type)->filter(fn (Reflector $found) => $found->isClass());
-
-        if (in_array($type, $seen, true) || $declaration->isEmpty()) {
-            return [];
-        }
-
-        $found = array_values(array_filter(self::UNQUEUEABLE, fn (string $kind) => $declaration->get()->is($kind)));
-
-        if ($found !== [] || ! (str_starts_with($type, 'App\\') || str_starts_with($type, 'Domain\\'))) {
-            return $found === [] ? [] : [$type];
-        }
-
-        $inside = [];
-
-        foreach ($declaration->get()->properties() as $property) {
-            $propertyType = $property->type()
-                ->filter(fn (DeclaredType $declared) => $declared->isNamed() && ! $declared->isBuiltin());
-
-            if ($propertyType->isDefined()) {
-                array_push($inside, ...$this->unqueueableTypesIn($propertyType->get()->name(), [...$seen, $type]));
-            }
-        }
-
-        return $inside;
     }
 }

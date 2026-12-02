@@ -41,7 +41,7 @@ final class ReconcileSubagentsTest extends TestCase
     {
         parent::setUp();
 
-        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $lead = TestProposals::profile('lead', ProfileBase::agent(), delegation: new DelegationPolicy(['read-only-helper']));
         $this->journal->owner()->activatedProfile(TestProposals::of($lead))->installInboxes()->agent('Lead', 'lead');
     }
 
@@ -63,7 +63,7 @@ final class ReconcileSubagentsTest extends TestCase
         $lead = $this->journal->agentCalled('Lead');
         $owner = $this->journal->actorCalled('Owner');
         SubagentAssignment::create($owner, $lead, 'message-1', CarbonImmutable::now()->addHour());
-        $this->journal->runAs('Lead', new StartSubagentCommand('agent', 'Reader', 'Read the code.'));
+        $this->journal->runAs('Lead', new StartSubagentCommand('read-only-helper', 'Reader', 'Read the code.'));
         $job = SubagentJob::findLockedOpenOfAgent($lead->id)[0];
         $this->travel(61)->seconds();
 

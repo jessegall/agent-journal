@@ -18,11 +18,11 @@ use Domain\Comments\Data\RecordCommentLocation;
 use Domain\Comments\Data\RecordCommentView;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Tests\TestCase;
-use Domain\Rules\RulesDomain;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
 use Tests\Fixtures\Modules\Notes\Models\Note;
+use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -62,11 +62,14 @@ final class PostCommentTest extends TestCase
     private RecordIdentity $note;
 
     /**
-     * The notes module these tests install requires Cards and Rules beside Comments.
+     * Comments, and what the notes module these tests install requires.
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(CommentsDomain::class, CardsDomain::class, RulesDomain::class);
+        return [
+            ...DomainBoot::withRequirements(CommentsDomain::class, CardsDomain::class),
+            ...DomainBoot::requiredBy(NotesDomain::class),
+        ];
     }
 
     protected function setUp(): void

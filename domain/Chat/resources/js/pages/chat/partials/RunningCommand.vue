@@ -37,7 +37,7 @@ const stateWords = computed(() => {
 </script>
 
 <template>
-    <p class="m-0 flex flex-none items-center gap-2 px-3.5 py-1 font-mono text-[12px] text-text-3" data-running-strip>
+    <p class="m-0 flex flex-none items-center gap-2 px-3.5 py-1 text-[12px] text-text-3" data-running-strip>
         <Dot :state="state" data-running-dot />
         <span
             class="pointer-events-none relative flex min-w-0 flex-[0_1_auto] items-center text-[10.5px] text-text-3"
