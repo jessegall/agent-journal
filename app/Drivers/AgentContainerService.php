@@ -11,6 +11,7 @@ use App\Docker\Values\Mount;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Values\AgentRun;
 use App\Projects\Values\ProjectMounts;
+use App\Sessions\Values\ExecutionPolicy;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\Option;
 use SensitiveParameter;
@@ -78,10 +79,12 @@ final readonly class AgentContainerService
                 $this->credentialsOf($driver, $run),
                 $this->accountOf($run),
                 $this->skillsOf($driver, $run),
-                ...$project->map(fn (ProjectMounts $mounts) => $mounts->mounts())->getOrElse([]),
+                ...$project->map(fn (ProjectMounts $mounts) => $mounts->mounts())->getOrElse([$this->scratchOf($run)]),
             ],
             [self::TURN_LABEL => $turnId, self::SESSION_LABEL => $run->session],
-            $project->map(fn (ProjectMounts $mounts) => $mounts->workingFolder())->getOrElse(null),
+            $project
+                ->map(fn (ProjectMounts $mounts) => $mounts->workingFolder())
+                ->getOrElse(ExecutionPolicy::SCRATCH_FOLDER),
         ));
     }
 
@@ -92,6 +95,14 @@ final readonly class AgentContainerService
     private function homeOf(AgentDriver $driver, AgentRun $run): Mount
     {
         return new Mount("journal-agent-home-{$run->agent}-{$driver->key()}", self::HOME, false);
+    }
+
+    /**
+     * The scratch folder a session in no project works in, a volume of its own session that outlives each run.
+     */
+    private function scratchOf(AgentRun $run): Mount
+    {
+        return new Mount("journal-scratch-{$run->session}", ExecutionPolicy::SCRATCH_FOLDER, false);
     }
 
     /**

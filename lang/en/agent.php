@@ -20,10 +20,6 @@ return [
         'nothing_started' => 'Nothing in this request started.',
         'refused' => '{code}: {reason} {notice} Correction: {correction}',
         'refused_held' => '{code}: {reason} {notice} Correction: {correction} Request {request}. Next: {next}',
-        'native_background' => 'Nothing started: every process runs through the journal, so a command is never sent '
-            .'to the background with &, nohup, setsid, disown or the tool\'s own background run. Run it in the '
-            .'foreground: the journal moves a long run to its own background, gives you its output number and tells '
-            .'you when it ends.',
         'no_project_on_host' => 'You cannot run shell commands on this host without a project.',
         'unknown_needs_project' => 'No rule knows this command yet, and asking the owner about one needs a project; '
             .'use a known command, or ask for a project.',
@@ -34,9 +30,6 @@ return [
         'dynamic_words' => 'Write the line without words only known when it runs.',
         'output_hidden' => 'Its output would be hidden.',
         'run_unpiped' => 'Run it unpiped and read its stored output.',
-        'container_unsupported' => 'Your own container runs no pipe, background command, process substitution, here '
-            .'document or NUL byte.',
-        'run_each_alone' => 'Run each command on its own and read its stored output by its number.',
         'disk_full' => 'The output disk is full.',
         'disk_unknown' => 'The output disk does not say how much room it has, so a command that can outlast your wait does not start.',
         'free_disk' => 'Free space on the output disk, then run it again.',

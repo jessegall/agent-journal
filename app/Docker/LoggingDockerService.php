@@ -6,10 +6,8 @@ namespace App\Docker;
 
 use App\Docker\Contracts\DockerImage;
 use App\Docker\Contracts\DockerService as DockerServiceContract;
-use App\Docker\Data\ExecInspection;
 use App\Docker\Values\Container;
 use App\Docker\Values\ContainerStart;
-use App\Docker\Values\PartControllerTarget;
 use Closure;
 use Illuminate\Log\LogManager;
 
@@ -64,25 +62,6 @@ final readonly class LoggingDockerService implements DockerServiceContract
     public function removeContainer(string $containerId): void
     {
         $this->logged('remove container', $containerId, fn () => $this->docker->removeContainer($containerId));
-    }
-
-    public function createController(PartControllerTarget $target): string
-    {
-        return $this->logged(
-            'create part controller',
-            $target->containerId,
-            fn () => $this->docker->createController($target),
-        );
-    }
-
-    public function attachExec(string $execId): ExecConnection
-    {
-        return $this->logged('attach exec', $execId, fn () => $this->docker->attachExec($execId));
-    }
-
-    public function inspectExec(string $execId): ExecInspection
-    {
-        return $this->logged('inspect exec', $execId, fn () => $this->docker->inspectExec($execId));
     }
 
     /**

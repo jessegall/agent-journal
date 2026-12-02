@@ -20,8 +20,8 @@ use App\Values\AgentText;
 use App\Values\StartProfileAuthority;
 
 /**
- * Whether the acting actor's profile admits an application command: the one decision stack admission, ask answers,
- * supervisor coverage and MCP discovery all read. An actor without a start profile is not limited by one.
+ * Whether the acting actor's profile admits an application command: the one decision stack admission, ask answers and
+ * MCP discovery all read. An actor without a start profile is not limited by one.
  */
 final readonly class CommandAdmissions implements CommandAdmission
 {

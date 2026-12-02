@@ -6,14 +6,10 @@ namespace Tests\Machinery\Processes;
 
 use App\Access\Contracts\ShellAdmission;
 use App\Access\Values\Admission;
-use App\CommandRules\Enums\AdmissionRefusalCode;
 use App\Models\Runs\ProcessRun;
-use App\Models\Sessions\SessionPolicy;
 use App\Processes\Enums\ShellDialect;
-use App\Sessions\Values\StartPolicy;
 use App\Values\AdmissionRefusal;
 use App\Values\ExecutionContext;
-use PhpOption\None;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -37,23 +33,6 @@ final class AdmissionClaimTest extends TestCase
         config(['journal.processes.runner' => true]);
         $this->start = $this->journal->signedStart('Test agent');
         $this->start->startRequest($this->app);
-    }
-
-    public function test_a_line_for_an_agents_own_container_is_refused_whole_for_a_node_it_cannot_supervise(): void
-    {
-        SessionPolicy::query()->where('session_id', $this->start->session->id)->delete();
-        SessionPolicy::create($this->start->session, None::create(), StartPolicy::mainInContainer('journal-agent-claude'));
-
-        $refusals = array_map(
-            fn (string $line) => $this->admit($line, base_path(), "key-{$line}")->decision,
-            ['cat composer.json | head -n 1', 'sleep 1 & cat composer.json', "cat <<EOF\nhello\nEOF"],
-        );
-
-        $this->assertSame(
-            [AdmissionRefusalCode::SyntaxUnsupported, AdmissionRefusalCode::SyntaxUnsupported, AdmissionRefusalCode::SyntaxUnsupported],
-            array_map(fn (AdmissionRefusal $refusal) => $refusal->code, $refusals),
-        );
-        $this->assertSame(0, ProcessRun::query()->count());
     }
 
     public function test_the_same_call_with_the_same_key_answers_the_same_run(): void

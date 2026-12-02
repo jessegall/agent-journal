@@ -12,12 +12,6 @@ use App\Processes\Enums\PartEndType;
  */
 final readonly class PartEnd
 {
-    /**
-     * The status journal-runner exec-part exits with when the container's executor ended before it answered how the
-     * part ended (programs/runner/cmd/journal-runner/exec_part.go).
-     */
-    public const int EXECUTOR_LOST = 125;
-
     private function __construct(public PartEndType $type, public int $code, public string $reason) {}
 
     public static function notYet(): self
@@ -51,13 +45,5 @@ final readonly class PartEnd
     public function hasStatus(): bool
     {
         return $this->type === PartEndType::Exited;
-    }
-
-    /**
-     * Whether the part exited with the status the executor relay gives a part whose executor ended before it answered.
-     */
-    public function isExecutorLoss(): bool
-    {
-        return $this->type === PartEndType::Exited && $this->code === self::EXECUTOR_LOST;
     }
 }

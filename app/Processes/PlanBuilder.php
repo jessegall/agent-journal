@@ -311,7 +311,7 @@ final class PlanBuilder
 
     /**
      * Whether an echo or printf writes to a file: it then runs as the program of that name, so its file is written
-     * where its command runs, in a session's container too.
+     * where its command runs.
      *
      * @param  list<PlanRedirect>  $redirects
      */

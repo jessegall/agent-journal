@@ -140,8 +140,8 @@ return [
         'agent_image' => (string) env('AGENT_IMAGE', ''),
 
         /*
-        | The journal's address on the installation's private network, where the contained agent host enrolls and its
-        | run supervisor reaches the journal; a start token may travel to it without HTTPS, as to this machine.
+        | The journal's address on the installation's private network, where the contained agent host enrolls; a start
+        | token may travel to it without HTTPS, as to this machine.
         */
         'private_journal_url' => (string) env('AGENTS_JOURNAL_URL', 'http://app:8000'),
     ],
@@ -444,10 +444,9 @@ return [
         | Runner
         |--------------------------------------------------------------------------
         |
-        | Whether this host may run admitted command lines under the supervisor,
-        | the only way any agent's line runs, contained or not. On unless a host
-        | is switched off; while off, every start refuses with runner-unavailable
-        | and nothing spawns.
+        | Whether this host may run admitted command lines under the supervisor.
+        | On unless a host is switched off; while off, every start refuses with
+        | runner-unavailable and nothing spawns.
         |
         */
 
