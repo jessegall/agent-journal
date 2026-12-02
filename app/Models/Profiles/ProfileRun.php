@@ -39,7 +39,6 @@ use PhpOption\Some;
  * @property string $trigger_reference
  * @property ProfileRunStatus $status
  * @property int $cursor
- * @property string|null $awaited_step
  * @property int|null $generation
  * @property int $unchanged_returns
  * @property string|null $message
@@ -71,11 +70,11 @@ final class ProfileRun extends JournalModel implements ReadableModel
     {
         return [
             'profile_revision' => 'integer',
-            'cursor' => 'integer',
             'generation' => 'integer',
             'unchanged_returns' => 'integer',
             'sequence' => 'integer',
             'status' => ProfileRunStatus::class,
+            'cursor' => 'integer',
         ];
     }
 
@@ -129,13 +128,13 @@ final class ProfileRun extends JournalModel implements ReadableModel
     }
 
     /**
-     * Suspends the run on a line until the step it waits on has its outcome.
+     * Suspends the run on a line until the step it waits on has its outcome: the next call of the same stop replays the
+     * recorded steps and takes the rest.
      */
-    public function suspendOn(int $line, string $stepReference): void
+    public function suspendOn(int $line): void
     {
         $this->cursor = $line;
         $this->status = ProfileRunStatus::Suspended;
-        $this->awaited_step = $stepReference;
         $this->saveAndAssert();
         $this->raise(new ProfileRunSuspended($this->id, $line));
     }
@@ -148,7 +147,6 @@ final class ProfileRun extends JournalModel implements ReadableModel
         $this->status = $status;
         $this->message = $message;
         $this->unchanged_returns = $unchangedReturns;
-        $this->awaited_step = null;
         $this->saveAndAssert();
         $this->raise(new ProfileRunFinished($this->id, $status));
     }

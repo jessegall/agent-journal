@@ -34,6 +34,7 @@ use App\Events\Sessions\StartSettingsRequested;
 use App\Events\Sessions\StopCheckCertified;
 use App\Events\Sessions\StopCheckOpened;
 use App\Events\Sessions\StopCheckSettled;
+use App\Events\Sessions\StopHoldReleased;
 use App\Events\Sessions\TurnWorkArrived;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\StopCheckStatus;
@@ -197,6 +198,13 @@ return [
         'producers' => [
             'app/Actors/ActorAttention.php',
             'app/Agents/AgentNotices.php',
+        ],
+    ],
+    StopHoldReleased::class => [
+        'role' => EventRole::CommandFact,
+        'migrated' => false,
+        'producers' => [
+            'app/Sessions/Commands/ReleaseStopHold/ReleaseStopHoldHandler.php',
         ],
     ],
     SessionTurnRecorded::class => [

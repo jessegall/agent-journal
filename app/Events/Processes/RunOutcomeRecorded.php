@@ -8,7 +8,7 @@ use App\Processes\Enums\RunLogicalResult;
 
 /**
  * A run attempt's logical result was recorded, or a provisional one was corrected in place. It names the run, the
- * attempt and the result only.
+ * attempt, the result and the result's version, which counts up with each correction.
  */
 final readonly class RunOutcomeRecorded implements ProcessEvent
 {
@@ -17,5 +17,6 @@ final readonly class RunOutcomeRecorded implements ProcessEvent
         public string $attemptId,
         public RunLogicalResult $result,
         public bool $isCorrection,
+        public int $version,
     ) {}
 }

@@ -117,7 +117,7 @@ return [
         'owner' => ['RunOutcome::create', 'RunOutcome::correct'],
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new RunOutcomeRecorded('run', 'attempt', RunLogicalResult::Failed, false),
+        'sample' => fn () => new RunOutcomeRecorded('run', 'attempt', RunLogicalResult::Failed, false, 1),
     ],
     ProcessRunMarkedStale::class => [
         'role' => EventRole::RowFact,
@@ -173,7 +173,7 @@ return [
         'owner' => 'ProcessRun::noteReadBy',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new OutputReadAcknowledged('run'),
+        'sample' => fn () => new OutputReadAcknowledged('run', 1),
     ],
     ProcessOutputNumbered::class => [
         'role' => EventRole::RowFact,

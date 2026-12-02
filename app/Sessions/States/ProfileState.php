@@ -7,12 +7,14 @@ namespace App\Sessions\States;
 use App\Agents\Enums\StopPreparationStatus;
 use App\Contracts\Events\Event;
 use App\Events\Accounts\ProfileRevisionRevoked;
+use App\Events\Sessions\StopHoldReleased;
 use App\Models\Sessions\StopCheck;
 use App\Processes\Contracts\StopEvidence;
 use App\Processes\Contracts\StopPreparer;
 use App\Processes\Values\StopPreparation;
 use App\Processes\Values\StopPreparationRequest;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
+use App\Sessions\Commands\HoldStop\HoldStopCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Contracts\SessionPolicyReader;
@@ -154,6 +156,16 @@ final class ProfileState extends AgentState implements BaseState, UniqueState
         }
     }
 
+    /**
+     * The owner released the hold of this session: its failures are counted afresh.
+     */
+    public function onStopHoldReleased(StopHoldReleased $event): void
+    {
+        if ($event->sessionId === $this->sessionId) {
+            $this->unchangedFailures->passStop();
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -262,7 +274,7 @@ final class ProfileState extends AgentState implements BaseState, UniqueState
     /**
      * Refuses a failed stop, or holds the work once this failure is the last of a run of unchanged failures.
      *
-     * @return list<Decision|MessageLine|Event>
+     * @return list<Decision|MessageLine|Command<mixed>>
      */
     private function refuseOrHold(StopCheck $attempt, string $failureSummary): array
     {
@@ -278,6 +290,7 @@ final class ProfileState extends AgentState implements BaseState, UniqueState
 
         return [
             new MessageLine(AgentText::of('core.stop.held', ['conditions' => $failureSummary])),
+            new HoldStopCommand($this->agentId, $this->sessionId, $attempt->id),
         ];
     }
 }

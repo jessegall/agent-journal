@@ -8,9 +8,13 @@ use App\States\Contracts\StartPayload;
 use App\Values\StackTarget;
 
 /**
- * The session a user's Stop, or the journal's stop of a stuck turn, holds from new work.
+ * The session a user's Stop, the journal's stop of a stuck turn, or a stop that kept failing holds from new work: the
+ * hold's own id, which only its exact release names.
  */
 final readonly class StopHoldStart implements StartPayload
 {
-    public function __construct(public StackTarget $target) {}
+    public function __construct(
+        public StackTarget $target,
+        public string $holdId = '',
+    ) {}
 }

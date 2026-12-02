@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Events\Messages\MessageSent;
+use App\Events\Sessions\StopHoldReleased;
 use App\States\AgentState;
 use App\States\StartPayloads\StopHoldStart;
 use App\States\States;
@@ -58,13 +59,28 @@ final class StopHoldStateTest extends TestCase
                 ));
     }
 
+    public function test_only_the_release_of_this_exact_hold_ends_it(): void
+    {
+        $writer = $this->journal->agentCalled('Writer');
+        $session = $this->journal->sessionOf('Writer')->id;
+
+        $this->journal
+            ->pushState('Writer', $this->hold())
+            ->stateOn('Writer', $this->hold(), fn (StateHandle $hold) => $hold
+                ->event(
+                    new StopHoldReleased($writer->id, $session, 'an-earlier-hold'),
+                    fn (StateAssert $state) => $state->isLive(),
+                )
+                ->event(new StopHoldReleased($writer->id, $session, 'hold-1'), fn (StateAssert $state) => $state->isFinished()));
+    }
+
     private function hold(): AgentState
     {
         $writer = $this->journal->agentCalled('Writer');
 
         return $this->app->make(States::class)->makeAs(
             StopHoldState::class,
-            new StopHoldStart(new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id)),
+            new StopHoldStart(new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id), 'hold-1'),
         );
     }
 }

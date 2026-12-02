@@ -87,23 +87,25 @@ final class OutputState extends AgentState implements DurableState, UniqueSubjec
     }
 
     /**
-     * A result or a correction of it was recorded: the agent is told of this revision, even if it read an earlier.
+     * A result or a correction of it was recorded: the agent is told of this version unless it already read it, and an
+     * older version arriving late changes nothing.
      */
     public function onRunOutcomeRecorded(RunOutcomeRecorded $event): void
     {
-        if ($event->runId === $this->runId) {
-            $this->revision++;
+        if ($event->runId === $this->runId && $event->version > $this->revision) {
+            $this->revision = $event->version;
             $this->result = $event->result->value;
         }
     }
 
     /**
-     * The agent read the output: the revision it was told of has reached it; a later correction is told again.
+     * The agent read the output at a version: that version has reached it, whichever fact arrived first; a later
+     * correction is told again.
      */
     public function onOutputReadAcknowledged(OutputReadAcknowledged $event): void
     {
         if ($event->runId === $this->runId) {
-            $this->readRevision = $this->revision;
+            $this->readRevision = max($this->readRevision, $event->readVersion);
         }
     }
 }
