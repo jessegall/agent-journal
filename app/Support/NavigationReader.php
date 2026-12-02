@@ -9,6 +9,7 @@ use App\Navigation\Data\NavigationCountsData;
 use App\Navigation\Data\NavigationData;
 use App\Navigation\Data\NavigationGroupData;
 use App\Navigation\Data\NavigationItemData;
+use App\Web\Contracts\HomeDestination;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\Request;
@@ -22,12 +23,18 @@ use Throwable;
  */
 final readonly class NavigationReader implements NavigationRecordsContract
 {
+    /**
+     * The route of the Home item, which also stands for the page Home opens.
+     */
+    private const string HOME_ROUTE = 'home';
+
     public function __construct(
         private NavigationIndexBuilder $merge,
         private ClientDeclarations $declarations,
         private Container $container,
         private UrlGenerator $urls,
         private LoggerInterface $log,
+        private HomeDestination $home,
     ) {}
 
     public function tree(Request $request): NavigationData
@@ -138,7 +145,31 @@ final readonly class NavigationReader implements NavigationRecordsContract
             }
         }
 
-        return $best;
+        return $best === [] ? $this->homePathAt($request, $index) : $best;
+    }
+
+    /**
+     * The Home item's keys on a page at or under the address Home opens, such as a chat while the chat is the
+     * journal's front; none anywhere else.
+     *
+     * @return list<string>
+     */
+    private function homePathAt(Request $request, NavigationIndex $index): array
+    {
+        $front = $this->home->address();
+        $path = '/'.ltrim($request->path(), '/');
+
+        if ($front === null || ($path !== $front && ! str_starts_with($path, rtrim($front, '/').'/'))) {
+            return [];
+        }
+
+        foreach ($index->entries() as $candidate) {
+            if ($candidate->navigation->routeName === self::HOME_ROUTE) {
+                return $candidate->path;
+            }
+        }
+
+        return [];
     }
 
     /**
