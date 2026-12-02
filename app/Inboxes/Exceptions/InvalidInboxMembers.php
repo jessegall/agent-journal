@@ -20,7 +20,7 @@ final class InvalidInboxMembers extends RuntimeException implements CommandRefus
     }
 
     /**
-     * An actor the journal does not know or admit, with the failure that said so when there was one.
+     * An actor the journal does not know or admit, with the failure that refused it when there was one.
      */
     public static function unknownMember(string $actor, Throwable|null $cause = null): self
     {
