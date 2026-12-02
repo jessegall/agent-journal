@@ -90,6 +90,9 @@ function worktreeRefusal(): string|null
     $command = ['git', '-C', ROOT, '-c', 'safe.directory=*', 'rev-parse', '--verify', '--quiet', 'HEAD^{commit}'];
     $environment = ['HOME' => '/tmp', 'PATH' => '/usr/bin:/bin'];
     $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $environment);
+    // Git's answer is read before its pipes close, or Git dies writing to a closed pipe and seems to have failed.
+    stream_get_contents($pipes[1]);
+    stream_get_contents($pipes[2]);
     fclose($pipes[1]);
     fclose($pipes[2]);
 

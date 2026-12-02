@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import Projects from "./Projects.vue";
 import type { ProjectReader } from "@library/CoreTypes";
 
+const pageState = vi.hoisted(() => ({ props: { errors: {} as Record<string, string> } }));
+
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
     Link: {
@@ -14,7 +16,9 @@ vi.mock("@inertiajs/vue3", () => ({
         get: () => undefined,
         on: () => () => undefined,
     },
+    usePage: () => pageState,
 }));
+
 
 const shop = { id: "p-shop", key: "shop", label: "Shop" };
 const reader: ProjectReader = {
@@ -84,6 +88,14 @@ describe("the Projects page", () => {
         expect(trees).toHaveLength(2);
         expect(trees[0]?.text()).toContain("Remove");
         expect(trees[1]?.text()).toContain("branch kept");
+    });
+
+    it("shows a refused change, such as agents still working in the project", () => {
+        pageState.props.errors = { command: "End the project work and try again. Agents working in it: Agent 4" };
+        const view = mount(Projects, { props: { projects: [shop], shown: reader, exports: [] } });
+        pageState.props.errors = {};
+
+        expect(view.get("[data-project-reader]").text()).toContain("Agents working in it: Agent 4");
     });
 
     it("asks once before an agent may write to a folder that passed the write check", async () => {

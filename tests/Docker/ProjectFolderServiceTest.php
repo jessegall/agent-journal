@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
+use App\Docker\Values\ContainerStart;
+use App\Docker\Values\Mount;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\ProjectFolderService;
 use Illuminate\Support\Str;
@@ -50,6 +52,39 @@ final class ProjectFolderServiceTest extends DockerTestCase
         $this->assertNull($prepared->writeDiagnostic);
         $this->assertNotNull($prepared->identity);
         $this->assertSame([$prepared->identity, null], [$readBack->identity, $readBack->diagnostic]);
+        $this->assertSame([false, 'not_a_plain_git_checkout'], [
+            $prepared->capabilities->allowsLinkedRead,
+            $prepared->worktreeDiagnostic,
+        ]);
+    }
+
+    #[Test]
+    public function a_git_checkout_with_a_commit_is_offered_worktrees(): void
+    {
+        $this->inExport('git init -q -b main /export && cd /export && echo hello > readme.txt && git add readme.txt'
+            .' && git -c user.email=owner@example.com -c user.name=Owner commit -q -m first');
+
+        $prepared = $this->app->make(ProjectFolderService::class)
+            ->run(ProjectFolderOperationType::Prepare, $this->volume, 'folder-1', 'operation-1', 1);
+
+        $this->assertSame([true, null], [$prepared->capabilities->allowsLinkedRead, $prepared->worktreeDiagnostic]);
+    }
+
+    /**
+     * Runs a shell line as the agents' user in the manager image, with the export volume at /export.
+     */
+    private function inExport(string $line): void
+    {
+        $this->app->make(ProjectFolderService::class)
+            ->run(ProjectFolderOperationType::Inspect, $this->volume, 'folder-0', 'operation-0', 1);
+        $container = $this->docker()->startContainer(new ContainerStart(
+            ProjectFolderService::MANAGER_IMAGE,
+            'journal-docker-test-'.Str::lower(Str::random(8)),
+            ['-r', 'passthru('.var_export("HOME=/tmp {$line} 2>&1", true).');'],
+            mounts: [new Mount($this->volume, '/export', false)],
+        ));
+        $this->started($container);
+        $this->exitCodeOf($container);
     }
 
     #[Test]

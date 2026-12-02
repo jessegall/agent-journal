@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { usePage } from "@inertiajs/vue3";
+import FormErrors from "@library/FormErrors";
 import ListPager from "@library/ListPager";
 import SettingGroup from "@library/SettingGroup";
 import SettingRow from "@library/SettingRow";
@@ -15,6 +17,8 @@ import ProjectWorkspacePicker from "./ProjectWorkspacePicker.vue";
  * whose folder is verified the owner sets each agent's access there.
  */
 const props = defineProps<{ reader: ProjectReader }>();
+// A refused change, such as agents still working in the project, comes back as the page's errors.
+const page = usePage<{ errors: Record<string, string> }>();
 const project = computed(() => props.reader.project);
 const assigned = computed(() => props.reader.assigned);
 const others = computed(() => props.reader.others);
@@ -44,6 +48,7 @@ function removeProject(): void {
                 </span>
             </template>
         </div>
+        <FormErrors :errors="page.props.errors" />
         <template v-if="reader.isGrantable">
             <p class="text-small text-text-3" data-worktree-availability>
                 {{

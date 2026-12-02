@@ -65,6 +65,7 @@ function git(array $arguments, string $diagnostic): string
     $environment = ['HOME' => '/tmp', 'PATH' => '/usr/bin:/bin', 'GIT_CONFIG_NOSYSTEM' => '1', 'GIT_TERMINAL_PROMPT' => '0'];
     $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $environment);
     $output = stream_get_contents($pipes[1]);
+    stream_get_contents($pipes[2]);
     fclose($pipes[1]);
     fclose($pipes[2]);
 
