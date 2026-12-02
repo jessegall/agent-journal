@@ -4,4 +4,5 @@
 - No column, table, listener or service outside the stack keeps a count, flag or list for a state, and nothing outside a state works one out for it. One builder makes every state from its saved values; there are no state factories.
 - A fact reaches every active stack that holds a state listening for it; nothing addresses or tells stacks a fact.
 - A state's methods are laid out in order: constructor, reference makers and own answers unmarked, then Lifecycle, Hooks, Events, Internals; `tools/refactoring/state-sections.php` lists every fault.
+- Nothing outside a state tells, reminds or steers an agent: text the journal gives an agent at a session start, after a compaction or at any hook moment is the answer of a state on its stack that hears that moment, never of a handler, pipe, listener or service (user message 43909).
 - An architecture test fails on a state handed a worked-out flag, count or list.
