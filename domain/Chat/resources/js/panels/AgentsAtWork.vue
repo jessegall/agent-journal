@@ -5,11 +5,13 @@ import SidePanelHeader from "@library/SidePanelHeader";
 import { load, LoaderCancelled, webSubagentBranch } from "@library/loaders";
 import type { SubagentBranchData } from "@library/CoreTypes";
 import { onBeforeUnmount, ref, watch } from "vue";
+import AgentDetail from "../components/agentsAtWork/AgentDetail.vue";
 import AgentTreeRow from "../components/agentsAtWork/AgentTreeRow.vue";
 
 /**
  * The agents the chat's agent delegated work to, as a tree beside the chat: each child with its standing, folded
- * branches for its own children, and the job chosen to read. The tree is read again while the panel is open.
+ * branches for its own children; a chosen job opens in its place with Back. The tree is read again while the panel is
+ * open.
  */
 const props = defineProps<{ recordKey: string }>();
 const emit = defineEmits<{ close: [] }>();
@@ -69,6 +71,9 @@ onBeforeUnmount(() => window.clearInterval(timer));
             </template>
             <template v-else-if="branch.children.length === 0">
                 <div class="p-6"><EmptyState title="No agents at work" text="This agent has delegated nothing yet." /></div>
+            </template>
+            <template v-else-if="selectedJobId">
+                <AgentDetail :root-id="recordKey" :job-id="selectedJobId" @back="selectedJobId = null" />
             </template>
             <template v-else>
                 <ul role="tree" aria-label="Agents at work" class="py-1 text-body">

@@ -20,3 +20,14 @@ export const STATUS_WORDS: Record<SubagentStatus, string> = {
     cancelled: "Stopped",
     timed_out: "Timed out",
 };
+
+/** What a job's banner says: why it ended without a report, that its report is still owed, or nothing. */
+export const BANNERS: Record<SubagentStatus, "reason" | "owed" | null> = {
+    starting: null,
+    working: null,
+    waiting: "owed",
+    reported: null,
+    failed: "reason",
+    cancelled: "reason",
+    timed_out: "reason",
+};
