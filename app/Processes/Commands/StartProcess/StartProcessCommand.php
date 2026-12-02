@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes\Commands\StartProcess;
+
+use App\Agents\Enums\AccessType;
+use App\Attributes\Commands\Authorize;
+use App\Attributes\Commands\RetainedActorRequestKey;
+use App\Policies\ProcessPolicy;
+use App\Support\Command;
+use Spatie\LaravelData\Attributes\Validation\Required;
+
+/**
+ * An agent starts a long command, a build or a test, as a watched run in its own container: the line goes through the
+ * shell admission, the run is bound to the agent's session and container, and its output number comes back at once.
+ * The same request key answers the same number.
+ *
+ * @extends Command<int>
+ */
+#[RetainedActorRequestKey]
+#[Authorize(ProcessPolicy::class, AccessType::Execute)]
+final readonly class StartProcessCommand extends Command
+{
+    public function __construct(#[Required] public string $line, public string|null $folder = null) {}
+}

@@ -26,6 +26,7 @@ use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunMode;
+use App\Processes\Enums\RunOrigin;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\RetryRefused;
@@ -47,6 +48,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $id
  * @property string $admission_id
  * @property RunMode $mode
+ * @property RunOrigin $origin
+ * @property string|null $initiating_session_id
+ * @property string|null $container_id
+ * @property string|null $exec_id
+ * @property int|null $process_group_id
+ * @property CarbonImmutable|null $watched_accepted_at
  * @property string|null $project_id
  * @property string|null $actor_type
  * @property string|null $actor_id
@@ -128,6 +135,9 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     {
         return [
             'mode' => RunMode::class,
+            'origin' => RunOrigin::class,
+            'process_group_id' => 'integer',
+            'watched_accepted_at' => 'immutable_datetime',
             'dialect' => ShellDialect::class,
             'lifecycle' => LifecycleStatus::class,
             'capture_state' => CaptureStatus::class,
@@ -286,6 +296,29 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
         $this->reader_deadline_at = CarbonImmutable::now()->addSeconds(self::READER_GRACE_SECONDS);
         $this->save();
         $this->raise(new ProcessRunEnded($this->id));
+    }
+
+    /**
+     * The agent's session started the run with start_process: it runs as one docker exec in that session's container,
+     * which it keeps from now on.
+     */
+    public function watchIn(string $sessionId, string $containerId, CarbonImmutable $at): void
+    {
+        $this->origin = RunOrigin::Watched;
+        $this->initiating_session_id = $sessionId;
+        $this->container_id = $containerId;
+        $this->watched_accepted_at = $at;
+        $this->save();
+    }
+
+    /**
+     * The watched run's exec started and named the process group it leads.
+     */
+    public function recordProcessGroup(string $execId, int $processGroupId): void
+    {
+        $this->exec_id = $execId;
+        $this->process_group_id = $processGroupId;
+        $this->save();
     }
 
     /**
