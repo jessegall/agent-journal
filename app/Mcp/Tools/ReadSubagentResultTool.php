@@ -41,6 +41,6 @@ final class ReadSubagentResultTool extends JournalWriteTool
      */
     protected function present(mixed $result): ToolResult
     {
-        return ToolResult::succeeded($result->toArray(), []);
+        return ToolResult::succeeded($result, []);
     }
 }

@@ -44,6 +44,6 @@ final class WaitForSubagentsTool extends JournalWriteTool
      */
     protected function present(mixed $results): ToolResult
     {
-        return ToolResult::succeeded($results->toArray(), []);
+        return ToolResult::succeeded($results, []);
     }
 }

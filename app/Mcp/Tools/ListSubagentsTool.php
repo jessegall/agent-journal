@@ -43,6 +43,6 @@ final class ListSubagentsTool extends JournalReadTool
             ? []
             : [new NextAction(self::NAME, ['continuation' => $branch->nextCursor])];
 
-        return ToolResult::succeeded($branch->toArray(), $nextActions);
+        return ToolResult::succeeded($branch, $nextActions);
     }
 }

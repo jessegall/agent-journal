@@ -34,6 +34,7 @@ final class StartSubagentTool extends JournalWriteTool
             'brief' => $schema->string()->required(),
             'model' => $schema->string()->max(100),
             'effort' => $schema->string()->max(50),
+            'reuse_child_id' => $schema->string(),
         ];
     }
 
@@ -45,6 +46,7 @@ final class StartSubagentTool extends JournalWriteTool
             $arguments->text('brief'),
             $arguments->optionalText('model'),
             $arguments->optionalText('effort'),
+            $arguments->optionalText('reuse_child_id'),
         );
     }
 
@@ -53,6 +55,6 @@ final class StartSubagentTool extends JournalWriteTool
      */
     protected function present(mixed $started): ToolResult
     {
-        return ToolResult::succeeded($started->toArray(), []);
+        return ToolResult::succeeded($started, []);
     }
 }

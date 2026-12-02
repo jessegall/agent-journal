@@ -8,6 +8,7 @@ use App\Agents\AgentStopService;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\SubagentJob;
+use App\Models\Agents\SubagentProfileReservation;
 
 final readonly class StopSettledSubagentHandler implements CommandHandler
 {
@@ -31,5 +32,10 @@ final readonly class StopSettledSubagentHandler implements CommandHandler
 
         $job = SubagentJob::findLockedForUpdate($command->jobId);
         $job->finishCleanup();
+        $reservation = SubagentProfileReservation::findOfJob($job->id);
+
+        if ($reservation !== null) {
+            $reservation->release();
+        }
     }
 }

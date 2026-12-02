@@ -39,6 +39,7 @@ final readonly class SubagentReportService implements SubagentReportServiceContr
     public function report(ActorReference $child, string $jobId, string $body): string
     {
         $job = SubagentJob::findLockedForUpdate($jobId);
+        $this->assertNothingNestedOpen($job);
         $report = $this->reply($job, $child, $body);
         $job->settle(SubagentOutcome::reported($report->id), CarbonImmutable::now());
 
@@ -121,6 +122,18 @@ final readonly class SubagentReportService implements SubagentReportServiceContr
         $brief = Message::findWithId($job->brief_message_id);
 
         return Message::createForJob($inbox, $number, $child, $body, $job->id, $brief);
+    }
+
+    /**
+     * A job reports only once every job delegated under it ended, so no result arrives after its report.
+     *
+     * @throws SubagentMessageRefused
+     */
+    private function assertNothingNestedOpen(SubagentJob $job): void
+    {
+        if (SubagentJob::hasOpenNestedIn($job->id)) {
+            throw SubagentMessageRefused::nestedJobsOpen($job->id);
+        }
     }
 
     /**

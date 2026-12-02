@@ -47,6 +47,22 @@ final readonly class SubagentDrainService
     }
 
     /**
+     * Ends every open job delegated under the job, deepest first, so no job outlives the one it was delegated under;
+     * answers how many it ended.
+     */
+    public function endNestedIn(string $jobId, SubagentOutcome $outcome): int
+    {
+        $ended = 0;
+
+        foreach (SubagentJob::findLockedOpenNestedIn($jobId) as $nested) {
+            $ended += $this->endNestedIn($nested->id, $outcome) + 1;
+            $nested->settle($outcome, CarbonImmutable::now());
+        }
+
+        return $ended;
+    }
+
+    /**
      * Ends every open job of the assignment's tree with the outcome.
      */
     public function endOpenOfAssignment(string $assignmentId, SubagentOutcome $outcome): void

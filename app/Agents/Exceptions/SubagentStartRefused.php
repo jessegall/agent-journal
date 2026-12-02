@@ -27,6 +27,26 @@ final class SubagentStartRefused extends RuntimeException implements CommandRefu
         return new self("Root agent {$rootId} holds no open assignment: ask its owner to authorize one.");
     }
 
+    public static function reuseOff(): self
+    {
+        return new self('Giving a new job to a child you delegated before is switched off: start a fresh child.');
+    }
+
+    public static function notReusable(string $childId): self
+    {
+        return new self("Agent {$childId} is not an idle child of yours on a reusable profile, so it takes no new job.");
+    }
+
+    public static function profileInUse(string $profileKey): self
+    {
+        return new self("Profile {$profileKey} runs one at a time and another job holds it: wait for that job to end.");
+    }
+
+    public static function noOwnBranch(string $projectId): self
+    {
+        return new self("Project {$projectId} allows no worktrees, so a child that writes would have no branch of its own.");
+    }
+
     public static function nestedNotAdmitted(string $agentId): self
     {
         return new self("Agent {$agentId} works on a delegated job and may not delegate further.");

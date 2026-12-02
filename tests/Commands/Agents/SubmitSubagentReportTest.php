@@ -70,6 +70,21 @@ final class SubmitSubagentReportTest extends TestCase
         );
     }
 
+    public function test_a_job_with_open_jobs_delegated_under_it_cannot_report_yet(): void
+    {
+        config(['journal.agents.nested_delegation' => true]);
+        $nester = TestProposals::profile('nester', ProfileBase::agent(), delegation: new DelegationPolicy(['agent']));
+        $chief = TestProposals::profile('chief', ProfileBase::agent(), delegation: new DelegationPolicy(['nester']));
+        $this->journal->activatedProfile(TestProposals::of($chief, $nester))->agent('Chief', 'chief')
+            ->delegatedJob('Chief', 'Planner', 'Plan the change.', 'nester')
+            ->delegatedJob('Planner', 'Helper', 'Look up one file.');
+        $job = $this->journal->jobOf('Planner');
+
+        $this->expectExceptionObject(SubagentMessageRefused::nestedJobsOpen($job->id));
+
+        $this->journal->runAs('Planner', new SubmitSubagentReportCommand($job->id, self::REPORT));
+    }
+
     public function test_a_second_report_is_refused(): void
     {
         $job = $this->journal->jobOf('Reader');

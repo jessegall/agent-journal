@@ -84,6 +84,7 @@ final class SubagentJob extends JournalModel implements ReadableModel
         $job = new self();
         $job->assignment_id = $assignment->id;
         $job->parent_agent_id = $issuing->agent_id;
+        $job->authorizing_parent_job_id = $issuing->subagent_job_id;
         $job->child_agent_id = $child->id;
         $job->issuing_session_id = $issuing->id;
         $job->inbox_id = $inboxId;
@@ -306,6 +307,14 @@ final class SubagentJob extends JournalModel implements ReadableModel
     }
 
     /**
+     * Whether the agent worked on jobs that all ended and were all cleaned up, so it can take another job.
+     */
+    public static function isIdleChild(string $agentId): bool
+    {
+        return self::isEndedChild($agentId) && ! self::query()->ofChild($agentId)->cleanupPending()->exists();
+    }
+
+    /**
      * Whether the agent worked on delegated jobs and every one of them ended.
      */
     public static function isEndedChild(string $agentId): bool
@@ -319,6 +328,21 @@ final class SubagentJob extends JournalModel implements ReadableModel
     public static function countOfParent(string $agentId): int
     {
         return self::query()->ofParent($agentId)->count();
+    }
+
+    /**
+     * The open jobs delegated under this job, by the agent working on it, locked in id order.
+     *
+     * @return list<self>
+     */
+    public static function findLockedOpenNestedIn(string $jobId): array
+    {
+        return array_values(self::query()->nestedIn($jobId)->open()->inIdOrder()->lockForUpdate()->get()->all());
+    }
+
+    public static function hasOpenNestedIn(string $jobId): bool
+    {
+        return self::query()->nestedIn($jobId)->open()->exists();
     }
 
     /**
@@ -359,6 +383,24 @@ final class SubagentJob extends JournalModel implements ReadableModel
     protected function settled(Builder $query): void
     {
         $query->whereNotNull('settled_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function cleanupPending(Builder $query): void
+    {
+        $query->whereNotNull('cleanup_due_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function nestedIn(Builder $query, string $jobId): void
+    {
+        $query->where('authorizing_parent_job_id', $jobId);
     }
 
     /**

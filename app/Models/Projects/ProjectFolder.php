@@ -277,6 +277,14 @@ final class ProjectFolder extends JournalModel implements ReadableModel
     }
 
     /**
+     * Whether the project's ready folder lets agents work in linked worktrees of their own.
+     */
+    public static function hasWorktreesIn(string $projectId): bool
+    {
+        return self::query()->ofProject($projectId)->ready()->allowingWorktrees()->exists();
+    }
+
+    /**
      * The project's folder an agent may read now: verified and ready; none while it prepares, failed or was removed.
      */
     public static function findReadyOfProject(string $projectId): self|null
@@ -293,6 +301,15 @@ final class ProjectFolder extends JournalModel implements ReadableModel
     protected function removedProjectIds(Builder $query): void
     {
         $query->select('project_id')->where('status', ProjectFolderStatus::Removed);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function allowingWorktrees(Builder $query): void
+    {
+        $query->where('allows_worktrees', true);
     }
 
     /**

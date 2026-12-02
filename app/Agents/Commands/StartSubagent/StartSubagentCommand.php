@@ -40,5 +40,6 @@ final readonly class StartSubagentCommand extends Command
         public string $brief,
         public string|null $model = null,
         public string|null $effort = null,
+        public string|null $reuseChildId = null,
     ) {}
 }
