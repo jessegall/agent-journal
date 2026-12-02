@@ -297,10 +297,13 @@ final readonly class MarkdownText
         $replaced = array_slice($lines, $section->firstLine - 1, $section->lastLine - $section->firstLine + 1);
         $blankLinesAfter = count($replaced) - count(self::withoutTrailingBlankLines($replaced));
 
+        $offset = $section->firstLine - 1;
+        $length = count($replaced);
+
         array_splice(
             $lines,
-            $section->firstLine - 1,
-            count($replaced),
+            $offset,
+            $length,
             [...$replacement, ...array_fill(0, $blankLinesAfter, '')],
         );
 

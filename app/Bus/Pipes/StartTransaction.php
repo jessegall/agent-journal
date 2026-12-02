@@ -60,11 +60,14 @@ final readonly class StartTransaction implements Pipe
         StackOperationDeadline $deadline,
     ): CommandOutcome {
         try {
+            $owner = $run->name();
+            $options = TransactionOptions::within($deadline, $run->isolation);
+
             return $this->lifecycle->run(
                 $this->database,
-                $run->name(),
+                $owner,
                 fn (): CommandOutcome => $next($run),
-                TransactionOptions::within($deadline, $run->isolation),
+                $options,
             );
         } catch (QueryException $failure) {
             if (in_array($failure->getCode(), self::TIMED_OUT_CODES, true)) {

@@ -28,12 +28,15 @@ final readonly class ActivityLog implements ActivityLogContract
 
     public function record(ActorReference $agent, ActivityType $type, string $subject): void
     {
+        $environmentId = $this->served->environmentId();
+        $owner = $this->ownerOf($agent);
+
         $entry = ActivityEntry::create(
             $agent,
             $type,
             $subject,
-            $this->served->environmentId(),
-            $this->ownerOf($agent),
+            $environmentId,
+            $owner,
         );
 
         $this->events->dispatch(new ActivityRecorded($entry->id));

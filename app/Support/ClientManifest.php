@@ -203,7 +203,9 @@ final readonly class ClientManifest
     private function keepPrevious(FilePath $base, string $path, string $digest): void
     {
         if ($this->files->exists($base->child($path))) {
-            $this->files->move($base->child($path), $base->child("{$path}.{$digest}.previous"));
+            $child = $base->child($path);
+            $to = $base->child("{$path}.{$digest}.previous");
+            $this->files->move($child, $to);
         }
     }
 

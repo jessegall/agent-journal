@@ -257,12 +257,15 @@ final readonly class ProjectService
 
     private function stateOf(AgentSession $session, ProjectMounts $mounts): ProjectState
     {
+        $folder = $mounts->workingFolder();
+        $assignmentRevision = SessionPolicy::resolveWorkspaceGenerationOf($session->id);
+
         $start = new ProjectStart(
             $session->target,
             $mounts->projectId,
-            $mounts->workingFolder(),
+            $folder,
             $mounts->access,
-            SessionPolicy::resolveWorkspaceGenerationOf($session->id),
+            $assignmentRevision,
         );
 
         return $this->states->makeAs(ProjectState::class, $start);

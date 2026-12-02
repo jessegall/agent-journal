@@ -119,12 +119,16 @@ final class Link extends MorphPivot implements EventSource, ProjectOwned, Readab
             return $existing;
         }
 
+        $sourceType = $source->getMorphClass();
+        $sourceId = (string) $source->getKey();
+        $owner = self::ownerOf($source);
+
         return self::create(
-            $source->getMorphClass(),
-            (string) $source->getKey(),
+            $sourceType,
+            $sourceId,
             $targetType,
             $targetId,
-            self::ownerOf($source),
+            $owner,
         );
     }
 

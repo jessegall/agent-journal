@@ -665,13 +665,18 @@ final readonly class DomainEntry
      */
     public function commandOwner(): CommandOwner
     {
+        $domainClass = $this->className();
+        $commands = $this->commands();
+        $middleware = $this->commandMiddleware();
+        $requires = array_map(self::nameOf(...), $this->requires);
+
         return new CommandOwner(
             name: $this->name,
             namespace: $this->namespace,
-            domainClass: $this->className(),
-            commands: $this->commands(),
-            middleware: $this->commandMiddleware(),
-            requires: array_map(self::nameOf(...), $this->requires),
+            domainClass: $domainClass,
+            commands: $commands,
+            middleware: $middleware,
+            requires: $requires,
             exports: $this->exports,
         );
     }

@@ -42,9 +42,12 @@ final readonly class StartSubagentHandler implements CommandHandler
         $issuing = AgentSession::findLockedForUpdate($this->session->sessionId());
         $job = $this->admission->admit($parent, $issuing, $command);
 
+        $target = new StackTarget($parent->id, $issuing->id);
+        $state = $this->states->makeAs(SubagentState::class, new SubagentStart($job->id, $parent->id));
+
         $this->stacks->push(
-            new StackTarget($parent->id, $issuing->id),
-            $this->states->makeAs(SubagentState::class, new SubagentStart($job->id, $parent->id)),
+            $target,
+            $state,
         );
 
         $this->jobs->dispatch(new OpenSubagentSession($job->id));

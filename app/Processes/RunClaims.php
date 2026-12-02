@@ -132,9 +132,12 @@ final readonly class RunClaims implements RunClaimsContract
             throw RunClaimRefused::notTheHolder($run->id);
         }
 
+        $inboxId = $work->holder()->id;
+        $actor = ActorReference::fromStored($claimant->type, $claimant->id);
+
         $member = InboxMember::findActiveOf(
-            $work->holder()->id,
-            ActorReference::fromStored($claimant->type, $claimant->id),
+            $inboxId,
+            $actor,
         )->getOrThrow(RunClaimRefused::notTheHolder($run->id));
 
         $claim = $this->responsibilities->assign($run, $claimant)->reference;

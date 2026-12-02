@@ -27,9 +27,12 @@ final readonly class AutoAssigner implements AutoAssignerContract
 
     public function pick(ActorReference $assignee, AssignmentCandidates $candidates, int $room): OrderedRecordIds
     {
+        $members = $candidates->members();
+        $assignedIds = $this->assignments->assignedIds(TaskType::linkType());
+
         return Task::resolveCandidates(
-            $candidates->members(),
-            $this->assignments->assignedIds(TaskType::linkType()),
+            $members,
+            $assignedIds,
             $room,
         );
     }

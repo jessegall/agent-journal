@@ -103,16 +103,22 @@ final class SettingsPage extends Data
 
         $availability = $group->availability;
 
+        $isSwitched = $availability instanceof ToggleGroupAvailabilityData;
+
+        $isOn = $availability instanceof ToggleGroupAvailabilityData
+            && $availability->state === GroupAvailability::Enabled;
+
+        $rows = array_map(SettingRowView::fromSetting(...), $group->settings);
+
         return new SettingsGroupView(
             owner: $owner->owner,
             revision: $owner->revision,
             key: $key,
             label: $group->label,
             description: $group->description,
-            isSwitched: $availability instanceof ToggleGroupAvailabilityData,
-            isOn: $availability instanceof ToggleGroupAvailabilityData
-                && $availability->state === GroupAvailability::Enabled,
-            rows: array_map(SettingRowView::fromSetting(...), $group->settings),
+            isSwitched: $isSwitched,
+            isOn: $isOn,
+            rows: $rows,
         );
     }
 

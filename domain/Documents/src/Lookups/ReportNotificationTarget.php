@@ -43,12 +43,16 @@ final readonly class ReportNotificationTarget implements NotificationTargetLooku
         foreach ($reports as $report) {
             $name = $filers->nameOf(ActorReference::fromStored($report->creator_type, $report->creator_id));
 
+            $title = $name === null ? $report->title : "{$report->title}, from {$name}";
+
+            $url = $this->pages->addressOf(self::REPORT_PAGE, [
+                'report' => (string) $report->number,
+                ProjectSelection::ADDRESS_PARAMETER => $report->project_id,
+            ]);
+
             $links[(string) $report->number] = new NotificationLink(
-                $name === null ? $report->title : "{$report->title}, from {$name}",
-                $this->pages->addressOf(self::REPORT_PAGE, [
-                    'report' => (string) $report->number,
-                    ProjectSelection::ADDRESS_PARAMETER => $report->project_id,
-                ]),
+                $title,
+                $url,
             );
         }
 

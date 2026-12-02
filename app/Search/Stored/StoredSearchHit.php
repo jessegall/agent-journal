@@ -35,9 +35,12 @@ final class StoredSearchHit extends Data
 
     public function toBufferedHit(): BufferedHit
     {
+        $identity = new HitIdentity($this->source, $this->type, $this->id, $this->location);
+        $score = ScoreTier::from($this->score);
+
         return new BufferedHit(
-            new HitIdentity($this->source, $this->type, $this->id, $this->location),
-            ScoreTier::from($this->score),
+            $identity,
+            $score,
         );
     }
 }

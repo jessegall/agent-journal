@@ -27,12 +27,16 @@ final class ShareDetailsResolver extends Resolver
 
         $share = $this->share->resolve();
 
+        $gateway = $share->gatewayKey();
+        $expires = $share->expires_at->toIso8601String();
+        $members = array_map(ShareMemberData::fromMember(...), ShareMember::findCurrentOf($share));
+
         return new ShareDetailsView(
             $share->status->value,
             $share->root_type,
-            $share->gatewayKey(),
-            $share->expires_at->toIso8601String(),
-            array_map(ShareMemberData::fromMember(...), ShareMember::findCurrentOf($share)),
+            $gateway,
+            $expires,
+            $members,
         );
     }
 }

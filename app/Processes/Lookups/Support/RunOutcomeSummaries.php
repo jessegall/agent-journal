@@ -56,14 +56,17 @@ final readonly class RunOutcomeSummaries
         $label = $outcome->result->summaryFor($run->plan);
         $attemptReference = substr($outcome->attempt_id, -8);
 
+        $completedAt = $outcome->updated_at->toIso8601String();
+        $canOpenFullRun = $this->canOpenFullRun($run->id);
+
         return new RunOutcomeSummaryData(
             $run->id,
             $label,
             $run->project_id,
             $attemptReference,
             $outcome->result->value,
-            $outcome->updated_at->toIso8601String(),
-            $this->canOpenFullRun($run->id),
+            $completedAt,
+            $canOpenFullRun,
         );
     }
 }

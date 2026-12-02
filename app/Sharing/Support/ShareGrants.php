@@ -81,11 +81,15 @@ final readonly class ShareGrants
             throw ShareProposalUnavailable::forOtherRoot($proposalId);
         }
 
+        $actorId = $owner->actorId();
+        $generate = ShareToken::generate();
+        $deadlineFrom = $duration->deadlineFrom(CarbonImmutable::now());
+
         $proposal->approveAs(
-            $owner->actorId(),
+            $actorId,
             $consumed->configuration,
-            ShareToken::generate(),
-            $duration->deadlineFrom(CarbonImmutable::now()),
+            $generate,
+            $deadlineFrom,
         );
 
         ShareGatewayOperation::create($consumed->configuration, GatewayOperationType::Open);

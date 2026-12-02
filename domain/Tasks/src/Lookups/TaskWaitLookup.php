@@ -98,12 +98,17 @@ final readonly class TaskWaitLookup implements TaskWaitResolverContract
         string $otherId,
         Task|null $prerequisite,
     ): TaskWaitLink {
+        $number = $other?->number;
+        $title = $other?->title;
+        $status = $other?->status;
+        $isSatisfied = $wait->isSatisfiedBy($prerequisite?->status);
+
         return new TaskWaitLink(
             $otherId,
-            $other?->number,
-            $other?->title,
-            $other?->status,
-            $wait->isSatisfiedBy($prerequisite?->status),
+            $number,
+            $title,
+            $status,
+            $isSatisfied,
             $wait->skip_reason,
             $wait->skipped_at === null ? null : CarbonImmutable::parse($wait->skipped_at),
             $wait->skipped_by_type === null || $wait->skipped_by_id === null

@@ -122,25 +122,36 @@ final readonly class ProfileProposal
 
         $profileKey = ProfileKey::fromString($key);
 
+        $label = $fields->label ?? $key;
+        $tier = self::tier($key, $fields->tier, $base);
+        $container = $fields->container === null ? null : self::executionMode($fields->container);
+        $override = PolicyOverrideData::from($profile)->toPolicyOverride();
+
+        $stopConditions = array_map(
+            fn (ProposedStopConditionData $condition) => $condition->toStopCondition(),
+            $fields->stopConditions,
+        );
+
+        $refusedGrants = array_map(
+            fn (RefusedGrantData $refused) => $refused->toRefusedGrant(),
+            $fields->refusedGrants,
+        );
+
+        $instances = $fields->instancePolicy($key);
+
         return new ProposedProfile(
             $profileKey,
-            $fields->label ?? $key,
+            $label,
             $base,
             $fields->instructions,
-            self::tier($key, $fields->tier, $base),
+            $tier,
             $fields->preferredDriver,
-            $fields->container === null ? null : self::executionMode($fields->container),
-            PolicyOverrideData::from($profile)->toPolicyOverride(),
-            array_map(
-                fn (ProposedStopConditionData $condition) => $condition->toStopCondition(),
-                $fields->stopConditions,
-            ),
-            array_map(
-                fn (RefusedGrantData $refused) => $refused->toRefusedGrant(),
-                $fields->refusedGrants,
-            ),
+            $container,
+            $override,
+            $stopConditions,
+            $refusedGrants,
             $fields->refusedCommands,
-            $fields->instancePolicy($key),
+            $instances,
             $fields->description,
             $fields->delegation,
         );

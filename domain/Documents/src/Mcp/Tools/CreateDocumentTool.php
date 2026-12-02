@@ -40,13 +40,17 @@ final class CreateDocumentTool extends JournalWriteTool
         $abstract = $arguments->text('abstract');
         $body = $arguments->optionalText('body');
 
+        $ownerKey = $this->ownerKey();
+        $relatedRecords = $this->sources($arguments);
+        $uploadId = $arguments->optionalUlid('upload_id');
+
         return new CreateDocumentCommand(
             $title,
             $abstract,
             $body,
-            $this->ownerKey(),
-            $this->sources($arguments),
-            $arguments->optionalUlid('upload_id'),
+            $ownerKey,
+            $relatedRecords,
+            $uploadId,
         );
     }
 

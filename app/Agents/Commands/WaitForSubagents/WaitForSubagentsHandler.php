@@ -52,9 +52,12 @@ final readonly class WaitForSubagentsHandler implements CommandHandler
         }
 
         if ($open !== []) {
+            $target = new StackTarget($parentId, $this->session->sessionId());
+            $state = $this->states->makeAs(SubagentWaitState::class, new SubagentWaitStart($parentId, $open));
+
             $this->stacks->push(
-                new StackTarget($parentId, $this->session->sessionId()),
-                $this->states->makeAs(SubagentWaitState::class, new SubagentWaitStart($parentId, $open)),
+                $target,
+                $state,
             );
         }
 

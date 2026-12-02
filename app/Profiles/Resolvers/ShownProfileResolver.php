@@ -41,17 +41,22 @@ final class ShownProfileResolver extends Resolver
         $snapshot = $this->profiles->snapshotFor($key);
         $script = ProfileRevision::findCurrentOf($profile)->script_source;
 
+        $tier = $snapshot->preferredTier->label();
+        $tierDescription = $snapshot->preferredTier->description();
+        $instances = $snapshot->instances->label();
+        $rules = $this->rules->of($key);
+
         return new ProfileDetail(
             key: $profile->key,
             label: $profile->label,
             description: $profile->description,
             isRetired: false,
             type: $snapshot->base->label,
-            tier: $snapshot->preferredTier->label(),
-            tierDescription: $snapshot->preferredTier->description(),
+            tier: $tier,
+            tierDescription: $tierDescription,
             preferredDriver: $snapshot->start->preferredDriver,
-            instances: $snapshot->instances->label(),
-            rules: $this->rules->of($key),
+            instances: $instances,
+            rules: $rules,
             script: $script->isEmpty() ? null : $script->text,
         );
     }

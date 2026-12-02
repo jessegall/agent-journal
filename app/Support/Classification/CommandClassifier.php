@@ -430,11 +430,14 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 ...array_map(fn (PartClassification $part) => $part->contracts, $inner->parts),
             );
 
+            $unresolved = $inner->unresolved();
+            $purpose = $this->purposeOf($inner->parts);
+
             $children[] = new PartClassification(
                 $node,
                 $facts,
-                $inner->unresolved(),
-                $this->purposeOf($inner->parts),
+                $unresolved,
+                $purpose,
                 $program,
                 $contracts,
             );
@@ -650,11 +653,15 @@ final readonly class CommandClassifier implements CommandClassifierContract
             $context,
         );
 
+        $facts = $inner->facts();
+        $unresolved = $inner->unresolved();
+        $purpose = $this->purposeOf($inner->parts);
+
         $source = new PartClassification(
             $node,
-            $inner->facts(),
-            $inner->unresolved(),
-            $this->purposeOf($inner->parts),
+            $facts,
+            $unresolved,
+            $purpose,
             $program,
         );
 

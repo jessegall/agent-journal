@@ -75,22 +75,26 @@ final readonly class SubagentAdmissionService
         $number = $inbox->takeMessageNumber();
         $brief = Message::create($inbox, $number, $sender, $command->brief);
 
+        $policy = new AdmittedSubagentPolicy(
+            $profile->key->key,
+            $profile->revision,
+            $issuing->account_id,
+            $issuing->driver_key,
+            $command->model ?? $issuing->model,
+            $command->effort ?? $issuing->effort,
+            $profile->start->delegation,
+        );
+
+        $deadline = $this->deadlineOf($assignment, $rights, $now, $authorizing);
+
         $job = SubagentJob::create(
             $assignment,
             $issuing,
             $child,
             $inbox->id,
             $brief->id,
-            new AdmittedSubagentPolicy(
-                $profile->key->key,
-                $profile->revision,
-                $issuing->account_id,
-                $issuing->driver_key,
-                $command->model ?? $issuing->model,
-                $command->effort ?? $issuing->effort,
-                $profile->start->delegation,
-            ),
-            $this->deadlineOf($assignment, $rights, $now, $authorizing),
+            $policy,
+            $deadline,
         );
 
         $brief->tagJob($job->id);

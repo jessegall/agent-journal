@@ -48,12 +48,17 @@ final readonly class SearchLoader
             return $this->tooShort($input->query);
         }
 
-        $answer = $this->coordinator->search($this->owner(), $this->reader(), SearchRequest::parse(
+        $owner = $this->owner();
+        $reader = $this->reader();
+
+        $request = SearchRequest::parse(
             query: $input->continuation === null ? $input->query : null,
             within: $input->continuation === null ? $input->within : null,
             limit: $input->limit,
             continuation: $input->continuation,
-        ));
+        );
+
+        $answer = $this->coordinator->search($owner, $reader, $request);
 
         return $this->dataOf($answer);
     }

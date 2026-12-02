@@ -49,10 +49,13 @@ final class ClaimAuthorization extends JournalModel implements ReadableModel
      */
     public function isValidFor(AssigneeIdentity $claimant): bool
     {
+        $liveHolders = AssignmentRecord::resolveHoldersOf($this->sourceIds());
+        $activeMemberIds = InboxMember::resolveActiveIdsAmong(array_filter([$this->inbox_member_id]));
+
         return $this->isValidAgainst(
             $claimant,
-            AssignmentRecord::resolveHoldersOf($this->sourceIds()),
-            InboxMember::resolveActiveIdsAmong(array_filter([$this->inbox_member_id])),
+            $liveHolders,
+            $activeMemberIds,
         );
     }
 

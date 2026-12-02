@@ -270,14 +270,17 @@ final class Task extends JournalModel implements
     ): TaskExecution {
         $actorLabel = $labels->nameOf($runner);
 
+        $isRunningNow = $isClaimed && $this->status === TaskStatus::Started;
+        $focusedBy = $focuser->map(fn (ActorReference $agent) => $labels->nameOf($agent) ?? "agent {$agent->id}");
+
         return new TaskExecution(
             $runner->type,
             $runner->id,
             $actorLabel,
             $this->run_number,
             $this->status,
-            $isClaimed && $this->status === TaskStatus::Started,
-            $focuser->map(fn (ActorReference $agent) => $labels->nameOf($agent) ?? "agent {$agent->id}"),
+            $isRunningNow,
+            $focusedBy,
         );
     }
 

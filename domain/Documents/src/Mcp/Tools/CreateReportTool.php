@@ -43,13 +43,17 @@ final class CreateReportTool extends JournalWriteTool
         $abstract = $arguments->text('abstract');
         $body = $arguments->optionalText('body');
 
+        $projectId = $this->projectId();
+        $relatedRecords = $this->sources($arguments);
+        $uploadId = $arguments->optionalUlid('upload_id');
+
         return new CreateReportCommand(
             $title,
             $abstract,
             $body,
-            $this->projectId(),
-            $this->sources($arguments),
-            $arguments->optionalUlid('upload_id'),
+            $projectId,
+            $relatedRecords,
+            $uploadId,
         );
     }
 

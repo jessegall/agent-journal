@@ -42,11 +42,14 @@ final class StoredSourceProgress extends Data
 
     public function toSourceProgress(): SourceProgress
     {
+        $position = $this->position === null ? null : SourcePosition::of($this->position);
+        $buffer = array_map(fn (StoredSearchHit $hit) => $hit->toBufferedHit(), $this->buffer);
+
         return new SourceProgress(
             $this->source,
-            $this->position === null ? null : SourcePosition::of($this->position),
+            $position,
             $this->isExhausted,
-            array_map(fn (StoredSearchHit $hit) => $hit->toBufferedHit(), $this->buffer),
+            $buffer,
             $this->stalls,
             $this->hasFailed,
         );

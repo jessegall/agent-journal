@@ -159,11 +159,14 @@ final class Agent extends JournalModel implements
         $this->project_revision++;
         $this->saveAndAssert();
 
+        $earlierOwnerKey = $earlier->key();
+        $containerFolder = Project::resolveContainerFolderOf($grant->project_id);
+
         $this->raise(new AgentProjectAssigned(
             $this->id,
             $grant->project_id,
-            $earlier->key(),
-            Project::resolveContainerFolderOf($grant->project_id),
+            $earlierOwnerKey,
+            $containerFolder,
         ));
     }
 

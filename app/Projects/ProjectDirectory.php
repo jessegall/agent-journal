@@ -258,17 +258,21 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             $worktreeRefusal = $this->installationWorktreeRefusal();
             $hasWorktree = $worktreeRefusal->isEmpty();
 
+            $label = Project::findForId($environment->project_id)->label;
+            $modes = $hasWorktree ? WorkspaceMode::cases() : [WorkspaceMode::Direct];
+            $orElse = $worktreeRefusal->map(fn (LocationRefusal $reason) => $reason->text())->getOrElse(null);
+
             return new ProjectLocationData(
                 ProjectSourceType::Installation,
                 $environment->id,
-                Project::findForId($environment->project_id)->label,
+                $label,
                 $environment->label,
                 self::INSTALLATION_MACHINE,
                 true,
                 $hasWorktree,
-                $hasWorktree ? WorkspaceMode::cases() : [WorkspaceMode::Direct],
+                $modes,
                 null,
-                $worktreeRefusal->map(fn (LocationRefusal $reason) => $reason->text())->getOrElse(null),
+                $orElse,
                 null,
             );
         });

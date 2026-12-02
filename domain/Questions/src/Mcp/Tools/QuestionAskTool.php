@@ -51,13 +51,16 @@ final class QuestionAskTool extends MessageWriteTool
         $text = $arguments->text('text');
         $type = $arguments->enum('type', QuestionType::class);
 
+        $projectId = $this->projectId();
+        $options = $arguments->optionalList('options');
+
         return new AskQuestionCommand(
             $inboxId,
             $target,
             $text,
             $type,
-            $this->projectId(),
-            $arguments->optionalList('options'),
+            $projectId,
+            $options,
         );
     }
 

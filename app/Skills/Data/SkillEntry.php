@@ -33,11 +33,14 @@ final class SkillEntry extends Dto
     {
         $body = (string) preg_replace('/\A---\n.*?\n---\n\n# [^\n]*\n\n/s', '', $this->rendered->markdown, 1);
 
+        $sections = [new SectionDraft('copied', $this->name, rtrim($body, "\n"))];
+        $condition = json_encode($this->condition->toArray(), JSON_THROW_ON_ERROR);
+
         return new SkillDraft(
             $this->name,
             $this->description,
-            [new SectionDraft('copied', $this->name, rtrim($body, "\n"))],
-            json_encode($this->condition->toArray(), JSON_THROW_ON_ERROR),
+            $sections,
+            $condition,
         );
     }
 }

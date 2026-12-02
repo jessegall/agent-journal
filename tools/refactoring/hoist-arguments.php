@@ -22,7 +22,6 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
-use PhpParser\PrettyPrinter\Standard;
 use Tests\Architecture\Support\InlineArgumentScan;
 use Tests\Architecture\Support\ParsedFile;
 
@@ -107,6 +106,19 @@ const FACTORIES = [
     'build',
 ];
 
+// Functions that hand back the list they are given in another shape, so the list keeps its name.
+const WRAPPERS = [
+    'array_values',
+    'array_unique',
+    'array_reverse',
+    'iterator_to_array',
+    'array_filter',
+    'array_merge',
+];
+
+// A name made of a verb and what follows it, such as withoutDropped or skippedBy, which no value is named for.
+const ACTION_NAME = '/^(with|without|to|is|has|can|should|apply|skip|skipped|resolve|make|build|render|find|read|write|run|start|stop|check|ensure|load|save|create|update|delete|remove|add|set|register|parse|format|describe|handle|map|filter|merge|split|join|ask|tell|send|open|close)([A-Z]|$)/';
+
 const PASS_LIMIT = 8;
 
 const LINE_LIMIT = 120;
@@ -182,35 +194,45 @@ function hoistIn(string $file, string $code): array
     $byStatement = [];
     $skipped = [];
     $taken = [];
+    $movedArguments = [];
     $count = 0;
 
     foreach ($found as $each) {
         $argument = $each['argument'];
 
-        if (isInsideAnother($argument, $found)) {
+        if (isInsideAnother($argument, $found) || isset($movedArguments[spl_object_id($argument)])) {
             continue;
         }
 
         $statement = statementOf($argument);
         $function = $statement === null ? null : functionOf($statement);
-        $reason = $statement === null || $function === null
-            ? 'not in a statement of a function'
+        [$reason, $earlier] = $statement === null || $function === null
+            ? [
+                'not in a statement of a function',
+                [],
+            ]
             : unsafeReason($argument, $statement, $byStatement);
-        $name = $reason === null ? nameFor($argument, $each['call'], $function, $taken) : null;
+        $names = $reason === null ? namesFor([...$earlier, $argument], $function, $taken) : null;
 
-        if ($reason !== null || $name === null) {
+        if ($reason !== null || $names === null) {
             $skipped[] = $argument->getStartLine()."\t".($reason ?? 'no good name')."\t".$each['fault'];
 
             continue;
         }
 
-        $taken[spl_object_id($function)][$name] = true;
-        $byStatement[spl_object_id($statement)]['statement'] = $statement;
-        $byStatement[spl_object_id($statement)]['moves'][] = [
-            'argument' => $argument,
-            'name' => $name,
-        ];
-        $count++;
+        foreach ([
+            ...$earlier,
+            $argument,
+        ] as $index => $moving) {
+            $taken[spl_object_id($function)][$names[$index]] = true;
+            $movedArguments[spl_object_id($moving)] = true;
+            $byStatement[spl_object_id($statement)]['statement'] = $statement;
+            $byStatement[spl_object_id($statement)]['moves'][] = [
+                'argument' => $moving,
+                'name' => $names[$index],
+            ];
+            $count++;
+        }
     }
 
     return [
@@ -268,14 +290,17 @@ function functionOf(Node $node): FunctionLike|null
 }
 
 /**
- * Why moving the argument before its statement would change what runs, or null when it would not: it sits where it
- * may never run, or something evaluated before it in the statement could act.
+ * Why moving the argument before its statement would change what runs, or null when it would not, with the earlier
+ * arguments that must move with it: an argument after another that may act moves once that one moves first, but an
+ * argument that sits where it may never run, or after a receiver that may act, stays.
  *
  * @param  array<int, array{statement: Stmt, moves: list<array{argument: Arg, name: string}>}>  $byStatement
+ * @return array{string|null, list<Arg>}
  */
-function unsafeReason(Arg $argument, Stmt $statement, array $byStatement): string|null
+function unsafeReason(Arg $argument, Stmt $statement, array $byStatement): array
 {
     $moved = array_map(fn (array $move) => $move['argument'], $byStatement[spl_object_id($statement)]['moves'] ?? []);
+    $earlierLevels = [];
     $child = $argument;
     $node = $argument->getAttribute('parent');
 
@@ -283,20 +308,39 @@ function unsafeReason(Arg $argument, Stmt $statement, array $byStatement): strin
         $reason = placeReason($node);
 
         if ($reason !== null) {
-            return $reason;
+            return [
+                $reason,
+                [],
+            ];
         }
+
+        $level = [];
 
         foreach (evaluatedBefore($node, $child) as $earlier) {
-            if (! isPure($earlier) && ! in_array($earlier, $moved, true)) {
-                return 'after something that may act';
+            if (isPure($earlier) || in_array($earlier, $moved, true)) {
+                continue;
             }
+
+            if (! $earlier instanceof Arg) {
+                return [
+                    'after something that may act',
+                    [],
+                ];
+            }
+
+            $level[] = $earlier;
         }
 
+        $earlierLevels[] = $level;
         $child = $node;
         $node = $node->getAttribute('parent');
     }
 
-    return null;
+    // The outer arguments run before the inner ones, so they move first.
+    return [
+        null,
+        array_merge(...array_reverse($earlierLevels)),
+    ];
 }
 
 /**
@@ -388,6 +432,32 @@ function isPure(Node $node): bool
         $node instanceof Expr\Cast => isPure($node->expr),
         default => false,
     };
+}
+
+/**
+ * A name for each argument in order, none taken twice, or null when one of them has no good name.
+ *
+ * @param  list<Arg>  $arguments
+ * @param  array<int, array<string, true>>  $taken
+ * @return list<string>|null
+ */
+function namesFor(array $arguments, FunctionLike $function, array $taken): array|null
+{
+    $names = [];
+
+    foreach ($arguments as $argument) {
+        $call = $argument->getAttribute('parent');
+        $name = $call instanceof CallLike ? nameFor($argument, $call, $function, $taken) : null;
+
+        if ($name === null) {
+            return null;
+        }
+
+        $names[] = $name;
+        $taken[spl_object_id($function)][$name] = true;
+    }
+
+    return $names;
 }
 
 /**
@@ -588,6 +658,10 @@ function keyNameOf(Expr $value): string|null
  */
 function valueNameOf(Expr $value): string|null
 {
+    if ($value instanceof FuncCall && $value->name instanceof Node\Name && ! $value->isFirstClassCallable()) {
+        return pipelineNameOf($value);
+    }
+
     $method = ($value instanceof MethodCall || $value instanceof Expr\NullsafeMethodCall || $value instanceof StaticCall)
         && $value->name instanceof Node\Identifier ? $value->name->toString() : null;
 
@@ -614,6 +688,91 @@ function valueNameOf(Expr $value): string|null
 }
 
 /**
+ * A name for a list a function call makes: a wrapper such as array_values($tree->nodes) keeps the name of what it
+ * wraps, and array_map(fn (Agent $agent) => $agent->id, ...) is named for what it maps to, agentIds.
+ */
+function pipelineNameOf(FuncCall $call): string|null
+{
+    $function = strtolower($call->name->getLast());
+    $arguments = $call->getArgs();
+
+    if (in_array($function, WRAPPERS, true) && $arguments !== []) {
+        $wrapped = $arguments[0]->value;
+
+        if ($wrapped instanceof FuncCall && $wrapped->name instanceof Node\Name && ! $wrapped->isFirstClassCallable()) {
+            return pipelineNameOf($wrapped);
+        }
+
+        return nameOfValue($wrapped);
+    }
+
+    $mapper = $function === 'array_map' && $arguments !== [] ? $arguments[0]->value : null;
+
+    if (! $mapper instanceof Expr\ArrowFunction || count($mapper->params) !== 1) {
+        return null;
+    }
+
+    $mapped = nameOfValue($mapper->expr);
+    $parameter = $mapper->params[0];
+    $type = $parameter->type instanceof Node\Name ? lcfirst($parameter->type->getLast()) : null;
+    $readsItsParameter = ($mapper->expr instanceof Expr\PropertyFetch || $mapper->expr instanceof MethodCall)
+        && $mapper->expr->var instanceof Expr\Variable && $mapper->expr->var->name === $parameter->var->name;
+
+    if ($mapped === null || ! $readsItsParameter) {
+        return null;
+    }
+
+    $plural = plural($mapped);
+    $needsItsType = in_array($mapped, ['id', 'key', 'name', 'label', 'number', 'value', 'type'], true);
+
+    if ($needsItsType && $type !== null) {
+        return $type.ucfirst($plural);
+    }
+
+    return $plural;
+}
+
+/**
+ * The name a plain value already carries: a variable, the property it reads, or the method it calls without get.
+ */
+function nameOfValue(Expr $value): string|null
+{
+    $name = match (true) {
+        $value instanceof Expr\Variable && is_string($value->name) => $value->name,
+        ($value instanceof Expr\PropertyFetch || $value instanceof Expr\NullsafePropertyFetch)
+            && $value->name instanceof Node\Identifier => $value->name->toString(),
+        ($value instanceof MethodCall || $value instanceof Expr\NullsafeMethodCall) && $value->name instanceof Node\Identifier => $value->name->toString(),
+        default => null,
+    };
+
+    $name = $name === null ? null : lcfirst(str_replace('_', '', ucwords($name, '_')));
+    $name = $name !== null && str_starts_with($name, 'get') && strlen($name) > 3 ? lcfirst(substr($name, 3)) : $name;
+    $name = $name === null ? null : preg_replace('/(?<=[a-z])(In|Of|For)$/', '', $name);
+
+    // A name that starts with a verb says what is done, not what the value is.
+    $isAction = $name !== null && preg_match(ACTION_NAME, $name) === 1;
+
+    if ($name === null || $isAction || in_array($name, VAGUE_NAMES, true)) {
+        return null;
+    }
+
+    return $name;
+}
+
+/**
+ * The plural of a name in plain English: a name already ending in a single s is taken as plural.
+ */
+function plural(string $name): string
+{
+    return match (true) {
+        preg_match('/(ss|x|ch|sh)$/', $name) === 1 => $name.'es',
+        str_ends_with($name, 's') => $name,
+        preg_match('/[^aeiou]y$/', $name) === 1 => substr($name, 0, -1).'ies',
+        default => $name.'s',
+    };
+}
+
+/**
  * The code with each statement's arguments replaced by their variables and the assignments put before the statement,
  * in the order the arguments ran.
  *
@@ -628,11 +787,14 @@ function applyMoves(string $code, array $byStatement): string
         $indent = lineIndentAt($code, $statementStart);
         $assignments = '';
 
-        foreach ($group['moves'] as $move) {
+        $moves = $group['moves'];
+        usort($moves, fn (array $one, array $two) => $one['argument']->getStartFilePos() <=> $two['argument']->getStartFilePos());
+
+        foreach ($moves as $move) {
             $value = $move['argument']->value;
             $start = $value->getStartFilePos();
             $text = substr($code, $start, $value->getEndFilePos() - $start + 1);
-            $assignment = '$'.$move['name'].' = '.oneLine($value, $indent.'$'.$move['name'].' = ');
+            $assignment = '$'.$move['name'].' = '.oneLine($value, $text, $indent.'$'.$move['name'].' = ');
             $assignment = str_ends_with($assignment, ' = ') ? $assignment.dedented($text, lineIndentAt($code, $start), $indent) : $assignment;
             $assignments .= $assignment.";\n".$indent;
             $edits[] = [
@@ -668,19 +830,31 @@ function applyMoves(string $code, array $byStatement): string
  * The call written on one line when it fits within the line limit there, or nothing: a new object keeps one argument
  * per line, and a call holding a closure or a nested list keeps its lines.
  */
-function oneLine(Expr $value, string $prefix): string
+function oneLine(Expr $value, string $text, string $prefix): string
 {
-    if ($value instanceof New_ || new NodeFinder()->findFirst([$value], fn (Node $node) => $node instanceof Expr\Closure
-        || $node instanceof Expr\ArrowFunction || $node instanceof Expr\Match_) !== null) {
+    $keepsItsLines = new NodeFinder()->findFirst([$value], fn (Node $node) => $node instanceof Expr\Closure
+        || $node instanceof Expr\ArrowFunction || $node instanceof Expr\Match_
+        || ($node instanceof Node\Scalar && $node->getEndLine() > $node->getStartLine())) !== null;
+
+    if ($value instanceof New_ || $keepsItsLines || str_contains($text, '//') || str_contains($text, '/*')) {
         return '';
     }
 
-    // The formatter writes fn (...) where the printer writes fn(...), so the width is counted as it will be.
-    $printed = str_replace('fn(', 'fn (', new Standard(['shortArraySyntax' => true])->prettyPrintExpr($value));
-    $fits = ! str_contains($printed, "\n") && strlen($prefix.$printed) + 1 <= LINE_LIMIT;
+    // The written text is joined, never printed again, so every literal stays as it was written.
+    $joined = (string) preg_replace([
+        '/,\s*\n\s*([)\]])/',
+        '/([(\[])\s*\n\s*/',
+        '/\s*\n\s*([)\]])/',
+        '/\s*\n\s*/',
+    ], [
+        '$1',
+        '$1',
+        '$1',
+        ' ',
+    ], $text);
 
-    if ($fits) {
-        return $printed;
+    if (strlen($prefix.$joined) + 1 <= LINE_LIMIT) {
+        return $joined;
     }
 
     return '';

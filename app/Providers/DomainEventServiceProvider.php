@@ -135,9 +135,12 @@ final class DomainEventServiceProvider extends EventServiceProvider
 
     private function stateEvents(): StateEvents
     {
+        $ownership = $this->listenerOwnership();
+        $reflectors = $this->app->make(ReflectorFactory::class);
+
         return new StateListenerDeclarations(
-            $this->listenerOwnership(),
-            $this->app->make(ReflectorFactory::class),
+            $ownership,
+            $reflectors,
         )->declarations(
             $this->app->make(StateTypes::class)->registrationSnapshot(),
             $this->app->make(StateMethods::class),
@@ -194,10 +197,13 @@ final class DomainEventServiceProvider extends EventServiceProvider
     {
         $registry = $this->app->make(DomainRegistry::class);
 
+        $coreListenerFolders = $this->coreListenerFolders();
+        $reflectors = $this->app->make(ReflectorFactory::class);
+
         return new ListenerOwnership(
             $registry,
-            $this->coreListenerFolders(),
-            $this->app->make(ReflectorFactory::class),
+            $coreListenerFolders,
+            $reflectors,
             $this->app->path(),
         );
     }

@@ -28,17 +28,25 @@ final readonly class RegisterCommands implements Pipe
         foreach ($declarations->commands as $declared) {
             $isExported = $declared->owner->exportsCommand($declared->command);
 
+            $isRepeatableRead = $declared->isRepeatableReadNeeded();
+            $effect = $declared->effect();
+            $requiresRequestKey = $declared->isRequestKeyRequired();
+            $isActorScopedReceipt = $declared->hasActorScopedReceipt();
+            $retention = $declared->retention();
+            $middleware = $this->middlewareFor($declared, $declarations);
+            $rules = $this->propertyRules->of($declared->declaration());
+
             $registered[$declared->command] = new RegisteredCommand(
                 handler: $declared->handler,
                 owner: $declared->owner->name,
                 isExported: $isExported,
-                isRepeatableRead: $declared->isRepeatableReadNeeded(),
-                effect: $declared->effect(),
-                requiresRequestKey: $declared->isRequestKeyRequired(),
-                isActorScopedReceipt: $declared->hasActorScopedReceipt(),
-                retention: $declared->retention(),
-                middleware: $this->middlewareFor($declared, $declarations),
-                rules: $this->propertyRules->of($declared->declaration()),
+                isRepeatableRead: $isRepeatableRead,
+                effect: $effect,
+                requiresRequestKey: $requiresRequestKey,
+                isActorScopedReceipt: $isActorScopedReceipt,
+                retention: $retention,
+                middleware: $middleware,
+                rules: $rules,
                 authorize: $declared->authorize,
                 entry: $declared->entry,
                 receiptPartition: $declared->receiptPartition(),

@@ -105,11 +105,15 @@ final readonly class ChildCommands
     {
         $actor = $this->actors->actor();
 
+        $authority = $this->actors->authority();
+        $session = $this->session->context();
+        $engineFrame = $this->engine->frameGrantFor($actor);
+
         return new ChildScope(
             $actor,
-            $this->actors->authority(),
-            $this->session->context(),
-            $this->engine->frameGrantFor($actor),
+            $authority,
+            $session,
+            $engineFrame,
             $this->entrance->opened(),
         );
     }

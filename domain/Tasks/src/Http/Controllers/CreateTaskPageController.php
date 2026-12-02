@@ -25,10 +25,14 @@ final readonly class CreateTaskPageController
         ProjectDestination $destination,
         Redirector $redirect,
     ): RedirectResponse {
+        $title = $request->title();
+        $brief = $request->brief();
+        $projectId = $destination->projectFor($request->chosenProject());
+
         $id = $commands->run(new CreateTaskCommand(
-            $request->title(),
-            $request->brief(),
-            $destination->projectFor($request->chosenProject()),
+            $title,
+            $brief,
+            $projectId,
         ));
 
         return $redirect->to(route('tasks.task', ['task' => Task::resolveNumberOf($id)], false), 303);

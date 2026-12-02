@@ -97,11 +97,14 @@ final readonly class SummaryDockable implements Dockable
             return new Subtitle($line->key, $line->text);
         }
 
+        $children = new Subtitle("{$line->key}-text", $line->text);
+        $label = self::label("{$line->key}-state", $line->standing);
+
         return new Row(
             $line->key,
             Alignment::Between,
-            new Subtitle("{$line->key}-text", $line->text),
-            self::label("{$line->key}-state", $line->standing),
+            $children,
+            $label,
         );
     }
 
