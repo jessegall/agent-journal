@@ -45,7 +45,10 @@ const summary = computed(() => {
 const signInHelp = computed(() => {
     const current = account.value;
     if (current.status === "authenticated") {
-        return current.expiresAt === null ? "Signed in." : `Signed in. It expires on ${dayOf(current.expiresAt)}.`;
+        const running = current.runningCount === 1 ? "1 agent runs" : `${current.runningCount} agents run`;
+        const expiry = current.expiresAt === null ? "" : ` It expires on ${dayOf(current.expiresAt)}.`;
+
+        return `With a ${current.signIn.title.toLowerCase()}; ${running} on it now.${expiry}`;
     }
 
     return hasExpired(current)

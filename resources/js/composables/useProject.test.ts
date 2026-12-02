@@ -11,7 +11,7 @@ let refusal: ((response: { status: number }) => boolean | void) | undefined;
 window.history.replaceState(null, "", "/tasks?project=01jd8x0g9m3qz6v4k2t7r5w1ca");
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: { projects: [] } }),
+    usePage: () => ({ url: "/plans/3?project=01jd8x0g9m3qz6v4k2t7r5w1cc", props: { projects: [] } }),
     router: {
         on: (name: string, handler: Handler) => (handlers[name] = handler),
         cancelAll: () => calls.push("cancelAll"),
@@ -35,6 +35,14 @@ function headersOfNextVisit(): Record<string, string> {
 }
 
 describe("useProject", () => {
+    it("reads the choice of a server render from the page's own address", () => {
+        vi.stubEnv("SSR", true);
+
+        expect(useProject().chosen.value).toBe("01jd8x0g9m3qz6v4k2t7r5w1cc");
+
+        vi.unstubAllEnvs();
+    });
+
     it("reads the choice from the address the tab opened at and names it on every visit", () => {
         expect(useProject().chosen.value).toBe("01jd8x0g9m3qz6v4k2t7r5w1ca");
         expect(headersOfNextVisit()).toEqual({ "X-Journal-Project": "01jd8x0g9m3qz6v4k2t7r5w1ca" });
