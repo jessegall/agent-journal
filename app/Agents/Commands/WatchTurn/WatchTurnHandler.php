@@ -32,8 +32,29 @@ final readonly class WatchTurnHandler implements CommandHandler
         }
 
         $turn->exit();
-        AgentSession::endTurnOf($turn->session_id, $exitCode === 0);
+
+        if ($exitCode === 0) {
+            AgentSession::endTurnOf($turn->session_id, true);
+
+            return false;
+        }
+
+        AgentSession::failTurnOf($turn->session_id, self::lastLineOf($this->docker->outputOf($turn->container_id)));
 
         return false;
+    }
+
+    /**
+     * The last line the driver printed, the one that says why it stopped; a driver that printed nothing gets the exit.
+     */
+    private static function lastLineOf(string $output): string
+    {
+        $lines = array_values(array_filter(array_map(trim(...), explode("\n", $output)), fn (string $line) => $line !== ''));
+
+        if ($lines === []) {
+            return 'The agent stopped without saying why.';
+        }
+
+        return $lines[count($lines) - 1];
     }
 }

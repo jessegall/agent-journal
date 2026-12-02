@@ -187,7 +187,12 @@ return [
     ],
     SessionTurnChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['AgentSession::runIn', 'AgentSession::startTurn', 'AgentSession::endTurn'],
+        'owner' => [
+            'AgentSession::runIn',
+            'AgentSession::startTurn',
+            'AgentSession::endTurn',
+            'AgentSession::failTurn',
+        ],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SessionTurnChanged('session', TurnStatus::Working),

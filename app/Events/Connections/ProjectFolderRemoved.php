@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Events\Connections;
 
+use App\Navigation\Contracts\ClientUpdate;
 use DateTimeImmutable;
 
 /**
  * A project's exported folder was removed by the owner: no agent may work in it until it is reattached and verified.
  */
-final readonly class ProjectFolderRemoved implements ConnectionEvent
+final readonly class ProjectFolderRemoved implements ClientUpdate, ConnectionEvent
 {
     public function __construct(
         public string $projectId,

@@ -90,7 +90,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract
         $status = new AgentStatus(
             $activity,
             $session === null ? $presence->label() : $activity->label(),
-            null,
+            $session?->turn_failure,
             null,
             null,
             null,

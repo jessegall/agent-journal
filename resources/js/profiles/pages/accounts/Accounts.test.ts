@@ -79,6 +79,7 @@ describe("the Accounts page", () => {
 
         expect(view.get("[data-account-reader]").text()).toContain("Default for new starts");
         expect((view.get("[data-account-name]").element as HTMLInputElement).value).toBe("Work");
+        expect(view.get("[data-account-reader]").text()).toContain("Remove account");
     });
 
     it("opens the sign-in beside the list while an account is being added", () => {

@@ -169,6 +169,7 @@ Invalid settings
 It has no email, so give it a name you'll recognise.
 It is
 It waits until it expires. Resume it from the Accounts header, or cancel it now.
+Its sign-in is deleted; agents can no longer start on it.
 Journal operation
 Keep me signed in
 Keep the sign-in waiting?
@@ -315,7 +316,9 @@ Reconnecting…
 Record type
 Recorded
 Reject
+Removal
 Remove
+Remove account
 Remove project
 Remove stored output ({{ storedBytes }} bytes)
 Removed, branch kept

@@ -20,6 +20,7 @@ return [
     'AgentSession::runIn',
     'AgentSession::startTurn',
     'AgentSession::endTurn',
+    'AgentSession::failTurn',
     'Agent::leaveWorkspace',
     'AgentProjectChange::create',
     'AgentProjectChange::apply',

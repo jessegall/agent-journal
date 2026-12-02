@@ -45,6 +45,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $effort
  * @property string $profile_key
  * @property int $profile_revision
+ * @property string|null $turn_failure
  * @property string|null $skill_generation_id
  * @property list<string> $skill_keys
  * @property string|null $container_id
@@ -63,6 +64,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 final class AgentSession extends JournalModel implements ReadableModel
 {
+    /**
+     * The most characters of a failed turn's reason a session keeps.
+     */
+    private const int TURN_FAILURE_LIMIT = 500;
+
     use BoundedReads;
     use Linkable;
     use OrdersById;
@@ -121,6 +127,18 @@ final class AgentSession extends JournalModel implements ReadableModel
     public function endTurn(bool $isClean): void
     {
         $this->turn_status = $isClean ? TurnStatus::Idle : TurnStatus::Failed;
+        $this->turn_failure = null;
+        $this->saveAndAssert();
+        $this->raise(new SessionTurnChanged($this->id, $this->turn_status));
+    }
+
+    /**
+     * The turn failed, and the driver's own words say why, so the start screen and the agent bar can show them.
+     */
+    public function failTurn(string $reason): void
+    {
+        $this->turn_status = TurnStatus::Failed;
+        $this->turn_failure = mb_substr($reason, 0, self::TURN_FAILURE_LIMIT);
         $this->saveAndAssert();
         $this->raise(new SessionTurnChanged($this->id, $this->turn_status));
     }
@@ -185,6 +203,15 @@ final class AgentSession extends JournalModel implements ReadableModel
     {
         $session = self::findById($sessionId);
         $session->endTurn($hasSucceeded);
+    }
+
+    /**
+     * The session's turn failed for the reason the driver gave, such as a refused sign-in.
+     */
+    public static function failTurnOf(string $sessionId, string $reason): void
+    {
+        $session = self::findById($sessionId);
+        $session->failTurn($reason);
     }
 
     /**

@@ -7,7 +7,6 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\RunSession\RunSessionCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
-use App\Agents\Exceptions\ProfileRefused;
 use App\Bus\Enums\CommandEntry;
 use App\Models\Agents\AgentSession;
 use App\Models\Sessions\SessionTurn;
@@ -28,14 +27,16 @@ final class RunSessionTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_session_of_a_retired_revision_takes_no_turn(): void
+    public function test_a_session_of_a_retired_revision_is_stopped_and_takes_no_turn(): void
     {
         $agent = $this->journal->owner()->installProfiles()->createAgent('Main');
         $request = $this->admitted($agent->id);
         $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::from('agent')]));
-        $this->expectException(ProfileRefused::class);
 
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'session run', new RunSessionCommand($request->id));
+
+        $this->assertNull(AgentSession::findLiveOf($agent->id));
+        $this->assertNotSame(SessionTurnStatus::Running, SessionTurn::findOfRequest($request->id)?->status);
     }
 
     public function test_a_turn_past_its_reservation_starts_nothing(): void

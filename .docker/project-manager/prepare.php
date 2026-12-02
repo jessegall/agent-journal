@@ -88,7 +88,8 @@ function worktreeRefusal(): string|null
     }
 
     $command = ['git', '-C', ROOT, '-c', 'safe.directory=*', 'rev-parse', '--verify', '--quiet', 'HEAD^{commit}'];
-    $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, ['HOME' => '/tmp']);
+    $environment = ['HOME' => '/tmp', 'PATH' => '/usr/bin:/bin'];
+    $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $environment);
     fclose($pipes[1]);
     fclose($pipes[2]);
 
