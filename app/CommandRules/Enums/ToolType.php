@@ -19,4 +19,15 @@ enum ToolType: string
     case Tsc = 'tsc';
     case ViteBuild = 'vite_build';
     case Other = 'other';
+
+    /**
+     * Whether the tool runs tests, as a test runner does, rather than checking or formatting code.
+     */
+    public function runsTests(): bool
+    {
+        return match ($this) {
+            self::Pest, self::PhpUnit => true,
+            default => false,
+        };
+    }
 }

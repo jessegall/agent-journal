@@ -79,6 +79,7 @@ final readonly class ShellCommandParser implements ShellCommandParserContract
             array_slice($argv, 1),
             $this->effectOf($classification, $part),
             $part->isKnown() ? $part->purpose : CommandType::Unknown,
+            $part->isKnown() && $part->isTestOrBuild(),
             $this->joinAfter($tree, $tree->node($part->node)),
         );
     }
