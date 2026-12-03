@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { provideHostProp } from "@library/hostProp";
 import { Link, setLayoutProps } from "@inertiajs/vue3";
+import { computed } from "vue";
 import Button from "@library/Button";
 import Chip from "@library/Chip";
-import ChipButton from "@library/ChipButton";
 import CreationDialog from "@library/CreationDialog";
 import EmptyState from "@library/EmptyState";
 import ReaderStart from "@library/ReaderStart";
@@ -13,6 +13,8 @@ import ListRow from "@library/ListRow";
 import ListSearch from "@library/ListSearch";
 import PageHeader from "@library/PageHeader";
 import StateBadge from "@library/StateBadge";
+import Tab from "@library/Tab";
+import Tabs from "@library/Tabs";
 import { useListQuery } from "@library/useListQuery";
 import { provideRecordQuery } from "@library/useRecordQuery";
 import { createTask, list, task as taskRoute } from "@generated/routes/tasks";
@@ -42,6 +44,12 @@ const STATES = [
     { value: "done", label: "Done" },
     { value: "", label: "All" },
 ] as const;
+
+/** The state the list shows, as a tab: choosing one reads the list again from its first page. */
+const shownState = computed({
+    get: () => props.filters.state ?? "",
+    set: (state: string) => visit({ state, page: null }),
+});
 
 const FIELDS = [
     { name: "title", label: "Title" },
@@ -86,19 +94,15 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q !
                     />
                 </template>
             </PageHeader>
-            <div class="flex gap-2 px-4 pb-2" data-task-states>
-                <template v-for="state in STATES" :key="state.value">
-                    <ChipButton
-                        shape="pill"
-                        :pressed="(filters.state ?? '') === state.value"
-                        @click="visit({ state: state.value, page: null })"
-                    >
-                        {{ state.label }}
-                    </ChipButton>
-                </template>
-            </div>
         </template>
         <template #list>
+            <Tabs v-model="shownState" label="Show tasks" variant="filters" data-task-states>
+                <template #tabs>
+                    <template v-for="state in STATES" :key="state.value">
+                        <Tab :value="state.value" :label="state.label" />
+                    </template>
+                </template>
+            </Tabs>
             <template v-if="tasks.rows.length === 0 && isFiltered()">
                 <EmptyState title="No task matches these filters.">
                     <Button size="small" @click="visit({ state: null, q: null, page: null })">Show all tasks</Button>

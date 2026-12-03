@@ -30,4 +30,21 @@ describe("IconAction", () => {
 
         expect(clicked).toHaveBeenCalledOnce();
     });
+
+    it("shows its tip on the page's top layer, naming it from the button", async () => {
+        vi.useFakeTimers();
+        const view = mount(IconAction, {
+            props: { icon: "close", tip: "Close", label: "Close the window" },
+            attachTo: document.body,
+        });
+
+        view.get("button").element.parentElement?.dispatchEvent(new MouseEvent("mouseenter"));
+        await vi.advanceTimersByTimeAsync(400);
+
+        const tip = document.body.querySelector(":scope > [role=tooltip]");
+        expect(tip?.textContent).toBe("Close");
+        expect(view.get("button").attributes("aria-describedby")).toBe(tip?.id);
+        view.unmount();
+        vi.useRealTimers();
+    });
 });

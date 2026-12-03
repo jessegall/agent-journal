@@ -56,4 +56,19 @@ describe("the Tasks page", () => {
 
         expect(view.text()).toContain("No task matches these filters.");
     });
+
+    it("shows the task states as tabs, the chosen one selected", () => {
+        const view = mount(Index, {
+            props: {
+                filters: { q: null, page: 1, holder: "any" as const, state: "done" },
+                tasks: { rows: [row], total: 1, page: 1, lastPage: 1 },
+                canDraft: false,
+                reader: null,
+            },
+        });
+
+        const tabs = view.findAll("[data-task-states] [role=tab]");
+        expect(tabs.map((tab) => tab.text())).toEqual(["Open", "Done", "All"]);
+        expect(tabs[1]?.attributes("aria-selected")).toBe("true");
+    });
 });
