@@ -8,6 +8,7 @@ use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\Bus\ListenerOwnership;
 use App\Domains\DomainRegistry;
 use App\States\Contracts\Events\Event;
+use App\Support\Reflection\Reflector;
 
 final readonly class ScriptEventExports
 {
@@ -19,7 +20,7 @@ final readonly class ScriptEventExports
         $events = [];
 
         foreach ($ownership->eventClasses() as $event) {
-            if (is_a($event, RepliedAtOnce::class, true)) {
+            if (Reflector::extendsType($event, RepliedAtOnce::class)) {
                 continue;
             }
 

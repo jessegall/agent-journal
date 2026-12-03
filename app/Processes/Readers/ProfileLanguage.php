@@ -15,8 +15,8 @@ use App\Scripts\ScriptChecker;
 use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;
 use App\Sessions\Contracts\ProfileLanguage as ProfileLanguageContract;
-use ReflectionClass;
-use ReflectionParameter;
+use App\Support\Reflection\ReflectedParameter;
+use App\Support\Reflection\Reflector;
 
 /**
  * Reads the script language from the registered keywords and objects, so a new keyword or object reaches every
@@ -51,9 +51,14 @@ final readonly class ProfileLanguage implements ProfileLanguageContract
     /** @param class-string $command @return list<string> */
     private function argumentsOf(string $command): array
     {
-        $parameters = new ReflectionClass($command)->getConstructor()?->getParameters() ?? [];
+        $class = Reflector::of($command);
+        $constructor = $class->constructor();
 
-        return array_map(fn (ReflectionParameter $parameter) => $parameter->name, $parameters);
+        if ($constructor->isEmpty()) {
+            return [];
+        }
+
+        return array_map(fn (ReflectedParameter $parameter) => $parameter->name(), $constructor->get()->parameters());
     }
 
     private function keyword(RegisteredKeyword $registered): ScriptKeywordData|null

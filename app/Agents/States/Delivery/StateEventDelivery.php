@@ -92,26 +92,55 @@ final readonly class StateEventDelivery
             throw StackTargetRefused::forTarget($event->target->description());
         }
 
-        $dispatch = $event instanceof PlacesWork
-            ? $admitted
-            : $admitted->withListening($this->stacks->listeningTo($event));
+        $targets = $this->targetsFor($admitted);
 
-        if ($dispatch->targets() === []) {
+        if ($targets === []) {
             return;
         }
+
+        $dispatch = $admitted->withListening($targets);
 
         $progress = new DeliveryProgress();
 
         try {
-            $this->activity->delivering(fn () => $this->deliverToAudience($dispatch, $progress));
+            $this->activity->delivering(fn () => $this->deliverToAudience($dispatch, $targets, $progress));
         } catch (Throwable $failure) {
             $this->notifyFailure($dispatch, $progress->stage, $failure);
         }
     }
 
-    private function deliverToAudience(StateEventDispatch $dispatch, DeliveryProgress $progress): void
+    /** @return list<StackTarget> */
+    private function targetsFor(StateEventDispatch $dispatch): array
     {
-        $targets = $dispatch->event instanceof PlacesWork ? [$dispatch->event->target] : $dispatch->targets();
+        $event = $dispatch->event;
+
+        if ($event instanceof PlacesWork) {
+            return [$event->target];
+        }
+
+        $targets = [];
+
+        if ($this->declarations->hasNativeListener($event)) {
+            $targets = $dispatch->withListening($this->stacks->listeningTo($event))->targets();
+        }
+
+        if ($this->declarations->hasScriptListener($event)) {
+            foreach ($dispatch->scriptAudience as $audience) {
+                foreach ($audience->targets as $target) {
+                    if ($this->stacks->holdsScript($target)
+                        && ! array_any($targets, fn (StackTarget $already) => $already->isSameAs($target))) {
+                        $targets[] = $target;
+                    }
+                }
+            }
+        }
+
+        return $targets;
+    }
+
+    /** @param list<StackTarget> $targets */
+    private function deliverToAudience(StateEventDispatch $dispatch, array $targets, DeliveryProgress $progress): void
+    {
         $this->activity->prepareFor($targets);
 
         $collected = $this->transaction->runForTargets($targets, fn () => $this->collectedForTargets($dispatch, $targets));
@@ -145,14 +174,14 @@ final readonly class StateEventDelivery
         }
 
         $listenerResults = [];
-        $placed = false;
+        $hasPlacedWork = false;
 
         $stackAfter = $stack->get();
         $before = $stackAfter->snapshot();
 
         foreach ($this->selector->forEvent($stackAfter, $dispatch->event) as $selection) {
             if ($selection->frame->state instanceof ScriptedMoments
-                && ! $this->scriptMayHear($dispatch, $target, $selection)) {
+                && ! $this->scriptHears($dispatch, $target, $selection)) {
                 continue;
             }
 
@@ -161,11 +190,11 @@ final readonly class StateEventDelivery
 
             foreach ($result->pushes as $push) {
                 $stackAfter = $this->place($stackAfter, $push, $dispatch->event, $target);
-                $placed = true;
+                $hasPlacedWork = true;
             }
         }
 
-        if ($requiresWork && ! $placed) {
+        if ($requiresWork && ! $hasPlacedWork) {
             throw StackTargetRefused::forTarget($target->description());
         }
 
@@ -178,13 +207,12 @@ final readonly class StateEventDelivery
         return new StateEventResults($target, $listenerResults);
     }
 
-    private function scriptMayHear(
+    private function scriptHears(
         StateEventDispatch $dispatch,
         StackTarget $target,
         SelectedStateMethod $selection,
     ): bool {
-        return $dispatch->admits($target)
-            && $dispatch->audience->get()->actor->isAgentOf($target->agentId)
+        return $dispatch->scriptAudienceFor($target)->isDefined()
             && $this->declarations->contains($dispatch->event, $selection->method);
     }
 

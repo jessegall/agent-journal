@@ -54,10 +54,15 @@ final class DomainEventServiceProvider extends EventServiceProvider
     {
         parent::register();
 
-        $this->app->singleton(ScriptEventExports::class, fn () => new ScriptEventExports(
-            $this->listenerOwnership(),
-            $this->app->make(DomainRegistry::class),
-        ));
+        $this->app->singleton(ScriptEventExports::class, fn () => $this->scriptExports());
+    }
+
+    private function scriptExports(): ScriptEventExports
+    {
+        $ownership = $this->listenerOwnership();
+        $domains = $this->app->make(DomainRegistry::class);
+
+        return new ScriptEventExports($ownership, $domains);
     }
 
     public function boot(): void
@@ -159,10 +164,13 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $scripted = StateMethod::scripted(ProfileScriptState::class, 'handleFact');
         $events = $this->app->make(ScriptEventExports::class)->events;
 
-        return $native->with(array_map(
+        $classes = array_values($events);
+        $scriptDeclarations = array_map(
             fn (string $event) => new StateEventDeclaration($event, $scripted, ListenerOwnership::CORE),
-            array_values($events),
-        ));
+            $classes,
+        );
+
+        return $native->with($scriptDeclarations);
     }
 
     /**

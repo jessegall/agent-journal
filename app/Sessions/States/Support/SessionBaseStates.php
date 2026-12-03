@@ -43,11 +43,14 @@ final readonly class SessionBaseStates
     /** @param list<AgentState> $states */
     public function framesFor(array $states): FrameRecords
     {
-        return new FrameRecords(array_map(
+        $places = array_keys($states);
+        $frames = array_map(
             fn (AgentState $state, int $place) => $this->baseFrameOf($state, $place === 0),
             $states,
-            array_keys($states),
-        ));
+            $places,
+        );
+
+        return new FrameRecords($frames);
     }
 
     /**

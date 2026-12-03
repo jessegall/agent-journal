@@ -221,7 +221,7 @@ final readonly class AgentList
      */
     private function unreadIn(array $inboxIds): array
     {
-        return Message::unreadCountsIn($inboxIds, $this->participants->reader($this->actors->actor()));
+        return Message::resolveUnreadCountsIn($inboxIds, $this->participants->reader($this->actors->actor()));
     }
 
     /**

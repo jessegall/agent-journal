@@ -30,7 +30,6 @@ use App\States\StartPayloads\InboxReading;
 use App\States\StartPayloads\ReplyMessageStart;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
-use Generator;
 
 /**
  * An agent attached to an inbox with messages there it has not read. It keeps the unread messages and its tool uses;
@@ -140,27 +139,28 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
         }
     }
 
-    /**
-     * The next unread page and any reply work belonging to this reader.
-     *
-     * @return Generator<int, ReplyMessageState>
-     */
-    public function onMessageRead(MessageRead $event): Generator
+    /** Reads the next page and starts reply work when the reader holds the grant. */
+    public function onMessageRead(MessageRead $event): ReplyMessageState|null
     {
-        if ($event->inboxId === $this->inboxId && $this->isOwnAgent($event->reader)) {
-            $this->readUnreadPage();
-            $this->toolUses = 0;
-            yield from $this->answerIfGranted($event->messageId);
+        if ($event->inboxId !== $this->inboxId || ! $this->isOwnAgent($event->reader)) {
+            return null;
         }
+
+        $this->readUnreadPage();
+        $this->toolUses = 0;
+
+        return $this->replyFor($event->messageId);
     }
 
-    /** @return Generator<int, ReplyMessageState> */
-    public function onMessageReadWorkFound(MessageReadWorkFound $event): Generator
+    public function onMessageReadWorkFound(MessageReadWorkFound $event): ReplyMessageState|null
     {
-        if ($event->inboxId === $this->inboxId && $event->target->agentId === $this->agentId) {
-            $this->isRecovering = false;
-            yield from $this->answerIfGranted($event->messageId);
+        if ($event->inboxId !== $this->inboxId || $event->target->agentId !== $this->agentId) {
+            return null;
         }
+
+        $this->isRecovering = false;
+
+        return $this->replyFor($event->messageId);
     }
 
     /**
@@ -183,15 +183,18 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
         $this->unreadIds = array_values($unread->modelKeys());
     }
 
-    /** @return Generator<int, ReplyMessageState> */
-    private function answerIfGranted(string $messageId): Generator
+    private function replyFor(string $messageId): ReplyMessageState|null
     {
         $agent = Agent::findExisting($this->agentId);
-        $message = Message::query()->inInbox($this->inboxId)->grantedUnansweredBy($agent)->whereKey($messageId)->first();
+        $message = Message::findGrantedReply($agent, $this->inboxId, $messageId);
 
-        if ($message !== null) {
-            yield new ReplyMessageState(new ReplyMessageStart($message, $this->agentId), $this->budget);
+        if ($message === null) {
+            return null;
         }
+
+        $start = new ReplyMessageStart($message, $this->agentId);
+
+        return new ReplyMessageState($start, $this->budget);
     }
 
     private function hasUnreadMessages(): bool

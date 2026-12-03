@@ -83,12 +83,14 @@ final readonly class ScriptChecker implements ScriptCheckerContract
             $this->objects->all(),
         );
 
-        return hash('sha256', json_encode([
+        $catalogue = json_encode([
             $keywords,
             $objects,
             $this->catalogue->eventTriggers(),
             $this->catalogue->hooks(),
             $this->catalogue->commands(),
-        ], JSON_THROW_ON_ERROR));
+        ], JSON_THROW_ON_ERROR);
+
+        return hash('sha256', $catalogue);
     }
 }

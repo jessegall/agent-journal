@@ -82,12 +82,29 @@ final class StateEventScope
     public function capture(Event $event): StateEventDispatch
     {
         $audience = $this->audiences[0] ?? null;
+        $current = $audience !== null && $this->isCurrent($audience) ? new Some($audience) : None::create();
 
-        if ($audience === null || ! $this->isCurrent($audience)) {
-            return new StateEventDispatch($event, None::create());
+        return new StateEventDispatch($event, $current, scriptAudience: $this->scriptAudience());
+    }
+
+    /** @return Option<StateEventAudience> */
+    private function scriptAudience(): Option
+    {
+        if (! $this->actors->hasActor()) {
+            return None::create();
         }
 
-        return new StateEventDispatch($event, new Some($audience));
+        $actor = $this->actors->actor();
+        $context = $this->session->context();
+
+        if ($context->isEmpty() || ! $actor->isAgentOf($context->get()->agentId)) {
+            return None::create();
+        }
+
+        $start = $context->get();
+        $target = new StackTarget($start->agentId, $start->sessionId);
+
+        return new Some(new StateEventAudience($actor, $this->actors->authority(), [$target], $context, None::create()));
     }
 
     /**

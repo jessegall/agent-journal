@@ -31,15 +31,15 @@ final class MessageRootStateTest extends TestCase
         $agent = $this->journal->agentCalled('Planner');
         $states = $this->app->make(StateBuilder::class);
 
-        $id = $this->journal->actAs('Owner')->run(new SendMessageCommand($inbox->id, 'Plan the release.'));
+        $messageId = $this->journal->actAs('Owner')->run(new SendMessageCommand($inbox->id, 'Plan the release.'));
         $reading = $states->make(new InboxReading($inbox->id, $agent->id));
         $this->journal->stateOn('Planner', $reading, fn (StateHandle $state) => $state);
 
-        $message = Message::findWithId($id);
+        $message = Message::findWithId($messageId);
         $replying = $states->make(new ReplyMessageStart($message, $agent->id));
         $this->journal->assertNoFrame('Planner', $replying);
 
-        $this->journal->actAs('Planner')->run(new ReadMessageCommand($id));
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($messageId));
 
         $this->journal->stateOn('Planner', $replying, fn (StateHandle $state) => $state);
         $this->journal->run(new SendMessageCommand($inbox->id, 'The release is planned.', $message->number));

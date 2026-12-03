@@ -111,6 +111,11 @@ final class ReflectedProperty
     /**
      * Whether the property declares a set hook.
      */
+    public function hasHooks(): bool
+    {
+        return $this->property->getHooks() !== [];
+    }
+
     public function hasSetHook(): bool
     {
         return isset($this->property->getHooks()['set']);

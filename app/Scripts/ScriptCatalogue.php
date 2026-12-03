@@ -7,13 +7,13 @@ namespace App\Scripts;
 use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;
 use App\Domains\Contracts\DomainAvailability;
+use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\States\Contracts\Events\Event;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\CommandRegistry;
-use ReflectionClass;
-use ReflectionNamedType;
-use ReflectionProperty;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\Reflector;
 
 final readonly class ScriptCatalogue
 {
@@ -29,11 +29,19 @@ final readonly class ScriptCatalogue
     /** @return array<string, class-string<Event>> */
     public function events(): array
     {
-        return array_filter($this->events->events, function (string $event): bool {
-            $owner = array_find($this->domains->all(), fn ($domain) => $domain->ownsName($event));
+        return array_filter($this->events->events, $this->eventIsEnabled(...));
+    }
 
-            return $owner === null || $this->availability->isEnabled($owner->name);
-        });
+    private function eventIsEnabled(string $event): bool
+    {
+        $owner = $this->ownerOf($event);
+
+        return $owner === null || $this->availability->isEnabled($owner->name);
+    }
+
+    private function ownerOf(string $class): DomainEntry|null
+    {
+        return array_find($this->domains->all(), fn (DomainEntry $domain) => $domain->ownsName($class));
     }
 
     /** @return array<string, class-string<Event>> */
@@ -42,12 +50,16 @@ final readonly class ScriptCatalogue
         $groups = [];
 
         foreach ($this->events() as $event) {
-            foreach (new ReflectionClass($event)->getInterfaceNames() as $group) {
-                if ($group === Event::class || ! is_subclass_of($group, Event::class)) {
+            $type = Reflector::of($event);
+
+            foreach ($type->interfaces() as $interface) {
+                $group = $interface->name();
+
+                if ($group === Event::class || ! $interface->isSubclassOf(Event::class)) {
                     continue;
                 }
 
-                $owner = array_find($this->domains->all(), fn ($domain) => $domain->ownsName($group));
+                $owner = $this->ownerOf($group);
 
                 if ($owner === null || ($owner->exportsName($group) && $this->availability->isEnabled($owner->name))) {
                     $groups[self::nameOf($group)] = $group;
@@ -76,7 +88,7 @@ final readonly class ScriptCatalogue
                 continue;
             }
 
-            $owner = array_find($this->domains->all(), fn ($domain) => $domain->ownsName($command));
+            $owner = $this->ownerOf($command);
 
             if ($owner === null || ($this->availability->isEnabled($owner->name)
                 && $owner->exports->hasCommand($command))) {
@@ -94,11 +106,13 @@ final readonly class ScriptCatalogue
     {
         $hooks = [];
 
-        foreach (new ReflectionClass(HookHandler::class)->getMethods() as $method) {
-            $type = $method->getParameters()[0]->getType();
+        $handler = Reflector::of(HookHandler::class);
 
-            if ($type instanceof ReflectionNamedType && is_a($type->getName(), HookInput::class, true)) {
-                $hooks[substr($method->name, 2)] = $type->getName();
+        foreach ($handler->methods() as $method) {
+            foreach ($method->firstParameterClass() as $class) {
+                if (Reflector::extendsType($class, HookInput::class)) {
+                    $hooks[substr($method->name(), 2)] = $class;
+                }
             }
         }
 
@@ -107,7 +121,11 @@ final readonly class ScriptCatalogue
 
     public static function nameOf(string $class): string
     {
-        $qualified = str_starts_with($class, 'Domain\\') ? substr($class, 7) : 'Core.'.substr($class, 4);
+        $qualified = 'Core.'.substr($class, 4);
+
+        if (str_starts_with($class, 'Domain\\')) {
+            $qualified = substr($class, 7);
+        }
 
         return str_replace('\\', '.', $qualified);
     }
@@ -120,7 +138,7 @@ final readonly class ScriptCatalogue
 
     /**
      * @param  class-string  $class
-     * @return array<string, ReflectionNamedType>
+     * @return array<string, DeclaredType>
      */
     public static function fieldTypes(string $class, int $depth = self::FIELD_DEPTH_LIMIT): array
     {
@@ -130,22 +148,21 @@ final readonly class ScriptCatalogue
             return $fields;
         }
 
-        foreach (new ReflectionClass($class)->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
-            if ($property->isStatic() || ! $property->isReadOnly() || $property->getHooks() !== []) {
+        $object = Reflector::of($class);
+
+        foreach ($object->properties() as $property) {
+            if (! $property->isPublic() || $property->isStatic() || ! $property->isReadOnly() || $property->hasHooks()) {
                 continue;
             }
 
-            $type = $property->getType();
+            foreach ($property->namedType() as $type) {
+                $name = $property->name();
+                $fields[$name] = $type;
 
-            if (! $type instanceof ReflectionNamedType) {
-                continue;
-            }
-
-            $fields[$property->name] = $type;
-
-            if (! $type->isBuiltin() && ! $type->allowsNull() && class_exists($type->getName())) {
-                foreach (self::fieldTypes($type->getName(), $depth - 1) as $path => $member) {
-                    $fields[$property->name.'.'.$path] = $member;
+                if ($type->namesClass() && ! $type->allowsNull && Reflector::exists($type->name())) {
+                    foreach (self::fieldTypes($type->className(), $depth - 1) as $path => $member) {
+                        $fields["{$name}.{$path}"] = $member;
+                    }
                 }
             }
         }
