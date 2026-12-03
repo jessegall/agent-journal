@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Access\Models\User;
-use App\Actors\ActorReference;
+use App\Access\Commands\EnsureInstallationOwner\EnsureInstallationOwnerCommand;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
-use App\Inboxes\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use Illuminate\Database\Seeder;
 
 /**
@@ -19,22 +17,10 @@ final class OwnerSeeder extends Seeder
 {
     public function run(JournalCommands $commands): void
     {
-        $owner = $this->owner();
-
-        if ($owner->wasRecentlyCreated) {
-            $commands->runAsJournal(
-                CommandEntry::HostControl,
-                'desk install',
-                new ProvisionActorInboxCommand(ActorReference::of($owner), $owner->name),
-            );
-        }
-    }
-
-    /**
-     * The local owner, made the first time it is asked for.
-     */
-    public function owner(): User
-    {
-        return User::createForInstallation('Owner', 'owner@journal.local', 'password');
+        $commands->runAsJournal(
+            CommandEntry::HostControl,
+            'installation owner',
+            new EnsureInstallationOwnerCommand('owner@journal.local', 'password'),
+        );
     }
 }
