@@ -11,7 +11,7 @@ use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Records\Models\AssignmentRecord;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use Domain\Plans\Commands\CancelPlan\CancelPlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanCancelled;
@@ -46,7 +46,7 @@ final class CancelPlanTest extends TestCase
         'tasks',
         'assignments',
         'agents',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private User $owner;

@@ -7,7 +7,7 @@ namespace App\Http\Requests\Sharing;
 use App\Http\Requests\Concerns\ReadsIdempotencyKey;
 use App\Http\Requests\Sharing\Concerns\ReadsConfirmedPreview;
 use App\Sharing\Commands\CreateShare\CreateShareCommand;
-use App\Sharing\Support\ShareDuration;
+use App\Sharing\Support\Share\ShareDuration;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**

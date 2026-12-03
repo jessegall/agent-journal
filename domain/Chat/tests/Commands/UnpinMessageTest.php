@@ -23,7 +23,7 @@ final class UnpinMessageTest extends TestCase
     private const array TABLES = [
         'messages',
         'message_pins',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private string $chatId;

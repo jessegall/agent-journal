@@ -15,7 +15,7 @@ use App\Mcp\Tools\JournalTool;
 use App\Scripts\Contracts\ScriptKeywordProvider;
 use App\Scripts\Contracts\ScriptObjectProvider;
 use App\Support\Exports;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use App\Support\SearchSource;
 
 /**

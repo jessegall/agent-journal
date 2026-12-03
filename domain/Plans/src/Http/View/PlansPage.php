@@ -6,7 +6,7 @@ namespace Domain\Plans\Http\View;
 
 use App\Http\Navigation\Contracts\DraftProducers;
 use App\Projects\ProjectRowLabel;
-use Domain\Plans\Contracts\PlanLookup;
+use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\PhaseReaderData;
 use Domain\Plans\Data\PlanCard;
 use Domain\Plans\Data\PlanCardData;
@@ -17,12 +17,12 @@ use Domain\Plans\Http\Requests\PhaseRequest;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Http\Requests\PlansRequest;
 use Domain\Plans\Http\Requests\PlanTaskRequest;
-use Domain\Plans\Lookups\PlanLookup as PlanCardResolver;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Support\PlanGraphEditor;
+use Domain\Plans\Repositories\PlanRepository as PlanCardResolver;
+use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Plans\Support\PlanOutline;
 use Domain\Plans\Support\PlanReviewView;
-use Domain\Tasks\Contracts\TaskGraphLookup;
+use Domain\Tasks\Contracts\TaskGraphQuery;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
@@ -60,8 +60,8 @@ final class PlansPage extends Data
     public function __construct(
         // ----------[ Dependencies ]----------
 
-        #[Hidden, FromContainer(PlanLookup::class)]
-        public readonly PlanLookup $resolver,
+        #[Hidden, FromContainer(PlanRepository::class)]
+        public readonly PlanRepository $resolver,
         #[Hidden, FromContainer(ProjectRowLabel::class)]
         public readonly ProjectRowLabel $projectLabels,
         #[Hidden, FromContainer(DraftProducers::class)]
@@ -76,8 +76,8 @@ final class PlansPage extends Data
         public readonly PlanOutline $outline,
         #[Hidden, FromContainer(PlanReviewView::class)]
         public readonly PlanReviewView $review,
-        #[Hidden, FromContainer(TaskGraphLookup::class)]
-        public readonly TaskGraphLookup $graphs,
+        #[Hidden, FromContainer(TaskGraphQuery::class)]
+        public readonly TaskGraphQuery $graphs,
         #[Hidden, FromContainer(PlanGraphEditor::class)]
         public readonly PlanGraphEditor $editing,
         #[Hidden, FromContainer(PhaseReaderRead::class)]

@@ -14,7 +14,7 @@ use Domain\Sequences\Http\Requests\SequenceRunsRequest;
 use Domain\Sequences\Http\View\RunFollower;
 use Domain\Sequences\Http\View\SequenceRunList;
 use Domain\Sequences\Http\View\SequenceRunRow;
-use Domain\Sequences\Lookups\Support\SequenceRunReader;
+use Domain\Sequences\Repositories\Support\SequenceRunReader;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

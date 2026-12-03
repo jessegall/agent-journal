@@ -7,7 +7,7 @@ namespace Domain\Documents\Http\Controllers;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Projects\Contracts\ProjectDestination;
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Http\Requests\CreateRecordRequest;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +19,7 @@ final readonly class CreateDocumentPageController
     public function __invoke(
         CreateRecordRequest $request,
         CommandBus $commands,
-        RecordLookup $records,
+        RecordRepository $records,
         ProjectDestination $destination,
         Redirector $redirect,
     ): RedirectResponse {

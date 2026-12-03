@@ -27,7 +27,7 @@ final class ReadQuestionTest extends TestCase
         'questions',
         'question_answer_notices',
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private Question $question;

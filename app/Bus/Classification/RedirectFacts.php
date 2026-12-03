@@ -11,8 +11,8 @@ use App\Http\Data\Redirect;
 use App\Processes\Data\HereDocument;
 use App\Processes\Data\SyntaxOrigin;
 use App\Shell\Data\UnresolvedFact;
-use App\Shell\Enums\CommandClass;
 use App\Shell\Enums\RedirectType;
+use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\UnresolvedType;
 
 /**
@@ -87,7 +87,7 @@ final readonly class RedirectFacts
         if (str_starts_with($endpoint, '/dev/tcp/') || str_starts_with($endpoint, '/dev/udp/')) {
             return [
                 new ClassFact(
-                    CommandClass::Network,
+                    ShellClass::Network,
                     $node->id,
                     new SyntaxOrigin('redirect'),
                     "The redirect to {$endpoint} opens a network connection.",
@@ -98,7 +98,7 @@ final readonly class RedirectFacts
         $classes = $this->classesOf($redirect->type);
 
         return array_map(
-            fn (CommandClass $class) => new ClassFact(
+            fn (ShellClass $class) => new ClassFact(
                 $class,
                 $node->id,
                 new SyntaxOrigin('redirect'),
@@ -109,16 +109,16 @@ final readonly class RedirectFacts
     }
 
     /**
-     * @return list<CommandClass>
+     * @return list<ShellClass>
      */
     private function classesOf(RedirectType $type): array
     {
         return match ($type) {
-            RedirectType::Input => [CommandClass::Read],
-            RedirectType::Output, RedirectType::Append, RedirectType::Clobber => [CommandClass::Write],
+            RedirectType::Input => [ShellClass::Read],
+            RedirectType::Output, RedirectType::Append, RedirectType::Clobber => [ShellClass::Write],
             RedirectType::ReadWrite => [
-                CommandClass::Read,
-                CommandClass::Write,
+                ShellClass::Read,
+                ShellClass::Write,
             ],
             RedirectType::DuplicateInput,
             RedirectType::DuplicateOutput,

@@ -7,8 +7,8 @@ namespace Tests\Support\Sharing;
 use App\Domains\Domain;
 use App\Domains\DomainEntry;
 use App\Sharing\Contracts\ShareGatewayProvider;
+use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareGatewayRegistry;
-use App\Sharing\Support\ShareRecordRegistry;
 
 /**
  * Registers a fixture domain's share records and gateways as the sharing provider does at boot.

@@ -17,22 +17,22 @@ use App\Processes\Data\Word;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Grammar\Data\WordSegment;
 use App\Scripts\Data\ScriptOrigin;
-use App\Shell\CommandRuleRegistry;
 use App\Shell\Data\Classification;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\PartClassification;
 use App\Shell\Data\ScriptBody;
+use App\Shell\Data\ShellRule;
 use App\Shell\Data\UnresolvedFact;
 use App\Shell\Data\WrapperRule;
 use App\Shell\Enums\AnalysisLimit;
-use App\Shell\Enums\CommandClass;
-use App\Shell\Enums\CommandType;
 use App\Shell\Enums\NodeType;
+use App\Shell\Enums\ShellClass;
+use App\Shell\Enums\ShellType;
 use App\Shell\Enums\UnresolvedType;
 use App\Shell\Enums\WordSegmentType;
 use App\Shell\PackageScripts;
 use App\Shell\ProgramClassifiers;
 use App\Shell\ProgramNames;
+use App\Shell\ShellRuleRegistry;
 use App\Support\Rules\WrapperRules;
 use App\Support\Syntax\TreeParser;
 use PhpOption\None;
@@ -106,7 +106,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
     ];
 
     public function __construct(
-        private CommandRuleRegistry $rules,
+        private ShellRuleRegistry $rules,
         private ProgramNames $names,
         private RedirectFacts $redirects,
         private WrapperRules $wrappers,
@@ -120,7 +120,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         return $this->classifyTree($tree, 0, $context);
     }
 
-    public function withCandidate(CommandRule $rule): self
+    public function withCandidate(ShellRule $rule): self
     {
         return clone ($this, ['rules' => $this->rules->withRules($rule)]);
     }
@@ -137,7 +137,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
                         $tree->root,
                         [],
                         [new UnresolvedFact(UnresolvedType::UnsupportedSyntax, $tree->root, $reason)],
-                        CommandType::Unknown,
+                        ShellType::Unknown,
                     ),
                 ],
                 [],
@@ -189,11 +189,11 @@ final readonly class CommandClassifier implements CommandClassifierContract
                         ),
                         ...$unresolvedRedirects,
                     ],
-                    CommandType::Unknown,
+                    ShellType::Unknown,
                 ),
             ],
             $unresolvedRedirects !== [] => [
-                new PartClassification($node->id, [], $unresolvedRedirects, CommandType::Unknown),
+                new PartClassification($node->id, [], $unresolvedRedirects, ShellType::Unknown),
             ],
             default => [],
         };
@@ -219,7 +219,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 $node->id,
                 [],
                 $unresolved,
-                $unresolved === [] ? CommandType::Ordinary : CommandType::Unknown,
+                $unresolved === [] ? ShellType::Ordinary : ShellType::Unknown,
             );
         }
 
@@ -229,7 +229,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             $node->id,
             $part->facts,
             [...$part->unresolved, ...$unresolved],
-            $unresolved === [] ? $part->purpose : CommandType::Unknown,
+            $unresolved === [] ? $part->purpose : ShellType::Unknown,
             $part->program,
             $part->contracts,
             $part->wait,
@@ -245,7 +245,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
     private function classifyWords(array $words, int $node, int $depth, ExecutionContext $context): PartClassification
     {
         if ($words === []) {
-            return new PartClassification($node, [], [], CommandType::Ordinary);
+            return new PartClassification($node, [], [], ShellType::Ordinary);
         }
 
         if (AnalysisLimit::Depth->isPassedBy($depth)) {
@@ -259,7 +259,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
                         AgentText::of('core.shell.too_deep'),
                     ),
                 ],
-                CommandType::Unknown,
+                ShellType::Unknown,
             );
         }
 
@@ -267,7 +267,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         $program = $this->names->canonical($boundWords[0], $node, $this->rules->spellings());
 
         if ($program instanceof UnresolvedFact) {
-            return new PartClassification($node, [], [$program], CommandType::Unknown);
+            return new PartClassification($node, [], [$program], ShellType::Unknown);
         }
 
         $programClassifiers = $this->programClassifiers->for($program);
@@ -318,7 +318,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         $rule = $this->rules->match($program, array_slice($words, 1), $node);
 
         if ($rule instanceof UnresolvedFact) {
-            return new PartClassification($node, [], [$rule], CommandType::Unknown, $program);
+            return new PartClassification($node, [], [$rule], ShellType::Unknown, $program);
         }
 
         $facts = $this->ruleFacts($rule, $node);
@@ -455,10 +455,10 @@ final readonly class CommandClassifier implements CommandClassifierContract
     {
         return match (true) {
             $text === '-delete' => [
-                new ClassFact(CommandClass::Delete, $node, $origin, 'find -delete removes what it matches.'),
+                new ClassFact(ShellClass::Delete, $node, $origin, 'find -delete removes what it matches.'),
             ],
             in_array($text, ['-fprint', '-fprint0', '-fprintf', '-fls'], true) => [
-                new ClassFact(CommandClass::Write, $node, $origin, "find {$text} writes a file."),
+                new ClassFact(ShellClass::Write, $node, $origin, "find {$text} writes a file."),
             ],
             default => [],
         };
@@ -492,7 +492,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         ExecutionContext $context,
     ): PartClassification {
         $own = array_map(
-            fn (CommandClass $class) => new ClassFact(
+            fn (ShellClass $class) => new ClassFact(
                 $class,
                 $node,
                 new RuleOrigin("core.wrapper.{$wrapper->family}", 1),
@@ -682,7 +682,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         ExecutionContext $context,
     ): PartClassification {
         $origin = new RuleOrigin('core.find', 1);
-        $own = [new ClassFact(CommandClass::Read, $node, $origin, 'find reads the folders it walks.')];
+        $own = [new ClassFact(ShellClass::Read, $node, $origin, 'find reads the folders it walks.')];
         $children = [];
 
         for ($index = 1; $index < count($words); $index++) {
@@ -744,14 +744,14 @@ final readonly class CommandClassifier implements CommandClassifierContract
      *
      * @param  list<PartClassification>  $parts
      */
-    private function purposeOf(array $parts): CommandType
+    private function purposeOf(array $parts): ShellType
     {
         $special = array_values(
-            array_filter($parts, fn (PartClassification $part) => $part->purpose !== CommandType::Ordinary),
+            array_filter($parts, fn (PartClassification $part) => $part->purpose !== ShellType::Ordinary),
         );
 
         if ($special === []) {
-            return CommandType::Ordinary;
+            return ShellType::Ordinary;
         }
 
         return $special[0]->purpose;
@@ -767,7 +767,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             $node,
             [],
             [new UnresolvedFact($type, $node, $reason)],
-            CommandType::Unknown,
+            ShellType::Unknown,
             $program,
         );
     }
@@ -775,10 +775,10 @@ final readonly class CommandClassifier implements CommandClassifierContract
     /**
      * @return list<ClassFact>
      */
-    private function ruleFacts(CommandRule $rule, int $node): array
+    private function ruleFacts(ShellRule $rule, int $node): array
     {
         return array_map(
-            fn (CommandClass $class) => new ClassFact(
+            fn (ShellClass $class) => new ClassFact(
                 $class,
                 $node,
                 new RuleOrigin($rule->id, $rule->revision),
@@ -839,7 +839,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
         if ($node->type === NodeType::Background) {
             return [
                 new ClassFact(
-                    CommandClass::ProcessControl,
+                    ShellClass::ProcessControl,
                     $node->id,
                     new SyntaxOrigin('background'),
                     'A background job keeps running after the line ends.',

@@ -19,5 +19,5 @@ use App\Shell\Data\SampleOutcome;
 #[Authorize(ProcessPolicy::class, AccessType::Edit)]
 final readonly class SettleSampleCommand extends Command
 {
-    public function __construct(public string $commandRequestId) {}
+    public function __construct(public string $shellRequestId) {}
 }

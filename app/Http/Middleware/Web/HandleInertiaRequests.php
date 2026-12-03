@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Web;
 
-use App\Actors\Contracts\CurrentUserLookup;
+use App\Actors\Contracts\CurrentUserSource;
 use App\Http\AppContextFreshness;
 use App\Http\Pages\AppContext\AppContextData;
 use App\Http\Responses\LoaderProps;
@@ -30,7 +30,7 @@ class HandleInertiaRequests extends Middleware
 
     public function __construct(
         private readonly LoaderProps $loaders,
-        private readonly CurrentUserLookup $users,
+        private readonly CurrentUserSource $users,
         private readonly ResponseFactory $inertia,
         private readonly AppContextFreshness $freshness,
     ) {}
@@ -42,7 +42,7 @@ class HandleInertiaRequests extends Middleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $this->inertia->encryptHistory($this->users->currentUser()->isDefined());
+        $this->inertia->encryptHistory($this->users->resolve()->isDefined());
         $this->freshness->noteChange($request);
         $response = parent::handle($request, $next);
 

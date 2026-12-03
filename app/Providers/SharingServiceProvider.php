@@ -11,16 +11,16 @@ use App\Agents\Enums\AccessType;
 use App\Domains\DomainRegistry;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sharing\Contracts\ShareGatewayProvider;
-use App\Sharing\Contracts\ShareStatusLookup as ShareStatusResolverContract;
+use App\Sharing\Contracts\ShareStatusQuery as ShareStatusResolverContract;
 use App\Sharing\Policies\ShareRequestPolicy;
 use App\Sharing\Policies\SharingPolicy;
+use App\Sharing\Queries\ShareStatusQuery;
 use App\Sharing\Resolvers\ShareResolver;
 use App\Sharing\Support\Gateways\NgrokGateway;
 use App\Sharing\Support\Gateways\TunlerGateway;
 use App\Sharing\Support\OwnerSharePolicy;
+use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareGatewayRegistry;
-use App\Sharing\Support\ShareRecordRegistry;
-use App\Sharing\Support\ShareStatusLookup;
 use App\Support\ProjectCode;
 use Illuminate\Console\Command;
 use Illuminate\Support\ServiceProvider;
@@ -37,7 +37,7 @@ final class SharingServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(ShareResolver::class);
-        $this->app->bind(ShareStatusResolverContract::class, ShareStatusLookup::class);
+        $this->app->bind(ShareStatusResolverContract::class, ShareStatusQuery::class);
         $this->app->singleton(ShareGatewayRegistry::class);
 
         $this->app->bind(SharePolicy::class, OwnerSharePolicy::class);

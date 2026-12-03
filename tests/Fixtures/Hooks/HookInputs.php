@@ -4,25 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\Drivers\Claude\Enums\ClaudeTool;
-use App\Drivers\Inputs\Data\CompactionDetails;
+use App\Agents\Contracts\HookInput;
+use App\Agents\Data\CommandPart;
+use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\Data\FileChange;
 use App\Agents\Inputs\Data\FileChanges;
-use App\Drivers\Inputs\Data\PromptDetails;
-use App\Drivers\Inputs\Data\SessionEndDetails;
-use App\Drivers\Inputs\Data\SessionStartDetails;
-use App\Drivers\Inputs\Data\StopDetails;
-use App\Agents\Data\CommandPart;
-use App\Shell\Enums\CommandEffect;
-use App\Shell\Enums\CommandType;
-use App\Shell\Enums\ParseOutcome;
-use App\Support\Files\Enums\FileOperation;
-use App\Drivers\Hooks\Enums\ContextStartType;
-use App\Drivers\Hooks\Enums\ToolOutcome;
-use App\Processes\Enums\ShellDialect;
-use App\Sessions\Enums\SessionEndReason;
-use App\Agents\Inputs\ContextCompacted;
-use App\Agents\Contracts\HookInput;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionEnded;
@@ -31,10 +17,24 @@ use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolFinished;
 use App\Agents\Inputs\ToolRequested;
+use App\Drivers\Claude\Enums\ClaudeTool;
+use App\Drivers\Hooks\Enums\ContextStartType;
+use App\Drivers\Hooks\Enums\ToolOutcome;
+use App\Drivers\Inputs\Data\CompactionDetails;
+use App\Drivers\Inputs\Data\PromptDetails;
+use App\Drivers\Inputs\Data\SessionEndDetails;
+use App\Drivers\Inputs\Data\SessionStartDetails;
+use App\Drivers\Inputs\Data\StopDetails;
+use App\Processes\Data\ShellCommand;
+use App\Processes\Enums\ShellDialect;
+use App\Sessions\Enums\SessionEndReason;
+use App\Shell\Enums\ParseOutcome;
+use App\Shell\Enums\ShellEffect;
+use App\Shell\Enums\ShellType;
+use App\Support\Files\Enums\FileOperation;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
 use App\Support\Inputs\Data\ToolResult;
-use App\Processes\Data\ShellCommand;
 
 /**
  * One input of every hook, for tests that must cover them all.
@@ -96,7 +96,7 @@ final class HookInputs
                     'composer test',
                     ShellDialect::Bash,
                     ParseOutcome::Complete,
-                    [new CommandPart('composer', ['test'], CommandEffect::ChangesFiles, CommandType::Verification, false)],
+                    [new CommandPart('composer', ['test'], ShellEffect::ChangesFiles, ShellType::Verification, false)],
                 ),
                 '/',
             ),

@@ -30,7 +30,7 @@ use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Commands\UnassignPlanWork\UnassignPlanWorkCommand;
-use Domain\Plans\Contracts\PlanLookup;
+use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\AssignedPlanFilters;
 use Domain\Plans\Data\AssignedPlanList;
 use Domain\Plans\Data\PhaseDetails;
@@ -64,9 +64,9 @@ use Domain\Plans\Support\PhaseRecords;
 use Domain\Plans\Support\PlanAssignmentProvider;
 use Domain\Plans\Support\PlanDraftProducer;
 use Domain\Plans\Support\PlanRecords;
-use Domain\Plans\Support\PlanReferenceRecognizer;
-use Domain\Plans\Support\PlanSearchAccess;
-use Domain\Plans\Support\PlanSearchProvider;
+use Domain\Plans\Support\Plan\PlanReferenceRecognizer;
+use Domain\Plans\Support\Plan\PlanSearchAccess;
+use Domain\Plans\Support\Plan\PlanSearchProvider;
 use Domain\Plans\Support\PlanShareProvider;
 use Domain\Plans\Support\Skills\PlanSkill;
 use Domain\Plans\Support\States\ReviewPlanState;
@@ -123,7 +123,7 @@ final class PlansDomain extends Domain implements
                 PlanReviewDecided::class,
             )
             ->contracts(
-                PlanLookup::class
+                PlanRepository::class
             )
             ->values(
                 PlanFilters::class,

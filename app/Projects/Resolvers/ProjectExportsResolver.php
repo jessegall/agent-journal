@@ -8,7 +8,7 @@ use App\Http\Pages\Resolver;
 use App\Projects\Data\ProjectExport;
 use App\Projects\Data\ProjectExportRowData;
 use App\Projects\Models\ProjectFolder;
-use App\Projects\ProjectExportCatalogue;
+use App\Projects\Project\ProjectExportCatalogue;
 
 /**
  * Every folder the installation exports, with the project each belongs to once connected; the page is the owner's

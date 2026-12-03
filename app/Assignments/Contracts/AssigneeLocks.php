@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Assignments\Contracts;
 
 use App\Assignments\Exceptions\AssigneeUnavailable;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 
 /**
  * Locks the assignees a change involves, always in one order by type and id, before anything else is locked, so two

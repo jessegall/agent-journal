@@ -39,8 +39,8 @@ use App\Records\Data\ShareRecordDefinition;
 use App\Settings\Contracts\SettingsDefinition;
 use App\Settings\Contracts\SettingsProvider;
 use App\Settings\EmptySettingsDefinition;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\RuleScope;
+use App\Shell\Data\ShellRule;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillConditionProvider;
 use App\Skills\Contracts\SkillProvider;
@@ -60,7 +60,7 @@ use App\Support\Exceptions\SkillDeclarationRefused;
 use App\Support\Exports;
 use App\Support\Files\Contracts\Files;
 use App\Support\ProjectCode;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use App\Support\SearchSource;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
@@ -649,7 +649,7 @@ final readonly class DomainEntry
      * The command rules this domain declares for its own drivers, owned by it as a module so they wait for review;
      * none without CommandRuleProvider.
      *
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function commandRules(): array
     {
@@ -657,7 +657,7 @@ final readonly class DomainEntry
 
         return $this->provided(CommandRuleProvider::class)
             ->map(fn (CommandRuleProvider $domain) => array_map(
-                fn (CommandRule $rule) => $rule->ownedBy($scope, $rule->revision),
+                fn (ShellRule $rule) => $rule->ownedBy($scope, $rule->revision),
                 $domain->commandRules(),
             ))
             ->getOrElse([]);

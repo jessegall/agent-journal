@@ -8,7 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;

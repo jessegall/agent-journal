@@ -6,8 +6,8 @@ namespace Tests\Architecture\PhpStan;
 
 use App\Bus\Contracts\CommandHandler;
 use App\States\AgentState;
-use App\Support\ReflectedMethod;
-use App\Support\Reflector;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
 use PHPStan\Collectors\Collector;

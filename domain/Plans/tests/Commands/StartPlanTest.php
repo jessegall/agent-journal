@@ -12,7 +12,7 @@ use Domain\Plans\Data\PlanFilters;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\StartRefused;
-use Domain\Plans\Lookups\PlanLookup;
+use Domain\Plans\Repositories\PlanRepository;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\TestCase;
 use Tests\Fixtures\Hooks\TestFailure;
@@ -40,7 +40,7 @@ final class StartPlanTest extends TestCase
         'assignments',
         'users',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private PlanFixtures $plans;
@@ -112,7 +112,7 @@ final class StartPlanTest extends TestCase
         $this->plans->pausedPlan('Later');
         $canStart = [];
 
-        foreach ($this->app->make(PlanLookup::class)->list(new PlanFilters())->cards as $card) {
+        foreach ($this->app->make(PlanRepository::class)->list(new PlanFilters())->cards as $card) {
             $canStart[$card->id] = $card->canStart;
         }
 

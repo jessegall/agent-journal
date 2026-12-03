@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Reflection;
 
 use App\Projects\Enums\InstallLineHold;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 
 /**

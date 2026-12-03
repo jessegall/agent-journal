@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sessions\Data;
 
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandPatternSet;
-use App\Shell\Enums\CommandClass;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellPatternSet;
+use App\Shell\Enums\ShellClass;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -19,11 +19,11 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ProcessGrants extends Data
 {
     public function __construct(
-        public readonly CommandClassSet $allowed,
-        public readonly CommandClassSet $refused,
-        public readonly CommandClassSet $ceiling,
-        public readonly CommandPatternSet $allowedPatterns,
-        public readonly CommandPatternSet $refusedPatterns,
+        public readonly ShellClassSet $allowed,
+        public readonly ShellClassSet $refused,
+        public readonly ShellClassSet $ceiling,
+        public readonly ShellPatternSet $allowedPatterns,
+        public readonly ShellPatternSet $refusedPatterns,
     ) {}
 
     /**
@@ -31,14 +31,14 @@ final class ProcessGrants extends Data
      */
     public static function everything(): self
     {
-        $commandClasses = CommandClassSet::of(...CommandClass::cases());
+        $commandClasses = ShellClassSet::of(...ShellClass::cases());
 
         return new self(
             $commandClasses,
-            CommandClassSet::none(),
+            ShellClassSet::none(),
             $commandClasses,
-            CommandPatternSet::of(),
-            CommandPatternSet::of(),
+            ShellPatternSet::of(),
+            ShellPatternSet::of(),
         );
     }
 
@@ -49,16 +49,16 @@ final class ProcessGrants extends Data
     public static function readingOnly(): self
     {
         return new self(
-            CommandClassSet::of(CommandClass::Read, CommandClass::VersionControl, CommandClass::JournalOperation),
-            CommandClassSet::of(CommandClass::PrivilegeChange),
-            CommandClassSet::of(
-                CommandClass::Read,
-                CommandClass::VersionControl,
-                CommandClass::JournalOperation,
-                CommandClass::Network,
+            ShellClassSet::of(ShellClass::Read, ShellClass::VersionControl, ShellClass::JournalOperation),
+            ShellClassSet::of(ShellClass::PrivilegeChange),
+            ShellClassSet::of(
+                ShellClass::Read,
+                ShellClass::VersionControl,
+                ShellClass::JournalOperation,
+                ShellClass::Network,
             ),
-            CommandPatternSet::of(),
-            CommandPatternSet::of(),
+            ShellPatternSet::of(),
+            ShellPatternSet::of(),
         );
     }
 
@@ -69,7 +69,7 @@ final class ProcessGrants extends Data
     {
         return array_any(
             $this->allowed->classes,
-            fn (CommandClass $class) => $class->isFileChange() && ! $this->refused->contains($class),
+            fn (ShellClass $class) => $class->isFileChange() && ! $this->refused->contains($class),
         );
     }
 

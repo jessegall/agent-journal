@@ -13,26 +13,26 @@ use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\ProjectCode;
 use Domain\Documents\Contracts\Attachments\AttachmentReader as AttachmentReaderContract;
-use Domain\Documents\Contracts\Documents\DocumentLookup as DocumentResolverContract;
 use Domain\Documents\Contracts\Documents\DocumentReader as DocumentReaderContract;
-use Domain\Documents\Contracts\Drafts\DraftLookup as DraftResolverContract;
+use Domain\Documents\Contracts\Documents\DocumentRepository as DocumentResolverContract;
 use Domain\Documents\Contracts\Drafts\DraftReader as DraftReaderContract;
-use Domain\Documents\Contracts\Reports\ReportLookup as ReportResolverContract;
+use Domain\Documents\Contracts\Drafts\DraftRepository as DraftResolverContract;
 use Domain\Documents\Contracts\Reports\ReportReader as ReportReaderContract;
-use Domain\Documents\Lookups\AttachmentReader;
-use Domain\Documents\Lookups\DocumentLookup;
-use Domain\Documents\Lookups\DocumentReader;
-use Domain\Documents\Lookups\DraftLookup;
-use Domain\Documents\Lookups\DraftReader;
-use Domain\Documents\Lookups\ReportLookup;
-use Domain\Documents\Lookups\ReportNotificationTarget;
-use Domain\Documents\Lookups\ReportReader;
+use Domain\Documents\Contracts\Reports\ReportRepository as ReportResolverContract;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Models\TextUploadChunk;
 use Domain\Documents\Policies\DocumentPolicy;
+use Domain\Documents\Queries\ReportNotificationTargetQuery;
+use Domain\Documents\Repositories\DocumentRepository;
+use Domain\Documents\Repositories\DraftRepository;
+use Domain\Documents\Repositories\ReportRepository;
+use Domain\Documents\Repositories\Support\AttachmentReader;
+use Domain\Documents\Repositories\Support\DocumentReader;
+use Domain\Documents\Repositories\Support\DraftReader;
+use Domain\Documents\Repositories\Support\ReportReader;
 use Domain\Documents\Support\DocumentSummaries;
 use Domain\Documents\Support\ReportSummaries;
 use Domain\Documents\Support\UploadStore;
@@ -47,10 +47,10 @@ final class DocumentsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(DocumentResolverContract::class, DocumentLookup::class);
-        $this->app->bind(DraftResolverContract::class, DraftLookup::class);
+        $this->app->bind(DocumentResolverContract::class, DocumentRepository::class);
+        $this->app->bind(DraftResolverContract::class, DraftRepository::class);
         $this->app->bind(DraftReaderContract::class, DraftReader::class);
-        $this->app->bind(ReportResolverContract::class, ReportLookup::class);
+        $this->app->bind(ReportResolverContract::class, ReportRepository::class);
         $this->app->scoped(AttachmentReaderContract::class, AttachmentReader::class);
         $this->app->scoped(DocumentReaderContract::class, DocumentReader::class);
         $this->app->scoped(ReportReaderContract::class, ReportReader::class);
@@ -61,7 +61,7 @@ final class DocumentsServiceProvider extends ServiceProvider
         RecordSummaries $summaries,
         NotificationTargets $notificationTargets,
     ): void {
-        $notificationTargets->register(ReportNotificationTarget::KEY, ReportNotificationTarget::class);
+        $notificationTargets->register(ReportNotificationTargetQuery::KEY, ReportNotificationTargetQuery::class);
         $summaries->register(Document::linkType(), DocumentSummaries::class);
         $summaries->register(Report::linkType(), ReportSummaries::class);
         $reads->declare('docs_drafts_read', ReadEntitlement::grant(DocumentPolicy::class, AccessType::Edit));

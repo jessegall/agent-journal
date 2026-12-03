@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\ScanCache;
 
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\ParsedFile;
 

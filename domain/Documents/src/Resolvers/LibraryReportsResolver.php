@@ -6,7 +6,7 @@ namespace Domain\Documents\Resolvers;
 
 use App\Http\Pages\Resolver;
 use App\Projects\ProjectRowLabel;
-use Domain\Documents\Contracts\Reports\ReportLookup;
+use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Http\Requests\ListRecordsRequest;
 use Domain\Documents\Http\View\LibraryList;
 
@@ -18,7 +18,7 @@ use Domain\Documents\Http\View\LibraryList;
 final class LibraryReportsResolver extends Resolver
 {
     public function __construct(
-        private readonly ReportLookup $reports,
+        private readonly ReportRepository $reports,
         private readonly ProjectRowLabel $projects,
         private readonly ListRecordsRequest $request,
     ) {}

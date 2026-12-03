@@ -9,11 +9,11 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\RevokedPatternData;
 use App\Records\Contracts\ReadableModel;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandPattern;
-use App\Shell\Data\CommandPatternSet;
-use App\Shell\Data\CommandPermissions;
-use App\Shell\Enums\CommandClass;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellPattern;
+use App\Shell\Data\ShellPatternSet;
+use App\Shell\Data\ShellPermissions;
+use App\Shell\Enums\ShellClass;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -59,20 +59,20 @@ final class PermissionRevocation extends JournalModel implements ReadableModel
 
     public static function create(
         string $source,
-        CommandClassSet $classes,
-        CommandPatternSet $patterns,
+        ShellClassSet $classes,
+        ShellPatternSet $patterns,
         ActorReference $by,
     ): self {
         $permissionRevocation = new self();
         $permissionRevocation->permission_source = $source;
 
         $permissionRevocation->revoked_classes = array_map(
-            fn (CommandClass $class) => $class->value,
+            fn (ShellClass $class) => $class->value,
             $classes->classes,
         );
 
         $permissionRevocation->revoked_patterns = RevokedPatternData::collect(
-            array_map(fn (CommandPattern $pattern) => new RevokedPatternData($pattern->words), $patterns->patterns),
+            array_map(fn (ShellPattern $pattern) => new RevokedPatternData($pattern->words), $patterns->patterns),
             DataCollection::class,
         );
 
@@ -89,21 +89,21 @@ final class PermissionRevocation extends JournalModel implements ReadableModel
     /**
      * The permissions narrowed by every revocation of their source.
      */
-    public static function resolveNarrow(CommandPermissions $permissions): CommandPermissions
+    public static function resolveNarrow(ShellPermissions $permissions): ShellPermissions
     {
         self::query()->ofSource($permissions->source)->chunkById(200, function (
             Collection $revocations,
         ) use (&$permissions): void {
             foreach ($revocations as $revocation) {
-                $revokedClasses = array_map(CommandClass::from(...), $revocation->revoked_classes);
-                $commandClassSet = CommandClassSet::of(...$revokedClasses);
+                $revokedClasses = array_map(ShellClass::from(...), $revocation->revoked_classes);
+                $commandClassSet = ShellClassSet::of(...$revokedClasses);
 
                 $patterns = array_map(
-                    fn (RevokedPatternData $pattern) => CommandPattern::ofWords($pattern->words),
+                    fn (RevokedPatternData $pattern) => ShellPattern::ofWords($pattern->words),
                     $revocation->revoked_patterns->items(),
                 );
 
-                $commandPatternSet = CommandPatternSet::of(...$patterns);
+                $commandPatternSet = ShellPatternSet::of(...$patterns);
 
                 $permissions = $permissions->revoking(
                     $commandClassSet,

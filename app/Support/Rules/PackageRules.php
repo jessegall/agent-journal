@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Support\Rules;
 
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\OptionGrammar;
 use App\Shell\Data\ProgramSpellings;
-use App\Shell\Enums\CommandClass;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\OperandType;
+use App\Shell\Enums\ShellClass;
 
 /**
  * Package managers that install, update or remove dependencies: they reach the network and read, write and delete in
@@ -19,16 +19,16 @@ use App\Shell\Enums\OperandType;
 final readonly class PackageRules
 {
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function all(): array
     {
-        $install = CommandClassSet::of(
-            CommandClass::PackageInstall,
-            CommandClass::Read,
-            CommandClass::Write,
-            CommandClass::Delete,
-            CommandClass::Network,
+        $install = ShellClassSet::of(
+            ShellClass::PackageInstall,
+            ShellClass::Read,
+            ShellClass::Write,
+            ShellClass::Delete,
+            ShellClass::Network,
         );
 
         $npmOptions = [
@@ -99,7 +99,7 @@ final readonly class PackageRules
             foreach ($subcommands as $subcommand) {
                 $options = $program === 'composer' ? $composerOptions : $npmOptions;
 
-                $rules[] = CommandRule::forProgram(
+                $rules[] = ShellRule::forProgram(
                     "core.{$program}.{$subcommand}",
                     ProgramSpellings::from(['family' => $program]),
                     [$subcommand],

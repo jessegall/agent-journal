@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\RefreshShareScope;
 
 use App\Sharing\Commands\Support\SharingCommandHandler;
-use App\Sharing\Support\ShareGrants;
+use App\Sharing\Support\Share\ShareGrants;
 use App\Sharing\Support\ShareSummary;
 
 final readonly class RefreshShareScopeHandler extends SharingCommandHandler

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar;
 
 use App\Http\Data\Redirect;
+use App\Processes\Grammar\Unparsed\UnparsedSubstitutions;
 
 /**
  * A redirect read up to its substitutions: the redirect itself, and the word whose substitutions are read next.

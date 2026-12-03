@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes\Comments;
 
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Support\RecordReference;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;
@@ -78,7 +78,7 @@ final class PostPostTest extends GuardedRouteEntryTestCase
         );
 
         $reference = "doc {$document->number}";
-        $target = $journal->service(RecordLookup::class)->identify(RecordReference::parse($reference));
+        $target = $journal->service(RecordRepository::class)->identify(RecordReference::parse($reference));
         $submissionKey = (string) Str::uuid();
 
         return RouteCall::as(Caller::User)

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Support\Rules;
 
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\OptionGrammar;
 use App\Shell\Data\ProgramSpellings;
-use App\Shell\Enums\CommandClass;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\OperandType;
+use App\Shell\Enums\ShellClass;
 
 /**
  * Programs that only read: cat, head, tail, ls, pwd, whoami, uname, hostname, wc, stat, file,
@@ -19,7 +19,7 @@ use App\Shell\Enums\OperandType;
 final readonly class ReadingRules
 {
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function all(): array
     {
@@ -34,7 +34,7 @@ final readonly class ReadingRules
         $regexpOption = OptionGrammar::valued(OperandType::Pattern, '-e', '--regexp');
         $colorOption = OptionGrammar::valued(OperandType::Text, '--color');
 
-        $read = CommandClassSet::of(CommandClass::Read);
+        $read = ShellClassSet::of(ShellClass::Read);
 
         return [
             $this->reader(
@@ -115,12 +115,12 @@ final readonly class ReadingRules
                 $textOperands->repeating()->withOptions(
                     ...$this->flags('-n', '-e', '-E'),
                 ),
-                CommandClassSet::none(),
+                ShellClassSet::none(),
             ),
             $this->reader(
                 'printf',
                 $textOperands->repeating(),
-                CommandClassSet::none(),
+                ShellClassSet::none(),
             ),
             $this->reader('grep', $patternPathOperands->repeating()->endingOptionsAtDoubleDash()->withOptions(
                 $regexpOption,
@@ -388,30 +388,30 @@ final readonly class ReadingRules
                 ),
                 $read,
             ),
-            $this->reader('sleep', $textOperands->repeating(), CommandClassSet::none()),
-            $this->reader('true', $textOperands->repeating(), CommandClassSet::none()),
-            $this->reader('false', $textOperands->repeating(), CommandClassSet::none()),
-            CommandRule::forProgram(
+            $this->reader('sleep', $textOperands->repeating(), ShellClassSet::none()),
+            $this->reader('true', $textOperands->repeating(), ShellClassSet::none()),
+            $this->reader('false', $textOperands->repeating(), ShellClassSet::none()),
+            ShellRule::forProgram(
                 'core.colon',
                 new ProgramSpellings(':'),
                 [],
                 $textOperands->repeating(),
-                CommandClassSet::none(),
+                ShellClassSet::none(),
             ),
             $this->reader(
                 'unset',
                 $nameOperands->repeating()->withOptions(...$this->flags('-v', '-f')),
-                CommandClassSet::none(),
+                ShellClassSet::none(),
             ),
             $this->reader(
                 'cd',
                 $pathOperands->withOptions(...$this->flags('-P', '-L')),
-                CommandClassSet::none(),
+                ShellClassSet::none(),
             ),
             $this->reader(
                 'export',
                 $textOperands->repeating()->withOptions(...$this->flags('-n', '-p')),
-                CommandClassSet::none(),
+                ShellClassSet::none(),
             ),
             $this->reader(
                 'tree',
@@ -425,9 +425,9 @@ final readonly class ReadingRules
         ];
     }
 
-    private function reader(string $program, ArgumentGrammar $arguments, CommandClassSet $classes): CommandRule
+    private function reader(string $program, ArgumentGrammar $arguments, ShellClassSet $classes): ShellRule
     {
-        return CommandRule::forProgram("core.{$program}", ProgramSpellings::from(['family' => $program]), [], $arguments, $classes);
+        return ShellRule::forProgram("core.{$program}", ProgramSpellings::from(['family' => $program]), [], $arguments, $classes);
     }
 
     private function paths(): ArgumentGrammar

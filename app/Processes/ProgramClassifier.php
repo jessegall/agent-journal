@@ -11,7 +11,7 @@ use App\Processes\Data\ProgramIdentity;
 use App\Processes\Data\Word;
 use App\Shell\Data\PartClassification;
 use App\Shell\Data\UnresolvedFact;
-use App\Shell\Enums\CommandType;
+use App\Shell\Enums\ShellType;
 use App\Shell\Enums\UnresolvedType;
 
 /**
@@ -37,6 +37,6 @@ final readonly class ProgramClassifier implements ProgramClassifierContract
         $reason = AgentText::of('core.shell.no_journal_route');
         $unresolved = new UnresolvedFact(UnresolvedType::UnknownSubcommand, $node, $reason);
 
-        return new PartClassification($node, [], [$unresolved], CommandType::Unknown, $program);
+        return new PartClassification($node, [], [$unresolved], ShellType::Unknown, $program);
     }
 }

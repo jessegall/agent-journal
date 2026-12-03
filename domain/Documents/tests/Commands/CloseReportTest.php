@@ -16,7 +16,7 @@ use Domain\Documents\Commands\CommentOnReport\CommentOnReportCommand;
 use Domain\Documents\Commands\CommitUpload\CommitUploadCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
-use Domain\Documents\Contracts\Reports\ReportLookup;
+use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
@@ -52,7 +52,7 @@ final class CloseReportTest extends TestCase
         'agent_sessions',
         'session_tokens',
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
         'links',
         'text_uploads',
         'text_upload_chunks',
@@ -153,7 +153,7 @@ final class CloseReportTest extends TestCase
         );
 
         $reviewer->startRequest($this->app);
-        $inspection = $this->app->make(ReportLookup::class)->inspect($report->number);
+        $inspection = $this->app->make(ReportRepository::class)->inspect($report->number);
         $this->assertSame(self::SETTLEMENT_REASON, $inspection->settlements[0]->reason);
         $this->assertDatabaseCount('plans', 0);
     }

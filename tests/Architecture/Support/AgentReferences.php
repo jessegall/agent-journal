@@ -7,10 +7,10 @@ namespace Tests\Architecture\Support;
 use App\Agents\AgentContext;
 use App\States\Data\StackTarget;
 use App\States\Engine\Enums\TypeShape;
-use App\Support\DeclaredType;
-use App\Support\ReflectedMethod;
-use App\Support\ReflectedParameter;
-use App\Support\Reflector;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\ReflectedParameter;
+use App\Support\Reflection\Reflector;
 use PhpOption\Option;
 use Tests\Architecture\Support\Exceptions\FileDeclaresNoClass;
 

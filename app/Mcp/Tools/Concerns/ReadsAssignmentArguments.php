@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Mcp\Tools\Concerns;
 
 use App\Mcp\Support\ToolArguments;
-use App\Support\AssigneeIdentity;
-use App\Support\AssignmentReference;
+use App\Support\Assign\AssigneeIdentity;
+use App\Support\Assign\AssignmentReference;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\ObjectType;
 

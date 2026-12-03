@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Requests\Assignments\Concerns;
 
 use App\Actors\Contracts\ActorTypes;
-use App\Support\AssigneeIdentity;
-use App\Support\AssignmentReference;
+use App\Support\Assign\AssigneeIdentity;
+use App\Support\Assign\AssignmentReference;
 use App\Support\RecordIdentity;
 use Illuminate\Validation\Rule;
 

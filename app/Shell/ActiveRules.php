@@ -6,10 +6,10 @@ namespace App\Shell;
 
 use App\Access\Exceptions\ClassificationUnavailable;
 use App\Actors\Contracts\AgentTexts;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\RuleBundle;
 use App\Shell\Data\RuleReference;
-use App\Shell\Exceptions\CommandRuleConflict;
+use App\Shell\Data\ShellRule;
+use App\Shell\Exceptions\ShellRuleConflict;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\Models\RuleRevision;
 
@@ -21,7 +21,7 @@ use App\Shell\Models\RuleRevision;
 final readonly class ActiveRules
 {
     public function __construct(
-        private CommandRuleRegistry $startup,
+        private ShellRuleRegistry $startup,
         private ProjectRules $project,
         private AgentTexts $texts,
     ) {}
@@ -29,7 +29,7 @@ final readonly class ActiveRules
     /**
      * @throws ClassificationUnavailable
      */
-    public function registry(): CommandRuleRegistry
+    public function registry(): ShellRuleRegistry
     {
         $approvals = $this->project->approvedBundles();
 
@@ -45,7 +45,7 @@ final readonly class ActiveRules
 
         try {
             return $this->startup->withApprovedBundles(...$approved)->withRules(...$this->projectRules());
-        } catch (CommandRuleConflict $conflict) {
+        } catch (ShellRuleConflict $conflict) {
             throw ClassificationUnavailable::conflicting($conflict, $this->texts);
         }
     }
@@ -81,7 +81,7 @@ final readonly class ActiveRules
 
         foreach ($this->projectRules() as $rule) {
             foreach ($rule->replaces as $replaced) {
-                if (! array_any($known, fn (CommandRule $other): bool => $replaced->names($other))) {
+                if (! array_any($known, fn (ShellRule $other): bool => $replaced->names($other))) {
                     $missing[] = $replaced;
                 }
             }
@@ -91,7 +91,7 @@ final readonly class ActiveRules
     }
 
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      *
      * @throws ClassificationUnavailable
      */

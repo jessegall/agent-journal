@@ -7,7 +7,7 @@ namespace App\Assignments\Policies;
 use App\Access\Contracts\Policy;
 use App\Agents\Enums\AccessType;
 use App\Records\Models\AssignmentRecord;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 
 /**
  * Who may hold assigned work: an actor may take work itself; handing work to another and clearing a holder are a

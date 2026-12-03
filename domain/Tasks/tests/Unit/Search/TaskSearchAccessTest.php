@@ -15,7 +15,7 @@ use App\Shell\Data\AllowedNames;
 use App\Support\Reads\Data\ReadRequest;
 use App\Support\Reads\Exceptions\ReadGrantRefused;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
-use Domain\Tasks\Support\TaskSearchAccess;
+use Domain\Tasks\Support\Task\TaskSearchAccess;
 use Domain\Tasks\TasksDomain;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\DomainBoot;

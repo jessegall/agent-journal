@@ -16,7 +16,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/Settings/SettingsWriter.php',
+            'app/Settings/Setting/SettingsWriter.php',
         ],
     ],
     SettingsRevised::class => [

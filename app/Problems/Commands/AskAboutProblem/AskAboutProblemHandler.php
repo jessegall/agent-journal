@@ -10,7 +10,7 @@ use App\Bus\Contracts\RequestKey;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Events\ProblemHandoffAccepted;
 use App\Problems\Models\Problem;
-use App\Problems\ProblemHelp;
+use App\Problems\Problem\ProblemHelp;
 use Generator;
 
 /**

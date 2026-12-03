@@ -7,13 +7,12 @@ namespace Domain\Tasks\Tests\Commands;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandBus;
-use App\Processes\Contracts\ProcessRunLookup;
+use App\Processes\Contracts\ProcessRunRepository;
 use App\Support\Exceptions\ProcessRunOfAnotherActor;
 use Domain\Tasks\Commands\RunTaskCheck\RunTaskCheckCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Events\TaskCheckRecorded;
 use Domain\Tasks\Exceptions\TaskCheckRefused;
-use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskCheck;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
@@ -46,7 +45,7 @@ final class RunTaskCheckTest extends TestCase
         'agent_stacks',
         'assignments',
         'claim_authorizations',
-        'command_receipts',
+        'shell_receipts',
         'number_groups',
         'inboxes',
         'inbox_members',
@@ -96,7 +95,7 @@ final class RunTaskCheckTest extends TestCase
      */
     private function actorsAre(array $actors): void
     {
-        $this->app->instance(ProcessRunLookup::class, new readonly class($actors) implements ProcessRunLookup
+        $this->app->instance(ProcessRunRepository::class, new readonly class($actors) implements ProcessRunRepository
         {
             /**
              * @param  array<string, ActorReference>  $actors

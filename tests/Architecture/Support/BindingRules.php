@@ -6,9 +6,9 @@ namespace Tests\Architecture\Support;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use App\Support\DeclaredType;
-use App\Support\ReflectedMethod;
-use App\Support\Reflector;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\Reflector;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Container\Attributes\Singleton;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Bus\Pipelines\Support;
 
 use App\Bus\Contracts\PipelineContext;
-use App\Support\DeclaredType;
-use App\Support\Reflector;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\Reflector;
 use PhpOption\None;
 use PhpOption\Option;
 

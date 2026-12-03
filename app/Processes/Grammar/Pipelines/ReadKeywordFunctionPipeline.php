@@ -9,7 +9,7 @@ use App\Bus\Contracts\PipelineDefinition;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipes\ParseFunctionBody;
 use App\Processes\Grammar\Pipes\SkipKeywordFunctionHeader;
-use App\Processes\Grammar\UnparsedCommand;
+use App\Processes\Grammar\Unparsed\UnparsedCommand;
 use App\Shell\Enums\TokenType;
 use App\Support\Syntax\TokenCursor;
 

@@ -25,7 +25,7 @@ final class EnsureOwnerCommandTest extends TestCase
         'users',
         'inboxes', 'inbox_members',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     public function test_it_makes_the_owner_with_its_inbox_once(): void

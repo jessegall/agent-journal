@@ -10,7 +10,7 @@ use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Syntax\UnsupportedConstructs;
-use App\Processes\Grammar\UnparsedCommand;
+use App\Processes\Grammar\Unparsed\UnparsedCommand;
 use App\Shell\Enums\UnsupportedKeyword;
 use App\Support\Syntax\TokenCursor;
 

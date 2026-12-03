@@ -9,9 +9,9 @@ use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadGrant as ReadGrantContract;
 use App\Access\Data\PolicyDefinition;
-use App\Access\Lookups\AgentAuthority;
 use App\Access\ReadGrant;
-use App\Access\SystemEntryPolicies;
+use App\Access\Repositories\Support\AgentAuthority;
+use App\Access\System\SystemEntryPolicies;
 use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorAttention;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
@@ -29,12 +29,12 @@ use App\Agents\AgentVisibility;
 use App\Agents\Contracts\AgentDrivers as AgentDriversContract;
 use App\Agents\Contracts\RunningTools as RunningToolsContract;
 use App\Agents\Enums\AccessType;
-use App\Agents\Lookups\AgentLabels;
 use App\Agents\Models\Agent;
 use App\Agents\Policies\ActivityPolicy;
 use App\Agents\Policies\AgentCleanupPolicy;
 use App\Agents\Policies\AgentPolicy;
 use App\Agents\Policies\AgentTerminalControlPolicy;
+use App\Agents\Repositories\AgentRepository;
 use App\Agents\RequestSession;
 use App\Agents\RunningTools;
 use App\Assignments\ActivityDefinition;
@@ -42,12 +42,12 @@ use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Inboxes\Contracts\InboxParticipationEnding;
 use App\Inboxes\KeptInboxParticipation;
-use App\Problems\Lookups\AgentDirectory;
+use App\Problems\Repositories\Support\AgentDirectory;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sessions\AgentClientSettings;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Contracts\AgentDirectory as AgentDirectoryContract;
-use App\Sessions\Contracts\AgentLookup;
+use App\Sessions\Contracts\AgentRepository as AgentRepositoryContract;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionPolicyReader as SessionPolicyReaderContract;
 use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;
@@ -84,7 +84,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bind(ActivityLogContract::class, ActivityLog::class);
         $this->app->bind(AgentDriversContract::class, AgentDrivers::class);
         $this->app->bind(ReadGrantContract::class, ReadGrant::class);
-        $this->app->bind(AgentLookup::class, AgentLabels::class);
+        $this->app->bind(AgentRepositoryContract::class, AgentRepository::class);
         $this->app->bind(RunningToolsContract::class, RunningTools::class);
 
         $this->app->scoped(RequestSession::class, static fn (Container $app) => new RequestSession(
@@ -170,7 +170,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $systemEntries->allow('account reconciliation', AgentCleanupPolicy::class);
         $systemEntries->allow('driver switch', AgentPolicy::class);
         $actors->register(Agent::class, AgentActors::class);
-        $actors->registerLabels(Agent::class, AgentLabels::class);
+        $actors->registerLabels(Agent::class, AgentRepository::class);
         $actors->registerVisibility(Agent::class, AgentVisibility::class);
         $this->loadCoreRoutes('agents/agents.php');
 

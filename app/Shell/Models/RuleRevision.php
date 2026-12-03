@@ -12,14 +12,14 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Concerns\NamedByRuleScope;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\RuleScope;
 use App\Shell\Data\ScriptBinding;
+use App\Shell\Data\ShellRule;
 use App\Shell\Exceptions\RuleRevisionInvalid;
 use App\Shell\Support\Casts\RuleScopeCast;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectMembership;
+use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,7 +34,7 @@ use Spatie\LaravelData\DataCollection;
  * @property string $rule_id
  * @property int $revision
  * @property string $rule_proposal_revision_id
- * @property CommandRule $payload
+ * @property ShellRule $payload
  * @property DataCollection<int, ScriptBinding> $script_bindings
  * @property DataCollection<int, ReaderApproval> $reader_approvals
  * @property string $digest
@@ -66,7 +66,7 @@ final class RuleRevision extends JournalModel implements ProjectOwned, ReadableM
         return [
             'scope' => RuleScopeCast::class,
             'revision' => 'integer',
-            'payload' => CommandRule::class,
+            'payload' => ShellRule::class,
             'script_bindings' => DataCollection::class.':'.ScriptBinding::class,
             'reader_approvals' => DataCollection::class.':'.ReaderApproval::class,
             'approved_at' => 'datetime',
@@ -140,7 +140,7 @@ final class RuleRevision extends JournalModel implements ProjectOwned, ReadableM
      *
      * @throws RuleRevisionInvalid
      */
-    private static function assertReadersFit(CommandRule $rule, array $readers): void
+    private static function assertReadersFit(ShellRule $rule, array $readers): void
     {
         if ($rule->hasContract() && count($readers) !== 1) {
             throw RuleRevisionInvalid::readerMissing($rule->id);
@@ -166,7 +166,7 @@ final class RuleRevision extends JournalModel implements ProjectOwned, ReadableM
     /**
      * The revision the rule's next approval in the project takes: one past its newest.
      */
-    public static function resolveNextRevision(Project $project, CommandRule $rule): int
+    public static function resolveNextRevision(Project $project, ShellRule $rule): int
     {
         return (int) self::query()->inProject($project->id)->ofRule($rule->scope, $rule->id)->max('revision') + 1;
     }

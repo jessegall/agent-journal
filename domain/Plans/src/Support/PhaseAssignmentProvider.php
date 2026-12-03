@@ -11,7 +11,7 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Support\RecordIdentity;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
-use Domain\Tasks\Contracts\TaskAssignmentLookup;
+use Domain\Tasks\Contracts\TaskAssignmentRepository;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -23,7 +23,7 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
 {
     public function __construct(
         private CurrentActor $actors,
-        private TaskAssignmentLookup $tasks,
+        private TaskAssignmentRepository $tasks,
     ) {}
 
     public function requireAssignable(RecordIdentity $record): Assignable

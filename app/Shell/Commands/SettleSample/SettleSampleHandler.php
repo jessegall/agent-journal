@@ -11,8 +11,8 @@ use App\Shell\Data\SampleOutcome;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
-use App\Shell\Models\CommandRequest;
 use App\Shell\Models\EvidencePermit;
+use App\Shell\Models\ShellRequest;
 
 final readonly class SettleSampleHandler implements CommandHandler
 {
@@ -22,7 +22,7 @@ final readonly class SettleSampleHandler implements CommandHandler
      */
     public function handle(SettleSampleCommand $command): SampleOutcome
     {
-        $request = CommandRequest::findLockedForChange($command->commandRequestId);
+        $request = ShellRequest::findLockedForChange($command->shellRequestId);
 
         if ($request->status !== RequestStatus::CapturingSample) {
             throw SampleRefused::notReady($request->nextStep->command);
@@ -51,7 +51,7 @@ final readonly class SettleSampleHandler implements CommandHandler
     /**
      * @return list<int>
      */
-    private function unsampledStatuses(CommandRequest $request, EvidencePermit $permit): array
+    private function unsampledStatuses(ShellRequest $request, EvidencePermit $permit): array
     {
         $statuses = [];
 

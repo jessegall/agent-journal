@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Assignments;
 
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 
 /**
  * Who a public assignment asked for and who holds the work as a result.

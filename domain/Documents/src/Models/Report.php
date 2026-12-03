@@ -20,7 +20,7 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectMembership;
+use App\Support\Eloquent\Project\ProjectMembership;
 use App\Support\MarkdownText;
 use App\Support\ShareRecordCard;
 use App\Support\Text\Data\TextVersion;

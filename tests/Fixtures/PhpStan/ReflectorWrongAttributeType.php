@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PhpStan;
 
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Tests\Fixtures\Reflection\Attributes\DerivedMarker;
 use Tests\Fixtures\Reflection\Attributes\Marker;
 use Tests\Fixtures\Reflection\Parcel;

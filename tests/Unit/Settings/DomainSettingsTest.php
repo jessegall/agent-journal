@@ -8,7 +8,7 @@ use App\Domains\DomainRegistry;
 use App\Http\Navigation\Contracts\GroupDeclaration;
 use App\Settings\CoreSettings;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
-use App\Settings\SettingRegistry;
+use App\Settings\Setting\SettingRegistry;
 use Tests\Fixtures\Domains\BadSettings\BadSettingsDomain;
 use Tests\Fixtures\Domains\Library\LibraryDomain;
 use Tests\Fixtures\Domains\Library\LibrarySettings;

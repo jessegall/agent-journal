@@ -9,8 +9,7 @@ use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Messages\Models\Message;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 
 /**
  * The messaging fixtures a test of messages shares: the owner, two started agents and the helpers that act as each.
@@ -29,7 +28,7 @@ trait MessagingFixtures
         'inboxes',
         'inbox_members',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
         'messages',
         'message_reads',
         'questions',

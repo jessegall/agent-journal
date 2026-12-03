@@ -8,7 +8,7 @@ use App\Mcp\Contracts\OverviewContribution;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\OverviewSection;
 use App\Support\NumberedPaging;
-use Domain\Tasks\Contracts\TaskLookup;
+use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Data\TaskFilters;
 use Domain\Tasks\Enums\TaskStatus;
 
@@ -17,7 +17,7 @@ use Domain\Tasks\Enums\TaskStatus;
  */
 final readonly class HeldTasksOverview implements OverviewContribution
 {
-    public function __construct(private TaskLookup $tasks) {}
+    public function __construct(private TaskRepository $tasks) {}
 
     public function section(): string
     {

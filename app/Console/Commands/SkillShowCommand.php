@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Skills\Contracts\SkillLookup;
+use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillKey;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
@@ -22,7 +22,7 @@ final class SkillShowCommand extends Command
 
     protected $description = 'Show the rendered text of a skill';
 
-    public function handle(SkillLookup $skills): int
+    public function handle(SkillRepository $skills): int
     {
         try {
             $skill = $skills->find(SkillKey::fromString((string) $this->argument('key')));

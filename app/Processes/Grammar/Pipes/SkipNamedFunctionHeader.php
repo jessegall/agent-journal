@@ -6,8 +6,8 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
-use App\Processes\Grammar\UnparsedCommand;
-use App\Processes\Grammar\UnparsedFunction;
+use App\Processes\Grammar\Unparsed\UnparsedCommand;
+use App\Processes\Grammar\Unparsed\UnparsedFunction;
 
 /**
  * Steps past name () before a function body.

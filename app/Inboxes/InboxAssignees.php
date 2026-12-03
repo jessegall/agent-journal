@@ -10,8 +10,8 @@ use App\Assignments\Contracts\AssigneeProvider;
 use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Models\Inbox;
-use App\Support\AssigneeIdentity;
-use App\Support\AssigneeName;
+use App\Support\Assign\AssigneeIdentity;
+use App\Support\Assign\AssigneeName;
 use App\Support\IdListPaging;
 
 /**

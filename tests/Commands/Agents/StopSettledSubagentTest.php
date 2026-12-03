@@ -23,7 +23,7 @@ final class StopSettledSubagentTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['agent_stacks', 'command_receipts'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     protected function setUp(): void
     {

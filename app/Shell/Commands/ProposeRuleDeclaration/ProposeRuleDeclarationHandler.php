@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\ProposeRuleDeclaration;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Shell\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
+use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Declarations\RuleDeclarations;
 use App\Shell\Exceptions\DeclarationInvalid;
@@ -16,7 +16,7 @@ final readonly class ProposeRuleDeclarationHandler implements CommandHandler
     public function __construct(private RuleDeclarations $declarations) {}
 
     /**
-     * @return Generator<int, ProposeCommandRuleCommand, ProposalReceipt, ProposalReceipt>
+     * @return Generator<int, ProposeShellRuleCommand, ProposalReceipt, ProposalReceipt>
      *
      * @throws DeclarationInvalid
      */
@@ -24,8 +24,8 @@ final readonly class ProposeRuleDeclarationHandler implements CommandHandler
     {
         $declared = $this->declarations->readSentFile($command->declarationFile);
 
-        return yield new ProposeCommandRuleCommand(
-            $command->commandRequestId,
+        return yield new ProposeShellRuleCommand(
+            $command->shellRequestId,
             $declared->requestId,
             $declared->proposed,
         );

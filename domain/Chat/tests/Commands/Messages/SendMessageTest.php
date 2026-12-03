@@ -54,7 +54,7 @@ final class SendMessageTest extends TestCase
         'inboxes',
         'inbox_members',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
         'messages',
         'agent_sessions',
         'session_tokens',

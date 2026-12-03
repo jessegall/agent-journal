@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Skills\Contracts\SkillLookup;
+use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillEntry;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
@@ -21,7 +21,7 @@ final class SkillListCommand extends Command
 
     protected $description = 'List the skills of the catalogue';
 
-    public function handle(SkillLookup $resolver): int
+    public function handle(SkillRepository $resolver): int
     {
         try {
             $skills = $resolver->all();

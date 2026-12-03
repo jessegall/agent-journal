@@ -43,7 +43,7 @@ final class StartSubagentTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['agent_stacks', 'command_receipts'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     private const string BRIEF = 'Read the code and report what you find.';
 

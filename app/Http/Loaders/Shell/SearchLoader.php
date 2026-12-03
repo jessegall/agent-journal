@@ -9,7 +9,7 @@ use App\Http\Palette\PaletteHitData;
 use App\Http\Palette\PaletteSearchData;
 use App\Http\Palette\SearchInput;
 use App\Mcp\Support\DeclaredSearch;
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Search\Contracts\RecordSearch;
 use App\Search\Contracts\SearchSources;
 use App\Search\Data\DeclaredSearchable;
@@ -36,7 +36,7 @@ final readonly class SearchLoader
     public function __construct(
         private RecordSearch $coordinator,
         private SearchSources $eligibility,
-        private RecordLookup $records,
+        private RecordRepository $records,
         private CurrentActor $actors,
         private SearchOwnerService $owners,
         private Session $session,

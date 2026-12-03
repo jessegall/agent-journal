@@ -6,7 +6,7 @@ namespace App\Assignments;
 
 use App\Assignments\Contracts\AssigneeLocks as AssigneeLocksContract;
 use App\Assignments\Contracts\AssignmentProviders;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 
 /**
  * Takes each assignee's lock through the provider registered for its type, in order of type and id.

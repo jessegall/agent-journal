@@ -18,7 +18,7 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Support\PlanStructureEditor;
+use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
@@ -62,7 +62,7 @@ final class BaselineTimelinesTest extends TestCase
         'links',
         'assignments',
         'claim_authorizations',
-        'command_receipts',
+        'shell_receipts',
         'settings_records',
         'accounts',
     ];

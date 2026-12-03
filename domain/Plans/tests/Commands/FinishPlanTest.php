@@ -46,7 +46,7 @@ final class FinishPlanTest extends TestCase
         'tasks',
         'assignments',
         'agents',
-        'command_receipts',
+        'shell_receipts',
         'agent_sessions',
         'agent_stacks',
         'session_tokens',

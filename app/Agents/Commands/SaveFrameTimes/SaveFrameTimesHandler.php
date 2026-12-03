@@ -7,7 +7,7 @@ namespace App\Agents\Commands\SaveFrameTimes;
 use App\Agents\Data\FrameSettlement;
 use App\Agents\Models\EngineFrameTime;
 use App\Bus\Contracts\CommandHandler;
-use App\States\Engine\EngineAccess;
+use App\States\Engine\Engine\EngineAccess;
 use Illuminate\Support\Str;
 
 /**

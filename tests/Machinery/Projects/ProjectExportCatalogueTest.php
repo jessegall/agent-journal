@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Projects;
 
 use App\Projects\Data\ProjectExport;
-use App\Projects\ProjectExportCatalogue;
+use App\Projects\Project\ProjectExportCatalogue;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 

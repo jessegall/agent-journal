@@ -9,7 +9,7 @@ use App\Inboxes\Models\Inbox;
 use App\Records\Contracts\DestinationProvider;
 use App\Records\Contracts\Destinations;
 use App\Records\RecipientDestinations;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 
 /**
  * An inbox's destination is the inbox itself, as holder and as address.

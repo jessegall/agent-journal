@@ -8,7 +8,7 @@ use App\Processes\Grammar\AndOrChain;
 use App\Processes\Grammar\AndOrLink;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipelines\ReadPipedCommandsPipeline;
-use App\Processes\Grammar\UnparsedNode;
+use App\Processes\Grammar\Unparsed\UnparsedNode;
 use App\Processes\Support\PipelineAdapter;
 
 /**

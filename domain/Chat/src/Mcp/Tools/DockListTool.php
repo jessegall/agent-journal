@@ -9,7 +9,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
-use Domain\Chat\Support\DockPageReader;
+use Domain\Chat\Support\Docking\DockPageReader;
 use Domain\Chat\Support\DockRequests;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;

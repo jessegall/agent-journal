@@ -10,13 +10,12 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\Processes\Contracts\RunClaims;
 use App\Records\Models\AssignmentRecord;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\ResumeTaskRun\ResumeTaskRunCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Exceptions\TaskResumeCovered;
 use Domain\Tasks\Exceptions\TaskRunStale;
-use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
 use Domain\Tasks\Tests\TestCase;
@@ -47,7 +46,7 @@ final class ResumeTaskRunTest extends TestCase
         'inbox_members',
         'assignments',
         'claim_authorizations',
-        'command_receipts',
+        'shell_receipts',
         'number_groups',
     ];
 

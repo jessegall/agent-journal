@@ -10,7 +10,7 @@ use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Syntax\UnsupportedConstructs;
-use App\Processes\Grammar\UnparsedCommand;
+use App\Processes\Grammar\Unparsed\UnparsedCommand;
 
 /**
  * A reader of a kind of command that is not supported: the command is skipped as one Unsupported node with the

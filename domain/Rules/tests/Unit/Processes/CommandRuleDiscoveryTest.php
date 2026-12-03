@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Rules\Tests\Unit\Processes;
 
 use App\Domains\DomainEntry;
-use App\Shell\CommandRuleRegistry;
-use App\Shell\Data\CommandRule;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\ScopeType;
+use App\Shell\ShellRuleRegistry;
 use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\TestCase;
@@ -26,10 +26,10 @@ final class CommandRuleDiscoveryTest extends TestCase
 
     public function test_a_test_module_declares_its_own_program_and_it_waits_for_review(): void
     {
-        $held = CommandRuleRegistry::from(DomainEntry::fromClass(NotesDomain::class)->commandRules())->awaitingReview();
+        $held = ShellRuleRegistry::from(DomainEntry::fromClass(NotesDomain::class)->commandRules())->awaitingReview();
 
         $notes = array_values(
-            array_filter($held, fn (CommandRule $rule): bool => $rule->id === 'notes.notes-cli.list'),
+            array_filter($held, fn (ShellRule $rule): bool => $rule->id === 'notes.notes-cli.list'),
         );
 
         $this->assertCount(1, $notes);

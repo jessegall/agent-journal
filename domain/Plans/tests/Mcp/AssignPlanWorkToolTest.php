@@ -7,7 +7,7 @@ namespace Domain\Plans\Tests\Mcp;
 use App\Actors\ActorReference;
 use App\Assignments\AssignmentOutcome;
 use App\Assignments\Enums\AssignmentOutcomeType;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\RecordIdentity;
 use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;

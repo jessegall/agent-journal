@@ -14,7 +14,7 @@ use App\Sessions\Contracts\StartTransaction;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\AgentState;
 use App\States\StackTransaction as StackTransactionOwner;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;
 use Tests\Support\CodeReferenceScan;
 use Tests\Support\ScanCache\ScanCache;

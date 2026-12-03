@@ -16,7 +16,7 @@ use App\Skills\Contracts\SkillProvider;
 use App\States\AgentState;
 use App\Support\Exports;
 use App\Support\SearchSource;
-use Domain\Memory\Contracts\MemoryLookup;
+use Domain\Memory\Contracts\MemoryRepository;
 use Domain\Memory\Data\MemoryCard;
 use Domain\Memory\Data\MemoryPage;
 use Domain\Memory\Exceptions\MemoryRevisionChanged;
@@ -68,7 +68,7 @@ final class MemoryDomain extends Domain implements
     public function exports(): Exports
     {
         return Exports::make()
-            ->contracts(MemoryLookup::class)
+            ->contracts(MemoryRepository::class)
             ->values(MemoryPage::class, MemoryCard::class)
             ->exceptions(MemoryRevisionChanged::class)
             ->build();

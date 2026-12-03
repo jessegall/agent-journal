@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Assignments\Contracts;
 
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use Illuminate\Contracts\Database\Query\Builder;
 
 /**

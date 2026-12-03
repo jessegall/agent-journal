@@ -10,7 +10,7 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectOrGlobalMembership;
+use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Data\SequenceStep;
 use Domain\Sequences\Data\SequenceStepData;

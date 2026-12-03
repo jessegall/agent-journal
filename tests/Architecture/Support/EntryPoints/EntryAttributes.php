@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Support\Entries\Attributes\OverTheWire;

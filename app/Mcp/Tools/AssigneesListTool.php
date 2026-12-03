@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Actors\Contracts\ActorTypes;
-use App\Assignments\Contracts\AssigneeLookup;
+use App\Assignments\Contracts\AssigneeRepository;
 use App\Mcp\Attributes\VisibleToProfiles;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
@@ -13,7 +13,7 @@ use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\Continuations;
 use App\Mcp\Support\ToolArguments;
-use App\Support\AssigneeName;
+use App\Support\Assign\AssigneeName;
 use App\Support\IdListPaging;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -32,7 +32,7 @@ final class AssigneesListTool extends JournalReadTool
     private const int DEFAULT_LIMIT = 20;
 
     public function __construct(
-        private readonly AssigneeLookup $assignees,
+        private readonly AssigneeRepository $assignees,
         private readonly Continuations $continuations,
         private readonly ActorTypes $actorTypes,
     ) {}

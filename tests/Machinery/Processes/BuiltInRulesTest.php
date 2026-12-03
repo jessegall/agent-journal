@@ -8,9 +8,9 @@ use App\Processes\Data\ExplainedNodeData;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Explanations;
 use App\Shell\Data\ReaderReference;
-use App\Shell\Enums\CommandClass;
-use App\Shell\Enums\CommandType;
 use App\Shell\Enums\OutputRequirement;
+use App\Shell\Enums\ShellClass;
+use App\Shell\Enums\ShellType;
 use App\Shell\Enums\UnresolvedType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -30,68 +30,68 @@ final class BuiltInRulesTest extends TestCase
     private const string PHPSTAN_TOOL = 'tool phpstan';
 
     /**
-     * @return iterable<string, array{string, list<CommandClass>}>
+     * @return iterable<string, array{string, list<ShellClass>}>
      */
     public static function familyClasses(): iterable
     {
-        yield 'rg reads' => ['rg -n pattern src', [CommandClass::Read]];
+        yield 'rg reads' => ['rg -n pattern src', [ShellClass::Read]];
 
-        yield 'ls -la reads' => ['ls -la', [CommandClass::Read]];
+        yield 'ls -la reads' => ['ls -la', [ShellClass::Read]];
 
-        yield 'head -20 reads' => ['head -20 notes.txt', [CommandClass::Read]];
+        yield 'head -20 reads' => ['head -20 notes.txt', [ShellClass::Read]];
 
-        yield 'sed -i edits' => ["sed -i 's/a/b/' file.txt", [CommandClass::Read, CommandClass::Edit]];
+        yield 'sed -i edits' => ["sed -i 's/a/b/' file.txt", [ShellClass::Read, ShellClass::Edit]];
 
-        yield 'sed prints' => ["sed -n '1,5p' file.txt", [CommandClass::Read]];
+        yield 'sed prints' => ["sed -n '1,5p' file.txt", [ShellClass::Read]];
 
-        yield 'id reads the user' => ['id -u', [CommandClass::Read]];
+        yield 'id reads the user' => ['id -u', [ShellClass::Read]];
 
-        yield 'test reads a file\'s state' => ['test -r /home/journal/.account/planted', [CommandClass::Read]];
+        yield 'test reads a file\'s state' => ['test -r /home/journal/.account/planted', [ShellClass::Read]];
 
-        yield 'rm -f deletes' => ['rm -f old.log', [CommandClass::Delete]];
+        yield 'rm -f deletes' => ['rm -f old.log', [ShellClass::Delete]];
 
-        yield 'mv moves' => ['mv a b', [CommandClass::Read, CommandClass::Write, CommandClass::Delete]];
+        yield 'mv moves' => ['mv a b', [ShellClass::Read, ShellClass::Write, ShellClass::Delete]];
 
-        yield 'curl saving' => ['curl -o f https://example.com', [CommandClass::Write, CommandClass::Network]];
+        yield 'curl saving' => ['curl -o f https://example.com', [ShellClass::Write, ShellClass::Network]];
 
-        yield 'curl fetching' => ['curl -fsSL https://example.com', [CommandClass::Network]];
+        yield 'curl fetching' => ['curl -fsSL https://example.com', [ShellClass::Network]];
 
-        yield 'kill' => ['kill -9 123', [CommandClass::ProcessControl]];
+        yield 'kill' => ['kill -9 123', [ShellClass::ProcessControl]];
 
         yield 'npm install' => [
             'npm install',
             [
-                CommandClass::Read,
-                CommandClass::Write,
-                CommandClass::Delete,
-                CommandClass::Network,
-                CommandClass::PackageInstall,
+                ShellClass::Read,
+                ShellClass::Write,
+                ShellClass::Delete,
+                ShellClass::Network,
+                ShellClass::PackageInstall,
             ],
         ];
 
-        yield 'pint fixes' => ['vendor/bin/pint', [CommandClass::Read, CommandClass::Edit, CommandClass::Verification]];
+        yield 'pint fixes' => ['vendor/bin/pint', [ShellClass::Read, ShellClass::Edit, ShellClass::Verification]];
 
-        yield 'vite build' => ['vite build', [CommandClass::Read, CommandClass::Write, CommandClass::Build]];
+        yield 'vite build' => ['vite build', [ShellClass::Read, ShellClass::Write, ShellClass::Build]];
 
         yield 'npx waits for task 770' => ['npx vite build', []];
 
-        yield 'git status --short' => ['git status --short', [CommandClass::Read, CommandClass::VersionControl]];
+        yield 'git status --short' => ['git status --short', [ShellClass::Read, ShellClass::VersionControl]];
 
         yield 'git -C dir log' => [
             'git -C sub --no-pager log --oneline -5',
-            [CommandClass::Read, CommandClass::VersionControl],
+            [ShellClass::Read, ShellClass::VersionControl],
         ];
 
-        yield 'git branch --list' => ['git branch --list', [CommandClass::Read, CommandClass::VersionControl]];
+        yield 'git branch --list' => ['git branch --list', [ShellClass::Read, ShellClass::VersionControl]];
 
         yield 'git branch topic' => [
             'git branch topic',
-            [CommandClass::Read, CommandClass::Write, CommandClass::VersionControl],
+            [ShellClass::Read, ShellClass::Write, ShellClass::VersionControl],
         ];
 
         yield 'git branch -D topic' => [
             'git branch -D topic',
-            [CommandClass::Read, CommandClass::Delete, CommandClass::VersionControl],
+            [ShellClass::Read, ShellClass::Delete, ShellClass::VersionControl],
         ];
 
         yield 'git diff --ext-diff' => ['git diff --ext-diff', []];
@@ -100,44 +100,44 @@ final class BuiltInRulesTest extends TestCase
 
         yield 'git fetch' => [
             'git fetch --all --prune',
-            [CommandClass::Read, CommandClass::Write, CommandClass::Network, CommandClass::VersionControl],
+            [ShellClass::Read, ShellClass::Write, ShellClass::Network, ShellClass::VersionControl],
         ];
 
         yield 'git push --force' => [
             'git push --force origin main',
-            [CommandClass::Read, CommandClass::Write, CommandClass::Network, CommandClass::VersionControl],
+            [ShellClass::Read, ShellClass::Write, ShellClass::Network, ShellClass::VersionControl],
         ];
 
         yield 'git push --delete' => [
             'git push --delete origin old',
             [
-                CommandClass::Read,
-                CommandClass::Write,
-                CommandClass::Delete,
-                CommandClass::Network,
-                CommandClass::VersionControl,
+                ShellClass::Read,
+                ShellClass::Write,
+                ShellClass::Delete,
+                ShellClass::Network,
+                ShellClass::VersionControl,
             ],
         ];
 
         yield 'git ls-remote' => [
             'git ls-remote origin',
-            [CommandClass::Read, CommandClass::Network, CommandClass::VersionControl],
+            [ShellClass::Read, ShellClass::Network, ShellClass::VersionControl],
         ];
 
         yield 'git reset --hard' => [
             'git reset --hard HEAD~1',
             [
-                CommandClass::Read,
-                CommandClass::Write,
-                CommandClass::Edit,
-                CommandClass::Delete,
-                CommandClass::VersionControl,
+                ShellClass::Read,
+                ShellClass::Write,
+                ShellClass::Edit,
+                ShellClass::Delete,
+                ShellClass::VersionControl,
             ],
         ];
     }
 
     /**
-     * @param  list<CommandClass>  $classes
+     * @param  list<ShellClass>  $classes
      */
     #[DataProvider('familyClasses')]
     public function test_each_family_needs_its_declared_classes(string $line, array $classes): void
@@ -178,8 +178,8 @@ final class BuiltInRulesTest extends TestCase
         $classification = $this->classify($line);
         $parts = $classification->parts;
 
-        $this->assertTrue($classification->requiredClasses()->contains(CommandClass::Verification), $line);
-        $this->assertSame(CommandType::Verification, $parts[0]->purpose, $line);
+        $this->assertTrue($classification->requiredClasses()->contains(ShellClass::Verification), $line);
+        $this->assertSame(ShellType::Verification, $parts[0]->purpose, $line);
         $this->assertSame(OutputRequirement::Full, $parts[0]->outputRequirement(), $line);
     }
 
@@ -217,7 +217,7 @@ final class BuiltInRulesTest extends TestCase
             array_filter($explanation->nodes, fn (ExplainedNodeData $node): bool => $node->purpose !== null),
         )[0];
 
-        $this->assertSame(CommandClass::Verification->label(), $part->purpose);
+        $this->assertSame(ShellClass::Verification->label(), $part->purpose);
         $this->assertContains(self::PHPSTAN_TOOL, $part->contract);
         $this->assertContains(ReaderReference::required()->label(), $part->contract);
     }

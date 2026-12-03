@@ -7,7 +7,7 @@ namespace App\Assignments\Storage;
 use App\Assignments\Contracts\AssignmentQuery as AssignmentQueryContract;
 use App\Assignments\Contracts\SharedHolders;
 use App\Records\Models\AssignmentRecord;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use Illuminate\Contracts\Database\Query\Builder;
 
 /**

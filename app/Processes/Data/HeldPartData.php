@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Shell\Models\CommandRequest;
+use App\Shell\Models\ShellRequest;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -28,7 +28,7 @@ final class HeldPartData extends Data
     /**
      * The same held part, now with the command request that holds its work.
      */
-    public function heldIn(CommandRequest $request): self
+    public function heldIn(ShellRequest $request): self
     {
         return clone ($this, [
             'requestId' => $request->id,

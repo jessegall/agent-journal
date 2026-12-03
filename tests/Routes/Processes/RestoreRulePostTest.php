@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
-use App\Shell\Commands\RestoreCommandRule\RestoreCommandRuleCommand;
+use App\Shell\Commands\RestoreShellRule\RestoreShellRuleCommand;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Data\ProposedRule;
 use App\Shell\Models\ClassificationRule;
@@ -44,8 +44,8 @@ final class RestoreRulePostTest extends GuardedRouteEntryTestCase
                 'expected_revision' => 2,
                 'request_id' => 'restore-1',
             ])
-            ->reply(RestoreCommandRuleCommand::class, ProposalReceipt::of($proposal, $proposed))
-            ->expects(RestoreCommandRuleCommand::class, [
+            ->reply(RestoreShellRuleCommand::class, ProposalReceipt::of($proposal, $proposed))
+            ->expects(RestoreShellRuleCommand::class, [
                 'classificationRuleId' => $rule->id,
                 'fromRevision' => 1,
                 'expectedRevision' => 2,

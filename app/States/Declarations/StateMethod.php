@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States\Declarations;
 
 use App\States\AgentState;
-use App\Support\ReflectedMethod;
+use App\Support\Reflection\ReflectedMethod;
 
 /**
  * An effective method on a registered state class.

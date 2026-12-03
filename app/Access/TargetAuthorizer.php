@@ -6,7 +6,7 @@ namespace App\Access;
 
 use App\Access\Contracts\TargetAuthorizer as TargetAuthorizerContract;
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorLookup;
+use App\Actors\Contracts\ActorRepository;
 use App\Agents\Enums\AccessType;
 
 /**
@@ -15,7 +15,7 @@ use App\Agents\Enums\AccessType;
  */
 final readonly class TargetAuthorizer implements TargetAuthorizerContract
 {
-    public function __construct(private ActorLookup $actors, private ActorAuthorizers $authorizers) {}
+    public function __construct(private ActorRepository $actors, private ActorAuthorizers $authorizers) {}
 
     public function authorize(ActorReference $target, string $policy, object|string $subject, AccessType $access): void
     {

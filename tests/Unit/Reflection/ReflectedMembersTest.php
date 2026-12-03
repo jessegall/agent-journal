@@ -8,7 +8,7 @@ use App\States\Engine\Enums\TypeShape;
 use App\Support\Exceptions\MethodMissing;
 use App\Support\Exceptions\TypeNotNamed;
 use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Reflection\Attributes\MemberMarker;
 use Tests\Fixtures\Reflection\Labelled;

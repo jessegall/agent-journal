@@ -37,7 +37,7 @@ final class RetireSkillTest extends TestCase
         'skill_revisions',
         'skills',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     /**

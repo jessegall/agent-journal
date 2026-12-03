@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\States\Engine\EngineLoop;
+use App\States\Engine\Engine\EngineLoop;
 use Illuminate\Console\Command;
 
 /**

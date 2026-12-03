@@ -10,7 +10,7 @@ use App\Http\View\Skills\SkillProfileAccess;
 use App\Http\View\Skills\SkillReader;
 use App\Http\View\Skills\SkillRows;
 use App\Profiles\Models\Profile;
-use App\Skills\Contracts\SkillLookup;
+use App\Skills\Contracts\SkillRepository;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\FrontMatter;
 use App\Skills\Models\DisabledSkill;
@@ -27,7 +27,7 @@ final class ShownSkillResolver extends Resolver
 {
     public function __construct(
         private readonly SkillsRequest $request,
-        private readonly SkillLookup $catalogue,
+        private readonly SkillRepository $catalogue,
         private readonly SkillRows $rows,
     ) {}
 

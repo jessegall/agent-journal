@@ -12,7 +12,7 @@ use App\Processes\Grammar\Pipes\ParseFoundSubstitution;
 use App\Processes\Grammar\Pipes\QueueWordSegments;
 use App\Processes\Grammar\SubstitutionQueue;
 use App\Processes\Grammar\SubstitutionsRead;
-use App\Processes\Grammar\UnparsedSubstitutions;
+use App\Processes\Grammar\Unparsed\UnparsedSubstitutions;
 
 /**
  * Reads every command and process substitution of a word as a line of its own, into children of the owner node.

@@ -8,7 +8,7 @@ use App\Access\OutputPolicy;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\CommandClassifier;
-use App\Bus\Contracts\CommandPermissionLookup;
+use App\Bus\Contracts\CommandPermissionQuery;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\RunAdmission;
 use App\Processes\Data\WaitDecision;
@@ -19,13 +19,13 @@ use App\Processes\Exceptions\PhaseTimingRefused;
 use App\Processes\Models\ProcessRun;
 use App\Projects\SelectedProject;
 use App\Shell\Data\Classification;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\PermitLimits;
 use App\Shell\Data\PermittedLine;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\ParseOutcome;
 use App\Shell\Exceptions\EvidencePermitRefused;
-use App\Shell\Models\CommandRequest;
 use App\Shell\Models\EvidencePermit;
+use App\Shell\Models\ShellRequest;
 use App\States\StackTransaction;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
@@ -43,7 +43,7 @@ final readonly class EvidenceRuns
         private CommandClassifier $classifier,
         private ExecutionPlanner $planner,
         private OutputPolicy $outputs,
-        private CommandPermissionLookup $permissions,
+        private CommandPermissionQuery $permissions,
         private SelectedProject $projects,
         private VerificationTiming $timing,
         private AgentTexts $texts,
@@ -70,7 +70,7 @@ final readonly class EvidenceRuns
      *
      * @throws EvidencePermitRefused
      */
-    public function issueForRequest(CommandRequest $request, CommandRule $proposed): EvidencePermit
+    public function issueForRequest(ShellRequest $request, ShellRule $proposed): EvidencePermit
     {
         $permitted = $this->permitted($request->source_line, $request->working_folder, $request->actor(), [$proposed]);
 
@@ -150,7 +150,7 @@ final readonly class EvidenceRuns
     }
 
     /**
-     * @param  list<CommandRule>  $candidates
+     * @param  list<ShellRule>  $candidates
      *
      * @throws EvidencePermitRefused
      */
@@ -178,7 +178,7 @@ final readonly class EvidenceRuns
     }
 
     /**
-     * @param  list<CommandRule>  $candidates
+     * @param  list<ShellRule>  $candidates
      *
      * @throws EvidencePermitRefused
      */
@@ -195,7 +195,7 @@ final readonly class EvidenceRuns
     }
 
     /**
-     * @param  list<CommandRule>  $candidates
+     * @param  list<ShellRule>  $candidates
      *
      * @throws EvidencePermitRefused
      */
@@ -209,7 +209,7 @@ final readonly class EvidenceRuns
 
         $classifier = array_reduce(
             $candidates,
-            fn (CommandClassifier $known, CommandRule $rule) => $known->withCandidate($rule),
+            fn (CommandClassifier $known, ShellRule $rule) => $known->withCandidate($rule),
             $this->classifier,
         );
 

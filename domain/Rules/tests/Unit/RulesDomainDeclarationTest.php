@@ -24,7 +24,7 @@ final class RulesDomainDeclarationTest extends TestCase
             'RuleDetails',
             'RuleFilters',
             'RuleList',
-            'RuleLookup',
+            'RuleRepository',
             'RuleMissing',
             'RuleNotProposed',
             'RuleRefused',

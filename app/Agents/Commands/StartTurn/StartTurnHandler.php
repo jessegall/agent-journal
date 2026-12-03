@@ -6,7 +6,7 @@ namespace App\Agents\Commands\StartTurn;
 
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Projects\ProjectService;
+use App\Projects\Project\ProjectService;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;

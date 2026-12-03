@@ -5,21 +5,21 @@ declare(strict_types=1);
 namespace App\Skills\Commands\CopySkill;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Skills\Contracts\SkillLookup;
+use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillKey;
 use App\Skills\Data\SkillOwner;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
-use App\Skills\Lookups\Support\SkillContextReader;
 use App\Skills\Models\Skill;
+use App\Skills\Repositories\Support\SkillContextReader;
 use App\Skills\StoredSkillWrites;
 
 final readonly class CopySkillHandler implements CommandHandler
 {
     public function __construct(
         private StoredSkillWrites $writes,
-        private SkillLookup $skills,
+        private SkillRepository $skills,
     ) {}
 
     public function handle(CopySkillCommand $command): SkillRevisionResult

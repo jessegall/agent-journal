@@ -8,7 +8,7 @@ use App\Access\Data\ClassFact;
 use App\Processes\Data\ProgramIdentity;
 use App\Shell\Data\PartClassification;
 use App\Shell\Data\UnresolvedFact;
-use App\Shell\Enums\CommandType;
+use App\Shell\Enums\ShellType;
 
 /**
  * Joins what a wrapper does by itself with what its child command does, on the wrapper's node: the facts and
@@ -30,7 +30,7 @@ final readonly class WrapperChildFacts
     ): PartClassification {
         $facts = $ownFacts;
         $unresolved = $ownUnresolved;
-        $purpose = CommandType::Ordinary;
+        $purpose = ShellType::Ordinary;
         $contracts = [];
 
         foreach ($children as $child) {
@@ -60,14 +60,14 @@ final readonly class WrapperChildFacts
                 ),
             ];
 
-            $purpose = $purpose === CommandType::Ordinary ? $child->purpose : $purpose;
+            $purpose = $purpose === ShellType::Ordinary ? $child->purpose : $purpose;
         }
 
         return new PartClassification(
             $node,
             $facts,
             $unresolved,
-            $unresolved === [] ? $purpose : CommandType::Unknown,
+            $unresolved === [] ? $purpose : ShellType::Unknown,
             $wrapper,
             $contracts,
         );

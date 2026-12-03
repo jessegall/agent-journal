@@ -7,7 +7,7 @@ namespace App\Support\Reflection;
 use App\Support\Reflection\Contracts\Reflector as ReflectorContract;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\Contracts\TypeReflections;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PhpOption\Option;
 use PhpOption\Some;
 

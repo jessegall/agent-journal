@@ -21,7 +21,7 @@ use App\Sharing\Commands\RetryShare\RetryShareCommand;
 use App\Sharing\Commands\RevokeShare\RevokeShareCommand;
 use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;
 use App\Support\CommandRegistry;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**

@@ -13,7 +13,7 @@ use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectOrGlobalMembership;
+use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Events\DockChanged;

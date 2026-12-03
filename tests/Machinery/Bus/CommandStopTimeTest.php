@@ -10,7 +10,7 @@ use App\Bus\CommandMiddleware\RunInTransaction;
 use App\Bus\CommandStops;
 use App\Processes\Contracts\StopTime as StopTimeContract;
 use App\Processes\StopTime;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use App\Support\StackOperationDeadline;
 use App\Support\Time\MonotonicClock;
 use Exception;

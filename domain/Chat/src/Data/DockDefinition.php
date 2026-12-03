@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Support\Reflector;
-use Domain\Chat\Contracts\Docking\Dockable;
-use Domain\Chat\Contracts\Docking\DockableProvider;
+use App\Support\Reflection\Reflector;
+use Domain\Chat\Contracts\Docking\Dockable\Dockable;
+use Domain\Chat\Contracts\Docking\Dockable\DockableProvider;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Spatie\LaravelData\Dto;

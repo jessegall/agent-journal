@@ -9,7 +9,7 @@ use App\Actors\ActorReference;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Data\ProblemPicker;
 use App\Problems\Exceptions\ProblemRefused;
-use App\Problems\ProblemHelp;
+use App\Problems\Problem\ProblemHelp;
 use App\Problems\UnavailableConversation;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\TestCase;

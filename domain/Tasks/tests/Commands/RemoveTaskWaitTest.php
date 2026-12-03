@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Commands;
 use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
 use Domain\Tasks\Commands\RemoveTaskWait\RemoveTaskWaitCommand;
-use Domain\Tasks\Contracts\TaskWaitLookup;
+use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Enums\TaskWaitChange;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWaitHistory;
@@ -37,7 +37,7 @@ final class RemoveTaskWaitTest extends TestCase
         'agent_stacks',
         'assignments',
         'claim_authorizations',
-        'command_receipts',
+        'shell_receipts',
         'number_groups',
         'inboxes',
         'inbox_members',
@@ -80,9 +80,9 @@ final class RemoveTaskWaitTest extends TestCase
         $this->assertSame([$this->second->id], $this->waits()->readyAmong([$this->second->id]));
     }
 
-    private function waits(): TaskWaitLookup
+    private function waits(): TaskWaitRepository
     {
-        return $this->app->make(TaskWaitLookup::class);
+        return $this->app->make(TaskWaitRepository::class);
     }
 
     private function runCommand(object $command): void

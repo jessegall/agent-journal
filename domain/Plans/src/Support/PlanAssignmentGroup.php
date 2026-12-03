@@ -12,7 +12,7 @@ use App\Support\RecordIdentity;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
-use Domain\Tasks\Contracts\TaskAssignmentLookup;
+use Domain\Tasks\Contracts\TaskAssignmentRepository;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class PlanAssignmentGroup
 {
-    public function __construct(private TaskAssignmentLookup $tasks) {}
+    public function __construct(private TaskAssignmentRepository $tasks) {}
 
     public function for(RecordIdentity $root): AssignmentGroup
     {

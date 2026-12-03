@@ -13,8 +13,8 @@ use Domain\Documents\Commands\CommitUpload\CommitUploadCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
-use Domain\Documents\Contracts\Documents\DocumentLookup;
-use Domain\Documents\Contracts\Drafts\DraftLookup;
+use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Contracts\Drafts\DraftRepository;
 use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\DraftHeld;
@@ -35,7 +35,7 @@ final class EditDocumentTest extends TestCase
         'agent_sessions',
         'session_tokens',
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
         'links',
         'documents',
         'document_revisions',
@@ -85,7 +85,7 @@ final class EditDocumentTest extends TestCase
         $bus->run(new EditDocumentCommand($target, '1', null, $id));
         $closed = $bus->run(new CloseDocumentCommand(new DraftTarget($created->id, $draft->token)));
         $this->assertSame(2, $closed->revisionNumber);
-        $published = $this->app->make(DocumentLookup::class)->show($created->number);
+        $published = $this->app->make(DocumentRepository::class)->show($created->number);
         $this->assertSame($replacement, trim(substr($published->body, strlen("# Design\n"))));
     }
 
@@ -118,7 +118,7 @@ final class EditDocumentTest extends TestCase
             'line',
         );
 
-        $this->assertSame('1', $this->app->make(DocumentLookup::class)->show($created->number)->revision);
-        $this->assertStringContainsString($broken, $this->app->make(DraftLookup::class)->current(1)->body);
+        $this->assertSame('1', $this->app->make(DocumentRepository::class)->show($created->number)->revision);
+        $this->assertStringContainsString($broken, $this->app->make(DraftRepository::class)->current(1)->body);
     }
 }

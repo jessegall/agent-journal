@@ -13,7 +13,7 @@ use App\Processes\Grammar\Pipes\CollectListItems;
 use App\Processes\Grammar\Pipes\CompleteList;
 use App\Processes\Grammar\Pipes\ParseListItem;
 use App\Processes\Grammar\Pipes\SkipListSeparator;
-use App\Processes\Grammar\UnparsedList;
+use App\Processes\Grammar\Unparsed\UnparsedList;
 
 /**
  * list := and_or ((; | & | newline) and_or)*, up to the closing token of a subshell or group, or the end.

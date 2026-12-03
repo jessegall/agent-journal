@@ -6,7 +6,7 @@ namespace Domain\Comments\Support;
 
 use App\Actors\ActorReference;
 use App\Records\Contracts\Commentable;
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Reads\Contracts\TextContent;
 use App\Support\Exceptions\SubmissionKeyConflict;
@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class CommentWriter
 {
     public function __construct(
-        private RecordLookup $records,
+        private RecordRepository $records,
     ) {}
 
     public function post(

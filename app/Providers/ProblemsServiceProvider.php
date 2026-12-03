@@ -10,7 +10,7 @@ use App\Agents\Enums\AccessType;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Policies\ProblemPolicy;
 use App\Problems\ProblemChangePrune;
-use App\Problems\ProblemScan;
+use App\Problems\Problem\ProblemScan;
 use App\Problems\UnavailableConversation;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;

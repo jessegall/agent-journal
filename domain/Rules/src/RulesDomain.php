@@ -23,7 +23,7 @@ use App\Support\Exports;
 use App\Support\SearchSource;
 use Domain\Rules\Commands\ApproveRule\ApproveRuleCommand;
 use Domain\Rules\Commands\DenyRule\DenyRuleCommand;
-use Domain\Rules\Contracts\RuleLookup;
+use Domain\Rules\Contracts\RuleRepository;
 use Domain\Rules\Data\RuleDetails;
 use Domain\Rules\Data\RuleFilters;
 use Domain\Rules\Data\RuleList;
@@ -93,7 +93,7 @@ final class RulesDomain extends Domain implements
     {
         return Exports::make()
             ->events(RuleApproved::class, RuleRefused::class, RuleRemoved::class)
-            ->contracts(RuleLookup::class)
+            ->contracts(RuleRepository::class)
             ->values(
                 RuleFilters::class,
                 RuleDetails::class,

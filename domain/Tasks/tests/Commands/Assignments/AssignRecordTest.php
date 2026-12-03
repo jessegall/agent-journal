@@ -16,7 +16,7 @@ use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Models\AssignmentRecord;
 use App\Shell\Enums\ReceiptStatus;
 use App\Skills\Exceptions\RequestKeyConflict;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Models\Task;
@@ -45,7 +45,7 @@ final class AssignRecordTest extends TestCase
         'inboxes',
         'inbox_members',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
         'agent_sessions',
         'session_tokens',
         'number_groups',

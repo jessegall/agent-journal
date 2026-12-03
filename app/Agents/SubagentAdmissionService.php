@@ -26,7 +26,7 @@ use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\InstancePolicy;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Models\ProjectFolder;
-use App\Sessions\Contracts\ProfileLookup;
+use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Contracts\SessionPolicyReader;
 use Carbon\CarbonImmutable;
 
@@ -39,7 +39,7 @@ final readonly class SubagentAdmissionService
 {
     public function __construct(
         private SessionPolicyReader $policies,
-        private ProfileLookup $profiles,
+        private ProfileRepository $profiles,
         private PersonalInboxProvisioner $personalInboxes,
         private InboxAddresses $inboxes,
     ) {}

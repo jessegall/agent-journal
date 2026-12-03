@@ -33,7 +33,7 @@ final class JournalAgentsTest extends TestCase
         'hook_calls',
         'inboxes',
         'inbox_members',
-        'command_receipts',
+        'shell_receipts',
         'links',
     ];
 

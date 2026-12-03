@@ -25,7 +25,7 @@ final class RuleReference extends Data
         return "{$this->scope->name()} {$this->id}@{$this->revision}";
     }
 
-    public function names(CommandRule $rule): bool
+    public function names(ShellRule $rule): bool
     {
         return $rule->scope->isSameOwner($this->scope)
             && $rule->id === $this->id

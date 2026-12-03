@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Messages\MessageParticipants;
+use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;

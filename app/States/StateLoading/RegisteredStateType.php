@@ -10,7 +10,7 @@ use App\States\Attributes\Ticks;
 use App\States\Contracts\Work\DurableState;
 use App\States\Contracts\Work\WorkOccurrenceGuard;
 use App\States\Exceptions\StateTypeUnknown;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Closure;
 
 /**

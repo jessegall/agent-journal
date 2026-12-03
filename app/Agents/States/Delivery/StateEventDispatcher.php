@@ -6,12 +6,12 @@ namespace App\Agents\States\Delivery;
 
 use App\Access\StateEvents\StateEventDispatch;
 use App\Access\StateEvents\StateEventScope;
-use App\Agents\StateEvents\StateEventPayload;
+use App\Agents\States\Events\StateEventPayload;
 use App\Bus\AvailableListener;
 use App\Bus\Contracts\Events\AnsweredAtOnce;
 use App\Bus\IsolatedListener;
 use App\States\Contracts\Events\Event;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;

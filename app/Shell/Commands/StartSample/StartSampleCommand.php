@@ -17,5 +17,5 @@ use App\Processes\Policies\ProcessPolicy;
 #[Authorize(ProcessPolicy::class, AccessType::Test)]
 final readonly class StartSampleCommand extends Command
 {
-    public function __construct(public string $commandRequestId, public string $permitId, public string $requestKey) {}
+    public function __construct(public string $shellRequestId, public string $permitId, public string $requestKey) {}
 }

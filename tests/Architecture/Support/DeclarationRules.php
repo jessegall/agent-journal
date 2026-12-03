@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Domains\Domain;
 use App\Domains\DomainEntry;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Tests\Support\ScanCache\ScanCache;
 
 /**

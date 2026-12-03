@@ -8,7 +8,7 @@ use App\Bus\Attributes\Entry;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Problems\Data\ProblemSubject;
-use App\Problems\ProblemScanContext;
+use App\Problems\Problem\ProblemScanContext;
 
 /**
  * Brings one subject's occurrence in line with what its source sees in this scan: opens it, records a change, or

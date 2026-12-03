@@ -33,15 +33,15 @@ use Domain\Comments\CommentsDomain;
 use Domain\Tasks\CommandMiddleware\RememberRefusedTaskStart;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\TaskActivityLookup;
-use Domain\Tasks\Contracts\TaskAssignmentLookup;
-use Domain\Tasks\Contracts\TaskGraphLookup;
-use Domain\Tasks\Contracts\TaskLookup;
+use Domain\Tasks\Contracts\TaskActivityRepository;
+use Domain\Tasks\Contracts\TaskAssignmentRepository;
+use Domain\Tasks\Contracts\TaskGraphQuery;
 use Domain\Tasks\Contracts\TaskProgressCounter;
+use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Contracts\TaskRunEndEvent;
 use Domain\Tasks\Contracts\TaskStateEvent;
 use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Contracts\TaskWaitLookup;
+use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Data\TaskAssignmentCompletion;
 use Domain\Tasks\Data\TaskCard;
 use Domain\Tasks\Data\TaskDetails;
@@ -80,15 +80,15 @@ use Domain\Tasks\Events\TaskWaitChanged;
 use Domain\Tasks\Exceptions\TaskGraphChanged;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskWaitRefused;
-use Domain\Tasks\Lookups\TaskAssignmentProvider;
-use Domain\Tasks\Lookups\TaskRecords;
-use Domain\Tasks\Lookups\TaskRunAssignmentProvider;
 use Domain\Tasks\Mcp\Resources\TaskResource;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Policies\TaskRunPolicy;
 use Domain\Tasks\Policies\TaskStartWaitPolicy;
+use Domain\Tasks\Repositories\Support\TaskAssignmentProvider;
+use Domain\Tasks\Repositories\Support\TaskRecords;
+use Domain\Tasks\Repositories\Support\TaskRunAssignmentProvider;
 use Domain\Tasks\Support\Assignments\AssignedWorkProvider;
 use Domain\Tasks\Support\Assignments\AutoAssigner;
 use Domain\Tasks\Support\Assignments\NamedTaskCandidatesFactory;
@@ -101,9 +101,9 @@ use Domain\Tasks\Support\States\WorkOnTaskState;
 use Domain\Tasks\Support\TaskDraftProducer;
 use Domain\Tasks\Support\TaskLogSearchAccess;
 use Domain\Tasks\Support\TaskLogSearchProvider;
-use Domain\Tasks\Support\TaskReferenceRecognizer;
-use Domain\Tasks\Support\TaskSearchAccess;
-use Domain\Tasks\Support\TaskSearchProvider;
+use Domain\Tasks\Support\Task\TaskReferenceRecognizer;
+use Domain\Tasks\Support\Task\TaskSearchAccess;
+use Domain\Tasks\Support\Task\TaskSearchProvider;
 use Domain\Tasks\Support\TaskType;
 
 final class TasksDomain extends Domain implements
@@ -164,12 +164,12 @@ final class TasksDomain extends Domain implements
                 TaskStateEvent::class,
                 TaskRunEndEvent::class,
                 TaskProgressCounter::class,
-                TaskActivityLookup::class,
-                TaskWaitLookup::class,
-                TaskGraphLookup::class,
+                TaskActivityRepository::class,
+                TaskWaitRepository::class,
+                TaskGraphQuery::class,
                 TaskVisibility::class,
-                TaskAssignmentLookup::class,
-                TaskLookup::class,
+                TaskAssignmentRepository::class,
+                TaskRepository::class,
             )
             ->values(
                 TaskProgress::class,

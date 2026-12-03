@@ -23,7 +23,7 @@ final class MarkSubagentOriginsDeliveredTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['agent_stacks', 'command_receipts'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     public function test_the_briefs_origin_is_marked_and_other_work_is_left_alone(): void
     {

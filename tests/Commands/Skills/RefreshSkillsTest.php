@@ -43,7 +43,7 @@ final class RefreshSkillsTest extends TestCase
         'skill_revisions',
         'skills',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
         'profile_revisions',
         'profiles',
         'agent_sessions',

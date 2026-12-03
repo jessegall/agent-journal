@@ -13,7 +13,7 @@ use App\Processes\Grammar\Pipes\CloseCompoundNode;
 use App\Processes\Grammar\Pipes\OpenCompoundNode;
 use App\Processes\Grammar\Pipes\ParseCompoundList;
 use App\Processes\Grammar\Pipes\SkipCompoundClosingToken;
-use App\Processes\Grammar\UnparsedCompound;
+use App\Processes\Grammar\Unparsed\UnparsedCompound;
 
 /**
  * ( list ) redirects | { list } redirects: the list inside runs through the list pipeline again, one level deeper.

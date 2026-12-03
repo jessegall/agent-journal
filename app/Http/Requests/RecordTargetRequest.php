@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,7 +31,7 @@ abstract class RecordTargetRequest extends FormRequest
     /**
      * The record the request's target field names.
      */
-    public function target(RecordLookup $records): RecordIdentity
+    public function target(RecordRepository $records): RecordIdentity
     {
         return $records->identify(RecordReference::parse($this->string('target')->toString()));
     }

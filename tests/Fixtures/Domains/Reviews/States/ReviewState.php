@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\Reviews\States;
 
 use App\Settings\Contracts\EnabledSettingsGroup;
-use App\Settings\CurrentSettingsLookup;
 use App\Settings\DisabledSettingsGroup;
+use App\Settings\Resolvers\CurrentSettingsResolver;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\ConditionalState;
@@ -20,7 +20,7 @@ final class ReviewState extends AgentState implements ConditionalState
 {
     public function __construct(
         private readonly ReviewSettings $settings,
-        private readonly CurrentSettingsLookup $currentSettings,
+        private readonly CurrentSettingsResolver $currentSettings,
     ) {}
 
     public function isEnabled(): bool
@@ -40,7 +40,7 @@ final class ReviewState extends AgentState implements ConditionalState
 
     private function group(): EnabledSettingsGroup|DisabledSettingsGroup
     {
-        return $this->currentSettings->resolver()->group($this->settings->review);
+        return $this->currentSettings->resolve()->group($this->settings->review);
     }
 
 }

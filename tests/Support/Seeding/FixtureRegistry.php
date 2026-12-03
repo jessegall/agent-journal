@@ -6,7 +6,7 @@ namespace Tests\Support\Seeding;
 
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Support\Str;
 use Tests\Support\Seeding\Contracts\DomainFixtures;

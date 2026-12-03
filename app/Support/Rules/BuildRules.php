@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Support\Rules;
 
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\OptionGrammar;
 use App\Shell\Data\ProgramSpellings;
-use App\Shell\Enums\CommandClass;
-use App\Shell\Enums\CommandType;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\OperandType;
+use App\Shell\Enums\ShellClass;
+use App\Shell\Enums\ShellType;
 use App\Shell\Enums\ToolType;
 
 /**
@@ -21,7 +21,7 @@ use App\Shell\Enums\ToolType;
 final readonly class BuildRules
 {
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function all(): array
     {
@@ -29,7 +29,7 @@ final readonly class BuildRules
 
         $modeOption = OptionGrammar::valued(OperandType::Name, '--mode');
 
-        $build = CommandClassSet::of(CommandClass::Build, CommandClass::Read, CommandClass::Write);
+        $build = ShellClassSet::of(ShellClass::Build, ShellClass::Read, ShellClass::Write);
 
         return [
             $this->build(
@@ -118,9 +118,9 @@ final readonly class BuildRules
         ProgramSpellings $program,
         array $subcommands,
         ArgumentGrammar $arguments,
-        CommandClassSet $classes,
+        ShellClassSet $classes,
         ToolType $tool = ToolType::Other,
-    ): CommandRule {
+    ): ShellRule {
         // A one-shot build ends on its own, so its run may go on past the foreground deadline.
         return $this->foregroundBuild($id, $program, $subcommands, $arguments, $classes, $tool)->timed();
     }
@@ -135,16 +135,16 @@ final readonly class BuildRules
         ProgramSpellings $program,
         array $subcommands,
         ArgumentGrammar $arguments,
-        CommandClassSet $classes,
+        ShellClassSet $classes,
         ToolType $tool = ToolType::Other,
-    ): CommandRule {
-        return CommandRule::forCheck(
+    ): ShellRule {
+        return ShellRule::forCheck(
             $id,
             $program,
             $subcommands,
             $arguments,
             $classes,
-            CommandType::Build,
+            ShellType::Build,
             $tool,
         );
     }

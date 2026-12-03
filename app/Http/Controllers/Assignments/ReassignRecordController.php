@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Assignments;
 
 use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
-use App\Assignments\Contracts\AssigneeLookup;
+use App\Assignments\Contracts\AssigneeRepository;
 use App\Assignments\Data\AssignmentResultData;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
@@ -22,7 +22,7 @@ final readonly class ReassignRecordController
     public function __invoke(
         ReassignRecordRequest $request,
         CommandBus $commands,
-        AssigneeLookup $assignees,
+        AssigneeRepository $assignees,
     ): JsonResponse {
         $assignmentChange = $commands->run(new ReassignRecordCommand(
             $request->record(),

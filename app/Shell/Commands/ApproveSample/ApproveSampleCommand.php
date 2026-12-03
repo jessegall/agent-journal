@@ -19,7 +19,7 @@ use App\Shell\Policies\ProcessAdministrationPolicy;
 final readonly class ApproveSampleCommand extends Command
 {
     public function __construct(
-        public string $commandRequestId,
+        public string $shellRequestId,
         public int $expectedRevision,
         public string $commandDigest,
     ) {}

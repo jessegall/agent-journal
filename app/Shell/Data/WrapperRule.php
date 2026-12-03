@@ -19,7 +19,7 @@ final class WrapperRule extends Dto
     public function __construct(
         public readonly string $family,
         public readonly array $options,
-        public readonly CommandClassSet $classes,
+        public readonly ShellClassSet $classes,
         public readonly int $leadingOperands = 0,
         public readonly bool $takesAssignments = false,
     ) {}

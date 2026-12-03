@@ -6,7 +6,7 @@ namespace Tests\Unit\Reflection;
 
 use App\Support\Reflection\Exceptions\AttributeBuiltRecursively;
 use App\Support\Reflection\Exceptions\AttributeMissing;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Fixtures\Reflection\Attributes\BaseMarker;

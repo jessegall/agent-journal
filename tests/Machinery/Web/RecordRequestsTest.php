@@ -6,7 +6,7 @@ namespace Tests\Machinery\Web;
 
 use App\Http\Middleware\RecordRequests;
 use App\Http\Models\RequestLogEntry;
-use App\Http\RequestLog\RequestMask;
+use App\Http\Requests\Log\RequestMask;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

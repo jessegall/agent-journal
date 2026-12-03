@@ -14,7 +14,7 @@ use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Bus\MiddlewareDeclaration;
 use App\Bus\RequestKey;
 use App\Shell\Exceptions\RefusalReplayed;
-use App\Shell\Models\CommandReceipt;
+use App\Shell\Models\ShellReceipt;
 use App\States\Engine\Enums\CommandAdmissionStage;
 use App\States\Engine\Enums\RefusalCode;
 use Domain\Rules\RulesDomain;
@@ -114,7 +114,7 @@ final class AuthorizeCommandTest extends TestCase
     {
 
         $this->beforeApplicationDestroyed(function (): void {
-            CommandReceipt::query()->where('request_key', self::KEY)->delete();
+            ShellReceipt::query()->where('request_key', self::KEY)->delete();
         });
     }
 }

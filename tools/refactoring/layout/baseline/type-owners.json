@@ -2634,7 +2634,7 @@
         "module": "generated/types/web/index.ts"
     },
     {
-        "class": "App\\Support\\AssignmentData",
+        "class": "App\\Support\\Assign\\AssignmentData",
         "owner": "core",
         "symbol": "AssignmentData",
         "module": "generated/types/core/index.ts"

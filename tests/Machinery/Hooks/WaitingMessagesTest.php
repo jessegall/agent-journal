@@ -29,7 +29,7 @@ final class WaitingMessagesTest extends TestCase
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
      */
-    private const array TABLES = ['agent_stacks', 'command_receipts', 'pending_agent_messages'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts', 'pending_agent_messages'];
 
     public function test_a_waiting_message_the_reply_held_stops_waiting(): void
     {

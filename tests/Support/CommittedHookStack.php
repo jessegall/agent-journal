@@ -232,7 +232,7 @@ trait CommittedHookStack
             'session_tokens',
             'process_runs',
             'part_runs',
-            'command_requests',
+            'shell_requests',
             'pending_agent_messages',
         ];
     }

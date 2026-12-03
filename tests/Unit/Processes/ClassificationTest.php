@@ -9,12 +9,12 @@ use App\Agents\Data\AgentText;
 use App\Processes\Data\RuleOrigin;
 use App\Processes\Data\SyntaxOrigin;
 use App\Shell\Data\Classification;
-use App\Shell\Data\CommandClassSet;
 use App\Shell\Data\PartClassification;
+use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\UnresolvedFact;
-use App\Shell\Enums\CommandClass;
-use App\Shell\Enums\CommandType;
 use App\Shell\Enums\OutputRequirement;
+use App\Shell\Enums\ShellClass;
+use App\Shell\Enums\ShellType;
 use App\Shell\Enums\UnresolvedType;
 use Tests\Support\Processes\ParsesBashLines;
 use Tests\TestCase;
@@ -35,13 +35,13 @@ final class ClassificationTest extends TestCase
         $cat = $tree->executableParts()[0];
         $classification = new Classification(
             $tree,
-            [$this->part($cat->id, CommandClass::Read)],
-            [new ClassFact(CommandClass::Write, $cat->id, new SyntaxOrigin('redirect'), 'the > redirect writes b')],
+            [$this->part($cat->id, ShellClass::Read)],
+            [new ClassFact(ShellClass::Write, $cat->id, new SyntaxOrigin('redirect'), 'the > redirect writes b')],
         );
 
-        $this->assertSame([CommandClass::Read, CommandClass::Write], $classification->requiredClasses()->classes);
-        $this->assertSame($cat->id, $classification->factsFor(CommandClass::Write)[0]->node);
-        $this->assertSame('syntax:redirect', $classification->factsFor(CommandClass::Write)[0]->origin->reference());
+        $this->assertSame([ShellClass::Read, ShellClass::Write], $classification->requiredClasses()->classes);
+        $this->assertSame($cat->id, $classification->factsFor(ShellClass::Write)[0]->node);
+        $this->assertSame('syntax:redirect', $classification->factsFor(ShellClass::Write)[0]->origin->reference());
         $this->assertTrue($classification->changesFiles());
     }
 
@@ -51,11 +51,11 @@ final class ClassificationTest extends TestCase
         [$cat, $rm] = $tree->executableParts();
         $classification = new Classification(
             $tree,
-            [$this->part($cat->id, CommandClass::Read), $this->part($rm->id, CommandClass::Delete)],
+            [$this->part($cat->id, ShellClass::Read), $this->part($rm->id, ShellClass::Delete)],
             [],
         );
 
-        $this->assertSame([CommandClass::Read, CommandClass::Delete], $classification->requiredClasses()->classes);
+        $this->assertSame([ShellClass::Read, ShellClass::Delete], $classification->requiredClasses()->classes);
         $this->assertTrue($classification->isKnown());
     }
 
@@ -68,7 +68,7 @@ final class ClassificationTest extends TestCase
             $node,
             [],
             [new UnresolvedFact(UnresolvedType::UnknownProgram, $node, $reason)],
-            CommandType::Unknown,
+            ShellType::Unknown,
         );
         $classification = new Classification($tree, [$unknown], []);
 
@@ -79,29 +79,29 @@ final class ClassificationTest extends TestCase
 
     public function test_class_sets_hold_exact_members_and_a_check_keeps_its_whole_output(): void
     {
-        $granted = CommandClassSet::of(CommandClass::Edit, CommandClass::Read);
-        $wanted = CommandClassSet::of(CommandClass::Write, CommandClass::Read);
+        $granted = ShellClassSet::of(ShellClass::Edit, ShellClass::Read);
+        $wanted = ShellClassSet::of(ShellClass::Write, ShellClass::Read);
 
-        $this->assertFalse($granted->contains(CommandClass::Write));
-        $this->assertSame([CommandClass::Write], $wanted->missingFrom($granted)->classes);
-        $this->assertSame(self::VERIFICATION_LABEL, CommandClass::Verification->label());
+        $this->assertFalse($granted->contains(ShellClass::Write));
+        $this->assertSame([ShellClass::Write], $wanted->missingFrom($granted)->classes);
+        $this->assertSame(self::VERIFICATION_LABEL, ShellClass::Verification->label());
         $this->assertSame(
             OutputRequirement::Full,
-            new PartClassification(0, [], [], CommandType::Verification)->outputRequirement(),
+            new PartClassification(0, [], [], ShellType::Verification)->outputRequirement(),
         );
         $this->assertSame(
             OutputRequirement::Ordinary,
-            new PartClassification(0, [], [], CommandType::Ordinary)->outputRequirement(),
+            new PartClassification(0, [], [], ShellType::Ordinary)->outputRequirement(),
         );
     }
 
-    private function part(int $node, CommandClass $class): PartClassification
+    private function part(int $node, ShellClass $class): PartClassification
     {
         return new PartClassification(
             $node,
             [new ClassFact($class, $node, new RuleOrigin('fixture', 1), 'declared')],
             [],
-            CommandType::Ordinary,
+            ShellType::Ordinary,
         );
     }
 }

@@ -7,7 +7,7 @@ namespace Domain\Reminders\Resolvers;
 use App\Http\Pages\Resolver;
 use Domain\Reminders\Data\ReminderList;
 use Domain\Reminders\Http\Requests\RemindersRequest;
-use Domain\Reminders\Lookups\Support\ReminderReader;
+use Domain\Reminders\Repositories\Support\ReminderReader;
 
 /**
  * The page of the calling actor's own reminders the request asks for.

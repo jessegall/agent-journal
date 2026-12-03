@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Access\Contracts\OperationLookup;
+use App\Access\Contracts\OperationRepository;
 use App\Access\Exceptions\OperationUnavailable;
 use App\Bus\CommandMiddleware\RecordRefusalReceipt;
 use App\Bus\Contracts\CommandBus;
@@ -33,7 +33,7 @@ final class RecordRefusalReceiptTest extends TestCase
     /**
      * The keyed writes commit their receipts and the signed start its rows, emptied around each test.
      */
-    private const array TABLES = ['command_receipts', 'session_tokens', 'agent_sessions', 'agents'];
+    private const array TABLES = ['shell_receipts', 'session_tokens', 'agent_sessions', 'agents'];
 
     private const string KEY = '01JD8X0G9M3QZ6V4K2RECEIPT1';
 
@@ -63,7 +63,7 @@ final class RecordRefusalReceiptTest extends TestCase
         $this->assertThrows(fn () => $bus->run(new RefuseNoteCommand('refused')), RefusalReplayed::class, $message);
         $this->assertSame(
             ReceiptStatus::Refused,
-            $this->app->make(OperationLookup::class)->operation(self::KEY)->status,
+            $this->app->make(OperationRepository::class)->operation(self::KEY)->status,
         );
         $this->assertSame(0, $this->rowCount());
     }
@@ -78,7 +78,7 @@ final class RecordRefusalReceiptTest extends TestCase
         );
 
         $this->assertThrows(
-            fn () => $this->app->make(OperationLookup::class)->operation(self::KEY),
+            fn () => $this->app->make(OperationRepository::class)->operation(self::KEY),
             OperationUnavailable::class,
         );
         $id = $bus->run(new WriteNoteCommand('retried'));

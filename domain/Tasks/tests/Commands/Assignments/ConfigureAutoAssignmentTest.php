@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Assignments\AutoAssignmentChange;
 use App\Assignments\Commands\ConfigureAutoAssignment\ConfigureAutoAssignmentCommand;
 use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
-use App\Assignments\Contracts\AutoAssignmentLookup;
+use App\Assignments\Contracts\AutoAssignmentRepository;
 use App\Assignments\Exceptions\AutoAssignmentCandidatesUnknown;
 use App\Assignments\Exceptions\InvalidRecordIds;
 use App\Bus\Contracts\Command;
@@ -47,7 +47,7 @@ final class ConfigureAutoAssignmentTest extends TestCase
         'session_tokens',
         'tasks',
         'auto_assignments',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     protected function setUp(): void
@@ -113,9 +113,9 @@ final class ConfigureAutoAssignmentTest extends TestCase
         return $this->app->make(CommandBus::class)->run($command);
     }
 
-    private function resolver(): AutoAssignmentLookup
+    private function resolver(): AutoAssignmentRepository
     {
-        return $this->app->make(AutoAssignmentLookup::class);
+        return $this->app->make(AutoAssignmentRepository::class);
     }
 
     private function fact(): AutoAssignmentFact

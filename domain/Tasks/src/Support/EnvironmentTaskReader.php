@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Contracts\AssignmentLookup;
+use App\Assignments\Contracts\AssignmentRepository;
 use App\Projects\Contracts\Work\EnvironmentTasks as EnvironmentTasksContract;
 use App\Projects\Data\EnvironmentTask;
 use App\Projects\Data\EnvironmentTaskList;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -18,7 +18,7 @@ use Domain\Tasks\Models\Task;
  */
 final readonly class EnvironmentTaskReader implements EnvironmentTasksContract
 {
-    public function __construct(private CurrentActor $actors, private AssignmentLookup $assignments) {}
+    public function __construct(private CurrentActor $actors, private AssignmentRepository $assignments) {}
 
     public function assignedToActor(string $environmentId, int $most): EnvironmentTaskList
     {

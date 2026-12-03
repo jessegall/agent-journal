@@ -6,7 +6,7 @@ namespace Tests\Machinery\Seeding;
 
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Models\Project;
-use App\Projects\ProjectExportCatalogue;
+use App\Projects\Project\ProjectExportCatalogue;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\TestJournal;

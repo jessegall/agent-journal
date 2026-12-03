@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Resolvers;
 
 use App\Http\Pages\Resolver;
-use Domain\Rules\Contracts\RuleLookup;
+use Domain\Rules\Contracts\RuleRepository;
 use Domain\Rules\Data\RuleList;
 use Domain\Rules\Http\Requests\RulesRequest;
 
@@ -16,7 +16,7 @@ use Domain\Rules\Http\Requests\RulesRequest;
  */
 final class RuleListResolver extends Resolver
 {
-    public function __construct(private readonly RuleLookup $rules, private readonly RulesRequest $request) {}
+    public function __construct(private readonly RuleRepository $rules, private readonly RulesRequest $request) {}
 
     public function resolve(): RuleList
     {

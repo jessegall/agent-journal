@@ -18,12 +18,12 @@ use App\Search\SearchablesRegistry;
 use App\Search\SearchDiagnostics;
 use App\Settings\CoreSettings;
 use App\Settings\EmptySettingsDefinition;
-use App\Settings\SettingRegistry;
-use App\Shell\CommandRuleRegistry;
+use App\Settings\Setting\SettingRegistry;
+use App\Shell\ShellRuleRegistry;
 use App\Skills\ConditionRegistry;
 use App\Skills\CoreSkills;
 use App\Skills\SkillRegistry;
-use App\Support\Bootstrap\DomainSwitches;
+use App\Support\Bootstrap\Domain\DomainSwitches;
 use App\Support\Bootstrap\Psr4ClassNames;
 use App\Support\CommandRegistry;
 use App\Support\Files\Contracts\Files;
@@ -67,7 +67,7 @@ class DomainServiceProvider extends ServiceProvider
         );
 
         $this->app->singleton(
-            CommandRuleRegistry::class,
+            ShellRuleRegistry::class,
             fn () => $registry->commandRules(new CoreRules()->all()),
         );
 

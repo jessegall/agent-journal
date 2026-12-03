@@ -6,7 +6,7 @@ namespace Tests\Machinery\Seeding;
 
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Data\SettingReference;
-use App\Settings\SettingRegistry;
+use App\Settings\Setting\SettingRegistry;
 use App\Shell\Enums\ReceiptStatus;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

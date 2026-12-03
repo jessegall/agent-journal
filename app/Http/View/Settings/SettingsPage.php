@@ -11,7 +11,7 @@ use App\Settings\Data\SettingGroupData;
 use App\Settings\Data\SettingsCatalogueData;
 use App\Settings\Data\ToggleGroupAvailabilityData;
 use App\Settings\Enums\GroupAvailability;
-use App\Settings\SettingRegistry;
+use App\Settings\Setting\SettingRegistry;
 use Illuminate\Http\Request;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;

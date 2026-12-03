@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Actors;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorLabelProvider;
 use App\Actors\Contracts\ActorLabels;
-use App\Actors\Contracts\ActorLookup;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Contracts\ActorProviderRegistration;
+use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\ActorTypes;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\ActorVisibilityProvider;
@@ -23,7 +24,7 @@ use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\States\Contracts\Work\ActorStackSessionProvider;
 use App\States\Contracts\Work\ActorStackSessions;
 use App\Support\ActorNames;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use Closure;
 use Illuminate\Container\Container;
@@ -38,7 +39,7 @@ use PhpOption\Option;
  */
 final class ActorProviderRegistry implements
     ActorLabels,
-    ActorLookup,
+    ActorRepository,
     ActorProviderRegistration,
     ActorStackSessions,
     ActorTypes,

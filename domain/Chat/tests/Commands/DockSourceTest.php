@@ -19,7 +19,7 @@ use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\DockPlacement;
-use Domain\Chat\Support\DockPageReader;
+use Domain\Chat\Support\Docking\DockPageReader;
 use Domain\Chat\Support\DockRequests;
 use Domain\Chat\Support\Wire\EncodedCard;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
@@ -56,7 +56,7 @@ final class DockSourceTest extends TestCase
         'inboxes',
         'inbox_members',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
         'links',
         'dock_placements',
         'number_groups',

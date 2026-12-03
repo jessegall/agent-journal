@@ -18,7 +18,7 @@ final class ParcelDesk
 
     public function labelNested(string $id): void
     {
-        Parcel::lookUp($id)?->label();
+        Parcel::find($id)?->label();
     }
 
     public function labelFound(string $id): void

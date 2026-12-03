@@ -6,11 +6,11 @@ namespace App\Bus;
 
 use App\Bus\Answers\HandlerAnswer;
 use App\States\Engine\Enums\TypeShape;
-use App\Support\DeclaredType;
+use App\Support\Reflection\DeclaredType;
 use App\Support\ProjectCode;
-use App\Support\ReflectedMethod;
+use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use BackedEnum;
 use Generator;
 use PhpOption\Option;

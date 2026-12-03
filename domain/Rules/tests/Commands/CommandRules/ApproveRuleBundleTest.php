@@ -8,11 +8,11 @@ use App\Bus\Contracts\CommandClassifier;
 use App\Domains\DomainEntry;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
-use App\Shell\CommandRuleRegistry;
 use App\Shell\Commands\ApproveRuleBundle\ApproveRuleBundleCommand;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\RuleBundle;
+use App\Shell\Data\ShellRule;
 use App\Shell\Exceptions\ApprovalRefused;
+use App\Shell\ShellRuleRegistry;
 use App\Support\Syntax\TreeParser;
 use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
@@ -76,12 +76,12 @@ final class ApproveRuleBundleTest extends TestCase
     private function installNotes(int $revision): RuleBundle
     {
         $rules = array_map(
-            fn (CommandRule $rule): CommandRule => $rule->ownedBy($rule->scope, $revision),
+            fn (ShellRule $rule): ShellRule => $rule->ownedBy($rule->scope, $revision),
             DomainEntry::fromClass(NotesDomain::class)->commandRules(),
         );
 
-        $registry = CommandRuleRegistry::from($rules);
-        $this->app->instance(CommandRuleRegistry::class, $registry);
+        $registry = ShellRuleRegistry::from($rules);
+        $this->app->instance(ShellRuleRegistry::class, $registry);
 
         return $registry->bundles()[0];
     }

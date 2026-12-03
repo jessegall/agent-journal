@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Actors;
 
-use App\Actors\Contracts\ActorInboxLookup;
-use App\Actors\Contracts\ActorLookup;
+use App\Actors\Contracts\ActorInboxQuery;
+use App\Actors\Contracts\ActorRepository;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Inboxes\Models\Inbox;
 use App\Records\Contracts\DestinationProvider;
 use App\Records\Contracts\Destinations;
 use App\Records\RecipientDestinations;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 
 /**
  * An actor's destinations: the forwarding inbox it is attached to when there is one, otherwise the actor itself with
@@ -21,8 +21,8 @@ final readonly class ActorDestinationProvider implements DestinationProvider
 {
     public function __construct(
         private AssignmentProviders $providers,
-        private ActorLookup $actors,
-        private ActorInboxLookup $inboxes,
+        private ActorRepository $actors,
+        private ActorInboxQuery $inboxes,
     ) {}
 
     public function destinationsFor(AssigneeIdentity $requested): Destinations

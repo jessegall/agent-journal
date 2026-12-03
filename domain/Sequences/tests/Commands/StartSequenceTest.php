@@ -33,7 +33,7 @@ final class StartSequenceTest extends TestCase
     private const array TABLES = [
         'sequence_runs',
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private const string RUN = 'Close a task';

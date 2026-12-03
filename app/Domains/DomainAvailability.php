@@ -6,14 +6,14 @@ namespace App\Domains;
 
 use App\Domains\Contracts\DomainAvailability as DomainAvailabilityContract;
 use App\Settings\Contracts\SettingsSnapshot;
-use App\Settings\CurrentSettingsLookup;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\DisabledSettingsGroup;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Exceptions\SettingsUnavailable;
-use App\Settings\SettingRegistry;
-use App\Support\Bootstrap\DomainStatus;
-use App\Support\Bootstrap\DomainSwitches;
+use App\Settings\Resolvers\CurrentSettingsResolver;
+use App\Settings\Setting\SettingRegistry;
+use App\Support\Bootstrap\Domain\DomainStatus;
+use App\Support\Bootstrap\Domain\DomainSwitches;
 use App\Support\Bootstrap\Exceptions\DomainNotFound;
 
 /**
@@ -26,7 +26,7 @@ final readonly class DomainAvailability implements DomainAvailabilityContract
         private DomainRegistry $domains,
         private DomainSwitches $switches,
         private SettingRegistry $settings,
-        private CurrentSettingsLookup $currentSettings,
+        private CurrentSettingsResolver $currentSettings,
     ) {}
 
     /**
@@ -52,7 +52,7 @@ final readonly class DomainAvailability implements DomainAvailabilityContract
             return new DomainStatus($owner, true, true, []);
         }
 
-        $snapshot = $this->currentSettings->resolver()->snapshot($this->settings->definition(SettingRegistry::CORE));
+        $snapshot = $this->currentSettings->resolve()->snapshot($this->settings->definition(SettingRegistry::CORE));
         $domain = $this->domains->get($owner);
 
         return $this->statusIn(

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Sharing\Models\Share;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use PhpParser\Node;
 use PhpParser\Node\Expr;

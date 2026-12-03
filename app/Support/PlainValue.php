@@ -31,6 +31,12 @@ final class PlainValue
      */
     public static function digestOf(object $command): string
     {
-        return hash('sha256', $command::class."\n".json_encode(self::of($command), JSON_THROW_ON_ERROR));
+        return self::digestNamed($command::class, $command);
+    }
+
+    /** @param array<string, mixed>|object $fields */
+    public static function digestNamed(string $name, array|object $fields): string
+    {
+        return hash('sha256', $name."\n".json_encode(self::of($fields), JSON_THROW_ON_ERROR));
     }
 }

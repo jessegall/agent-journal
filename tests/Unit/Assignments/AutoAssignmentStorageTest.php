@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Assignments;
 
 use App\Assignments\Exceptions\AssignmentTransactionRequired;
-use App\Assignments\Storage\DatabaseAutoAssignments;
+use App\Assignments\Repositories\AutoAssignmentRepository;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
 use App\Support\CandidatesReference;
@@ -39,7 +39,7 @@ final class AutoAssignmentStorageTest extends TestCase
     {
         $this->expectException(AssignmentTransactionRequired::class);
 
-        $this->app->make(DatabaseAutoAssignments::class)->enable($this->input(self::open(), 1), 0);
+        $this->app->make(AutoAssignmentRepository::class)->enable($this->input(self::open(), 1), 0);
     }
 
     private function input(CandidatesReference $candidates, int $size): AutoAssignmentInput

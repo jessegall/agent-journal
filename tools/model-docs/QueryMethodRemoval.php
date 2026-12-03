@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\ModelDocs;
 
-use App\Support\ReflectedMethod;
-use App\Support\Reflector;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\Reflector;
 use Barryvdh\LaravelIdeHelper\Console\ModelsCommand;
 use Barryvdh\LaravelIdeHelper\Contracts\ModelHookInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;

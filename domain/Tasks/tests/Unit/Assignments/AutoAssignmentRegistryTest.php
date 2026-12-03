@@ -15,7 +15,7 @@ use App\Assignments\Exceptions\AutoAssignmentDeclarationRefused;
 use App\Domains\Bootstrappers\AssignablesBootstrapper;
 use App\Domains\Domain;
 use App\Domains\DomainEntry;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\TasksDomain;
 use Tests\Fixtures\Domains\Errands\ErrandAssignables;
 use Tests\Fixtures\Domains\Errands\ErrandAssigner;

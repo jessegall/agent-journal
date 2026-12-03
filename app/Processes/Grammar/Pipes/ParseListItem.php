@@ -8,7 +8,7 @@ use App\Processes\Grammar\ListItem;
 use App\Processes\Grammar\ListItems;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipelines\ReadAndOrPipeline;
-use App\Processes\Grammar\UnparsedNode;
+use App\Processes\Grammar\Unparsed\UnparsedNode;
 use App\Processes\Support\PipelineAdapter;
 
 /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
+use App\Processes\Grammar\Unparsed\UnparsedList;
+
 /**
  * One and-or chain read for a list, not yet placed in it.
  */

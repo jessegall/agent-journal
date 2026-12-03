@@ -7,7 +7,7 @@ namespace Tests\Unit\Domains;
 use App\States\Contracts\Events\Event;
 use App\Support\Bootstrap\ExportValidator;
 use App\Support\Exports as ExportList;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Tests\Fixtures\ExportedEvents\Api\Events\DraftSaved;
 use Tests\Fixtures\ExportedEvents\Support\ReportPrepared;
 use Tests\TestCase;

@@ -13,13 +13,13 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Concerns\NamedByRuleScope;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\RuleScope;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\ClassificationStatus;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Support\Casts\RuleScopeCast;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectMembership;
+use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -67,7 +67,7 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Rea
     /**
      * The project's classification rule of a declaration, or a new one not yet active when it has none.
      */
-    public static function create(Project $project, CommandRule $rule): self
+    public static function create(Project $project, ShellRule $rule): self
     {
         $existing = self::findForRule($project, $rule);
 
@@ -202,7 +202,7 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Rea
     /**
      * The rule's classification in the project; none before its first.
      */
-    public static function findForRule(Project $project, CommandRule $rule): self|null
+    public static function findForRule(Project $project, ShellRule $rule): self|null
     {
         return self::query()->inProject($project->id)->ofRule($rule->scope, $rule->id)->first();
     }

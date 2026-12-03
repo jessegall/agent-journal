@@ -9,8 +9,8 @@ use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\SharePreview;
 use App\Sharing\Support\SavedSharePreview;
-use App\Sharing\Support\ShareBudget;
-use App\Sharing\Support\ShareScopeFinder;
+use App\Sharing\Support\Share\ShareBudget;
+use App\Sharing\Support\Share\ShareScopeFinder;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\RecordIdentity;
 

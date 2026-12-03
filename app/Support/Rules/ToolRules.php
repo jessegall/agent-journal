@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Support\Rules;
 
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\OptionGrammar;
 use App\Shell\Data\ProgramSpellings;
-use App\Shell\Enums\CommandClass;
-use App\Shell\Enums\CommandType;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\OperandType;
+use App\Shell\Enums\ShellClass;
+use App\Shell\Enums\ShellType;
 use App\Shell\Enums\ToolType;
 
 /**
@@ -21,7 +21,7 @@ use App\Shell\Enums\ToolType;
  */
 final readonly class ToolRules
 {
-    private const CommandType CHECK = CommandType::Verification;
+    private const ShellType CHECK = ShellType::Verification;
 
     private const array GH_READS = [
         'pr' => [
@@ -62,7 +62,7 @@ final readonly class ToolRules
     ];
 
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function all(): array
     {
@@ -76,20 +76,20 @@ final readonly class ToolRules
     }
 
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     private function github(): array
     {
         $gh = new ProgramSpellings('gh');
-        $read = CommandClassSet::of(CommandClass::Network, CommandClass::Read);
-        $write = CommandClassSet::of(CommandClass::Network, CommandClass::Write);
+        $read = ShellClassSet::of(ShellClass::Network, ShellClass::Read);
+        $write = ShellClassSet::of(ShellClass::Network, ShellClass::Write);
         $rules = [];
 
         foreach (self::GH_READS as $group => $verbs) {
             foreach ($verbs as $verb) {
                 $id = "core.gh.{$group}-{$verb}";
 
-                $rules[] = CommandRule::forProgram($id, $gh, [$group, $verb], $this->ghReading(), $read);
+                $rules[] = ShellRule::forProgram($id, $gh, [$group, $verb], $this->ghReading(), $read);
             }
         }
 
@@ -97,7 +97,7 @@ final readonly class ToolRules
             foreach ($verbs as $verb) {
                 $id = "core.gh.{$group}-{$verb}";
 
-                $rules[] = CommandRule::forProgram($id, $gh, [$group, $verb], $this->ghWriting(), $write);
+                $rules[] = ShellRule::forProgram($id, $gh, [$group, $verb], $this->ghWriting(), $write);
             }
         }
 
@@ -107,7 +107,7 @@ final readonly class ToolRules
             OptionGrammar::valued(OperandType::Text, '-H', '--header'),
         );
 
-        $rules[] = CommandRule::forProgram('core.gh.api-read', $gh, ['api'], $api, $read);
+        $rules[] = ShellRule::forProgram('core.gh.api-read', $gh, ['api'], $api, $read);
 
         return $rules;
     }
@@ -149,15 +149,15 @@ final readonly class ToolRules
     /**
      * Listing and logs only read; building and bringing services up start processes and write images.
      *
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     private function docker(): array
     {
         $nameOperands = ArgumentGrammar::operands(OperandType::Name);
 
         $docker = new ProgramSpellings('docker');
-        $read = CommandClassSet::of(CommandClass::Read);
-        $process = CommandClassSet::of(CommandClass::ProcessControl, CommandClass::Write);
+        $read = ShellClassSet::of(ShellClass::Read);
+        $process = ShellClassSet::of(ShellClass::ProcessControl, ShellClass::Write);
 
         $listing = $nameOperands->repeating()->withOptions(
             OptionGrammar::flag('-a', '--all'),
@@ -183,36 +183,36 @@ final readonly class ToolRules
         );
 
         return [
-            CommandRule::forProgram('core.docker.ps', $docker, ['ps'], $listing, $read),
-            CommandRule::forProgram('core.docker.logs', $docker, ['logs'], $logs, $read),
-            CommandRule::forProgram('core.docker.images', $docker, ['images'], $listing, $read),
-            CommandRule::forProgram('core.docker.build', $docker, ['build'], $build, $process),
-            CommandRule::forProgram('core.docker.compose-ps', $docker, ['compose', 'ps'], $listing, $read),
-            CommandRule::forProgram('core.docker.compose-logs', $docker, ['compose', 'logs'], $logs, $read),
-            CommandRule::forProgram('core.docker.compose-build', $docker, ['compose', 'build'], $build, $process),
-            CommandRule::forProgram('core.docker.compose-up', $docker, ['compose', 'up'], $up, $process),
+            ShellRule::forProgram('core.docker.ps', $docker, ['ps'], $listing, $read),
+            ShellRule::forProgram('core.docker.logs', $docker, ['logs'], $logs, $read),
+            ShellRule::forProgram('core.docker.images', $docker, ['images'], $listing, $read),
+            ShellRule::forProgram('core.docker.build', $docker, ['build'], $build, $process),
+            ShellRule::forProgram('core.docker.compose-ps', $docker, ['compose', 'ps'], $listing, $read),
+            ShellRule::forProgram('core.docker.compose-logs', $docker, ['compose', 'logs'], $logs, $read),
+            ShellRule::forProgram('core.docker.compose-build', $docker, ['compose', 'build'], $build, $process),
+            ShellRule::forProgram('core.docker.compose-up', $docker, ['compose', 'up'], $up, $process),
         ];
     }
 
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     private function go(): array
     {
         $go = new ProgramSpellings('go');
         $paths = ArgumentGrammar::operands(OperandType::Path)->repeating();
         $names = ArgumentGrammar::operands(OperandType::Name)->repeating();
-        $vet = CommandClassSet::of(CommandClass::Verification, CommandClass::Read);
-        $tidy = CommandClassSet::of(CommandClass::Network, CommandClass::Edit);
-        $download = CommandClassSet::of(CommandClass::Network, CommandClass::Write);
-        $read = CommandClassSet::of(CommandClass::Read);
+        $vet = ShellClassSet::of(ShellClass::Verification, ShellClass::Read);
+        $tidy = ShellClassSet::of(ShellClass::Network, ShellClass::Edit);
+        $download = ShellClassSet::of(ShellClass::Network, ShellClass::Write);
+        $read = ShellClassSet::of(ShellClass::Read);
 
         return [
-            CommandRule::forCheck('core.go.vet', $go, ['vet'], $paths, $vet, self::CHECK, ToolType::Other),
-            CommandRule::forProgram('core.go.mod-tidy', $go, ['mod', 'tidy'], ArgumentGrammar::none(), $tidy),
-            CommandRule::forProgram('core.go.mod-download', $go, ['mod', 'download'], $paths, $download),
-            CommandRule::forProgram('core.go.version', $go, ['version'], ArgumentGrammar::none(), $read),
-            CommandRule::forProgram('core.go.env', $go, ['env'], $names, $read),
+            ShellRule::forCheck('core.go.vet', $go, ['vet'], $paths, $vet, self::CHECK, ToolType::Other),
+            ShellRule::forProgram('core.go.mod-tidy', $go, ['mod', 'tidy'], ArgumentGrammar::none(), $tidy),
+            ShellRule::forProgram('core.go.mod-download', $go, ['mod', 'download'], $paths, $download),
+            ShellRule::forProgram('core.go.version', $go, ['version'], ArgumentGrammar::none(), $read),
+            ShellRule::forProgram('core.go.env', $go, ['env'], $names, $read),
         ];
     }
 
@@ -220,7 +220,7 @@ final readonly class ToolRules
      * SQLite reads with -readonly and may write without it; SSH logs in only without a remote command, which stays
      * unknown; PHP's own informational options only read.
      *
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     private function databases(): array
     {
@@ -243,38 +243,38 @@ final readonly class ToolRules
         );
 
         $php = ProgramSpellings::php();
-        $read = CommandClassSet::of(CommandClass::Read);
+        $read = ShellClassSet::of(ShellClass::Read);
 
         return [
-            CommandRule::forProgram('core.sqlite3.read', $sqlite, [], $readOnly, $read),
-            CommandRule::forProgram(
+            ShellRule::forProgram('core.sqlite3.read', $sqlite, [], $readOnly, $read),
+            ShellRule::forProgram(
                 'core.sqlite3.write',
                 $sqlite,
                 [],
                 $query->withOptions($jsonFlag),
-                CommandClassSet::of(CommandClass::Read, CommandClass::Write),
+                ShellClassSet::of(ShellClass::Read, ShellClass::Write),
             ),
-            CommandRule::forProgram(
+            ShellRule::forProgram(
                 'core.ssh.login',
                 new ProgramSpellings('ssh'),
                 [],
                 $login,
-                CommandClassSet::of(CommandClass::Network, CommandClass::ProcessControl),
+                ShellClassSet::of(ShellClass::Network, ShellClass::ProcessControl),
             ),
-            CommandRule::forProgram('core.php.information', $php, [], $information, $read),
+            ShellRule::forProgram('core.php.information', $php, [], $information, $read),
         ];
     }
 
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     private function packages(): array
     {
         $npm = new ProgramSpellings('npm');
         $composer = new ProgramSpellings('composer');
         $names = ArgumentGrammar::operands(OperandType::Name)->repeating()->withOptions(OptionGrammar::flag('--json'));
-        $networkRead = CommandClassSet::of(CommandClass::Network, CommandClass::Read);
-        $read = CommandClassSet::of(CommandClass::Read);
+        $networkRead = ShellClassSet::of(ShellClass::Network, ShellClass::Read);
+        $read = ShellClassSet::of(ShellClass::Read);
 
         $vitest = ArgumentGrammar::operands(OperandType::Path)->repeating()->withOptions(
             OptionGrammar::valued(OperandType::Pattern, '-t', '--testNamePattern'),
@@ -282,15 +282,15 @@ final readonly class ToolRules
             OptionGrammar::flag('--coverage'),
         );
 
-        $check = CommandClassSet::of(CommandClass::Verification, CommandClass::Read);
+        $check = ShellClassSet::of(ShellClass::Verification, ShellClass::Read);
 
         return [
-            CommandRule::forProgram('core.npm.outdated', $npm, ['outdated'], $names, $networkRead),
-            CommandRule::forProgram('core.npm.view', $npm, ['view'], $names, $networkRead),
-            CommandRule::forProgram('core.npm.ls', $npm, ['ls'], $names, $read),
-            CommandRule::forProgram('core.composer.outdated', $composer, ['outdated'], $names, $networkRead),
-            CommandRule::forProgram('core.composer.show', $composer, ['show'], $names, $read),
-            CommandRule::forCheck(
+            ShellRule::forProgram('core.npm.outdated', $npm, ['outdated'], $names, $networkRead),
+            ShellRule::forProgram('core.npm.view', $npm, ['view'], $names, $networkRead),
+            ShellRule::forProgram('core.npm.ls', $npm, ['ls'], $names, $read),
+            ShellRule::forProgram('core.composer.outdated', $composer, ['outdated'], $names, $networkRead),
+            ShellRule::forProgram('core.composer.show', $composer, ['show'], $names, $read),
+            ShellRule::forCheck(
                 'core.vitest.run',
                 new ProgramSpellings('vitest'),
                 ['run'],

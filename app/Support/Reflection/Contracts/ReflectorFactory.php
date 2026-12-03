@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Reflection\Contracts;
 
 use App\Support\Reflection\Exceptions\ClassMissing;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PhpOption\Option;
 
 /**

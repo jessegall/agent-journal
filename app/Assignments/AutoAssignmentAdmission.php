@@ -15,8 +15,8 @@ use App\Assignments\Exceptions\AutoAssignmentCandidatesUnknown;
 use App\Assignments\Exceptions\AutoAssignmentRefused;
 use App\Projects\Contracts\ProjectEdges;
 use App\Projects\Exceptions\CrossProjectEdge;
-use App\Records\Contracts\RecordLookup;
-use App\Support\AssigneeIdentity;
+use App\Records\Contracts\RecordRepository;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
 
@@ -31,7 +31,7 @@ final readonly class AutoAssignmentAdmission
         private CurrentActor $actors,
         private AutoAssignmentAccess $access,
         private AssignmentProviders $providers,
-        private RecordLookup $records,
+        private RecordRepository $records,
         private ProjectEdges $edges,
     ) {}
 

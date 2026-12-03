@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Support\Plan;
+
+use App\Search\Contracts\SearchProvider;
+use App\Search\Contracts\TieredSearch;
+use App\Search\Data\AdmittedConstraints;
+use App\Search\Data\RefreshCandidates;
+use App\Search\Data\SearchBatch;
+use App\Search\Data\SearchQuery;
+use App\Search\Data\SearchResult;
+use App\Search\Data\TieredSearchSource;
+use App\Search\Enums\ScoreTier;
+use App\Support\BoundedReadBuilder;
+use App\Support\RecordIdentity;
+use Domain\Plans\Models\Plan;
+
+/**
+ * Searches plan titles through the shared bounded tiered search, a plan reference such as plan 57 first.
+ */
+final readonly class PlanSearchProvider implements SearchProvider
+{
+    public function __construct(
+        private PlanSearchAccess $access,
+        private PlanReferenceRecognizer $recognizer,
+        private TieredSearch $titles,
+    ) {}
+
+    public function search(SearchQuery|RefreshCandidates $query): SearchBatch
+    {
+        $constraints = $this->access->constraints($query->reader);
+
+        if ($constraints->recordIds->hasNoneAllowed()) {
+            return SearchBatch::nothing();
+        }
+
+        return $this->titles->search($query, new TieredSearchSource(
+            admitted: fn () => self::admitted($constraints),
+            idColumn: 'id',
+            titleColumn: 'title',
+            columns: ['id', 'number', 'title'],
+            titleOf: fn (Plan $plan): string => $plan->title,
+            hitOf: self::hitOf(...),
+            admitsOpen: fn (string $planId) => $this->access->admitsOpen($query->reader, $planId),
+            referenceOf: fn (SearchQuery $asked, TieredSearchSource $plans): SearchResult|null => $this->titles
+                ->numberedReference($asked, $this->recognizer, $plans),
+        ));
+    }
+
+    /**
+     * @return BoundedReadBuilder<Plan>
+     */
+    private static function admitted(AdmittedConstraints $constraints): BoundedReadBuilder
+    {
+        return $constraints->narrow(Plan::query());
+    }
+
+    private static function hitOf(Plan $plan, ScoreTier $tier): SearchResult
+    {
+        return SearchResult::shortened(
+            "Plan {$plan->number} · {$plan->title}",
+            $tier === ScoreTier::Reference ? "Plan {$plan->number}" : $plan->title,
+            new RecordIdentity(Plan::linkType(), $plan->id),
+            $tier,
+        );
+    }
+}

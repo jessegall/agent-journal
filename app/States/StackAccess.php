@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\AgentContext;
-use App\Drivers\Hooks\HookRetryWindow;
+use App\Drivers\Hooks\Hook\HookRetryWindow;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Exceptions\AgentContextMissing;
 use App\States\Data\StackTarget;

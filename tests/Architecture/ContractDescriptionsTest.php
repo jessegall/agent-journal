@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Support\ReflectedMethod;
-use App\Support\Reflector;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\Reflector;
 use LogicException;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\DomainFiles;

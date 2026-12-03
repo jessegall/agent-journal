@@ -124,7 +124,7 @@ final class ClientManifestTest extends TestCase
         $domainNames = $this->app->make(DomainRegistry::class)->namesByNamespace();
         $owners = TypeOwners::of($domainNames, $this->app->make(ClientDeclarations::class));
 
-        $this->assertSame('core', $owners->ownerOf('App\\Support\\AssignmentData'));
+        $this->assertSame('core', $owners->ownerOf('App\\Support\\Assign\\AssignmentData'));
         $this->assertSame('web', $owners->ownerOf('App\\Http\\Pages\\AppContext\\AppContextData'));
         $this->assertSame('shared', $owners->ownerOf('Tests\\Fixtures\\ClientDeclarations\\RecentNotesData'));
     }

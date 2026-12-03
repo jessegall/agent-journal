@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\ShellRules;
+
+use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
+use App\Shell\Commands\RestoreShellRule\RestoreShellRuleCommand;
+use App\Shell\Commands\RetireShellRule\RetireShellRuleCommand;
+use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
+use App\Shell\Data\ApprovalReceipt;
+use App\Shell\Data\ArgumentGrammar;
+use App\Shell\Data\OwnerApproval;
+use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\RuleScope;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
+use App\Shell\Enums\ClassificationStatus;
+use App\Shell\Enums\ProposalStatus;
+use App\Shell\Enums\ShellClass;
+use App\Shell\Models\ClassificationRule;
+use App\Shell\Models\RuleProposal;
+use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Processes\RunsAcmeRequests;
+use Tests\Support\RefreshHookDatabase;
+use Tests\Support\TestIds;
+use Tests\TestCase;
+
+/**
+ * A retired rule restored needs a new approval before it is active again.
+ */
+#[TestsCommand(RestoreShellRuleCommand::class)]
+final class RestoreShellRuleTest extends TestCase
+{
+    use RefreshHookDatabase;
+    use RunsAcmeRequests;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->openAcmeRequest();
+    }
+
+    public function test_retire_then_restore_needs_a_new_approval(): void
+    {
+        $this->saveOrdinary('save-1', 0);
+        $rule = ClassificationRule::query()->sole();
+
+        $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new RetireShellRuleCommand($rule->id, 1, 'replaced by a script'));
+        $this->assertSame(ClassificationStatus::Retired, $rule->refresh()->status);
+
+        $restored = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new RestoreShellRuleCommand($rule->id, 1, 1, 'restore-1'));
+        $this->assertSame(ProposalStatus::Pending, $restored->status);
+        $this->assertSame(ClassificationStatus::Retired, $rule->refresh()->status);
+
+        $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ApproveRuleProposalCommand($restored->proposalId, new OwnerApproval(1, 1, [], 'back again')));
+        $this->assertSame(ClassificationStatus::Active, $rule->refresh()->status);
+        $this->assertSame(2, $rule->active_revision);
+    }
+
+    private function saveOrdinary(string $requestId, int $expectedActive): ApprovalReceipt
+    {
+        $rule = ShellRule::forProgram(
+            'project.tidy.list',
+            new ProgramSpellings('tidy'),
+            ['list'],
+            ArgumentGrammar::none(),
+            ShellClassSet::of(ShellClass::Read),
+        )->ownedBy(RuleScope::project(), 1);
+        $proposed = AcmeDeclarations::proposed($rule);
+
+        $save = new SaveShellRuleCommand($requestId, $proposed, $expectedActive, 'reviewed');
+
+        return $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($save);
+    }
+
+    private function proposalId(): string
+    {
+        return RuleProposal::query()->where('shell_request_id', $this->requestId)->sole()->id;
+    }
+}

@@ -10,7 +10,7 @@ use App\Settings\Data\Decimal;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Exceptions\SettingValueInvalid;
-use App\Settings\SettingCodec;
+use App\Settings\Setting\SettingCodec;
 use App\Settings\Storage\EncodedValue;
 use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;

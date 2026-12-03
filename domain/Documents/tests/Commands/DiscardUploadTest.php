@@ -34,7 +34,7 @@ final class DiscardUploadTest extends TestCase
         'agent_sessions',
         'session_tokens',
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     public function test_the_limit_and_incomplete_recovery_are_private_to_each_session(): void

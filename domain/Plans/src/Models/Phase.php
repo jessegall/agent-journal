@@ -15,7 +15,7 @@ use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectMembership;
+use App\Support\Eloquent\Project\ProjectMembership;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Data\PhaseDetails;

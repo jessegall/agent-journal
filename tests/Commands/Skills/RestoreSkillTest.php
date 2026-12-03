@@ -33,7 +33,7 @@ final class RestoreSkillTest extends TestCase
         'skill_revisions',
         'skills',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     protected function setUp(): void

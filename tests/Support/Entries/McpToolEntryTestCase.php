@@ -7,7 +7,7 @@ namespace Tests\Support\Entries;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\McpCatalogue;
 use App\Mcp\Tools\JournalTool;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Seeding\TestJournal;

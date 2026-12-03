@@ -6,14 +6,14 @@ namespace Domain\Comments\Tests\Commands;
 
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandBus;
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Exceptions\SubmissionKeyConflict;
 use App\Support\IdListPaging;
 use App\Support\RecordIdentity;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;
-use Domain\Comments\Contracts\CommentLookup;
+use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\RecordCommentLocation;
 use Domain\Comments\Data\RecordCommentView;
 use Domain\Comments\Models\Comment;
@@ -50,7 +50,7 @@ final class PostCommentTest extends TestCase
         'inboxes',
         'inbox_members',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private const string FIRST_ABSTRACT = 'Comment 1.';
@@ -137,8 +137,8 @@ final class PostCommentTest extends TestCase
             new PostCommentCommand($this->target(), self::QUESTION, (string) Str::uuid()),
         );
 
-        $items = $this->app->make(CommentLookup::class)->list($this->target(), new IdListPaging())->comments;
-        $location = $this->app->make(CommentLookup::class)->location($this->target(), $commentId);
+        $items = $this->app->make(CommentRepository::class)->list($this->target(), new IdListPaging())->comments;
+        $location = $this->app->make(CommentRepository::class)->location($this->target(), $commentId);
 
         $this->assertInstanceOf(RecordCommentView::class, $items[0]);
         $this->assertSame(self::QUESTION, $items[0]->comment->body);
@@ -162,7 +162,7 @@ final class PostCommentTest extends TestCase
         ];
 
         DB::enableQueryLog();
-        $cards = $this->app->make(RecordLookup::class)->visibleCards($wanted);
+        $cards = $this->app->make(RecordRepository::class)->visibleCards($wanted);
         $queries = count(DB::getQueryLog());
 
         $this->assertSame(

@@ -46,7 +46,7 @@ final class CheckJobGrantTest extends TestCase
         'agent_stacks',
         'tasks',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private const string KEY = 'assignment-job-guard';

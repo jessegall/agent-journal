@@ -17,7 +17,7 @@ use App\Processes\Models\RunOutcome;
 use App\Processes\Run\PartResult;
 use App\Shell\ActiveRules;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
-use App\Shell\Models\CommandRequest;
+use App\Shell\Models\ShellRequest;
 
 /**
  * Builds a run's output summary and records it as evidence read: each part with how it ended and its result as the
@@ -84,7 +84,7 @@ final readonly class OutputSummaries
                 return PartResult::reading();
             }
 
-            $request = CommandRequest::findOpenOfOperation($part->operation);
+            $request = ShellRequest::findOpenOfOperation($part->operation);
 
             if ($this->rules->registry()->needsReader($part->operation) && $request !== null) {
                 return PartResult::noReader($request->id);

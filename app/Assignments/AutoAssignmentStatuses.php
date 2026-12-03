@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Assignments;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Contracts\AssignedWorkLookup;
+use App\Assignments\Contracts\AssignedWorkQuery;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\Enums\AutoAssignmentStatus;
@@ -14,7 +14,7 @@ use App\Assignments\Exceptions\AssignmentCandidatesUnavailable;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Domains\Contracts\DomainAvailability;
 use App\Records\Models\AutoAssignment;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\AutoAssignmentFact;
 use PhpOption\None;
 use PhpOption\Option;
@@ -33,7 +33,7 @@ final readonly class AutoAssignmentStatuses
         private AutoAssignmentAccess $access,
         private AssignmentProviders $providers,
         private DomainAvailability $domains,
-        private AssignedWorkLookup $work,
+        private AssignedWorkQuery $work,
         private AssignmentRoom $room,
     ) {}
 

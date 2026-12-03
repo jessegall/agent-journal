@@ -22,7 +22,7 @@ use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Models\Problem;
 use App\Problems\Models\ProblemChange;
 use App\Problems\Models\ProblemIgnore;
-use App\Problems\ProblemConsoleRead;
+use App\Problems\Problem\ProblemConsoleRead;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Tests\Support\Entries\Attributes\TestsMachinery;

@@ -10,8 +10,8 @@ use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
-use App\Shell\Models\CommandRequest;
 use App\Shell\Models\EvidencePermit;
+use App\Shell\Models\ShellRequest;
 
 /**
  * Starts the request's approved sample as an evidence-only run and records that the request is capturing it. Before
@@ -28,11 +28,11 @@ final readonly class StartSampleHandler implements CommandHandler
      */
     public function handle(StartSampleCommand $command): string
     {
-        $request = CommandRequest::findLockedForChange($command->commandRequestId);
+        $request = ShellRequest::findLockedForChange($command->shellRequestId);
 
         $permit = EvidencePermit::query()
             ->whereKey($command->permitId)
-            ->ofCommandRequest($request->id)
+            ->ofShellRequest($request->id)
             ->lockForUpdate()
             ->first();
 

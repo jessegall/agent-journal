@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\View\Skills;
 
 use App\Profiles\Models\Profile;
-use App\Skills\Contracts\SkillLookup;
+use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillEntry;
 use App\Skills\Enums\SkillOrigin;
 use App\Skills\Models\DisabledSkill;
@@ -20,7 +20,7 @@ final readonly class SkillRows
 {
     public const int PROFILES = 100;
 
-    public function __construct(private SkillLookup $catalogue) {}
+    public function __construct(private SkillRepository $catalogue) {}
 
     /**
      * @return list<SkillRow>

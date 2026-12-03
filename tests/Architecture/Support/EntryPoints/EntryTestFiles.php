@@ -10,7 +10,7 @@ use App\Mcp\Tools\JournalWriteTool;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Data\FilePath;
 use App\Support\Files\Enums\Place;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Tests\Support\Entries\Caller;

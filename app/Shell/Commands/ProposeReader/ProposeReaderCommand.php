@@ -20,7 +20,7 @@ use App\Shell\Data\ReaderDefinition;
 final readonly class ProposeReaderCommand extends Command
 {
     public function __construct(
-        public string $commandRequestId,
+        public string $shellRequestId,
         public int $declarationRevision,
         public ReaderDefinition $definition,
     ) {}

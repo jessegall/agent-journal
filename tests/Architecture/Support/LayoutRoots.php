@@ -46,7 +46,8 @@ final readonly class LayoutRoots
         'Policies',
         'Providers',
         'Resolvers',
-        'Lookups',
+        'Repositories',
+        'Queries',
         'Support',
         'Values',
     ];
