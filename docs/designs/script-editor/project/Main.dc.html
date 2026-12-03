@@ -76,6 +76,13 @@ body{margin:0}
 </div>
 </sc-if>
 
+<sc-if value="{{ hasWriteStrip }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--added-bg); font-size: 12px; color: var(--text)">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="var(--tone-good)" stroke-width="1.5" stroke-linecap="round"><path d="M3 13l2.5-.5L13 5l-2-2-7.5 7.5z"></path></svg>
+<span style="flex: 1">Script helper changed line 7. You can undo it like your own typing.</span>
+<button type="button" style="height: 24px; padding: 0 8px; border: 1px solid var(--border-2); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 11.5px; cursor: pointer">Undo</button>
+</div>
+</sc-if>
 <sc-if value="{{ hasEditor }}" hint-placeholder-val="{{ true }}">
 <div role="textbox" aria-multiline="true" aria-label="Script source" style="flex: 1; min-height: 0; overflow: auto; position: relative; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; line-height: 20px; padding: 10px 0">
 <sc-for list="{{ lines }}" as="line" hint-placeholder-count="9">
@@ -136,8 +143,73 @@ body{margin:0}
 </div>
 </section>
 
-<aside aria-label="Check and flow" style="width: 440px; flex: none; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: var(--bg-2); overflow: auto">
+<aside aria-label="Check and chat" style="width: 440px; flex: none; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: var(--bg-2); overflow: auto">
 
+<div role="tablist" aria-label="Side panel" style="flex: none; display: flex; gap: 18px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--bg)">
+<button type="button" role="tab" aria-selected="{{ isCheckPanel }}" style="{{ checkTabStyle }}">Check<sc-if value="{{ hasCheckCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; padding: 0 5px; border-radius: 999px; background: var(--danger-bg); color: var(--danger)">2</span></sc-if></button>
+<button type="button" role="tab" aria-selected="{{ isChatPanel }}" style="{{ chatTabStyle }}">Chat<sc-if value="{{ chatWorking }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="The helper is working" style="width: 6px; height: 6px; border-radius: 999px; background: var(--status-working)"></span></sc-if></button>
+</div>
+
+<sc-if value="{{ isChatPanel }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+
+<sc-if value="{{ isChatChoose }}" hint-placeholder-val="{{ false }}">
+<form style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600">Write this script with an agent</h2>
+<p style="margin: 0 0 4px; font-size: 12px; color: var(--text-3)">The agent reads the draft and writes into the editor for you. Nothing is saved as a revision until you save.</p>
+<label style="display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--brand); border-radius: 8px; background: var(--bg); cursor: pointer">
+<input type="radio" name="way" checked="checked" style="margin: 2px 0 0; accent-color: var(--brand)">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12.5px; font-weight: 600">New helper chat</span><span style="font-size: 12px; color: var(--text-2)">A chat just for this script. It shows only here, never in the chat tabs or on the chat page.</span></span>
+</label>
+<label style="display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--bg); cursor: pointer">
+<input type="radio" name="way" style="margin: 2px 0 0; accent-color: var(--brand)">
+<span style="display: flex; flex-direction: column; gap: 6px; flex: 1"><span style="font-size: 12.5px; font-weight: 600">Attach a chat</span><span style="font-size: 12px; color: var(--text-2)">An existing chat shows here as itself and goes on. While attached, its agent may write this script.</span>
+<select aria-label="Chat to attach" disabled="disabled" style="height: 30px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg-2); color: var(--text-3); font: inherit; font-size: 12px; padding: 0 8px"><option>Agent 21 · Reviewer tuning</option></select></span>
+</label>
+<div style="display: flex; justify-content: flex-end; margin-top: 4px"><button type="button" style="height: 32px; padding: 0 14px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer">Start helper chat</button></div>
+</form>
+</sc-if>
+
+<sc-if value="{{ hasChat }}" hint-placeholder-val="{{ false }}">
+<header style="flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line)">
+<span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 999px; background: var(--chip); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--text-2)">{{ chatInitial }}</span>
+<span style="display: flex; flex-direction: column; flex: 1; min-width: 0"><span style="font-size: 12.5px; font-weight: 600">{{ chatName }}</span><span style="font-size: 11.5px; color: var(--text-3)">{{ chatSubline }}</span></span>
+<span style="font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--chip); color: var(--text-2)">{{ chatChip }}</span>
+<button type="button" aria-label="Chat actions" style="width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.2"></circle><circle cx="8" cy="8" r="1.2"></circle><circle cx="12.5" cy="8" r="1.2"></circle></svg></button>
+</header>
+<sc-if value="{{ isChatLater }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="margin: 12px 16px 0; padding: 10px 12px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--raised); font-size: 12px; color: var(--text-2)">
+<div style="font-size: 12.5px; font-weight: 600; color: var(--text)">This helper chat stopped</div>
+<div>It stopped after 30 minutes with no message. Its conversation stays beside this script. Write to start it again, or start a new one.</div>
+<div style="display: flex; gap: 8px; margin-top: 8px"><button type="button" style="height: 28px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">New helper chat</button><button type="button" style="height: 28px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer">End and remove</button></div>
+</div>
+</sc-if>
+<ol style="{{ chatListStyle }}">
+<sc-for list="{{ chatMessages }}" as="m" hint-placeholder-count="3">
+<li style="{{ m.rowStyle }}">
+<span style="font-size: 11px; color: var(--text-3)">{{ m.who }} · {{ m.time }}</span>
+<div style="{{ m.bubbleStyle }}">{{ m.text }}</div>
+<sc-if value="{{ m.hasEdit }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); font-size: 12px">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="var(--tone-good)" stroke-width="1.5" stroke-linecap="round"><path d="M3 13l2.5-.5L13 5l-2-2-7.5 7.5z"></path></svg>
+<span style="flex: 1">{{ m.editText }}</span>
+<button type="button" style="height: 24px; padding: 0 8px; border: 1px solid var(--border-2); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 11.5px; cursor: pointer">Show</button>
+</div>
+</sc-if>
+</li>
+</sc-for>
+<sc-if value="{{ chatWorking }}" hint-placeholder-val="{{ false }}"><li style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--status-working)"><span aria-hidden="true" style="width: 11px; height: 11px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite"></span>Writing the draft…</li></sc-if>
+</ol>
+<form style="flex: none; margin: 0 16px 16px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--bg); padding: 8px 10px; display: flex; gap: 8px; align-items: flex-end">
+<label style="flex: 1; display: flex; flex-direction: column"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message</span><textarea rows="2" placeholder="{{ composerHint }}" style="border: 0; resize: none; background: transparent; font: inherit; font-size: 12.5px; color: var(--text); outline: none"></textarea></label>
+<button type="button" style="height: 28px; padding: 0 12px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer">Send</button>
+</form>
+</sc-if>
+
+</div>
+</sc-if>
+
+<sc-if value="{{ isCheckPanel }}" hint-placeholder-val="{{ true }}">
 <section aria-labelledby="check-title" style="padding: 16px 16px 12px; border-bottom: 1px solid var(--line)">
 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px">
 <h2 id="check-title" style="margin: 0; font-size: 13px; font-weight: 600; flex: 1">Check</h2>
@@ -190,6 +262,7 @@ body{margin:0}
 <div style="height: 200px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--border-2); border-radius: 8px; font-size: 12.5px; color: var(--text-3); text-align: center; padding: 0 24px">The flow shows once the script compiles.</div>
 </sc-if>
 </section>
+</sc-if>
 </aside>
 
 </div>
@@ -205,11 +278,11 @@ Saved as revision 5
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scenario":{"editor":"enum","options":["clean","errors","complete-trigger","complete-member","complete-keyword","checking","saving","saved","conflict","check-failed","language","empty","loading","read-error"],"default":"clean"},"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scenario":{"editor":"enum","options":["clean","errors","complete-trigger","complete-member","complete-keyword","checking","saving","saved","conflict","check-failed","language","empty","loading","read-error","chat-choose","chat-writing","chat-helper","chat-attached","chat-later"],"default":"clean"},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
   palette(theme) {
-    const light = { bg: '#ffffff', 'bg-2': '#fbfaf9', raised: '#f7f6f4', sel: '#e8e5e1', chip: '#edeae6', 'border-2': '#dcd8d3', line: '#e9e6e2', text: '#1c1a18', 'text-2': '#4a4540', 'text-3': '#625c56', 'text-4': '#6f6962', brand: '#262422', 'tone-good': '#2e8a4e', 'tone-warn': '#a4731a', danger: '#bf4f3d', 'danger-bg': '#fbeeeb', 'status-working': '#5d7fae', 'cur-line': '#f6f4f1', 'syn-kw': '#7a3fb0', 'syn-trigger': '#a35200', 'syn-object': '#1f6f8b', 'syn-command': '#255f99', 'syn-string': '#2e7d4f', 'syn-comment': '#6f6962' };
-    const dark = { bg: '#141312', 'bg-2': '#11100f', raised: '#1a1817', sel: '#252220', chip: '#282523', 'border-2': '#33302d', line: '#252220', text: '#e9e6e2', 'text-2': '#b0aaa3', 'text-3': '#a09a93', 'text-4': '#9a948d', brand: '#e8e6e3', 'tone-good': '#63b37c', 'tone-warn': '#d8a94a', danger: '#df8b7e', 'danger-bg': '#2a1b18', 'status-working': '#8aa2c4', 'cur-line': '#1b1918', 'syn-kw': '#c9a2ef', 'syn-trigger': '#e7a052', 'syn-object': '#7cc4d8', 'syn-command': '#8fb3e0', 'syn-string': '#8fd0a0', 'syn-comment': '#9a948d' };
+    const light = { bg: '#ffffff', 'bg-2': '#fbfaf9', raised: '#f7f6f4', sel: '#e8e5e1', chip: '#edeae6', 'border-2': '#dcd8d3', line: '#e9e6e2', text: '#1c1a18', 'text-2': '#4a4540', 'text-3': '#625c56', 'text-4': '#6f6962', brand: '#262422', 'tone-good': '#2e8a4e', 'tone-warn': '#a4731a', danger: '#bf4f3d', 'danger-bg': '#fbeeeb', 'added-bg': '#eaf5ee','status-working': '#5d7fae', 'cur-line': '#f6f4f1', 'syn-kw': '#7a3fb0', 'syn-trigger': '#a35200', 'syn-object': '#1f6f8b', 'syn-command': '#255f99', 'syn-string': '#2e7d4f', 'syn-comment': '#6f6962' };
+    const dark = { bg: '#141312', 'bg-2': '#11100f', raised: '#1a1817', sel: '#252220', chip: '#282523', 'border-2': '#33302d', line: '#252220', text: '#e9e6e2', 'text-2': '#b0aaa3', 'text-3': '#a09a93', 'text-4': '#9a948d', brand: '#e8e6e3', 'tone-good': '#63b37c', 'tone-warn': '#d8a94a', danger: '#df8b7e', 'danger-bg': '#2a1b18', 'added-bg': '#16251b','status-working': '#8aa2c4', 'cur-line': '#1b1918', 'syn-kw': '#c9a2ef', 'syn-trigger': '#e7a052', 'syn-object': '#7cc4d8', 'syn-command': '#8fb3e0', 'syn-string': '#8fd0a0', 'syn-comment': '#9a948d' };
     const chosen = theme === 'dark' ? dark : light;
     return Object.keys(chosen).map((key) => '--' + key + ': ' + chosen[key]).join('; ');
   }
@@ -223,6 +296,7 @@ class Component extends DCLogic {
     if (scenario === 'complete-member') { const s = good.slice(); s[2] = '  IF workspace.d'; return s; }
     if (scenario === 'complete-keyword') { const s = good.slice(0, 5); s.push('    '); return s.concat(['  END', 'END']); }
     if (scenario === 'empty') { return ['']; }
+    if (scenario === 'chat-writing' || scenario === 'chat-helper' || scenario === 'chat-later') { const s = good.slice(); s[6] = '    YIELD "Nothing to commit; you may stop."'; return s; }
     return good;
   }
 
@@ -301,6 +375,10 @@ class Component extends DCLogic {
     const hasErrors = s === 'errors';
     const cursor = this.cursorFor(s);
     const source = this.source(s);
+    const isChatPanel = s.indexOf('chat-') === 0;
+    const writtenLines = s === 'chat-writing' ? [7] : [];
+    const chat = this.chatFor(s);
+    const tabStyle = (on) => 'height: 40px; display: inline-flex; align-items: center; gap: 6px; border: 0; border-bottom: 2px solid ' + (on ? 'var(--text)' : 'transparent') + '; background: transparent; font: inherit; font-size: 12.5px; font-weight: ' + (on ? '600' : '400') + '; color: ' + (on ? 'var(--text)' : 'var(--text-3)') + '; cursor: pointer; padding: 0';
     const lines = source.map((text, i) => {
       const num = i + 1;
       const own = problems.filter((p) => p.line === num);
@@ -309,8 +387,8 @@ class Component extends DCLogic {
       return {
         num, tokens: this.tokenize(text, s === 'checking' ? [] : own), mark: own.length > 0 && s !== 'checking', caret: isCursor,
         caretStyle: 'position: absolute; top: 2px; width: 2px; height: 16px; background: var(--text); left: ' + (12 + (cursor[1] - 1) * 7.8) + 'px',
-        rowStyle: 'display: flex; height: 20px; ' + (isCursor ? 'background: var(--cur-line)' : ''),
-        numStyle: 'position: relative; width: 52px; flex: none; text-align: right; padding-right: 8px; box-sizing: border-box; font-variant-numeric: tabular-nums; color: ' + (isCursor ? 'var(--text-2)' : 'var(--text-4)'),
+        rowStyle: 'display: flex; height: 20px; ' + (writtenLines.indexOf(num) >= 0 ? 'background: var(--added-bg)' : (isCursor ? 'background: var(--cur-line)' : '')),
+        numStyle: 'position: relative; width: 52px; flex: none; text-align: right; padding-right: 8px; box-sizing: border-box; font-variant-numeric: tabular-nums; ' + (writtenLines.indexOf(num) >= 0 ? 'box-shadow: inset 3px 0 0 var(--tone-good); ' : '') + 'color: ' + (isCursor ? 'var(--text-2)' : 'var(--text-4)'),
         lens: lensProblem !== null && lensProblem !== undefined, lensCode: lensProblem ? lensProblem.code : '', lensText: lensProblem ? lensProblem.message : '', lensHint: lensProblem ? lensProblem.hint : ''
       };
     });
@@ -322,7 +400,7 @@ class Component extends DCLogic {
 
     const fl = this.flow(hasErrors || s === 'checking' || s === 'check-failed');
     const toneOf = { good: 'var(--tone-good)', bad: 'var(--danger)', warn: 'var(--tone-warn)', busy: 'var(--status-working)', muted: 'var(--text-3)' };
-    const status = { clean: ['good', 'No problems'], errors: ['bad', '2 problems'], 'complete-trigger': ['busy', 'Checking…'], 'complete-member': ['busy', 'Checking…'], 'complete-keyword': ['good', 'No problems'], checking: ['busy', 'Checking…'], saving: ['good', 'No problems'], saved: ['good', 'No problems'], conflict: ['good', 'No problems'], 'check-failed': ['warn', 'Not checked'], language: ['good', 'No problems'], empty: ['muted', 'Nothing to check'] }[s] || ['muted', ''];
+    const status = { clean: ['good', 'No problems'], errors: ['bad', '2 problems'], 'complete-trigger': ['busy', 'Checking…'], 'complete-member': ['busy', 'Checking…'], 'complete-keyword': ['good', 'No problems'], checking: ['busy', 'Checking…'], saving: ['good', 'No problems'], saved: ['good', 'No problems'], conflict: ['good', 'No problems'], 'check-failed': ['warn', 'Not checked'], language: ['good', 'No problems'], empty: ['muted', 'Nothing to check'] }[s] || ['good', 'No problems'];
 
     const check = {
       clean: ['good', 'No problems found', 'The script compiles. Save it to make it the profile’s script.', 'M3.5 8.5l3 3 6-7'],
@@ -374,8 +452,36 @@ class Component extends DCLogic {
       hasFlow: !isLoading && !isEmpty, noFlow: isEmpty,
       flowCaption: hasErrors || s === 'checking' || s === 'check-failed' ? 'From the last check that compiled. It changes once the script compiles again.' : 'Drawn from the compiled script. Click a step to go to its line.',
       flowBoxStyle: fl.box, flowNodes: fl.nodes, flowLines: fl.lines, flowLabels: fl.labels,
-      hasToast: s === 'saved'
+      hasToast: s === 'saved',
+      isChatPanel, isCheckPanel: !isChatPanel,
+      checkTabStyle: tabStyle(!isChatPanel), chatTabStyle: tabStyle(isChatPanel),
+      hasCheckCount: hasErrors, chatWorking: s === 'chat-writing',
+      isChatChoose: s === 'chat-choose', hasChat: isChatPanel && s !== 'chat-choose', isChatLater: s === 'chat-later',
+      hasWriteStrip: s === 'chat-writing',
+      chatName: chat.name, chatSubline: chat.subline, chatChip: chat.chip, chatInitial: chat.name.slice(0, 1),
+      chatMessages: chat.messages, composerHint: chat.hint,
+      chatListStyle: 'list-style: none; margin: 0; padding: 16px; flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; ' + (s === 'chat-later' ? 'opacity: .6' : '')
     };
+  }
+
+  chatFor(s) {
+    const msg = (isOwner, who, time, text, editText) => ({ who, time, text, hasEdit: editText !== '', editText,
+      rowStyle: 'display: flex; flex-direction: column; gap: 4px; ' + (isOwner ? 'align-items: flex-end' : 'align-items: stretch'),
+      bubbleStyle: 'font-size: 12.5px; line-height: 1.45; ' + (isOwner ? 'max-width: 85%; padding: 8px 10px; border-radius: 10px; background: var(--sel); color: var(--text)' : 'color: var(--text)') });
+    const ask = msg(true, 'You', '14:02', 'When the workspace is clean, tell the agent it may stop instead of checking again.', '');
+    const helper = [ask, msg(false, 'Script helper', '14:02', 'I read the draft. I will replace the CHECK on line 7 with a YIELD that says the agent may stop.', '')];
+    if (s === 'chat-writing') {
+      return { name: 'Script helper', subline: 'Writing the draft of reviewer', chip: 'Only here', hint: 'Ask the helper to change the script', messages: helper };
+    }
+    if (s === 'chat-helper' || s === 'chat-later') {
+      const done = helper.concat([msg(false, 'Script helper', '14:03', 'Done. The check finds no problems. Save when you are happy with it.', 'Changed line 7 of the draft')]);
+      return { name: 'Script helper', subline: s === 'chat-later' ? 'Stopped at 14:34 · beside reviewer only' : 'Ready · beside reviewer only', chip: 'Only here', hint: s === 'chat-later' ? 'Write to start it again' : 'Ask the helper to change the script', messages: done };
+    }
+    if (s === 'chat-attached') {
+      return { name: 'Agent 21', subline: 'Reviewer tuning · may write this script while attached', chip: 'Attached', hint: 'Message Agent 21',
+        messages: [msg(false, 'Agent 21', '11:40', 'The reviewer profile now runs the tests before it may stop. A script can hold it there.', ''), msg(true, 'You', '14:10', 'Write that into the script: run tests when the workspace is dirty.', ''), msg(false, 'Agent 21', '14:11', 'Written into the draft of reviewer, lines 3 to 5.', 'Changed lines 3 to 5 of the draft')] };
+    }
+    return { name: '', subline: '', chip: '', hint: '', messages: [] };
   }
 }
 </script>
