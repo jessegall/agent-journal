@@ -241,9 +241,11 @@ final readonly class CommandGrammar
     {
         $code = ProjectCode::ofProcess();
 
+        $source = $code->file($code->projectPathOf($file));
+
         preg_match_all(
             '/^use\s+([A-Za-z0-9_\\\\]+)(?:\s+as\s+([A-Za-z0-9_]+))?;/m',
-            $code->file($code->projectPathOf($file)),
+            $source,
             $imports,
             PREG_SET_ORDER,
         );

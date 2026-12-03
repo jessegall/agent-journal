@@ -41,11 +41,9 @@ final class OperationResource extends JournalResource implements HasUriTemplate
         $continuation = is_string($query['continuation'] ?? null) ? $query['continuation'] : null;
         $this->reads->assertAllowed(new ReadRequest('operations_read', ['request_key' => $requestKey]));
 
-        return Response::text(
-            json_encode(
-                $this->operations->read($requestKey, $continuation)->structuredContent(),
-                JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
-            ),
-        );
+        $content = $this->operations->read($requestKey, $continuation)->structuredContent();
+        $json = json_encode($content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        return Response::text($json);
     }
 }

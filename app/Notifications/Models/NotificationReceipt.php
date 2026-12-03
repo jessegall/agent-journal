@@ -159,15 +159,16 @@ final class NotificationReceipt extends JournalModel implements ReadableModel
      */
     public static function findVisibleInScope(string $scopeId, int|null $beforeSequence, int $limit): array
     {
-        return array_values(self::query()
+        $receipts = self::query()
             ->inScope($scopeId)
             ->visible()
             ->beforeSequence($beforeSequence)
             ->newestSequenceFirst()
             ->with('occurrence')
             ->limit($limit)
-            ->get()
-            ->all());
+            ->get();
+
+        return array_values($receipts->all());
     }
 
     /**
@@ -182,13 +183,14 @@ final class NotificationReceipt extends JournalModel implements ReadableModel
         Builder $ids,
         int $limit,
     ): array {
-        return array_values(self::query()
+        $receipts = self::query()
             ->inScope($scopeId)
             ->visible()
             ->ofOccurrences(NotificationOccurrence::query()->targeting($targetKey, $ids))
             ->limit($limit)
-            ->get()
-            ->all());
+            ->get();
+
+        return array_values($receipts->all());
     }
 
     /**
@@ -199,15 +201,16 @@ final class NotificationReceipt extends JournalModel implements ReadableModel
      */
     public static function findUnreadThrough(string $scopeId, int $afterSequence, int $through, int $limit): array
     {
-        return array_values(self::query()
+        $receipts = self::query()
             ->inScope($scopeId)
             ->unread()
             ->visible()
             ->inSequenceRange($afterSequence, $through)
             ->inSequenceOrder()
             ->limit($limit)
-            ->get()
-            ->all());
+            ->get();
+
+        return array_values($receipts->all());
     }
 
     /**
@@ -244,12 +247,13 @@ final class NotificationReceipt extends JournalModel implements ReadableModel
      */
     public static function findAllForTarget(string $scopeId, string $targetKey, string $targetId, int $limit): array
     {
-        return array_values(self::query()
+        $receipts = self::query()
             ->inScope($scopeId)
             ->ofOccurrences(NotificationOccurrence::query()->aboutTarget($targetKey, $targetId))
             ->limit($limit)
-            ->get()
-            ->all());
+            ->get();
+
+        return array_values($receipts->all());
     }
 
     /**

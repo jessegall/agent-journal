@@ -185,10 +185,9 @@ final readonly class ListenerOwnership
             ...array_map(fn (DomainEntry $entry) => "{$entry->folder}/Events", $this->registry->all()),
         ];
 
-        return array_merge([], ...array_map(
-            fn (string $folder) => ProjectCode::in($folder, Event::class),
-            $folders,
-        ));
+        $eventsByFolder = array_map(fn (string $folder) => ProjectCode::in($folder, Event::class), $folders);
+
+        return array_merge([], ...$eventsByFolder);
     }
 
     /**

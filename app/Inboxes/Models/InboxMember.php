@@ -157,9 +157,11 @@ final class InboxMember extends JournalModel implements ReadableModel
     {
         $members = self::query()->active()->ofInbox($inboxId)->oldestFirst()->get();
 
-        return array_values($members->map(
+        $actors = $members->map(
             fn (self $member) => ActorReference::fromStored($member->actor_type, $member->actor_id),
-        )->all());
+        );
+
+        return array_values($actors->all());
     }
 
     /**

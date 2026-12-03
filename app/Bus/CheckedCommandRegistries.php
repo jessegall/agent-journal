@@ -24,7 +24,7 @@ final class CheckedCommandRegistries
      */
     public static function for(array $owners, PipelineRunner $pipelines): CommandRegistry
     {
-        $key = hash('sha256', serialize(array_map(
+        $ownerFields = array_map(
             fn (CommandOwner $owner) => [
                 $owner->name,
                 $owner->commands,
@@ -32,7 +32,8 @@ final class CheckedCommandRegistries
                 $owner->requires,
             ],
             $owners,
-        )));
+        );
+        $key = hash('sha256', serialize($ownerFields));
 
         return self::$built[$key] ??= CommandRegistry::from($owners, $pipelines);
     }

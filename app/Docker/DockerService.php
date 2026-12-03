@@ -168,7 +168,7 @@ final readonly class DockerService implements DockerServiceContract
 
         $body = json_encode(['Detach' => false, 'Tty' => false], JSON_THROW_ON_ERROR);
 
-        fwrite($connection, implode("\r\n", [
+        $request = implode("\r\n", [
             "POST /exec/{$execId}/start HTTP/1.1",
             'Host: docker',
             'Content-Type: application/json',
@@ -177,7 +177,8 @@ final readonly class DockerService implements DockerServiceContract
             'Content-Length: '.strlen($body),
             '',
             $body,
-        ]));
+        ]);
+        fwrite($connection, $request);
 
         $status = (string) fgets($connection);
 

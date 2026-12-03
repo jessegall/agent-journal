@@ -43,11 +43,10 @@ final readonly class NumberedPages implements NumberedPagesContract
             $filters = $filtersOf($arguments);
             $page = $read(ToolArguments::fromPageFilters($filters));
 
-            return $this->fit(
-                new Continuation($tool, self::SELECTOR, $filters, 0),
-                $page,
-                RetainedEntries::wholePage($page->cards),
-            );
+            $firstContinuation = new Continuation($tool, self::SELECTOR, $filters, 0);
+            $entries = RetainedEntries::wholePage($page->cards);
+
+            return $this->fit($firstContinuation, $page, $entries);
         }
 
         $continuation = $this->continuations->open($cursor, $tool, self::SELECTOR);

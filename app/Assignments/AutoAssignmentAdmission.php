@@ -58,10 +58,8 @@ final readonly class AutoAssignmentAdmission
     {
         $holder = $this->eligibleHolder($input->key);
 
-        $offered = array_map(
-            fn (CandidatesDefinition $candidates) => $candidates->key,
-            $this->providers->candidates($input->key->assignableType),
-        );
+        $definitions = $this->providers->candidates($input->key->assignableType);
+        $offered = array_map(fn (CandidatesDefinition $candidates) => $candidates->key, $definitions);
 
         if (! in_array($input->candidates->type, $offered, true)) {
             throw AutoAssignmentCandidatesUnknown::forType($input->key->assignableType);

@@ -29,11 +29,9 @@ final class OverviewResource extends JournalResource
     {
         $this->reads->assertAllowed(new ReadRequest('overview_read'));
 
-        return Response::text(
-            json_encode(
-                $this->overview->read()->structuredContent(),
-                JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
-            ),
-        );
+        $content = $this->overview->read()->structuredContent();
+        $json = json_encode($content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        return Response::text($json);
     }
 }

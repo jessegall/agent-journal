@@ -37,11 +37,15 @@ final class AssignmentResultData extends Data
     public static function of(AssignmentResult $change, AssignmentHolders $holders): self
     {
         return new self(
-            array_map(fn (AssignmentOutcome $outcome) => new AssignmentOutcomeData(
-                RecordHolderData::of($outcome->record, $holders->forRecord($outcome->record)),
-                $outcome->type,
-            ), $change->outcomes),
+            array_map(fn (AssignmentOutcome $outcome) => self::outcomeData($outcome, $holders), $change->outcomes),
             count($change->changes),
         );
+    }
+
+    private static function outcomeData(AssignmentOutcome $outcome, AssignmentHolders $holders): AssignmentOutcomeData
+    {
+        $record = RecordHolderData::of($outcome->record, $holders->forRecord($outcome->record));
+
+        return new AssignmentOutcomeData($record, $outcome->type);
     }
 }

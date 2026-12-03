@@ -158,14 +158,14 @@ final readonly class AssignmentLookup implements AssignmentResolverContract
             throw $unavailable;
         }
 
-        return array_values(
-            array_filter(
-                $records,
-                fn (RecordIdentity $record) => array_any(
-                    $answered,
-                    fn (RecordIdentity $visible) => $visible->isSameAs($record),
-                ),
+        $visible = array_filter(
+            $records,
+            fn (RecordIdentity $record) => array_any(
+                $answered,
+                fn (RecordIdentity $answer) => $answer->isSameAs($record),
             ),
         );
+
+        return array_values($visible);
     }
 }

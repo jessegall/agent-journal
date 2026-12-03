@@ -46,9 +46,8 @@ final readonly class ValidateCommand implements CommandMiddleware
      */
     private function sentValues(Command $command, array $rules): array
     {
-        return array_filter(
-            array_intersect_key(get_object_vars($command), $rules),
-            static fn (mixed $commandField) => $commandField !== null,
-        );
+        $ruledFields = array_intersect_key(get_object_vars($command), $rules);
+
+        return array_filter($ruledFields, static fn (mixed $commandField) => $commandField !== null);
     }
 }

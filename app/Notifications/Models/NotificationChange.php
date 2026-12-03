@@ -86,13 +86,14 @@ final class NotificationChange extends JournalModel implements ReadableModel
      */
     public static function findBetween(string $scopeId, int $afterVersion, int $throughVersion, int $limit): array
     {
-        return array_values(self::query()
+        $changes = self::query()
             ->ofScope($scopeId)
             ->versionedBetween($afterVersion, $throughVersion)
             ->inVersionOrder()
             ->limit($limit)
-            ->get()
-            ->all());
+            ->get();
+
+        return array_values($changes->all());
     }
 
     /**

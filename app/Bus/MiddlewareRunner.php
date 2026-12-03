@@ -70,11 +70,7 @@ final readonly class MiddlewareRunner
                         CommandCall $current,
                         Closure $next,
                     ) => $this->isAvailable($owner) ? $next($current) : throw DomainDisabled::for($owner, $name),
-                    fn (CommandCall $current, Closure $next) => $this->through(
-                        $this->module($name, MiddlewareStage::BeforeTransaction),
-                        $current,
-                        $next,
-                    ),
+                    fn (CommandCall $current, Closure $next) => $this->beforeTransaction($name, $current, $next),
                     $this->container->make(CommandFrame::TRANSACTION),
                     $inside,
                 ];
@@ -91,6 +87,11 @@ final readonly class MiddlewareRunner
                 $this->publication->release();
             }
         }
+    }
+
+    private function beforeTransaction(string $name, CommandCall $call, Closure $next): mixed
+    {
+        return $this->through($this->module($name, MiddlewareStage::BeforeTransaction), $call, $next);
     }
 
     private function authorize(CommandCall $call, Closure $next): mixed
@@ -122,8 +123,9 @@ final readonly class MiddlewareRunner
      */
     private function through(array $steps, CommandCall $call, Closure $last): mixed
     {
+        $stepsLastFirst = array_reverse($steps);
         $chain = array_reduce(
-            array_reverse($steps),
+            $stepsLastFirst,
             fn (
                 Closure $next,
                 CommandMiddleware|MiddlewareStep|Closure $step,
@@ -169,14 +171,13 @@ final readonly class MiddlewareRunner
             fn (RegisteredMiddleware $entry) => $entry->runsIn($stage) && $this->isAvailable($entry->owner),
         );
 
-        return array_values(
-            array_map(
-                fn (RegisteredMiddleware $entry) => new MiddlewareStep(
-                    $this->container->make($entry->middlewareClass()),
-                    $entry,
-                ),
-                $middlewareRegistrations,
-            ),
-        );
+        $steps = array_map(fn (RegisteredMiddleware $entry) => $this->stepOf($entry), $middlewareRegistrations);
+
+        return array_values($steps);
+    }
+
+    private function stepOf(RegisteredMiddleware $entry): MiddlewareStep
+    {
+        return new MiddlewareStep($this->container->make($entry->middlewareClass()), $entry);
     }
 }

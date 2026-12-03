@@ -49,9 +49,8 @@ final readonly class NotificationChangeCursor
 
     public function text(): string
     {
-        return rtrim(
-            strtr(base64_encode("{$this->scopeId}.{$this->afterVersion}.{$this->upperVersion}"), '+/', '-_'),
-            '=',
-        );
+        $encoded = base64_encode("{$this->scopeId}.{$this->afterVersion}.{$this->upperVersion}");
+
+        return rtrim(strtr($encoded, '+/', '-_'), '=');
     }
 }

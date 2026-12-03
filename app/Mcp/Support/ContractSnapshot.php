@@ -82,11 +82,13 @@ final readonly class ContractSnapshot
     {
         $fields = array_unique([...array_keys($before), ...array_keys($after)]);
 
-        return array_values(array_filter(
+        $changed = array_filter(
             $fields,
             fn (string $name) => json_encode($before[$name] ?? null, self::JSON_FLAGS)
                 !== json_encode($after[$name] ?? null, self::JSON_FLAGS),
-        ));
+        );
+
+        return array_values($changed);
     }
 
     private static function sorted(mixed $node): mixed

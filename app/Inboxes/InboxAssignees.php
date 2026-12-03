@@ -54,9 +54,9 @@ final readonly class InboxAssignees implements AssigneeProvider
         $this->actors->actor();
         $ids = array_values(array_unique(array_map(fn (AssigneeIdentity $assignee) => $assignee->id, $assignees)));
 
-        return array_values(Inbox::query()->named()->whereKey($ids)->oldestFirst()->get()
-            ->map(fn (Inbox $inbox) => self::nameOf($inbox))
-            ->all());
+        $inboxes = Inbox::query()->named()->whereKey($ids)->oldestFirst()->get();
+
+        return array_values($inboxes->map(fn (Inbox $inbox) => self::nameOf($inbox))->all());
     }
 
     /**
@@ -74,10 +74,9 @@ final readonly class InboxAssignees implements AssigneeProvider
 
         $shown = $inboxes->take($page->limit);
 
-        return new CursorPage(
-            array_values($shown->map(fn (Inbox $inbox) => self::nameOf($inbox))->all()),
-            $inboxes->count() > $page->limit ? $shown->last()?->id : null,
-        );
+        $names = array_values($shown->map(fn (Inbox $inbox) => self::nameOf($inbox))->all());
+
+        return new CursorPage($names, $inboxes->count() > $page->limit ? $shown->last()?->id : null);
     }
 
     private static function nameOf(Inbox $inbox): AssigneeName
