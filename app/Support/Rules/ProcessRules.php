@@ -26,19 +26,23 @@ final readonly class ProcessRules
 
         $control = ShellClassSet::of(ShellClass::ProcessControl);
 
+        $program = new ProgramSpellings('kill');
+
+        $withOptions = $textOperands->repeating()
+            ->acceptingNumericOptions()->withOptions(
+                OptionGrammar::valued(
+                    OperandType::Text,
+                    '-s',
+                ),
+                OptionGrammar::flag('-l'),
+                OptionGrammar::flag('-TERM'),
+                OptionGrammar::flag('-KILL'),
+                OptionGrammar::flag('-INT'),
+                OptionGrammar::flag('-HUP'),
+            );
+
         return [
-            ShellRule::forProgram('core.kill', new ProgramSpellings('kill'), [], $textOperands->repeating()
-                ->acceptingNumericOptions()->withOptions(
-                    OptionGrammar::valued(
-                        OperandType::Text,
-                        '-s',
-                    ),
-                    OptionGrammar::flag('-l'),
-                    OptionGrammar::flag('-TERM'),
-                    OptionGrammar::flag('-KILL'),
-                    OptionGrammar::flag('-INT'),
-                    OptionGrammar::flag('-HUP'),
-                ), $control),
+            ShellRule::forProgram('core.kill', $program, [], $withOptions, $control),
             ShellRule::forProgram(
                 'core.wait',
                 new ProgramSpellings('wait'),

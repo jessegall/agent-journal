@@ -136,11 +136,14 @@ final class PlansPage extends Data
 
         $planCardData = PlanCardData::fromPlanCard($card);
 
+        $outline = $tab === 'tasks' ? $this->readerData($plan, $card) : null;
+        $graph = $tab === 'graph' ? $this->offeredGraph($plan, $number) : null;
+
         return new PlanReaderView(
             $planCardData,
             $tab,
-            $tab === 'tasks' ? $this->readerData($plan, $card) : null,
-            $tab === 'graph' ? $this->offeredGraph($plan, $number) : null,
+            $outline,
+            $graph,
         );
     }
 

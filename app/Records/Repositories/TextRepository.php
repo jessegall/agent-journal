@@ -38,8 +38,10 @@ final readonly class TextRepository implements TextResolverContract
 
     public function sections(RecordIdentity $target, string $version, int $afterSection, PageSize $size): TextSections
     {
+        $versionSections = $this->textVersion($target, $version)->sections;
+
         $sections = array_filter(
-            $this->textVersion($target, $version)->sections,
+            $versionSections,
             fn ($section) => $section->number > $afterSection,
         );
 

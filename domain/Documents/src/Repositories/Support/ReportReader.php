@@ -56,14 +56,7 @@ final readonly class ReportReader implements ReportReaderContract
                 self::KEY,
                 $card,
             ),
-            PublicationView::Body => $this->chunks->page(
-                $report->body,
-                $cursor === null
-                    ? $this->chunks->range($position, $body, $arguments)
-                    : $position,
-                self::KEY,
-                $card->toArray(),
-            ),
+            PublicationView::Body => $this->bodyPage($report, $body, $cursor, $position, $arguments, $card),
             PublicationView::Comments => $this->pages->comments(
                 new RecordIdentity(Report::linkType(), $report->id),
                 $position,
@@ -72,5 +65,21 @@ final readonly class ReportReader implements ReportReaderContract
             ),
             PublicationView::Revisions => throw ToolArgumentInvalid::for('view', 'summary, body, or comments'),
         };
+    }
+
+    /**
+     * The report's body a chunk at a time: a first read starts the range, a continuation goes on where it stopped.
+     */
+    private function bodyPage(
+        Report $report,
+        MarkdownText $body,
+        string|null $cursor,
+        Continuation $position,
+        ToolArguments $arguments,
+        ReportReadCard $card,
+    ): ToolResult {
+        $range = $cursor === null ? $this->chunks->range($position, $body, $arguments) : $position;
+
+        return $this->chunks->page($report->body, $range, self::KEY, $card->toArray());
     }
 }

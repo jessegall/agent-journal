@@ -33,15 +33,20 @@ final readonly class SelectedStateMethod
      */
     public function walkStep(Decision $decision, int $lineCount, AgentTexts $texts): WalkStep
     {
+        $stateType = $this->frame->typeKey();
+        $answer = $decision->answerType();
+
+        $denialReason = $decision->answerType() === AnswerType::Deny
+            ? $texts->render($decision->refusalReason())
+            : null;
+
         return new WalkStep(
             frameId: $this->frame->id,
-            stateType: $this->frame->typeKey(),
+            stateType: $stateType,
             hookMethod: $this->method->name,
-            answer: $decision->answerType(),
+            answer: $answer,
             contextCount: $lineCount,
-            denialReason: $decision->answerType() === AnswerType::Deny
-                ? $texts->render($decision->refusalReason())
-                : null,
+            denialReason: $denialReason,
         );
     }
 }

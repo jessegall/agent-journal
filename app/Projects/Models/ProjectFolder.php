@@ -259,9 +259,11 @@ final class ProjectFolder extends JournalModel implements ReadableModel
      */
     public function resolveWorkspace(WorkspaceMode $mode): ProjectWorkspace
     {
+        $environmentId = Environment::findDefaultOf($this->project_id)->id;
+
         return new ProjectWorkspace(
             $this->project_id,
-            Environment::findDefaultOf($this->project_id)->id,
+            $environmentId,
             ProjectSourceType::Folder,
             $this->id,
             $mode,

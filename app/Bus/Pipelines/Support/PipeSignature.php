@@ -38,10 +38,13 @@ final readonly class PipeSignature
         $first = $parameters === [] ? None::create() : $parameters[0]->type();
         $takesContext = $first->filter(self::namesContext(...))->isDefined();
 
+        $takes = $takesContext ? None::create() : $first;
+        $takesNext = count($parameters) > 1;
+
         return new self(
-            $takesContext ? None::create() : $first,
+            $takes,
             $takesContext,
-            count($parameters) > 1,
+            $takesNext,
             $handle->returnType(),
         );
     }

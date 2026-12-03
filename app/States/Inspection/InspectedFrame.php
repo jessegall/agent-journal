@@ -35,14 +35,21 @@ final class InspectedFrame extends Data
     {
         $subject = $frame->subject();
 
+        $inspectedSubject = $subject instanceof SubjectReference
+            ? new InspectedSubject($subject->id, $subject->runNumber)
+            : null;
+
+        $liveness = FrameLiveness::of($frame);
+        $stateValues = StateValues::of($frame->state);
+
         return new self(
             $frame->id,
             $frame->typeKey(),
-            $subject instanceof SubjectReference ? new InspectedSubject($subject->id, $subject->runNumber) : null,
+            $inspectedSubject,
             $frame->isBottom(),
-            FrameLiveness::of($frame),
+            $liveness,
             $frame->id === $effectiveTop->id,
-            StateValues::of($frame->state),
+            $stateValues,
         );
     }
 

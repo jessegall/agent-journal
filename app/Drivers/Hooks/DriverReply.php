@@ -64,11 +64,13 @@ final readonly class DriverReply implements JsonSerializable
 
     public static function json(Data $body): self
     {
+        $stdout = json_encode(
+            (object) $body->toArray(),
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
+        );
+
         return new self(
-            json_encode(
-                (object) $body->toArray(),
-                JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
-            ),
+            $stdout,
             '',
             0,
         );

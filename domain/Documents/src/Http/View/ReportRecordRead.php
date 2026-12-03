@@ -34,19 +34,27 @@ final readonly class ReportRecordRead
         $identity = $this->records->identify(RecordReference::of('report', $number));
         $tab = $input->chosenTab('text');
 
+        $bodyHtml = MarkdownText::body($report->body)->toSafeHtml();
+        $isPublic = $tab === 'text' ? $this->shares->isPubliclyShared($identity) : null;
+
+        $comments = $tab === 'text' ? RecordCommentsPartData::from([
+            'comments' => $this->comments->list($identity, $input->commentsPage()),
+            'target' => "report {$number}",
+            'reads' => $this->reads->of($identity),
+            'version' => '1',
+        ]) : null;
+
+        $links = $tab === 'links' ? $this->reports->links($number) : null;
+        $details = $tab === 'details' ? $this->reports->inspect($number) : null;
+
         return new ReportRecordView(
             $report,
-            MarkdownText::body($report->body)->toSafeHtml(),
+            $bodyHtml,
             $tab,
-            $tab === 'text' ? $this->shares->isPubliclyShared($identity) : null,
-            $tab === 'text' ? RecordCommentsPartData::from([
-                'comments' => $this->comments->list($identity, $input->commentsPage()),
-                'target' => "report {$number}",
-                'reads' => $this->reads->of($identity),
-                'version' => '1',
-            ]) : null,
-            $tab === 'links' ? $this->reports->links($number) : null,
-            $tab === 'details' ? $this->reports->inspect($number) : null,
+            $isPublic,
+            $comments,
+            $links,
+            $details,
         );
     }
 }

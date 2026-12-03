@@ -88,10 +88,12 @@ final readonly class ReadHereDocumentBodies implements Pipe
 
             $body = new SourceRange($bodyStart, $bodyEnd);
 
+            $word = $isQuoted ? null : $this->substitutionsIn($cursor->fork(), $body);
+
             $cursor->append(new Token(
                 TokenType::HereDocumentBody,
                 $body,
-                word: $isQuoted ? null : $this->substitutionsIn($cursor->fork(), $body),
+                word: $word,
                 hereDocument: new HereDocument($delimiter, $isQuoted, $stripsTabs, $body),
             ));
         }

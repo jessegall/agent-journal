@@ -32,6 +32,8 @@ final class ProfileRunData extends Resource
 
     public static function fromRun(ProfileRun $run): self
     {
+        $steps = array_values($run->results->map(ProfileStepData::fromResult(...))->all());
+
         return new self(
             $run->id,
             $run->profile_key,
@@ -39,7 +41,7 @@ final class ProfileRunData extends Resource
             $run->status->value,
             $run->cursor,
             $run->message,
-            array_values($run->results->map(ProfileStepData::fromResult(...))->all()),
+            $steps,
         );
     }
 }

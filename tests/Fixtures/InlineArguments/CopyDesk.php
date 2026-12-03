@@ -63,13 +63,20 @@ final class CopyDesk
         });
     }
 
-    public static function refused(string $source, string $target): self
+    public function copyPrefixedInline(string $source, string $target): void
     {
-        return new self(sprintf(
-            'Copy %s to %s was refused.',
-            $source,
+        $this->append(
+            'copy_'.str_replace('.', '_', $source),
             $target,
-        ));
+        );
+    }
+
+    public static function forSource(string $source): self
+    {
+        return new self(
+            'copy_'.strtolower($source),
+            self::DEEP,
+        );
     }
 
     private function copyKey(string $source, string $target): string

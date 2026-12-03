@@ -23,8 +23,10 @@ final readonly class RecordSequenceEvent implements Listener
     {
         $run = $event->run();
 
+        $inboxId = Inbox::findPersonalOf($event->follower())->id;
+
         $this->commands->run(new CreateChatMessageCommand(
-            Inbox::findPersonalOf($event->follower())->id,
+            $inboxId,
             $run->type,
             $run->id,
             ChatMessageType::Event,

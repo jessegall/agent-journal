@@ -83,11 +83,13 @@ final readonly class McpOperationReader
 
         $next = $offset + count($pageFields['outcomes']);
 
-        return ToolResult::succeeded($pageFields, $next < count($outcomes) ? [new NextAction(self::TOOL, [
+        $nextActions = $next < count($outcomes) ? [new NextAction(self::TOOL, [
             'request_key' => $operation->requestKey,
             'continuation' => $this->continuations->issue(
                 new Continuation(self::TOOL, $operation->requestKey, [], $next),
             ),
-        ])] : []);
+        ])] : [];
+
+        return ToolResult::succeeded($pageFields, $nextActions);
     }
 }

@@ -31,23 +31,30 @@ final readonly class PublicCommentRepository implements PublicCommentResolverCon
         $shown = $rows->take($size);
         $last = $shown->last();
 
-        $publicComments = $shown->map(
-            fn (Comment $comment) => new PublicComment(
-                $comment->shareIdentity(),
-                $comment->created_at->toIso8601String(),
-                (string) $comment->getAttribute('excerpt'),
-                $comment->anchor?->quote,
-            ),
-        );
+        $publicComments = $shown->map(self::publicCommentOf(...));
 
         $comments = array_values($publicComments->all());
 
+        $next = $rows->count() > $size
+            && $last !== null
+            ? $last->created_at->format('Y-m-d\\TH:i:s.uP').'|'.$last->id
+            : null;
+
         return new PublicCommentPage(
             $comments,
-            $rows->count() > $size
-                && $last !== null
-                ? $last->created_at->format('Y-m-d\\TH:i:s.uP').'|'.$last->id
-                : null,
+            $next,
+        );
+    }
+
+    private static function publicCommentOf(Comment $comment): PublicComment
+    {
+        $excerpt = (string) $comment->getAttribute('excerpt');
+
+        return new PublicComment(
+            $comment->shareIdentity(),
+            $comment->created_at->toIso8601String(),
+            $excerpt,
+            $comment->anchor?->quote,
         );
     }
 }

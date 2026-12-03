@@ -99,13 +99,17 @@ final readonly class PackageRules
             foreach ($subcommands as $subcommand) {
                 $options = $program === 'composer' ? $composerOptions : $npmOptions;
 
+                $programSpellings = ProgramSpellings::from(['family' => $program]);
+
+                $withOptions = ArgumentGrammar::operands(OperandType::Name)->repeating()->withOptions(
+                    ...array_map(fn (string $flag) => OptionGrammar::flag($flag), $options),
+                );
+
                 $rules[] = ShellRule::forProgram(
                     "core.{$program}.{$subcommand}",
-                    ProgramSpellings::from(['family' => $program]),
+                    $programSpellings,
                     [$subcommand],
-                    ArgumentGrammar::operands(OperandType::Name)->repeating()->withOptions(
-                        ...array_map(fn (string $flag) => OptionGrammar::flag($flag), $options),
-                    ),
+                    $withOptions,
                     $install,
                 );
             }

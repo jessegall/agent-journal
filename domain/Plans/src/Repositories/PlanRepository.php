@@ -180,8 +180,10 @@ final readonly class PlanRepository implements PlanResolverContract
 
         $isInsideFilter = Plan::query()->matching($filters->search)->whereKey($plan->id)->exists();
 
+        $card = $this->cardsOf($plan->newCollection([$plan]), $focused)[0];
+
         return PlanSelection::found(
-            $this->cardsOf($plan->newCollection([$plan]), $focused)[0],
+            $card,
             $isInsideFilter,
             $plan->brief,
         );

@@ -50,12 +50,14 @@ final class NamedCommand extends ScriptOperand
             throw ProfileDraftRefused::invalidCommand($key);
         }
 
+        $commandEffects = array_map(fn (mixed $effect) => self::effectOf($key, $effect), $effects);
+
         return new self(
             $key,
             $executable,
             $arguments,
             CommandDirectory::Workspace,
-            array_map(fn (mixed $effect) => self::effectOf($key, $effect), $effects),
+            $commandEffects,
             $timeout,
         );
     }

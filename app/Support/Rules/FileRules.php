@@ -167,11 +167,14 @@ final readonly class FileRules
         ShellClassSet $classes,
         string ...$flags,
     ): ShellRule {
+        $programSpellings = ProgramSpellings::from(['family' => $program]);
+        $withOptions = $arguments->withOptions(...$this->flags(...$flags));
+
         return ShellRule::forProgram(
             "core.{$program}",
-            ProgramSpellings::from(['family' => $program]),
+            $programSpellings,
             [],
-            $arguments->withOptions(...$this->flags(...$flags)),
+            $withOptions,
             $classes,
         );
     }

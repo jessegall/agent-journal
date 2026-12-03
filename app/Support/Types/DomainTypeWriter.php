@@ -49,13 +49,7 @@ final readonly class DomainTypeWriter implements Writer
         return [
             ...$files,
             new WriteableFile(self::TYPE_OWNERS_FILE, $this->typeOwners($transformed)),
-            new WriteableFile(
-                self::COMPATIBILITY_FILE,
-                "// Generated; re-exports every owner's types for the pages that still import this file.\n".implode(
-                    "\n",
-                    $exports,
-                )."\n",
-            ),
+            new WriteableFile(self::COMPATIBILITY_FILE, self::compatibilityTextOf($exports)),
         ];
     }
 
@@ -146,5 +140,15 @@ final readonly class DomainTypeWriter implements Writer
         ) : 'shared';
 
         return "generated/types/{$owner}/index.ts";
+    }
+
+    /**
+     * @param  list<string>  $exports
+     */
+    private static function compatibilityTextOf(array $exports): string
+    {
+        $lines = implode("\n", $exports);
+
+        return "// Generated; re-exports every owner's types for the pages that still import this file.\n{$lines}\n";
     }
 }

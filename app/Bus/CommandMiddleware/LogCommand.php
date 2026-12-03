@@ -45,12 +45,16 @@ final readonly class LogCommand implements CommandMiddleware
 
             throw $refusal;
         } catch (Throwable $failure) {
+            $end = $this->meter->end();
+
+            $outcome = $failure instanceof CommandRefusal
+                ? 'refused: '.class_basename($failure)
+                : 'failed: '.class_basename($failure);
+
             $this->write(
                 $call,
-                $this->meter->end(),
-                $failure instanceof CommandRefusal
-                    ? 'refused: '.class_basename($failure)
-                    : 'failed: '.class_basename($failure),
+                $end,
+                $outcome,
             );
 
             throw $failure;
@@ -107,7 +111,9 @@ final readonly class LogCommand implements CommandMiddleware
     {
         $authorize = $this->registry->authorizeOf($call->name());
 
-        $this->log->warning('Authorization refused for '.CommandName::of($call->name()), [
+        $refusalMessage = 'Authorization refused for '.CommandName::of($call->name());
+
+        $this->log->warning($refusalMessage, [
             'command' => $call->name(),
             'actor' => $call->actorText(),
             ...$authorize?->auditFields() ?? [],

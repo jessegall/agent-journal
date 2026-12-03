@@ -26,9 +26,11 @@ final class ScriptObjectData extends Data
 
     public static function fromDefinition(ObjectDefinition $object, bool $isAvailable): self
     {
+        $members = array_map(fn (ObjectMember $member) => $member->read->key, $object->members);
+
         return new self(
             $object->key,
-            array_map(fn (ObjectMember $member) => $member->read->key, $object->members),
+            $members,
             $isAvailable,
         );
     }

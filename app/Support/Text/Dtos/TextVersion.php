@@ -29,10 +29,12 @@ final class TextVersion extends Dto
      */
     public static function fromArray(array $fields): self
     {
+        $normalisedText = str_replace(["\r\n", "\r"], "\n", $fields['text']);
+
         return new self(
             $fields['id'],
             $fields['label'],
-            str_replace(["\r\n", "\r"], "\n", $fields['text']),
+            $normalisedText,
             $fields['sections'],
         );
     }

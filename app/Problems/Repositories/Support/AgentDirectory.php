@@ -103,18 +103,24 @@ final readonly class AgentDirectory implements AgentDirectoryContract
             $actions,
         );
 
+        $assignee = $agent->assigneeIdentity();
+        $isRetired = $agent->isRetired();
+        $sessionId = $session?->id;
+        $sessionDriver = $session?->driver_key;
+        $sessionDriverLabel = $session === null ? null : $this->drivers->get($session->driver_key)->label();
+
         return new HomeAgent(
             $agent->id,
             $agent->name,
             $agent->profile_key,
-            $agent->assigneeIdentity(),
-            $agent->isRetired(),
+            $assignee,
+            $isRetired,
             $presence,
-            $session?->id,
+            $sessionId,
             $offered,
             $status,
-            sessionDriver: $session?->driver_key,
-            sessionDriverLabel: $session === null ? null : $this->drivers->get($session->driver_key)->label(),
+            sessionDriver: $sessionDriver,
+            sessionDriverLabel: $sessionDriverLabel,
             sessionModel: $session?->model,
             sessionEffort: $session?->effort,
         );

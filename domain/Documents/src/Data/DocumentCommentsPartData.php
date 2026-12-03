@@ -71,12 +71,14 @@ final class DocumentCommentsPartData extends Data
             $anchored,
         );
 
+        $threadList = array_values($threads);
+
         return new self(
             $revision,
             $target,
             $commentAddress,
             $blocks,
-            array_values($threads),
+            $threadList,
             $recipients,
             $feedbackAddress ?? Optional::create(),
         );

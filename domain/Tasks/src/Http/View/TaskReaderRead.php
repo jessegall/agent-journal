@@ -65,6 +65,8 @@ final readonly class TaskReaderRead
         $proofs = $this->proofsOf($input, $taskId);
         $waits = $this->waitsOf($taskId);
 
+        $waitActions = $input->isAskingForWaits() ? $this->waitActionsOf($input, $taskId) : Optional::create();
+
         return TaskReaderData::fromDetails(
             $details,
             $actions,
@@ -73,7 +75,7 @@ final readonly class TaskReaderRead
             $logs,
             $proofs,
             $waits,
-            $input->isAskingForWaits() ? $this->waitActionsOf($input, $taskId) : Optional::create(),
+            $waitActions,
         );
     }
 

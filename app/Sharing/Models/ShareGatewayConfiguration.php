@@ -228,10 +228,9 @@ final class ShareGatewayConfiguration extends JournalModel implements ReadableMo
      */
     public static function resolveGatewayKeysOf(array $ids): array
     {
-        return array_map(
-            strval(...),
-            self::query()->whereKey($ids)->pluck('gateway_key', 'id')->all(),
-        );
+        $gatewayKeys = self::query()->whereKey($ids)->pluck('gateway_key', 'id')->all();
+
+        return array_map(strval(...), $gatewayKeys);
     }
 
     /**

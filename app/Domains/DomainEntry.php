@@ -111,19 +111,27 @@ final readonly class DomainEntry
         $name = self::nameOf($className);
         $namespace = $class->namespaceName();
 
+        $folder = dirname($file);
+        $requires = self::checkedRequirements($name, $className, $domain->requires());
+        $exports = ExportsCheck::check($name, $namespace, $domain->exports());
+        $settings = $domain instanceof SettingsProvider ? $domain->settings() : new EmptySettingsDefinition();
+        $skills = $domain instanceof SkillProvider ? self::checkedSkills($name, $namespace, $domain->skills()) : [];
+
+        $skillConditions = $domain instanceof SkillConditionProvider ? self::checkedSkillConditions(
+            $name,
+            $domain->skillConditions(),
+        ) : [];
+
         return new self(
             name: $name,
             namespace: $namespace,
-            folder: dirname($file),
+            folder: $folder,
             domain: $domain,
-            requires: self::checkedRequirements($name, $className, $domain->requires()),
-            exports: ExportsCheck::check($name, $namespace, $domain->exports()),
-            settings: $domain instanceof SettingsProvider ? $domain->settings() : new EmptySettingsDefinition(),
-            skills: $domain instanceof SkillProvider ? self::checkedSkills($name, $namespace, $domain->skills()) : [],
-            skillConditions: $domain instanceof SkillConditionProvider ? self::checkedSkillConditions(
-                $name,
-                $domain->skillConditions(),
-            ) : [],
+            requires: $requires,
+            exports: $exports,
+            settings: $settings,
+            skills: $skills,
+            skillConditions: $skillConditions,
         );
     }
 

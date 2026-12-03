@@ -27,10 +27,13 @@ final readonly class CallerReceipts implements CallerReceiptsContract
 
         $answered = $receipt->result->value ?? '';
 
+        $resultText = is_array($answered) ? '' : (string) $answered;
+        $resultFields = is_array($answered) ? $answered : [];
+
         return [new ReceiptAnswer(
             $receipt->status,
-            is_array($answered) ? '' : (string) $answered,
-            is_array($answered) ? $answered : [],
+            $resultText,
+            $resultFields,
             (string) $receipt->refusal_code,
             (string) $receipt->refusal_message,
             $receipt->isExpired(),

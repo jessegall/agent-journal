@@ -28,7 +28,7 @@ final class SkillDraft extends Dto
      */
     public function digest(): string
     {
-        return hash('sha256', (string) json_encode([
+        $encodedDraft = (string) json_encode([
             $this->name,
             $this->description,
             array_map(
@@ -40,6 +40,8 @@ final class SkillDraft extends Dto
                 $this->sections,
             ),
             $this->condition,
-        ], JSON_THROW_ON_ERROR));
+        ], JSON_THROW_ON_ERROR);
+
+        return hash('sha256', $encodedDraft);
     }
 }

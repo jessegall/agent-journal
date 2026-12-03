@@ -39,12 +39,15 @@ final class ProblemHistoryView extends Dto
         $zone = new DateTimeZone($isKnownZone ? $zoneName : 'UTC');
         $list = $section->value.($isOlder ? ':older' : ':today');
 
+        $page = ProblemPage::fromCursor($list, $request->string('historyCursor')->toString(), $viewer);
+        $readKey = $request->string('historyReadKey')->limit(self::READ_KEY_MAXIMUM, '')->toString();
+
         return new self(
             $section,
             $isOlder,
             $zone,
-            ProblemPage::fromCursor($list, $request->string('historyCursor')->toString(), $viewer),
-            $request->string('historyReadKey')->limit(self::READ_KEY_MAXIMUM, '')->toString(),
+            $page,
+            $readKey,
         );
     }
 

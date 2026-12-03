@@ -35,9 +35,11 @@ final class StopPreparation extends Dto
      */
     public static function returnToActor(string $evidence): self
     {
+        $agentText = AgentText::of('core.stop.script_returned', ['evidence' => $evidence]);
+
         return new self(
             StopPreparationStatus::ReturnToActor,
-            AgentText::of('core.stop.script_returned', ['evidence' => $evidence]),
+            $agentText,
             false,
         );
     }
@@ -47,9 +49,11 @@ final class StopPreparation extends Dto
      */
     public static function held(string $reason, bool $notifiesOwner): self
     {
+        $agentText = AgentText::of('core.stop.script_held', ['reason' => $reason]);
+
         return new self(
             StopPreparationStatus::Held,
-            AgentText::of('core.stop.script_held', ['reason' => $reason]),
+            $agentText,
             $notifiesOwner,
         );
     }

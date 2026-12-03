@@ -183,8 +183,10 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         string|null $cursor,
         ShareBudgetContract $budget,
     ): array {
+        $typeRelations = $this->records->relations($target->type)->relations;
+
         $relations = array_filter(
-            $this->records->relations($target->type)->relations,
+            $typeRelations,
             fn ($relation) => $relation->type === ShareRelationType::Owned,
         );
 

@@ -49,6 +49,11 @@ final class GatewayRevisionData extends Resource
     ): self {
         $settings = $configuration->settings;
 
+        $isDisabled = $configuration->isDisabled();
+        $setupProblems = $gateways->setupProblemsOf($configuration);
+        $isHealthy = $configuration->endpointHealth();
+        $dependentShares = array_map(RootShareData::fromShare(...), $configuration->unendedShares());
+
         return new self(
             $configuration->id,
             $configuration->gateway_key,
@@ -59,10 +64,10 @@ final class GatewayRevisionData extends Resource
             $settings->listenerPort,
             $settings->secretReferences,
             $configuration->is_default,
-            $configuration->isDisabled(),
-            $gateways->setupProblemsOf($configuration),
-            $configuration->endpointHealth(),
-            array_map(RootShareData::fromShare(...), $configuration->unendedShares()),
+            $isDisabled,
+            $setupProblems,
+            $isHealthy,
+            $dependentShares,
         );
     }
 }

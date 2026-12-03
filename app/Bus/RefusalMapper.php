@@ -85,15 +85,17 @@ final readonly class RefusalMapper implements RefusalMapperContract
     {
         $this->exceptions->report(ApiFailedUnexpectedly::for($subject, $correlationId, $failure));
 
+        $details = $this->app->environment('local', 'testing')
+            ? [
+                'exception' => $failure::class,
+                'cause' => $failure->getMessage(),
+            ]
+            : [];
+
         return new MappedRefusal(
             RefusalCode::Unavailable,
             "The journal could not complete this call. Correlation id: {$correlationId}.",
-            $this->app->environment('local', 'testing')
-                ? [
-                    'exception' => $failure::class,
-                    'cause' => $failure->getMessage(),
-                ]
-                : [],
+            $details,
         );
     }
 }

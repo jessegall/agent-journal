@@ -73,13 +73,15 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
             fn (SettingsRecord $found) => $found->document,
         )->getOrCall(SettingsDocument::empty(...));
 
+        $groups = $this->registry->definition($owner)->groups();
+
         return SettingsCatalogueData::from([
             'owner' => $owner,
             'title' => self::TITLE,
             'revision' => $record->map(fn (SettingsRecord $found) => $found->revision)->getOrElse(0),
             'groups' => array_map(
                 fn (GroupDeclaration $group) => $this->group($owner, $group, $document),
-                $this->registry->definition($owner)->groups(),
+                $groups,
             ),
         ]);
     }

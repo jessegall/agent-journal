@@ -56,9 +56,11 @@ final class StartSignInRequest extends FormRequest
                 return;
             }
 
+            $signInProtocols = $drivers->get($this->driver())->signInProtocols();
+
             $methods = array_map(
                 fn (SignInProtocol $protocol) => $protocol->method(),
-                $drivers->get($this->driver())->signInProtocols(),
+                $signInProtocols,
             );
 
             if (! in_array($method, $methods, true)) {

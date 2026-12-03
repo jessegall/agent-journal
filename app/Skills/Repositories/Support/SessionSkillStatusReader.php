@@ -77,10 +77,12 @@ final readonly class SessionSkillStatusReader
 
             $isWaiting = in_array($key, $waitingKeys, true);
 
+            $generatedDigest = $latest?->entry($key)?->digest;
+
             return new SessionSkillStatus(
                 $key,
                 $entry->revision,
-                $latest?->entry($key)?->digest,
+                $generatedDigest,
                 $selected,
                 $selected ? 'selected' : $selection['reasons'][$key] ?? 'not-selected',
                 $handedDigest === null ? null : $session->skill_generation_id,

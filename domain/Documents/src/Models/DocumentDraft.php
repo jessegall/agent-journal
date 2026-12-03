@@ -127,13 +127,15 @@ final class DocumentDraft extends JournalModel implements ReadableModel
 
     public function reference(Document $document): DraftReference
     {
+        $outline = MarkdownText::workingBody($this->body)->outline();
+
         return new DraftReference(
             $document->id,
             $document->number,
             $this->token,
             $this->version,
             $this->base_revision_number,
-            MarkdownText::workingBody($this->body)->outline(),
+            $outline,
         );
     }
 

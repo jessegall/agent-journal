@@ -148,12 +148,14 @@ final class ConfigureShareGatewayRequest extends FormRequest
      */
     private function typedSecrets(): array
     {
-        return array_map(
-            fn (int|string $index) => new TypedSecret(
-                $this->string("secrets.{$index}.name")->toString(),
-                $this->string("secrets.{$index}.value")->toString(),
-            ),
-            array_keys($this->array('secrets')),
-        );
+        return array_map($this->typedSecretAt(...), array_keys($this->array('secrets')));
+    }
+
+    private function typedSecretAt(int|string $index): TypedSecret
+    {
+        $name = $this->string("secrets.{$index}.name")->toString();
+        $value = $this->string("secrets.{$index}.value")->toString();
+
+        return new TypedSecret($name, $value);
     }
 }

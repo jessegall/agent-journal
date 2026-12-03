@@ -42,15 +42,17 @@ final readonly class RegisteredNavigation
             $owner->assertImplements($key, $className, $interface);
         }
 
+        $children = array_map(
+            fn (NavigationItem $child) => self::of($owner, $child),
+            $item->children,
+        );
+
         return new self(
             owner: $owner,
             navigationItem: $item,
             key: $key,
             routeName: $item->route,
-            children: array_map(
-                fn (NavigationItem $child) => self::of($owner, $child),
-                $item->children,
-            ),
+            children: $children,
         );
     }
 

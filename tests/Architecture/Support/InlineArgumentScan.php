@@ -20,8 +20,8 @@ use Tests\Support\ScanCache\FileScan;
 
 /**
  * The arguments of a file's calls that work something out inline: a call spread over several lines, a call that builds
- * a string from several values, or a call with arguments inside a call that is spread over several lines. A message an
- * exception's factory builds for new self() is that factory's own work and passes.
+ * a string from several values, or a call with arguments anywhere inside an argument of a call that is spread over
+ * several lines. A message an exception's factory builds for new self() is that factory's own work and passes.
  *
  * @implements FileScan<array{line: int, fault: string}>
  */
@@ -31,7 +31,7 @@ final readonly class InlineArgumentScan implements FileScan
 
     public function key(): string
     {
-        return 'inline-arguments-1';
+        return 'inline-arguments-2';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -53,8 +53,10 @@ final readonly class InlineArgumentScan implements FileScan
     {
         $found = [];
 
+        $exceptionFactories = self::exceptionFactoryCallsIn($statements);
+
         foreach (new NodeFinder()->findInstanceOf($statements, CallLike::class) as $call) {
-            if ($call->isFirstClassCallable() || self::buildsItself($call)) {
+            if ($call->isFirstClassCallable() || isset($exceptionFactories[spl_object_id($call)])) {
                 continue;
             }
 
@@ -84,7 +86,7 @@ final readonly class InlineArgumentScan implements FileScan
             return 'a call building a string from several values passed as an argument: name it as a private method';
         }
 
-        if ($isInSpreadCall && self::isCall($value) && ! $value->isFirstClassCallable() && $value->getArgs() !== []) {
+        if ($isInSpreadCall && self::holdsCallWithArguments($value)) {
             return 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method';
         }
 
@@ -160,12 +162,68 @@ final readonly class InlineArgumentScan implements FileScan
     }
 
     /**
-     * Whether the call is an exception factory's new self() or new static(), whose message it builds is its own work.
+     * The new self() and new static() calls of exception classes, whose message an exception's factory builds as its
+     * own work; any other class's new self() is checked like every call.
+     *
+     * @param  array<Node>  $statements
+     * @return array<int, true>
      */
-    private static function buildsItself(CallLike $call): bool
+    private static function exceptionFactoryCallsIn(array $statements): array
     {
-        return $call instanceof New_ && $call->class instanceof Node\Name
-            && in_array($call->class->toString(), ['self', 'static'], true);
+        $finder = new NodeFinder();
+        $calls = [];
+
+        foreach ($finder->findInstanceOf($statements, Node\Stmt\Class_::class) as $class) {
+            if (! self::isException($class)) {
+                continue;
+            }
+
+            foreach ($finder->findInstanceOf($class->stmts, New_::class) as $made) {
+                if ($made->class instanceof Node\Name && in_array($made->class->toString(), ['self', 'static'], true)) {
+                    $calls[spl_object_id($made)] = true;
+                }
+            }
+        }
+
+        return $calls;
+    }
+
+    private static function isException(Node\Stmt\Class_ $class): bool
+    {
+        $parent = $class->extends?->getLast() ?? '';
+
+        return str_ends_with($parent, 'Exception') || str_ends_with($parent, 'Error');
+    }
+
+    /**
+     * Whether the value holds a call with arguments anywhere inside it, such as 'load_'.str_replace('.', '_', $key) or
+     * a ternary choosing between two calls. A closure's body is its own work, and an array or a new object lists its
+     * values by name or place, so neither is searched.
+     */
+    private static function holdsCallWithArguments(Expr $value): bool
+    {
+        $isOwnWork = $value instanceof Expr\Closure || $value instanceof Expr\ArrowFunction;
+        $listsValues = $value instanceof Expr\Array_ || $value instanceof New_;
+
+        if ($isOwnWork || $listsValues || self::isConstant($value)) {
+            return false;
+        }
+
+        if ($value instanceof CallLike && ! $value->isFirstClassCallable() && $value->getArgs() !== []) {
+            return true;
+        }
+
+        foreach ($value->getSubNodeNames() as $name) {
+            foreach (is_array($value->{$name}) ? $value->{$name} : [$value->{$name}] as $child) {
+                $inner = $child instanceof Node\Arg ? $child->value : $child;
+
+                if ($inner instanceof Expr && self::holdsCallWithArguments($inner)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**

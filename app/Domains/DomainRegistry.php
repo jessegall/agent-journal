@@ -248,12 +248,14 @@ final readonly class DomainRegistry
         foreach ($this->all() as $entry) {
             $switchKey = self::switchKeyOf($entry->name);
 
+            $description = $entry->hasPages($files) ? self::PAGES_SWITCH_HINT : self::TOOLS_SWITCH_HINT;
+
             $groups[$entry->name] = ToggleGroup::make(
                 $switchKey,
                 $entry->name,
                 true,
                 [],
-                $entry->hasPages($files) ? self::PAGES_SWITCH_HINT : self::TOOLS_SWITCH_HINT,
+                $description,
             );
         }
 
@@ -298,9 +300,11 @@ final readonly class DomainRegistry
         }
 
         foreach ($entry->requires as $requiredClass) {
+            $requiredEntry = $domainsByName[DomainEntry::nameOf($requiredClass)];
+
             self::refuseCycleFrom(
                 $domainsByName,
-                $domainsByName[DomainEntry::nameOf($requiredClass)],
+                $requiredEntry,
                 [...$path, $entry->name],
             );
         }

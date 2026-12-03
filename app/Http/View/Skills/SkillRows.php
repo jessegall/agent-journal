@@ -46,12 +46,14 @@ final readonly class SkillRows
 
         $source = $this->sourceOf($entry);
 
+        $isOn = $isAlwaysOn || ! in_array($entry->key->key, $disabled, true);
+
         return new SkillRow(
             $entry->key->key,
             $entry->description,
             $source,
             $profileCount,
-            $isAlwaysOn || ! in_array($entry->key->key, $disabled, true),
+            $isOn,
             $isAlwaysOn,
         );
     }

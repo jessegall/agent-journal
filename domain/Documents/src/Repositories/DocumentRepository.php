@@ -91,10 +91,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
             )
             ->when(
                 $filters->searches() && ! $filters->revisions,
-                fn (Builder $query) => $query->whereIn(
-                    'current_revision_id',
-                    DocumentRevision::query()->closed()->matchingText($words->get())->keys(),
-                ),
+                fn (Builder $query) => self::whereCurrentRevisionMatches($query, $words->get()),
             );
     }
 
@@ -190,5 +187,17 @@ final readonly class DocumentRepository implements DocumentResolverContract
         }
 
         return $documents->whereKey($reference)->firstOr(DocumentMissing::throwing()->identified($reference));
+    }
+
+    /**
+     * Only the documents whose current revision is closed and holds the words.
+     *
+     * @param  Builder<Document>  $documents
+     */
+    private static function whereCurrentRevisionMatches(Builder $documents, string $words): void
+    {
+        $revisionIds = DocumentRevision::query()->closed()->matchingText($words)->keys();
+
+        $documents->whereIn('current_revision_id', $revisionIds);
     }
 }

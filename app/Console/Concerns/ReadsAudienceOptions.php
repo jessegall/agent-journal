@@ -7,12 +7,24 @@ namespace App\Console\Concerns;
 use Illuminate\Console\Command;
 
 /**
- * Reads the --conditions option and the audience flags a skill write takes.
+ * Reads the --body and --conditions options and the audience flags a skill write takes.
  *
  * @mixin Command
  */
 trait ReadsAudienceOptions
 {
+    /**
+     * The --body option: the Markdown body, or - for standard input; none when the command was given no body.
+     */
+    private function bodyOption(): string|null
+    {
+        if ($this->option('body') === null) {
+            return null;
+        }
+
+        return (string) $this->option('body');
+    }
+
     private function conditionsOption(): string|null
     {
         if ($this->option('conditions') === null) {

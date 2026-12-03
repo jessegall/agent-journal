@@ -31,8 +31,10 @@ final class ProjectWorktreeList extends Data
      */
     public static function of(LengthAwarePaginator $page): self
     {
+        $worktrees = array_map(ProjectWorktreeRow::of(...), array_values($page->items()));
+
         return new self(
-            array_map(ProjectWorktreeRow::of(...), array_values($page->items())),
+            $worktrees,
             $page->currentPage(),
             $page->lastPage(),
         );

@@ -31,12 +31,28 @@ final class ShareRuntimeData extends Resource
     {
         $endpoint = $share->newestRunningEndpoint();
 
+        $isOffline = ! ShareInstallation::hasLiveRun();
+        $endpointVersion = $endpoint->map(self::endpointVersionOf(...))->getOrElse(null);
+
+        $lastHealthAt = $endpoint->map(self::lastHealthAtOf(...))->getOrElse(null);
+
+        $isHealthy = $endpoint->map(fn (ShareGatewayEndpoint $running) => $running->isHealthy())->getOrElse(false);
+
         return new self(
-            ! ShareInstallation::hasLiveRun(),
-            $endpoint->map(fn (ShareGatewayEndpoint $running) => $running->endpoint_version)->getOrElse(null),
-            $endpoint->map(fn (ShareGatewayEndpoint $running) => $running->last_health_at?->toIso8601String())
-                ->getOrElse(null),
-            $endpoint->map(fn (ShareGatewayEndpoint $running) => $running->isHealthy())->getOrElse(false),
+            $isOffline,
+            $endpointVersion,
+            $lastHealthAt,
+            $isHealthy,
         );
+    }
+
+    private static function endpointVersionOf(ShareGatewayEndpoint $running): int
+    {
+        return $running->endpoint_version;
+    }
+
+    private static function lastHealthAtOf(ShareGatewayEndpoint $running): string|null
+    {
+        return $running->last_health_at?->toIso8601String();
     }
 }

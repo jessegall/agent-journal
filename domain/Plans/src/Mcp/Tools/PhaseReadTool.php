@@ -44,14 +44,18 @@ final class PhaseReadTool extends JournalReadTool
         $next = $offset + PlanRepository::TASKS_PER_READ;
         $position = new Continuation($this->name(), $phase->id, [], $next, revision: $phase->revision);
 
-        return ToolResult::succeeded([
+        $responseFields = [
             'phase_id' => $phase->id,
             'plan_id' => $phase->planId,
             'number' => $phase->number,
             'title' => $phase->title,
             'revision' => $phase->revision,
             'task_ids' => array_slice($phase->taskIds, $offset, PlanRepository::TASKS_PER_READ),
-        ], $next < count($phase->taskIds) ? [$this->continuations->link($position, 'phase_id')] : []);
+        ];
+
+        $nextActions = $next < count($phase->taskIds) ? [$this->continuations->link($position, 'phase_id')] : [];
+
+        return ToolResult::succeeded($responseFields, $nextActions);
     }
 
     private function offset(string $cursor, string $phaseId, int $revision): int

@@ -161,11 +161,13 @@ final readonly class SearchStates
         $successor = $position->successor;
         $handle = $this->handleOf($owner, $searchId, $positionId);
 
+        $successorHandle = $successor === null ? null : $this->handleOf($owner, $searchId, $successor);
+
         return new SearchPosition(
             $handle,
             $position->state,
             $position->page,
-            $successor === null ? null : $this->handleOf($owner, $searchId, $successor),
+            $successorHandle,
         );
     }
 
@@ -176,8 +178,10 @@ final readonly class SearchStates
     {
         $active = $this->cache->get(self::principalKey($owner), []);
 
+        $activeStates = is_array($active) ? $active : [];
+
         $live = array_filter(
-            is_array($active) ? $active : [],
+            $activeStates,
             fn (mixed $id) => is_string($id) && $this->cache->has(self::searchKey($id)),
         );
 

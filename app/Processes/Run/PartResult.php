@@ -76,8 +76,10 @@ final readonly class PartResult
      */
     public static function fromAnswer(array $answer): self
     {
+        $partResultType = PartResultType::from($answer['type']);
+
         return new self(
-            PartResultType::from($answer['type']),
+            $partResultType,
             $answer['outcome'],
             $answer['receipt_id'],
             $answer['problems'],

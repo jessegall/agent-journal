@@ -49,16 +49,21 @@ final readonly class DocumentRecordRead
         $editing = $this->drafts->stateOf($number);
         $actions = $this->menus->onRecord(DocumentsDomain::DOCUMENT_ACTIONS, (string) $number);
 
+        $shownText = $tab === 'text' ? $this->textOf($document, $input, $feedback) : null;
+        $shownHistory = $tab === 'history' ? $this->documents->revisions($number, 1) : null;
+        $shownLinks = $tab === 'links' ? $this->documents->links($number) : null;
+        $shownDetails = $tab === 'details' ? $this->documents->inspect($number) : null;
+
         return new DocumentRecordView(
             $document,
             $editing,
             $actions,
             $feedback,
             $tab,
-            $tab === 'text' ? $this->textOf($document, $input, $feedback) : null,
-            $tab === 'history' ? $this->documents->revisions($number, 1) : null,
-            $tab === 'links' ? $this->documents->links($number) : null,
-            $tab === 'details' ? $this->documents->inspect($number) : null,
+            $shownText,
+            $shownHistory,
+            $shownLinks,
+            $shownDetails,
         );
     }
 

@@ -38,10 +38,12 @@ final readonly class RegisteredLoader
         $key = $owner->fullKey('loader', $loader->name);
         $types = $owner->typesOfLoader($key, $loader->reader);
 
+        $prop = 'load_'.str_replace(['.', '-'], '_', $key);
+
         return new self(
             owner: $owner,
             key: $key,
-            prop: 'load_'.str_replace(['.', '-'], '_', $key),
+            prop: $prop,
             reader: $loader->reader,
             inputClass: $types->input,
             answerClass: $types->answer,

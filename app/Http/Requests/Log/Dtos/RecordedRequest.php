@@ -48,18 +48,26 @@ final class RecordedRequest extends Dto
     ): self {
         $contentType = $response->headers->get('Content-Type');
 
+        $method = $request->method();
+        $path = $mask->path('/'.ltrim($request->path(), '/'));
+        $routeName = self::routeNameOf($request);
+        $status = $response->getStatusCode();
+        $requestHeaders = $mask->headers($request->headers->all());
+        $requestBody = self::requestBodyOf($request, $mask, $bodyLimit);
+        $responseBody = self::responseBodyOf($response, $contentType, $mask, $bodyLimit);
+
         return new self(
-            $request->method(),
-            $mask->path('/'.ltrim($request->path(), '/')),
-            self::routeNameOf($request),
-            $response->getStatusCode(),
+            $method,
+            $path,
+            $routeName,
+            $status,
             $durationMs,
             $reads,
             $actor,
-            $mask->headers($request->headers->all()),
-            self::requestBodyOf($request, $mask, $bodyLimit),
+            $requestHeaders,
+            $requestBody,
             $contentType,
-            self::responseBodyOf($response, $contentType, $mask, $bodyLimit),
+            $responseBody,
         );
     }
 

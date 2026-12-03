@@ -61,10 +61,12 @@ final class RunWindowResolver extends Resolver
             return [$part->id => $outputs];
         })->all();
 
+        $problems = $parts->mapWithKeys(fn (PartRun $part) => [$part->id => $this->problemsOf($part)])->all();
+
         return new RunWindowData(
             $snapshot,
             $partOutputs,
-            $parts->mapWithKeys(fn (PartRun $part) => [$part->id => $this->problemsOf($part)])->all(),
+            $problems,
             $run->stop_reason,
         );
     }

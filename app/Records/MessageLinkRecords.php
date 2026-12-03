@@ -54,10 +54,12 @@ final readonly class MessageLinkRecords implements RecordProvider
 
     protected function cardOf(Model $record): RecordCard
     {
+        $title = strtok($record->body, "\n") ?: $record->body;
+
         return $this->numberedCard(
             $record,
             "message {$record->number}",
-            strtok($record->body, "\n") ?: $record->body,
+            $title,
             null,
         );
     }

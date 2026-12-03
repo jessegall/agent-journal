@@ -108,9 +108,11 @@ final readonly class ProjectFolderService
     ): Data {
         $this->docker->buildImage(new DockerfileImage(self::MANAGER_IMAGE, $this->dockerfile));
 
+        $containerName = 'journal-project-manager-'.strtolower((string) Str::ulid());
+
         $container = $this->docker->startContainer(new ContainerStart(
             self::MANAGER_IMAGE,
-            'journal-project-manager-'.strtolower((string) Str::ulid()),
+            $containerName,
             $command,
             ['EXPORT_ROOT' => $target],
             mounts: [new Mount($source, $target, false)],

@@ -30,9 +30,12 @@ final class TaskWaitsData extends Data
 
     public static function ofWaits(TaskWaits $waits, ActorNames $names): self
     {
+        $waitsFor = array_map(fn (TaskWaitLink $link) => TaskWaitItemData::ofLink($link, $names), $waits->waitsFor);
+        $holdsUp = array_map(fn (TaskWaitLink $link) => TaskWaitItemData::ofLink($link, $names), $waits->holdsUp);
+
         return new self(
-            array_map(fn (TaskWaitLink $link) => TaskWaitItemData::ofLink($link, $names), $waits->waitsFor),
-            array_map(fn (TaskWaitLink $link) => TaskWaitItemData::ofLink($link, $names), $waits->holdsUp),
+            $waitsFor,
+            $holdsUp,
         );
     }
 }

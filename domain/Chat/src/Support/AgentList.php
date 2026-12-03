@@ -143,11 +143,15 @@ final readonly class AgentList
         return array_map(function (HomeAgent $agent) use ($byAgent, $unread, $waiting): AgentOptionData {
             $row = $byAgent[$agent->agentId];
 
+            $unreadCount = $row->inboxId === null ? 0 : $unread[$row->inboxId] ?? 0;
+            $lastActiveAt = $row->lastActiveAt === null ? null : CarbonImmutable::parse($row->lastActiveAt);
+            $waitsOnYou = $row->inboxId !== null && in_array($row->inboxId, $waiting, true);
+
             $activity = new AgentChatSummary(
                 $row->inboxId,
-                $row->inboxId === null ? 0 : $unread[$row->inboxId] ?? 0,
-                $row->lastActiveAt === null ? null : CarbonImmutable::parse($row->lastActiveAt),
-                $row->inboxId !== null && in_array($row->inboxId, $waiting, true),
+                $unreadCount,
+                $lastActiveAt,
+                $waitsOnYou,
             );
 
             return AgentOptionData::fromAgentOption($agent, $activity, $this->projects->scratchFolderDescription());
@@ -189,10 +193,13 @@ final readonly class AgentList
             $inboxId = $agent->getRawOriginal('inbox_id');
             $activity = $agent->getRawOriginal('last_active_at');
 
+            $knownInboxId = is_string($inboxId) ? $inboxId : null;
+            $lastActivity = is_string($activity) ? $activity : null;
+
             return new RankedAgent(
                 $agent->id,
-                is_string($inboxId) ? $inboxId : null,
-                is_string($activity) ? $activity : null,
+                $knownInboxId,
+                $lastActivity,
             );
         });
 

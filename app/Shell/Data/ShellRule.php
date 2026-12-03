@@ -74,16 +74,20 @@ final class ShellRule extends Data
             throw ShellRuleInvalid::contractMissing($id);
         }
 
+        $scope = RuleScope::core();
+        $outputRequirement = $purpose->outputRequirement();
+        $binding = self::usualBinding($program);
+
         return new self(
             $id,
-            RuleScope::core(),
+            $scope,
             $program,
             $subcommands,
             $arguments,
             $classes,
             $purpose,
-            $purpose->outputRequirement(),
-            self::usualBinding($program),
+            $outputRequirement,
+            $binding,
             1,
             [],
         );

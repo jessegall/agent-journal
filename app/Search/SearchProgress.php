@@ -130,8 +130,10 @@ final class SearchProgress
             $sources[$progress->sourceKey] = $progress;
         }
 
+        $words = SearchWords::fromInput($stored->words);
+
         return new self(
-            SearchWords::fromInput($stored->words),
+            $words,
             $stored->within,
             $stored->limit,
             $sources,

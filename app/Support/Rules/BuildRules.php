@@ -31,12 +31,15 @@ final readonly class BuildRules
 
         $build = ShellClassSet::of(ShellClass::Build, ShellClass::Read, ShellClass::Write);
 
+        $program = new ProgramSpellings('vite');
+        $withOptions = ArgumentGrammar::none()->withOptions($modeOption);
+
         return [
             $this->build(
                 'core.vite.build',
-                new ProgramSpellings('vite'),
+                $program,
                 ['build'],
-                ArgumentGrammar::none()->withOptions($modeOption),
+                $withOptions,
                 $build,
                 ToolType::ViteBuild,
             ),

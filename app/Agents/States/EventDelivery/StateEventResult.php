@@ -55,9 +55,12 @@ final readonly class StateEventResult
      */
     public static function fromMoment(FrameMoment $moment): self
     {
+        $frame = $moment->frame->record();
+        $method = $moment->frame->momentMethod($moment->moment);
+
         return new self(
-            $moment->frame->record(),
-            $moment->frame->momentMethod($moment->moment),
+            $frame,
+            $method,
             $moment->effects(),
         );
     }

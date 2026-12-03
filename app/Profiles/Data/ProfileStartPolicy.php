@@ -58,18 +58,24 @@ final class ProfileStartPolicy extends Data
         string $configurationDigest,
         AgentImage $image,
     ): self {
+        $access = $type->defaultAccess();
+        $stopConditions = StopConditions::from(['conditions' => $type->defaultStopConditions()]);
+        $execution = self::defaultExecution($type, $image);
+
+        $provenance = ProfileProvenance::from([
+            'configuration_digest' => $configurationDigest,
+            'origins' => array_map(fn (string $field) => FieldOrigin::from([
+                'field' => $field,
+                'origin' => PolicyOriginType::GlobalDefault,
+            ]), self::FIELDS),
+        ]);
+
         return new self(
             $preferredDriver,
-            $type->defaultAccess(),
-            StopConditions::from(['conditions' => $type->defaultStopConditions()]),
-            self::defaultExecution($type, $image),
-            ProfileProvenance::from([
-                'configuration_digest' => $configurationDigest,
-                'origins' => array_map(fn (string $field) => FieldOrigin::from([
-                    'field' => $field,
-                    'origin' => PolicyOriginType::GlobalDefault,
-                ]), self::FIELDS),
-            ]),
+            $access,
+            $stopConditions,
+            $execution,
+            $provenance,
         );
     }
 

@@ -34,8 +34,10 @@ final class TurnRequest extends Data
      */
     public static function forSession(AgentSession $session, string $prompt, array $originKeys): self
     {
+        $requestId = strtolower((string) Str::ulid());
+
         return new self(
-            strtolower((string) Str::ulid()),
+            $requestId,
             $session->agent_id,
             $session->id,
             1,

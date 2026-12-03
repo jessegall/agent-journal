@@ -40,14 +40,18 @@ final readonly class ActivityProjection
 
         $lifecycle = $this->lifecycleOf($part->lifecycle);
 
+        $elapsedSeconds = $started === null ? 0 : (int) abs($until->diffInSeconds($started));
+        $lastActivityAt = $newest === null ? '' : $newest->captured_at->toIso8601String();
+        $latestLine = $newest === null ? null : $this->latestLineOf($newest);
+
         return new PartActivity(
             $part->id,
             $part->operation,
             $lifecycle,
-            $started === null ? 0 : (int) abs($until->diffInSeconds($started)),
+            $elapsedSeconds,
             $part->stream_offsets,
-            $newest === null ? '' : $newest->captured_at->toIso8601String(),
-            $newest === null ? null : $this->latestLineOf($newest),
+            $lastActivityAt,
+            $latestLine,
         );
     }
 

@@ -54,6 +54,12 @@ final class PartSnapshotData extends Resource
         $end = $part->end->hasStatus() ? "{$part->end_type->value} {$part->end_code}" : $part->end_type->value;
         $problems = $result === null ? [] : $result->problems->items();
 
+        $readerRevisionId = $position?->reader_revision_id;
+        $reading = $position === null ? 'no reader' : $position->interpretation->value;
+        $resultId = $result?->id;
+        $outcome = $result?->outcome->value;
+        $problemCodes = array_map(fn (OutputProblem $problem) => $problem->code->value, $problems);
+
         return new self(
             $part->id,
             $part->operation,
@@ -63,11 +69,11 @@ final class PartSnapshotData extends Resource
             $activity->elapsedSeconds,
             $activity->bytes,
             $activity->latestLine,
-            $position?->reader_revision_id,
-            $position === null ? 'no reader' : $position->interpretation->value,
-            $result?->id,
-            $result?->outcome->value,
-            array_map(fn (OutputProblem $problem) => $problem->code->value, $problems),
+            $readerRevisionId,
+            $reading,
+            $resultId,
+            $outcome,
+            $problemCodes,
             $receiptId,
         );
     }

@@ -67,9 +67,12 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
 
         $budget->chargeText($bytes);
 
+        $card = $document->shareCard();
+        $revisionBody = (string) DocumentRevision::query()->whereKey($revisionId)->value('body');
+
         return new SharedContent(
-            $document->shareCard(),
-            (string) DocumentRevision::query()->whereKey($revisionId)->value('body'),
+            $card,
+            $revisionBody,
         );
     }
 

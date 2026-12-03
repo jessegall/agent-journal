@@ -170,9 +170,11 @@ final readonly class AccountSignInService
         $image = $this->images->prepare($driver);
         $this->docker->buildImage($image);
 
+        $containerName = 'journal-sign-in-'.Str::lower($attempt->id);
+
         return $this->docker->startContainer(new ContainerStart(
             $image->name(),
-            'journal-sign-in-'.Str::lower($attempt->id),
+            $containerName,
             $protocol->command(),
             [],
             [],

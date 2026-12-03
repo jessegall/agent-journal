@@ -38,12 +38,14 @@ final class StackInspection extends Resource
     {
         $top = $stack->top();
 
+        $frames = array_map(fn (Frame $frame) => InspectedFrame::fromFrame($frame, $top), $stack->frames());
+
         return new self(
             $row->agent_id,
             $row->session_id,
             $row->status,
             $row->version,
-            array_map(fn (Frame $frame) => InspectedFrame::fromFrame($frame, $top), $stack->frames()),
+            $frames,
             $lastCall,
         );
     }

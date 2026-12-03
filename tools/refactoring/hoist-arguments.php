@@ -6,7 +6,8 @@ declare(strict_types=1);
  * Moves the inline arguments the inline argument check finds into local variables just before their statement, named
  * after the parameter they fill. A move that would change what runs, or one with no good name, is listed instead.
  *
- *   php tools/refactoring/hoist-arguments.php [--apply] <file or folder>...
+ *   php tools/refactoring/hoist-arguments.php [--apply] [--names=<file>] <file or folder>...
+ *       --names reads lines of "<file>:<line> <name>": the name an argument on that line takes before any other.
  */
 
 require_once __DIR__.'/../../vendor/autoload.php';
@@ -124,13 +125,14 @@ const PASS_LIMIT = 8;
 const LINE_LIMIT = 120;
 
 $isApplying = in_array('--apply', $argv, true);
+$chosenNames = chosenNamesIn($argv);
 $paths = array_values(array_filter(array_slice($argv, 1), fn (string $argument) => ! str_starts_with($argument, '--')));
 $moved = 0;
 $listed = [];
 
 foreach (phpFilesIn($paths) as $file) {
     for ($pass = 0; $pass < PASS_LIMIT; $pass++) {
-        [$changed, $skipped, $count] = hoistIn($file, (string) file_get_contents($file));
+        [$changed, $skipped, $count] = hoistIn($file, (string) file_get_contents($file), $chosenNames);
         $listed[$file] = $skipped;
         $moved += $count;
 
@@ -150,6 +152,31 @@ foreach ($listed as $file => $skipped) {
 
 $listedCount = array_sum(array_map('count', $listed));
 echo ($isApplying ? 'moved ' : 'would move ')."{$moved} arguments; {$listedCount} listed to fix by hand\n";
+
+/**
+ * The names chosen by hand, by file and line, from the file --names gives.
+ *
+ * @param  list<string>  $arguments
+ * @return array<string, string>
+ */
+function chosenNamesIn(array $arguments): array
+{
+    $option = array_values(array_filter($arguments, fn (string $argument) => str_starts_with($argument, '--names=')));
+
+    if ($option === []) {
+        return [];
+    }
+
+    $names = [];
+    $lines = file(substr($option[0], strlen('--names=')), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+
+    foreach ($lines as $line) {
+        [$place, $name] = preg_split('/\s+/', trim($line), 2) + [1 => ''];
+        $names[$place] = $name;
+    }
+
+    return $names;
+}
 
 /**
  * @param  list<string>  $paths
@@ -186,7 +213,10 @@ function phpFilesIn(array $paths): array
  *
  * @return array{string, list<string>, int}
  */
-function hoistIn(string $file, string $code): array
+/**
+ * @param  array<string, string>  $chosenNames
+ */
+function hoistIn(string $file, string $code, array $chosenNames = []): array
 {
     $statements = ParsedFile::fromCode($file, $code)->statements;
 
@@ -212,10 +242,15 @@ function hoistIn(string $file, string $code): array
                 [],
             ]
             : unsafeReason($argument, $statement, $byStatement);
-        $names = $reason === null ? namesFor([...$earlier, $argument], $function, $taken) : null;
+        $names = $reason === null ? namesFor([
+            ...$earlier,
+            $argument,
+        ], $function, $taken, chosenFor($file, $chosenNames)) : null;
 
         if ($reason !== null || $names === null) {
-            $skipped[] = $argument->getStartLine()."\t".($reason ?? 'no good name')."\t".$each['fault'];
+            $call = $argument->getAttribute('parent');
+            $wanted = $call instanceof CallLike ? parameterNameOf($argument, $call) : null;
+            $skipped[] = $argument->getStartLine()."\t".($reason ?? 'no good name (parameter: '.($wanted ?? 'unknown').')')."\t".$each['fault'];
 
             continue;
         }
@@ -435,19 +470,41 @@ function isPure(Node $node): bool
 }
 
 /**
+ * The names chosen by hand for the file, by line.
+ *
+ * @param  array<string, string>  $chosenNames
+ * @return array<int, string>
+ */
+function chosenFor(string $file, array $chosenNames): array
+{
+    $chosen = [];
+
+    foreach ($chosenNames as $place => $name) {
+        [$path, $line] = explode(':', $place) + [1 => '0'];
+
+        if (str_ends_with($file, $path)) {
+            $chosen[(int) $line] = $name;
+        }
+    }
+
+    return $chosen;
+}
+
+/**
  * A name for each argument in order, none taken twice, or null when one of them has no good name.
  *
  * @param  list<Arg>  $arguments
  * @param  array<int, array<string, true>>  $taken
+ * @param  array<int, string>  $chosen  a name chosen by hand for the argument on each line
  * @return list<string>|null
  */
-function namesFor(array $arguments, FunctionLike $function, array $taken): array|null
+function namesFor(array $arguments, FunctionLike $function, array $taken, array $chosen = []): array|null
 {
     $names = [];
 
     foreach ($arguments as $argument) {
         $call = $argument->getAttribute('parent');
-        $name = $call instanceof CallLike ? nameFor($argument, $call, $function, $taken) : null;
+        $name = $chosen[$argument->getStartLine()] ?? ($call instanceof CallLike ? nameFor($argument, $call, $function, $taken) : null);
 
         if ($name === null) {
             return null;

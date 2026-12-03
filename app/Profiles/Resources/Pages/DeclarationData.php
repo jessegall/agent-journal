@@ -62,17 +62,25 @@ final class DeclarationData extends Resource
 
         $examples = array_map(fn (RuleExample $example) => $example->label(), $revision->examples->items());
 
+        $operation = $rule->operation();
+        $owner = $rule->scope->name();
+        $purpose = $rule->purpose->label();
+        $classes = $rule->classes->values();
+        $addedClasses = $rule->classes->missingFrom($active)->values();
+        $removedClasses = $active->missingFrom($rule->classes)->values();
+        $binding = $rule->binding->type->value.' '.implode(', ', $rule->binding->locations);
+
         return new self(
             $revision->revision,
-            $rule->operation(),
+            $operation,
             $rule->program->spellings,
-            $rule->scope->name(),
-            $rule->purpose->label(),
+            $owner,
+            $purpose,
             $rule->outputRequirement->value,
-            $rule->classes->values(),
-            $rule->classes->missingFrom($active)->values(),
-            $active->missingFrom($rule->classes)->values(),
-            $rule->binding->type->value.' '.implode(', ', $rule->binding->locations),
+            $classes,
+            $addedClasses,
+            $removedClasses,
+            $binding,
             $replaces,
             $contract,
             $examples,

@@ -133,16 +133,17 @@ final class ReadsServiceProvider extends ServiceProvider
 
         self::$countedConnections[$connection] = true;
 
-        $connection->beforeExecuting(
-            static fn (
-                string $query,
-                array $bindings,
-                Connection $on,
-            ) => ReadMeter::ofCurrentScope()->recordQuery(
-                (string) $on->getName(),
-                ! self::doesOnlyRead($query),
-            ),
-        );
+        $connection->beforeExecuting(self::recordQuery(...));
+    }
+
+    /**
+     * @param  array<mixed>  $bindings
+     */
+    private static function recordQuery(string $query, array $bindings, Connection $on): void
+    {
+        $isWrite = ! self::doesOnlyRead($query);
+
+        ReadMeter::ofCurrentScope()->recordQuery((string) $on->getName(), $isWrite);
     }
 
     /**

@@ -32,11 +32,14 @@ final class ProblemView extends Dto
         $severity = ProblemSeverity::tryFrom($request->string('problemSeverity')->toString());
         $list = $section->value.':'.($severity->value ?? 'all');
 
+        $page = ProblemPage::fromCursor($list, $request->string('problemCursor')->toString(), $viewer);
+        $readKey = $request->string('problemReadKey')->limit(self::READ_KEY_MAXIMUM, '')->toString();
+
         return new self(
             $section,
             $severity,
-            ProblemPage::fromCursor($list, $request->string('problemCursor')->toString(), $viewer),
-            $request->string('problemReadKey')->limit(self::READ_KEY_MAXIMUM, '')->toString(),
+            $page,
+            $readKey,
         );
     }
 }

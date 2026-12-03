@@ -49,10 +49,7 @@ final class SkillsServiceProvider extends ServiceProvider
             fn (Application $app) => $app->make(SkillContextReader::class)->current(),
         );
 
-        $this->app->bind(SkillTables::class, fn (Application $app) => new SkillTables(
-            $app->make(DatabaseManager::class)->connection()->getSchemaBuilder(),
-            ['skills', 'skill_revisions', 'skill_requests', 'skill_generations', 'disabled_skills', 'profile_skills'],
-        ));
+        $this->app->bind(SkillTables::class, $this->skillTables(...));
 
         $this->app->scoped(SkillRepositoryContract::class, $this->skillRepository(...));
     }
@@ -90,5 +87,15 @@ final class SkillsServiceProvider extends ServiceProvider
         $stored = $app->make(StoredSkillSource::class);
 
         return SkillCatalogue::build($registry, $app, $renderer, $conditions, $stored);
+    }
+
+    private function skillTables(Application $app): SkillTables
+    {
+        $schema = $app->make(DatabaseManager::class)->connection()->getSchemaBuilder();
+
+        return new SkillTables(
+            $schema,
+            ['skills', 'skill_revisions', 'skill_requests', 'skill_generations', 'disabled_skills', 'profile_skills'],
+        );
     }
 }

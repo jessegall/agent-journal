@@ -46,8 +46,10 @@ final readonly class OpenSubagentSessionHandler implements CommandHandler
     {
         $policy = $job->admitted_policy;
 
+        $agent = Agent::findWithId($job->child_agent_id)->get();
+
         return $this->sessions->start(
-            Agent::findWithId($job->child_agent_id)->get(),
+            $agent,
             $policy->driver,
             $policy->accountId,
             $policy->model,

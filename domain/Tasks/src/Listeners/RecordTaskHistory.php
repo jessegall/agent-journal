@@ -28,10 +28,12 @@ final readonly class RecordTaskHistory implements Listener
         $task = Task::query()->whereKey($event->taskId)->sole();
         $actor = $event instanceof TaskStarted ? $event->actor : $this->actors->actor();
 
+        $currentRun = $task->run_number === 0 ? null : TaskRun::findForTask($task, $task->run_number);
+
         TaskHistoryEntry::create(
             $event->historyEntryId,
             $task,
-            $task->run_number === 0 ? null : TaskRun::findForTask($task, $task->run_number),
+            $currentRun,
             $actor,
             $event->previousState,
             $task->stateText,

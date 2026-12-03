@@ -27,13 +27,16 @@ final class PhaseTaskData extends Data
 
     public static function ofSummary(TaskSummary $summary, bool $waits): self
     {
+        $stateLabel = $summary->status->standingWord();
+        $url = route('tasks.task', ['task' => $summary->number], false);
+
         return new self(
             (string) $summary->number,
             $summary->title,
             $summary->status,
-            $summary->status->standingWord(),
+            $stateLabel,
             $waits,
-            route('tasks.task', ['task' => $summary->number], false),
+            $url,
         );
     }
 }

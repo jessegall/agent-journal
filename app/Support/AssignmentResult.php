@@ -49,10 +49,14 @@ final readonly class AssignmentResult
      */
     public static function combined(array $batches): self
     {
+        $outcomes = array_merge(...array_map(fn (self $assignmentBatch) => $assignmentBatch->outcomes, $batches));
+        $changes = array_merge(...array_map(fn (self $assignmentBatch) => $assignmentBatch->changes, $batches));
+        $requests = array_merge(...array_map(fn (self $assignmentBatch) => $assignmentBatch->requests, $batches));
+
         return new self(
-            array_merge(...array_map(fn (self $assignmentBatch) => $assignmentBatch->outcomes, $batches)),
-            array_merge(...array_map(fn (self $assignmentBatch) => $assignmentBatch->changes, $batches)),
-            array_merge(...array_map(fn (self $assignmentBatch) => $assignmentBatch->requests, $batches)),
+            $outcomes,
+            $changes,
+            $requests,
         );
     }
 

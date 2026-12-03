@@ -28,10 +28,13 @@ final class RequestLogFilter extends Dto
 
     public static function of(RequestLogPageInput $input): self
     {
+        $method = $input->method === null ? null : strtoupper($input->method);
+        $search = $input->search === null || trim($input->search) === '' ? null : trim($input->search);
+
         return new self(
             $input->statusClass,
-            $input->method === null ? null : strtoupper($input->method),
-            $input->search === null || trim($input->search) === '' ? null : trim($input->search),
+            $method,
+            $search,
             $input->actorType,
             $input->isSlowOnly,
         );

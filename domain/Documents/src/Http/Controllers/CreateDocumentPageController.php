@@ -24,13 +24,14 @@ final readonly class CreateDocumentPageController
         Redirector $redirect,
     ): RedirectResponse {
         $about = $request->about($records);
+        $ownerKey = $destination->ownerFor($request->chosenProject())->key();
 
         $created = $commands->run(
             new CreateDocumentCommand(
                 $request->title(),
                 $request->abstract(),
                 $request->body(),
-                $destination->ownerFor($request->chosenProject())->key(),
+                $ownerKey,
                 $about,
             ),
         );

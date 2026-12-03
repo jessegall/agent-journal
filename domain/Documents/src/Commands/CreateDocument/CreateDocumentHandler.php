@@ -31,11 +31,13 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
         $title = trim($command->title);
         $abstract = trim($command->abstract);
 
+        $publishedBody = MarkdownCheck::publication($body)->text;
+
         $documentRevision = DocumentRevision::create(
             $document,
             $title,
             $abstract,
-            MarkdownCheck::publication($body)->text,
+            $publishedBody,
             $actor->actorType(),
             $actor->actorId(),
         );

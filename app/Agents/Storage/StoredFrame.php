@@ -43,12 +43,14 @@ final class StoredFrame extends Data
     {
         $subject = $record->subject;
 
+        $storedSubject = $subject === NoSubject::None ? null : StoredSubject::fromSubjectReference($subject);
+
         return new self(
             $record->id,
             $record->typeKey,
             $record->schemaVersion,
             $record->isBottom,
-            $subject === NoSubject::None ? null : StoredSubject::fromSubjectReference($subject),
+            $storedSubject,
             $record->enteredAt,
             $record->values,
         );

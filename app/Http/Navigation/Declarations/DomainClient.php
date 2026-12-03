@@ -104,9 +104,11 @@ final readonly class DomainClient
         array $types = [],
         array $loaders = [],
     ): self {
+        $kebab = Str::kebab($name);
+
         return new self(
             name: $name,
-            key: Str::kebab($name),
+            key: $kebab,
             namespace: $namespace,
             scriptFolder: $scriptFolder,
             navigation: $navigation,

@@ -30,12 +30,14 @@ final class ShareCandidateData extends Data
     {
         $card = $candidate->card;
 
+        $isShared = $candidate->isApprovedAmong($approvedLinkIds);
+
         return new self(
             $card->record->type,
             $card->record->id,
             $card->title,
             $card->publicationVersion,
-            $candidate->isApprovedAmong($approvedLinkIds),
+            $isShared,
         );
     }
 }

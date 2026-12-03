@@ -57,12 +57,15 @@ final readonly class TextChunk
                 $part = mb_strcut($rest, 0, $room, self::ENCODING);
                 $parts[] = $part;
 
+                $chunkText = implode("\n", $parts);
+                $nextCharacterIndex = $character + mb_strlen($part, self::ENCODING);
+
                 return new self(
-                    implode("\n", $parts),
+                    $chunkText,
                     $lineStart,
                     $characterStart,
                     $line,
-                    $character + mb_strlen($part, self::ENCODING),
+                    $nextCharacterIndex,
                     true,
                 );
             }

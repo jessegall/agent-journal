@@ -27,10 +27,12 @@ final class RecordHolder extends Data
      */
     public static function of(RecordIdentity $record, Option $holder): self
     {
+        $orElse = $holder->map(AssignmentData::ofHolder(...))->getOrElse(Optional::create());
+
         return new self(
             $record->type,
             $record->id,
-            $holder->map(AssignmentData::ofHolder(...))->getOrElse(Optional::create()),
+            $orElse,
         );
     }
 }

@@ -36,9 +36,16 @@ final class AssignmentResultData extends Data
 
     public static function of(AssignmentResult $change, AssignmentHolders $holders): self
     {
+        $outcomes = array_map(
+            fn (AssignmentOutcome $outcome) => self::outcomeData($outcome, $holders),
+            $change->outcomes,
+        );
+
+        $changed = count($change->changes);
+
         return new self(
-            array_map(fn (AssignmentOutcome $outcome) => self::outcomeData($outcome, $holders), $change->outcomes),
-            count($change->changes),
+            $outcomes,
+            $changed,
         );
     }
 

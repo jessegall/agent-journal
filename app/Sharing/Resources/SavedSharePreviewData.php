@@ -31,10 +31,12 @@ final class SavedSharePreviewData extends Resource
 
     public static function fromPreview(SharePreview $preview): self
     {
+        $selectedIds = array_map(fn (ShareSelectedTarget $target) => $target->record->id, $preview->selection->items());
+
         return new self(
             $preview->id,
             $preview->checksum,
-            array_map(fn (ShareSelectedTarget $target) => $target->record->id, $preview->selection->items()),
+            $selectedIds,
             $preview->expires_at->toIso8601String(),
         );
     }

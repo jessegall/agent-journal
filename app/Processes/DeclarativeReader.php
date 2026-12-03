@@ -134,11 +134,13 @@ final readonly class DeclarativeReader
         if (strlen($rest) > $this->definition->maxRecordBytes) {
             $explanation = 'A record is longer than the reader allows.';
 
+            $end = $start + strlen($bytes);
+
             $builder->problem(
                 ProblemCode::RecordLimit,
                 $stream,
                 $start + $lineStart,
-                $start + strlen($bytes),
+                $end,
                 $explanation,
             );
 

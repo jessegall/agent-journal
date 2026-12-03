@@ -31,10 +31,13 @@ final class ProblemPicker extends Dto
     {
         $query = trim($request->string('helpQuery')->limit(self::QUERY_MAXIMUM, '')->toString());
 
+        $page = ProblemPage::fromCursor('help:'.$query, $request->string('helpCursor')->toString(), $viewer);
+        $readKey = $request->string('helpReadKey')->limit(self::READ_KEY_MAXIMUM, '')->toString();
+
         return new self(
             $query,
-            ProblemPage::fromCursor('help:'.$query, $request->string('helpCursor')->toString(), $viewer),
-            $request->string('helpReadKey')->limit(self::READ_KEY_MAXIMUM, '')->toString(),
+            $page,
+            $readKey,
         );
     }
 }

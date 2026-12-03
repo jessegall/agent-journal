@@ -40,20 +40,27 @@ final class SettingRowView extends Data
         $isChoice = $setting->default instanceof StringChoiceValueData;
         $constraints = $setting->constraints;
 
+        $settingText = SettingsValues::textOf($setting);
+        $isSettingEditable = SettingsValues::isEditable($setting);
+
+        $editor = match (true) {
+            $isChoice => 'choice',
+            $setting->type === SettingType::Boolean => 'toggle',
+            default => 'text',
+        };
+
+        $choiceKeys = $constraints instanceof StringChoiceConstraintsData
+            ? array_map(fn (StringChoiceOptionData $option) => $option->optionKey, $constraints->options)
+            : [];
+
         return new self(
             $setting->identity->key,
             $setting->label,
             $setting->description,
-            SettingsValues::textOf($setting),
-            SettingsValues::isEditable($setting),
-            match (true) {
-                $isChoice => 'choice',
-                $setting->type === SettingType::Boolean => 'toggle',
-                default => 'text',
-            },
-            $constraints instanceof StringChoiceConstraintsData
-                ? array_map(fn (StringChoiceOptionData $option) => $option->optionKey, $constraints->options)
-                : [],
+            $settingText,
+            $isSettingEditable,
+            $editor,
+            $choiceKeys,
             $setting->source === SettingSource::Override,
         );
     }

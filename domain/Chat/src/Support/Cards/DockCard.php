@@ -35,11 +35,13 @@ final readonly class DockCard
 
         $nodes = self::checkedNodeCount($root);
 
+        $isOverBudget = $nodes > self::NODE_LIMIT || strlen((string) json_encode($root)) > self::BYTE_LIMIT;
+
         return new self(
             $accessibleName,
             $root,
             $open,
-            $nodes > self::NODE_LIMIT || strlen((string) json_encode($root)) > self::BYTE_LIMIT,
+            $isOverBudget,
         );
     }
 

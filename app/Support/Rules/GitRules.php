@@ -46,24 +46,26 @@ final readonly class GitRules
             ...$this->flags(...$flags),
         );
 
+        $withOptions = $revisions(
+            '-s',
+            '--short',
+            '-b',
+            '--branch',
+            '--porcelain',
+            '--long',
+            '-u',
+            '--untracked-files',
+            '--ignored',
+            '-z',
+        )->withOptions(
+            OptionGrammar::valued(OperandType::Text, '--porcelain'),
+            OptionGrammar::valued(OperandType::Text, '--untracked-files'),
+        );
+
         return [
             $this->rule(
                 ['status'],
-                $revisions(
-                    '-s',
-                    '--short',
-                    '-b',
-                    '--branch',
-                    '--porcelain',
-                    '--long',
-                    '-u',
-                    '--untracked-files',
-                    '--ignored',
-                    '-z',
-                )->withOptions(
-                    OptionGrammar::valued(OperandType::Text, '--porcelain'),
-                    OptionGrammar::valued(OperandType::Text, '--untracked-files'),
-                ),
+                $withOptions,
                 $read,
             ),
             $this->rule(

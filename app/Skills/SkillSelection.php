@@ -47,7 +47,7 @@ final readonly class SkillSelection
      */
     private function digestOf(array $selected, SkillContext $context): string
     {
-        return hash('sha256', (string) json_encode([
+        $encodedSelection = (string) json_encode([
             'session' => $context->sessionId,
             'environment' => $context->environment,
             'profile' => $context->profile->revisionText(),
@@ -58,6 +58,8 @@ final readonly class SkillSelection
                 $skill->rendered->digest,
                 $skill->condition->toArray(),
             ], $selected),
-        ], JSON_THROW_ON_ERROR));
+        ], JSON_THROW_ON_ERROR);
+
+        return hash('sha256', $encodedSelection);
     }
 }

@@ -53,9 +53,12 @@ final class SearchResult extends Dto
         ScoreTier $score,
         RecordLocation|null $location = null,
     ): self {
+        $cut = self::cut($title, self::TITLE_CHARACTER_LIMIT);
+        $shortExcerpt = self::cut($excerpt, self::EXCERPT_CHARACTER_LIMIT);
+
         return new self(
-            self::cut($title, self::TITLE_CHARACTER_LIMIT),
-            self::cut($excerpt, self::EXCERPT_CHARACTER_LIMIT),
+            $cut,
+            $shortExcerpt,
             $reference,
             $score,
             $location,

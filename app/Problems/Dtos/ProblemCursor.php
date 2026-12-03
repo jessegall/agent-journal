@@ -18,9 +18,12 @@ final class ProblemCursor extends Dto
 
     public static function fromRequest(Request $request): self
     {
+        $after = max(0, $request->integer('transitionsAfter'));
+        $readKey = $request->string('transitionsReadKey')->limit(self::READ_KEY_MAXIMUM, '')->toString();
+
         return new self(
-            max(0, $request->integer('transitionsAfter')),
-            $request->string('transitionsReadKey')->limit(self::READ_KEY_MAXIMUM, '')->toString(),
+            $after,
+            $readKey,
         );
     }
 }

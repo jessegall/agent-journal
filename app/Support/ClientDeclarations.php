@@ -94,13 +94,16 @@ final readonly class ClientDeclarations
             ];
         }
 
+        $menuItems = self::menuItemsOf($domains, $menus);
+        $loaders = self::loadersOf($domains);
+
         $declarations = new self(
             $navigation,
             $domains,
             $sidebarGroups,
             $menus,
-            self::menuItemsOf($domains, $menus),
-            self::loadersOf($domains),
+            $menuItems,
+            $loaders,
         );
 
         $declarations->refuseRepeatedPropNames();

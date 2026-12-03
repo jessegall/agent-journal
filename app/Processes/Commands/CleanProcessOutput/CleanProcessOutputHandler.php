@@ -40,10 +40,12 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
         $runIds = array_values($runs->modelKeys());
         $partRunIds = array_values($parts->modelKeys());
 
+        $bytes = (int) $chunks->sum('length');
+
         $preview = new CleanPreview(
             $runIds,
             $partRunIds,
-            (int) $chunks->sum('length'),
+            $bytes,
             ! $command->isPreview,
         );
 

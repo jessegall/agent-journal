@@ -258,10 +258,12 @@ final readonly class ToolArguments
         $argument = $this->arguments[$name] ?? null;
 
         if (! is_int($argument) || $argument < 1 || $argument > $largest) {
-            throw ToolArgumentInvalid::for($name, $largest === PHP_INT_MAX ? 'a whole number of at least 1' : sprintf(
+            $expected = $largest === PHP_INT_MAX ? 'a whole number of at least 1' : sprintf(
                 'a whole number from 1 to %s',
                 $largest,
-            ));
+            );
+
+            throw ToolArgumentInvalid::for($name, $expected);
         }
 
         return $argument;

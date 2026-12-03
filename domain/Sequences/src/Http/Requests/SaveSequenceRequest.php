@@ -77,14 +77,16 @@ final class SaveSequenceRequest extends FormRequest
      */
     public function steps(): array
     {
-        return array_map(
-            fn (int|string $place) => new SequenceStep(
-                $this->string("steps.{$place}.id")->toString(),
-                $this->string("steps.{$place}.title")->toString(),
-                $this->string("steps.{$place}.runs_when")->toString(),
-                $this->string("steps.{$place}.done_when")->toString(),
-            ),
-            array_keys($this->array('steps')),
-        );
+        return array_map($this->stepAt(...), array_keys($this->array('steps')));
+    }
+
+    private function stepAt(int|string $place): SequenceStep
+    {
+        $id = $this->string("steps.{$place}.id")->toString();
+        $title = $this->string("steps.{$place}.title")->toString();
+        $runsWhen = $this->string("steps.{$place}.runs_when")->toString();
+        $doneWhen = $this->string("steps.{$place}.done_when")->toString();
+
+        return new SequenceStep($id, $title, $runsWhen, $doneWhen);
     }
 }

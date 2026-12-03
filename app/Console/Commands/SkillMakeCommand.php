@@ -36,7 +36,7 @@ final class SkillMakeCommand extends Command
 
             $name = (string) ($this->option('name') ?? $key);
             $description = (string) $this->option('description');
-            $sections = $console->sectionsOf((string) $this->option('body'));
+            $sections = $console->sectionsOf($this->bodyOption() ?? '-');
             $condition = $console->conditionOf($this->conditionsOption(), $this->audience());
             $draft = new SkillDraft($name, $description, $sections, $condition);
 

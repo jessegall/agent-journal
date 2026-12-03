@@ -37,16 +37,18 @@ final class SkillEditCommand extends Command
             $skill = $console->storedSkill($this->skillNumber());
             $current = SkillRevision::findCurrentOf($skill)->draft;
 
+            $body = $this->bodyOption();
+            $draftSections = $body === null ? $current->sections : $console->sectionsOf($body);
+
+            $draftCondition = $this->hasAudienceOptions()
+                ? $console->conditionOf($this->conditionsOption(), $this->audience())
+                : $current->condition;
+
             $draft = new SkillDraft(
                 (string) ($this->option('name') ?? $current->name),
                 (string) ($this->option('description') ?? $current->description),
-                $this->option('body') === null ? $current->sections : $console->sectionsOf(
-                    (string) $this->option('body'),
-                ),
-                $this->hasAudienceOptions() ? $console->conditionOf(
-                    $this->conditionsOption(),
-                    $this->audience(),
-                ) : $current->condition,
+                $draftSections,
+                $draftCondition,
             );
 
             $revision = $commands->run(

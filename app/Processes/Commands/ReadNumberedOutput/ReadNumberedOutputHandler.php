@@ -39,9 +39,11 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         // A run that ran no part has no newest node: its read is the explicit empty one, still told to its agent.
         $tail = PartRun::hasAnyOf($run->id) ? $this->tailOf($run, $command) : OutputTail::ofNoPart($command->stream);
 
+        $summaryParts = $this->summaries->of($run)->parts;
+
         $parts = array_map(
             fn (PartSummary $part) => $this->describe($part),
-            $this->summaries->of($run)->parts,
+            $summaryParts,
         );
 
         return new NumberedOutputRead($run->id, $parts, $tail);
