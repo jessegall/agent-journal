@@ -1,12 +1,13 @@
 #!/bin/sh
-# Checks the installation's project exports (project-exports.list: one "<id> <host path>" a line) and writes the
+# Checks the installation's project exports (project-exports/asked.list: one "<id> <host path>" a line) and writes the
 # compose override that binds each into the agent daemon. Run from the installation folder; a refused export fails it.
 set -eu
 
 main() {
-    list=${PROJECT_EXPORTS_LIST:-project-exports.list}
+    list=${PROJECT_EXPORTS_LIST:-project-exports/asked.list}
     override=${PROJECT_EXPORTS_OVERRIDE:-compose.exports.yaml}
     templates=.docker/updater/templates
+    probe_image=${PROJECT_EXPORTS_PROBE_IMAGE:-$(read_project_name)-app}
     . scripts/lib/templates.sh
 
     exports=$(read_exports)
@@ -41,13 +42,32 @@ check_sources() {
 check_source() {
     local path=$1
     case "$path" in /*) ;; *) refuse "$path" 'is not an absolute path' ;; esac
-    [ -d "$path" ] || refuse "$path" 'is missing: restore it, the daemon gets no empty folder in its place'
-    [ "$(cd "$path" && pwd -P)" = "$path" ] || refuse "$path" 'reaches its folder through a symbolic link'
     case "$path" in
         /|/home|/Users|/root|/etc|/etc/*|/proc|/proc/*|/sys|/sys/*|/dev|/dev/*|/run|/run/*|/var/run|/var/run/*|/var/lib/docker|/var/lib/docker/*)
             refuse "$path" 'is a folder of the machine itself' ;;
     esac
     [ "$path" != "${HOME:-}" ] || refuse "$path" 'is a whole home folder: export one project inside it'
+    if [ -e "$path" ]; then
+        check_seen_source "$path"
+    else
+        check_hidden_source "$path" || refuse "$path" 'is missing: restore it, the daemon gets no empty folder in its place'
+    fi
+}
+
+check_seen_source() {
+    [ -d "$1" ] || refuse "$1" 'is missing: restore it, the daemon gets no empty folder in its place'
+    [ "$(cd "$1" && pwd -P)" = "$1" ] || refuse "$1" 'reaches its folder through a symbolic link'
+}
+
+# The updater's container sees no folder of the machine, so Docker, which binds the folder, checks it in a throwaway
+# container: a directory there, holding no other mounted filesystem. A bind of a missing source fails, never makes one.
+check_hidden_source() {
+    docker run --rm --mount "type=bind,source=$1,target=/check,readonly" --entrypoint sh "$probe_image" \
+        -c 'test -d /check && ! mount | grep -q " on /check/"' >/dev/null 2>&1
+}
+
+read_project_name() {
+    sed -n 's/^COMPOSE_PROJECT_NAME=//p' .env 2>/dev/null | tail -n 1
 }
 
 # One export may not hold another: each project is exported on its own.

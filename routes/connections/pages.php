@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Connections\AskProjectExportController;
 use App\Http\Controllers\Connections\ConnectProjectFolderController;
 use App\Http\Controllers\Connections\GiveProjectToAgentController;
 use App\Http\Controllers\Connections\ProjectsController;
@@ -17,6 +18,9 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('connections.projects')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
+    Route::post('connections/projects/folders', AskProjectExportController::class)
+        ->name('connections.projects.folders')
+        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
     Route::post('connections/projects/connect', ConnectProjectFolderController::class)
         ->name('connections.projects.connect')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class);

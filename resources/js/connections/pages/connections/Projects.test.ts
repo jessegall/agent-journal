@@ -5,6 +5,7 @@ import Projects from "./Projects.vue";
 import type { ProjectReader } from "@library/CoreTypes";
 
 const pageState = vi.hoisted(() => ({ props: { errors: {} as Record<string, string> } }));
+const visits = vi.hoisted(() => ({ visit: vi.fn() }));
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
@@ -13,6 +14,7 @@ vi.mock("@inertiajs/vue3", () => ({
         template: "<a :href='typeof href === `string` ? href : href.url'><slot /></a>",
     },
     router: {
+        visit: visits.visit,
         get: () => undefined,
         on: () => () => undefined,
     },
@@ -118,10 +120,10 @@ describe("the Projects page", () => {
                 projects: [shop],
                 shown: reader,
                 exports: [
-                    { id: "orchard", machinePath: "/srv/orchard", projectId: null, status: null, diagnostic: null },
-                    { id: "books", machinePath: "/srv/my books", projectId: "p", status: "failed", diagnostic: "export_missing" },
-                    { id: "shop", machinePath: "/srv/shop", projectId: "q", status: "ready", diagnostic: null },
-                    { id: "old", machinePath: "/srv/old", projectId: "r", status: "removed", diagnostic: null },
+                    { id: "orchard", machinePath: "/srv/orchard", projectId: null, status: null, diagnostic: null, isBound: true },
+                    { id: "books", machinePath: "/srv/my books", projectId: "p", status: "failed", diagnostic: "export_missing", isBound: true },
+                    { id: "shop", machinePath: "/srv/shop", projectId: "q", status: "ready", diagnostic: null, isBound: true },
+                    { id: "old", machinePath: "/srv/old", projectId: "r", status: "removed", diagnostic: null, isBound: true },
                 ],
             },
         });
@@ -132,5 +134,23 @@ describe("the Projects page", () => {
         expect(folders[3]?.find("[data-reattach-folder]").exists()).toBe(true);
         expect(folders[1]?.text()).toContain("export_missing");
         expect(folders[2]?.text()).toContain("Connected");
+    });
+
+    it("shows a folder waiting for the updater and why the updater refused one, and asks for another folder", async () => {
+        const view = mount(Projects, {
+            props: {
+                projects: [shop],
+                shown: reader,
+                exports: [{ id: "books", machinePath: "/srv/books", projectId: null, status: null, diagnostic: null, isBound: false }],
+                exportRefusal: "books is no directory",
+            },
+        });
+
+        const waiting = view.get("[data-exported-folder]");
+        expect(waiting.text()).toContain("Being added");
+        expect(waiting.find("[data-connect-folder]").exists()).toBe(false);
+        expect(view.get("[data-export-refusal]").text()).toBe("books is no directory");
+        await view.get("[data-ask-folder]").trigger("submit");
+        expect(visits.visit).toHaveBeenCalledWith("/connections/projects/folders", expect.objectContaining({ method: "post" }));
     });
 });

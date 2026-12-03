@@ -31,6 +31,24 @@ final class ProjectsGetTest extends GuardedRouteEntryTestCase
         );
     }
 
+    public function test_the_page_sends_the_folders_waiting_for_the_updater_and_its_refusal(): void
+    {
+        $journal = $this->journal->owner()->exportFolders(['orchard' => '/srv/orchard'])
+            ->askFolders(['orchard' => '/srv/orchard', 'books' => '/home/lee/books'])
+            ->refuseAskedFolders('books is no directory');
+
+        $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ProjectsController::PAGE)
+                ->where('exports.0.id', 'orchard')
+                ->where('exports.0.isBound', true)
+                ->where('exports.1.id', 'books')
+                ->where('exports.1.isBound', false)
+                ->has('exports', 2)
+                ->where('exportRefusal', 'books is no directory')
+                ->etc(),
+        );
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->user('Member')->project('Docs')->project('Shop')->idleAgent('Reader', project: 'Shop');

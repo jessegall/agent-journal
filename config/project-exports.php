@@ -9,14 +9,21 @@ return [
     | Project exports
     |--------------------------------------------------------------------------
     |
-    | The installation's list of exported project folders, one "<id> <host path>"
-    | a line, which .docker/updater/write-project-exports.sh binds into the agent
-    | daemon. Only the installation changes it; the journal reads it.
+    | The owner asks for a folder of the machine on the Projects page or by hand,
+    | one "<id> <host path>" a line in the asked list. The updater checks the list,
+    | binds each folder into the agent daemon (.docker/updater/write-project-exports.sh)
+    | and copies what it bound into the bound list, or writes why it refused.
     |
     */
 
-    // The list's path inside the installation folder.
-    'list' => env('PROJECT_EXPORTS_LIST', 'project-exports.list'),
+    // The folders the agent daemon holds, as the updater bound them.
+    'list' => env('PROJECT_EXPORTS_LIST', 'project-exports/bound.list'),
+
+    // The folders the owner asked for, which the updater binds on its next round.
+    'asked' => 'project-exports/asked.list',
+
+    // Why the updater last refused the asked list; absent while it binds every folder.
+    'refusal' => 'project-exports/refusal.txt',
 
     // Where the agent daemon sees each export: this folder, then the export's id.
     'daemon_root' => '/srv/journal/project-exports',

@@ -28,12 +28,15 @@ const isAwaitingReview = computed(() => props.rules.rules.some((rule) => rule.st
 <template>
     <ListReaderLayout :narrow-shows="rules.selected ? 'reader' : 'list'" :back="{ href: '?', label: 'Rules' }">
         <template #top>
-            <PageHeader title="Rules" :count="rules.total" />
-            <ListSearch
-                label="Search rules"
-                :words="filters.q"
-                @search="(words) => visit({ q: words, page: null, rule: null })"
-            />
+            <PageHeader title="Rules" :count="rules.total">
+                <template #actions>
+                    <ListSearch
+                        label="Search rules"
+                        :words="filters.q"
+                        @search="(words) => visit({ q: words, page: null, rule: null })"
+                    />
+                </template>
+            </PageHeader>
         </template>
         <template #list>
             <template v-if="rules.rules.length === 0 && filters.q.trim() === ''">

@@ -1,2 +1,2 @@
-# Written by .docker/updater/write-project-exports.sh: project-exports.list exports no project.
+# Written by .docker/updater/write-project-exports.sh: project-exports/asked.list exports no project.
 services: {}

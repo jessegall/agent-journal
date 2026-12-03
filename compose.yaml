@@ -36,6 +36,8 @@ services:
         volumes:
             # The version the updater installed (storage/installation/installed-version), which no image holds.
             - ./storage/installation:/app/storage/installation:ro
+            # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
+            - ./project-exports:/app/project-exports
             # Every run's committed output bytes, one private volume the web, workers, scheduler and ticker share.
             - process-output-data:/app/storage/app/process-output
             # The agent daemon's socket: the journal starts and stops agents' containers on it (journal.docker.socket).
@@ -100,6 +102,8 @@ services:
         command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
+            # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
+            - ./project-exports:/app/project-exports
             - process-output-data:/app/storage/app/process-output
             - agent-docker-socket:/run/agent-docker
             - accounts-data:/srv/journal/accounts
@@ -125,6 +129,8 @@ services:
         command: ["php", "artisan", "schedule:work"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
+            # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
+            - ./project-exports:/app/project-exports
             - process-output-data:/app/storage/app/process-output
         # The scheduler listens on no port; the image's web server check does not apply.
         healthcheck:
@@ -147,6 +153,8 @@ services:
         command: ["php", "artisan", "engine:tick"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
+            # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).
+            - ./project-exports:/app/project-exports
             - process-output-data:/app/storage/app/process-output
         # The ticker listens on no port; the image's web server check does not apply.
         healthcheck:

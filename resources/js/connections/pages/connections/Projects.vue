@@ -17,6 +17,7 @@ defineProps<{
     projects: NonNullable<ProjectsPage["projects"]>;
     shown?: ProjectsPage["shown"];
     exports: NonNullable<ProjectsPage["exports"]>;
+    exportRefusal?: ProjectsPage["exportRefusal"];
 }>();
 const { visit } = useListQuery();
 
@@ -48,9 +49,7 @@ setLayoutProps({ title: "Projects" });
                         </li>
                     </template>
                 </ul>
-                <template v-if="exports.length > 0">
-                    <ExportedFolders :exports="exports" />
-                </template>
+                <ExportedFolders :exports="exports" :refusal="exportRefusal ?? null" />
             </template>
             <template #reader>
                 <template v-if="shown">

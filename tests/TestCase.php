@@ -62,6 +62,15 @@ abstract class TestCase extends BaseTestCase
     use WithCachedConfig;
 
     /**
+     * Folder lists no test writes, so a test reads none of the machine's own until it names its folders.
+     */
+    private const array NO_FOLDER_LISTS = [
+        'project-exports.list' => 'storage/framework/testing/no-bound-exports.list',
+        'project-exports.asked' => 'storage/framework/testing/no-asked-exports.list',
+        'project-exports.refusal' => 'storage/framework/testing/no-export-refusal.txt',
+    ];
+
+    /**
      * @var array<string, class-string<Model>> the morph map from before this test's application booted, so neither the
      *                                         fixture domains it boots nor the types it adds outlive it
      */
@@ -253,6 +262,9 @@ abstract class TestCase extends BaseTestCase
         if (UnitTestClass::is(static::class)) {
             $this->refuseBus();
         }
+
+        // The suite never reads the machine's own folder lists: each test starts with no bound, asked or refused folder.
+        $this->app['config']->set(self::NO_FOLDER_LISTS);
 
         $this->journal = new TestJournal($this->app, $this);
     }

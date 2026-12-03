@@ -13,6 +13,7 @@ main() {
     export LC_ALL=C
     cd "$root"
 
+    bind_asked_exports
     newest=$(find_newest_commit)
     installed=$(read_record .installed-commit)
     failed=$(read_record .failed-commit)
@@ -126,11 +127,30 @@ install() {
         roll_app &&
         write_project_exports &&
         start_services &&
+        record_bound_exports &&
         restart_changed_mounts &&
         activate_profiles &&
         build_agent_images &&
         artisan exec cache:forget installed-version &&
         check_front_door
+}
+
+# A folder the owner asked for on the Projects page is bound between commits too: the export step runs again and the
+# agent daemon starts on the new binds; a refused list keeps the old binds and says why in project-exports.
+bind_asked_exports() {
+    [ -f .installed-commit ] && [ -f project-exports/asked.list ] || return 0
+    ! cmp -s project-exports/asked.list project-exports/bound.list || return 0
+    . scripts/lib/settings.sh
+    if write_project_exports 2> project-exports/refusal.txt; then
+        docker compose $(compose_profiles) up -d --wait agent-docker && record_bound_exports
+    fi
+}
+
+# The journal reads what the agent daemon holds from the bound list, once the export step bound every asked folder.
+record_bound_exports() {
+    [ -f project-exports/asked.list ] || return 0
+    cp project-exports/asked.list project-exports/bound.list
+    rm -f project-exports/refusal.txt
 }
 
 # The exported project folders bind into the agent daemon through their own override, which start_services applies.

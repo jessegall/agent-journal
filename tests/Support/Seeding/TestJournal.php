@@ -498,6 +498,34 @@ final class TestJournal
     }
 
     /**
+     * The owner asked for these folders of the machine, which the updater has not bound yet: id => machine path; an
+     * empty list starts the owner's asked list afresh.
+     *
+     * @param  array<string, string>  $folders
+     */
+    public function askFolders(array $folders): self
+    {
+        $list = 'storage/framework/testing/asked-exports-'.Str::lower(Str::random(8)).'.list';
+        $lines = array_map(fn (string $id, string $path) => "{$id} {$path}\n", array_keys($folders), $folders);
+        $this->app->make(Files::class)->write(FilePath::in(Place::Project, $list), implode('', $lines));
+        $this->app['config']->set('project-exports.asked', $list);
+
+        return $this;
+    }
+
+    /**
+     * The updater refused the asked folders the last time it read them, for this reason.
+     */
+    public function refuseAskedFolders(string $reason): self
+    {
+        $refusal = 'storage/framework/testing/export-refusal-'.Str::lower(Str::random(8)).'.txt';
+        $this->app->make(Files::class)->write(FilePath::in(Place::Project, $refusal), "{$reason}\n");
+        $this->app['config']->set('project-exports.refusal', $refusal);
+
+        return $this;
+    }
+
+    /**
      * The installation exports these folders to the agent daemon, as its export list names them: id => machine path.
      *
      * @param  array<string, string>  $folders

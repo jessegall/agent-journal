@@ -26,6 +26,7 @@ Add a skill
 Add account
 Add an account
 Add another
+Add folder
 Add it as a new account
 Agent pages
 Agents
@@ -48,8 +49,9 @@ Ask for help
 Attempt
 Audit
 Back
-Back to Accounts
+Back to the accounts
 Before you share
+Being added
 Breadcrumb
 Build
 Cancel
@@ -152,6 +154,7 @@ First
 Fixed for you
 Fixed public address
 Folder
+Folder on this machine
 Folders on this machine
 Follow the system color scheme
 From line
@@ -161,6 +164,7 @@ Gateway
 Gateway runtime
 General work
 Give folder
+Give the full path of the folder, starting with /.
 Global
 Headers
 Hide it until it changes
@@ -198,6 +202,7 @@ Listener port
 Load older
 Loading notifications…
 Loads it when its work calls for it.
+Lowercase letters, digits and dashes, such as my-app.
 Make default
 Make it the default once it is ready
 Mandatory
@@ -453,12 +458,14 @@ The driver a start chooses first; you can still choose another.
 The driver's own
 The effort new starts run on this account; the driver's own when none is chosen.
 The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
+The full path, such as /home/me/projects/my-app. Agents can use it within a minute.
 The gateway provider can see the public address and everything a share shows.
 The kind of agent it is.
 The log could not be read
 The model new starts run on this account; the driver's own when none is chosen.
 The name an agent gives to start one of this profile.
 The newest requests the journal served
+The page before
 The project has no rule of its own yet.
 The rule in use
 The search could not be completed.
@@ -488,6 +495,7 @@ Unknown
 Update share {{ liveShare.number }}
 Usage
 Usage unavailable
+Use lowercase letters, digits and dashes, starting with a letter or a digit.
 Use the dark color scheme
 Use the light color scheme
 Use these lines
@@ -573,7 +581,6 @@ warnings
 {{ window.value }}% used
 · device sign-in
 · sign-in page
-← Back
 ← Stay
 ↑ ↓ choose · Enter runs it · Esc closes
 ↑ ↓ move · Esc closes

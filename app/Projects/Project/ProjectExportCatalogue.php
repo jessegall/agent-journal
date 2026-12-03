@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Project;
 
 use App\Projects\Dtos\ProjectExport;
+use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
@@ -14,8 +15,8 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The project folders the installation exports, read from its list as the updater's export step checked and bound
- * them; the journal never adds to it.
+ * The project folders of the machine: those the owner asked for, which the updater binds into the agent daemon on its
+ * next round, and those it bound, read from the list it wrote once its export step checked them.
  */
 final readonly class ProjectExportCatalogue
 {
@@ -23,16 +24,97 @@ final readonly class ProjectExportCatalogue
         private Files $files,
         #[Config('project-exports.list')]
         private string $list,
+        #[Config('project-exports.asked')]
+        private string $asked,
+        #[Config('project-exports.refusal')]
+        private string $refusal,
         #[Config('project-exports.daemon_root')]
         private string $daemonRoot,
     ) {}
 
     /**
+     * The folders the agent daemon holds.
+     *
      * @return list<ProjectExport>
      */
     public function all(): array
     {
-        $list = FilePath::in(Place::Project, $this->list);
+        return $this->exportsIn($this->list);
+    }
+
+    /**
+     * The folders the owner asked for that the updater has not bound yet.
+     *
+     * @return list<ProjectExport>
+     */
+    public function waiting(): array
+    {
+        $asked = $this->exportsIn($this->asked);
+        $waiting = array_filter($asked, $this->isUnbound(...));
+
+        return array_values($waiting);
+    }
+
+    /**
+     * @return Option<ProjectExport>
+     */
+    public function find(string $id): Option
+    {
+        foreach ($this->all() as $export) {
+            if ($export->id === $id) {
+                return Some::create($export);
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
+     * Why the updater refused the asked list the last time it read it.
+     *
+     * @return Option<string>
+     */
+    public function refusal(): Option
+    {
+        $refusal = FilePath::in(Place::Project, $this->refusal);
+
+        if (! $this->files->exists($refusal)) {
+            return None::create();
+        }
+
+        return Some::create(trim($this->files->read($refusal)));
+    }
+
+    /**
+     * Asks for a folder of the machine under an id, for the updater to bind on its next round.
+     *
+     * @throws ProjectFolderRefused
+     */
+    public function ask(string $id, string $hostPath): void
+    {
+        $asked = array_map(fn (ProjectExport $export) => $export->id, $this->exportsIn($this->asked));
+
+        if (in_array($id, $asked, true)) {
+            throw ProjectFolderRefused::exportAsked($id);
+        }
+
+        $this->files->append(FilePath::in(Place::Project, $this->asked), "{$id} {$hostPath}\n");
+    }
+
+    /**
+     * Whether the agent daemon holds no folder of the export's id yet.
+     */
+    private function isUnbound(ProjectExport $export): bool
+    {
+        return $this->find($export->id)->isEmpty();
+    }
+
+    /**
+     * @return list<ProjectExport>
+     */
+    private function exportsIn(string $path): array
+    {
+        $list = FilePath::in(Place::Project, $path);
 
         if (! $this->files->exists($list)) {
             return [];
@@ -48,19 +130,5 @@ final readonly class ProjectExportCatalogue
         }
 
         return $exports;
-    }
-
-    /**
-     * @return Option<ProjectExport>
-     */
-    public function find(string $id): Option
-    {
-        foreach ($this->all() as $export) {
-            if ($export->id === $id) {
-                return Some::create($export);
-            }
-        }
-
-        return None::create();
     }
 }

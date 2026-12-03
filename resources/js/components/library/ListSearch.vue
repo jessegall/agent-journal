@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from "vue";
-import Icon from "./Icon.vue";
 import Input from "./Input.vue";
 
 /**
- * A list's search field: it starts with the words the page was read with and notifies its page of the new words a
- * moment after typing stops.
+ * A list's search field, drawn in its page header's actions as on Skills: it starts with the words the page was read
+ * with and notifies its page of the new words a moment after typing stops.
  */
 const props = defineProps<{ label: string; words: string }>();
 const emit = defineEmits<{ search: [words: string] }>();
@@ -27,15 +26,13 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 </script>
 
 <template>
-    <div class="flex items-center gap-2 px-4 pb-3 text-text-3" data-list-search>
-        <Icon name="search" size="md" />
-        <Input
-            v-model="value"
-            type="search"
-            :aria-label="label"
-            :placeholder="label"
-            autocomplete="off"
-            class="flex-1"
-        />
-    </div>
+    <Input
+        v-model="value"
+        type="search"
+        :aria-label="label"
+        :placeholder="label"
+        autocomplete="off"
+        class="w-50"
+        data-list-search
+    />
 </template>

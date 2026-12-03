@@ -13,7 +13,8 @@ use Tests\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**
- * The test journal makes a project and gives it back, and exports folders as the installation's list names them.
+ * The test journal makes a project and gives it back, exports folders as the installation's list names them, and
+ * holds folders the owner asked for and the updater's refusal of them.
  */
 #[TestsMachinery(TestJournal::class)]
 final class TestJournalProjectsTest extends TestCase
@@ -39,5 +40,19 @@ final class TestJournalProjectsTest extends TestCase
         $this->journal->exportFolders(['orchard' => '/srv/orchard']);
 
         $this->assertSame('/srv/orchard', $this->app->make(ProjectExportCatalogue::class)->find('orchard')->get()->hostPath);
+    }
+
+    public function test_asked_folders_wait_for_the_updater(): void
+    {
+        $this->journal->askFolders(['books' => '/home/lee/books']);
+
+        $this->assertSame(['books'], array_map(fn ($export) => $export->id, $this->app->make(ProjectExportCatalogue::class)->waiting()));
+    }
+
+    public function test_a_refusal_of_the_asked_folders_is_read_back(): void
+    {
+        $this->journal->refuseAskedFolders('books is no directory');
+
+        $this->assertSame('books is no directory', $this->app->make(ProjectExportCatalogue::class)->refusal()->get());
     }
 }

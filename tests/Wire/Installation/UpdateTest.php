@@ -41,6 +41,14 @@ final class UpdateTest extends TestCase
 
     private const string DATABASE_VOLUME = 'journal-test_postgres-data';
 
+    private const string ASKED_EXPORTS = 'project-exports/asked.list';
+
+    private const string BOUND_EXPORTS = 'project-exports/bound.list';
+
+    private const string EXPORT_REFUSAL = 'project-exports/refusal.txt';
+
+    private const string DAEMON_START = 'up -d --wait agent-docker';
+
     private MockInstallation $installation;
 
     protected function setUp(): void
@@ -208,6 +216,35 @@ final class UpdateTest extends TestCase
         $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
         $this->assertSame($pushed, $this->installation->installedCommit());
         $this->assertTrue($this->installation->docker->wasAsked(self::REBUILD));
+    }
+
+    public function test_a_folder_the_owner_asked_for_is_bound_between_commits(): void
+    {
+        $this->installation->update();
+        $this->installation->docker->forgetCalls();
+        $this->installation->writeFile(self::ASKED_EXPORTS, "books /srv/journal-test/books\n");
+
+        $update = $this->installation->update();
+
+        $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
+        $this->assertTrue($this->installation->docker->wasAsked('source=/srv/journal-test/books'));
+        $this->assertTrue($this->installation->docker->wasAsked(self::DAEMON_START));
+        $this->assertTrue($this->installation->holdsFile(self::BOUND_EXPORTS));
+        $this->assertFalse($this->installation->holdsFile(self::EXPORT_REFUSAL));
+    }
+
+    public function test_a_refused_folder_keeps_the_binds_and_says_why(): void
+    {
+        $this->installation->update();
+        $this->installation->docker->failCallsHolding('source=/srv/journal-test/missing');
+        $this->installation->docker->forgetCalls();
+        $this->installation->writeFile(self::ASKED_EXPORTS, "lost /srv/journal-test/missing\n");
+
+        $this->installation->update();
+
+        $this->assertTrue($this->installation->holdsFile(self::EXPORT_REFUSAL));
+        $this->assertFalse($this->installation->holdsFile(self::BOUND_EXPORTS));
+        $this->assertFalse($this->installation->docker->wasAsked(self::DAEMON_START));
     }
 
     public function test_a_service_is_restarted_when_a_file_mounted_into_it_changed(): void

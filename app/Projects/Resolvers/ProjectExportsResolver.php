@@ -11,8 +11,8 @@ use App\Projects\Project\ProjectExportCatalogue;
 use App\Projects\Resources\ProjectExportRowData;
 
 /**
- * Every folder the installation exports, with the project each belongs to once connected; the page is the owner's
- * alone, so its machine paths reach no one else.
+ * Every folder the agent daemon holds, with the project each belongs to once connected, then those the owner asked for
+ * that wait for the updater; the page is the owner's alone, so its machine paths reach no one else.
  *
  * @extends Resolver<list<ProjectExportRowData>>
  */
@@ -28,9 +28,16 @@ final class ProjectExportsResolver extends Resolver
         $exports = $this->catalogue->all();
         $folders = ProjectFolder::findOfExports(array_map(fn (ProjectExport $export) => $export->id, $exports));
 
-        return array_map(
+        $bound = array_map(
             fn (ProjectExport $export) => ProjectExportRowData::fromExport($export, $folders[$export->id] ?? null),
             $exports,
         );
+
+        $waiting = array_map(ProjectExportRowData::fromWaiting(...), $this->catalogue->waiting());
+
+        return [
+            ...$bound,
+            ...$waiting,
+        ];
     }
 }

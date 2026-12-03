@@ -70,6 +70,11 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q !
         <template #top>
             <PageHeader title="Plans" :count="plans.total">
                 <template #actions>
+                    <ListSearch
+                        label="Search plans"
+                        :words="filters.q ?? ''"
+                        @search="(words) => visit({ q: words, page: null })"
+                    />
                     <CreationDialog
                         label="New plan"
                         title="New plan"
@@ -82,11 +87,6 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q !
                     />
                 </template>
             </PageHeader>
-            <ListSearch
-                label="Search plans"
-                :words="filters.q ?? ''"
-                @search="(words) => visit({ q: words, page: null })"
-            />
         </template>
         <template #list>
             <template v-if="plans.rows.length === 0 && isFiltered()">

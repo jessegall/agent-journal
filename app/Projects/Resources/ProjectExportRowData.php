@@ -12,8 +12,8 @@ use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One folder the installation exports, as the owner sees it on the Projects page: its machine path, and once it is
- * connected, the project it belongs to and how its preparation stands.
+ * One folder of the machine, as the owner sees it on the Projects page: its machine path, whether the agent daemon
+ * holds it yet, and once it is connected, the project it belongs to and how its preparation stands.
  */
 #[TypeScript]
 final class ProjectExportRowData extends Resource
@@ -26,6 +26,7 @@ final class ProjectExportRowData extends Resource
         public readonly string|null $projectId,
         public readonly ProjectFolderStatus|null $status,
         public readonly string|null $diagnostic,
+        public readonly bool $isBound,
     ) {}
 
     public static function fromExport(ProjectExport $export, ProjectFolder|null $folder): self
@@ -36,6 +37,15 @@ final class ProjectExportRowData extends Resource
             $folder?->project_id,
             $folder?->status,
             $folder?->diagnostic,
+            true,
         );
+    }
+
+    /**
+     * A folder the owner asked for, which the updater has not bound into the agent daemon yet.
+     */
+    public static function fromWaiting(ProjectExport $export): self
+    {
+        return new self($export->id, $export->hostPath, null, null, null, false);
     }
 }

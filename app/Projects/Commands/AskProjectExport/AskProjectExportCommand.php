@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Commands\AskProjectExport;
+
+use App\Agents\Enums\AccessType;
+use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
+use App\Projects\Policies\ConnectionsPolicy;
+
+/**
+ * The owner asks for a folder of the machine under a name; the updater binds it into the agent daemon on its next
+ * round, after which it can be connected as a project.
+ *
+ * @extends Command<null>
+ */
+#[Authorize(ConnectionsPolicy::class, AccessType::Create)]
+final readonly class AskProjectExportCommand extends Command
+{
+    public function __construct(
+        public string $exportId,
+        public string $hostPath,
+    ) {}
+}
