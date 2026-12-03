@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;
 use Domain\Documents\Resources\LibraryEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -16,26 +19,41 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $type
  * @property string $id
  */
-final class LibraryEntry extends JournalModel
+final class LibraryEntry extends JournalModel implements ReadableModel
 {
+    use BoundedReads;
+    use Linkable;
+
     public const string DOCUMENT = 'doc';
 
     public const string REPORT = 'report';
 
     public $incrementing = false;
 
+    protected $table = 'documents';
+
     protected $keyType = 'string';
 
+    // ----------[ Transformers ]----------
+
+    public function asResource(): LibraryEntryResource
+    {
+        return LibraryEntryResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
     /**
-     * Every published document and report, newest first.
+     * Every published document and report, newest first, read as rows of this model's own table name.
      *
-     * @return Builder<self>
+     * @param  Builder<self>  $query
      */
-    public static function published(): Builder
+    #[Scope]
+    protected function published(Builder $query): void
     {
         $union = Document::query()->libraryEntries();
 
-        return self::query()->fromSub($union, 'library_entries')->newestFirst();
+        $query->fromSub($union, $this->getTable())->newestFirst();
     }
 
     /**
@@ -60,10 +78,5 @@ final class LibraryEntry extends JournalModel
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
-    }
-
-    public function asResource(): LibraryEntryResource
-    {
-        return LibraryEntryResource::from($this);
     }
 }

@@ -144,7 +144,7 @@ final readonly class GithubRepositories
 
     private function tokenOf(ActorReference $owner): string
     {
-        $account = IntegrationAccount::connectedGithubOf($owner);
+        $account = IntegrationAccount::findConnectedGithubOf($owner);
 
         return $this->credentials->open($account->credential_ref, $owner, IntegrationProvider::Github);
     }

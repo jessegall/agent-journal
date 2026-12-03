@@ -67,6 +67,19 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
         );
     }
 
+    public function test_a_connected_folder_is_named_for_its_project_and_another_for_its_path(): void
+    {
+        $journal = $this->journal->owner()->exportFolders(['clone-shop-2' => '/srv/clone-shop-2', 'notes' => '/srv/notes']);
+        $journal->readyFolder('clone-shop-2', 'shop');
+
+        $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ProjectsController::PAGE)
+                ->where('exports.0.name', 'shop')
+                ->where('exports.1.name', 'notes')
+                ->etc(),
+        );
+    }
+
     public function test_the_page_sends_the_owners_open_folder_request_and_where_the_journal_runs(): void
     {
         $journal = $this->journal->owner();

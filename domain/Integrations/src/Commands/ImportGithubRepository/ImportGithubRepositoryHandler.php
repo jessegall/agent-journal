@@ -7,7 +7,6 @@ namespace Domain\Integrations\Commands\ImportGithubRepository;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\AskManagedProjectExport\AskManagedProjectExportCommand;
-use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Jobs\CloneGithubRepository;
 use Domain\Integrations\Models\GithubImport;
@@ -28,10 +27,10 @@ final readonly class ImportGithubRepositoryHandler implements CommandHandler
     public function handle(ImportGithubRepositoryCommand $command): Generator
     {
         $owner = $command->dispatchedBy();
-        IntegrationAccount::assertConnected(IntegrationAccount::githubOf($owner), IntegrationProvider::Github);
+        IntegrationAccount::findConnectedGithubOf($owner);
         $name = 'clone-'.basename($command->fullName);
         $exportId = yield new AskManagedProjectExportCommand($name);
-        $import = GithubImport::request($owner, $command->repositoryId, $command->fullName, $exportId);
+        $import = GithubImport::create($owner, $command->repositoryId, $command->fullName, $exportId);
         $this->jobs->dispatch(new CloneGithubRepository($import->id));
 
         return $import->id;

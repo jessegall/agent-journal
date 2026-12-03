@@ -22,7 +22,6 @@ const states: Record<NonNullable<ProjectExportRowData["status"]>, { label: strin
     removed: { label: "Removed", mark: "none" },
 };
 
-const name = computed(() => props.folder.machinePath.split(/[\\/]/).filter(Boolean).at(-1) ?? props.folder.id);
 const state = computed(() => {
     if (!props.folder.isBound) return { label: "Waiting for the updater", mark: "busy" };
 
@@ -57,7 +56,7 @@ function openProject(): void {
                 </span>
             </ProjectIcon>
         </template>
-        <template #title>{{ name }}</template>
+        <template #title>{{ folder.name }}</template>
         <template #subline>
             <template v-if="failure"><span class="text-danger" role="alert">{{ failure }}</span></template>
             <template v-else><span class="font-mono">{{ folder.machinePath }}</span></template>

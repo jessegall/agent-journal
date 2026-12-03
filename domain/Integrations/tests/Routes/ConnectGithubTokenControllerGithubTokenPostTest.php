@@ -43,7 +43,7 @@ final class ConnectGithubTokenControllerGithubTokenPostTest extends GuardedRoute
             ->assertRedirect()
             ->assertSessionHasNoErrors();
 
-        $account = IntegrationAccount::connectedGithubOf($journal->actorCalled('Owner'));
+        $account = IntegrationAccount::findConnectedGithubOf($journal->actorCalled('Owner'));
         $this->assertSame(['octo-owner', '4242424'], [$account->login, $account->remote_id]);
         $this->assertDatabaseMissing('integration_accounts', ['credential_ref' => self::TOKEN]);
     }
@@ -56,7 +56,7 @@ final class ConnectGithubTokenControllerGithubTokenPostTest extends GuardedRoute
         $this->actingAs($journal->ownerUser())->post(route('integrations.github-token'), ['token' => self::TOKEN])
             ->assertSessionHasErrors('token');
 
-        $this->assertNull(IntegrationAccount::githubOf($journal->actorCalled('Owner')));
+        $this->assertNull(IntegrationAccount::findGithubOf($journal->actorCalled('Owner')));
     }
 
     protected static function bootedDomains(): array

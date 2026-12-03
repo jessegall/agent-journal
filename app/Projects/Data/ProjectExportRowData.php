@@ -22,6 +22,7 @@ final class ProjectExportRowData extends Data
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        public readonly string $name,
         public readonly string $machinePath,
         #[Ulid]
         public readonly string|null $projectId,
@@ -34,8 +35,11 @@ final class ProjectExportRowData extends Data
     {
         $diagnostic = ProjectFolderDiagnostic::sentenceFor($folder?->diagnostic);
 
+        $name = $folder === null ? basename($export->hostPath) : $folder->project->label;
+
         return new self(
             $export->id,
+            $name,
             $export->hostPath,
             $folder?->project_id,
             $folder?->status,
@@ -49,6 +53,8 @@ final class ProjectExportRowData extends Data
      */
     public static function fromWaiting(ProjectExport $export): self
     {
-        return new self($export->id, $export->hostPath, null, null, null, false);
+        $name = basename($export->hostPath);
+
+        return new self($export->id, $name, $export->hostPath, null, null, null, false);
     }
 }

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Actors\ActorReference;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Domain\Integrations\Dtos\VerifiedCredential;
@@ -29,9 +32,11 @@ use Illuminate\Database\Eloquent\Builder;
  * @property int $authorization_epoch
  * @property string $credential_ref
  */
-final class IntegrationAccount extends JournalModel
+final class IntegrationAccount extends JournalModel implements ReadableModel
 {
     use BelongsToOneActor;
+    use BoundedReads;
+    use Linkable;
 
     /**
      * @return array<string, string>
@@ -50,7 +55,7 @@ final class IntegrationAccount extends JournalModel
     /**
      * The owner's newly connected GitHub account, holding the verified credential.
      */
-    public static function connectGithub(ActorReference $owner, VerifiedCredential $credential): self
+    public static function create(ActorReference $owner, VerifiedCredential $credential): self
     {
         $account = new self();
         $account->provider = IntegrationProvider::Github;
@@ -61,40 +66,7 @@ final class IntegrationAccount extends JournalModel
         return $account;
     }
 
-    /**
-     * The owner's GitHub account, when one is connected.
-     */
-    public static function githubOf(ActorReference $owner): self|null
-    {
-        return self::query()->ownedBy($owner)->of(IntegrationProvider::Github)->first();
-    }
-
-    /**
-     * The owner's connected GitHub account.
-     *
-     * @throws IntegrationNotConnected
-     */
-    public static function connectedGithubOf(ActorReference $owner): self
-    {
-        $account = self::githubOf($owner);
-        self::assertConnected($account, IntegrationProvider::Github);
-
-        return $account;
-    }
-
-    /**
-     * @phpstan-assert self $account
-     *
-     * @throws IntegrationNotConnected
-     */
-    public static function assertConnected(self|null $account, IntegrationProvider $provider): void
-    {
-        if ($account === null) {
-            throw IntegrationNotConnected::of($provider);
-        }
-    }
-
-    // ----------[ Transitions ]----------
+    // ----------[ Mutations ]----------
 
     /**
      * Holds a newly verified credential in place of the one before; another remote identity starts a new authorization.
@@ -122,6 +94,35 @@ final class IntegrationAccount extends JournalModel
         $this->raise(new IntegrationAccountDisconnected($this->id));
     }
 
+    // ----------[ Transformers ]----------
+
+    public function asResource(): IntegrationAccountResource
+    {
+        return IntegrationAccountResource::from($this);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The owner's GitHub account, when one is connected.
+     */
+    public static function findGithubOf(ActorReference $owner): self|null
+    {
+        return self::query()->ownedBy($owner)->of(IntegrationProvider::Github)->first();
+    }
+
+    /**
+     * The owner's connected GitHub account.
+     *
+     * @throws IntegrationNotConnected
+     */
+    public static function findConnectedGithubOf(ActorReference $owner): self
+    {
+        $provider = IntegrationProvider::Github;
+
+        return self::query()->ownedBy($owner)->of($provider)->firstOr(fn () => throw IntegrationNotConnected::of($provider));
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -131,12 +132,5 @@ final class IntegrationAccount extends JournalModel
     protected function of(Builder $query, IntegrationProvider $provider): void
     {
         $query->where('provider', $provider->value);
-    }
-
-    // ----------[ Transformers ]----------
-
-    public function asResource(): IntegrationAccountResource
-    {
-        return IntegrationAccountResource::from($this);
     }
 }

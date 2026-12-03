@@ -20,7 +20,7 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
     public function github(ActorReference $owner): RepositoryAccountData
     {
-        $account = IntegrationAccount::githubOf($owner);
+        $account = IntegrationAccount::findGithubOf($owner);
         $connectHref = route('integrations.list', absolute: false);
 
         if ($account === null) {
@@ -37,7 +37,7 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
 
     public function githubRepositories(ActorReference $owner, RepositoryPageInput $input): RepositoryPageData
     {
-        if (IntegrationAccount::githubOf($owner) === null) {
+        if (IntegrationAccount::findGithubOf($owner) === null) {
             return RepositoryPageData::none($input->page, $input->words);
         }
 

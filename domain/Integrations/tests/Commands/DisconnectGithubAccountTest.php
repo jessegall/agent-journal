@@ -28,7 +28,7 @@ final class DisconnectGithubAccountTest extends TestCase
 
         $this->journal->run(new DisconnectGithubAccountCommand());
 
-        $this->assertNull(IntegrationAccount::githubOf($owner));
+        $this->assertNull(IntegrationAccount::findGithubOf($owner));
         $store = $this->journal->service(IntegrationCredentialStore::class);
         $this->assertThrows(fn () => $store->open($reference, $owner, IntegrationProvider::Github), CredentialUnreadable::class);
     }

@@ -66,7 +66,7 @@ final class DocumentsPage extends ListPage
 
     protected function query(): Builder
     {
-        return LibraryEntry::published();
+        return LibraryEntry::query()->published();
     }
 
     protected function rowsOf(Collection $items): array

@@ -18,7 +18,7 @@ final readonly class DisconnectGithubAccountHandler implements CommandHandler
      */
     public function handle(DisconnectGithubAccountCommand $command): void
     {
-        $account = IntegrationAccount::connectedGithubOf($command->dispatchedBy());
+        $account = IntegrationAccount::findConnectedGithubOf($command->dispatchedBy());
         $reference = $account->credential_ref;
 
         $account->disconnect();

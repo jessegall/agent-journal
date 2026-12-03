@@ -117,7 +117,7 @@ final class IntegrationsPage extends ListPage
 
     private function githubStanding(): string
     {
-        $account = IntegrationAccount::githubOf($this->actors->actor());
+        $account = IntegrationAccount::findGithubOf($this->actors->actor());
 
         if ($account === null) {
             return 'Not connected';
@@ -146,7 +146,7 @@ final class IntegrationsPage extends ListPage
             return null;
         }
 
-        return IntegrationAccount::githubOf($this->actors->actor());
+        return IntegrationAccount::findGithubOf($this->actors->actor());
     }
 
     private function repositoryPage(): Lazy|Optional

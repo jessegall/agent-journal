@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Actors\ActorReference;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Domain\Integrations\Enums\GithubImportStatus;
@@ -26,9 +29,11 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string|null $credential_digest
  * @property string|null $failure
  */
-final class GithubImport extends JournalModel
+final class GithubImport extends JournalModel implements ReadableModel
 {
     use BelongsToOneActor;
+    use BoundedReads;
+    use Linkable;
 
     /**
      * @return array<string, string>
@@ -43,7 +48,7 @@ final class GithubImport extends JournalModel
     /**
      * The owner's new clone of the repository into the managed folder of the export id, waiting for the folder.
      */
-    public static function request(
+    public static function create(
         ActorReference $owner,
         string $repositoryId,
         string $fullName,
@@ -100,7 +105,14 @@ final class GithubImport extends JournalModel
         $this->raise(new GithubImportChanged($this->id, $this->status));
     }
 
-    // ----------[ Assertions ]----------
+    // ----------[ Transformers ]----------
+
+    public function asResource(): GithubImportResource
+    {
+        return GithubImportResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
 
     /**
      * @throws GithubImportRefused when the clone has ended
@@ -134,12 +146,5 @@ final class GithubImport extends JournalModel
     protected function cloningWith(Builder $query, string $credentialDigest): void
     {
         $query->where('credential_digest', $credentialDigest)->where('status', GithubImportStatus::Cloning);
-    }
-
-    // ----------[ Transformers ]----------
-
-    public function asResource(): GithubImportResource
-    {
-        return GithubImportResource::from($this);
     }
 }

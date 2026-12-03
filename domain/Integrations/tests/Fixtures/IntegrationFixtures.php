@@ -92,6 +92,6 @@ final readonly class IntegrationFixtures
 
     public function githubAccountOf(string $owner): IntegrationAccount
     {
-        return IntegrationAccount::connectedGithubOf($this->journal->actorCalled($owner));
+        return IntegrationAccount::findConnectedGithubOf($this->journal->actorCalled($owner));
     }
 }

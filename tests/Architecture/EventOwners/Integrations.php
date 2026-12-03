@@ -17,7 +17,7 @@ use Tests\Architecture\Support\EventRole;
 return [
     GithubImportChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['GithubImport::request', 'GithubImport::startCloning', 'GithubImport::finish', 'GithubImport::fail'],
+        'owner' => ['GithubImport::create', 'GithubImport::startCloning', 'GithubImport::finish', 'GithubImport::fail'],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new GithubImportChanged('import', GithubImportStatus::Waiting),
@@ -38,7 +38,7 @@ return [
     ],
     GithubHandoverChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['GithubHandover::issue', 'GithubHandover::handOver'],
+        'owner' => ['GithubHandover::create', 'GithubHandover::handOver'],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new GithubHandoverChanged('handover', GithubHandoverStatus::Waiting),

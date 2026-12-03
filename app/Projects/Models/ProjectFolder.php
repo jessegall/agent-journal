@@ -22,6 +22,7 @@ use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
@@ -43,6 +44,7 @@ use Illuminate\Support\Str;
  * @property string|null $worktree_diagnostic
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Project $project
  *
  * @mixin \Eloquent
  */
@@ -255,7 +257,15 @@ final class ProjectFolder extends JournalModel implements ReadableModel
      */
     public static function findOfExports(array $exports): array
     {
-        return self::query()->ofExports($exports)->limit(count($exports))->get()->keyBy('export_id')->all();
+        return self::query()->ofExports($exports)->with('project')->limit(count($exports))->get()->keyBy('export_id')->all();
+    }
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     /**

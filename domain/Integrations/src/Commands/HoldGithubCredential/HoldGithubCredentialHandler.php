@@ -14,10 +14,10 @@ final readonly class HoldGithubCredentialHandler implements CommandHandler
 
     public function handle(HoldGithubCredentialCommand $command): string
     {
-        $account = IntegrationAccount::githubOf($command->owner);
+        $account = IntegrationAccount::findGithubOf($command->owner);
 
         if ($account === null) {
-            return IntegrationAccount::connectGithub($command->owner, $command->credential)->id;
+            return IntegrationAccount::create($command->owner, $command->credential)->id;
         }
 
         $replaced = $account->credential_ref;

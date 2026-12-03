@@ -43,7 +43,7 @@ final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEnt
 
         $this->handOver(IntegrationFixtures::HANDOVER_CODE)->assertOk();
 
-        $account = IntegrationAccount::connectedGithubOf($journal->actorCalled('Owner'));
+        $account = IntegrationAccount::findConnectedGithubOf($journal->actorCalled('Owner'));
         $this->assertSame(['octo-owner', CredentialSource::CliHandover], [$account->login, $account->source]);
     }
 
@@ -55,7 +55,7 @@ final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEnt
 
         $this->handOver(IntegrationFixtures::HANDOVER_CODE)->assertUnprocessable();
 
-        $this->assertNull(IntegrationAccount::githubOf($journal->actorCalled('Owner')));
+        $this->assertNull(IntegrationAccount::findGithubOf($journal->actorCalled('Owner')));
     }
 
     public function test_a_code_no_handover_waits_on_is_refused_before_github_is_asked(): void

@@ -152,10 +152,10 @@ describe("the Projects page", () => {
                 projects: [shop],
                 shown: reader,
                 githubAccount, machineFolders: [], exports: [
-                    { id: "orchard", machinePath: "/srv/orchard", projectId: null, status: null, diagnostic: null, isBound: true },
-                    { id: "books", machinePath: "/srv/my books", projectId: "p", status: "failed", diagnostic: "export_missing", isBound: true },
-                    { id: "shop", machinePath: "/srv/shop", projectId: "p-shop", status: "ready", diagnostic: null, isBound: true },
-                    { id: "old", machinePath: "/srv/old", projectId: "r", status: "removed", diagnostic: null, isBound: true },
+                    { id: "orchard", name: "orchard", machinePath: "/srv/orchard", projectId: null, status: null, diagnostic: null, isBound: true },
+                    { id: "books", name: "my books", machinePath: "/srv/my books", projectId: "p", status: "failed", diagnostic: "export_missing", isBound: true },
+                    { id: "shop", name: "shop", machinePath: "/srv/shop", projectId: "p-shop", status: "ready", diagnostic: null, isBound: true },
+                    { id: "old", name: "old", machinePath: "/srv/old", projectId: "r", status: "removed", diagnostic: null, isBound: true },
                 ],
             },
         });
@@ -177,8 +177,8 @@ describe("the Projects page", () => {
                 projects: [shop],
                 shown: reader,
                 githubAccount, machineFolders: [], exports: [
-                    { id: "notes", machinePath: "/srv/notes", projectId: null, status: null, diagnostic: null, isBound: true },
-                    { id: "shop", machinePath: "/srv/shop", projectId: "q", status: "ready", diagnostic: null, isBound: true },
+                    { id: "notes", name: "notes", machinePath: "/srv/notes", projectId: null, status: null, diagnostic: null, isBound: true },
+                    { id: "shop", name: "shop", machinePath: "/srv/shop", projectId: "q", status: "ready", diagnostic: null, isBound: true },
                 ],
             },
             global: DIALOG_INLINE,
@@ -260,7 +260,7 @@ describe("the Projects page", () => {
             props: {
                 projects: [shop],
                 shown: reader,
-                githubAccount, machineFolders: [], exports: [{ id: "books", machinePath: "/srv/books", projectId: null, status: null, diagnostic: null, isBound: false }],
+                githubAccount, machineFolders: [], exports: [{ id: "books", name: "books", machinePath: "/srv/books", projectId: null, status: null, diagnostic: null, isBound: false }],
                 exportRefusal: "books is no directory",
                 exportAttempt: { id: "a-1", status: "reported", folderName: null, hostMachineName: null, reportedPath: "/srv/my shop", expiresAt: "2026-12-03T12:00:00Z" },
             },

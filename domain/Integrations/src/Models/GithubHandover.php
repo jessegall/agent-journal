@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Actors\ActorReference;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -23,9 +26,11 @@ use Illuminate\Database\Eloquent\Builder;
  * @property GithubHandoverStatus $status
  * @property CarbonImmutable $expires_at
  */
-final class GithubHandover extends JournalModel
+final class GithubHandover extends JournalModel implements ReadableModel
 {
     use BelongsToOneActor;
+    use BoundedReads;
+    use Linkable;
 
     /**
      * How long the line works.
@@ -48,7 +53,7 @@ final class GithubHandover extends JournalModel
     /**
      * The owner's new handover, waiting for the code of this digest.
      */
-    public static function issue(ActorReference $owner, string $codeDigest): self
+    public static function create(ActorReference $owner, string $codeDigest): self
     {
         $handover = new self();
         $handover->belongTo($owner);
@@ -72,6 +77,13 @@ final class GithubHandover extends JournalModel
         $this->status = GithubHandoverStatus::HandedOver;
         $this->saveAndAssert();
         $this->raise(new GithubHandoverChanged($this->id, $this->status));
+    }
+
+    // ----------[ Transformers ]----------
+
+    public function asResource(): GithubHandoverResource
+    {
+        return GithubHandoverResource::from($this);
     }
 
     // ----------[ Queries ]----------
@@ -101,12 +113,5 @@ final class GithubHandover extends JournalModel
         $query->where('code_digest', $codeDigest)
             ->where('status', GithubHandoverStatus::Waiting)
             ->where('expires_at', '>', CarbonImmutable::now());
-    }
-
-    // ----------[ Transformers ]----------
-
-    public function asResource(): GithubHandoverResource
-    {
-        return GithubHandoverResource::from($this);
     }
 }
