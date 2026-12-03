@@ -6,6 +6,7 @@ namespace App\Http;
 
 use App\Http\Contracts\InstalledVersion as InstalledVersionContract;
 use App\Support\Files\Contracts\Files;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Process\Factory as ProcessFactory;
@@ -21,45 +22,72 @@ final readonly class InstalledVersion implements InstalledVersionContract
 
     private const int DIGEST_LENGTH = 9;
 
+    /**
+     * How long a checkout's commit is kept before it is read again.
+     */
+    private const int CHECKOUT_SECONDS = 60;
+
     public function __construct(
         private Files $files,
         private ProcessFactory $process,
         private Cache $cache,
     ) {}
 
+    /**
+     * The tag on main, else the commit: kept until the next update forgets it, or for a minute in a checkout, whose
+     * commit moves with every commit made in it.
+     */
     public function label(): string
-    {
-        return $this->cache->rememberForever(self::CACHE_KEY, fn () => $this->readLabel());
-    }
-
-    private function readLabel(): string
     {
         $installed = $this->files->pathIn(Place::Project, base_path('storage/installation/installed-version'));
 
         if ($this->files->exists($installed)) {
-            [$commit, $branch, $tag] = array_pad(explode("\n", trim($this->files->read($installed))), 3, '');
-
-            if ($branch === 'main' && $tag !== '') {
-                return $tag;
-            }
-
-            return substr($commit, 0, self::DIGEST_LENGTH);
+            return $this->cache->rememberForever(self::CACHE_KEY, fn () => $this->installedLabel($installed));
         }
 
-        return substr($this->checkoutCommit(), 0, self::DIGEST_LENGTH);
+        return $this->cache->remember(self::CACHE_KEY, self::CHECKOUT_SECONDS, $this->checkoutLabel(...));
+    }
+
+    private function installedLabel(FilePath $installed): string
+    {
+        [$commit, $branch, $tag] = array_pad(explode("\n", trim($this->files->read($installed))), 3, '');
+
+        return $this->labelOf($commit, $branch, $tag);
+    }
+
+    private function checkoutLabel(): string
+    {
+        $commit = $this->gitAnswer('rev-parse', 'HEAD') ?? 'unknown';
+        $branch = $this->gitAnswer('rev-parse', '--abbrev-ref', 'HEAD') ?? '';
+        $tag = $this->gitAnswer('describe', '--tags', '--exact-match', 'HEAD') ?? '';
+
+        return $this->labelOf($commit, $branch, $tag);
     }
 
     /**
-     * The commit a checkout's HEAD names, asked of git itself, since the files layer keeps .git closed.
+     * The tag of a commit on main that has one, else the commit's first characters.
      */
-    private function checkoutCommit(): string
+    private function labelOf(string $commit, string $branch, string $tag): string
     {
-        $git = $this->process->newPendingProcess()->run(['git', '-C', base_path(), 'rev-parse', 'HEAD']);
-
-        if ($git->successful()) {
-            return trim($git->output());
+        if ($branch === 'main' && $tag !== '') {
+            return $tag;
         }
 
-        return 'unknown';
+        return substr($commit, 0, self::DIGEST_LENGTH);
+    }
+
+    /**
+     * What git answers in the checkout, asked of git itself since the files layer keeps .git closed; none when it
+     * cannot answer.
+     */
+    private function gitAnswer(string ...$arguments): string|null
+    {
+        $git = $this->process->newPendingProcess()->run(['git', '-C', base_path(), ...$arguments]);
+
+        if (! $git->successful()) {
+            return null;
+        }
+
+        return trim($git->output());
     }
 }

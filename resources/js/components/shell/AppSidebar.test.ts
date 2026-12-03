@@ -127,7 +127,7 @@ describe("the sidebar", () => {
         expect(view.find('a[href="/rules"]').exists()).toBe(false);
     });
 
-    it("is 216 px wide, marks the current page with a bar as well as its colour, and folds to a 56 px rail", async () => {
+    it("is 216 px wide with the version at its foot, marks the current page with a bar as well as its colour, and folds to a 56 px rail", async () => {
         page.props.navigation = {
             items: [
                 item({ key: "plans.list", label: "Plans", url: "/plans" }),
@@ -140,6 +140,7 @@ describe("the sidebar", () => {
         const view = mount(AppSidebar);
 
         expect(view.get("aside").classes()).toContain("w-54");
+        expect(view.get("[data-installed-version]").text()).toBe("6");
         expect(view.get('a[aria-current="page"]').classes()).toContain("bg-sel");
         expect(view.findAll("[data-current-marker]")).toHaveLength(1);
         expect(view.get('a[href="/rules"]').find("[data-current-marker]").exists()).toBe(false);
@@ -150,6 +151,7 @@ describe("the sidebar", () => {
         await view.vm.$nextTick();
 
         expect(view.get("aside").classes()).toContain("w-14");
+        expect(view.find("[data-installed-version]").exists()).toBe(false);
         isMini.value = false;
     });
 

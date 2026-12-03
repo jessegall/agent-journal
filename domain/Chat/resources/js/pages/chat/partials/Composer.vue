@@ -6,8 +6,6 @@ import Icon from "@library/Icon";
 import Textarea from "@library/Textarea";
 import FilePicker from "@library/FilePicker";
 import IconButton from "@library/IconButton";
-import Menu from "@library/Menu";
-import MenuItem from "@library/MenuItem";
 import { useComposerHeight } from "../../../composables/useComposerHeight";
 import { useConversationIntents, type ReplyTarget } from "../../../composables/useConversationIntents";
 import { useMessageDrafts } from "../../../composables/useMessageDrafts";
@@ -167,9 +165,6 @@ function focusTextarea(event: MouseEvent): void {
             <IconButton icon="attach" label="Attach files" size="sm" data-attach-files @click.stop="pickFiles" />
             <FilePicker ref="picker" multiple data-attach-picker @chosen="addPicked" />
             <span class="flex-1"></span>
-            <Menu label="Message options">
-                <MenuItem disabled>Dump files</MenuItem>
-            </Menu>
             <template v-if="sendRefusal">
                 <span role="alert" class="text-small text-danger" data-send-refusal>Not sent: {{ sendRefusal }}</span>
             </template>
