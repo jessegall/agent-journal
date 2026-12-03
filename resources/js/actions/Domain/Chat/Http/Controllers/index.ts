@@ -1,0 +1,23 @@
+import ChatController from './ChatController'
+import SendMessageController from './SendMessageController'
+import StartAgentChatController from './StartAgentChatController'
+import ReadShownController from './ReadShownController'
+import ReactController from './ReactController'
+import AnswerQuestionController from './AnswerQuestionController'
+import DockController from './DockController'
+import UndockController from './UndockController'
+import Membership from './Membership'
+
+const Controllers = {
+    ChatController: Object.assign(ChatController, ChatController),
+    SendMessageController: Object.assign(SendMessageController, SendMessageController),
+    StartAgentChatController: Object.assign(StartAgentChatController, StartAgentChatController),
+    ReadShownController: Object.assign(ReadShownController, ReadShownController),
+    ReactController: Object.assign(ReactController, ReactController),
+    AnswerQuestionController: Object.assign(AnswerQuestionController, AnswerQuestionController),
+    DockController: Object.assign(DockController, DockController),
+    UndockController: Object.assign(UndockController, UndockController),
+    Membership: Object.assign(Membership, Membership),
+}
+
+export default Controllers

@@ -1,0 +1,769 @@
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::list
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:21
+* @route '/tasks'
+*/
+export const list = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: list.url(options),
+    method: 'get',
+})
+
+list.definition = {
+    methods: ["get","head"],
+    url: '/tasks',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::list
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:21
+* @route '/tasks'
+*/
+list.url = (options?: RouteQueryOptions) => {
+    return list.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::list
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:21
+* @route '/tasks'
+*/
+list.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: list.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::list
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:21
+* @route '/tasks'
+*/
+list.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: list.url(options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::list
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:21
+* @route '/tasks'
+*/
+const listForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: list.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::list
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:21
+* @route '/tasks'
+*/
+listForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: list.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::list
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:21
+* @route '/tasks'
+*/
+listForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: list.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+list.form = listForm
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::task
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:26
+* @route '/tasks/{task}'
+*/
+export const task = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: task.url(args, options),
+    method: 'get',
+})
+
+task.definition = {
+    methods: ["get","head"],
+    url: '/tasks/{task}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::task
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:26
+* @route '/tasks/{task}'
+*/
+task.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { task: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            task: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        task: args.task,
+    }
+
+    return task.definition.url
+            .replace('{task}', parsedArgs.task.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::task
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:26
+* @route '/tasks/{task}'
+*/
+task.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: task.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::task
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:26
+* @route '/tasks/{task}'
+*/
+task.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: task.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::task
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:26
+* @route '/tasks/{task}'
+*/
+const taskForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: task.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::task
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:26
+* @route '/tasks/{task}'
+*/
+taskForm.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: task.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\TasksController::task
+* @see domain/Tasks/src/Http/Controllers/TasksController.php:26
+* @route '/tasks/{task}'
+*/
+taskForm.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: task.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+task.form = taskForm
+
+/**
+* @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:22
+* @route '/tasks/create'
+*/
+export const createTask = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: createTask.url(options),
+    method: 'post',
+})
+
+createTask.definition = {
+    methods: ["post"],
+    url: '/tasks/create',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:22
+* @route '/tasks/create'
+*/
+createTask.url = (options?: RouteQueryOptions) => {
+    return createTask.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:22
+* @route '/tasks/create'
+*/
+createTask.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: createTask.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:22
+* @route '/tasks/create'
+*/
+const createTaskForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: createTask.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\CreateTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/CreateTaskPageController.php:22
+* @route '/tasks/create'
+*/
+createTaskForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: createTask.url(options),
+    method: 'post',
+})
+
+createTask.form = createTaskForm
+
+/**
+* @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @route '/tasks/{task}/start'
+*/
+export const start = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: start.url(args, options),
+    method: 'post',
+})
+
+start.definition = {
+    methods: ["post"],
+    url: '/tasks/{task}/start',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @route '/tasks/{task}/start'
+*/
+start.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { task: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            task: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        task: args.task,
+    }
+
+    return start.definition.url
+            .replace('{task}', parsedArgs.task.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @route '/tasks/{task}/start'
+*/
+start.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: start.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @route '/tasks/{task}/start'
+*/
+const startForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: start.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\StartTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/StartTaskPageController.php:17
+* @route '/tasks/{task}/start'
+*/
+startForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: start.url(args, options),
+    method: 'post',
+})
+
+start.form = startForm
+
+/**
+* @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @route '/tasks/{task}/block'
+*/
+export const block = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: block.url(args, options),
+    method: 'post',
+})
+
+block.definition = {
+    methods: ["post"],
+    url: '/tasks/{task}/block',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @route '/tasks/{task}/block'
+*/
+block.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { task: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            task: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        task: args.task,
+    }
+
+    return block.definition.url
+            .replace('{task}', parsedArgs.task.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @route '/tasks/{task}/block'
+*/
+block.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: block.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @route '/tasks/{task}/block'
+*/
+const blockForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: block.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\BlockTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/BlockTaskPageController.php:17
+* @route '/tasks/{task}/block'
+*/
+blockForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: block.url(args, options),
+    method: 'post',
+})
+
+block.form = blockForm
+
+/**
+* @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @route '/tasks/{task}/cancel'
+*/
+export const cancel = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: cancel.url(args, options),
+    method: 'post',
+})
+
+cancel.definition = {
+    methods: ["post"],
+    url: '/tasks/{task}/cancel',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @route '/tasks/{task}/cancel'
+*/
+cancel.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { task: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            task: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        task: args.task,
+    }
+
+    return cancel.definition.url
+            .replace('{task}', parsedArgs.task.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @route '/tasks/{task}/cancel'
+*/
+cancel.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: cancel.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @route '/tasks/{task}/cancel'
+*/
+const cancelForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: cancel.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\CancelTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/CancelTaskPageController.php:17
+* @route '/tasks/{task}/cancel'
+*/
+cancelForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: cancel.url(args, options),
+    method: 'post',
+})
+
+cancel.form = cancelForm
+
+/**
+* @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @route '/tasks/{task}/finish'
+*/
+export const finish = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: finish.url(args, options),
+    method: 'post',
+})
+
+finish.definition = {
+    methods: ["post"],
+    url: '/tasks/{task}/finish',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @route '/tasks/{task}/finish'
+*/
+finish.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { task: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            task: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        task: args.task,
+    }
+
+    return finish.definition.url
+            .replace('{task}', parsedArgs.task.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @route '/tasks/{task}/finish'
+*/
+finish.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: finish.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @route '/tasks/{task}/finish'
+*/
+const finishForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: finish.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\FinishTaskPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/FinishTaskPageController.php:17
+* @route '/tasks/{task}/finish'
+*/
+finishForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: finish.url(args, options),
+    method: 'post',
+})
+
+finish.form = finishForm
+
+/**
+* @see \Domain\Tasks\Http\Controllers\AddTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AddTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits'
+*/
+export const addWait = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: addWait.url(args, options),
+    method: 'post',
+})
+
+addWait.definition = {
+    methods: ["post"],
+    url: '/tasks/{task}/waits',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\AddTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AddTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits'
+*/
+addWait.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { task: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            task: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        task: args.task,
+    }
+
+    return addWait.definition.url
+            .replace('{task}', parsedArgs.task.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\AddTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AddTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits'
+*/
+addWait.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: addWait.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\AddTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AddTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits'
+*/
+const addWaitForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: addWait.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\AddTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AddTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits'
+*/
+addWaitForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: addWait.url(args, options),
+    method: 'post',
+})
+
+addWait.form = addWaitForm
+
+/**
+* @see \Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits/remove'
+*/
+export const removeWait = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: removeWait.url(args, options),
+    method: 'post',
+})
+
+removeWait.definition = {
+    methods: ["post"],
+    url: '/tasks/{task}/waits/remove',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits/remove'
+*/
+removeWait.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { task: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            task: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        task: args.task,
+    }
+
+    return removeWait.definition.url
+            .replace('{task}', parsedArgs.task.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits/remove'
+*/
+removeWait.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: removeWait.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits/remove'
+*/
+const removeWaitForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: removeWait.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits/remove'
+*/
+removeWaitForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: removeWait.url(args, options),
+    method: 'post',
+})
+
+removeWait.form = removeWaitForm
+
+/**
+* @see \Domain\Tasks\Http\Controllers\SkipTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/SkipTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits/skip'
+*/
+export const skipWait = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: skipWait.url(args, options),
+    method: 'post',
+})
+
+skipWait.definition = {
+    methods: ["post"],
+    url: '/tasks/{task}/waits/skip',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Tasks\Http\Controllers\SkipTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/SkipTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits/skip'
+*/
+skipWait.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { task: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            task: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        task: args.task,
+    }
+
+    return skipWait.definition.url
+            .replace('{task}', parsedArgs.task.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Tasks\Http\Controllers\SkipTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/SkipTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits/skip'
+*/
+skipWait.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: skipWait.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\SkipTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/SkipTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits/skip'
+*/
+const skipWaitForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: skipWait.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Tasks\Http\Controllers\SkipTaskWaitPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/SkipTaskWaitPageController.php:17
+* @route '/tasks/{task}/waits/skip'
+*/
+skipWaitForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: skipWait.url(args, options),
+    method: 'post',
+})
+
+skipWait.form = skipWaitForm
+
+const tasks = {
+    list: Object.assign(list, list),
+    task: Object.assign(task, task),
+    createTask: Object.assign(createTask, createTask),
+    start: Object.assign(start, start),
+    block: Object.assign(block, block),
+    cancel: Object.assign(cancel, cancel),
+    finish: Object.assign(finish, finish),
+    addWait: Object.assign(addWait, addWait),
+    removeWait: Object.assign(removeWait, removeWait),
+    skipWait: Object.assign(skipWait, skipWait),
+}
+
+export default tasks
