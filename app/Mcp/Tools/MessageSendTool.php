@@ -6,8 +6,6 @@ namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\Command;
-use App\Mcp\Attributes\VisibleToProfiles;
-use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -20,11 +18,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsDestructive(false)]
 #[Name('messages_send')]
 #[Dispatches(SendMessageCommand::class)]
-#[VisibleToProfiles(
-    DiscoveryProfile::Agent,
-    DiscoveryProfile::WritingSubagent,
-    DiscoveryProfile::ReadOnlySubagent,
-)]
 #[Description('Send a message into an inbox you are attached to; name target_message_number to reply to that message of the inbox.')]
 final class MessageSendTool extends MessageWriteTool
 {

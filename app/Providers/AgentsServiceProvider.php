@@ -123,18 +123,6 @@ final class AgentsServiceProvider extends ServiceProvider
     ): void {
         $this->callAfterResolving(Schedule::class, $this->scheduleActivityPruning(...));
 
-        // A child of a parent that went quiet is stopped within the lease and one pass of this check.
-        $this->callAfterResolving(
-            Schedule::class,
-            fn (Schedule $schedule) => $schedule->command('agents:stop-lapsed-subagents')->everyThirtySeconds(),
-        );
-
-        // Overdue child jobs end, and lost child session starts and stops are tried again, within a minute.
-        $this->callAfterResolving(
-            Schedule::class,
-            fn (Schedule $schedule) => $schedule->command('agents:reconcile-subagents')->everyMinute(),
-        );
-
         $policies->register('Core', new PolicyDefinition(ActivityPolicy::class, [AccessType::Read]));
 
         $policies->register('Core', new PolicyDefinition(
