@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Tests\Commands\Profiles;
 
 use App\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
+use App\Profiles\Data\ProfileAuthorization;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Data\ProfileKey;
+use App\Profiles\Exceptions\ProfilePolicyRefused;
+use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileProposal;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -28,5 +33,57 @@ final class ApplyProfileProposalTest extends TestCase
         $this->journal->asOwner(new ApplyProfileProposalCommand($proposal));
 
         $this->assertSame($revisions, ProfileRevision::query()->count());
+    }
+
+    public function test_a_profile_set_without_subagents_dispatches_none_and_starts_no_agent(): void
+    {
+        $this->journal->owner()->installProfiles();
+
+        $this->journal->asOwner(new ApplyProfileProposalCommand($this->proposal(['may_dispatch_subagents' => false])));
+
+        $authorization = $this->authorizationOf('scribe');
+        $rights = [$authorization->permitsJournalDispatch(), $authorization->permitsDirectStart(), $authorization->mayDispatchNativeSubagents];
+        $this->assertSame([false, false, false], $rights);
+    }
+
+    public function test_native_subagents_without_journal_subagents_are_refused_and_nothing_changes(): void
+    {
+        $this->journal->owner()->installProfiles();
+        $revisions = ProfileRevision::query()->count();
+        $proposal = $this->proposal(['may_dispatch_subagents' => false, 'may_dispatch_native_subagents' => true]);
+
+        $this->assertThrows(fn () => $this->journal->asOwner(new ApplyProfileProposalCommand($proposal)), ProfilePolicyRefused::class);
+
+        $this->assertSame($revisions, ProfileRevision::query()->count());
+    }
+
+    public function test_a_revision_made_before_the_settings_keeps_its_grants_right_and_gains_no_native_one(): void
+    {
+        $this->journal->owner()->installProfiles();
+
+        $authorization = $this->authorizationOf(ProfileBase::agent()->key);
+
+        $this->assertNull($authorization->mayDispatchSubagents);
+        $this->assertTrue($authorization->permitsJournalDispatch());
+        $this->assertFalse($authorization->mayDispatchNativeSubagents);
+    }
+
+    /**
+     * The built-in profiles and one more, scribe, on the main agent's base with the dispatch settings given.
+     *
+     * @param  array<string, bool>  $dispatch
+     */
+    private function proposal(array $dispatch): ProfileProposal
+    {
+        $configuration = ['revision' => 1, 'profiles' => ['scribe' => ['base' => 'agent', ...$dispatch]]];
+
+        return ProfileProposal::fromConfiguration($configuration)->withBuiltIns();
+    }
+
+    private function authorizationOf(string $key): ProfileAuthorization
+    {
+        $profile = Profile::findByKey(ProfileKey::fromString($key));
+
+        return ProfileRevision::findCurrentOf($profile)->authorization;
     }
 }

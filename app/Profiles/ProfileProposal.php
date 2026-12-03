@@ -148,6 +148,8 @@ final readonly class ProfileProposal
             $refusedGrants,
             $fields->refusedCommands,
             $fields->description,
+            $fields->mayDispatchSubagents,
+            $fields->mayDispatchNativeSubagents,
         );
     }
 
