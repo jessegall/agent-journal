@@ -9,12 +9,13 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
+use App\Messages\Enums\MessagePurpose;
 use App\Messages\Policies\MessagePolicy;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Sends a message into an inbox the actor is attached to, or as the journal into any inbox, as a reply to the target
- * message when one is given; the answer is the new message's id.
+ * message when one is given; a message wakes its readers, a reaction wakes no one. The answer is the new message's id.
  *
  * @extends Command<string>
  */
@@ -28,5 +29,6 @@ final readonly class SendMessageCommand extends Command
         #[Required]
         public string $body,
         public int|null $targetMessageNumber = null,
+        public MessagePurpose $purpose = MessagePurpose::Message,
     ) {}
 }

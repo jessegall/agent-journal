@@ -11,6 +11,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageSender;
+use App\Messages\Enums\MessagePurpose;
 use App\Messages\Models\Message;
 use Illuminate\Contracts\Foundation\Application;
 
@@ -61,6 +62,6 @@ final readonly class FixtureInboxes
         $locked = Inbox::findLockedById($inbox->id);
         $number = $locked->takeMessageNumber();
 
-        return Message::create($locked, $number, ActorReference::of($sender), $body);
+        return Message::create($locked, $number, ActorReference::of($sender), $body, null, MessagePurpose::Message);
     }
 }

@@ -10,6 +10,7 @@ use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageParticipant;
+use App\Messages\Enums\MessagePurpose;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
 use App\Messages\Events\MessageSent;
@@ -35,6 +36,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $body
  * @property int $number
  * @property string|null $target_message_id
+ * @property MessagePurpose $purpose
  * @property int $handling_revision
  * @property CarbonImmutable|null $delivered_at
  * @property CarbonImmutable|null $delivery_failed_at
@@ -62,6 +64,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     protected function casts(): array
     {
         return [
+            'purpose' => MessagePurpose::class,
             'delivered_at' => 'immutable_datetime',
             'delivery_failed_at' => 'immutable_datetime',
             'handling_revision' => 'integer',
@@ -79,7 +82,8 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         int $number,
         ActorReference $from,
         string $body,
-        self|null $target = null,
+        self|null $target,
+        MessagePurpose $purpose,
     ): self {
         $message = new self();
         $message->inbox_id = $inbox->id;
@@ -89,6 +93,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         $message->driver_key = self::driverKeyOf($from);
         $message->body = $body;
         $message->target_message_id = $target?->id;
+        $message->purpose = $purpose;
         $message->saveAndAssert();
 
         $message->raise(
@@ -346,6 +351,17 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     }
 
     /**
+     * The messages that wake their readers, leaving out reactions.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function wakingReaders(Builder $query): void
+    {
+        $query->where('purpose', MessagePurpose::Message);
+    }
+
+    /**
      * Messages the reader has not read, sent by others into its inboxes since it joined them, in number order.
      *
      * @param  Builder<self>  $query
@@ -354,6 +370,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     protected function unreadBy(Builder $query, MessageParticipant $reader): void
     {
         $query->sinceJoinedBy($reader)
+            ->wakingReaders()
             ->whereNotSender($reader)
             ->whereNotReadBy($reader)
             ->orderBy('inbox_id')

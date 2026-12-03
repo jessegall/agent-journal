@@ -48,6 +48,16 @@ final class ReactTest extends TestCase
         $this->assertSame(['👍', $this->message->id], [$reply->body, $reply->target_message_id]);
     }
 
+    public function test_the_owners_reaction_to_an_agents_message_is_no_unread_work_for_the_agent(): void
+    {
+        $chatId = $this->message->inbox_id;
+        $planner = $this->journal->agentCalled('Planner');
+
+        $this->journal->runAs('Owner', new ReactCommand($this->message->id, '👍'));
+
+        $this->assertSame(0, Message::query()->inInbox($chatId)->unreadBy($planner)->count());
+    }
+
     public function test_anything_but_one_emoji_is_refused_and_sends_nothing(): void
     {
         foreach ([

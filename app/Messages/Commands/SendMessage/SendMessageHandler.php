@@ -47,7 +47,11 @@ final readonly class SendMessageHandler implements CommandHandler
 
         $number = $inbox->takeMessageNumber();
 
-        $messageId = Message::create($inbox, $number, $sender, $command->body, $target)->getKey();
+        $messageId = Message::create($inbox, $number, $sender, $command->body, $target, $command->purpose)->getKey();
+
+        if (! $command->purpose->wakesReaders()) {
+            return $messageId;
+        }
 
         foreach (InboxMember::resolveAttachedTo([$inbox->id], Agent::class) as $agent) {
             if (! $sender->isSameAs($agent)) {

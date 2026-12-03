@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\React;
 
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Messages\Enums\MessagePurpose;
 use App\Messages\Models\Message;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ReactionRefused;
@@ -26,6 +27,11 @@ final readonly class ReactHandler extends ChatCommandHandler
 
         $message = Message::query()->findOrFail($command->messageId);
 
-        return yield new SendMessageCommand($message->inbox_id, $command->emoji, $message->number);
+        return yield new SendMessageCommand(
+            $message->inbox_id,
+            $command->emoji,
+            $message->number,
+            MessagePurpose::Reaction,
+        );
     }
 }
