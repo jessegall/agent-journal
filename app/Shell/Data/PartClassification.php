@@ -9,8 +9,8 @@ use App\Access\Data\ShellNode;
 use App\Processes\Data\ProgramIdentity;
 use App\Processes\Data\ShellTree;
 use App\Processes\Declarations\VerificationContract;
-use App\Shell\Enums\CommandType;
 use App\Shell\Enums\OutputRequirement;
+use App\Shell\Enums\ShellType;
 use App\Shell\Enums\WaitPolicy;
 use Spatie\LaravelData\Dto;
 
@@ -30,7 +30,7 @@ final class PartClassification extends Dto
         public readonly int $node,
         public readonly array $facts,
         public readonly array $unresolved,
-        public readonly CommandType $purpose,
+        public readonly ShellType $purpose,
         public readonly ProgramIdentity|null $program = null,
         public readonly array $contracts = [],
         public readonly WaitPolicy $wait = WaitPolicy::Foreground,
@@ -41,7 +41,7 @@ final class PartClassification extends Dto
      */
     public function isTestOrBuild(): bool
     {
-        return $this->purpose === CommandType::Build
+        return $this->purpose === ShellType::Build
             || array_any($this->contracts, fn (VerificationContract $contract) => $contract->tool->runsTests());
     }
 
@@ -69,9 +69,9 @@ final class PartClassification extends Dto
         return $tree->node($this->node);
     }
 
-    public function classes(): CommandClassSet
+    public function classes(): ShellClassSet
     {
-        return CommandClassSet::of(...array_map(fn (ClassFact $fact) => $fact->class, $this->facts));
+        return ShellClassSet::of(...array_map(fn (ClassFact $fact) => $fact->class, $this->facts));
     }
 
     public function isKnown(): bool

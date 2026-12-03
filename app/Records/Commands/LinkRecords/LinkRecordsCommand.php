@@ -6,8 +6,8 @@ namespace App\Records\Commands\LinkRecords;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Records\Policies\RecordLinkPolicy;
-use App\Support\Command;
 use App\Support\RecordIdentity;
 
 /**

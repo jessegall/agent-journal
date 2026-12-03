@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Models\Profile;
@@ -11,7 +12,6 @@ use App\Records\Contracts\ReadableModel;
 use App\Skills\Data\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Events\ProfileSkillAccessChanged;
-use App\Support\ActorReference;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;

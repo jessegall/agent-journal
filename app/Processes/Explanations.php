@@ -22,9 +22,9 @@ use App\Shell\ActiveRules;
 use App\Shell\Data\Classification;
 use App\Shell\Data\PartClassification;
 use App\Shell\Data\UnresolvedFact;
-use App\Shell\Enums\CommandClass;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\RequestPauseReason;
+use App\Shell\Enums\ShellClass;
 use App\Support\Syntax\TreeParser;
 
 /**
@@ -60,7 +60,7 @@ final readonly class Explanations
             'diagnosticPosition' => $tree->diagnostic?->position,
             'executableParts' => count($tree->executableParts()),
             'nodes' => $nodes,
-            'requiredClasses' => array_map(fn (CommandClass $class) => $class->value, $classes),
+            'requiredClasses' => array_map(fn (ShellClass $class) => $class->value, $classes),
             'isKnown' => $classification->isKnown(),
             'held' => $this->heldParts($classification),
         ]);

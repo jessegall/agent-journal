@@ -25,11 +25,12 @@ final readonly class CreatePlanPageController
         ProjectDestination $destination,
         Redirector $redirect,
     ): RedirectResponse {
+        $project = $destination->projectFor($request->chosenProject());
         $id = $commands->run(new CreatePlanCommand(
             $request->title(),
             $request->brief(),
             $request->type(),
-            $destination->projectFor($request->chosenProject()),
+            $project,
         ));
 
         return $redirect->to(route('plans.plan', ['plan' => Plan::query()->findOrFail($id)->number], false), 303);

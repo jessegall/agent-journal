@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Problems\Contracts;
 
+use App\Actors\ActorReference;
 use App\Problems\ProblemPreferences;
-use App\Support\ActorReference;
 
 /**
  * What the owner changes on the problems: one action on one problem, or one action on all of them.

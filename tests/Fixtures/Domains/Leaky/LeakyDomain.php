@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\Leaky;
 
 use App\Actors\Contracts\Actor;
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 
 final class LeakyDomain extends Domain

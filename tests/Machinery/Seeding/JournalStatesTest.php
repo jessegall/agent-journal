@@ -49,7 +49,7 @@ final class JournalStatesTest extends TestCase
      */
     protected const array TABLES = [
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private TickScript $ticks;

@@ -11,9 +11,9 @@ use App\Bus\ListenerOwnership;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Engine\Enums\TypeShape;
-use App\Support\DeclaredType;
-use App\Support\ReflectedMethod;
-use App\Support\Reflector;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\Reflector;
 
 /**
  * Checks each listener declaration against its callable, concrete event and owner.

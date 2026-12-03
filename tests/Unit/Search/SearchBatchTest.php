@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Search;
 
+use App\Actors\ActorReference;
 use App\Search\Data\ExhaustedOutcome;
 use App\Search\Data\FailedOutcome;
 use App\Search\Data\HitIdentity;
@@ -22,7 +23,6 @@ use App\Search\Enums\ScoreTier;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchBatchInvalid;
 use App\Search\WorkAllowance;
-use App\Support\ActorReference;
 use App\Support\RecordIdentity;
 use PHPUnit\Framework\TestCase;
 

@@ -9,7 +9,7 @@ use App\Bus\Contracts\PipelineDefinition;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipes\NoteOptionStatement;
 use App\Processes\Grammar\Pipes\ParseOptionStatement;
-use App\Processes\Grammar\UnparsedCommand;
+use App\Processes\Grammar\Unparsed\UnparsedCommand;
 use App\Support\Syntax\TokenCursor;
 
 /**

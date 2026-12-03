@@ -7,9 +7,9 @@ namespace App\Assignments\Commands\ClaimAutoAssignment;
 use App\Assignments\AutoAssignmentOutcome;
 use App\Bus\Attributes\Entry;
 use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Support\AutoAssignmentKey;
-use App\Support\Command;
 
 /**
  * @extends Command<AutoAssignmentOutcome>

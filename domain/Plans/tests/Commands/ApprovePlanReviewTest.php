@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Commands;
 
 use App\Access\Models\User;
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Domain\Plans\Commands\ApprovePlanReview\ApprovePlanReviewCommand;
 use Domain\Plans\Commands\CancelPlanReview\CancelPlanReviewCommand;
 use Domain\Plans\Commands\RequestPlanReview\RequestPlanReviewCommand;
@@ -41,7 +41,7 @@ final class ApprovePlanReviewTest extends TestCase
         'phase_tasks',
         'plan_review_editions',
         'tasks',
-        'command_receipts',
+        'shell_receipts',
         'number_groups',
     ];
 

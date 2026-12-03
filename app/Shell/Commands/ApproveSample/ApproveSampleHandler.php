@@ -9,9 +9,9 @@ use App\Processes\EvidenceRuns;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
-use App\Shell\Models\CommandRequest;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
+use App\Shell\Models\ShellRequest;
 
 /**
  * Issues the one-use permit for the request's exact line, classified with the declaration revision the owner reviewed;
@@ -28,7 +28,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
      */
     public function handle(ApproveSampleCommand $command): string
     {
-        $request = CommandRequest::findLockedForChange($command->commandRequestId);
+        $request = ShellRequest::findLockedForChange($command->shellRequestId);
 
         if ($command->commandDigest !== $request->source_digest) {
             throw SampleRefused::otherCommand($request->id);

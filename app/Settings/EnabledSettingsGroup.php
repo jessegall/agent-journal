@@ -17,6 +17,7 @@ use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Exceptions\SettingUnavailable;
 use BackedEnum;
+use App\Settings\Setting\SettingRegistry;
 
 /**
  * A group that can be switched off, read while it was on: the values of its own settings, all at the one revision it

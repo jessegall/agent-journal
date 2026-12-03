@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Assignments\Concerns;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorTypes;
-use App\Records\Contracts\RecordLookup;
-use App\Support\ActorReference;
+use App\Records\Contracts\RecordRepository;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
 use App\Support\CandidatesReference;
@@ -104,7 +104,7 @@ trait ReadsAutoAssignmentInput
     /**
      * The input with every named record turned into its id; a name that reads as no record is refused here.
      */
-    public function autoAssignmentInput(RecordLookup $records): AutoAssignmentInput
+    public function autoAssignmentInput(RecordRepository $records): AutoAssignmentInput
     {
         $names = array_values(array_map(strval(...), $this->array('records')));
         $ids = array_map(fn (string $name) => $records->identify(RecordReference::parse($name))->id, $names);
@@ -124,7 +124,7 @@ trait ReadsAutoAssignmentInput
     /**
      * The record the candidates is about, when the call names one.
      */
-    private function target(RecordLookup $records): RecordIdentity|null
+    private function target(RecordRepository $records): RecordIdentity|null
     {
         if (! $this->filled('target')) {
             return null;

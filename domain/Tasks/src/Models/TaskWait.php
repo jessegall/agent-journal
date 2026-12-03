@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -201,10 +201,9 @@ final class TaskWait extends JournalModel implements ReadableModel
 
         $waits = self::findWaitsOfTasks($ids);
 
-        return array_values(array_filter(
-            $waits->all(),
-            fn (self $wait) => isset($among[$wait->prerequisite_task_id]),
-        ));
+        $within = array_filter($waits->all(), fn (self $wait) => isset($among[$wait->prerequisite_task_id]));
+
+        return array_values($within);
     }
 
     /**

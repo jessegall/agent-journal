@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Notifications\Contracts;
 
+use App\Actors\ActorReference;
 use App\Notifications\Data\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
-use App\Support\ActorReference;
 use Illuminate\Database\Eloquent\Builder;
 
 /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Routes;
 
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Support\PlanGraphEditor;
+use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Tests\Support\DomainBoot;

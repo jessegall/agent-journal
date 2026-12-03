@@ -49,20 +49,24 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
 
     private static function summary(SequenceRun $run): RecordSummary
     {
+        $indexes = array_keys($run->steps);
         $steps = array_map(
-            fn (string $step, int $index) => new SummaryLine(
-                "step-{$index}",
-                ($index + 1).' · '.$step,
-                self::standing($run, $index + 1),
-            ),
+            fn (string $step, int $index) => self::stepLineOf($run, $step, $index),
             $run->steps,
-            array_keys($run->steps),
+            $indexes,
         );
 
         $started = CarbonImmutable::instance($run->created_at ?? CarbonImmutable::now());
         $ended = $run->status->needsWork() ? null : CarbonImmutable::instance($run->updated_at ?? $started);
 
         return new RecordSummary($run->id, $run->name, lines: $steps, period: new SummaryPeriod($started, $ended));
+    }
+
+    private static function stepLineOf(SequenceRun $run, string $step, int $index): SummaryLine
+    {
+        $standing = self::standing($run, $index + 1);
+
+        return new SummaryLine("step-{$index}", ($index + 1).' · '.$step, $standing);
     }
 
     /**

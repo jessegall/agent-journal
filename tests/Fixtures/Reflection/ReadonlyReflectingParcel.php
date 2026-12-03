@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Reflection;
 
 use App\Bus\Concerns\Reflects;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 
 /**
  * A final readonly class that reflects itself.

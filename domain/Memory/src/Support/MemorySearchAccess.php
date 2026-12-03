@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Support;
 
-use App\Support\ReadToolSearchAccess;
+use App\Search\ReadToolSearchAccess;
 use Domain\Memory\Support\Mcp\MemoryReadResult;
 
 /**

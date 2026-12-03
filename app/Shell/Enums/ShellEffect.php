@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell\Enums;
+
+/**
+ * What a command part does to files, as the parser knows it.
+ */
+enum ShellEffect: string
+{
+    case ReadsOnly = 'reads_only';
+    case ChangesFiles = 'changes_files';
+    case Unknown = 'unknown';
+
+    public function changesFiles(): bool
+    {
+        return $this !== self::ReadsOnly;
+    }
+}

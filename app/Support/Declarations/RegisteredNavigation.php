@@ -8,7 +8,7 @@ use App\Access\Contracts\VisibilityCheck;
 use App\Http\Navigation\Contracts\NavigationChildren;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
-use App\Records\Contracts\CountLookup;
+use App\Records\Contracts\CountQuery;
 
 /**
  * A checked navigation item of an installed domain: its full key, the route of the page it opens, and its checked
@@ -34,7 +34,7 @@ final readonly class RegisteredNavigation
 
         $namedClasses = [
             NavigationChildren::class => $item->childrenResolver,
-            CountLookup::class => $item->count,
+            CountQuery::class => $item->count,
             VisibilityCheck::class => $item->visibility,
         ];
 

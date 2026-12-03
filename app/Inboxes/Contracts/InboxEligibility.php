@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Contracts;
 
+use App\Actors\ActorReference;
 use App\Messages\Enums\InboxPermission;
-use App\Support\ActorReference;
 
 /**
  * Which users take part in inboxes of one environment, and what each may do there; the installation's owner holds every

@@ -7,7 +7,7 @@ namespace App\Assignments;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Records\Contracts\DestinationProvider;
 use App\Records\Contracts\Destinations;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\Registry;
 use Illuminate\Container\Container;
 

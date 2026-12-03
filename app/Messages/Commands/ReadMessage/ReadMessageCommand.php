@@ -6,9 +6,9 @@ namespace App\Messages\Commands\ReadMessage;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
 use App\Messages\ShownMessage;
-use App\Support\Command;
 
 /**
  * Reads one message of an inbox the actor is attached to and records the read.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages\Events;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 
 /**
  * Receipts were taken from a recipient because it lost access to their targets, so what its open views show may no

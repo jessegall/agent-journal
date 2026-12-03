@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
@@ -14,13 +15,12 @@ use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Contracts\Shareable;
 use App\Records\Reads\Contracts\TextContent;
-use App\Support\ActorReference;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectOrGlobalMembership;
+use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use App\Support\ShareRecordCard;
 use App\Support\Text\Data\TextVersion;
 use Carbon\CarbonImmutable;

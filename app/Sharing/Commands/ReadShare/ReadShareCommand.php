@@ -6,9 +6,9 @@ namespace App\Sharing\Commands\ReadShare;
 
 use App\Bus\Attributes\Entry;
 use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Support\SharedPage;
-use App\Support\Command;
 
 /**
  * One public read of a share, run by the system for the public bridge: the permit it was given, the path from the

@@ -9,7 +9,7 @@ use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
-use App\Projects\ProjectService;
+use App\Projects\Project\ProjectService;
 
 final readonly class RemoveProjectHandler implements CommandHandler
 {

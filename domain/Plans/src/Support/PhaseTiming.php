@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plans\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Contracts\AssignmentLookup;
+use App\Assignments\Contracts\AssignmentRepository;
 use App\States\Contracts\Work\ActorStackSessions;
-use App\Support\AssigneeIdentity;
-use App\Support\IdListPage;
+use App\Support\Assign\AssigneeIdentity;
+use App\Support\IdListPaging;
 use App\Support\Time\Contracts\VerificationTiming;
 use App\Support\Time\Data\TimingVerdict;
 use Domain\Plans\Enums\PlanStatus;
@@ -29,7 +29,7 @@ final readonly class PhaseTiming implements VerificationTiming
     public function __construct(
         private CurrentActor $actors,
         private ActorStackSessions $stackSessions,
-        private AssignmentLookup $assignments,
+        private AssignmentRepository $assignments,
         private TaskVisibility $tasks,
         private TaskProgressCounter $taskCounts,
     ) {}
@@ -48,7 +48,7 @@ final readonly class PhaseTiming implements VerificationTiming
             $page = $this->assignments->recordIdsFor(
                 Plan::linkType(),
                 $holder,
-                new IdListPage($afterId, IdListPage::LARGEST_LIMIT),
+                new IdListPaging($afterId, IdListPaging::LARGEST_LIMIT),
             );
 
             $started = Plan::query()->amongIds($page->ids)->inStates([PlanStatus::Started])

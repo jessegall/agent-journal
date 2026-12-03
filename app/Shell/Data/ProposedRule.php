@@ -17,7 +17,7 @@ final class ProposedRule extends Dto
      * @param  list<RuleExample>  $examples
      */
     public function __construct(
-        public readonly CommandRule $rule,
+        public readonly ShellRule $rule,
         public readonly string $evidence,
         public readonly array $examples,
     ) {}

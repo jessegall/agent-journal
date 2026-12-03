@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use PHPUnit\Framework\Assert;

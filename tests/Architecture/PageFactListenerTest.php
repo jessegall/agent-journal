@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Bus\ListenerOwnership;
+use App\Domains\DomainRegistry;
 use App\Http\Listeners\BroadcastPageChange;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Support\Bootstrap\CoreListenerFolders;
-use App\Support\DomainRegistry;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Support\TimeLimits\TimeLimit;

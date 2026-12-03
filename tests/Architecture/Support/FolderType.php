@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Bus\Command;
 use App\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
 use App\Http\Pages\Resolver;
 use App\States\AgentState;
-use App\Support\Command;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Console\Command as ArtisanCommand;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
@@ -22,7 +22,8 @@ enum FolderType: string
 {
     case States = 'States';
     case Resolvers = 'Resolvers';
-    case Lookups = 'Lookups';
+    case Repositories = 'Repositories';
+    case Queries = 'Queries';
     case Actions = 'Actions';
     case Enums = 'Enums';
     case Models = 'Models';
@@ -93,10 +94,8 @@ enum FolderType: string
         $meetsFolderRequirement = match ($this) {
             self::States => $class->is(AgentState::class),
             self::Resolvers => $class->is(Resolver::class),
-            self::Lookups => ! $class->isInterface() && array_any(
-                $class->interfaces(),
-                fn (Reflector $interface) => str_contains($interface->name(), '\\Contracts\\'),
-            ),
+            self::Repositories => ! $class->isInterface() && str_ends_with($class->name(), 'Repository'),
+            self::Queries => ! $class->isInterface() && str_ends_with($class->name(), 'Query'),
             self::Actions => $class->isFinal() && ! $class->isEnum() && ! $class->isSubclassOf(
                 Throwable::class,
             ) && ! $class->isSubclassOf(Model::class),
@@ -124,7 +123,8 @@ enum FolderType: string
         return match ($this) {
             self::States => 'a state (it extends AgentState)',
             self::Resolvers => 'a resolver (it extends App\\Http\\Pages\\Resolver)',
-            self::Lookups => 'a lookup (it implements a contract)',
+            self::Repositories => 'a repository',
+            self::Queries => 'a query',
             self::Actions => 'an action (a final class that is no enum, exception or model)',
             self::Enums => 'an enum',
             self::Models => 'a model (it extends Eloquent Model)',
@@ -132,7 +132,7 @@ enum FolderType: string
             self::Exceptions => 'an exception',
             self::Listeners => 'a listener (it has a handle method)',
             self::Providers => 'a service provider',
-            self::Commands => 'a command (a final readonly class extending App\Support\Command)',
+            self::Commands => 'a command (a final readonly class extending App\Bus\Command)',
             self::Handlers => 'a handler (a final class with a public handle method)',
             self::CommandMiddleware => 'a command middleware (it implements CommandMiddleware)',
             self::ArtisanCommands => 'an Artisan command (it extends Illuminate\Console\Command)',

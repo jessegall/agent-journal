@@ -16,7 +16,7 @@ use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\ShareGatewayRegistry;
-use App\Shell\Models\CommandReceipt;
+use App\Shell\Models\ShellReceipt;
 use App\Support\RecordIdentity;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;
@@ -134,7 +134,7 @@ final class ConfigureShareGatewayTest extends SharingTestCase
 
         $this->assertStringNotContainsString(
             self::SECRET,
-            (string) json_encode(CommandReceipt::query()->withoutGlobalScopes()->get()->map->getAttributes()->all()),
+            (string) json_encode(ShellReceipt::query()->withoutGlobalScopes()->get()->map->getAttributes()->all()),
         );
 
         $this->assertStringNotContainsString(self::SECRET, implode("\n", $logged));

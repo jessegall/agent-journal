@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Enums;
 
-use App\Shell\Models\CommandRequest;
+use App\Shell\Models\ShellRequest;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,8 +15,8 @@ enum RequestSort: string
     case Operation = 'operation';
 
     /**
-     * @param  Builder<CommandRequest>  $requests
-     * @return Builder<CommandRequest>
+     * @param  Builder<ShellRequest>  $requests
+     * @return Builder<ShellRequest>
      */
     public function apply(Builder $requests): Builder
     {

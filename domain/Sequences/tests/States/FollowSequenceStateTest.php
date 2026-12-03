@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Tests\States;
 
+use App\Actors\ActorReference;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
-use App\Support\ActorReference;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Events\SequenceEnded;
 use Domain\Sequences\Events\SequenceStepReached;
@@ -37,7 +37,7 @@ final class FollowSequenceStateTest extends TestCase
      */
     private const array TABLES = [
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     protected function setUp(): void

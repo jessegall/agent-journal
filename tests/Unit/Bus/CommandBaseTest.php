@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Bus;
 
+use App\Actors\ActorReference;
+use App\Bus\Command;
 use App\Bus\CommandGrammar;
-use App\Support\ActorReference;
-use App\Support\Command;
 use App\Support\Exceptions\CommandDispatcherMissing;
 use App\Support\PlainValue;
 use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Bus\Proof\BoundItem;
 

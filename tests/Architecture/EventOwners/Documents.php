@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Domain\Documents\Events\DocumentClosed;
 use Domain\Documents\Events\DocumentCreated;
 use Domain\Documents\Events\DocumentDraftSaved;

@@ -26,7 +26,7 @@ final class RemoveProjectWorktreeTest extends TestCase
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
      */
-    private const array TABLES = ['agent_stacks', 'command_receipts'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     public function test_a_worktree_of_an_agent_with_a_running_session_is_kept(): void
     {

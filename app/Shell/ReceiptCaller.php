@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 

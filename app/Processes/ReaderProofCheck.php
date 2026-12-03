@@ -12,7 +12,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderRevision;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Exceptions\ReaderProofFailed;
-use App\Shell\Models\CommandRequest;
+use App\Shell\Models\ShellRequest;
 
 /**
  * The journal's own proof of a draft reader: every run is a complete run of the request's actor, a permitted sample or
@@ -30,7 +30,7 @@ final readonly class ReaderProofCheck
      * @throws ReaderProofFailed
      */
     public function prove(
-        CommandRequest $request,
+        ShellRequest $request,
         ReaderRevision $reader,
         VerificationContract $contract,
         array $runIds,
@@ -75,7 +75,7 @@ final readonly class ReaderProofCheck
         return $proven;
     }
 
-    private function samplePart(CommandRequest $request, ProcessRun $run): PartRun|null
+    private function samplePart(ShellRequest $request, ProcessRun $run): PartRun|null
     {
         return $run->parts()->ofOperation($request->operation)->lastAttemptFirst()->first();
     }
@@ -83,7 +83,7 @@ final readonly class ReaderProofCheck
     /**
      * @return list<string>
      */
-    private function runFailures(CommandRequest $request, ProcessRun $run, PartRun|null $part): array
+    private function runFailures(ShellRequest $request, ProcessRun $run, PartRun|null $part): array
     {
         if ($part === null) {
             return ["no part of the run is {$request->operation}"];

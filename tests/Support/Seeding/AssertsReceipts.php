@@ -6,7 +6,7 @@ namespace Tests\Support\Seeding;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Shell\Enums\ReceiptStatus;
-use App\Shell\Models\CommandReceipt;
+use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallers;
 use PHPUnit\Framework\Assert;
 
@@ -20,7 +20,7 @@ trait AssertsReceipts
      * The receipt the actor in place, in its session unless the command keeps its key for the actor alone, holds for
      * the command under the key.
      */
-    public function commandReceipt(object $command, string $requestKey): CommandReceipt
+    public function commandReceipt(object $command, string $requestKey): ShellReceipt
     {
         $receipt = $this->visibleReceipt($command, $requestKey);
         Assert::assertNotNull($receipt, 'The actor in place has no receipt of '.$command::class.' under that key.');
@@ -28,7 +28,7 @@ trait AssertsReceipts
         return $receipt;
     }
 
-    public function assertReceiptStatus(CommandReceipt $receipt, ReceiptStatus $status): self
+    public function assertReceiptStatus(ShellReceipt $receipt, ReceiptStatus $status): self
     {
         Assert::assertSame($status, $receipt->status);
 
@@ -38,7 +38,7 @@ trait AssertsReceipts
     /**
      * The receipt answers a retry with the reply given, without running the command again.
      */
-    public function assertReplayedReply(CommandReceipt $receipt, mixed $reply): self
+    public function assertReplayedReply(ShellReceipt $receipt, mixed $reply): self
     {
         Assert::assertEquals($reply, $receipt->replay());
 
@@ -58,11 +58,11 @@ trait AssertsReceipts
         return $this;
     }
 
-    private function visibleReceipt(object $command, string $requestKey): CommandReceipt|null
+    private function visibleReceipt(object $command, string $requestKey): ShellReceipt|null
     {
         $actor = $this->app->make(CurrentActor::class)->actor();
         $caller = $this->app->make(ReceiptCallers::class)->forCommand($command::class, $actor);
 
-        return CommandReceipt::findReadFor($caller, $command::class, $requestKey);
+        return ShellReceipt::findReadFor($caller, $command::class, $requestKey);
     }
 }

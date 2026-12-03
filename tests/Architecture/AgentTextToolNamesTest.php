@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Agents\Contracts\Domains\JournalToolNames;
-use App\Mcp\Tools\CommandRequestProveTool;
-use App\Mcp\Tools\CommandRequestSampleTool;
-use App\Mcp\Tools\CommandRequestShowTool;
-use App\Mcp\Tools\CommandTypeProposeTool;
 use App\Mcp\Tools\OutputsReadTool;
+use App\Mcp\Tools\ShellRequestProveTool;
+use App\Mcp\Tools\ShellRequestSampleTool;
+use App\Mcp\Tools\ShellRequestShowTool;
+use App\Mcp\Tools\ShellTypeProposeTool;
 use Tests\Architecture\Support\DomainFiles;
 
 /**
@@ -54,10 +54,10 @@ final class AgentTextToolNamesTest extends TestCase
     {
         $named = [
             OutputsReadTool::NAME,
-            CommandTypeProposeTool::NAME,
-            CommandRequestShowTool::NAME,
-            CommandRequestSampleTool::NAME,
-            CommandRequestProveTool::NAME,
+            ShellTypeProposeTool::NAME,
+            ShellRequestShowTool::NAME,
+            ShellRequestSampleTool::NAME,
+            ShellRequestProveTool::NAME,
         ];
 
         $this->assertSame($named, array_values(array_intersect($named, $this->app->make(JournalToolNames::class)->toolNames())));

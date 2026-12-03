@@ -24,7 +24,7 @@ use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\ShareGatewayRegistry;
-use App\Sharing\Support\ShareRecordRegistry;
+use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Support\RecordIdentity;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Domains\Binders\BinderPublications;

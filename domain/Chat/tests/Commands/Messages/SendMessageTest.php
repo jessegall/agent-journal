@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands\Messages;
 
+use App\Actors\ActorReference;
 use App\Agents\Commands\SubmitSubagentReport\SubmitSubagentReportCommand;
 use App\Agents\Enums\ActivityType;
 use App\Agents\Exceptions\SubagentMessageRefused;
@@ -11,6 +12,7 @@ use App\Agents\Models\ActivityEntry;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Exceptions\CommandInputInvalid;
+use App\Domains\DomainRegistry;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Events\DelegationMessageSent;
@@ -20,8 +22,6 @@ use App\Messages\Models\Message;
 use App\Profiles\Data\DelegationPolicy;
 use App\Profiles\Data\ProfileBase;
 use App\Projects\Exceptions\CrossProjectEdge;
-use App\Support\ActorReference;
-use App\Support\DomainRegistry;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -54,7 +54,7 @@ final class SendMessageTest extends TestCase
         'inboxes',
         'inbox_members',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
         'messages',
         'agent_sessions',
         'session_tokens',

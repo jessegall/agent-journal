@@ -46,9 +46,9 @@ final class MemoryResource extends JournalResource implements HasUriTemplate
             arguments: ['memory_id' => $id],
         ));
 
-        return Response::text(json_encode(
-            $this->memories->read($id, $arguments->continuation())->structuredContent(),
-            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
-        ));
+        $content = $this->memories->read($id, $arguments->continuation())->structuredContent();
+        $json = json_encode($content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        return Response::text($json);
     }
 }

@@ -30,14 +30,14 @@ final readonly class RawReflectionScan implements FileScan
         'app/States/Engine/Enums/AttributeMatch.php',
         'app/Support/Reflection/AttributeEntry.php',
         'app/Support/Reflection/DeclarationAttributes.php',
-        'app/Support/DeclaredType.php',
+        'app/Support/Reflection/DeclaredType.php',
         'app/Support/Reflection/ReflectedEnumCase.php',
-        'app/Support/ReflectedMethod.php',
-        'app/Support/ReflectedParameter.php',
+        'app/Support/Reflection/ReflectedMethod.php',
+        'app/Support/Reflection/ReflectedParameter.php',
         'app/Support/Reflection/ReflectedProperty.php',
         'app/Support/Reflection/ReflectionCatalogue.php',
         'app/Support/Reflection/SourceNodeAttributes.php',
-        'app/Support/Reflector.php',
+        'app/Support/Reflection/Reflector.php',
     ];
 
     /**

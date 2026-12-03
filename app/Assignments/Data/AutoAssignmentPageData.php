@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Assignments\Data;
 
+use App\Assignments\CursorPage;
 use App\Support\AutoAssignmentFact;
-use App\Support\CursorPage;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 

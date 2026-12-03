@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\StartChat;
 
-use App\Support\ActorReference;
-use App\Support\Command;
+use App\Actors\ActorReference;
+use App\Bus\Command;
 
 /**
  * Starts a chat of exactly these members, or reaches the one they have, and sends the first message when one is

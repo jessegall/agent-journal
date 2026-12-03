@@ -15,7 +15,7 @@ use App\Processes\Exceptions\WatchedStartFailed;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Support\Docker\Data\ExecFrame;
 use App\Processes\Support\Docker\ExecFrames;
-use App\Support\StackTransaction;
+use App\States\StackTransaction;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Support\Sleep;

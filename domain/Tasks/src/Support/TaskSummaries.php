@@ -6,13 +6,13 @@ namespace Domain\Tasks\Support;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
-use App\Assignments\Contracts\AssigneeLookup;
+use App\Assignments\Contracts\AssigneeRepository;
 use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
 use App\Records\Data\RecordSummary;
 use App\Records\Data\SummaryLine;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Support\AssignmentHolder;
+use App\Support\Assign\AssignmentHolder;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
 use Illuminate\Database\Eloquent\Collection;
@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class TaskSummaries implements SummaryProvider
 {
-    public function __construct(private AssigneeLookup $assignees, private CurrentAuthorizer $authorizer) {}
+    public function __construct(private AssigneeRepository $assignees, private CurrentAuthorizer $authorizer) {}
 
     public function requireReadable(string $id): RecordSummary
     {
@@ -67,12 +67,14 @@ final readonly class TaskSummaries implements SummaryProvider
             array_values($tasks->map(fn (Task $task) => $task->assignmentIdentity())->all()),
         );
 
-        return array_values($tasks->map(function (Task $task) use ($holders) {
+        $summaries = $tasks->map(function (Task $task) use ($holders) {
             $holder = $holders->forRecord($task->assignmentIdentity())
                 ->map(fn (AssignmentHolder $assigned) => [new SummaryLine('holder', $assigned->name)])
                 ->getOrElse([]);
 
             return new RecordSummary($task->id, $task->title, $task->status->standing(), $holder);
-        })->all());
+        });
+
+        return array_values($summaries->all());
     }
 }

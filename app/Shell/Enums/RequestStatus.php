@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Shell\Enums;
 
-use App\Mcp\Tools\CommandRequestProposeReaderTool;
-use App\Mcp\Tools\CommandRequestProveTool;
-use App\Mcp\Tools\CommandRequestSampleTool;
-use App\Mcp\Tools\CommandRequestShowTool;
-use App\Mcp\Tools\CommandTypeProposeTool;
+use App\Mcp\Tools\ShellRequestProposeReaderTool;
+use App\Mcp\Tools\ShellRequestProveTool;
+use App\Mcp\Tools\ShellRequestSampleTool;
+use App\Mcp\Tools\ShellRequestShowTool;
+use App\Mcp\Tools\ShellTypeProposeTool;
 use App\Shell\Data\NextStep;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -133,23 +133,23 @@ enum RequestStatus: string
         return match ($this) {
             self::CollectingDeclaration => sprintf(
                 "%s for request %s, which declares '%s'",
-                CommandTypeProposeTool::NAME,
+                ShellTypeProposeTool::NAME,
                 $requestId,
                 $operation,
             ),
             self::AwaitingSampleApproval => sprintf(
                 '%s and %s for request %s on your own runs of the command, or the owner allows a sample',
-                CommandRequestProposeReaderTool::NAME,
-                CommandRequestProveTool::NAME,
+                ShellRequestProposeReaderTool::NAME,
+                ShellRequestProveTool::NAME,
                 $requestId,
             ),
-            self::ReadyForSample => sprintf('%s for request %s', CommandRequestSampleTool::NAME, $requestId),
+            self::ReadyForSample => sprintf('%s for request %s', ShellRequestSampleTool::NAME, $requestId),
             self::CapturingSample => sprintf(
                 'waiting for the sample run; %s for request %s shows when it ends',
-                CommandRequestShowTool::NAME,
+                ShellRequestShowTool::NAME,
                 $requestId,
             ),
-            self::AwaitingProof => sprintf('%s for request %s', CommandRequestProveTool::NAME, $requestId),
+            self::AwaitingProof => sprintf('%s for request %s', ShellRequestProveTool::NAME, $requestId),
             self::AwaitingApproval => "waiting for the owner to approve request {$requestId}'s declaration and proof",
             self::Active => 'none: the command is approved and runs',
             self::Refused, self::Cancelled => 'none: the request is closed; a new attempt opens a new request',

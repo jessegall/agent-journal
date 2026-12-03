@@ -6,10 +6,12 @@ namespace Tests\Commands\Skills;
 
 use App\Access\AccessSettings;
 use App\Access\Exceptions\ActorNotAllowed;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Assignments\Policies\AssignmentRecipientPolicy;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
+use App\Domains\DomainRegistry;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Data\SectionDraft;
 use App\Skills\Data\SkillDraft;
@@ -20,8 +22,6 @@ use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillRequestReused;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
-use App\Support\ActorReference;
-use App\Support\DomainRegistry;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRows;
@@ -52,7 +52,7 @@ final class CreateSkillTest extends TestCase
         'skill_revisions',
         'skills',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private const string DISPATCH = AssignmentRecipientPolicy::class.':delegate';

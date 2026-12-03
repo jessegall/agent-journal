@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Inputs\ShellCommandRequested;
 use App\Processes\Contracts\ShellCommandParser;
 use App\States\Exceptions\RepeatedCommandRewrite;
-use App\Support\Inputs\ShellCommandRequested;
 
 /**
  * Answers a shell command, and when a state rewrites it, walks the replacement once more on the stack the rewrite left.

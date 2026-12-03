@@ -6,6 +6,8 @@ namespace App\Processes\Grammar;
 
 use App\Http\Data\Redirect;
 use App\Shell\Enums\TokenType;
+use App\Processes\Grammar\Unparsed\UnparsedCommand;
+use App\Processes\Grammar\Unparsed\UnparsedWord;
 
 /**
  * A simple command part-way through: its parts so far, and whether a word turned it into an array assignment.

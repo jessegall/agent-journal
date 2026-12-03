@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
-use App\Support\AssignmentData;
+use App\Support\Assign\AssignmentData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
 use Spatie\LaravelData\Data;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Shell;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\States\Contracts\Work\ActorStackSessions;
-use App\Support\ActorReference;
 use App\Support\CommandRegistry;
 
 /**

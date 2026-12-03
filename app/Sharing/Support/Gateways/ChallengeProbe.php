@@ -8,6 +8,7 @@ use App\Sharing\Support\ProbeChallenges;
 use App\Sharing\Support\PublicAddresses;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpClient;
+use Illuminate\Http\Client\Response;
 
 /**
  * A gateway's health probe: a single-use challenge fetched through the public origin over HTTPS, from a host that
@@ -34,9 +35,7 @@ final readonly class ChallengeProbe
         $challenge = $this->challenges->issue();
 
         try {
-            $response = $this->http->timeout(self::SECONDS)->withoutRedirecting()->get(
-                rtrim($endpoint->publicOrigin, '/')."/_probe/{$challenge}",
-            );
+            $response = $this->fetchChallenge($endpoint, $challenge);
         } catch (ConnectionException) {
             return new GatewayHealth(['The public origin did not answer the probe in time.']);
         }
@@ -56,5 +55,17 @@ final readonly class ChallengeProbe
         return new GatewayHealth(
             ['The public origin did not answer the probe with its challenge.'],
         );
+    }
+
+    /**
+     * The challenge fetched through the public origin, without following a redirect.
+     *
+     * @throws ConnectionException
+     */
+    private function fetchChallenge(GatewayEndpoint $endpoint, string $challenge): Response
+    {
+        $url = rtrim($endpoint->publicOrigin, '/')."/_probe/{$challenge}";
+
+        return $this->http->timeout(self::SECONDS)->withoutRedirecting()->get($url);
     }
 }

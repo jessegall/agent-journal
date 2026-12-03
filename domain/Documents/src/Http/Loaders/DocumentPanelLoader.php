@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Loaders;
 
 use App\Support\MarkdownText;
-use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Data\DocumentPanelData;
 use Domain\Documents\Data\DocumentPanelInput;
 
@@ -14,7 +14,7 @@ use Domain\Documents\Data\DocumentPanelInput;
  */
 final readonly class DocumentPanelLoader
 {
-    public function __construct(private DocumentLookup $documents) {}
+    public function __construct(private DocumentRepository $documents) {}
 
     public function __invoke(DocumentPanelInput $input): DocumentPanelData
     {

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Resolvers;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\Http\Pages\Resolver;
-use App\Support\ActorReference;
 use App\Support\Exceptions\InvalidActorText;
 use Domain\Sequences\Http\Requests\SequenceRunsRequest;
 use Domain\Sequences\Http\View\RunFollower;
 use Domain\Sequences\Http\View\SequenceRunList;
 use Domain\Sequences\Http\View\SequenceRunRow;
-use Domain\Sequences\Lookups\Support\SequenceRunReader;
+use Domain\Sequences\Repositories\Support\SequenceRunReader;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -68,13 +68,16 @@ final class SequenceRunListResolver extends Resolver
         $page = $this->runs->runsOf($follower, $this->request->pageNumber());
         $names = $this->labels->labelsFor($followers);
 
+        $runFollowers = array_map(
+            fn (ActorReference $each) => new RunFollower($each->text(), $names->nameOf($each) ?? $each->text()),
+            $followers,
+        );
+        $rows = array_map(SequenceRunRow::fromRun(...), $page->runs);
+
         return new SequenceRunList(
-            array_map(
-                fn (ActorReference $each) => new RunFollower($each->text(), $names->nameOf($each) ?? $each->text()),
-                $followers,
-            ),
+            $runFollowers,
             $follower->text(),
-            array_map(SequenceRunRow::fromRun(...), $page->runs),
+            $rows,
             $page->total,
             $page->page->number,
             $page->lastPage(),

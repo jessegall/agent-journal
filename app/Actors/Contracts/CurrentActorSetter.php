@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Actors\Contracts;
 
 use App\Access\Contracts\AuthoritySource;
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Closure;
 
 /**

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Problems;
 
+use App\Actors\ActorReference;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Data\ProblemHandoffConversation;
 use App\Problems\Exceptions\ProblemRefused;
-use App\Support\ActorReference;
 
 /**
  * The conversation while the conversation domain is not installed: every call refuses before an agent or a message is made.

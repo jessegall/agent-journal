@@ -8,7 +8,7 @@ use App\Settings\Contracts\SettingsDefinition;
 use App\Settings\Contracts\SettingsProvider;
 use App\Settings\Declarations\SettingGroup;
 use App\Settings\Declarations\StringSetting;
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Settings\SettingsList;
 

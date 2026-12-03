@@ -14,7 +14,7 @@ use App\Bus\Support\Bootstrap\SharedBindingCheck;
 use App\Bus\Support\Exceptions\MiddlewareDeclarationInvalid;
 use App\Bus\Support\Exceptions\MiddlewareListedTwice;
 use App\States\Engine\Enums\CommandScopeType;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 
 /**
  * Checks every middleware declaration: a CommandMiddleware in its owner's CommandMiddleware folder, built fresh,

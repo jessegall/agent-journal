@@ -23,9 +23,9 @@ final class StaticFactoryScanTest extends TestCase
 
         $this->assertSame(
             [
-                [22, 'App\Support\Reflector::of', StaticFactoryScan::INJECTABLE],
-                [24, 'App\Support\Reflector::of', StaticFactoryScan::INJECTABLE],
-                [24, 'App\Support\Reflector::of($this->name)', StaticFactoryScan::REPEATED],
+                [22, 'App\Support\Reflection\Reflector::of', StaticFactoryScan::INJECTABLE],
+                [24, 'App\Support\Reflection\Reflector::of', StaticFactoryScan::INJECTABLE],
+                [24, 'App\Support\Reflection\Reflector::of($this->name)', StaticFactoryScan::REPEATED],
             ],
             array_map(fn (array $result) => [$result['line'], $result['call'], $result['reason']], $results),
         );

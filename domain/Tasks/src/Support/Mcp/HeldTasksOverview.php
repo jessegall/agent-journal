@@ -7,8 +7,8 @@ namespace Domain\Tasks\Support\Mcp;
 use App\Mcp\Contracts\OverviewContribution;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\OverviewSection;
-use App\Support\NumberedPage;
-use Domain\Tasks\Contracts\TaskLookup;
+use App\Support\NumberedPaging;
+use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Data\TaskFilters;
 use Domain\Tasks\Enums\TaskStatus;
 
@@ -17,7 +17,7 @@ use Domain\Tasks\Enums\TaskStatus;
  */
 final readonly class HeldTasksOverview implements OverviewContribution
 {
-    public function __construct(private TaskLookup $tasks) {}
+    public function __construct(private TaskRepository $tasks) {}
 
     public function section(): string
     {
@@ -30,7 +30,7 @@ final readonly class HeldTasksOverview implements OverviewContribution
             array_filter(TaskStatus::cases(), fn (TaskStatus $status) => ! $status->hasEnded()),
         );
 
-        $held = $this->tasks->assignedToCaller(new TaskFilters(states: $states, page: new NumberedPage(1, 1)))->total;
+        $held = $this->tasks->assignedToCaller(new TaskFilters(states: $states, page: new NumberedPaging(1, 1)))->total;
         $stateNames = array_map(fn (TaskStatus $status) => $status->value, $states);
 
         return OverviewSection::from([

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Unit\Engine;
 
 use App\Access\Contracts\JournalAdmission;
+use App\Actors\ActorReference;
 use App\Actors\ActorStore;
 use App\Actors\SystemActor;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\States\Data\StackTarget;
-use App\States\Engine\EngineAccess;
+use App\States\Engine\Engine\EngineAccess;
 use App\States\Engine\Exceptions\EngineAccessRefused;
-use App\Support\ActorReference;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\Projects\BuildsCurrentProject;
 

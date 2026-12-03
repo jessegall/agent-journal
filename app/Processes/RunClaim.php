@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Support\AssignmentReference;
+use App\Support\Assign\AssignmentReference;
 
 /**
  * An actor's claim on a run and the assignments it stands on: the claim no longer holds once any of them ends.

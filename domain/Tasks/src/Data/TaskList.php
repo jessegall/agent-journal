@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
-use App\Support\NumberedPage;
+use App\Support\NumberedPaging;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -17,7 +17,7 @@ final class TaskList extends Dto
      */
     public function __construct(
         public readonly array $cards,
-        public readonly NumberedPage $page,
+        public readonly NumberedPaging $page,
         public readonly int $total,
     ) {}
 }

@@ -11,7 +11,7 @@ use App\Processes\Data\Word;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\RedirectParts;
-use App\Processes\Grammar\UnparsedRedirect;
+use App\Processes\Grammar\Unparsed\UnparsedRedirect;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\RedirectType;
 use App\Shell\Enums\TokenType;

@@ -7,8 +7,8 @@ namespace App\Access\Commands\GrantEnvironmentAccess;
 use App\Access\Policies\EnvironmentAccessPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Messages\Enums\InboxPermission;
-use App\Support\Command;
 
 /**
  * The owner admits a user to the inboxes of an environment, this installation when none is named, with the permissions

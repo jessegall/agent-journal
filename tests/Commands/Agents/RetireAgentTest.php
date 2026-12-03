@@ -22,7 +22,7 @@ final class RetireAgentTest extends TestCase
 {
     use CommitsHookRows;
 
-    private const array TABLES = ['agent_stacks', 'command_receipts'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     public function test_a_retired_parents_open_jobs_end_as_failed_and_their_children_stop(): void
     {

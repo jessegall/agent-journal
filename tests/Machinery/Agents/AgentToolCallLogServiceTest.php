@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Agents;
 
+use App\Actors\ActorReference;
 use App\Agents\AgentToolCallLogService;
 use App\Agents\Data\RecordedToolCall;
 use App\Agents\Models\AgentToolCall;
-use App\Support\ActorReference;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

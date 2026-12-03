@@ -9,7 +9,7 @@ use App\Access\Data\PolicyDefinition;
 use App\Access\Exceptions\GrantNotRegistered;
 use App\Access\Exceptions\PolicyDefinitionConflict;
 use App\Agents\Enums\AccessType;
-use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
+use App\Domains\Contracts\DomainAvailability;
 use App\Support\Registry;
 use Illuminate\Container\Container;
 

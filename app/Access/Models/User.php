@@ -12,7 +12,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Records\Contracts\ReadableModel;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\TakesPartInMessages;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\HasUlidKey;

@@ -11,8 +11,8 @@ use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
-use App\Support\NumberedPage;
-use Domain\Plans\Contracts\PlanLookup;
+use App\Support\NumberedPaging;
+use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\AssignedPlanFilters;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Enums\PlanStatus;
@@ -30,7 +30,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description('The plans you hold, with their state, progress and the assignment reference. Filter by search and states, page through with page and per_page (1 to 100, 20 unless given), or send only the continuation a result gave.')]
 final class AssignedPlansTool extends JournalReadTool
 {
-    public function __construct(private readonly PlanLookup $plans, private readonly NumberedPages $pages) {}
+    public function __construct(private readonly PlanRepository $plans, private readonly NumberedPages $pages) {}
 
     public function schema(JsonSchema $schema): array
     {
@@ -38,7 +38,7 @@ final class AssignedPlansTool extends JournalReadTool
             'search' => $schema->string()->max(240),
             'states' => $schema->array()->items($this->caseArgument($schema, PlanStatus::class)),
             'page' => $schema->integer()->min(1),
-            'per_page' => $this->wholeNumberArgument($schema, NumberedPage::LARGEST_SIZE),
+            'per_page' => $this->wholeNumberArgument($schema, NumberedPaging::LARGEST_SIZE),
             'continuation' => $schema->string(),
         ];
     }
@@ -52,14 +52,19 @@ final class AssignedPlansTool extends JournalReadTool
                 'search' => $initialArguments->optionalText('search'),
                 'states' => $initialArguments->stateValues(PlanStatus::class),
                 'page' => $initialArguments->positiveIntegerOr('page', 1),
-                'per_page' => $initialArguments->positiveIntegerOr('per_page', 20, NumberedPage::LARGEST_SIZE),
+                'per_page' => $initialArguments->positiveIntegerOr('per_page', 20, NumberedPaging::LARGEST_SIZE),
             ],
-            fn (ToolArguments $filters) => $this->page(new AssignedPlanFilters(
-                search: $filters->optionalText('search'),
-                states: array_map(PlanStatus::from(...), $filters->list('states')),
-                page: new NumberedPage($filters->positiveInteger('page'), $filters->positiveInteger('per_page')),
-            )),
+            fn (ToolArguments $filters) => $this->page(self::filtersOf($filters)),
         );
+    }
+
+    private static function filtersOf(ToolArguments $filters): AssignedPlanFilters
+    {
+        $search = $filters->optionalText('search');
+        $states = array_map(PlanStatus::from(...), $filters->list('states'));
+        $page = new NumberedPaging($filters->positiveInteger('page'), $filters->positiveInteger('per_page'));
+
+        return new AssignedPlanFilters(search: $search, states: $states, page: $page);
     }
 
     private function page(AssignedPlanFilters $filters): ListedPage

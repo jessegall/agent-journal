@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Counting;
 
-use App\Support\Eloquent\Concerns\HasStates;
+use App\Domains\Concerns\HasStates;
 use App\Records\Contracts\StateProvider;
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Domains\Counting\States\CountFactsState;
 

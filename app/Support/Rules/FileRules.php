@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Support\Rules;
 
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\OptionGrammar;
 use App\Shell\Data\ProgramSpellings;
-use App\Shell\Enums\CommandClass;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\OperandType;
+use App\Shell\Enums\ShellClass;
 
 /**
  * Programs that change files: cp reads and writes, mv also deletes its source, mkdir,
@@ -20,13 +20,13 @@ use App\Shell\Enums\OperandType;
 final readonly class FileRules
 {
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function all(): array
     {
-        $deleteClasses = CommandClassSet::of(CommandClass::Delete);
+        $deleteClasses = ShellClassSet::of(ShellClass::Delete);
 
-        $write = CommandClassSet::of(CommandClass::Write);
+        $write = ShellClassSet::of(ShellClass::Write);
 
         $sedOptions = [
             OptionGrammar::valued(OperandType::Pattern, '-e', '--expression'),
@@ -37,7 +37,7 @@ final readonly class FileRules
             $this->rule(
                 'cp',
                 $this->paths(),
-                CommandClassSet::of(CommandClass::Read, CommandClass::Write),
+                ShellClassSet::of(ShellClass::Read, ShellClass::Write),
                 '-r',
                 '-R',
                 '-a',
@@ -56,7 +56,7 @@ final readonly class FileRules
             $this->rule(
                 'mv',
                 $this->paths(),
-                CommandClassSet::of(CommandClass::Read, CommandClass::Write, CommandClass::Delete),
+                ShellClassSet::of(ShellClass::Read, ShellClass::Write, ShellClass::Delete),
                 '-f',
                 '-i',
                 '-n',
@@ -130,14 +130,14 @@ final readonly class FileRules
                 '--parents',
                 '--ignore-fail-on-non-empty',
             ),
-            CommandRule::forProgram(
+            ShellRule::forProgram(
                 'core.php.artisan-config-clear',
                 ProgramSpellings::php(),
                 ['artisan', 'config:clear'],
                 ArgumentGrammar::options(['--ansi', '--no-ansi']),
                 $deleteClasses,
             ),
-            CommandRule::forProgram(
+            ShellRule::forProgram(
                 'core.sed.print',
                 new ProgramSpellings('sed'),
                 [],
@@ -145,9 +145,9 @@ final readonly class FileRules
                     OperandType::Pattern,
                     OperandType::Path,
                 )->repeating()->endingOptionsAtDoubleDash()->withOptions(...$sedOptions),
-                CommandClassSet::of(CommandClass::Read),
+                ShellClassSet::of(ShellClass::Read),
             ),
-            CommandRule::forProgram(
+            ShellRule::forProgram(
                 'core.sed.in-place',
                 new ProgramSpellings('sed'),
                 [],
@@ -156,7 +156,7 @@ final readonly class FileRules
                     OperandType::Pattern,
                     OperandType::Path,
                 )->repeating()->endingOptionsAtDoubleDash()->withOptions(...$sedOptions),
-                CommandClassSet::of(CommandClass::Read, CommandClass::Edit),
+                ShellClassSet::of(ShellClass::Read, ShellClass::Edit),
             ),
         ];
     }
@@ -164,10 +164,10 @@ final readonly class FileRules
     private function rule(
         string $program,
         ArgumentGrammar $arguments,
-        CommandClassSet $classes,
+        ShellClassSet $classes,
         string ...$flags,
-    ): CommandRule {
-        return CommandRule::forProgram(
+    ): ShellRule {
+        return ShellRule::forProgram(
             "core.{$program}",
             ProgramSpellings::from(['family' => $program]),
             [],

@@ -19,7 +19,7 @@ use App\Projects\ProjectDestination;
 use App\Projects\ProjectDirectory;
 use App\Projects\ProjectEdges;
 use App\Projects\Resolvers\ListedProjectsResolver;
-use App\Support\Concerns\LoadsCoreRoutes;
+use App\Providers\Concerns\LoadsCoreRoutes;
 use Illuminate\Support\ServiceProvider;
 
 /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Unit\Actors;
 
+use App\Actors\ActorReference;
 use App\Actors\Exceptions\ActorContextMissing;
-use App\Support\ActorReference;
 use Domain\Plans\PlansDomain;
 use Tests\Support\DomainBoot;
 use Tests\TestCase;

@@ -33,7 +33,7 @@ final class CommentFixturesTest extends TestCase
         'inboxes',
         'inbox_members',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     /**

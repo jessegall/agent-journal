@@ -46,7 +46,8 @@ final readonly class LayoutRoots
         'Policies',
         'Providers',
         'Resolvers',
-        'Lookups',
+        'Repositories',
+        'Queries',
         'Support',
         'Values',
     ];
@@ -62,6 +63,7 @@ final readonly class LayoutRoots
         'Assignments',
         'Bus',
         'Docker',
+        'Domains',
         'Drivers',
         'Inboxes',
         'Messages',

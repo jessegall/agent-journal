@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Docking;
 
+use App\Actors\ActorReference;
 use App\Messages\Models\Message;
 use App\Processes\Enums\Tone;
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Records\Contracts\RecordSummaries;
 use App\Records\Data\RecordStanding;
 use App\Records\Data\RecordSummary;
@@ -15,7 +16,6 @@ use App\Records\Data\SummaryPage;
 use App\Records\Data\SummaryPeriod;
 use App\Records\Data\SummaryProgress;
 use App\Records\Pages\Data\RecordCard;
-use App\Support\ActorReference;
 use DateTimeImmutable;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;
@@ -42,7 +42,7 @@ final class DockDefinitionsTest extends TestCase
 
     public function test_every_record_type_docks_and_one_with_no_owner_of_its_own_uses_the_fallback(): void
     {
-        $types = $this->app->make(RecordLookup::class)->types();
+        $types = $this->app->make(RecordRepository::class)->types();
 
         foreach ($types as $type) {
             $this->assertTrue($this->definitions()->offersDock($type));

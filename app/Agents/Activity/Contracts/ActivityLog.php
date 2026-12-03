@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Activity\Contracts;
 
+use App\Actors\ActorReference;
 use App\Agents\Enums\ActivityType;
-use App\Support\ActorReference;
 
 /**
  * Where what an agent did is written, for the Activity window to show.

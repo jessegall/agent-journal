@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Support\Storage;
 
-use App\Support\Storage\ChecksStoredVersion;
+use App\Drivers\Concerns\ChecksStoredVersion;
 use App\Support\Storage\WalkStep;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

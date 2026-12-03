@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Actors\ActorReference;
+
 /**
  * Which auto-assignment is meant: one actor and one assignable record type.
  */

@@ -6,7 +6,7 @@ namespace App\Skills;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
-use App\Skills\Contracts\SkillLookup;
+use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SectionDraft;
 use App\Skills\Data\SkillDraft;
 use App\Skills\Data\SkillKey;
@@ -35,7 +35,7 @@ final readonly class SkillAuthoringService
 {
     public function __construct(
         private ConsoleOwner $console,
-        private SkillLookup $skills,
+        private SkillRepository $skills,
     ) {}
 
     /**

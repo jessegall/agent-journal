@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Events;
 
+use App\Actors\ActorReference;
 use App\Http\Navigation\Contracts\ClientUpdate;
-use App\Support\ActorReference;
 
 /**
  * A document was published with its first revision. It carries ids and the number, never the text.

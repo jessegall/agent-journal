@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Machinery\Seeding;
 
-use App\Support\DomainEntry;
-use App\Support\DomainRegistry;
+use App\Domains\DomainEntry;
+use App\Domains\DomainRegistry;
 use Domain\Rules\RulesDomain;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\DB;

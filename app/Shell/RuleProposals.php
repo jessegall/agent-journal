@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shell;
 
+use App\Actors\ActorReference;
 use App\Projects\Models\Project;
 use App\Shell\Data\ProposedRule;
 use App\Shell\Exceptions\RuleProposalRefused;
-use App\Shell\Models\CommandRequest;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
-use App\Support\ActorReference;
+use App\Shell\Models\ShellRequest;
 
 /**
  * Opens rule proposals and adds their revisions: each revision is its own row, and the proposal then makes it current.
@@ -28,7 +28,7 @@ final readonly class RuleProposals
         ActorReference $author,
         string $requestId,
         ProposedRule $proposed,
-        CommandRequest|null $answers,
+        ShellRequest|null $answers,
     ): RuleProposal {
         $proposal = RuleProposal::create($project, $author, $requestId, $proposed, $answers);
 

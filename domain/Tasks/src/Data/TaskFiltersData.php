@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
-use App\Support\NumberedPage;
+use App\Support\NumberedPaging;
 use Domain\Tasks\Enums\TaskHolderFilter;
 use Domain\Tasks\Enums\TaskStateGroup;
 use Spatie\LaravelData\Attributes\MapName;
@@ -43,7 +43,7 @@ final class TaskFiltersData extends Data
         return new TaskFilters(
             search: $this->search,
             states: $this->state instanceof Optional ? [] : $this->state->states(),
-            page: new NumberedPage($this->page),
+            page: new NumberedPaging($this->page),
             holder: $this->holder,
         );
     }

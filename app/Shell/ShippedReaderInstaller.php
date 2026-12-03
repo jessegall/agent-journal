@@ -20,14 +20,13 @@ use App\Projects\Data\ProjectSelection;
 use App\Projects\Models\Project;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
-use App\Shell\Commands\OpenCommandRequest\OpenCommandRequestCommand;
-use App\Shell\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
+use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
+use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Shell\Commands\SettleSample\SettleSampleCommand;
 use App\Shell\Commands\StartSample\StartSampleCommand;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\OwnerApproval;
 use App\Shell\Data\ProgressPolicy;
 use App\Shell\Data\ProofSample;
@@ -37,13 +36,14 @@ use App\Shell\Data\ReaderReference;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\RuleReference;
 use App\Shell\Data\RuleScope;
+use App\Shell\Data\ShellRule;
 use App\Shell\Data\ShippedReader;
 use App\Shell\Data\ToolVersions;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Exceptions\ShippedReaderUnmatched;
-use App\Shell\Models\CommandRequest;
 use App\Shell\Models\RuleProposal;
+use App\Shell\Models\ShellRequest;
 use App\Shell\Rules\ShippedReaders;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use Carbon\CarbonImmutable;
@@ -57,7 +57,7 @@ final readonly class ShippedReaderInstaller
 {
     public function __construct(
         private ShippedReaders $readers,
-        private CommandRuleRegistry $coreRules,
+        private ShellRuleRegistry $coreRules,
         private CommandBus $commands,
         private StackTransactionRunner $transaction,
         private OutputRecorder $recorder,
@@ -106,7 +106,7 @@ final readonly class ShippedReaderInstaller
 
         $bindingDigest = hash('sha256', $reader->invocation);
 
-        $requestId = $this->commands->run(new OpenCommandRequestCommand(
+        $requestId = $this->commands->run(new OpenShellRequestCommand(
             $reader->invocation,
             $bindingDigest,
             $reader->invocation,
@@ -123,7 +123,7 @@ final readonly class ShippedReaderInstaller
         );
 
         $draftKey = "shipped-{$reader->tool}-{$reader->version}";
-        $this->commands->run(new ProposeCommandRuleCommand($requestId, $draftKey, $proposed));
+        $this->commands->run(new ProposeShellRuleCommand($requestId, $draftKey, $proposed));
         $runs = [];
 
         foreach ($reader->samples() as $sample) {
@@ -140,15 +140,15 @@ final readonly class ShippedReaderInstaller
             'proof_id' => $proofId,
         ])], 'Core ships this reader.');
 
-        $proposal = RuleProposal::query()->ofCommandRequest($requestId)->sole();
+        $proposal = RuleProposal::query()->ofShellRequest($requestId)->sole();
         $this->commands->run(new ApproveRuleProposalCommand($proposal->id, $approval));
     }
 
-    private function coreRule(ShippedReader $reader): CommandRule
+    private function coreRule(ShippedReader $reader): ShellRule
     {
         $rules = array_filter(
             $this->coreRules->declaredRules(),
-            fn (CommandRule $rule) => $rule->id === $reader->operation,
+            fn (ShellRule $rule) => $rule->id === $reader->operation,
         );
 
         return array_values($rules)[0] ?? throw ShippedReaderUnmatched::forRule($reader->operation);
@@ -157,7 +157,7 @@ final readonly class ShippedReaderInstaller
     /**
      * The core rule with the shipped contract, as a project rule that replaces it.
      */
-    private function replacingRule(ShippedReader $reader, CommandRule $core): CommandRule
+    private function replacingRule(ShippedReader $reader, ShellRule $core): ShellRule
     {
         $contract = new VerificationContract(
             $core->operation(),
@@ -185,7 +185,7 @@ final readonly class ShippedReaderInstaller
      */
     private function recordSample(string $requestId, ShippedReader $reader, ProofSample $sample): string
     {
-        $request = CommandRequest::query()->findOrFail($requestId);
+        $request = ShellRequest::query()->findOrFail($requestId);
         $permit = $this->commands->run(new ApproveSampleCommand($requestId, 1, $request->source_digest));
 
         $runId = $this->commands->run(

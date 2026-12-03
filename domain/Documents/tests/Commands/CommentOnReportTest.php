@@ -27,7 +27,7 @@ final class CommentOnReportTest extends TestCase
         'reports',
         'comments',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     protected function setUp(): void

@@ -11,7 +11,7 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\RecoverDocument\RecoverDocumentCommand;
 use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
-use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\Data\DraftView;
 use Domain\Documents\Enums\CloseCause;
@@ -122,9 +122,9 @@ final class RecoverDocumentTest extends TestCase
         $this->bus()->run(new RecoverDocumentCommand(new DraftTarget('1', 'any', 1), 'Mine now.'));
     }
 
-    private function documents(): DocumentLookup
+    private function documents(): DocumentRepository
     {
-        return $this->app->make(DocumentLookup::class);
+        return $this->app->make(DocumentRepository::class);
     }
 
     private function bus(): CommandBus

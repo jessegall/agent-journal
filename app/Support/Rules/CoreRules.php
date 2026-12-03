@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Rules;
 
-use App\Shell\Data\CommandRule;
+use App\Shell\Data\ShellRule;
 
 /**
  * Core's built-in command rules, active from the start: readers, file tools, network
@@ -26,7 +26,7 @@ final readonly class CoreRules
     ) {}
 
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function all(): array
     {

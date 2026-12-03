@@ -8,7 +8,7 @@ use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Support\PlanProgressCount;
+use Domain\Plans\Support\Plan\PlanProgressCount;
 use Domain\Tasks\Contracts\TaskStateEvent;
 
 /**

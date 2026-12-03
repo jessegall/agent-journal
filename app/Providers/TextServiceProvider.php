@@ -6,9 +6,9 @@ namespace App\Providers;
 
 use App\Actors\Contracts\AgentTexts as AgentTextsContract;
 use App\Agents\AgentTexts;
-use App\Records\Lookups\RecordTextReader;
-use App\Records\Reads\Contracts\TextLookup as TextResolverContract;
-use App\Support\Concerns\LoadsCoreRoutes;
+use App\Providers\Concerns\LoadsCoreRoutes;
+use App\Records\Reads\Contracts\TextRepository as TextResolverContract;
+use App\Records\Repositories\TextRepository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -20,7 +20,7 @@ final class TextServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(TextResolverContract::class, RecordTextReader::class);
+        $this->app->bind(TextResolverContract::class, TextRepository::class);
         $this->app->bind(AgentTextsContract::class, AgentTexts::class);
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Sharing;
 
 use App\Access\Data\OwnerAuthority;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
@@ -18,7 +19,6 @@ use App\Sharing\Events\ShareRevoked;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
-use App\Support\ActorReference;
 use App\Support\RecordIdentity;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\QueryException;
@@ -42,7 +42,7 @@ final class RevokeShareTest extends SharingTestCase
     private const string TRIGGER_REFUSAL = 'refused for the test';
 
     private const array TABLES = [
-        'command_receipts',
+        'shell_receipts',
         'share_audits',
         'share_members',
         'share_gateway_operations',

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\CertifyPassedStops;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * Certifies the work of stops whose final checks passed after their stop was answered, so work is certified once even

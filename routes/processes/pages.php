@@ -6,8 +6,8 @@ use App\Http\Controllers\ApproveBundlePageController;
 use App\Http\Controllers\ApproveProposalPageController;
 use App\Http\Controllers\ApproveSamplePageController;
 use App\Http\Controllers\CleanRunPageController;
-use App\Http\Controllers\Pages\CommandRequestsController;
 use App\Http\Controllers\Pages\ProcessRunsController;
+use App\Http\Controllers\Pages\ShellRequestsController;
 use App\Http\Controllers\RefuseProposalPageController;
 use App\Http\Controllers\RestoreRulePageController;
 use App\Http\Controllers\RetireRulePageController;
@@ -17,11 +17,11 @@ use App\Http\Navigation\DeclaredPages;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
-    Route::get('processes', [CommandRequestsController::class, 'index'])
-        ->name('processes.command-requests')
+    Route::get('processes', [ShellRequestsController::class, 'index'])
+        ->name('processes.shell-requests')
         ->defaults(DeclaredPages::PAGE_MARK, true);
-    Route::get('processes/requests/{request}', [CommandRequestsController::class, 'show'])
-        ->name('processes.command-request')
+    Route::get('processes/requests/{request}', [ShellRequestsController::class, 'show'])
+        ->name('processes.shell-request')
         ->defaults(DeclaredPages::PAGE_MARK, true);
     Route::get('processes/runs', [ProcessRunsController::class, 'runs'])
         ->name('processes.runs')

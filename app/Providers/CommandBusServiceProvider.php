@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\Contracts\OperationLookup as OperationResolverContract;
-use App\Access\Lookups\OperationLookup;
+use App\Access\Contracts\OperationRepository as OperationResolverContract;
+use App\Access\Repositories\OperationRepository;
 use App\Bus\AcceptedReceipt;
+use App\Bus\CallerReceipts;
 use App\Bus\CommandEnd;
 use App\Bus\CommandOriginChecks;
 use App\Bus\CommandStops;
@@ -43,7 +44,6 @@ use App\Bus\TrustedChildren;
 use App\Console\Commands\PruneReceiptsCommand;
 use App\CoreCommands;
 use App\Support\ActiveEventUnits;
-use App\Support\CallerReceipts;
 use App\Support\CommandRegistry;
 use App\Support\Reads\Contracts\RowCapture as RowCaptureContract;
 use Illuminate\Container\Container;
@@ -66,7 +66,7 @@ final class CommandBusServiceProvider extends ServiceProvider
         $this->app->alias(RequestKey::class, RequestKeyContract::class);
         $this->app->bind(CallerReceiptsContract::class, CallerReceipts::class);
         $this->app->bind(CommandEndContract::class, CommandEnd::class);
-        $this->app->bind(OperationResolverContract::class, OperationLookup::class);
+        $this->app->bind(OperationResolverContract::class, OperationRepository::class);
         $this->app->bind(RefusalMapperContract::class, RefusalMapper::class);
         $this->app->bind(OwnerCommandsContract::class, OwnerCommands::class);
         $this->app->scoped(AcceptedReceipt::class);

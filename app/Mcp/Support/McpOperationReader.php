@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Access\Contracts\OperationLookup;
+use App\Access\Contracts\OperationRepository;
 use App\Access\Exceptions\OperationUnavailable;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
@@ -24,7 +24,7 @@ final readonly class McpOperationReader
     private const string UNKNOWN = 'unknown';
 
     public function __construct(
-        private OperationLookup $operations,
+        private OperationRepository $operations,
         private Continuations $continuations,
         private ResultBudget $budget,
     ) {}

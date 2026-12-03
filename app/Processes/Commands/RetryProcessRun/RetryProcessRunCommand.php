@@ -6,8 +6,8 @@ namespace App\Processes\Commands\RetryProcessRun;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * A user, or the actor who ran it, retries a lost run: the same line goes through a fresh admission under a new request

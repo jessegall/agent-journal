@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
+use App\Actors\ActorReference;
+use App\Agents\AgentContext;
 use App\Mcp\Contracts\Continuations as ContinuationsContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
@@ -18,8 +20,6 @@ use App\Search\Data\SearchReader;
 use App\Search\Data\SearchRequest;
 use App\Search\Enums\SearchSurface;
 use App\Search\SearchOwnerService;
-use App\Support\ActorReference;
-use App\Support\AgentContext;
 
 /**
  * The search tool over the sources the domains declare: words with an optional scope and limit, a continuation, or

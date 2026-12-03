@@ -6,8 +6,8 @@ namespace App\Shell\Commands\ApproveSample;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Shell\Policies\ProcessAdministrationPolicy;
-use App\Support\Command;
 
 /**
  * A project owner approves one evidence sample of a request's exact line under its proposed declaration; the answer
@@ -19,7 +19,7 @@ use App\Support\Command;
 final readonly class ApproveSampleCommand extends Command
 {
     public function __construct(
-        public string $commandRequestId,
+        public string $shellRequestId,
         public int $expectedRevision,
         public string $commandDigest,
     ) {}

@@ -12,7 +12,7 @@ use App\Mcp\Tools\JournalWriteTool;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\Contracts\Work\AgentStacks;
 use App\States\Contracts\Work\StackEditor;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;

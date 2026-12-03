@@ -9,7 +9,7 @@ use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
-use App\Sessions\Contracts\ProfileLookup;
+use App\Sessions\Contracts\ProfileRepository;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -44,7 +44,7 @@ final class InstallBuiltInProfilesTest extends TestCase
         Profile::query()->delete();
 
         $this->journal->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallBuiltInProfilesCommand());
-        $profiles = $this->app->make(ProfileLookup::class);
+        $profiles = $this->app->make(ProfileRepository::class);
 
         $this->assertSame(
             [ProfileBase::writingSubagent()->key, ProfileBase::readOnlySubagent()->key],

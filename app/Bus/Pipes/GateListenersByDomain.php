@@ -9,7 +9,7 @@ use App\Bus\Contracts\Pipe;
 use App\Bus\Exceptions\InvalidListener;
 use App\Bus\ListenerDeclarations;
 use App\Bus\ListenerRegistry;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 
 /**
  * Wraps domain listeners for availability, in both lanes; the dispatcher runs each after-commit listener isolated,

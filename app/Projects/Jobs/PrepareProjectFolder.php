@@ -10,8 +10,8 @@ use App\Projects\Commands\SettleProjectFolder\SettleProjectFolderCommand;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Models\ProjectFolder;
-use App\Projects\ProjectExportCatalogue;
-use App\Projects\ProjectFolderService;
+use App\Projects\Project\ProjectExportCatalogue;
+use App\Projects\Project\ProjectFolderService;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 

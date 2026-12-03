@@ -12,10 +12,10 @@ use App\Scripts\Attributes\ScriptObject;
 use App\Scripts\Data\ObjectDefinition;
 use App\Scripts\Data\ScriptContext;
 use App\Scripts\Exceptions\ScriptDefinitionRefused;
-use App\Support\DeclaredType;
+use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 
 final readonly class ObjectReflection
 {

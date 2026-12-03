@@ -8,8 +8,8 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
-use App\Support\Command;
 
 /**
  * Reacts to a message with one emoji: an ordinary reply to it whose whole body is that emoji.

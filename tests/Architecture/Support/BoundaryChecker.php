@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Domains\DomainEntry;
 use App\States\Contracts\Events\Event;
-use App\Support\DomainEntry;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 
 /**
  * Judges name uses against the domain each file belongs to, the domains it declares it requires and what each owner
@@ -331,7 +331,7 @@ final readonly class BoundaryChecker
      */
     private static function isCheckedRegistrationSite(string $file): bool
     {
-        return str_ends_with($file, 'app/Support/Bootstrappers/StatesBootstrapper.php')
+        return str_ends_with($file, 'app/Domains/Bootstrappers/StatesBootstrapper.php')
             || str_ends_with($file, 'app/Providers/DomainEventServiceProvider.php');
     }
 

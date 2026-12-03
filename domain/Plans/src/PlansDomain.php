@@ -10,6 +10,10 @@ use App\Agents\Enums\AccessType;
 use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
+use App\Domains\Concerns\HasAssignables;
+use App\Domains\Concerns\HasLinkRecords;
+use App\Domains\Concerns\HasStates;
+use App\Domains\Domain;
 use App\Http\Navigation\Contracts\DraftProducerProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -20,17 +24,13 @@ use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Contracts\StateProvider;
 use App\Records\Data\ShareRecordDefinition;
 use App\Skills\Contracts\SkillProvider;
-use App\Support\Domain;
-use App\Support\Eloquent\Concerns\HasAssignables;
-use App\Support\Eloquent\Concerns\HasLinkRecords;
-use App\Support\Eloquent\Concerns\HasStates;
 use App\Support\Exports;
 use App\Support\SearchSource;
 use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Commands\UnassignPlanWork\UnassignPlanWorkCommand;
-use Domain\Plans\Contracts\PlanLookup;
+use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\AssignedPlanFilters;
 use Domain\Plans\Data\AssignedPlanList;
 use Domain\Plans\Data\PhaseDetails;
@@ -64,9 +64,9 @@ use Domain\Plans\Support\PhaseRecords;
 use Domain\Plans\Support\PlanAssignmentProvider;
 use Domain\Plans\Support\PlanDraftProducer;
 use Domain\Plans\Support\PlanRecords;
-use Domain\Plans\Support\PlanReferenceRecognizer;
-use Domain\Plans\Support\PlanSearchAccess;
-use Domain\Plans\Support\PlanSearchProvider;
+use Domain\Plans\Support\Plan\PlanReferenceRecognizer;
+use Domain\Plans\Support\Plan\PlanSearchAccess;
+use Domain\Plans\Support\Plan\PlanSearchProvider;
 use Domain\Plans\Support\PlanShareProvider;
 use Domain\Plans\Support\Skills\PlanSkill;
 use Domain\Plans\Support\States\ReviewPlanState;
@@ -123,7 +123,7 @@ final class PlansDomain extends Domain implements
                 PlanReviewDecided::class,
             )
             ->contracts(
-                PlanLookup::class
+                PlanRepository::class
             )
             ->values(
                 PlanFilters::class,

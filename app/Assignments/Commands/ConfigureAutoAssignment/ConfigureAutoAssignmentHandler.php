@@ -6,7 +6,7 @@ namespace App\Assignments\Commands\ConfigureAutoAssignment;
 
 use App\Assignments\AutoAssignmentAdmission;
 use App\Assignments\AutoAssignmentChange;
-use App\Assignments\Storage\DatabaseAutoAssignments;
+use App\Assignments\Repositories\AutoAssignmentRepository;
 use App\Bus\Contracts\CommandHandler;
 
 /**
@@ -16,7 +16,7 @@ final readonly class ConfigureAutoAssignmentHandler implements CommandHandler
 {
     public function __construct(
         private AutoAssignmentAdmission $admission,
-        private DatabaseAutoAssignments $writer,
+        private AutoAssignmentRepository $writer,
     ) {}
 
     public function handle(ConfigureAutoAssignmentCommand $command): AutoAssignmentChange

@@ -7,16 +7,16 @@ namespace Domain\Memory;
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
+use App\Domains\Concerns\HasStates;
+use App\Domains\Domain;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
 use App\States\AgentState;
-use App\Support\Domain;
-use App\Support\Eloquent\Concerns\HasStates;
 use App\Support\Exports;
 use App\Support\SearchSource;
-use Domain\Memory\Contracts\MemoryLookup;
+use Domain\Memory\Contracts\MemoryRepository;
 use Domain\Memory\Data\MemoryCard;
 use Domain\Memory\Data\MemoryPage;
 use Domain\Memory\Exceptions\MemoryRevisionChanged;
@@ -68,7 +68,7 @@ final class MemoryDomain extends Domain implements
     public function exports(): Exports
     {
         return Exports::make()
-            ->contracts(MemoryLookup::class)
+            ->contracts(MemoryRepository::class)
             ->values(MemoryPage::class, MemoryCard::class)
             ->exceptions(MemoryRevisionChanged::class)
             ->build();

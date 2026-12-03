@@ -9,9 +9,9 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
-use App\Support\AssignmentData;
-use App\Support\AssignmentHolder;
-use App\Support\NumberedPage;
+use App\Support\Assign\AssignmentData;
+use App\Support\Assign\AssignmentHolder;
+use App\Support\NumberedPaging;
 use Domain\Tasks\Data\TaskExecutionData;
 use Domain\Tasks\Data\TaskFilters;
 use Domain\Tasks\Data\TaskList;
@@ -34,7 +34,7 @@ abstract class TaskListTool extends JournalReadTool
             'search' => $schema->string()->max(240),
             'states' => $schema->array()->items($this->caseArgument($schema, TaskStatus::class)),
             'page' => $schema->integer()->min(1),
-            'per_page' => $this->wholeNumberArgument($schema, NumberedPage::LARGEST_SIZE),
+            'per_page' => $this->wholeNumberArgument($schema, NumberedPaging::LARGEST_SIZE),
             'continuation' => $schema->string(),
         ];
     }
@@ -48,7 +48,7 @@ abstract class TaskListTool extends JournalReadTool
                 'search' => $initialArguments->optionalText('search'),
                 'states' => $initialArguments->stateValues(TaskStatus::class),
                 'page' => $initialArguments->positiveIntegerOr('page', 1),
-                'per_page' => $initialArguments->positiveIntegerOr('per_page', 20, NumberedPage::LARGEST_SIZE),
+                'per_page' => $initialArguments->positiveIntegerOr('per_page', 20, NumberedPaging::LARGEST_SIZE),
             ],
             fn (ToolArguments $filters) => $this->page(self::filtersOf($filters)),
         );
@@ -58,7 +58,7 @@ abstract class TaskListTool extends JournalReadTool
     {
         $search = $filters->optionalText('search');
         $states = array_map(TaskStatus::from(...), $filters->list('states'));
-        $page = new NumberedPage($filters->positiveInteger('page'), $filters->positiveInteger('per_page'));
+        $page = new NumberedPaging($filters->positiveInteger('page'), $filters->positiveInteger('per_page'));
 
         return new TaskFilters(search: $search, states: $states, page: $page);
     }

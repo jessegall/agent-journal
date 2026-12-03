@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Actors\ActorReference;
 use App\Agents\Contracts\SubagentWorkEvidence;
 use App\Agents\Data\ProfileResource;
 use App\Agents\Data\SubagentActivityData;
@@ -24,7 +25,6 @@ use App\Profiles\Models\Profile;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Models\SessionTurn;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Tag;
 use Illuminate\Contracts\Encryption\DecryptException;

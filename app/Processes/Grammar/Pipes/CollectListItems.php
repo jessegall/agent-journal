@@ -6,7 +6,7 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\Processes\Grammar\ListItems;
-use App\Processes\Grammar\UnparsedList;
+use App\Processes\Grammar\Unparsed\UnparsedList;
 
 /**
  * Starts a list with no item read yet, so no ; may come first.

@@ -30,7 +30,7 @@ final class CoreNamesNoDomainTest extends TestCase
 
         $this->assertSame(
             [
-                'app/Support/ShelfLookup.php:8',
+                'app/Support/ShelfRepository.php:8',
                 'config/library.php:6',
                 'resources/js/pages/Shelf.ts:2',
                 'tests/Support/ShelfJournal.php:6',

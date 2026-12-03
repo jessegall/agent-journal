@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands\Access;
 
 use App\Access\Commands\DisableUser\DisableUserCommand;
+use App\Actors\ActorReference;
 use App\Inboxes\Models\InboxMember;
-use App\Support\ActorReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Tests\Support\DomainBoot;

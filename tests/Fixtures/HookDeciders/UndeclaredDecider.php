@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HookDeciders;
 
-use App\Support\Decisions\Decision;
+use App\States\Decisions\Decision;
 use App\Agents\Data\AgentText;
 
 /**

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Machinery\Sharing;
 
-use App\Sharing\Support\ShareBudget;
-use App\Sharing\Support\ShareRecordRegistry;
-use App\Sharing\Support\ShareScopeFinder;
+use App\Sharing\Support\Share\ShareBudget;
+use App\Sharing\Support\Share\ShareRecordRegistry;
+use App\Sharing\Support\Share\ShareScopeFinder;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\ShareContentRequest;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\PlanShareProvider;
-use Domain\Plans\Support\PlanStructureEditor;
+use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Plans\Tests\TestCase;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;

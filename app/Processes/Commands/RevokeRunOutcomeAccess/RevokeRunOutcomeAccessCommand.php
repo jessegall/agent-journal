@@ -6,8 +6,8 @@ namespace App\Processes\Commands\RevokeRunOutcomeAccess;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * The run's owner takes back the outcome entitlement its request gave a user: the user's receipt leaves their list

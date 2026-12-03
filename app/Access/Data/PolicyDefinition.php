@@ -10,7 +10,7 @@ use App\Access\Contracts\RecordPolicy;
 use App\Access\Contracts\RestrictedPolicy;
 use App\Access\Contracts\WorkspacePolicy;
 use App\Agents\Enums\AccessType;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Dto;
 
 /**

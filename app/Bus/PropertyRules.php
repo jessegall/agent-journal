@@ -6,11 +6,11 @@ namespace App\Bus;
 
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Bus\Support\Validation\ValidationOnRead;
-use App\Support\DeclaredType;
+use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\AttributeEntry;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Support\Arr;
 use Spatie\LaravelData\Attributes\Validation\ActiveUrl;
 use Spatie\LaravelData\Attributes\Validation\Confirmed;
@@ -38,7 +38,7 @@ final readonly class PropertyRules
     /**
      * Rules that read the database, a file, the request or the network rather than the command's input.
      */
-    private const array LOOKUP_RULES = [
+    private const array READ_RULES = [
         Exists::class,
         Unique::class,
         CurrentPassword::class,
@@ -131,7 +131,7 @@ final readonly class PropertyRules
         $rules = [];
 
         foreach ($attributes as $attribute) {
-            $this->refuseLookup($command, $property, $attribute->name());
+            $this->refuseRead($command, $property, $attribute->name());
             $rule = $this->builtRule($command, $property, $attribute);
             $this->refuseUnknownFields($command, $property, $rule);
             array_push($rules, ...$this->denormalized($command, $property, $rule));
@@ -143,9 +143,9 @@ final readonly class PropertyRules
     /**
      * @param  Reflector<object>  $command
      */
-    private function refuseLookup(Reflector $command, ReflectedProperty $property, string $attribute): void
+    private function refuseRead(Reflector $command, ReflectedProperty $property, string $attribute): void
     {
-        if (! in_array($attribute, self::LOOKUP_RULES, true)) {
+        if (! in_array($attribute, self::READ_RULES, true)) {
             return;
         }
 

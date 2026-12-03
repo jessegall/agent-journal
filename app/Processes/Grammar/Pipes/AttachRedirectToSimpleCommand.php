@@ -7,7 +7,7 @@ namespace App\Processes\Grammar\Pipes;
 use App\Http\Data\Redirect;
 use App\Processes\Grammar\Pipelines\ReadRedirectPipeline;
 use App\Processes\Grammar\SimpleCommandDraft;
-use App\Processes\Grammar\UnparsedRedirect;
+use App\Processes\Grammar\Unparsed\UnparsedRedirect;
 use App\Processes\Support\PipelineAdapter;
 
 /**

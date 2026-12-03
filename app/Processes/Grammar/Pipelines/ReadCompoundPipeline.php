@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
+use App\Bus\Pipelines\Support\Step;
 use App\Processes\Grammar\CompoundParts;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipes\AttachRedirectToCompound;
@@ -12,8 +13,7 @@ use App\Processes\Grammar\Pipes\CloseCompoundNode;
 use App\Processes\Grammar\Pipes\OpenCompoundNode;
 use App\Processes\Grammar\Pipes\ParseCompoundList;
 use App\Processes\Grammar\Pipes\SkipCompoundClosingToken;
-use App\Processes\Grammar\UnparsedCompound;
-use App\Support\Pipelines\Support\Step;
+use App\Processes\Grammar\Unparsed\UnparsedCompound;
 
 /**
  * ( list ) redirects | { list } redirects: the list inside runs through the list pipeline again, one level deeper.

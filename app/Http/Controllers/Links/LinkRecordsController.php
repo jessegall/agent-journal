@@ -8,7 +8,7 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Links\LinkRecordsRequest;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -18,7 +18,7 @@ final readonly class LinkRecordsController
     public function __invoke(
         LinkRecordsRequest $request,
         CommandBus $commands,
-        RecordLookup $records,
+        RecordRepository $records,
         Redirector $redirect,
     ): RedirectResponse {
         $commands->run(new LinkRecordsCommand($request->source($records), $request->target($records)));

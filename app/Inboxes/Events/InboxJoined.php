@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Events;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 
 /**
  * An actor was attached to an inbox.

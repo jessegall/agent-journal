@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\Concerns\HasNumber;

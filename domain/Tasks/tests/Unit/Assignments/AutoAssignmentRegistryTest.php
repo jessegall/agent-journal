@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Unit\Assignments;
 
+use App\Assignments\AssignmentRegistry;
 use App\Assignments\AutoAssignerDefinition;
 use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignedWorkProvider;
 use App\Assignments\Enums\AssignmentPurpose;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
-use App\Support\AssigneeIdentity;
-use App\Support\Bootstrappers\AssignablesBootstrapper;
-use App\Support\Domain;
-use App\Support\DomainEntry;
-use App\Support\Registry\AssignmentRegistry;
-use App\Support\Registry\Exceptions\AutoAssignmentDeclarationRefused;
+use App\Assignments\Exceptions\AutoAssignmentDeclarationRefused;
+use App\Domains\Bootstrappers\AssignablesBootstrapper;
+use App\Domains\Domain;
+use App\Domains\DomainEntry;
+use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\TasksDomain;
 use Tests\Fixtures\Domains\Errands\ErrandAssignables;
 use Tests\Fixtures\Domains\Errands\ErrandAssigner;

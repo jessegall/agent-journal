@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actors;
 
-use App\Support\ActorReference;
-
 /**
  * An attention request and its source, such as a receipt, hook, navigation operation or event dispatch.
  * Its type and id derive a stable turn request key for each actor.

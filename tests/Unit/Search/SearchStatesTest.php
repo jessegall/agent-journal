@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Search;
 
+use App\Actors\ActorReference;
 use App\Search\Data\SearchOwner;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchHandleRefused;
 use App\Search\Exceptions\SearchRestartRequired;
 use App\Search\Exceptions\SearchStateFull;
 use App\Search\SearchStates;
-use App\Support\ActorReference;
 use Tests\TestCase;
 
 /**

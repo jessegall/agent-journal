@@ -7,7 +7,7 @@ namespace App\Sharing\Resolvers;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\SharePreviewPageRequest;
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Sharing\Data\RootShareData;
 use App\Sharing\Data\SavedSharePreviewData;
 use App\Sharing\Data\ShareCandidateData;
@@ -15,9 +15,9 @@ use App\Sharing\Data\SharePreviewData;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareMember;
 use App\Sharing\Models\SharePreview;
-use App\Sharing\Support\ShareBudget;
-use App\Sharing\Support\ShareLinkedCandidate;
-use App\Sharing\Support\ShareScopeFinder;
+use App\Sharing\Support\Share\ShareBudget;
+use App\Sharing\Support\Share\ShareLinkedCandidate;
+use App\Sharing\Support\Share\ShareScopeFinder;
 use App\Support\Reads\Contracts\ReadMeter;
 
 /**
@@ -33,7 +33,7 @@ final class SharePreviewResolver extends Resolver
         private readonly ShareScopeFinder $scope,
         private readonly ReadMeter $meter,
         private readonly CurrentActor $actors,
-        private readonly RecordLookup $records,
+        private readonly RecordRepository $records,
     ) {}
 
     public function resolve(): SharePreviewData

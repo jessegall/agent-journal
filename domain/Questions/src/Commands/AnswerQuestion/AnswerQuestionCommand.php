@@ -6,7 +6,7 @@ namespace Domain\Questions\Commands\AnswerQuestion;
 
 use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Support\Command;
+use App\Bus\Command;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Contracts\AssignmentLookup;
+use App\Assignments\Contracts\AssignmentRepository;
 use App\Projects\Contracts\Work\EnvironmentTasks as EnvironmentTasksContract;
 use App\Projects\Data\EnvironmentTask;
 use App\Projects\Data\EnvironmentTaskList;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -18,7 +18,7 @@ use Domain\Tasks\Models\Task;
  */
 final readonly class EnvironmentTaskReader implements EnvironmentTasksContract
 {
-    public function __construct(private CurrentActor $actors, private AssignmentLookup $assignments) {}
+    public function __construct(private CurrentActor $actors, private AssignmentRepository $assignments) {}
 
     public function assignedToActor(string $environmentId, int $most): EnvironmentTaskList
     {
@@ -26,9 +26,8 @@ final readonly class EnvironmentTaskReader implements EnvironmentTasksContract
         $matching = Task::query()->amongIds($held)->inEnvironments([$environmentId]);
         $tasks = $matching->clone()->orderBy('number')->limit($most)->get();
 
-        return new EnvironmentTaskList(
-            $matching->count(),
-            array_values($tasks->map(fn (Task $task) => new EnvironmentTask($task->number, $task->title))->all()),
-        );
+        $listed = array_values($tasks->map(fn (Task $task) => new EnvironmentTask($task->number, $task->title))->all());
+
+        return new EnvironmentTaskList($matching->count(), $listed);
     }
 }

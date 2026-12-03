@@ -10,7 +10,7 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\ReceiptRefusal;
 use App\Bus\Contracts\Refusals\RefusalRecovery;
 use App\Bus\RequestKey;
-use App\Shell\Models\CommandReceipt;
+use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallers;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\Engine\Enums\RefusalCode;
@@ -59,7 +59,7 @@ final readonly class RecordRefusalReceipt implements CommandMiddleware
         $code = RefusalCode::of($failure);
         $caller = $this->callers->forCommand($call->name(), $call->actor());
         $recovery = $failure instanceof RefusalRecovery ? $failure->recovery() : null;
-        $taken = CommandReceipt::findLockedFor($caller, $call->command()::class, $key);
+        $taken = ShellReceipt::findLockedFor($caller, $call->command()::class, $key);
 
         if ($taken !== null) {
             $taken->refuse($code, $failure->getMessage(), $recovery);
@@ -67,7 +67,7 @@ final readonly class RecordRefusalReceipt implements CommandMiddleware
             return;
         }
 
-        CommandReceipt::create($caller, $key, $call->command(), $this->registry->retentionOf($call->name()))
+        ShellReceipt::create($caller, $key, $call->command(), $this->registry->retentionOf($call->name()))
             ->refuse($code, $failure->getMessage(), $recovery);
     }
 

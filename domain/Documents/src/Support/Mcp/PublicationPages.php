@@ -8,10 +8,10 @@ use App\Mcp\Contracts\Continuations;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\Text\TextPreview;
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
-use Domain\Comments\Contracts\CommentLookup;
+use Domain\Comments\Contracts\CommentRepository;
 use Domain\Documents\Data\DocumentReadCard;
 use Domain\Documents\Data\ReportReadCard;
 
@@ -20,7 +20,7 @@ final readonly class PublicationPages
     private const int OUTLINE_ENTRIES = 20;
 
     public function __construct(
-        private CommentLookup $comments,
+        private CommentRepository $comments,
         private Continuations $continuations,
         private PublicationChunks $chunks,
     ) {}
@@ -66,7 +66,7 @@ final readonly class PublicationPages
         string $key,
         DocumentReadCard|ReportReadCard $card,
     ): ToolResult {
-        $page = $this->comments->list($record, new IdListPage($position->filters['after_comment'] ?? null, 1));
+        $page = $this->comments->list($record, new IdListPaging($position->filters['after_comment'] ?? null, 1));
         $entry = $page->comments[0] ?? null;
 
         if ($entry === null) {

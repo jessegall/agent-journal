@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Models;
 
+use App\Actors\ActorReference;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
@@ -11,7 +12,6 @@ use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
 use App\States\Data\StackTarget;
-use App\Support\ActorReference;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\JournalModel;

@@ -7,9 +7,9 @@ namespace App\Sharing\Commands\RefreshShareScope;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Command;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Support\ShareSummary;
-use App\Support\Command;
 
 /**
  * The owner replaces a live share's linked records with those a fresh preview of its root selected, at the next

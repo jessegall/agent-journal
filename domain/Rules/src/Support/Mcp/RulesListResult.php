@@ -8,7 +8,7 @@ use App\Mcp\Contracts\NumberedPages;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
-use Domain\Rules\Contracts\RuleLookup;
+use Domain\Rules\Contracts\RuleRepository;
 use Domain\Rules\Data\RuleFilters;
 use Domain\Rules\Enums\RuleStatus;
 
@@ -16,7 +16,7 @@ final readonly class RulesListResult
 {
     public const string TOOL = 'rules_list';
 
-    public function __construct(private RuleLookup $rules, private NumberedPages $pages) {}
+    public function __construct(private RuleRepository $rules, private NumberedPages $pages) {}
 
     public function read(ToolArguments $arguments): ToolResult
     {
@@ -27,11 +27,16 @@ final readonly class RulesListResult
                 'state' => $initialArguments->enumOr('state', RuleStatus::Active)->value,
                 'page' => $initialArguments->positiveIntegerOr('page', 1),
             ],
-            fn (ToolArguments $filters) => $this->page(new RuleFilters(
-                page: $filters->positiveInteger('page'),
-                status: $filters->enum('state', RuleStatus::class),
-            )),
+            fn (ToolArguments $filters) => $this->page(self::filtersOf($filters)),
         );
+    }
+
+    private static function filtersOf(ToolArguments $filters): RuleFilters
+    {
+        $page = $filters->positiveInteger('page');
+        $status = $filters->enum('state', RuleStatus::class);
+
+        return new RuleFilters(page: $page, status: $status);
     }
 
     private function page(RuleFilters $filters): ListedPage
@@ -48,6 +53,6 @@ final readonly class RulesListResult
             ];
         }
 
-        return new ListedPage($cards, $page->page, RuleLookup::PER_PAGE, $page->total);
+        return new ListedPage($cards, $page->page, RuleRepository::PER_PAGE, $page->total);
     }
 }

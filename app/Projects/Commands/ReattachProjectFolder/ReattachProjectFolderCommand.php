@@ -6,8 +6,8 @@ namespace App\Projects\Commands\ReattachProjectFolder;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Projects\Policies\ConnectionsPolicy;
-use App\Support\Command;
 
 /**
  * The owner brings a removed project's folder back: it is prepared and verified again, and agents need new grants.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Support\States;
 
 use App\Agents\Data\AgentText;
+use App\Agents\Inputs\StopRequested;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Events\Event;
@@ -13,9 +14,8 @@ use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\WaitingState;
+use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
-use App\Support\Decisions\Decision;
-use App\Support\Inputs\StopRequested;
 use Domain\Sequences\Contracts\SequenceRunEvent;
 use Domain\Sequences\Events\SequenceEnded;
 use Domain\Sequences\Events\SequenceStepReached;

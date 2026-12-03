@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Records;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Messages\Models\Message;
 use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
 use App\Records\Pages\Data\RecordCard;
-use App\Support\ActorReference;
 use App\Support\BoundedReadBuilder;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;

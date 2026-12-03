@@ -7,7 +7,7 @@ namespace App\States\Listeners;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
 use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
-use App\States\Engine\EngineAccess;
+use App\States\Engine\Engine\EngineAccess;
 use App\States\Events\EngineTicked;
 
 /**

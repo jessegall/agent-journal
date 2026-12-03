@@ -6,9 +6,9 @@ namespace App\States\StateLoading;
 
 use App\States\AgentState;
 use App\States\Exceptions\StateValuesRefused;
-use App\Support\DeclaredType;
+use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use BackedEnum;
 use PhpOption\Option;
 use Spatie\LaravelData\Data;

@@ -6,7 +6,7 @@ namespace Tests\Unit\Support;
 
 use App\Accounts\Commands\RenameAccount\RenameAccountCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Error;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Entries\Attributes\TestsRoute;

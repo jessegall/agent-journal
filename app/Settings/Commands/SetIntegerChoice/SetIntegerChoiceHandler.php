@@ -6,7 +6,7 @@ namespace App\Settings\Commands\SetIntegerChoice;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Settings\Data\SettingsChange;
-use App\Settings\OptionChanges;
+use App\Settings\Setting\OptionChanges;
 
 /**
  * Stores the chosen option of a choice or backed enum setting that holds whole numbers.

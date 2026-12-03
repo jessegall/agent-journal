@@ -19,7 +19,7 @@ use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\AuthorizationType;
 use App\Profiles\Exceptions\AgentProfileMissing;
 use App\Profiles\Exceptions\ProfileMissing;
-use App\Sessions\Contracts\ProfileLookup;
+use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -32,7 +32,7 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
 {
     public function __construct(
         private CurrentActor $actors,
-        private ProfileLookup $profiles,
+        private ProfileRepository $profiles,
         private PolicyCatalogue $catalogue,
         private Gate $gate,
         private ReflectorFactory $reflectors,

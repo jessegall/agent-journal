@@ -30,7 +30,7 @@ final class JournalSkillsTest extends TestCase
      */
     protected const array TABLES = [
         'skill_generations', 'skill_requests', 'skill_revisions', 'skills', 'number_groups',
-        'command_receipts', 'process_runs', 'part_runs', 'skill_reads',
+        'shell_receipts', 'process_runs', 'part_runs', 'skill_reads',
     ];
 
     protected function setUp(): void

@@ -8,7 +8,7 @@ use Tests\Architecture\Support\ToolCheck;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A free class (Data, Support helpers, exceptions, lookups) lives in the subject that uses it when one subject alone
+ * A free class (Data, Support helpers, exceptions, repositories, queries) lives in the subject that uses it when one subject alone
  * does; tools/refactoring/placement.php --list prints the move lines for the mover.
  */
 final class PlacementTest extends TestCase
@@ -28,5 +28,37 @@ final class PlacementTest extends TestCase
         $moveLine = implode(' ', ['App\\Processes\\Data\\RunLimit', 'App\\Agents\\Data\\RunLimit']);
 
         $this->assertStringContainsString($moveLine, $check->output());
+    }
+
+    public function test_related_loose_classes_in_a_domain_share_a_named_folder(): void
+    {
+        $moves = ToolCheck::run([
+            PHP_BINARY, 'tools/refactoring/placement.php', '--groups', '--list', 'tests/Fixtures/Placement',
+        ]);
+
+        $this->assertSame(
+            array_map(
+                fn (string $class) => "Domain\\Library\\Support\\{$class} "
+                    ."Domain\\Library\\Support\\Reflection\\{$class} # related loose classes",
+                ['ReflectedProperty', 'ReflectionCatalogue', 'Reflector', 'ReflectorNegation'],
+            ),
+            explode("\n", trim($moves->output())),
+        );
+    }
+
+    public function test_two_words_with_a_plural_sibling_produce_moves_for_every_class(): void
+    {
+        $moves = ToolCheck::run([
+            PHP_BINARY, 'tools/refactoring/placement.php', '--nested', '--list', 'tests/Fixtures/Placement',
+        ]);
+
+        $this->assertSame(
+            array_map(
+                fn (string $class) => "App\\Agents\\StateEvents\\{$class} App\\Agents\\States\\Events\\{$class}"
+                    .' # nest app/Agents/StateEvents in app/Agents/States/Events',
+                ['StateEventOrigin', 'Support\\StateEventPayload'],
+            ),
+            explode("\n", trim($moves->output())),
+        );
     }
 }

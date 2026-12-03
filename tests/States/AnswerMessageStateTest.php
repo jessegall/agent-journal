@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
+use App\Actors\ActorReference;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\Inboxes\Events\InboxLeft;
 use App\Messages\Events\MessageSent;
@@ -14,7 +15,6 @@ use App\States\AnswerMessageState;
 use App\States\Data\AnswerBudget;
 use App\States\StartPayloads\AnswerMessageStart;
 use App\States\StateBuilder;
-use App\Support\ActorReference;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
@@ -36,7 +36,7 @@ final class AnswerMessageStateTest extends TestCase
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
      */
-    private const array TABLES = ['agent_stacks', 'command_receipts'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     private const string INBOX = 'inbox-1';
 

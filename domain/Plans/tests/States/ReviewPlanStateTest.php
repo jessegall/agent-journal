@@ -34,7 +34,7 @@ final class ReviewPlanStateTest extends TestCase
      */
     private const array TABLES = [
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     protected function setUp(): void

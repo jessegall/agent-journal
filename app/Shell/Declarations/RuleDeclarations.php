@@ -6,8 +6,6 @@ namespace App\Shell\Declarations;
 
 use App\Shell\Data\DeclaredProposal;
 use App\Shell\Enums\BindingType;
-use App\Shell\Enums\CommandClass;
-use App\Shell\Enums\CommandType;
 use App\Shell\Enums\EmptyPolicy;
 use App\Shell\Enums\EmptySelection;
 use App\Shell\Enums\ExampleType;
@@ -18,6 +16,8 @@ use App\Shell\Enums\OutputEncoding;
 use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\ProgressType;
 use App\Shell\Enums\ScopeType;
+use App\Shell\Enums\ShellClass;
+use App\Shell\Enums\ShellType;
 use App\Shell\Enums\StreamUse;
 use App\Shell\Enums\SummaryRule;
 use App\Shell\Enums\ToolType;
@@ -196,7 +196,7 @@ final readonly class RuleDeclarations
                 'array',
                 'list',
             ],
-            "{$each}.examples.*.classes.classes.*" => [Rule::enum(CommandClass::class)],
+            "{$each}.examples.*.classes.classes.*" => [Rule::enum(ShellClass::class)],
             ...$this->ruleFields("{$each}.rule"),
         ];
     }
@@ -286,10 +286,10 @@ final readonly class RuleDeclarations
                 'array',
                 'list',
             ],
-            "{$rule}.classes.classes.*" => [Rule::enum(CommandClass::class)],
+            "{$rule}.classes.classes.*" => [Rule::enum(ShellClass::class)],
             "{$rule}.purpose" => [
                 'required',
-                Rule::enum(CommandType::class),
+                Rule::enum(ShellType::class),
             ],
             "{$rule}.output_requirement" => [
                 'required',

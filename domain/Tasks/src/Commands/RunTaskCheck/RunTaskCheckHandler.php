@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\RunTaskCheck;
 
-use App\Processes\Contracts\ProcessRunLookup;
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
+use App\Processes\Contracts\ProcessRunRepository;
 use App\Support\Exceptions\ProcessRunOfAnotherActor;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskCheckRefused;
@@ -17,7 +17,7 @@ use Domain\Tasks\Models\TaskRun;
 
 final readonly class RunTaskCheckHandler extends TaskCommandHandler
 {
-    public function __construct(private ProcessRunLookup $processRuns) {}
+    public function __construct(private ProcessRunRepository $processRuns) {}
 
     /**
      * The new check's id; a run that is not the task's current one, a process run another caller opened, and a process

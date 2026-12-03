@@ -31,7 +31,7 @@ final class MemoryStateTest extends TestCase
      */
     private const array TABLES = [
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
         'memories',
     ];
 

@@ -10,7 +10,7 @@ use App\Assignments\AssignmentOutcome;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Storage\AssignmentStorage;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\RecordIdentity;
 use Closure;

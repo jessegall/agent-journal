@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Support\Exceptions\CommandDispatcherMissing;
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 
 /**

@@ -6,6 +6,7 @@ namespace App\Processes\Grammar\Syntax;
 
 use App\Bus\Contracts\Pipe;
 use App\Bus\Contracts\PipelineRunner;
+use App\Bus\Pipelines\Support\Step;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Grammar\Pipes\Lexing\CheckLexerBudget;
 use App\Processes\Grammar\Pipes\Lexing\ReadHereDocumentBodies;
@@ -14,7 +15,6 @@ use App\Processes\Grammar\Pipes\Lexing\ReadLexerNewline;
 use App\Processes\Grammar\Pipes\Lexing\ReadOperatorOrWord;
 use App\Processes\Grammar\Pipes\Lexing\SkipLexerSpace;
 use App\Processes\Grammar\Pipes\Lexing\SkipLineContinuation;
-use App\Support\Pipelines\Support\Step;
 
 /**
  * Scans one source in token order, then reads any here-document bodies waiting at the end.

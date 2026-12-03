@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\BoundedReads;
@@ -16,7 +17,6 @@ use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Events\StopCheckCertified;
 use App\Sessions\Events\StopCheckOpened;
 use App\Sessions\Events\StopCheckSettled;
-use App\Support\ActorReference;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\AgentSessionScope;

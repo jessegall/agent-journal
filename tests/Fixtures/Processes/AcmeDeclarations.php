@@ -4,45 +4,45 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Processes;
 
-use App\Shell\Enums\CommandClass;
-use App\Shell\Enums\CommandType;
+use App\Processes\Data\ExecutableBinding;
+use App\Processes\Declarations\VerificationContract;
+use App\Shell\Data\ArgumentGrammar;
+use App\Shell\Data\EmptyRunPolicy;
+use App\Shell\Data\ExitBranch;
+use App\Shell\Data\ExitPolicy;
+use App\Shell\Data\OutputContract;
+use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\ProgressPolicy;
+use App\Shell\Data\ProposedRule;
+use App\Shell\Data\ReaderReference;
+use App\Shell\Data\RuleExample;
+use App\Shell\Data\RuleScope;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\EmptySelection;
 use App\Shell\Enums\FramingType;
 use App\Shell\Enums\Outcome;
 use App\Shell\Enums\OutputEncoding;
+use App\Shell\Enums\ShellClass;
+use App\Shell\Enums\ShellType;
 use App\Shell\Enums\StreamUse;
 use App\Shell\Enums\SummaryRule;
 use App\Shell\Enums\ToolType;
-use App\Shell\Data\EmptyRunPolicy;
-use App\Shell\Data\ExitBranch;
-use App\Shell\Data\ExitPolicy;
-use App\Shell\Data\ProgramSpellings;
-use App\Shell\Data\ProposedRule;
-use App\Shell\Data\RuleExample;
-use App\Shell\Data\RuleScope;
-use App\Processes\Declarations\VerificationContract;
-use App\Processes\Data\ExecutableBinding;
-use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandRule;
-use App\Shell\Data\OutputContract;
-use App\Shell\Data\ProgressPolicy;
-use App\Shell\Data\ReaderReference;
 
 /**
  * The hypothetical acme verify check as a project declaration with its proven exits.
  */
 final class AcmeDeclarations
 {
-    public static function verify(): CommandRule
+    public static function verify(): ShellRule
     {
-        $rule = CommandRule::forCheck(
+        $rule = ShellRule::forCheck(
             'project.acme.verify',
             new ProgramSpellings('acme', ['acme-cli']),
             ['verify'],
             ArgumentGrammar::none(),
-            CommandClassSet::of(CommandClass::Read),
-            CommandType::Verification,
+            ShellClassSet::of(ShellClass::Read),
+            ShellType::Verification,
             ToolType::Other,
         )->ownedBy(RuleScope::project(), 1);
         $contract = new VerificationContract(
@@ -66,7 +66,7 @@ final class AcmeDeclarations
             ReaderReference::required(),
         );
 
-        return CommandRule::from([...$rule->toArray(), 'contracts' => [$contract->toArray()]]);
+        return ShellRule::from([...$rule->toArray(), 'contracts' => [$contract->toArray()]]);
     }
 
     public static function proposedVerify(): ProposedRule
@@ -74,10 +74,10 @@ final class AcmeDeclarations
         return self::proposed(self::verify());
     }
 
-    public static function proposed(CommandRule $rule): ProposedRule
+    public static function proposed(ShellRule $rule): ProposedRule
     {
         return new ProposedRule($rule, 'acme --help documents verify as read-only', [
-            RuleExample::positive('acme verify', CommandClassSet::of(CommandClass::Read)),
+            RuleExample::positive('acme verify', ShellClassSet::of(ShellClass::Read)),
             RuleExample::negative('acme verify --fix'),
         ]);
     }

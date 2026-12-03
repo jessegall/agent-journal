@@ -8,7 +8,7 @@ use App\Records\LinkAccess;
 use App\Support\BoundedReadBuilder;
 use App\Support\Exports;
 use App\Support\Reflection\ReflectedProperty;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
 use PhpParser\Node\Name;

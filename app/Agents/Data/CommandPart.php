@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Data;
 
 use App\Processes\Enums\PartJoin;
-use App\Shell\Enums\CommandEffect;
-use App\Shell\Enums\CommandType;
+use App\Shell\Enums\ShellEffect;
+use App\Shell\Enums\ShellType;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -22,8 +22,8 @@ final class CommandPart extends Dto
     public function __construct(
         public readonly string $program,
         public readonly array $arguments,
-        public readonly CommandEffect $effect,
-        public readonly CommandType $type,
+        public readonly ShellEffect $effect,
+        public readonly ShellType $type,
         public readonly bool $isTestOrBuild,
         public readonly PartJoin $join = PartJoin::End,
     ) {}

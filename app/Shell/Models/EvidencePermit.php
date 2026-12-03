@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Events\EvidencePermitConsumed;
@@ -12,13 +13,12 @@ use App\Processes\Models\ProcessRun;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\Contracts\ReadableModel;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\PermitLimits;
 use App\Shell\Data\PermittedLine;
+use App\Shell\Data\ShellRule;
 use App\Shell\Exceptions\EvidencePermitRefused;
-use App\Support\ActorReference;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectMembership;
+use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,8 +40,8 @@ use Spatie\LaravelData\DataCollection;
  * @property string|null $request_id
  * @property CarbonImmutable|null $consumed_at
  * @property string|null $process_run_id
- * @property string|null $command_request_id
- * @property DataCollection<int, CommandRule> $candidate_rules
+ * @property string|null $shell_request_id
+ * @property DataCollection<int, ShellRule> $candidate_rules
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
@@ -66,7 +66,7 @@ final class EvidencePermit extends JournalModel implements ProjectOwned, Readabl
             'seconds_cap' => 'integer',
             'expires_at' => 'immutable_datetime',
             'consumed_at' => 'immutable_datetime',
-            'candidate_rules' => DataCollection::class.':'.CommandRule::class,
+            'candidate_rules' => DataCollection::class.':'.ShellRule::class,
         ];
     }
 
@@ -76,14 +76,14 @@ final class EvidencePermit extends JournalModel implements ProjectOwned, Readabl
      * The permit to run one exact line once under the runner's actor, within the limits: the owner's own, or, for a
      * request, the permit for one sample of its line, classified with the declarations the owner approved for it.
      *
-     * @param  list<CommandRule>  $candidateRules
+     * @param  list<ShellRule>  $candidateRules
      */
     public static function create(
         Project $project,
         PermittedLine $line,
         ActorReference $runner,
         PermitLimits $limits,
-        CommandRequest|null $request,
+        ShellRequest|null $request,
         array $candidateRules,
     ): self {
         $permit = new self();
@@ -98,8 +98,8 @@ final class EvidencePermit extends JournalModel implements ProjectOwned, Readabl
         $permit->byte_cap = $limits->byteCap;
         $permit->seconds_cap = $limits->secondsCap;
         $permit->expires_at = CarbonImmutable::now()->addMinutes($limits->minutesValid);
-        $permit->command_request_id = $request?->id;
-        $permit->candidate_rules = CommandRule::collect($candidateRules, DataCollection::class);
+        $permit->shell_request_id = $request?->id;
+        $permit->candidate_rules = ShellRule::collect($candidateRules, DataCollection::class);
         $permit->save();
 
         return $permit;
@@ -169,9 +169,9 @@ final class EvidencePermit extends JournalModel implements ProjectOwned, Readabl
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function sampling(Builder $query, CommandRequest $request): void
+    protected function sampling(Builder $query, ShellRequest $request): void
     {
-        $query->where('command_request_id', $request->id)->whereNotNull('process_run_id');
+        $query->where('shell_request_id', $request->id)->whereNotNull('process_run_id');
     }
 
     // ----------[ Scopes ]----------
@@ -182,9 +182,9 @@ final class EvidencePermit extends JournalModel implements ProjectOwned, Readabl
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofCommandRequest(Builder $query, string $requestId): void
+    protected function ofShellRequest(Builder $query, string $requestId): void
     {
-        $query->where('command_request_id', $requestId);
+        $query->where('shell_request_id', $requestId);
     }
 
     /**

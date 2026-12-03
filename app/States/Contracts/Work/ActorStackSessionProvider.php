@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Contracts\Work;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 
 /**
  * What the owner of an actor type answers for stack admission: the session stacks the acting actor's operation must

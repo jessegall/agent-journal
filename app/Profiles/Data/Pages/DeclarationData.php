@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Profiles\Data\Pages;
 
 use App\Processes\Declarations\VerificationContract;
-use App\Shell\Data\CommandClassSet;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\RuleReference;
+use App\Shell\Data\ShellClassSet;
 use App\Shell\Models\RuleProposalRevision;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -48,7 +48,7 @@ final class DeclarationData extends Data
         public readonly array $missingFields,
     ) {}
 
-    public static function fromRevision(RuleProposalRevision $revision, CommandClassSet $active): self
+    public static function fromRevision(RuleProposalRevision $revision, ShellClassSet $active): self
     {
         $rule = $revision->payload;
         $replaces = array_map(fn (RuleReference $replaced) => $replaced->label(), $rule->replaces);

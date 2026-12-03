@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
-use App\Sharing\Support\ShareCursor;
-use App\Sharing\Support\SharePlace;
+use App\Sharing\Support\Share\ShareCursor;
+use App\Sharing\Support\Share\SharePlace;
 use Spatie\LaravelData\Data;
 
 /**

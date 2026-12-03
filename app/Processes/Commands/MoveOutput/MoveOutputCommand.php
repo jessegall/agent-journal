@@ -6,8 +6,8 @@ namespace App\Processes\Commands\MoveOutput;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * The actor who runs a timed command moves it on once it outlasted the foreground wait: the run goes on under a

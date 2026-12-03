@@ -11,8 +11,8 @@ use App\Http\Navigation\Contracts\SidebarGroupProvider;
 use App\Http\Navigation\Exceptions\ClientKeyInvalid;
 use App\Http\Navigation\Exceptions\ClientResolverInvalid;
 use App\Records\Contracts\TypeProvider;
-use App\Support\DeclaredType;
-use App\Support\Reflector;
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;
 

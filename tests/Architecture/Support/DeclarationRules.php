@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Domain;
-use App\Support\DomainEntry;
-use App\Support\Reflector;
+use App\Domains\Domain;
+use App\Domains\DomainEntry;
+use App\Support\Reflection\Reflector;
 use Tests\Support\ScanCache\ScanCache;
 
 /**

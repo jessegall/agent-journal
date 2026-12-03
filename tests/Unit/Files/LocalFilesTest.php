@@ -12,7 +12,7 @@ use App\Support\Files\Exceptions\FileMissing;
 use App\Support\Files\Exceptions\FileReadReentered;
 use App\Support\Files\Exceptions\FileUnreadable;
 use App\Support\Files\Files;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Filesystem\Filesystem;

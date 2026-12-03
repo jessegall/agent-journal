@@ -10,7 +10,7 @@ use App\Processes\Enums\PartResultType;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\OutputSummaries;
-use App\Shell\Commands\OpenCommandRequest\OpenCommandRequestCommand;
+use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Enums\RequestPauseReason;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ProcessOutputDisk;
@@ -41,7 +41,7 @@ final class OutputSummariesTest extends TestCase
         $this->journal->owner('Kim');
         $run = ProcessRun::create($this->journal->actorCalled('Kim'), TestRunAdmissions::of());
         // Admission opens the request of a check that no reader reads, as the run's actor.
-        $this->journal->asOwner(new OpenCommandRequestCommand(
+        $this->journal->asOwner(new OpenShellRequestCommand(
             'phpstan analyse',
             hash('sha256', 'phpstan analyse'),
             'vendor/bin/phpstan analyse',

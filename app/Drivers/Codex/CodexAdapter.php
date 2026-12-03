@@ -6,6 +6,12 @@ namespace App\Drivers\Codex;
 
 use App\Actors\Contracts\AgentTexts;
 use App\Agents\Inputs\Data\FileChanges;
+use App\Agents\Inputs\FileEditRequested;
+use App\Agents\Inputs\PromptSubmitted;
+use App\Agents\Inputs\SessionEnded;
+use App\Agents\Inputs\SessionStarted;
+use App\Agents\Inputs\ShellCommandRequested;
+use App\Agents\Inputs\StopRequested;
 use App\Drivers\Codex\Enums\CodexTool;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverCall;
@@ -30,12 +36,6 @@ use App\States\HookAnswer;
 use App\Support\Files\Enums\FileAccess;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
-use App\Support\Inputs\FileEditRequested;
-use App\Support\Inputs\PromptSubmitted;
-use App\Support\Inputs\SessionEnded;
-use App\Support\Inputs\SessionStarted;
-use App\Support\Inputs\ShellCommandRequested;
-use App\Support\Inputs\StopRequested;
 
 /**
  * Reads Codex's hook payloads into the journal's inputs and renders its answers as Codex replies. Codex takes a

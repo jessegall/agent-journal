@@ -6,9 +6,9 @@ namespace App\Shell\Commands\ProposeReader;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ReaderDefinition;
-use App\Support\Command;
 
 /**
  * An agent, or a user, proposes the reader for a request's declaration revision; it is stored as a draft that never
@@ -20,7 +20,7 @@ use App\Support\Command;
 final readonly class ProposeReaderCommand extends Command
 {
     public function __construct(
-        public string $commandRequestId,
+        public string $shellRequestId,
         public int $declarationRevision,
         public ReaderDefinition $definition,
     ) {}

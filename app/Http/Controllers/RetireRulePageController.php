@@ -7,7 +7,7 @@ namespace App\Http\Controllers;
 use App\Bus\Attributes\Dispatches;
 use App\Http\Requests\Processes\ReviewRequest;
 use App\Http\Responses\Processes\ReviewResponses;
-use App\Shell\Commands\RetireCommandRule\RetireCommandRuleCommand;
+use App\Shell\Commands\RetireShellRule\RetireShellRuleCommand;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -15,9 +15,9 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class RetireRulePageController
 {
-    #[Dispatches(RetireCommandRuleCommand::class)]
+    #[Dispatches(RetireShellRuleCommand::class)]
     public function __invoke(ReviewRequest $form, string $rule, ReviewResponses $review): RedirectResponse
     {
-        return $review->run(new RetireCommandRuleCommand($rule, $form->expectedRevision(), $form->reason()));
+        return $review->run(new RetireShellRuleCommand($rule, $form->expectedRevision(), $form->reason()));
     }
 }

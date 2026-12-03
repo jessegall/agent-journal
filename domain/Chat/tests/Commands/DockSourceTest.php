@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
+use App\Bus\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
-use App\Support\ActorReference;
-use App\Support\Command;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
@@ -19,7 +19,7 @@ use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\DockPlacement;
-use Domain\Chat\Support\DockPageReader;
+use Domain\Chat\Support\Docking\DockPageReader;
 use Domain\Chat\Support\DockRequests;
 use Domain\Chat\Support\Wire\EncodedCard;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
@@ -56,7 +56,7 @@ final class DockSourceTest extends TestCase
         'inboxes',
         'inbox_members',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
         'links',
         'dock_placements',
         'number_groups',

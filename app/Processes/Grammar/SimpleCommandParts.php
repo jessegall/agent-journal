@@ -8,6 +8,7 @@ use App\Http\Data\Redirect;
 use App\Processes\Data\Word;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Shell\Enums\WordPlace;
+use App\Processes\Grammar\Unparsed\UnparsedWord;
 
 /**
  * What a simple command has read so far: its node, its arguments and redirects, and where it ends.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Data;
 
 use App\Scripts\Data\ScriptSource;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Dto;
 
 final class ScriptDiff extends Dto

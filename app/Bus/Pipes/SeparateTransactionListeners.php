@@ -9,7 +9,7 @@ use App\Bus\Attributes\Listeners\TransactionListenerConsent;
 use App\Bus\Contracts\Pipe;
 use App\Bus\Exceptions\InvalidListener;
 use App\Bus\ListenerDeclarations;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;

@@ -7,7 +7,7 @@ namespace Domain\Plans\Http\View;
 use App\Shell\Enums\ReadView;
 use Domain\Plans\Http\Requests\PlanTaskRequest;
 use Domain\Plans\Models\Plan;
-use Domain\Tasks\Contracts\TaskLookup;
+use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Data\TaskSummary;
 use Domain\Tasks\Data\TaskText;
@@ -18,15 +18,16 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class PlanTaskRead
 {
-    public function __construct(private TaskLookup $tasks, private TaskVisibility $visible) {}
+    public function __construct(private TaskRepository $tasks, private TaskVisibility $visible) {}
 
     public function read(PlanTaskRequest $input): PlanTaskView
     {
         $plan = Plan::query()->findOrFail($input->planId());
         $ids = $plan->taskIds();
 
+        $summaries = $this->visible->summaries($ids);
         $position = array_find_key(
-            $this->visible->summaries($ids),
+            $summaries,
             fn (TaskSummary $summary) => $summary->number === $input->taskNumber(),
         ) ?? throw new NotFoundHttpException();
 

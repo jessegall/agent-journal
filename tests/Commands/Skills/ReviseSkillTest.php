@@ -40,7 +40,7 @@ final class ReviseSkillTest extends TestCase
         'skill_revisions',
         'skills',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
         'agents',
         'agent_sessions',
         'session_tokens',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Models;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\StoredActor;
 use App\Inboxes\Data\InboxMembers;
 use App\Inboxes\Events\InboxJoined;
@@ -12,7 +13,6 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageParticipant;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;

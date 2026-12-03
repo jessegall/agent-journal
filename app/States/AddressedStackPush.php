@@ -10,7 +10,6 @@ use App\States\Data\StackTarget;
 use App\States\Exceptions\FrameNotHeld;
 use App\States\Exceptions\StackTargetRefused;
 use App\States\Mutations\StatePush;
-use App\Support\StackTransaction;
 
 /**
  * Pushes a state onto the running stack of an actor work is addressed to, inside the caller's stack transaction; a

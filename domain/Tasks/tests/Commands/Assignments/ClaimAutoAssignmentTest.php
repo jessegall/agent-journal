@@ -5,27 +5,27 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Commands\Assignments;
 
 use App\Access\Data\TrustedEntryAuthority;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
 use App\Assignments\AutoAssignmentOutcome;
 use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
 use App\Assignments\Commands\ClaimAutoAssignment\ClaimAutoAssignmentCommand;
 use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
-use App\Assignments\Contracts\AutoAssignmentLookup;
+use App\Assignments\Contracts\AutoAssignmentRepository;
 use App\Assignments\Contracts\CleanupAssignmentWriter;
 use App\Assignments\Enums\AutoAssignmentClaimType;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
+use App\Domains\Contracts\DomainAvailability;
 use App\Records\Models\AssignmentRecord;
-use App\States\Engine\EngineAccess;
+use App\States\Engine\Engine\EngineAccess;
 use App\States\Engine\Exceptions\EngineAccessRefused;
-use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Support\CandidatesReference;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskType;
@@ -48,7 +48,7 @@ final class ClaimAutoAssignmentTest extends TestCase
     private const array TABLES = [
         'assignments',
         'auto_assignments',
-        'command_receipts',
+        'shell_receipts',
         'tasks',
         'agents',
         'agent_sessions',
@@ -151,6 +151,6 @@ final class ClaimAutoAssignmentTest extends TestCase
 
     private function fact(): AutoAssignmentFact
     {
-        return $this->app->make(AutoAssignmentLookup::class)->forActor($this->key)->get();
+        return $this->app->make(AutoAssignmentRepository::class)->forActor($this->key)->get();
     }
 }

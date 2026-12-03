@@ -7,8 +7,8 @@ namespace App\Processes\Grammar\Syntax\CommandReaders;
 use App\Bus\Contracts\CommandReader;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipelines\ReadCompoundPipeline;
-use App\Processes\Grammar\UnparsedCommand;
-use App\Processes\Grammar\UnparsedCompound;
+use App\Processes\Grammar\Unparsed\UnparsedCommand;
+use App\Processes\Grammar\Unparsed\UnparsedCompound;
 use App\Processes\Support\PipelineAdapter;
 use App\Support\Syntax\TokenCursor;
 

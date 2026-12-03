@@ -6,7 +6,7 @@ namespace Domain\Plans\Commands\AddPhase;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use App\Support\Validation\OneLine;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;

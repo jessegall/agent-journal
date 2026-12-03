@@ -10,8 +10,8 @@ use App\Processes\ProcessAdministration;
 use App\Records\Enums\RecordRole;
 use App\Shell\Exceptions\ReaderDefinitionInvalid;
 use App\Shell\Exceptions\ReaderProposalRefused;
-use App\Shell\Models\CommandRequest;
 use App\Shell\Models\RuleProposalRevision;
+use App\Shell\Models\ShellRequest;
 
 /**
  * Writes a draft reader revision for the request's declaration revision, after checking the definition against the
@@ -28,7 +28,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
     public function handle(ProposeReaderCommand $command): string
     {
         $actor = $command->dispatchedBy();
-        $request = CommandRequest::findLockedForChange($command->commandRequestId);
+        $request = ShellRequest::findLockedForChange($command->shellRequestId);
 
         if (! $request->acceptsProposalFrom($actor, $this->administration->isGrantedToCaller())) {
             throw ReaderProposalRefused::notTheRequester($request->id);

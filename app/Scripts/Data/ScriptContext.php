@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Scripts\Data;
 
+use App\Actors\ActorReference;
 use App\States\Data\WorkReference;
-use App\Support\ActorReference;
 use Spatie\LaravelData\Dto;
 
 final class ScriptContext extends Dto

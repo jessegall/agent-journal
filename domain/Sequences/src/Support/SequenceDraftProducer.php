@@ -40,10 +40,8 @@ final readonly class SequenceDraftProducer implements DraftProducer
     {
         $draft = DraftAnswers::of($answers);
 
-        $steps = array_values(array_filter(
-            array_map(trim(...), explode(',', $draft->to(2))),
-            fn (string $step) => $step !== '',
-        ));
+        $parts = array_map(trim(...), explode(',', $draft->to(2)));
+        $steps = array_values(array_filter($parts, fn (string $step) => $step !== ''));
 
         return DraftedRecordData::from([
             'fields' => [

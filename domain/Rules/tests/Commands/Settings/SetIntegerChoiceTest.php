@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Tests\Commands\Settings;
 
 use App\Settings\Commands\SetIntegerChoice\SetIntegerChoiceCommand;
-use App\Settings\Contracts\SettingsLookup;
+use App\Settings\Contracts\SettingsRepository;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Enums\SettingsOutcome;
 use Domain\Rules\RulesDomain;
@@ -54,10 +54,10 @@ final class SetIntegerChoiceTest extends TestCase
         $this->assertSame(['Reviews', $revision, $outcome], [$change->owner, $change->revision, $change->outcome]);
     }
 
-    private function settings(): SettingsLookup
+    private function settings(): SettingsRepository
     {
         $this->app->forgetScopedInstances();
 
-        return $this->app->make(SettingsLookup::class);
+        return $this->app->make(SettingsRepository::class);
     }
 }

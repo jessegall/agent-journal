@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Records\Reads\Contracts\TextLookup;
+use App\Records\Reads\Contracts\TextRepository;
 use App\Support\RecordIdentity;
 use App\Support\TextSelection;
-use Domain\Comments\Contracts\CommentLookup;
+use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\RecordReadsData;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 
@@ -19,8 +19,8 @@ final readonly class RecordPageQuery
 {
     public function __construct(
         private RecordPageRequest $request,
-        private CommentLookup $comments,
-        private TextLookup $text,
+        private CommentRepository $comments,
+        private TextRepository $text,
     ) {}
 
     public function of(RecordIdentity $record): RecordReadsData

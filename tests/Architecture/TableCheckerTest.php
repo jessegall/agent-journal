@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Support\DomainRegistry;
+use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\ModelTables;
 use Tests\Architecture\Support\ParsedFile;
 use Tests\Architecture\Support\TableChecker;

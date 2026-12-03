@@ -7,7 +7,7 @@ namespace Tests\Docker;
 use App\Docker\Data\ContainerStart;
 use App\Docker\Data\Mount;
 use App\Projects\Enums\ProjectFolderOperationType;
-use App\Projects\ProjectFolderService;
+use App\Projects\Project\ProjectFolderService;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TimeLimits\TimeLimit;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Contracts;
 
+use App\Actors\ActorReference;
 use App\States\Contracts\Events\Event;
-use App\Support\ActorReference;
 
 /**
  * A fact about an agent's wait to start a task.

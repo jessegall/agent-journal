@@ -10,8 +10,8 @@ use App\Notifications\Contracts\Notifications;
 use App\Notifications\Data\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Processes\Events\RunOutcomeRecorded;
-use App\Processes\Lookups\RunNotificationTarget;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Queries\RunNotificationTargetQuery;
 
 /**
  * Notifies the actor responsible for a run of its attempt's logical result, in the transaction that recorded it: one
@@ -35,7 +35,7 @@ final readonly class NotifyRunOutcome implements Listener
         $this->notifications->deliver(
             "run:{$fact->attemptId}",
             NotificationSourceType::RunOutcome,
-            new NotificationTarget(RunNotificationTarget::KEY, $fact->runId),
+            new NotificationTarget(RunNotificationTargetQuery::KEY, $fact->runId),
             $recipients,
         );
     }

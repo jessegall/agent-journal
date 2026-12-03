@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Sharing;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Sharing\SaveSharePreviewRequest;
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -20,7 +20,7 @@ final readonly class SharePreviewController
     #[Dispatches(SaveSharePreviewCommand::class)]
     public function __invoke(
         SaveSharePreviewRequest $request,
-        RecordLookup $records,
+        RecordRepository $records,
         CommandBus $commands,
         Redirector $redirect,
     ): RedirectResponse {

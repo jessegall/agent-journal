@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RetireAgent;
 
 use App\Access\Contracts\CurrentAuthorizer;
+use App\Actors\ActorReference;
 use App\Agents\AgentStopService;
 use App\Agents\Data\SubagentOutcome;
 use App\Agents\Enums\AccessType;
@@ -19,8 +20,7 @@ use App\Assignments\Events\AssignmentsChanged;
 use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Contracts\InboxParticipationEnding;
-use App\Support\ActorReference;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Lifecycle\AgentLocks;
 use Carbon\CarbonImmutable;

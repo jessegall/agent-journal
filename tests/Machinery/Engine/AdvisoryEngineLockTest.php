@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Engine;
 
-use App\States\Engine\AdvisoryEngineLock;
-use App\States\Engine\EngineSettings;
+use App\States\Engine\Engine\AdvisoryEngineLock;
+use App\States\Engine\Engine\EngineSettings;
 use App\States\Engine\Exceptions\EngineConnectionLost;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;

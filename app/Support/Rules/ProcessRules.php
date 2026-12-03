@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Support\Rules;
 
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\OptionGrammar;
 use App\Shell\Data\ProgramSpellings;
-use App\Shell\Enums\CommandClass;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\OperandType;
+use App\Shell\Enums\ShellClass;
 
 /**
  * Programs that control other processes: kill, wait and jobs.
@@ -18,16 +18,16 @@ use App\Shell\Enums\OperandType;
 final readonly class ProcessRules
 {
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function all(): array
     {
         $textOperands = ArgumentGrammar::operands(OperandType::Text);
 
-        $control = CommandClassSet::of(CommandClass::ProcessControl);
+        $control = ShellClassSet::of(ShellClass::ProcessControl);
 
         return [
-            CommandRule::forProgram('core.kill', new ProgramSpellings('kill'), [], $textOperands->repeating()
+            ShellRule::forProgram('core.kill', new ProgramSpellings('kill'), [], $textOperands->repeating()
                 ->acceptingNumericOptions()->withOptions(
                     OptionGrammar::valued(
                         OperandType::Text,
@@ -39,14 +39,14 @@ final readonly class ProcessRules
                     OptionGrammar::flag('-INT'),
                     OptionGrammar::flag('-HUP'),
                 ), $control),
-            CommandRule::forProgram(
+            ShellRule::forProgram(
                 'core.wait',
                 new ProgramSpellings('wait'),
                 [],
                 $textOperands->repeating(),
                 $control,
             ),
-            CommandRule::forProgram(
+            ShellRule::forProgram(
                 'core.jobs',
                 new ProgramSpellings('jobs'),
                 [],

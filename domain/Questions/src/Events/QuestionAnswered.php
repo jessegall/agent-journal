@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Events;
 
+use App\Actors\ActorReference;
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
-use App\Support\ActorReference;
 
 /**
  * The target of a question answered it.

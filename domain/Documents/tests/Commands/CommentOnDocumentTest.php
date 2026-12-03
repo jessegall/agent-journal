@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands;
 
 use App\Access\Data\OwnerAuthority;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
-use App\Records\Contracts\RecordLookup;
-use App\Support\ActorReference;
-use App\Support\IdListPage;
+use App\Records\Contracts\RecordRepository;
+use App\Support\IdListPaging;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
 use App\Support\Text\Data\TextRange;
 use App\Support\Text\Exceptions\AnchorMismatch;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
-use Domain\Comments\Contracts\CommentLookup;
+use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\RecordCommentView;
 use Domain\Comments\Data\TextCommentLocation;
 use Domain\Comments\Data\TextCommentView;
@@ -28,7 +28,7 @@ use Domain\Documents\Commands\CommentOnDocument\CommentOnDocumentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
-use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Tests\TestCase;
@@ -52,7 +52,7 @@ final class CommentOnDocumentTest extends TestCase
         'document_revisions',
         'comments',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
         'agents',
         'document_closes',
         'document_drafts',
@@ -111,7 +111,7 @@ final class CommentOnDocumentTest extends TestCase
         $this->comment('Looks right.', WholeRecord::Record);
         $this->comment('Which editor?', TextRange::quote('1', 2, 2, 'the editor', 5, 15));
 
-        $items = $this->comments()->list($this->document(), new IdListPage())->comments;
+        $items = $this->comments()->list($this->document(), new IdListPaging())->comments;
 
         $this->assertSame(['Looks right.', 'Which editor?'], array_map(fn ($item) => $item->comment->body, $items));
 
@@ -199,7 +199,7 @@ final class CommentOnDocumentTest extends TestCase
         try {
             $this->comment('Hm.', TextRange::quote('1', 2, 2, 'the plan', 5, 13));
         } finally {
-            $this->assertSame([], $this->comments()->list($this->document(), new IdListPage())->comments);
+            $this->assertSame([], $this->comments()->list($this->document(), new IdListPaging())->comments);
         }
     }
 
@@ -215,7 +215,7 @@ final class CommentOnDocumentTest extends TestCase
             new OwnerAuthority('test'),
         );
 
-        $comment = $this->comments()->list($this->document(), new IdListPage())->comments[0]->comment;
+        $comment = $this->comments()->list($this->document(), new IdListPaging())->comments[0]->comment;
 
         $this->assertSame([Agent::storedType(), $agent->id], [$comment->authorType, $comment->authorId]);
     }
@@ -226,7 +226,7 @@ final class CommentOnDocumentTest extends TestCase
 
         $this->assertStringNotContainsString(
             '<script>',
-            $this->comments()->list($this->document(), new IdListPage())->comments[0]->comment->bodyHtml,
+            $this->comments()->list($this->document(), new IdListPaging())->comments[0]->comment->bodyHtml,
         );
     }
 
@@ -235,9 +235,9 @@ final class CommentOnDocumentTest extends TestCase
         return $this->app->make(CommandBus::class);
     }
 
-    private function documents(): DocumentLookup
+    private function documents(): DocumentRepository
     {
-        return $this->app->make(DocumentLookup::class);
+        return $this->app->make(DocumentRepository::class);
     }
 
     private function document(): RecordIdentity
@@ -245,14 +245,14 @@ final class CommentOnDocumentTest extends TestCase
         return $this->documentNumbered(1);
     }
 
-    private function comments(): CommentLookup
+    private function comments(): CommentRepository
     {
-        return $this->app->make(CommentLookup::class);
+        return $this->app->make(CommentRepository::class);
     }
 
     private function documentNumbered(int $number): RecordIdentity
     {
-        return $this->app->make(RecordLookup::class)->identify(RecordReference::of('doc', $number));
+        return $this->app->make(RecordRepository::class)->identify(RecordReference::of('doc', $number));
     }
 
     private function comment(string $body, WholeRecord|TextRange $subject): void

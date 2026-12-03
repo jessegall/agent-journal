@@ -6,8 +6,8 @@ namespace App\Processes\Commands\ReplayResult;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * A user, or the actor who ran it, replays a finished normal part's retained output with the now active approved

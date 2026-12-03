@@ -6,9 +6,9 @@ namespace App\Shell\Commands\SettleSample;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\SampleOutcome;
-use App\Support\Command;
 
 /**
  * Judges a request's ended sample run: complete evidence moves the request on to its proof, anything else back to
@@ -19,5 +19,5 @@ use App\Support\Command;
 #[Authorize(ProcessPolicy::class, AccessType::Edit)]
 final readonly class SettleSampleCommand extends Command
 {
-    public function __construct(public string $commandRequestId) {}
+    public function __construct(public string $shellRequestId) {}
 }

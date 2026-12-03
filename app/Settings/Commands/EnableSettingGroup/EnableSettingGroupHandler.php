@@ -6,8 +6,8 @@ namespace App\Settings\Commands\EnableSettingGroup;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Settings\Data\SettingsChange;
-use App\Settings\SettingsWriter;
-use App\Settings\SettingTargets;
+use App\Settings\Setting\SettingsWriter;
+use App\Settings\Setting\SettingTargets;
 
 /**
  * Switches on a group after checking who asks and that the group can be switched.

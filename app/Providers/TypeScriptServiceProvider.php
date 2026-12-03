@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domains\DomainEntry;
+use App\Domains\DomainRegistry;
 use App\Support\ClientDeclarations;
-use App\Support\DomainEntry;
-use App\Support\DomainRegistry;
 use App\Support\Types\DomainTypeWriter;
 use App\Support\Types\HiddenAwareDataTransformer;
 use App\Support\Types\TypeOwners;
@@ -72,9 +72,9 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
 
     private function typeOwners(): TypeOwners
     {
-        $registry = $this->app->make(DomainRegistry::class);
+        $names = $this->app->make(DomainRegistry::class)->namesByNamespace();
         $declarations = $this->app->make(ClientDeclarations::class);
 
-        return TypeOwners::of($registry, $declarations);
+        return TypeOwners::of($names, $declarations);
     }
 }

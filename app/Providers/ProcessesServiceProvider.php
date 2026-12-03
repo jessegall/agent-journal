@@ -8,21 +8,23 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ShellAdmission as ShellAdmissionContract;
 use App\Access\Data\PolicyDefinition;
 use App\Access\ShellAdmission;
-use App\Access\SystemEntryPolicies;
+use App\Access\System\SystemEntryPolicies;
 use App\Agents\Enums\AccessType;
+use App\Bus\Classification\CommandClassifier;
 use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
 use App\Bus\Contracts\ResultReceipts as ResultReceiptsContract;
 use App\Console\Commands\ProcessReconcileCommand;
 use App\Notifications\Contracts\NotificationTargets;
-use App\Processes\Contracts\ProcessRunLookup as ProcessRunResolverContract;
+use App\Processes\Contracts\ProcessRunRepository as ProcessRunResolverContract;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\Contracts\StoredOutput as StoredOutputContract;
 use App\Processes\ForegroundDeadline;
-use App\Processes\Lookups\RunNotificationTarget;
 use App\Processes\OutputRecorder;
 use App\Processes\Policies\ProcessPolicy;
-use App\Processes\ProcessRunLookup;
+use App\Processes\ProgramClassifier;
+use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Processes\ReceiptPublisher;
+use App\Processes\Repositories\ProcessRunRepository;
 use App\Processes\RequiredServices;
 use App\Processes\ResultReceipts;
 use App\Processes\ShellCommandParser;
@@ -31,14 +33,12 @@ use App\Processes\Support\Reads\Contracts\OutputRecorder as OutputRecorderContra
 use App\Processes\Watched\WatchedRunReport;
 use App\Projects\Contracts\ServedEnvironment as ServedEnvironmentContract;
 use App\Projects\ServedEnvironment;
+use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Shell\ActiveRules;
-use App\Shell\CommandRuleRegistry;
 use App\Shell\Policies\ProcessAdministrationPolicy;
 use App\Shell\ProgramClassifiers;
 use App\Shell\ProjectRules;
-use App\Support\Classification\CommandClassifier;
-use App\Support\Concerns\LoadsCoreRoutes;
-use App\Support\Rules\ProgramClassifier;
+use App\Shell\ShellRuleRegistry;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
 use App\Support\Time\OpenTiming;
@@ -75,11 +75,11 @@ final class ProcessesServiceProvider extends ServiceProvider
         $this->app->scoped(VerificationTiming::class, OpenTiming::class);
         $this->app->scoped(ReceiptPublisher::class);
         $this->app->scoped(ResultReceiptsContract::class, ResultReceipts::class);
-        $this->app->scoped(ProcessRunResolverContract::class, ProcessRunLookup::class);
+        $this->app->scoped(ProcessRunResolverContract::class, ProcessRunRepository::class);
 
         $this->app->when(CommandClassifier::class)
-            ->needs(CommandRuleRegistry::class)
-            ->give(fn (Application $app): CommandRuleRegistry => $app->make(ActiveRules::class)->registry());
+            ->needs(ShellRuleRegistry::class)
+            ->give(fn (Application $app): ShellRuleRegistry => $app->make(ActiveRules::class)->registry());
 
         $this->app->scoped(OutputRecorderContract::class, OutputRecorder::class);
 
@@ -95,7 +95,7 @@ final class ProcessesServiceProvider extends ServiceProvider
     ): void {
         // An out-of-range foreground setting stops the journal at start, before any admission snapshots it.
         $deadline->seconds();
-        $notificationTargets->register(RunNotificationTarget::KEY, RunNotificationTarget::class);
+        $notificationTargets->register(RunNotificationTargetQuery::KEY, RunNotificationTargetQuery::class);
 
         $policies->register('Core', new PolicyDefinition(
             ProcessPolicy::class,

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Domains\Domain;
 use App\States\Engine\Enums\CommandScopeType;
-use App\Support\Domain;
 
 /**
  * The commands a middleware acts on.

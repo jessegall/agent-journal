@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Data;
 
+use App\Actors\ActorReference;
 use App\Inboxes\Exceptions\InvalidInboxMembers;
-use App\Support\ActorReference;
 use Spatie\LaravelData\Dto;
 
 /**

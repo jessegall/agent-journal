@@ -14,11 +14,11 @@ use Tests\Support\ScanCache\ScanCache;
 final readonly class SupportHelperFaults
 {
     /**
-     * The folders and name endings of the kinds of class that act: they listen, look up, decide, handle or run.
+     * The folders and name endings of the kinds of class that act: they listen, read, decide, handle or run.
      */
-    private const string ACTING_FOLDER = '#/(Listeners|Lookups|Policies|Observers|Commands|Jobs|States|Events|Models|Controllers|Pages)/#';
+    private const string ACTING_FOLDER = '#/(Listeners|Repositories|Queries|Policies|Observers|Commands|Jobs|States|Events|Models|Controllers|Pages)/#';
 
-    private const string ACTING_NAME = '/(Listener|Lookup|Policy|Observer|Handler|Job|Controller|Page|Command)$/';
+    private const string ACTING_NAME = '/(Listener|Repository|Query|Policy|Observer|Handler|Job|Controller|Page|Command)$/';
 
     /**
      * @param  string  $supportFolder  the Support folder judged
@@ -71,7 +71,7 @@ final readonly class SupportHelperFaults
             $shape['kind'] === 'interface' && ! self::isSwapPoint($shape['type'], $supportNamespace) => 'an interface lives in the Contracts folder of the Support helper it lets tests swap, or in its subject',
             $shape['kind'] === 'class' && ! str_contains($relative, '/Exceptions/')
                 && self::implementsProjectContract($shape, $supportNamespace, $projectNamespaces) => 'it implements a project contract, so it is a part of that contract\'s subject, not a helper',
-            preg_match(self::ACTING_FOLDER, $relative) === 1 || preg_match(self::ACTING_NAME, $short) === 1 => 'it acts (listens, looks up, decides, handles or runs), so it belongs to the subject it acts for',
+            preg_match(self::ACTING_FOLDER, $relative) === 1 || preg_match(self::ACTING_NAME, $short) === 1 => 'it acts (listens, reads, decides, handles or runs), so it belongs to the subject it acts for',
             $shape['kind'] === 'class' && str_contains($relative, '/Exceptions/') && ! self::isBesideItsHelper($relative) => 'an exception lives in an Exceptions folder beside the helper that throws it',
             $shape['kind'] === 'trait' && count($traitSubjects[$shape['type']] ?? []) === 1 => 'a trait only '.array_key_first($traitSubjects[$shape['type']]).' uses belongs in that subject',
             default => null,

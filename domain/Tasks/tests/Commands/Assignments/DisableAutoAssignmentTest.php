@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands\Assignments;
 
+use App\Actors\ActorReference;
 use App\Assignments\AutoAssignmentChange;
 use App\Assignments\Commands\DisableAutoAssignment\DisableAutoAssignmentCommand;
 use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
-use App\Assignments\Contracts\AutoAssignmentLookup;
+use App\Assignments\Contracts\AutoAssignmentRepository;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
-use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
@@ -43,7 +43,7 @@ final class DisableAutoAssignmentTest extends TestCase
         'session_tokens',
         'tasks',
         'auto_assignments',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     protected function setUp(): void
@@ -82,9 +82,9 @@ final class DisableAutoAssignmentTest extends TestCase
         return $this->app->make(CommandBus::class)->run($command);
     }
 
-    private function resolver(): AutoAssignmentLookup
+    private function resolver(): AutoAssignmentRepository
     {
-        return $this->app->make(AutoAssignmentLookup::class);
+        return $this->app->make(AutoAssignmentRepository::class);
     }
 
     private function fact(): AutoAssignmentFact

@@ -26,9 +26,9 @@ final class RulesResource extends JournalResource
     {
         $arguments = ToolArguments::query($this->name(), $request, ['page', 'continuation']);
 
-        return Response::text(json_encode(
-            $this->rules->read($arguments)->structuredContent(),
-            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
-        ));
+        $content = $this->rules->read($arguments)->structuredContent();
+        $json = json_encode($content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        return Response::text($json);
     }
 }

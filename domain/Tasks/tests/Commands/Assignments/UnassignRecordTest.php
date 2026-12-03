@@ -31,7 +31,7 @@ final class UnassignRecordTest extends TestCase
         'inboxes',
         'inbox_members',
         'assignments',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     protected function setUp(): void

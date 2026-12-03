@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
-use App\Inboxes\Contracts\InboxLookup;
+use App\Inboxes\Contracts\InboxRepository;
 use App\Inboxes\Data\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Projects\Data\ProjectOwner;
 use App\Sessions\Contracts\AgentDirectory;
 use App\States\Exceptions\StackTargetRefused;
-use App\Support\ActorReference;
-use Domain\Chat\Contracts\Docking\DockableProvider;
+use Domain\Chat\Contracts\Docking\Dockable\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
 use Domain\Chat\Data\DockDefinition;
 use Domain\Chat\Exceptions\ChatUnavailable;
@@ -36,7 +36,7 @@ final readonly class DockRequests
         private DockRegistry $registry,
         private Container $container,
         private CurrentActor $actors,
-        private InboxLookup $inboxes,
+        private InboxRepository $inboxes,
     ) {}
 
     /**

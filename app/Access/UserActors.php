@@ -6,11 +6,11 @@ namespace App\Access;
 
 use App\Access\Contracts\JournalAdmission;
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Exceptions\ActorUnavailable;
 use App\Inboxes\Contracts\InboxEligibility;
-use App\Support\ActorReference;
 
 /**
  * Users as actors: a user that exists and that the journal's admission lets in, as the owner or as an inbox member.

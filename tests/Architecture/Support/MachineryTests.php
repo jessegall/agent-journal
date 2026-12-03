@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Bus\Command;
 use App\Bus\Contracts\CommandHandler;
 use App\Mcp\Tools\JournalTool;
 use App\States\AgentState;
-use App\Support\Command;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\ScanCache\ScanCache;

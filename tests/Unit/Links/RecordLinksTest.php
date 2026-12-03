@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Links;
 
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\UnknownLinkType;
 use App\Records\Models\Link;
 use App\Sharing\Exceptions\InvalidRecordIdentity;
@@ -30,8 +30,8 @@ final class RecordLinksTest extends TestCase
         new RecordIdentity('App\\Agents\\Models\\Agent', (string) Str::ulid());
     }
 
-    private function records(): RecordLookup
+    private function records(): RecordRepository
     {
-        return $this->app->make(RecordLookup::class);
+        return $this->app->make(RecordRepository::class);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Middleware;
 
 use App\Access\Data\TrustedEntryAuthority;
+use App\Actors\ActorReference;
 use App\Actors\ActorStore;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
@@ -13,8 +14,7 @@ use App\Bus\CommandMiddleware\CheckEntry;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandNotRegistered;
-use App\States\Engine\EngineAccess;
-use App\Support\ActorReference;
+use App\States\Engine\Engine\EngineAccess;
 use Closure;
 use Tests\Fixtures\Modules\Notes\Commands\EngineCopyNote\EngineCopyNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\EngineNote\EngineNoteCommand;

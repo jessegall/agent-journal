@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
+use App\Bus\Pipelines\Support\PipelineRunner;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Grammar\Syntax\LexedLine;
 use App\Processes\Grammar\Syntax\LexerScan;
@@ -14,7 +15,6 @@ use App\Shell\Enums\ParseOutcome;
 use App\Shell\Enums\RedirectType;
 use App\Shell\Enums\TokenType;
 use App\Shell\Enums\WordSegmentType;
-use App\Support\Pipelines\Support\PipelineRunner;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Tests\TestCase;
 

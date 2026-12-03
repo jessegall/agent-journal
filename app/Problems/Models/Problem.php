@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Problems\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Problems\Data\ProblemObservation;
@@ -15,7 +16,6 @@ use App\Problems\Enums\ProblemType;
 use App\Problems\Events\ProblemChanged;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

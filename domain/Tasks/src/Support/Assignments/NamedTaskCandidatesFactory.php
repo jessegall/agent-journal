@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\Assignments;
 
+use App\Actors\ActorReference;
 use App\Assignments\CandidatesDescription;
 use App\Assignments\CandidatesMembers;
 use App\Assignments\Contracts\AssignmentCandidates;
 use App\Assignments\Contracts\AssignmentCandidatesFactory;
 use App\Assignments\Enums\CandidatesInputType;
-use App\Support\ActorReference;
 use App\Support\CandidatesReference;
-use Domain\Tasks\Contracts\TaskAssignmentLookup;
+use Domain\Tasks\Contracts\TaskAssignmentRepository;
 use Domain\Tasks\Exceptions\TaskCandidatesRefused;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Illuminate\Container\Attributes\Scoped;
@@ -25,7 +25,7 @@ final readonly class NamedTaskCandidatesFactory implements AssignmentCandidatesF
 {
     public const string KEY = 'tasks.named';
 
-    public function __construct(private TaskAssignmentLookup $tasks) {}
+    public function __construct(private TaskAssignmentRepository $tasks) {}
 
     /**
      * @throws TaskCandidatesRefused

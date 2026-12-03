@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Events\RuleProposalAdopted;
@@ -19,9 +20,8 @@ use App\Shell\Data\RuleScope;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Support\Casts\RuleScopeCast;
-use App\Support\ActorReference;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectMembership;
+use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -38,7 +38,7 @@ use Spatie\LaravelData\DataCollection;
  * @property string $scope_type
  * @property string $scope_owner
  * @property string $scope_version
- * @property string|null $command_request_id
+ * @property string|null $shell_request_id
  * @property string $program
  * @property string $operation
  * @property ProposalStatus $status
@@ -51,7 +51,7 @@ use Spatie\LaravelData\DataCollection;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property RuleScope $scope
- * @property-read CommandRequest|null $commandRequest
+ * @property-read ShellRequest|null $shellRequest
  * @property-read Collection<int, RuleProposalRevision> $revisions
  * @property-read int|null $revisions_count
  *
@@ -89,7 +89,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, ReadableM
         ActorReference $author,
         string $requestId,
         ProposedRule $proposed,
-        CommandRequest|null $answers,
+        ShellRequest|null $answers,
     ): self {
         $existing = self::findRequestedBy($project, $author, $requestId);
 
@@ -102,7 +102,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, ReadableM
         $proposal = new self();
         $proposal->project_id = $project->id;
         $proposal->scope = $proposed->rule->scope;
-        $proposal->command_request_id = $answers?->id;
+        $proposal->shell_request_id = $answers?->id;
         $proposal->program = $proposed->rule->programFamily();
         $proposal->operation = $proposed->rule->operation();
         $proposal->status = ProposalStatus::Draft;
@@ -181,11 +181,11 @@ final class RuleProposal extends JournalModel implements ProjectOwned, ReadableM
     // ----------[ Relations ]----------
 
     /**
-     * @return BelongsTo<CommandRequest, $this>
+     * @return BelongsTo<ShellRequest, $this>
      */
-    public function commandRequest(): BelongsTo
+    public function shellRequest(): BelongsTo
     {
-        return $this->belongsTo(CommandRequest::class);
+        return $this->belongsTo(ShellRequest::class);
     }
 
     /**
@@ -302,9 +302,9 @@ final class RuleProposal extends JournalModel implements ProjectOwned, ReadableM
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofCommandRequest(Builder $query, string $requestId): void
+    protected function ofShellRequest(Builder $query, string $requestId): void
     {
-        $query->where('command_request_id', $requestId);
+        $query->where('shell_request_id', $requestId);
     }
 
     /**

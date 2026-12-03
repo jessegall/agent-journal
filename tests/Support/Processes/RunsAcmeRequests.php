@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Processes;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Data\CapturedChunk;
@@ -18,9 +19,9 @@ use App\Processes\OutputSummaries;
 use App\Records\Enums\RecordRole;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
-use App\Shell\Commands\OpenCommandRequest\OpenCommandRequestCommand;
-use App\Shell\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
+use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
+use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use App\Shell\Commands\SettleSample\SettleSampleCommand;
 use App\Shell\Commands\StartSample\StartSampleCommand;
@@ -29,9 +30,8 @@ use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Data\RecordRule;
 use App\Shell\Enums\RequestPauseReason;
-use App\Shell\Models\CommandRequest;
 use App\Shell\Models\RuleProposal;
-use App\Support\ActorReference;
+use App\Shell\Models\ShellRequest;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclarations;
@@ -67,7 +67,7 @@ trait RunsAcmeRequests
         $this->requestId = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new OpenCommandRequestCommand(
+        )->runUnkeyed(new OpenShellRequestCommand(
             'acme verify',
             str_repeat('a', 64),
             'acme verify',
@@ -76,7 +76,7 @@ trait RunsAcmeRequests
         ));
         $this->journal->runAsStart(
             $this->start,
-            new ProposeCommandRuleCommand($this->requestId, 'request-1', AcmeDeclarations::proposedVerify()),
+            new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclarations::proposedVerify()),
         );
     }
 
@@ -141,9 +141,9 @@ trait RunsAcmeRequests
         $this->journal->runAsStart($this->start, new ReadOutputTailCommand($runId, 1, OutputStream::Stdout, 50));
     }
 
-    private function request(): CommandRequest
+    private function request(): ShellRequest
     {
-        return CommandRequest::query()->findOrFail($this->requestId);
+        return ShellRequest::query()->findOrFail($this->requestId);
     }
 
     private function approvePair(): void

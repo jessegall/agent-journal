@@ -6,6 +6,7 @@ namespace Tests\Commands\Processes;
 
 use App\Access\Contracts\ShellAdmission;
 use App\Access\Data\OwnerAuthority;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RetryProcessRun\RetryProcessRunCommand;
@@ -17,7 +18,6 @@ use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
-use App\Support\ActorReference;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

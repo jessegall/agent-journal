@@ -9,14 +9,14 @@ use App\Assignments\Contracts\AssignmentStorage;
 use App\Projects\Data\ProjectOwner;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Support\AssigneeIdentity;
-use App\Support\Assignment;
+use App\Support\Assign\AssigneeIdentity;
+use App\Support\Assign\Assignment;
 use App\Support\AssignmentResult;
 use App\Support\RecordIdentity;
 
 final readonly class AssignmentRelease
 {
-    private const int OWNER_LOOKUP_LIMIT = 100;
+    private const int OWNER_READ_LIMIT = 100;
 
     public function __construct(private AssignmentStorage $storage, private AssignmentProviders $providers) {}
 
@@ -52,7 +52,7 @@ final readonly class AssignmentRelease
         foreach ($groups as $type => $group) {
             $provider = $this->providers->recordProvider($type);
 
-            foreach (array_chunk($group, self::OWNER_LOOKUP_LIMIT) as $slice) {
+            foreach (array_chunk($group, self::OWNER_READ_LIMIT) as $slice) {
                 $owners = $provider->ownersOf(array_map(fn (Assignment $row) => $row->record, $slice));
 
                 foreach ($slice as $row) {

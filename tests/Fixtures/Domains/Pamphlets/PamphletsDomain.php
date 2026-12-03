@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Domains\Pamphlets;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Data\ShareRecordDefinition;
 use App\Sharing\Contracts\ShareGatewayProvider;
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 
 final class PamphletsDomain extends Domain implements ShareGatewayProvider, ShareRecordContributor

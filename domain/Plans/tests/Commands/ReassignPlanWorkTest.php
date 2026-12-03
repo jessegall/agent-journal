@@ -7,7 +7,7 @@ namespace Domain\Plans\Tests\Commands;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\Records\Models\AssignmentRecord;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\RecordIdentity;
 use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
@@ -43,7 +43,7 @@ final class ReassignPlanWorkTest extends TestCase
         'phase_tasks',
         'assignments',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private AssigneeIdentity $builder;

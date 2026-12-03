@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Web;
 
+use App\Domains\Contracts\DomainAvailability;
+use App\Domains\DomainRegistry;
 use App\Http\Responses\PageActionAnswers;
-use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
-use App\Support\DomainRegistry;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;

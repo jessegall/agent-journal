@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Support;
 
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Tests\Support\Exceptions\DomainNotBooted;
 use Tests\TestCase;
 

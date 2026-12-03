@@ -8,7 +8,7 @@ use App\Agents\Data\AgentText;
 use App\Bus\Contracts\CommandReader;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
-use App\Processes\Grammar\UnparsedCommand;
+use App\Processes\Grammar\Unparsed\UnparsedCommand;
 use App\Support\Syntax\TokenCursor;
 
 /**

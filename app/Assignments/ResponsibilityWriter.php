@@ -8,9 +8,9 @@ use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\ResponsibilityWriter as ResponsibilityWriterContract;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Storage\AssignmentStorage;
-use App\Support\AssigneeIdentity;
-use App\Support\Assignment;
-use App\Support\AssignmentReference;
+use App\Support\Assign\AssigneeIdentity;
+use App\Support\Assign\Assignment;
+use App\Support\Assign\AssignmentReference;
 use App\Support\RecordIdentity;
 
 /**

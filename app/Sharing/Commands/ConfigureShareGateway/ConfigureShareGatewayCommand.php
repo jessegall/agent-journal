@@ -7,9 +7,9 @@ namespace App\Sharing\Commands\ConfigureShareGateway;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Command;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
-use App\Support\Command;
 
 /**
  * The owner writes a gateway's next settings revision: its pinned program version, provider host, fixed public

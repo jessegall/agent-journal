@@ -9,8 +9,8 @@ use App\Assignments\AutoAssignmentChange;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Command;
 use App\Support\AutoAssignmentInput;
-use App\Support\Command;
 
 /**
  * Gives an actor's auto-assignment of one type a new candidates and size, against the revision the caller read.

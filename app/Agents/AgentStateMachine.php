@@ -16,8 +16,8 @@ use App\Drivers\Hooks\StateEvents\StateEventActivity;
 use App\States\HookAnswer;
 use App\States\IncomingWorkRegistry;
 use App\States\StackAccess;
+use App\States\StackTransaction;
 use App\Support\StackOperationDeadline;
-use App\Support\StackTransaction;
 use Closure;
 
 /**

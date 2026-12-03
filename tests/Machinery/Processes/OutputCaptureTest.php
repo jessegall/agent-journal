@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
+use App\Actors\ActorReference;
 use App\Processes\Data\CapturedChunk;
 use App\Processes\Data\PartEnd;
 use App\Processes\Data\PartKey;
@@ -16,7 +17,6 @@ use App\Processes\Models\OutputChunk;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\OutputRecorder;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Entries\Attributes\TestsMachinery;

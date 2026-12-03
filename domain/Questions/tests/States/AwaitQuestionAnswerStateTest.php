@@ -29,7 +29,7 @@ final class AwaitQuestionAnswerStateTest extends TestCase
      */
     private const array TABLES = [
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private const string QUESTION = '01m7y41pesrb3jvbxmhd5ssfer';

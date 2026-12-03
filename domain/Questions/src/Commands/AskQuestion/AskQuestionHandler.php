@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\AskQuestion;
 
-use App\Actors\Contracts\ActorLookup;
+use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\RecipientActor;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Exceptions\InboxUnavailable;
@@ -19,7 +19,7 @@ use Domain\Questions\Models\Question;
  */
 final readonly class AskQuestionHandler extends QuestionCommandHandler
 {
-    public function __construct(private ActorLookup $actors) {}
+    public function __construct(private ActorRepository $actors) {}
 
     /**
      * @throws InboxUnavailable

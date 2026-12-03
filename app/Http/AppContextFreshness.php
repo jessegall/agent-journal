@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Http\Attributes\RefreshesAppContext;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 

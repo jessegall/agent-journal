@@ -11,7 +11,7 @@ use App\Problems\Enums\ProblemStatus;
 use App\Problems\Enums\ProblemType;
 use App\Problems\Models\Problem;
 use App\Problems\Models\ProblemChange;
-use App\Problems\ProblemScanContext;
+use App\Problems\Problem\ProblemScanContext;
 use Carbon\CarbonImmutable;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

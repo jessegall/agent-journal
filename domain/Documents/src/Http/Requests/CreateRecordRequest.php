@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Requests;
 
 use App\Http\Requests\Concerns\ReadsChosenProject;
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
 use Illuminate\Foundation\Http\FormRequest;
@@ -76,7 +76,7 @@ final class CreateRecordRequest extends FormRequest
      *
      * @return list<RecordIdentity>
      */
-    public function about(RecordLookup $records): array
+    public function about(RecordRepository $records): array
     {
         $references = array_filter($this->array('about'), is_string(...));
         $about = array_map(

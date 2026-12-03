@@ -9,7 +9,7 @@ use App\Drivers\Hooks\DriverCapabilities;
 use App\Projects\Contracts\Work\StackTransaction;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
-use App\States\Engine\EnginePass;
+use App\States\Engine\Engine\EnginePass;
 use App\States\Engine\TickDelivery;
 use App\States\HookAnswer;
 use Closure;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Declarations\Based;
 
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 
 abstract class AbstractBasedDomain extends Domain

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Problems\Data;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Spatie\LaravelData\Dto;
 
 /**

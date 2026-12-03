@@ -85,10 +85,9 @@ final class PhaseTask extends Pivot implements ReadableModel
      */
     public static function resolvePhaseNumbersInPlan(string $planId): array
     {
-        return array_map(intval(...), self::query()
-            ->inPlanOrder($planId)
-            ->pluck('phases.number', 'phase_tasks.task_id')
-            ->all());
+        $numbers = self::query()->inPlanOrder($planId)->pluck('phases.number', 'phase_tasks.task_id')->all();
+
+        return array_map(intval(...), $numbers);
     }
 
     /**

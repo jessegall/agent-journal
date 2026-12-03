@@ -11,7 +11,7 @@ use App\Access\StateEvents\StateEventScope;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
 use App\Agents\States\Delivery\StateEventDelivery;
-use App\States\Engine\EngineAccess;
+use App\States\Engine\Engine\EngineAccess;
 use App\Support\StackOperationDeadline;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Events\Dispatcher;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Inboxes;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
-use App\Inboxes\Contracts\InboxLookup;
+use App\Inboxes\Contracts\InboxRepository;
 use App\Inboxes\Data\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Inboxes\Models\InboxMemberSet;
-use App\Support\ActorReference;
 use App\Support\Time\Contracts\ServerClock;
 use Closure;
 
@@ -22,7 +22,7 @@ final readonly class InboxAddresses
 {
     public function __construct(
         private ActorLabels $labels,
-        private InboxLookup $lookup,
+        private InboxRepository $inboxes,
         private ServerClock $clock,
     ) {}
 
@@ -39,7 +39,7 @@ final readonly class InboxAddresses
             return Inbox::findLockedById($address->inbox_id);
         }
 
-        $existing = $this->lookup->oldestWithExactly($members);
+        $existing = $this->inboxes->oldestWithExactly($members);
 
         if ($existing !== null) {
             InboxMemberSet::create($key, $existing);

@@ -8,7 +8,7 @@ use App\Bus\Contracts\Pipe;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\SimpleCommandDraft;
 use App\Processes\Grammar\SimpleCommandParts;
-use App\Processes\Grammar\UnparsedCommand;
+use App\Processes\Grammar\Unparsed\UnparsedCommand;
 use App\Shell\Enums\NodeType;
 
 /**

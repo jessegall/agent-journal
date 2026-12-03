@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Data;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\JsonDecodeScan;
@@ -40,7 +40,7 @@ final class JsonIntoDataTest extends TestCase
         'App\\Console\\Concerns\\RunsApiPipelines::jsonOption',
         'App\\Console\\Commands\\ImportProfileDraftCommand::readCommands',
         'App\\Skills\\ConditionTree::fromJson',
-        'App\\Http\\RequestLog\\Data\\RecordedRequest::responseBodyOf',
+        'App\\Http\\Requests\\Log\\Data\\RecordedRequest::responseBodyOf',
     ];
 
     public function test_every_decoded_json_goes_straight_into_a_data_class(): void

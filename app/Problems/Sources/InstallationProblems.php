@@ -14,7 +14,7 @@ use App\Problems\Enums\ProblemReason;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemType;
 use App\Problems\Models\Problem;
-use App\Problems\ProblemScanContext;
+use App\Problems\Problem\ProblemScanContext;
 
 /**
  * Turns the updater's snapshot into problems: a service the supervisor gave up on is an error with its log command

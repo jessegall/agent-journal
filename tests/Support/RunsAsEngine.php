@@ -7,9 +7,9 @@ namespace Tests\Support;
 use App\Bus\CommandEntrance;
 use App\Bus\Enums\CommandEntry;
 use App\States\Data\StackTarget;
-use App\States\Engine\EngineAccess;
-use App\States\Engine\EnginePass;
-use App\Support\StackTransaction;
+use App\States\Engine\Engine\EngineAccess;
+use App\States\Engine\Engine\EnginePass;
+use App\States\StackTransaction;
 use Closure;
 
 /**

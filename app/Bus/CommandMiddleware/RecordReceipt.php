@@ -9,7 +9,7 @@ use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Exceptions\RequestKeyMissing;
 use App\Bus\RequestKey;
-use App\Shell\Models\CommandReceipt;
+use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallers;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\CommandRegistry;
@@ -50,7 +50,7 @@ final readonly class RecordReceipt implements CommandMiddleware
         }
 
         $caller = $this->callers->forCommand($call->name(), $call->actor());
-        $receipt = CommandReceipt::findLockedFor($caller, $call->name(), $key);
+        $receipt = ShellReceipt::findLockedFor($caller, $call->name(), $key);
 
         if ($receipt !== null) {
             if (! $receipt->admitsCommand($call->command())) {
@@ -60,7 +60,7 @@ final readonly class RecordReceipt implements CommandMiddleware
             return $receipt->replay();
         }
 
-        $receipt = CommandReceipt::create($caller, $key, $call->command(), $this->registry->retentionOf($call->name()));
+        $receipt = ShellReceipt::create($caller, $key, $call->command(), $this->registry->retentionOf($call->name()));
         $this->accepted->accept($receipt->id);
         $commandReply = $next($call);
         $receipt->complete($commandReply);

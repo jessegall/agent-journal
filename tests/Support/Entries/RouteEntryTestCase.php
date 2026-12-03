@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Entries;
 
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;

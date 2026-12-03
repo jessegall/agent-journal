@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\StaticFactories;
 
 use App\Support\Reflection\Exceptions\ClassMissing;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
 

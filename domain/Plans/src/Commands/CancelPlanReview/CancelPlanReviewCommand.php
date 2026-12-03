@@ -6,7 +6,7 @@ namespace Domain\Plans\Commands\CancelPlanReview;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Domain\Plans\Policies\PlanPolicy;
 
 /**

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
+use App\Bus\Pipelines\Support\Step;
 use App\Processes\Grammar\Pipes\ParseWordSubstitutions;
 use App\Processes\Grammar\Pipes\PlaceWord;
 use App\Processes\Grammar\Pipes\RefuseArrayAssignment;
-use App\Processes\Grammar\UnparsedWord;
-use App\Support\Pipelines\Support\Step;
+use App\Processes\Grammar\Unparsed\UnparsedWord;
 
 /**
  * One word of a simple command: an array assignment start, an assignment or an argument, then its substitutions.

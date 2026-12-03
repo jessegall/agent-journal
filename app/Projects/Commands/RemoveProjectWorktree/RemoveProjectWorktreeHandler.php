@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Commands\RemoveProjectWorktree;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Projects\ProjectWorktreeService;
+use App\Projects\Project\ProjectWorktreeService;
 
 final readonly class RemoveProjectWorktreeHandler implements CommandHandler
 {

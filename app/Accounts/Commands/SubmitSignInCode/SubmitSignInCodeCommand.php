@@ -7,7 +7,7 @@ namespace App\Accounts\Commands\SubmitSignInCode;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use SensitiveParameter;
 
 /**

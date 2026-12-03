@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Actors\ActorReference;
+
 /**
  * The display names read for a batch of actors, by actor type and id.
  */

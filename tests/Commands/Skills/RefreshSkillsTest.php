@@ -7,6 +7,7 @@ namespace Tests\Commands\Skills;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandNotRegistered;
+use App\Domains\DomainRegistry;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use App\Skills\CoreSkills;
@@ -18,7 +19,6 @@ use App\Skills\Enums\GenerationStatus;
 use App\Skills\Models\SkillGeneration;
 use App\Skills\SkillRegistry;
 use App\Skills\SkillTables;
-use App\Support\DomainRegistry;
 use Illuminate\Database\DatabaseManager;
 use Tests\Fixtures\Skills\Guide\BrokenGuideSkill;
 use Tests\Support\CommitsHookRows;
@@ -43,7 +43,7 @@ final class RefreshSkillsTest extends TestCase
         'skill_revisions',
         'skills',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
         'profile_revisions',
         'profiles',
         'agent_sessions',

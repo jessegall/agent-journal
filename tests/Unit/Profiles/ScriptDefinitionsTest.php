@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Profiles;
 
+use App\Actors\ActorReference;
+use App\Domains\Bootstrappers\ScriptDefinitionsBootstrapper;
+use App\Domains\Contracts\DomainAvailability;
+use App\Domains\DomainEntry;
 use App\Profiles\Data\ProfileKey;
 use App\Scripts\Data\ProfileRevisionReference;
 use App\Scripts\Data\ScriptContext;
@@ -12,10 +16,6 @@ use App\Scripts\Exceptions\ScriptDefinitionRefused;
 use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;
 use App\States\Data\WorkReference;
-use App\Support\ActorReference;
-use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
-use App\Support\Bootstrappers\ScriptDefinitionsBootstrapper;
-use App\Support\DomainEntry;
 use App\Support\Files\Contracts\WorkspaceReader;
 use App\Support\Objects\WorkspaceScriptObject;
 use Tests\Fixtures\Scripts\ExampleScriptObject;

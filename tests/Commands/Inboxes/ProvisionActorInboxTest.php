@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Commands\Inboxes;
 
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use App\Support\ActorReference;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

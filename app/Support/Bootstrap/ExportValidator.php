@@ -8,7 +8,7 @@ use App\Bus\Contracts\Command;
 use App\States\Contracts\Events\Event;
 use App\Support\Bootstrap\Exceptions\InvalidExports;
 use App\Support\Exports as DeclaredExports;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Throwable;
 
@@ -24,10 +24,10 @@ final class ExportValidator
      * list describes. Adding one is an architecture decision, never a fallback for a type that fits no list.
      */
     private const array CORE_SUPPORT = [
-        'App\Support\Domain',
-        'App\Support\Eloquent\Concerns\HasAssignables',
-        'App\Support\Eloquent\Concerns\HasLinkRecords',
-        'App\Support\Eloquent\Concerns\HasStates',
+        'App\Domains\Domain',
+        'App\Domains\Concerns\HasAssignables',
+        'App\Domains\Concerns\HasLinkRecords',
+        'App\Domains\Concerns\HasStates',
         'App\Access\Concerns\GrantedInEnvironment',
         'App\Support\Eloquent\BelongsToOneActor',
         'App\States\AgentState',
@@ -40,13 +40,13 @@ final class ExportValidator
         'App\Records\LinkTypeRegistry',
         'App\Records\Concerns\ProvidesModelRecords',
         'App\Support\TextSearch',
-        'App\Support\ReadToolSearchAccess',
-        'App\Support\NumberedReferenceRecognizer',
+        'App\Search\ReadToolSearchAccess',
+        'App\Records\Numbers\NumberedReferenceRecognizer',
         'App\Messages\MessageSearchAccess',
         'App\Support\Eloquent\Concerns\HasNumber',
-        'App\Support\Eloquent\RaisesEvents',
+        'App\Records\Concerns\RaisesEvents',
         'App\Support\Eloquent\Concerns\InsertsAbsentRows',
-        'App\Support\Eloquent\Concerns\CountsLoads',
+        'App\Mcp\Concerns\CountsLoads',
         'App\Records\Concerns\CountsPivotLoads',
         'App\Mcp\Concerns\BoundedReads',
         'App\Support\Eloquent\Concerns\FindsForUpdate',
@@ -57,8 +57,8 @@ final class ExportValidator
         'App\Mcp\Resources\JournalResource',
         'App\Mcp\Tools\Concerns\ReadsAssignmentArguments',
         'App\Sharing\Concerns\RendersRefusal',
-        'App\Support\Command',
-        'App\Support\Reflector',
+        'App\Bus\Command',
+        'App\Support\Reflection\Reflector',
     ];
 
     /**

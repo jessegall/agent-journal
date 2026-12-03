@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Agents\Models\AgentSession;
-use App\Skills\Contracts\SkillLookup;
-use App\Skills\Lookups\Support\SkillContextReader;
+use App\Skills\Contracts\SkillRepository;
 use App\Skills\Models\SkillGeneration;
+use App\Skills\Repositories\Support\SkillContextReader;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Data\Depth;
 use App\Support\Files\Data\FilePath;
@@ -23,7 +23,7 @@ final readonly class SessionSkillService
 {
     public function __construct(
         private Files $files,
-        private SkillLookup $skills,
+        private SkillRepository $skills,
         private SkillSelection $selection,
         private SkillContextReader $contexts,
     ) {}

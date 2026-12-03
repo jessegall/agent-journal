@@ -6,14 +6,14 @@ namespace App\Processes\Grammar\Pipelines;
 
 use App\Bus\Contracts\CommandReader;
 use App\Bus\Contracts\PipelineDefinition;
+use App\Bus\Pipelines\Support\Step;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipes\AttachRedirectToSimpleCommand;
 use App\Processes\Grammar\Pipes\AttachWordToSimpleCommand;
 use App\Processes\Grammar\Pipes\CloseSimpleCommandNode;
 use App\Processes\Grammar\Pipes\OpenSimpleCommandNode;
 use App\Processes\Grammar\SimpleCommandDraft;
-use App\Processes\Grammar\UnparsedCommand;
-use App\Support\Pipelines\Support\Step;
+use App\Processes\Grammar\Unparsed\UnparsedCommand;
 use App\Support\Syntax\TokenCursor;
 
 /**

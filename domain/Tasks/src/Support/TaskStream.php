@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use Domain\Tasks\Contracts\TaskActivityLookup;
+use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Data\TaskLogLine;
 use Domain\Tasks\Data\TaskStreamEntryData;
 use Domain\Tasks\Data\TaskStreamPageData;
@@ -21,7 +21,7 @@ final readonly class TaskStream
     public const int PAGE = 30;
 
     public function __construct(
-        private TaskActivityLookup $activity,
+        private TaskActivityRepository $activity,
     ) {}
 
     public function page(string $taskId, string $before): TaskStreamPageData
@@ -67,12 +67,11 @@ final readonly class TaskStream
         $historyNext = self::nextOf($historyBefore, $changes, array_column($shown, 'change'));
         $logNext = self::nextOf($logBefore, $lines, array_column($shown, 'line'));
 
+        $entries = array_map(fn (array $entry) => $entry['entry'], $shown);
+
         return TaskStreamPageData::from([
             'before' => $before,
-            'entries' => array_reverse(array_map(
-                fn (array $entry) => $entry['entry'],
-                $shown,
-            )),
+            'entries' => array_reverse($entries),
             'olderBefore' => $historyNext === '0' && $logNext === '0' ? Optional::create() : "{$historyNext},{$logNext}",
         ]);
     }

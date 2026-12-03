@@ -6,7 +6,7 @@ namespace Domain\Plans\Commands\AddPhaseTasks;
 
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Support\PlanStructureEditor;
+use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Tasks\Contracts\TaskVisibility;
 
 /**

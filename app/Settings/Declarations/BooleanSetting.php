@@ -11,7 +11,7 @@ use App\Settings\Data\BooleanValueData;
 use App\Settings\Data\Decimal;
 use App\Settings\Enums\SettingType;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
-use App\Settings\SettingCodec;
+use App\Settings\Setting\SettingCodec;
 use App\Settings\SettingKey;
 use App\Settings\Storage\EncodedValue;
 use BackedEnum;

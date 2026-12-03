@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Processes\Commands\RevokeRunOutcomeAccess;
 
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Notifications\Contracts\Notifications;
 use App\Notifications\Data\NotificationTarget;
 use App\Processes\Exceptions\RunOutcomeAccessRefused;
-use App\Processes\Lookups\RunNotificationTarget;
 use App\Processes\Models\ProcessRun;
-use App\Support\ActorReference;
+use App\Processes\Queries\RunNotificationTargetQuery;
 
 final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
 {
@@ -34,6 +34,6 @@ final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
 
         $user = ActorReference::ofClass(User::class, $run->outcome_user_id);
         $run->revokeOutcomeUser();
-        $this->notifications->cancel(new NotificationTarget(RunNotificationTarget::KEY, $run->id), $user);
+        $this->notifications->cancel(new NotificationTarget(RunNotificationTargetQuery::KEY, $run->id), $user);
     }
 }

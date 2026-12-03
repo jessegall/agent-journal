@@ -6,6 +6,7 @@ namespace App\Profiles\Commands\ActivateProfiles;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Exceptions\GrantNotRegistered;
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Data\ActivatedProfile;
 use App\Profiles\Data\DraftExpectations;
@@ -17,14 +18,13 @@ use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileRevision;
-use App\Profiles\PolicyLookup;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProposedProfile;
+use App\Profiles\Queries\PolicyQuery;
 use App\Scripts\Contracts\ScriptCompilation;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptSource;
-use App\Sessions\Contracts\ProfileLookup;
-use App\Support\ActorReference;
+use App\Sessions\Contracts\ProfileRepository;
 
 /**
  * Resolves and checks the whole proposal before writing anything, then appends one revision per profile, every one
@@ -33,8 +33,8 @@ use App\Support\ActorReference;
 final readonly class ActivateProfilesHandler implements CommandHandler
 {
     public function __construct(
-        private PolicyLookup $resolver,
-        private ProfileLookup $profiles,
+        private PolicyQuery $resolver,
+        private ProfileRepository $profiles,
         private PolicyCatalogue $catalogue,
         private ScriptCompilation $scripts,
     ) {}

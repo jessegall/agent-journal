@@ -7,7 +7,7 @@ namespace Domain\Plans\Commands\AddPhase;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Support\PlanStructureEditor;
+use Domain\Plans\Support\Plan\PlanStructureEditor;
 
 /**
  * Adds the phase under the plan's row lock, so two phases added at once get two numbers.

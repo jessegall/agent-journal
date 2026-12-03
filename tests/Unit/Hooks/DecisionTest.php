@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Hooks;
 
 use App\Drivers\Hooks\Enums\AnswerType;
-use App\Support\Decisions\Decision;
-use App\Support\Decisions\Exceptions\NoRefusalReason;
-use App\Support\Decisions\Exceptions\NoReplacementLine;
-use App\Support\Decisions\Refused;
+use App\States\Decisions\Decision;
+use App\States\Decisions\Exceptions\NoRefusalReason;
+use App\States\Decisions\Exceptions\NoReplacementLine;
+use App\States\Decisions\Refused;
 use Tests\Support\TestText;
 use Tests\TestCase;
 

@@ -15,7 +15,7 @@ use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectMembership;
+use App\Support\Eloquent\Project\ProjectMembership;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Data\PhaseDetails;
@@ -136,13 +136,9 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
      */
     public function taskIds(): array
     {
-        return array_map(
-            strval(...),
-            array_values(
-                PhaseTask::query()->ofPhase($this->id)->inPositionOrder()
-                    ->pluck('task_id')->all(),
-            ),
-        );
+        $taskIds = PhaseTask::query()->ofPhase($this->id)->inPositionOrder()->pluck('task_id')->all();
+
+        return array_map(strval(...), array_values($taskIds));
     }
 
     public function assignmentIdentity(): RecordIdentity

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Commands\OpenSubagentSession;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * The journal opens the session of a delegated job's child, bound to that job and the parent's session that issued

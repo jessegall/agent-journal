@@ -6,8 +6,8 @@ namespace App\Projects\Commands\RemoveProjectWorktree;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Projects\Policies\ConnectionsPolicy;
-use App\Support\Command;
 
 /**
  * The owner removes an agent's clean worktree checkout while no session of it works in the project; its branch stays.

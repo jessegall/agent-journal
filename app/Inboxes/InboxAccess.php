@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Inboxes;
 
-use App\Actors\Contracts\ActorLookup;
+use App\Actors\ActorReference;
+use App\Actors\Contracts\ActorRepository;
 use App\Actors\Exceptions\ActorUnavailable;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Data\InboxMembers;
 use App\Inboxes\Exceptions\InvalidInboxMembers;
-use App\Support\ActorReference;
 
 /**
  * Who may open an inbox for a member set: an interactive opener only for a set it is part of, never naming the
@@ -18,7 +18,7 @@ use App\Support\ActorReference;
  */
 final readonly class InboxAccess
 {
-    public function __construct(private ActorLookup $actors, private InboxEligibility $eligibility) {}
+    public function __construct(private ActorRepository $actors, private InboxEligibility $eligibility) {}
 
     /**
      * @throws InvalidInboxMembers

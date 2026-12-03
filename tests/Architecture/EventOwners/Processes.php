@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\RunLogicalResult;
@@ -50,7 +51,6 @@ use App\Processes\Events\RuleProposalRefusedByOwner;
 use App\Processes\Events\RuleRetired;
 use App\Processes\Events\RunChanged;
 use App\Processes\Events\RunOutcomeRecorded;
-use App\Support\ActorReference;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -105,7 +105,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/Shell/Commands/RetireCommandRule/RetireCommandRuleHandler.php',
+            'app/Shell/Commands/RetireShellRule/RetireShellRuleHandler.php',
         ],
     ],
     RunChanged::class => [

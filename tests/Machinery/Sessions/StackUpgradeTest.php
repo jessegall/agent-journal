@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Sessions;
 
 use App\Agents\Models\AgentStackRow;
+use App\Domains\DomainRegistry;
 use App\Sessions\States\Support\SessionStateLifecycle;
-use App\Support\DomainRegistry;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;

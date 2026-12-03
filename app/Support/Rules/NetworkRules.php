@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Support\Rules;
 
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\OptionGrammar;
 use App\Shell\Data\ProgramSpellings;
-use App\Shell\Enums\CommandClass;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\OperandType;
+use App\Shell\Enums\ShellClass;
 
 /**
  * Programs that reach the network: curl always, writing a file when told to save one and
@@ -19,37 +19,37 @@ use App\Shell\Enums\OperandType;
 final readonly class NetworkRules
 {
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function all(): array
     {
-        $networkWriteClasses = CommandClassSet::of(CommandClass::Network, CommandClass::Write);
+        $networkWriteClasses = ShellClassSet::of(ShellClass::Network, ShellClass::Write);
 
         $curl = new ProgramSpellings('curl');
 
         return [
-            CommandRule::forProgram(
+            ShellRule::forProgram(
                 'core.curl.fetch',
                 $curl,
                 [],
                 $this->curl(),
-                CommandClassSet::of(CommandClass::Network),
+                ShellClassSet::of(ShellClass::Network),
             ),
-            CommandRule::forProgram(
+            ShellRule::forProgram(
                 'core.curl.save',
                 $curl,
                 [],
                 $this->curl()->withOptions(OptionGrammar::valued(OperandType::Path, '-o', '--output')->required()),
                 $networkWriteClasses,
             ),
-            CommandRule::forProgram(
+            ShellRule::forProgram(
                 'core.curl.save-remote-name',
                 $curl,
                 [],
                 $this->curl()->withOptions(OptionGrammar::flag('-O', '--remote-name')->required()),
                 $networkWriteClasses,
             ),
-            CommandRule::forProgram(
+            ShellRule::forProgram(
                 'core.curl.upload',
                 $curl,
                 [],
@@ -58,9 +58,9 @@ final readonly class NetworkRules
                     OptionGrammar::valued(OperandType::Text, '--data-raw'),
                     OptionGrammar::valued(OperandType::Text, '-F', '--form'),
                 ),
-                CommandClassSet::of(CommandClass::Network, CommandClass::Read, CommandClass::Write),
+                ShellClassSet::of(ShellClass::Network, ShellClass::Read, ShellClass::Write),
             ),
-            CommandRule::forProgram('core.wget', new ProgramSpellings('wget'), [], ArgumentGrammar::operands(
+            ShellRule::forProgram('core.wget', new ProgramSpellings('wget'), [], ArgumentGrammar::operands(
                 OperandType::Url,
             )->repeating()->withOptions(
                 OptionGrammar::valued(OperandType::Path, '-O', '--output-document'),

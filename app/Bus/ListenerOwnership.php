@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Exceptions\InvalidListener;
+use App\Domains\DomainEntry;
+use App\Domains\DomainRegistry;
 use App\States\Contracts\Events\Event;
-use App\Support\DomainEntry;
-use App\Support\DomainRegistry;
 use App\Support\ProjectCode;
 use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
 use PhpOption\Option;
 

@@ -8,7 +8,7 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\Command;
 use App\Mcp\Tools\JournalTool;
 use App\Support\Reflection\Attributes;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Container\Container;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;

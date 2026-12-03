@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Search\Data;
 
+use App\Actors\ActorReference;
 use App\Search\Enums\SearchSurface;
-use App\Support\ActorReference;
 use Spatie\LaravelData\Dto;
 
 /**

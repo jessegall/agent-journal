@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Loaders\Agents;
 
+use App\Actors\ActorReference;
 use App\Agents\Data\AgentToolCallsData;
 use App\Agents\Data\AgentToolCallsInput;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentToolCall;
 use App\Projects\Exceptions\ModelMissing;
-use App\Support\ActorReference;
 
 /**
  * An agent's tool call log, newest first, read when its log is opened from the agent's menu; an agent the viewer

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Actors\ActorReference;
 use App\Agents\Contracts\AgentDrivers as AgentDriversContract;
 use App\Agents\Models\Agent;
-use App\Support\ActorReference;
 
 /**
  * The last driver each agent ran, as the roster of agents shows it.

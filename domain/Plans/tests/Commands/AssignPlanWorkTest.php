@@ -7,7 +7,7 @@ namespace Domain\Plans\Tests\Commands;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\Records\Models\AssignmentRecord;
-use App\Support\AssigneeIdentity;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\RecordIdentity;
 use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
@@ -15,7 +15,7 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Support\PlanStructureEditor;
+use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
@@ -53,7 +53,7 @@ final class AssignPlanWorkTest extends TestCase
         'phase_tasks',
         'assignments',
         'number_groups',
-        'command_receipts',
+        'shell_receipts',
         'agent_sessions',
         'session_tokens',
     ];

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Messages\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Events\MessageClaimed;
 use App\Messages\Events\MessageHandlingDelivered;
 use App\Messages\Events\MessageHandlingGranted;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

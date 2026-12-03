@@ -6,9 +6,9 @@ namespace App\Processes\Commands\CleanProcessOutput;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Data\CleanPreview;
 use App\Shell\Policies\ProcessAdministrationPolicy;
-use App\Support\Command;
 
 /**
  * A user removes the stored output of ended runs, after seeing a preview of what goes; their parts say the output

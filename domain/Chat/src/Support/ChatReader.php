@@ -15,7 +15,7 @@ use App\Support\HomeAgent;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ChatFields;
 use Domain\Chat\Http\Requests\ConversationRequest;
-use Domain\Chat\Lookups\Support\ChatWindowReader;
+use Domain\Chat\Repositories\Support\ChatWindowReader;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

@@ -7,12 +7,12 @@ namespace App\Inboxes;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignee;
 use App\Assignments\Contracts\AssigneeProvider;
+use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Models\Inbox;
-use App\Support\AssigneeIdentity;
-use App\Support\AssigneeName;
-use App\Support\CursorPage;
-use App\Support\IdListPage;
+use App\Support\Assign\AssigneeIdentity;
+use App\Support\Assign\AssigneeName;
+use App\Support\IdListPaging;
 
 /**
  * Core's inboxes as holders of work: any of them may receive work, and every signed-in actor sees them by their label.
@@ -62,7 +62,7 @@ final readonly class InboxAssignees implements AssigneeProvider
     /**
      * @return CursorPage<AssigneeName>
      */
-    public function eligible(IdListPage $page): CursorPage
+    public function eligible(IdListPaging $page): CursorPage
     {
         $this->actors->actor();
 

@@ -24,7 +24,7 @@ final class StackPersistenceTest extends TestCase
         'app/States/EngineStacks.php',
         'app/Drivers/Hooks/Pipes/Answer/SaveCall.php',
         'app/Sessions/States/Support/SessionStateLifecycle.php',
-        'app/Drivers/Hooks/HookHistoryRetention.php',
+        'app/Drivers/Hooks/Hook/HookHistoryRetention.php',
         'app/Agents/Models/AgentStackRow.php',
     ];
 

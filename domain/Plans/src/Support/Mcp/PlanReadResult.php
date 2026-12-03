@@ -10,7 +10,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
 use App\Shell\Enums\ReadView;
-use Domain\Plans\Contracts\PlanLookup;
+use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\PhaseDetails;
 use Domain\Plans\Data\PlanDetails;
 
@@ -28,7 +28,7 @@ final readonly class PlanReadResult
     private const int INLINE_TEXT_BYTES = 600;
 
     public function __construct(
-        private PlanLookup $plans,
+        private PlanRepository $plans,
         private Continuations $continuations,
         private TextFields $fields,
     ) {}
@@ -65,10 +65,7 @@ final readonly class PlanReadResult
      */
     private function phases(PlanDetails $plan, Continuation $position, array $text): ToolResult
     {
-        $phases = $position->offset === 0 ? $plan->phases : array_values(array_filter(
-            $plan->phases,
-            fn (PhaseDetails $phase) => $phase->taskIds !== [],
-        ));
+        $phases = $position->offset === 0 ? $plan->phases : self::phasesWithTasks($plan);
 
         $phaseOffset = (int) $position->filters['phase_offset'];
         $page = array_slice($phases, $phaseOffset, self::PHASES_PER_RESULT);
@@ -173,5 +170,13 @@ final readonly class PlanReadResult
             'finish_note' => $plan->finishNote,
             'cancel_reason' => $plan->cancelReason,
         ], is_string(...));
+    }
+
+    /**
+     * @return list<PhaseDetails>
+     */
+    private static function phasesWithTasks(PlanDetails $plan): array
+    {
+        return array_values(array_filter($plan->phases, fn (PhaseDetails $phase) => $phase->taskIds !== []));
     }
 }

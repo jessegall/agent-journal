@@ -7,8 +7,8 @@ namespace Tests\Fixtures\Hooks\StateEffects;
 use App\Bus\Contracts\CommandBus as Runner;
 use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\States\AgentState;
-use App\Support\Decisions\Decision;
-use App\Support\Inputs\StopRequested;
+use App\States\Decisions\Decision;
+use App\Agents\Inputs\StopRequested;
 use App\Support\RecordIdentity;
 
 /**

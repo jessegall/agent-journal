@@ -33,7 +33,7 @@ final class AbandonTaskWaitTest extends TestCase
         'claim_authorizations',
         'assignments',
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
         'users',
         'agents',
         'agent_sessions',

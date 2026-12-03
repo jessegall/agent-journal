@@ -8,9 +8,9 @@ use App\Bus\Contracts\CommandHandler;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Enums\SettingType;
-use App\Settings\SettingCodec;
-use App\Settings\SettingsWriter;
-use App\Settings\SettingTargets;
+use App\Settings\Setting\SettingCodec;
+use App\Settings\Setting\SettingsWriter;
+use App\Settings\Setting\SettingTargets;
 
 /**
  * Stores a whole-number setting's value after checking who asks, what it names and the value.

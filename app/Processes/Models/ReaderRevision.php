@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Data\ReaderDefinition;
-use App\Shell\Models\CommandRequest;
-use App\Support\ActorReference;
+use App\Shell\Models\ShellRequest;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectMembership;
+use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property string $id
  * @property string $project_id
- * @property string $command_request_id
+ * @property string $shell_request_id
  * @property int $declaration_revision
  * @property string $operation
  * @property string $contract_label
@@ -32,7 +32,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $actor_type
  * @property string $actor_id
  * @property CarbonImmutable $created_at
- * @property-read CommandRequest $commandRequest
+ * @property-read ShellRequest $shellRequest
  * @property-read Collection<int, ReaderProof> $proofs
  * @property-read int|null $proofs_count
  *
@@ -68,7 +68,7 @@ final class ReaderRevision extends JournalModel implements ProjectOwned, Readabl
      * A draft reader for the request's operation, written for one declaration revision and its output contract.
      */
     public static function create(
-        CommandRequest $request,
+        ShellRequest $request,
         int $declarationRevision,
         string $contractLabel,
         ReaderDefinition $definition,
@@ -76,7 +76,7 @@ final class ReaderRevision extends JournalModel implements ProjectOwned, Readabl
     ): self {
         $readerRevision = new self();
         $readerRevision->project_id = $request->project_id;
-        $readerRevision->command_request_id = $request->id;
+        $readerRevision->shell_request_id = $request->id;
         $readerRevision->declaration_revision = $declarationRevision;
         $readerRevision->operation = $request->operation;
         $readerRevision->contract_label = $contractLabel;
@@ -104,11 +104,11 @@ final class ReaderRevision extends JournalModel implements ProjectOwned, Readabl
     }
 
     /**
-     * @return BelongsTo<CommandRequest, $this>
+     * @return BelongsTo<ShellRequest, $this>
      */
-    public function commandRequest(): BelongsTo
+    public function shellRequest(): BelongsTo
     {
-        return $this->belongsTo(CommandRequest::class);
+        return $this->belongsTo(ShellRequest::class);
     }
 
     // ----------[ Asserts ]----------
@@ -131,8 +131,8 @@ final class ReaderRevision extends JournalModel implements ProjectOwned, Readabl
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofCommandRequest(Builder $query, string $requestId): void
+    protected function ofShellRequest(Builder $query, string $requestId): void
     {
-        $query->where('command_request_id', $requestId);
+        $query->where('shell_request_id', $requestId);
     }
 }

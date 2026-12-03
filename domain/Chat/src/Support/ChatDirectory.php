@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Contracts\InboxEligibility;
-use App\Inboxes\Contracts\InboxLookup;
+use App\Inboxes\Contracts\InboxRepository;
 use App\Inboxes\Data\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Support\ActorReference;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -25,7 +25,7 @@ final readonly class ChatDirectory
     public function __construct(
         private CurrentActor $actors,
         private InboxEligibility $eligibility,
-        private InboxLookup $inboxes,
+        private InboxRepository $inboxes,
     ) {}
 
     /**

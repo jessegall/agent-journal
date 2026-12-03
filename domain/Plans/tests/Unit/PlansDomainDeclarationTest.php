@@ -30,7 +30,7 @@ final class PlansDomainDeclarationTest extends TestCase
             'PlanFilters',
             'PlanFinished',
             'PlanList',
-            'PlanLookup',
+            'PlanRepository',
             'PlanMissing',
             'PlanProgress',
             'PlanProgressChanged',

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Support;
 
-use App\Support\ReadToolSearchAccess;
+use App\Search\ReadToolSearchAccess;
 use Domain\Rules\Mcp\Tools\RuleReadTool;
 
 /**

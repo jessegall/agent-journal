@@ -23,6 +23,7 @@ use Illuminate\Config\Repository;
 use Illuminate\Console\Command;
 use Illuminate\Container\Container;
 use Illuminate\Foundation\Application;
+use App\Support\Reflection\Reflector;
 
 /**
  * The project's own code as this process read it first: each folder listing and class file is read once and kept,

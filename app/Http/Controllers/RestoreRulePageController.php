@@ -7,7 +7,7 @@ namespace App\Http\Controllers;
 use App\Bus\Attributes\Dispatches;
 use App\Http\Requests\Processes\ReviewRequest;
 use App\Http\Responses\Processes\ReviewResponses;
-use App\Shell\Commands\RestoreCommandRule\RestoreCommandRuleCommand;
+use App\Shell\Commands\RestoreShellRule\RestoreShellRuleCommand;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -15,10 +15,10 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class RestoreRulePageController
 {
-    #[Dispatches(RestoreCommandRuleCommand::class)]
+    #[Dispatches(RestoreShellRuleCommand::class)]
     public function __invoke(ReviewRequest $form, string $rule, ReviewResponses $review): RedirectResponse
     {
-        return $review->run(new RestoreCommandRuleCommand(
+        return $review->run(new RestoreShellRuleCommand(
             $rule,
             $form->fromRevision(),
             $form->expectedRevision(),

@@ -6,7 +6,7 @@ namespace Domain\Rules\Commands\RemoveRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Domain\Rules\Policies\RulePolicy;
 
 /**

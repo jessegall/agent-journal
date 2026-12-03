@@ -8,7 +8,7 @@ use App\Bus\Contracts\Events\AnsweredAtOnce;
 use App\Bus\Data\ListenerRun;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\States\Contracts\Events\Event;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;

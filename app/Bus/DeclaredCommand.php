@@ -16,7 +16,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\States\Engine\Enums\CommandEffectType;
 use App\Support\ReceiptRetention;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 
 /**
  * One command an owner lists, with the handler of its name, and what its attributes declare: an application

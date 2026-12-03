@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\States;
 
+use App\Actors\ActorReference;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
-use App\Support\ActorReference;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Events\StartWaitReviewed;
 use Domain\Tasks\Exceptions\TaskWaitsUnmet;
@@ -38,7 +38,7 @@ final class WaitForTaskStartStateTest extends TestCase
         'claim_authorizations',
         'assignments',
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
         'users',
         'agents',
         'agent_sessions',

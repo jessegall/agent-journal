@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Events\PendingAgentMessageDelivered;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Concerns\InsertsRowSets;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Eloquent\Accessor;

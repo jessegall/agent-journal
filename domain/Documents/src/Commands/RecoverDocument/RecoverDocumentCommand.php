@@ -6,7 +6,7 @@ namespace Domain\Documents\Commands\RecoverDocument;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Domain\Documents\Data\CloseResult;
 use Domain\Documents\Data\DraftTarget;
 use Domain\Documents\Models\Document;

@@ -10,7 +10,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\SettingRegistry;
+use App\Settings\Setting\SettingRegistry;
 use App\Settings\Data\SettingReference;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\ConnectionInterface;

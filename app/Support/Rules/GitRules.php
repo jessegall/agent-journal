@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Support\Rules;
 
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\CommandClassSet;
-use App\Shell\Data\CommandRule;
 use App\Shell\Data\OptionGrammar;
 use App\Shell\Data\ProgramSpellings;
-use App\Shell\Enums\CommandClass;
+use App\Shell\Data\ShellClassSet;
+use App\Shell\Data\ShellRule;
 use App\Shell\Enums\OperandType;
+use App\Shell\Enums\ShellClass;
 
 /**
  * Git's subcommands, each with version_control: only the declared list and show forms of branch, tag, remote, config,
@@ -20,24 +20,24 @@ use App\Shell\Enums\OperandType;
 final readonly class GitRules
 {
     /**
-     * @return list<CommandRule>
+     * @return list<ShellRule>
      */
     public function all(): array
     {
         $pathOperands = ArgumentGrammar::operands(OperandType::Path);
 
-        $read = $this->classes(CommandClass::Read);
-        $write = $this->classes(CommandClass::Read, CommandClass::Write);
-        $delete = $this->classes(CommandClass::Read, CommandClass::Delete);
-        $change = $this->classes(CommandClass::Read, CommandClass::Write, CommandClass::Edit, CommandClass::Delete);
-        $remote = $this->classes(CommandClass::Network, CommandClass::Read, CommandClass::Write);
+        $read = $this->classes(ShellClass::Read);
+        $write = $this->classes(ShellClass::Read, ShellClass::Write);
+        $delete = $this->classes(ShellClass::Read, ShellClass::Delete);
+        $change = $this->classes(ShellClass::Read, ShellClass::Write, ShellClass::Edit, ShellClass::Delete);
+        $remote = $this->classes(ShellClass::Network, ShellClass::Read, ShellClass::Write);
 
         $remoteChange = $this->classes(
-            CommandClass::Network,
-            CommandClass::Read,
-            CommandClass::Write,
-            CommandClass::Edit,
-            CommandClass::Delete,
+            ShellClass::Network,
+            ShellClass::Read,
+            ShellClass::Write,
+            ShellClass::Edit,
+            ShellClass::Delete,
         );
 
         $revisions = fn (string ...$flags) => ArgumentGrammar::operands(
@@ -372,14 +372,14 @@ final readonly class GitRules
                 $pathOperands->repeating()->endingOptionsAtDoubleDash()->withOptions(
                     ...$this->flags('-r', '--cached', '-f', '--force', '-q', '-n', '--dry-run'),
                 ),
-                $this->classes(CommandClass::Read, CommandClass::Write, CommandClass::Delete),
+                $this->classes(ShellClass::Read, ShellClass::Write, ShellClass::Delete),
             ),
             $this->rule(
                 ['mv'],
                 $pathOperands->repeating()->endingOptionsAtDoubleDash()->withOptions(
                     ...$this->flags('-f', '-k', '-n', '-v'),
                 ),
-                $this->classes(CommandClass::Read, CommandClass::Write, CommandClass::Delete),
+                $this->classes(ShellClass::Read, ShellClass::Write, ShellClass::Delete),
             ),
             $this->rule(
                 ['fetch'],
@@ -423,7 +423,7 @@ final readonly class GitRules
                     OperandType::Remote,
                     OperandType::Branch,
                 )->repeating()->withOptions(...$this->flags('-f', '--force', '-q')),
-                $this->classes(CommandClass::Network, CommandClass::Read, CommandClass::Write, CommandClass::Delete),
+                $this->classes(ShellClass::Network, ShellClass::Read, ShellClass::Write, ShellClass::Delete),
             ),
             $this->rule(
                 ['pull'],
@@ -450,7 +450,7 @@ final readonly class GitRules
                 ArgumentGrammar::operands(OperandType::Remote, OperandType::Pattern)->repeating()->withOptions(
                     ...$this->flags('--heads', '--tags', '-q', '--refs'),
                 ),
-                $this->classes(CommandClass::Network, CommandClass::Read),
+                $this->classes(ShellClass::Network, ShellClass::Read),
             ),
         ];
     }
@@ -458,7 +458,7 @@ final readonly class GitRules
     /**
      * @param  list<string>  $subcommands
      */
-    private function rule(array $subcommands, ArgumentGrammar $arguments, CommandClassSet $classes): CommandRule
+    private function rule(array $subcommands, ArgumentGrammar $arguments, ShellClassSet $classes): ShellRule
     {
         return $this->namedRule(implode('-', $subcommands), $subcommands, $arguments, $classes);
     }
@@ -472,9 +472,9 @@ final readonly class GitRules
         string $name,
         array $subcommands,
         ArgumentGrammar $arguments,
-        CommandClassSet $classes,
-    ): CommandRule {
-        return CommandRule::forProgram(
+        ShellClassSet $classes,
+    ): ShellRule {
+        return ShellRule::forProgram(
             "core.git.{$name}",
             new ProgramSpellings('git'),
             $subcommands,
@@ -483,9 +483,9 @@ final readonly class GitRules
         );
     }
 
-    private function classes(CommandClass ...$classes): CommandClassSet
+    private function classes(ShellClass ...$classes): ShellClassSet
     {
-        return CommandClassSet::of(CommandClass::VersionControl, ...$classes);
+        return ShellClassSet::of(ShellClass::VersionControl, ...$classes);
     }
 
     /**

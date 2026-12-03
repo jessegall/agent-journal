@@ -6,9 +6,9 @@ namespace App\Access\Actions;
 
 use App\Access\Concerns\PasswordValidationRules;
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\PersonalInboxProvisioner;
 use App\Assignments\Contracts\AssignmentTransaction;
-use App\Support\ActorReference;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;

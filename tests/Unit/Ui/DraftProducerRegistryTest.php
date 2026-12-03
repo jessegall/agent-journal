@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
-use App\Support\DraftProducers;
+use App\Http\Navigation\Support\DraftProducers;
 use App\Support\Exceptions\DraftProducerMissing;
 use App\Support\Exceptions\DraftProducerRepeated;
 use Tests\Fixtures\ClientDeclarations\StubDraftProducer;

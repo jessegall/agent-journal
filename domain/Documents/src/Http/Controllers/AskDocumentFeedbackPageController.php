@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Controllers;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Sessions\Contracts\AgentDirectory;
-use App\Support\ActorReference;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Documents\Http\Requests\DocumentFeedbackRequest;
 use Illuminate\Http\RedirectResponse;

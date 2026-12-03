@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Models;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Assignments\CandidatesMembers;
 use App\Assignments\Contracts\Assignable;
@@ -19,15 +20,14 @@ use App\States\Contracts\Work\Focusable;
 use App\States\Engine\Enums\NoSubject;
 use App\States\References\SubjectReference;
 use App\Support\ActorNames;
-use App\Support\ActorReference;
-use App\Support\AssignmentHolder;
+use App\Support\Assign\AssignmentHolder;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\AssignableListing;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectMembership;
+use App\Support\Eloquent\Project\ProjectMembership;
 use App\Support\OrderedRecordIds;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;

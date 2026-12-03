@@ -7,10 +7,10 @@ namespace App\Problems\Commands\AskAboutProblem;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Bus\Command;
 use App\Problems\Data\ProblemHelpRecipient;
 use App\Problems\Data\ProblemVersion;
 use App\Problems\Policies\ProblemPolicy;
-use App\Support\Command;
 
 /**
  * The owner hands the problem they saw to an agent, an existing one or a new one, with an optional note; answers the

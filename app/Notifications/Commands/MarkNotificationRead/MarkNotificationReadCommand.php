@@ -6,8 +6,8 @@ namespace App\Notifications\Commands\MarkNotificationRead;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
-use App\Support\Command;
 
 /**
  * The acting actor marks one of its own notification receipts read; marking it again changes nothing.

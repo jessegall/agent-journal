@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Binders;
 
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Data\ShareRecordDefinition;
-use App\Support\Domain;
+use App\Domains\Domain;
 use App\Support\Exports;
 
 final class BindersDomain extends Domain implements ShareRecordContributor

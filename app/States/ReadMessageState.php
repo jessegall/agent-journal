@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Actors\ActorReference;
 use App\Agents\Data\AgentText;
+use App\Agents\Inputs\StopRequested;
+use App\Agents\Inputs\ToolFinished;
 use App\Agents\Models\Agent;
 use App\Inboxes\Events\InboxLeft;
 use App\Inboxes\Models\Inbox;
@@ -20,12 +23,9 @@ use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Data\AnswerBudget;
+use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\InboxReading;
-use App\Support\ActorReference;
-use App\Support\Decisions\Decision;
-use App\Support\Inputs\StopRequested;
-use App\Support\Inputs\ToolFinished;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;
 use PhpOption\Option;

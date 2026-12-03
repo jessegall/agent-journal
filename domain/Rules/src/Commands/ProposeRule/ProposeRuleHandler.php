@@ -16,10 +16,8 @@ final readonly class ProposeRuleHandler extends RuleCommandHandler
     public function handle(ProposeRuleCommand $command): string
     {
         if ($command->replacesRuleId !== null) {
-            Rule::query()->findOr(
-                $command->replacesRuleId,
-                RuleMissing::throwing()->withId($command->replacesRuleId),
-            );
+            $missing = RuleMissing::throwing()->withId($command->replacesRuleId);
+            Rule::query()->findOr($command->replacesRuleId, $missing);
         }
 
         return Rule::create(

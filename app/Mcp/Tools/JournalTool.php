@@ -10,7 +10,7 @@ use App\Mcp\Contracts\JobPermissionReader;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Exceptions\ToolArgumentUnknown;
 use App\Mcp\Support\ToolArguments;
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use BackedEnum;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;

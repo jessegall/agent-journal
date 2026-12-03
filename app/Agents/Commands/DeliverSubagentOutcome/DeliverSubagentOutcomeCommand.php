@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Commands\DeliverSubagentOutcome;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * The journal notifies the parent's issuing session that a job it delegated ended, as work kept under the job's outcome

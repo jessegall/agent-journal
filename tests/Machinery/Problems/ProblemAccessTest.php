@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Problems;
 
-use App\Problems\ProblemAccess;
+use App\Problems\Problem\ProblemAccess;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

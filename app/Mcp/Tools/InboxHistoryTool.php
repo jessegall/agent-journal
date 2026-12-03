@@ -11,7 +11,7 @@ use App\Mcp\Support\Continuation;
 use App\Mcp\Support\Continuations;
 use App\Mcp\Support\ToolArguments;
 use App\Messages\InboxHistoryService;
-use App\Messages\MessageParticipants;
+use App\Messages\Message\MessageParticipants;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;

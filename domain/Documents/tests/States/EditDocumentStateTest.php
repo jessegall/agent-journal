@@ -32,7 +32,7 @@ final class EditDocumentStateTest extends TestCase
      */
     private const array TABLES = [
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private const string DRAFT = '01m8tm0draft000000000000001';

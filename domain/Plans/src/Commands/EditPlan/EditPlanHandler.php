@@ -6,7 +6,7 @@ namespace Domain\Plans\Commands\EditPlan;
 
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
-use Domain\Plans\Support\PlanReviewChecks;
+use Domain\Plans\Support\Plan\PlanReviewChecks;
 
 final readonly class EditPlanHandler extends PlanCommandHandler
 {

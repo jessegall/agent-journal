@@ -6,9 +6,9 @@ namespace App\Processes\Commands\RecordRunChunk;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * Stores one chunk of a part's spooled output once, given as its base64 bytes at its offset, its file before its row, and answers the stream's stored end in bytes; a

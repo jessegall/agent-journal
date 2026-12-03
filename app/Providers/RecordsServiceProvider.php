@@ -8,18 +8,18 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Data\PolicyDefinition;
 use App\Actors\Contracts\IdentityLinks as IdentityLinksContract;
 use App\Agents\Enums\AccessType;
+use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Records\Contracts\RecordHolderLabel;
 use App\Records\Contracts\RecordLinker as RecordLinkerContract;
-use App\Records\Contracts\RecordLookup;
 use App\Records\Contracts\RecordProviderRegistration;
+use App\Records\Contracts\RecordRepository as RecordRepositoryContract;
 use App\Records\Contracts\RecordSummaries as RecordSummariesContract;
 use App\Records\IdentityLinks;
 use App\Records\NoRecordHolderLabel;
 use App\Records\Policies\RecordLinkPolicy;
 use App\Records\RecordLinker;
-use App\Records\RecordProviders;
 use App\Records\RecordSummaries;
-use App\Support\Concerns\LoadsCoreRoutes;
+use App\Records\Repositories\RecordRepository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -34,8 +34,8 @@ final class RecordsServiceProvider extends ServiceProvider
     {
         $this->app->bind(RecordLinkerContract::class, RecordLinker::class);
         $this->app->bind(IdentityLinksContract::class, IdentityLinks::class);
-        $this->app->bind(RecordProviderRegistration::class, RecordProviders::class);
-        $this->app->bind(RecordLookup::class, RecordProviders::class);
+        $this->app->bind(RecordProviderRegistration::class, RecordRepository::class);
+        $this->app->bind(RecordRepositoryContract::class, RecordRepository::class);
         $this->app->bind(RecordSummariesContract::class, RecordSummaries::class);
         $this->app->bindIf(RecordHolderLabel::class, NoRecordHolderLabel::class);
     }

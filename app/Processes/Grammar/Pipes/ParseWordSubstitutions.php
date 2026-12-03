@@ -6,8 +6,8 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Processes\Grammar\Pipelines\ReadSubstitutionsPipeline;
 use App\Processes\Grammar\SubstitutionsRead;
-use App\Processes\Grammar\UnparsedSubstitutions;
-use App\Processes\Grammar\UnparsedWord;
+use App\Processes\Grammar\Unparsed\UnparsedSubstitutions;
+use App\Processes\Grammar\Unparsed\UnparsedWord;
 use App\Processes\Support\PipelineAdapter;
 
 /**

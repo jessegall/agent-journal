@@ -7,7 +7,7 @@ namespace App\Processes\Grammar\Pipes;
 use App\Agents\Data\AgentText;
 use App\Processes\Grammar\Pipelines\ReadWordPipeline;
 use App\Processes\Grammar\SimpleCommandDraft;
-use App\Processes\Grammar\UnparsedWord;
+use App\Processes\Grammar\Unparsed\UnparsedWord;
 use App\Processes\Support\PipelineAdapter;
 
 /**

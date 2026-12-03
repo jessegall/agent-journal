@@ -7,8 +7,8 @@ namespace App\Agents;
 use App\Access\Contracts\StartProfileAdmission;
 use App\Agents\Exceptions\CredentialRefused;
 use App\Agents\Models\AgentSession;
+use App\Agents\Repositories\CredentialRepository;
 use App\Profiles\StartProfilePin;
-use App\Support\AgentContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
  */
 final readonly class AgentContextFactory
 {
-    public function __construct(private CredentialLookup $credentials, private StartProfileAdmission $profiles) {}
+    public function __construct(private CredentialRepository $credentials, private StartProfileAdmission $profiles) {}
 
     /**
      * The call's context once its token names a live session, with the admitted profile revision its start was

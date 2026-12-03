@@ -9,7 +9,6 @@ use App\Actors\Contracts\ActorGuidance as ActorGuidanceContract;
 use App\Actors\Contracts\AgentTexts;
 use App\Agents\Data\AgentText;
 use App\Agents\Models\PendingAgentMessage;
-use App\Support\ActorReference;
 
 /**
  * Keeps guidance as a message for the actor's next hook and asks for its attention, so a sleeping actor turn requests to it.

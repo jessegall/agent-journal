@@ -9,23 +9,23 @@ use App\Access\RecordPolicyMappings;
 use App\Bus\Contracts\PipelineRunner;
 use App\CoreCommands;
 use App\CoreMcpTools;
+use App\Domains\Contracts\DomainAvailability as DomainAvailabilityContract;
+use App\Domains\DomainAvailability;
+use App\Domains\DomainEntry;
+use App\Domains\DomainRegistry;
 use App\Mcp\Support\McpCatalogue;
 use App\Search\SearchablesRegistry;
 use App\Search\SearchDiagnostics;
 use App\Settings\CoreSettings;
 use App\Settings\EmptySettingsDefinition;
-use App\Settings\SettingRegistry;
-use App\Shell\CommandRuleRegistry;
+use App\Settings\Setting\SettingRegistry;
+use App\Shell\ShellRuleRegistry;
 use App\Skills\ConditionRegistry;
 use App\Skills\CoreSkills;
 use App\Skills\SkillRegistry;
-use App\Support\Bootstrap\Contracts\Domains\DomainAvailability as DomainAvailabilityContract;
-use App\Support\Bootstrap\DomainAvailability;
-use App\Support\Bootstrap\DomainSwitches;
+use App\Support\Bootstrap\Domain\DomainSwitches;
 use App\Support\Bootstrap\Psr4ClassNames;
 use App\Support\CommandRegistry;
-use App\Support\DomainEntry;
-use App\Support\DomainRegistry;
 use App\Support\Files\Contracts\Files;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Rules\CoreRules;
@@ -64,7 +64,7 @@ class DomainServiceProvider extends ServiceProvider
         );
 
         $this->app->singleton(
-            CommandRuleRegistry::class,
+            ShellRuleRegistry::class,
             fn () => $registry->commandRules(new CoreRules()->all()),
         );
 

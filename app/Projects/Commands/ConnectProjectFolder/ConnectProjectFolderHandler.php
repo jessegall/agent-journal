@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Commands\ConnectProjectFolder;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Projects\ProjectFolderService;
+use App\Projects\Project\ProjectFolderService;
 
 final readonly class ConnectProjectFolderHandler implements CommandHandler
 {

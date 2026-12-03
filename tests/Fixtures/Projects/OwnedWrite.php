@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Projects;
 
 use App\Projects\Contracts\ProjectCommand;
-use App\Support\Command;
+use App\Bus\Command;
 use App\Projects\Data\ProjectOwner;
 
 /**

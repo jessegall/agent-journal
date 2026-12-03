@@ -7,7 +7,7 @@ namespace App\Assignments;
 use App\Inboxes\Models\InboxMember;
 use App\Records\Models\AssignmentRecord;
 use App\Records\Models\ClaimAuthorization;
-use App\Support\Assignment;
+use App\Support\Assign\Assignment;
 
 /**
  * The current claims on records of one type whose proofs still hold: the claims, their proofs and the assignments the

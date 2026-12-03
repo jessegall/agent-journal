@@ -6,64 +6,25 @@ namespace App\Docker;
 
 use App\Docker\Contracts\DockerImage;
 use App\Docker\Contracts\DockerService as DockerServiceContract;
-use App\Docker\Data\BuildStepData;
 use App\Docker\Data\Container;
 use App\Docker\Data\ContainerStart;
-use App\Docker\Data\ContainerStateData;
 use App\Docker\Data\ExecStart;
 use App\Docker\Data\ExecStateData;
 use App\Docker\Data\Mount;
 use App\Docker\Exceptions\ExecStreamFailed;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Docker\Exceptions\MountsRefused;
-use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
-use Illuminate\Container\Attributes\Config;
-use Illuminate\Http\Client\Factory;
-use Illuminate\Http\Client\PendingRequest;
-use PharData;
 
 /**
- * Docker through its Engine API, on the socket of the agent daemon.
+ * Docker for the journal: it decides what to ask of the Docker Engine API and asks it through the DockerClient.
  */
 final readonly class DockerService implements DockerServiceContract
 {
-    /**
-     * The longest a build may take: a first build downloads its base image and packages.
-     */
-    private const int BUILD_SECONDS_LIMIT = 900;
-
-    /**
-     * The longest the socket may take to answer an attach.
-     */
-    private const int ATTACH_SECONDS_LIMIT = 10;
-
-    /**
-     * The longest a read of an attached output waits for bytes, so a silent command still lets its reader go on.
-     */
-    private const int READ_WAIT_SECOND_LIMIT = 1;
-
-    public function __construct(
-        private Factory $http,
-        private Files $files,
-        #[Config('journal.docker.socket')]
-        private string $socket,
-    ) {}
+    public function __construct(private DockerClient $client) {}
 
     public function buildImage(DockerImage $image): void
     {
-        $answer = $this->engine()
-            ->timeout(self::BUILD_SECONDS_LIMIT)
-            ->withQueryParameters(['t' => $image->name(), 'dockerfile' => basename($image->dockerfile())])
-            ->withBody($this->contextOf(dirname($image->dockerfile())), 'application/x-tar')
-            ->post('/build')
-            ->throw();
-
-        // The build answers with one JSON line per step; a failed step says so in its error field.
-        $lines = implode(',', explode("\n", trim($answer->body())));
-        $steps = BuildStepData::collect(json_decode("[{$lines}]", true, flags: JSON_THROW_ON_ERROR));
-
-        foreach ($steps as $step) {
+        foreach ($this->client->buildImage($image) as $step) {
             if ($step->error !== null) {
                 throw ImageBuildFailed::of($image->name(), $step->error);
             }
@@ -72,66 +33,47 @@ final readonly class DockerService implements DockerServiceContract
 
     public function startContainer(ContainerStart $start): Container
     {
-        // Docker's init runs first in the container, so a stop reaches the command and its finished children are reaped.
-        $created = $this->engine()
-            ->withQueryParameters(['name' => $start->name])
-            ->post('/containers/create', [
-                'Image' => $start->image,
-                'Cmd' => $start->command,
-                'Env' => self::joined($start->environment, '='),
-                'Labels' => (object) $start->labels,
-                'WorkingDir' => $start->workingFolder ?? '',
-                'HostConfig' => [
-                    'Init' => true,
-                    'ExtraHosts' => self::joined($start->hosts, ':'),
-                    'Mounts' => array_map(fn (Mount $mount) => $mount->toEngine(), $start->mounts),
-                ],
-            ])
-            ->throw();
-
-        $container = new Container($created->json('Id'), $start->name);
+        $container = new Container($this->client->createContainer($start), $start->name);
         $this->assertMountsAsAsked($container, $start->mounts);
-
-        $this->engine()->post("/containers/{$container->id}/start")->throw();
+        $this->client->startContainer($container->id);
 
         return $container;
     }
 
     public function findNamed(string $name): Container|null
     {
-        $found = $this->engine()->get("/containers/{$name}/json");
+        $found = $this->client->findContainer($name);
 
-        if ($found->notFound()) {
+        if ($found === null) {
             return null;
         }
 
-        return new Container($found->throw()->json('Id'), $name);
+        return new Container($found->id, $name);
     }
 
     public function isRunning(string $containerId): bool
     {
-        return $this->engine()->get("/containers/{$containerId}/json")->throw()->json('State.Running') === true;
+        return $this->client->inspectContainer($containerId)->state->isRunning;
     }
 
     public function stopContainer(string $containerId): void
     {
-        $this->engine()->post("/containers/{$containerId}/stop")->throw();
+        $this->client->stopContainer($containerId);
     }
 
     public function outputOf(string $containerId): string
     {
-        return $this->engine()->get("/containers/{$containerId}/logs", ['stdout' => 1, 'stderr' => 1])->throw()->body();
+        return $this->client->containerLogs($containerId);
     }
 
     public function waitForExit(string $containerId, int $seconds): int
     {
-        return (int) $this->engine()->timeout($seconds)->post("/containers/{$containerId}/wait")->throw()->json('StatusCode');
+        return $this->client->waitForContainer($containerId, $seconds);
     }
 
     public function exitCodeOf(string $containerId): int|null
     {
-        $inspection = $this->engine()->get("/containers/{$containerId}/json")->throw();
-        $state = ContainerStateData::from($inspection->json('State'));
+        $state = $this->client->inspectContainer($containerId)->state;
 
         if ($state->isRunning) {
             return null;
@@ -142,72 +84,30 @@ final readonly class DockerService implements DockerServiceContract
 
     public function createExec(string $containerId, ExecStart $start): string
     {
-        return (string) $this->engine()->post("/containers/{$containerId}/exec", [
-            'Cmd' => $start->command,
-            'User' => $start->user,
-            'WorkingDir' => $start->workingFolder ?? '',
-            'AttachStdout' => true,
-            'AttachStderr' => true,
-        ])->throw()->json('Id');
+        return $this->client->createExec($containerId, $start);
     }
 
     /**
-     * The HTTP client cannot stream over the socket, so the start is written to the socket itself and Docker hands the
-     * connection over to the run's raw output.
-     *
      * @throws ExecStreamFailed
      */
     public function streamExec(string $execId): ExecOutput
     {
-        $address = "unix://{$this->socket}";
-        $connection = stream_socket_client($address, $errorCode, $errorText, self::ATTACH_SECONDS_LIMIT);
-
-        if ($connection === false) {
-            throw ExecStreamFailed::unreachable($this->socket, "{$errorCode} {$errorText}");
-        }
-
-        $body = json_encode(['Detach' => false, 'Tty' => false], JSON_THROW_ON_ERROR);
-
-        $request = implode("\r\n", [
-            "POST /exec/{$execId}/start HTTP/1.1",
-            'Host: docker',
-            'Content-Type: application/json',
-            'Connection: Upgrade',
-            'Upgrade: tcp',
-            'Content-Length: '.strlen($body),
-            '',
-            $body,
-        ]);
-        fwrite($connection, $request);
-
-        $status = (string) fgets($connection);
-
-        if (! str_contains($status, ' 101 ') && ! str_contains($status, ' 200 ')) {
-            throw ExecStreamFailed::refused($execId, trim($status));
-        }
-
-        while (! in_array(fgets($connection), ["\r\n", false], true)) {
-            continue;
-        }
-
-        stream_set_timeout($connection, self::READ_WAIT_SECOND_LIMIT);
-
-        return new ExecOutput($connection, $execId);
+        return $this->client->attachExec($execId);
     }
 
     public function runDetachedExec(string $execId): void
     {
-        $this->engine()->post("/exec/{$execId}/start", ['Detach' => true, 'Tty' => false])->throw();
+        $this->client->startDetachedExec($execId);
     }
 
     public function execState(string $execId): ExecStateData
     {
-        return ExecStateData::from($this->engine()->get("/exec/{$execId}/json")->throw()->json());
+        return $this->client->inspectExec($execId);
     }
 
     public function removeContainer(string $containerId): void
     {
-        $this->engine()->withQueryParameters(['force' => 'true'])->delete("/containers/{$containerId}")->throw();
+        $this->client->removeContainer($containerId);
     }
 
     /**
@@ -220,7 +120,7 @@ final readonly class DockerService implements DockerServiceContract
      */
     private function assertMountsAsAsked(Container $container, array $asked): void
     {
-        $reported = $this->engine()->get("/containers/{$container->id}/json")->throw()->json('Mounts') ?? [];
+        $reported = $this->client->inspectContainer($container->id)->mounts;
         $isEveryAskedMade = array_all($asked, fn (Mount $mount) => array_any($reported, $mount->isReportedAs(...)));
 
         if (count($reported) !== count($asked) || ! $isEveryAskedMade) {
@@ -228,36 +128,5 @@ final readonly class DockerService implements DockerServiceContract
 
             throw MountsRefused::forContainer($container->name);
         }
-    }
-
-    /**
-     * Each name and its value as one line, such as NAME=value, the way the Engine API takes a list of them.
-     *
-     * @param  array<string, string>  $values
-     * @return list<string>
-     */
-    private static function joined(array $values, string $separator): array
-    {
-        return array_map(fn (string $name) => $name.$separator.$values[$name], array_keys($values));
-    }
-
-    /**
-     * The folder as the tar archive Docker takes for a build's context.
-     */
-    private function contextOf(string $folder): string
-    {
-        return $this->files->scratchFolder(function (FilePath $scratch) use ($folder): string {
-            $archive = $scratch->child('context.tar');
-            new PharData($this->files->realPath($scratch).'/context.tar')->buildFromDirectory($folder);
-
-            return $this->files->read($archive);
-        });
-    }
-
-    private function engine(): PendingRequest
-    {
-        return $this->http
-            ->baseUrl('http://docker')
-            ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
     }
 }

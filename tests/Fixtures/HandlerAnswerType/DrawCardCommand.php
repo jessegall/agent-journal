@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HandlerAnswerType;
 
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * @extends Command<string>

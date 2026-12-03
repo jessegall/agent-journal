@@ -12,7 +12,7 @@ declare(strict_types=1);
  *       waiting for its own decision, so only a new one fails.
  */
 
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\NodeFinder;

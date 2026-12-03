@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
+use App\Sharing\Support\Share\ShareCandidates;
+
 /**
  * A saved preview the owner confirms a share with: its id and digest, and the candidates it was chosen from.
  */

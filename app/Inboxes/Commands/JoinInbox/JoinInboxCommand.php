@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Commands\JoinInbox;
 
-use App\Support\ActorReference;
-use App\Support\Command;
+use App\Actors\ActorReference;
+use App\Bus\Command;
 
 /**
  * Attaches the actor to the inbox.

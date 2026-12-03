@@ -41,7 +41,7 @@ final class WorkOnPlanStateTest extends TestCase
         'phase_tasks',
         'tasks',
         'agent_stacks',
-        'command_receipts',
+        'shell_receipts',
     ];
 
     private const string PLAN = 'Build the release page';

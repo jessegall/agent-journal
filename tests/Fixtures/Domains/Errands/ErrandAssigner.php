@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Errands;
 
 use App\Assignments\Contracts\AssignmentCandidates;
 use App\Assignments\Contracts\AutoAssigner;
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use App\Support\OrderedRecordIds;
 use App\Support\RecordIdentity;
 

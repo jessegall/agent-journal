@@ -8,12 +8,12 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Assignments\Contracts\Assignee;
 use App\Assignments\Contracts\AssigneeProvider;
+use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Sessions\Exceptions\AgentNotAvailable;
-use App\Support\AssigneeIdentity;
-use App\Support\AssigneeName;
-use App\Support\CursorPage;
-use App\Support\IdListPage;
+use App\Support\Assign\AssigneeIdentity;
+use App\Support\Assign\AssigneeName;
+use App\Support\IdListPaging;
 use App\Support\Lifecycle\AgentLocks;
 
 /**
@@ -72,7 +72,7 @@ final readonly class AgentAssignees implements AssigneeProvider
     /**
      * @return CursorPage<AssigneeName>
      */
-    public function eligible(IdListPage $page): CursorPage
+    public function eligible(IdListPaging $page): CursorPage
     {
         $this->actors->actor();
 

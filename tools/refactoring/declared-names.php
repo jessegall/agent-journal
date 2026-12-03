@@ -7,7 +7,7 @@ declare(strict_types=1);
  * variable, with whether it names an action, a question or an object (name-grammar.php).
  */
 
-use App\Support\Reflector;
+use App\Support\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;

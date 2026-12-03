@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Support\DomainEntry;
-use App\Support\DomainRegistry;
-use App\Support\Reflector;
+use App\Domains\DomainEntry;
+use App\Domains\DomainRegistry;
+use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Support\Str;
 use Tests\Support\Seeding\Contracts\DomainFixtures;

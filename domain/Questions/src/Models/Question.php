@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Data\ProjectOwner;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\ProjectMembership;
+use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Domain\Questions\Data\QuestionSummary;
 use Domain\Questions\Enums\QuestionType;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
-use App\Support\AssignmentHolder;
+use App\Support\Assign\AssignmentHolder;
 use Domain\Tasks\Enums\TaskStatus;
 use PhpOption\Option;
 use Spatie\LaravelData\Data;

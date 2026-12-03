@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\QuestionReminders\Commands\SendQuestionReminder
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use App\States\Data\StackTarget;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 

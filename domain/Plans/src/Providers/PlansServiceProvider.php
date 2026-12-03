@@ -10,12 +10,12 @@ use App\Records\Contracts\RecordHolderLabel;
 use App\Records\Contracts\RecordSummaries;
 use App\Support\ProjectCode;
 use App\Support\Time\Contracts\VerificationTiming;
-use Domain\Plans\Contracts\PlanLookup as PlanResolverContract;
+use Domain\Plans\Contracts\PlanRepository as PlanResolverContract;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Exceptions\StartRefused;
-use Domain\Plans\Lookups\PlanLookup;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
+use Domain\Plans\Repositories\PlanRepository;
 use Domain\Plans\Support\PhaseTiming;
 use Domain\Plans\Support\PlanOfTask;
 use Domain\Plans\Support\PlanSummaries;
@@ -32,7 +32,7 @@ final class PlansServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->scoped(PlanResolverContract::class, PlanLookup::class);
+        $this->app->scoped(PlanResolverContract::class, PlanRepository::class);
         $this->app->scoped(VerificationTiming::class, PhaseTiming::class);
         $this->app->bind(RecordHolderLabel::class, PlanOfTask::class);
     }

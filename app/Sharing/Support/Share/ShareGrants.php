@@ -1,0 +1,172 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Sharing\Support\Share;
+
+use App\Access\Contracts\SharePolicy;
+use App\Actors\ActorReference;
+use App\Actors\Contracts\Actor;
+use App\Sharing\Enums\GatewayOperationType;
+use App\Sharing\Enums\ShareAuditType;
+use App\Sharing\Exceptions\ShareProposalUnavailable;
+use App\Sharing\Exceptions\ShareQuotaReached;
+use App\Sharing\Exceptions\ShareRefreshRefused;
+use App\Sharing\Models\Share;
+use App\Sharing\Models\ShareAudit;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayOperation;
+use App\Sharing\Models\ShareInstallation;
+use App\Sharing\Models\ShareMember;
+use App\Sharing\Models\SharePreview;
+use App\Support\Reads\Contracts\ReadMeter;
+use Carbon\CarbonImmutable;
+
+/**
+ * The owner's grants: a new share, an agent's proposal approved, or a live share's members replaced, each from a fresh
+ * preview it consumes under the locks of the installation, configuration and preview, in that order. A new grant also
+ * writes a token and an open request for its gateway.
+ */
+final readonly class ShareGrants
+{
+    public function __construct(
+        private SharePolicy $policy,
+        private ShareScopeFinder $scope,
+        private ReadMeter $meter,
+        private ShareRecordRegistry $shareable,
+    ) {}
+
+    public function create(Actor $owner, string $previewId, string $previewDigest, ShareDuration $duration): Share
+    {
+        $consumed = $this->consume($owner, $previewId, $previewDigest);
+        $this->assertLiveSlotFree();
+
+        $rootOwner = $this->shareable->ownerOf($consumed->root);
+        $expiresAt = $duration->deadlineFrom(CarbonImmutable::now());
+
+        $share = Share::create(
+            $consumed->root,
+            $rootOwner,
+            $expiresAt,
+            new ShareGrant(
+                $owner->actorId(),
+                $consumed->configuration->id,
+                $consumed->configuration->configuration_version,
+                ShareToken::generate(),
+            ),
+        );
+
+        ShareGatewayOperation::create($consumed->configuration, GatewayOperationType::Open);
+
+        $this->publish($owner, $share, $consumed, ShareAuditType::Created);
+
+        return $share;
+    }
+
+    /**
+     * @throws ShareProposalUnavailable when the proposal is not open or the preview shows another root
+     */
+    public function approve(
+        Actor $owner,
+        string $proposalId,
+        string $previewId,
+        string $previewDigest,
+        ShareDuration $duration,
+    ): Share {
+        $consumed = $this->consume($owner, $previewId, $previewDigest);
+        $this->assertLiveSlotFree();
+        $proposal = Share::findLockedProposal($proposalId);
+
+        if (! $proposal->root->isSameAs($consumed->root)) {
+            throw ShareProposalUnavailable::forOtherRoot($proposalId);
+        }
+
+        $actorId = $owner->actorId();
+        $generate = ShareToken::generate();
+        $deadlineFrom = $duration->deadlineFrom(CarbonImmutable::now());
+
+        $proposal->approveAs(
+            $actorId,
+            $consumed->configuration,
+            $generate,
+            $deadlineFrom,
+        );
+
+        ShareGatewayOperation::create($consumed->configuration, GatewayOperationType::Open);
+
+        $this->publish($owner, $proposal, $consumed, ShareAuditType::Approved);
+
+        return $proposal;
+    }
+
+    /**
+     * Replaces a live share's members with the preview's selection at the next scope version; its token, deadline
+     * and gateway stay as they are.
+     *
+     * @throws ShareRefreshRefused when the share is not live or the preview shows another root
+     */
+    public function refresh(Actor $owner, string $shareId, string $previewId, string $previewDigest): Share
+    {
+        $consumed = $this->consume($owner, $previewId, $previewDigest);
+        $share = Share::ownForUpdate($shareId);
+
+        if (! $share->status->isLive() || ! $share->expires_at->isFuture()) {
+            throw ShareRefreshRefused::notLive($shareId, $share->status);
+        }
+
+        if (! $share->root->isSameAs($consumed->root)) {
+            throw ShareRefreshRefused::otherRoot($shareId);
+        }
+
+        $this->forgetAllOf($share);
+        $share->advanceScope();
+
+        $this->publish($owner, $share, $consumed, ShareAuditType::ScopeRefreshed);
+
+        return $share;
+    }
+
+    /**
+     * Takes the locks in order and uses the preview once.
+     */
+    private function consume(Actor $owner, string $previewId, string $previewDigest): ConsumedPreview
+    {
+        $this->policy->assertManager($owner);
+        $configurationId = SharePreview::findOf($previewId)->share_gateway_configuration_id;
+
+        ShareInstallation::create();
+        $configuration = ShareGatewayConfiguration::findLockedUsable($configurationId);
+        $preview = SharePreview::findLockedFor($previewId);
+        $candidates = $this->scope->discover($preview->root, ShareBudget::forPreview($this->meter));
+        $selection = $preview->consumeFor($owner->actorId(), $previewDigest, $candidates);
+
+        return new ConsumedPreview($configuration, $preview->root, $selection, $candidates);
+    }
+
+    /**
+     * Refuses a new grant once the installation holds its most live shares; counted under the installation lock.
+     *
+     * @throws ShareQuotaReached
+     */
+    private function assertLiveSlotFree(): void
+    {
+        if (Share::resolveLiveCount() >= Share::LIVE_LIMIT) {
+            throw ShareQuotaReached::at(Share::LIVE_LIMIT);
+        }
+    }
+
+    private function publish(Actor $owner, Share $share, ConsumedPreview $consumed, ShareAuditType $type): void
+    {
+        ShareMember::createMany($share, $consumed);
+
+        ShareAudit::create($share, $type, ActorReference::of($owner), null);
+    }
+
+    /**
+     * Removes every member of the share, of every scope version, before a refreshed scope replaces them.
+     */
+    private function forgetAllOf(Share $share): void
+    {
+        ShareMember::query()->ofShare($share)->delete();
+    }
+}

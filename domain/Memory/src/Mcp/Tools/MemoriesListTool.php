@@ -11,7 +11,7 @@ use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
-use Domain\Memory\Contracts\MemoryLookup;
+use Domain\Memory\Contracts\MemoryRepository;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -23,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Description('List your memories by weight, with text previews and revision numbers.')]
 final class MemoriesListTool extends JournalReadTool
 {
-    public function __construct(private readonly MemoryLookup $memories, private readonly NumberedPages $pages) {}
+    public function __construct(private readonly MemoryRepository $memories, private readonly NumberedPages $pages) {}
 
     public function schema(JsonSchema $schema): array
     {
