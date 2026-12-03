@@ -33,6 +33,7 @@ final class CheckedCommandRegistries
             ],
             $owners,
         );
+
         $key = hash('sha256', serialize($ownerFields));
 
         return self::$built[$key] ??= CommandRegistry::from($owners, $pipelines);

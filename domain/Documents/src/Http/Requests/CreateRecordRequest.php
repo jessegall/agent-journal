@@ -79,6 +79,7 @@ final class CreateRecordRequest extends FormRequest
     public function about(RecordRepository $records): array
     {
         $references = array_filter($this->array('about'), is_string(...));
+
         $about = array_map(
             fn (string $reference) => $records->identify(RecordReference::parse(trim($reference))),
             $references,

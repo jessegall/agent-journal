@@ -62,6 +62,7 @@ final readonly class PolicyOverride
             $this->removePaths,
             fn (RootRule $removed) => $removed->isSameAs($class),
         ));
+
         $kept = array_values($remaining);
 
         $allowPaths = array_filter($this->allowPaths, fn (RootRule $class) => ! array_any(

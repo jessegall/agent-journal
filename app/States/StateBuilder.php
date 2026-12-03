@@ -33,6 +33,7 @@ final readonly class StateBuilder implements StateBuilderContract
             $this->types->registry()->types(),
             fn (RegisteredStateType $type) => self::takes($type->stateClass, $payload),
         );
+
         $stateClasses = array_unique(array_map(fn (RegisteredStateType $type) => $type->stateClass, $takingTypes));
 
         $takers = array_values($stateClasses);

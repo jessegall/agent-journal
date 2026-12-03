@@ -116,14 +116,17 @@ final readonly class Explanations
         $program = $parts[0]->program ?? null;
         $redirects = array_map(fn (Redirect $redirect) => $this->redirectOf($tree, $redirect), $node->redirects);
         $classes = array_values(array_unique(array_map(fn (ClassFact $fact) => $fact->class->value, $facts)));
+
         $classOrigins = array_map(
             fn (ClassFact $fact) => $fact->class->value.' from '.$fact->origin->reference(),
             $facts,
         );
+
         $unresolvedTexts = array_map(
             fn (UnresolvedFact $fact) => "{$fact->type->value}: {$this->texts->render($fact->reason)}",
             $unresolved,
         );
+
         $contractDescriptions = array_map(fn (VerificationContract $contract) => $contract->description(), $contracts);
         $descriptions = array_merge(...$contractDescriptions);
 

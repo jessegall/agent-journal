@@ -26,6 +26,7 @@ final readonly class PlanTaskRead
         $ids = $plan->taskIds();
 
         $summaries = $this->visible->summaries($ids);
+
         $position = array_find_key(
             $summaries,
             fn (TaskSummary $summary) => $summary->number === $input->taskNumber(),

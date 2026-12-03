@@ -40,6 +40,7 @@ final class GrantEnvironmentCommand extends Command
             InboxPermission::cases(),
             fn (InboxPermission $permission) => $this->option(str_replace('_', '-', $permission->value)) === true,
         );
+
         $permissions = array_values($chosen);
 
         $commands->run(new GrantEnvironmentAccessCommand($user->id, $environment, $permissions));

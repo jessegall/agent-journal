@@ -54,10 +54,12 @@ final class DocumentCommentsPartData extends Data
         string|null $feedbackAddress = null,
     ): self {
         $blocks = MarkdownBlocks::of($body);
+
         $anchored = array_filter(
             $comments->comments,
             fn (object $view) => $view instanceof TextCommentView && $view->anchor->versionLabel === $revision,
         );
+
         $threads = array_map(
             fn (TextCommentView $view) => new DocumentThreadData(
                 $view->comment->id,

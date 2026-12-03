@@ -167,6 +167,7 @@ final readonly class SearchSources implements SearchSourcesContract
         }
 
         $sources = $this->eligible($reader);
+
         $eligible = array_filter(
             $sources,
             fn (DeclaredSearchable $source) => ($after === null || strcmp($source->qualifiedKey, $after) > 0)

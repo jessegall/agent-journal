@@ -128,7 +128,11 @@ final readonly class AgentList
      */
     private function optionsOf(array $rows): array
     {
-        $pairs = array_map(fn (RankedAgent $row) => [$row->agentId, $row], $rows);
+        $pairs = array_map(fn (RankedAgent $row) => [
+            $row->agentId,
+            $row,
+        ], $rows);
+
         $byAgent = array_column($pairs, 1, 0);
 
         $agents = $this->agents->visibleAmong(array_keys($byAgent));
@@ -236,6 +240,7 @@ final readonly class AgentList
             ->limit(self::QUESTIONS_READ)
             ->pluck('source_id')
             ->all();
+
         $questionIds = array_values(array_map(strval(...), $sourceIds));
 
         $open = new Collection($this->questions->shownByIds($questionIds))->filter(

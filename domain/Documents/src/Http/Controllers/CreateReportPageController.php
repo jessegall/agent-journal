@@ -25,6 +25,7 @@ final readonly class CreateReportPageController
     ): RedirectResponse {
         $project = $destination->projectFor($request->chosenProject());
         $about = $request->about($records);
+
         $created = $commands->run(
             new CreateReportCommand(
                 $request->title(),

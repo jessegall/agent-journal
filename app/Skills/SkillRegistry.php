@@ -47,7 +47,10 @@ final readonly class SkillRegistry
      */
     public function digest(): string
     {
-        $owners = array_map(fn (SkillOwner $owner) => [$owner->name, $owner->skills], $this->owners());
+        $owners = array_map(fn (SkillOwner $owner) => [
+            $owner->name,
+            $owner->skills,
+        ], $this->owners());
 
         return hash('sha256', (string) json_encode($owners, JSON_THROW_ON_ERROR));
     }

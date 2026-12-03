@@ -642,10 +642,12 @@ final readonly class RecordSearch implements RecordSearchContract
         string|null $stalledKey,
     ): SearchAnswer {
         $keys = array_keys($sources);
+
         $unfinished = array_filter(
             $keys,
             fn (string $key) => $key !== $stalledKey && ! $progress->sources[$key]->isDone(),
         );
+
         $others = array_values($unfinished);
 
         $narrower = count($sources) > 1 && $progress->within === null ? $others : [];

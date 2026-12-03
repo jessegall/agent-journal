@@ -43,6 +43,7 @@ final class SkillShowCommand extends Command
                 ],
                 JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES,
             );
+
             $this->line($json);
 
             return self::SUCCESS;

@@ -55,6 +55,7 @@ final readonly class ResultBudget
             ],
             self::JSON_FLAGS,
         );
+
         $resultBytes = strlen($result);
 
         if ($resultBytes > self::RESULT_BYTES) {

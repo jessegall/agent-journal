@@ -180,6 +180,7 @@ final readonly class SearchStates
             is_array($active) ? $active : [],
             fn (mixed $id) => is_string($id) && $this->cache->has(self::searchKey($id)),
         );
+
         $active = array_values($live);
 
         while (count($active) >= self::ACTIVE_SEARCH_LIMIT) {

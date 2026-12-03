@@ -26,6 +26,7 @@ final readonly class CreatePlanPageController
         Redirector $redirect,
     ): RedirectResponse {
         $project = $destination->projectFor($request->chosenProject());
+
         $id = $commands->run(new CreatePlanCommand(
             $request->title(),
             $request->brief(),

@@ -38,6 +38,7 @@ final class ProjectAgentList extends Data
     {
         $grants = self::grantsOf($page);
         $agents = array_values($page->items());
+
         $rows = array_map(
             fn (Agent $agent) => ProjectAgentRow::inProject(
                 $agent,
@@ -61,6 +62,7 @@ final class ProjectAgentList extends Data
         $changes = AgentProjectChange::findLatestOfAgents(self::idsOf($page));
 
         $agents = array_values($page->items());
+
         $rows = array_map(function (Agent $agent) use ($grants, $changes, $projectId): ProjectAgentRow {
             $pending = self::pendingIn($changes[$agent->id] ?? null, $projectId);
 

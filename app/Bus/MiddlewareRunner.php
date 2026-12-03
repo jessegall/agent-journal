@@ -124,6 +124,7 @@ final readonly class MiddlewareRunner
     private function through(array $steps, CommandCall $call, Closure $last): mixed
     {
         $stepsLastFirst = array_reverse($steps);
+
         $chain = array_reduce(
             $stepsLastFirst,
             fn (

@@ -77,6 +77,7 @@ final readonly class SkillPreview
             ],
             $selected->excluded,
         );
+
         $excluded = array_column($reasons, 'reason', 'key');
 
         return SkillAgentSelection::from([

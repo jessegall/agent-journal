@@ -62,6 +62,7 @@ final readonly class PlanAssignmentProvider implements AssignableProvider
             $records,
             fn (Assignable $record) => $record instanceof Plan && $record->status->hasEnded(),
         );
+
         $assignmentIdentities = array_map(fn (Plan $plan) => $plan->assignmentIdentity(), $finished);
 
         return array_values($assignmentIdentities);

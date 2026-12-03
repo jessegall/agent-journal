@@ -24,6 +24,7 @@ final readonly class CreateDocumentPageController
         Redirector $redirect,
     ): RedirectResponse {
         $about = $request->about($records);
+
         $created = $commands->run(
             new CreateDocumentCommand(
                 $request->title(),

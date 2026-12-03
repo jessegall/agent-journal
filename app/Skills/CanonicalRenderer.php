@@ -45,6 +45,7 @@ final readonly class CanonicalRenderer
 
             {$this->bodyOf($section, $owner)}
             SECTION, $sections);
+
         $body = implode('', $sectionTexts);
 
         $page = <<<MARKDOWN

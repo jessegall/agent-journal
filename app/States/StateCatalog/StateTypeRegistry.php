@@ -55,6 +55,7 @@ final class StateTypeRegistry implements StateRegistrationContract
             $this->types->all(),
             fn (RegisteredStateType $type) => $type->stateClass === $state::class,
         );
+
         $types = array_values($matching);
 
         if ($types === []) {

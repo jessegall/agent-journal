@@ -64,6 +64,7 @@ final readonly class SkillCatalogue implements SkillRepository
                 try {
                     $condition = $conditions->check($skill->condition());
                     $rendered = $renderer->render($skill, $owner);
+
                     $skillsByKey[$key->key] = new SkillEntry(
                         $key,
                         $skill->name(),
@@ -90,6 +91,7 @@ final readonly class SkillCatalogue implements SkillRepository
             }
 
             $storedRendered = $renderer->render($storedSkill, $storedOwner);
+
             $skillsByKey[$key->key] = new SkillEntry(
                 $key,
                 $storedSkill->name(),

@@ -438,7 +438,11 @@ final class Reflector implements ReflectorContract
     {
         $name = $this->name();
 
-        return $this->cases ??= enum_exists($name) ? self::enumCasesOf($name) : [];
+        if ($this->cases ??= enum_exists($name)) {
+            return self::enumCasesOf($name);
+        }
+
+        return [];
     }
 
     /**

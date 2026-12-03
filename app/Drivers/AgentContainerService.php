@@ -69,6 +69,7 @@ final readonly class AgentContainerService
         $this->docker->buildImage($image);
 
         $command = $driver->command($run);
+
         $mounts = [
             $this->homeOf($driver, $run),
             $this->credentialsOf($driver, $run),
@@ -76,6 +77,7 @@ final readonly class AgentContainerService
             $this->skillsOf($driver, $run),
             ...$project->map(fn (ProjectMounts $mounts) => $mounts->mounts())->getOrElse([$this->scratchOf($run)]),
         ];
+
         $workingFolder = $project
             ->map(fn (ProjectMounts $mounts) => $mounts->workingFolder())
             ->getOrElse(ExecutionPolicy::SCRATCH_FOLDER);

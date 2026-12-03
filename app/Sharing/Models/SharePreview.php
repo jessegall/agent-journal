@@ -186,14 +186,7 @@ final class SharePreview extends JournalModel implements ReadableModel
         );
 
         $fields = json_encode(
-            [
-                $ownerUserId,
-                $root->type,
-                $root->id,
-                $targets,
-                $configuration->id,
-                $configuration->configuration_version,
-            ],
+            [$ownerUserId, $root->type, $root->id, $targets, $configuration->id, $configuration->configuration_version],
             JSON_THROW_ON_ERROR,
         );
 

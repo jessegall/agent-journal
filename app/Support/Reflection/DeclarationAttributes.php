@@ -97,6 +97,7 @@ final class DeclarationAttributes
             $this->occurrences(),
             fn (AttributeOccurrence $occurrence) => $match->selects($occurrence->name(), $type),
         );
+
         $entries = array_map(fn (AttributeOccurrence $occurrence) => new AttributeEntry($occurrence, $type), $matching);
 
         return new Attributes(array_values($entries));

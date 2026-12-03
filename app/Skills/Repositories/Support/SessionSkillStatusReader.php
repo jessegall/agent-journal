@@ -74,6 +74,7 @@ final readonly class SessionSkillStatusReader
 
             $changed = $selected !== ($handedDigest !== null)
                 || ($handedDigest !== null && $handedDigest !== $entry->rendered->digest);
+
             $isWaiting = in_array($key, $waitingKeys, true);
 
             return new SessionSkillStatus(

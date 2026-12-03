@@ -64,6 +64,7 @@ final readonly class SessionStateLifecycle
         $baseStates = $this->baseStateClasses();
 
         $places = array_keys($baseStates);
+
         $base = array_map(
             fn (string $baseState, int $place) => $this->baseFrameOfClass($baseState, $start, $place === 0),
             $baseStates,

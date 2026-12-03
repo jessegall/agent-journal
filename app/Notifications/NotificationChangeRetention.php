@@ -29,6 +29,7 @@ final readonly class NotificationChangeRetention
                 ->byCreatedAt()
                 ->limit(self::BATCH_LIMIT)
                 ->keys();
+
             $batch = NotificationChange::query()->withAnyId($oldestIds)->delete();
 
             $deleted += $batch;

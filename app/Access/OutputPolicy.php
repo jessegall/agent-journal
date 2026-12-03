@@ -106,6 +106,7 @@ final readonly class OutputPolicy
     private function isBeforeTheLastCommand(ShellTree $tree, ShellNode $pipeline, ShellNode $command): bool
     {
         $pipelineChildren = $tree->children($pipeline->id);
+
         $children = array_filter(
             $pipelineChildren,
             fn (ShellNode $child) => ! in_array($child->type, [NodeType::Comment, NodeType::Redirect], true),

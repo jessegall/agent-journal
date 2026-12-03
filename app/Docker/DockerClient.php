@@ -205,6 +205,7 @@ final readonly class DockerClient
             '',
             $body,
         ]);
+
         fwrite($connection, $request);
 
         $status = (string) fgets($connection);

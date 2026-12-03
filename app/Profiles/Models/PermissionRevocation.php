@@ -75,6 +75,7 @@ final class PermissionRevocation extends JournalModel implements ReadableModel
             fn (ShellPattern $pattern) => new RevokedPatternData($pattern->words),
             $patterns->patterns,
         );
+
         $permissionRevocation->revoked_patterns = RevokedPatternData::collect($revokedPatterns, DataCollection::class);
 
         $permissionRevocation->revoked_by_type = $by->type;

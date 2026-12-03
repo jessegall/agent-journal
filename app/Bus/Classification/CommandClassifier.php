@@ -699,6 +699,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
                 }
 
                 $wrappedWords = array_slice($words, $index + 1, $end - $index - 1);
+
                 $children[] = $this->classifyWords(
                     $wrappedWords,
                     $node,

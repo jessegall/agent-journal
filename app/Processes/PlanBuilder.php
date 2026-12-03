@@ -99,6 +99,7 @@ final class PlanBuilder
     private function command(ShellNode $node, int $context): PlanStep
     {
         $nodeChildren = $this->tree->children($node->id);
+
         $substitutionNodes = array_filter(
             $nodeChildren,
             fn (ShellNode $child) => in_array(
@@ -107,6 +108,7 @@ final class PlanBuilder
                 true,
             ),
         );
+
         $substitutions = array_values($substitutionNodes);
 
         foreach ($substitutions as $substitution) {
@@ -253,6 +255,7 @@ final class PlanBuilder
                 $substitutions,
                 fn (ShellNode $candidate) => $candidate->range->start === $segment->range->start,
             );
+
             $substitution = array_values($matching);
 
             if ($substitution === []) {
@@ -286,6 +289,7 @@ final class PlanBuilder
     private function runnableChildren(ShellNode $node): array
     {
         $nodeChildren = $this->tree->children($node->id);
+
         $children = array_filter(
             $nodeChildren,
             fn (ShellNode $child) => ! in_array(

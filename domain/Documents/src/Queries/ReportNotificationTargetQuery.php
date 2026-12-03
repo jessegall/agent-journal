@@ -35,6 +35,7 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
         $creators = $reports->map(
             fn (Report $report) => ActorReference::fromStored($report->creator_type, $report->creator_id),
         );
+
         $actors = array_values($creators->all());
 
         $filers = $this->labels->labelsFor($actors);

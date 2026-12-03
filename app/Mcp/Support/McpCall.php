@@ -52,6 +52,7 @@ final readonly class McpCall implements McpCallContract
             (object) $arguments,
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         );
+
         $answerParts = $answered->response->responses()->map(fn (Response $part) => (string) $part->content());
         $answerText = $answerParts->implode("\n");
 

@@ -23,6 +23,7 @@ final class PruneHookHistoryCommand extends Command
             $pruned->closedStacks,
             $pruned->stopOutputs,
         );
+
         $this->info($summary);
 
         return self::SUCCESS;

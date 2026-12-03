@@ -39,6 +39,7 @@ final readonly class PublicCommentRepository implements PublicCommentResolverCon
                 $comment->anchor?->quote,
             ),
         );
+
         $comments = array_values($publicComments->all());
 
         return new PublicCommentPage(

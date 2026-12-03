@@ -28,6 +28,7 @@ final readonly class BroadcastRunningCommand implements Listener
             ->ofActor(ActorReference::forAgent($change->agentId))
             ->pluck('inbox_id')
             ->all();
+
         $inboxIds = array_values(array_map(strval(...), $attachedInboxIds));
 
         $resolveAttachedTo = InboxMember::resolveAttachedTo($inboxIds, User::class);

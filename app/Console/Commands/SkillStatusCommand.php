@@ -56,6 +56,7 @@ final class SkillStatusCommand extends Command
                 [...$status->jsonSerialize(), 'skills' => $skills],
                 JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES,
             );
+
             $this->line($json);
 
             return self::SUCCESS;

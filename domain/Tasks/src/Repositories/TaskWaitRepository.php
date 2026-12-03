@@ -48,6 +48,7 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
             $wait->prerequisite_task_id,
             $others[$wait->prerequisite_task_id] ?? null,
         ));
+
         $waitsFor = array_values($prerequisiteLinks->all());
 
         $dependentLinks = $holds->map(fn (TaskWait $wait) => self::linkOf(
@@ -56,6 +57,7 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
             $wait->dependent_task_id,
             $self,
         ));
+
         $holdsUp = array_values($dependentLinks->all());
 
         return new TaskWaits(

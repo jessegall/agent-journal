@@ -86,6 +86,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract
         $presence = AgentPresence::of($agent->isRetired(), $isLive);
         $offered = AgentAction::offeredFor($agent->isRetired(), $isLive);
         $activity = $session?->turn_status->activity() ?? SessionActivityStatus::Stopped;
+
         $actions = array_map(
             fn (AgentAction $action) => StatusAction::of(StatusActionType::from($action->value)),
             $offered,

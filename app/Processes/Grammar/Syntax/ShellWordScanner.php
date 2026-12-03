@@ -134,6 +134,7 @@ final readonly class ShellWordScanner
         }
 
         $text = substr($cursor->source, $cursor->position + 1, $close - $cursor->position - 1);
+
         $segment = new WordSegment(
             WordSegmentType::SingleQuoted,
             $text,

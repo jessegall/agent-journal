@@ -94,6 +94,7 @@ final class ShellRequestsPage extends Data
         $rows = $matching->forPage($page, self::PAGE_SIZE)->get()->map(
             fn (ShellRequest $request) => self::rowOf($request),
         );
+
         $requestRows = array_values($rows->all());
 
         return new RequestList(

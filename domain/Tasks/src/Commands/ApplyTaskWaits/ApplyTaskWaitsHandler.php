@@ -95,7 +95,10 @@ final readonly class ApplyTaskWaitsHandler extends TaskCommandHandler
     private function tasksNamed(ApplyTaskWaitsCommand $command): array
     {
         $pairIds = array_map(
-            fn (TaskWaitPair $pair) => [$pair->dependentTaskId, $pair->prerequisiteTaskId],
+            fn (TaskWaitPair $pair) => [
+                $pair->dependentTaskId,
+                $pair->prerequisiteTaskId,
+            ],
             [...$command->removed, ...$command->added],
         );
 

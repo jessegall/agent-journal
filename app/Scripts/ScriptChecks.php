@@ -51,6 +51,7 @@ final readonly class ScriptChecks implements ScriptChecksContract
         }
 
         $indexes = array_keys($source);
+
         $lines = array_map(
             fn (string $line, int $number) => ScriptLine::read($line, $number + 1),
             $source,

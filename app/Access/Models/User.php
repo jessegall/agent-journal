@@ -220,7 +220,10 @@ class User extends Authenticatable implements
     {
         $users = self::query()->get(['name', 'email']);
 
-        $values = $users->map(fn (self $user) => [$user->name, $user->email]);
+        $values = $users->map(fn (self $user) => [
+            $user->name,
+            $user->email,
+        ]);
 
         return array_merge(...$values->all());
     }

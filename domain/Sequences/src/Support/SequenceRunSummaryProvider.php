@@ -50,6 +50,7 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
     private static function summary(SequenceRun $run): RecordSummary
     {
         $indexes = array_keys($run->steps);
+
         $steps = array_map(
             fn (string $step, int $index) => self::stepLineOf($run, $step, $index),
             $run->steps,

@@ -45,6 +45,7 @@ final class StateValues
     public static function dataProperties(string $class): array
     {
         $declaredProperties = self::declaredProperties($class);
+
         $properties = array_filter(
             $declaredProperties,
             fn (ReflectedProperty $property) => ! $property->isStatic()
@@ -64,6 +65,7 @@ final class StateValues
     public static function collaboratorProperties(string $class): array
     {
         $declaredProperties = self::declaredProperties($class);
+
         $properties = array_filter(
             $declaredProperties,
             fn (ReflectedProperty $property) => ! $property->isStatic()

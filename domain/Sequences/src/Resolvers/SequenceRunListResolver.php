@@ -72,6 +72,7 @@ final class SequenceRunListResolver extends Resolver
             fn (ActorReference $each) => new RunFollower($each->text(), $names->nameOf($each) ?? $each->text()),
             $followers,
         );
+
         $rows = array_map(SequenceRunRow::fromRun(...), $page->runs);
 
         return new SequenceRunList(

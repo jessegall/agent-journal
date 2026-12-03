@@ -75,7 +75,11 @@ final readonly class DockRequests
     public function joinedChats(): array
     {
         $joined = $this->chats->joined()->limit(InboxMember::ATTACHED_LIMIT)->get();
-        $options = $joined->map(fn (Inbox $inbox) => ['value' => $inbox->id, 'label' => $inbox->label]);
+
+        $options = $joined->map(fn (Inbox $inbox) => [
+            'value' => $inbox->id,
+            'label' => $inbox->label,
+        ]);
 
         return array_values($options->all());
     }

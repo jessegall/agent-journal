@@ -71,6 +71,7 @@ final readonly class RecordMenus implements RecordMenusContract
         ]);
 
         $groupKeys = array_keys($grouped);
+
         $groups = array_map(
             fn (int|string $group) => $this->groupData($group, $grouped[$group], $routeValues),
             $groupKeys,

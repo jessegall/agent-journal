@@ -164,6 +164,7 @@ final class ShellRequestPage extends Data
     private function partsOf(string $runId): array
     {
         $parts = PartRun::query()->ofProcessRun($runId)->limit(self::PARTS)->get();
+
         $lines = $parts->map(
             fn (PartRun $part) => "{$part->operation}: {$part->lifecycle->value}, end {$part->end_type->value}"
                 .($part->end->hasStatus() ? " {$part->end_code}" : '').", capture {$part->capture_state->value}",

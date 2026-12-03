@@ -109,10 +109,12 @@ final class CurrentProject implements CurrentProjectContract
     public function knowProjectsOf(array $targets): void
     {
         $targetAgentIds = array_map(fn (StackTarget $target) => $target->agentId, $targets);
+
         $unreadAgentIds = array_filter(
             $targetAgentIds,
             fn (string $agentId) => ! array_key_exists($agentId, $this->agentProjects),
         );
+
         $agentIds = array_unique($unreadAgentIds);
 
         $unknown = array_values($agentIds);
