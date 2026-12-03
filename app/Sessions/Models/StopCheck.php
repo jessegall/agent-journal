@@ -148,12 +148,14 @@ final class StopCheck extends JournalModel implements ReadableModel
      */
     public function outcomeOf(string $failureSummary): string
     {
-        return hash('sha256', implode("\n", [
+        $outcome = implode("\n", [
             $this->status->value,
             $this->policy_digest,
             (string) $this->workspace_generation,
             $failureSummary,
-        ]));
+        ]);
+
+        return hash('sha256', $outcome);
     }
 
     // ----------[ Accessors ]----------
@@ -197,14 +199,15 @@ final class StopCheck extends JournalModel implements ReadableModel
      */
     public static function findPassedUncertified(int $limit): array
     {
-        return array_values(self::query()
+        $checks = self::query()
             ->withoutGlobalScope(AgentSessionScope::class)
             ->inState(StopCheckStatus::Passed)
             ->uncertified()
             ->oldestFirst()
             ->limit($limit)
-            ->get()
-            ->all());
+            ->get();
+
+        return array_values($checks->all());
     }
 
     /**

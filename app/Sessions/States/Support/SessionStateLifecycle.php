@@ -63,13 +63,11 @@ final readonly class SessionStateLifecycle
 
         $baseStates = $this->baseStateClasses();
 
+        $places = array_keys($baseStates);
         $base = array_map(
-            fn (string $baseState, int $place) => $this->baseFrameOf(
-                $this->states->makeAs($baseState, $start),
-                $place === 0,
-            ),
+            fn (string $baseState, int $place) => $this->baseFrameOfClass($baseState, $start, $place === 0),
             $baseStates,
-            array_keys($baseStates),
+            $places,
         );
 
         $frames = new FrameRecords($base);
@@ -100,10 +98,9 @@ final readonly class SessionStateLifecycle
             return $rooted;
         }
 
-        return $rooted->withAboveBottom(array_values(array_map(
-            fn (string $baseState) => $this->baseFrameOf($this->states->makeAs($baseState, $start), false),
-            $missing,
-        )));
+        $frames = array_map(fn (string $baseState) => $this->baseFrameOfClass($baseState, $start, false), $missing);
+
+        return $rooted->withAboveBottom(array_values($frames));
     }
 
     /**
@@ -151,18 +148,28 @@ final readonly class SessionStateLifecycle
      * The frame of a base state, made fresh for each session, the first one the stack's bottom: a base state is never
      * carried over.
      */
+    /**
+     * @param  class-string<AgentState>  $baseState
+     */
+    private function baseFrameOfClass(string $baseState, SessionStart $start, bool $isBottom): FrameRecord
+    {
+        return $this->baseFrameOf($this->states->makeAs($baseState, $start), $isBottom);
+    }
+
     private function baseFrameOf(AgentState $state, bool $isBottom): FrameRecord
     {
         $type = $this->types->registry()->typeOf($state);
+        $subject = Frame::subjectOf($state);
+        $values = StateValues::of($state);
 
         return new FrameRecord(
             (string) Str::ulid(),
             $type->key,
-            Frame::subjectOf($state),
+            $subject,
             $isBottom,
             $type->schemaVersion,
             $this->clock->now(),
-            StateValues::of($state),
+            $values,
         );
     }
 }

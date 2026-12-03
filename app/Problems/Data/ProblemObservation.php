@@ -32,7 +32,7 @@ final class ProblemObservation extends Data
      */
     public function digest(): string
     {
-        return hash('sha256', json_encode([
+        $fields = json_encode([
             $this->subject->key(),
             $this->severity->value,
             $this->reasonCode->value,
@@ -40,6 +40,8 @@ final class ProblemObservation extends Data
             $this->advice,
             $this->command,
             $this->targetRelease,
-        ], JSON_THROW_ON_ERROR));
+        ], JSON_THROW_ON_ERROR);
+
+        return hash('sha256', $fields);
     }
 }

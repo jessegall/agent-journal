@@ -58,10 +58,8 @@ final class SettingsDocumentCast implements CastsAttributes
             $entries,
         );
 
-        $toggles = array_map(
-            fn (array $entry) => new EncodedEntry($entry['key'], $entry['value']),
-            $this->entries($owner, 'toggles', $wrapper->toggles),
-        );
+        $toggleEntries = $this->entries($owner, 'toggles', $wrapper->toggles);
+        $toggles = array_map(fn (array $entry) => new EncodedEntry($entry['key'], $entry['value']), $toggleEntries);
 
         return new SettingsDocument(
             $settings,

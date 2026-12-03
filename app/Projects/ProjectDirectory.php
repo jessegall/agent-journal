@@ -90,10 +90,17 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
     public function locationsOfProject(string $projectId): ProjectLocationPageData
     {
-        return $this->asOwnerAcrossProjects(fn () => $this->projects->within(
-            ProjectSelection::of($projectId),
+        return $this->asOwnerAcrossProjects(fn () => $this->locationsWithin($projectId));
+    }
+
+    private function locationsWithin(string $projectId): ProjectLocationPageData
+    {
+        $selection = ProjectSelection::of($projectId);
+
+        return $this->projects->within(
+            $selection,
             fn () => $this->pageOfLocations('', null, self::PROJECT_LOCATION_MAXIMUM),
-        ));
+        );
     }
 
     private function pageOfLocations(string $search, string|null $cursor, int $limit): ProjectLocationPageData

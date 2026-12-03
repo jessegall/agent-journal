@@ -41,7 +41,7 @@ final class StopCondition extends Data
      */
     public function definitionDigest(): string
     {
-        return hash('sha256', json_encode([
+        $definition = json_encode([
             $this->key,
             $this->executable,
             $this->arguments,
@@ -49,6 +49,8 @@ final class StopCondition extends Data
             $this->directory,
             $this->timeoutSeconds,
             $this->outputBytes,
-        ], JSON_THROW_ON_ERROR));
+        ], JSON_THROW_ON_ERROR);
+
+        return hash('sha256', $definition);
     }
 }

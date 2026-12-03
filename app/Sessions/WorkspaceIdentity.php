@@ -36,13 +36,15 @@ final class WorkspaceIdentity
     {
         $chosen = $workspace->getOrElse(null);
 
-        return hash('sha256', json_encode([
+        $identity = json_encode([
             $chosen?->projectId,
             $chosen?->environmentId,
             $chosen?->sourceType,
             $chosen?->sourceId,
             $chosen?->mode,
             $projectRevision,
-        ], JSON_THROW_ON_ERROR));
+        ], JSON_THROW_ON_ERROR);
+
+        return hash('sha256', $identity);
     }
 }

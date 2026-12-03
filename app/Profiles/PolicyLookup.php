@@ -146,12 +146,14 @@ final readonly class PolicyLookup
 
         $paths = self::roots($rules);
 
+        $uniqueDenials = array_values(array_unique($denials));
+
         return new AccessPolicy(
             $paths,
             $defaults->destinations,
             $defaults->processes,
             $grants,
-            array_values(array_unique($denials)),
+            $uniqueDenials,
         );
     }
 
@@ -243,10 +245,9 @@ final readonly class PolicyLookup
             $accesses[$rule->root][] = $rule->access;
         }
 
-        return array_map(
-            fn (string $root) => HostAccess::root($root, $accesses[$root]),
-            array_keys($accesses),
-        );
+        $roots = array_keys($accesses);
+
+        return array_map(fn (string $root) => HostAccess::root($root, $accesses[$root]), $roots);
     }
 
     private static function originOf(PolicyOverride $project, PolicyOverride $profile): PolicyOriginType

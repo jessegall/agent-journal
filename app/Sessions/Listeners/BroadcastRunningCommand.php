@@ -23,11 +23,12 @@ final readonly class BroadcastRunningCommand implements Listener
 
     public function handle(RunningToolChanged $change): void
     {
-        $inboxIds = array_values(array_map(strval(...), InboxMember::query()
+        $attachedInboxIds = InboxMember::query()
             ->active()
             ->ofActor(ActorReference::forAgent($change->agentId))
             ->pluck('inbox_id')
-            ->all()));
+            ->all();
+        $inboxIds = array_values(array_map(strval(...), $attachedInboxIds));
 
         $resolveAttachedTo = InboxMember::resolveAttachedTo($inboxIds, User::class);
 

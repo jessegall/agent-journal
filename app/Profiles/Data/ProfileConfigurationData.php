@@ -35,12 +35,13 @@ final class ProfileConfigurationData extends Data
      */
     public function toBaseOverrides(): array
     {
-        return array_map(
-            fn (string $base) => new BaseOverride(
-                ProfileBase::of($base),
-                $this->baseOverrides[$base]->toPolicyOverride(),
-            ),
-            array_map(strval(...), array_keys($this->baseOverrides)),
-        );
+        $bases = array_map(strval(...), array_keys($this->baseOverrides));
+
+        return array_map(fn (string $base) => $this->baseOverrideOf($base), $bases);
+    }
+
+    private function baseOverrideOf(string $base): BaseOverride
+    {
+        return new BaseOverride(ProfileBase::of($base), $this->baseOverrides[$base]->toPolicyOverride());
     }
 }
