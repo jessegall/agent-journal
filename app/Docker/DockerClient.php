@@ -11,9 +11,10 @@ use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
 use App\Docker\Dtos\Mount;
-use App\Docker\Exceptions\ExecStreamFailed;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
+use GuzzleHttp\Handler\CurlMultiHandler;
+use GuzzleHttp\Psr7\BufferStream;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
@@ -29,11 +30,6 @@ final readonly class DockerClient
      * The longest a build may take: a first build downloads its base image and packages.
      */
     private const int BUILD_SECONDS_LIMIT = 900;
-
-    /**
-     * The longest the socket may take to accept an attach.
-     */
-    private const int ATTACH_SECONDS_LIMIT = 10;
 
     /**
      * The longest a read of an attached output waits for bytes, so a silent command still lets its reader go on.
@@ -61,11 +57,11 @@ final readonly class DockerClient
 
         $context = $this->contextOf(dirname($image->dockerfile()));
 
-        $response = $this->engine()
+        $response = $this->endpoint()
             ->timeout(self::BUILD_SECONDS_LIMIT)
             ->withQueryParameters($query)
             ->withBody($context, 'application/x-tar')
-            ->post('/build')
+            ->post('build')
             ->throw();
 
         // The build responds with one JSON line per step; a failed step says so in its error field.
@@ -93,9 +89,9 @@ final readonly class DockerClient
             ],
         ];
 
-        $response = $this->engine()
+        $response = $this->containers()
             ->withQueryParameters(['name' => $start->name])
-            ->post('/containers/create', $body)
+            ->post('create', $body)
             ->throw();
 
         return (string) $response->json('Id');
@@ -103,12 +99,12 @@ final readonly class DockerClient
 
     public function startContainer(string $containerId): void
     {
-        $this->engine()->post("/containers/{$containerId}/start")->throw();
+        $this->containers()->post("{$containerId}/start")->throw();
     }
 
     public function inspectContainer(string $containerId): ContainerInspection
     {
-        $response = $this->engine()->get("/containers/{$containerId}/json")->throw();
+        $response = $this->containers()->get("{$containerId}/json")->throw();
 
         return ContainerInspection::from($response->json());
     }
@@ -118,7 +114,7 @@ final readonly class DockerClient
      */
     public function findContainer(string $name): ContainerInspection|null
     {
-        $response = $this->engine()->get("/containers/{$name}/json");
+        $response = $this->containers()->get("{$name}/json");
 
         if ($response->notFound()) {
             return null;
@@ -129,7 +125,7 @@ final readonly class DockerClient
 
     public function stopContainer(string $containerId): void
     {
-        $this->engine()->post("/containers/{$containerId}/stop")->throw();
+        $this->containers()->post("{$containerId}/stop")->throw();
     }
 
     /**
@@ -142,7 +138,7 @@ final readonly class DockerClient
             'stderr' => 1,
         ];
 
-        return $this->engine()->get("/containers/{$containerId}/logs", $query)->throw()->body();
+        return $this->containers()->get("{$containerId}/logs", $query)->throw()->body();
     }
 
     /**
@@ -150,14 +146,14 @@ final readonly class DockerClient
      */
     public function waitForContainer(string $containerId, int $seconds): int
     {
-        $response = $this->engine()->timeout($seconds)->post("/containers/{$containerId}/wait")->throw();
+        $response = $this->containers()->timeout($seconds)->post("{$containerId}/wait")->throw();
 
         return (int) $response->json('StatusCode');
     }
 
     public function removeContainer(string $containerId): void
     {
-        $this->engine()->withQueryParameters(['force' => 'true'])->delete("/containers/{$containerId}")->throw();
+        $this->containers()->withQueryParameters(['force' => 'true'])->delete($containerId)->throw();
     }
 
     /**
@@ -173,64 +169,39 @@ final readonly class DockerClient
             'AttachStderr' => true,
         ];
 
-        $response = $this->engine()->post("/containers/{$containerId}/exec", $body)->throw();
+        $response = $this->containers()->post("{$containerId}/exec", $body)->throw();
 
         return (string) $response->json('Id');
     }
 
     /**
-     * The HTTP client cannot stream over the socket, so the start is written to the socket itself and Docker hands the
-     * connection over to the run's raw output.
-     *
-     * @throws ExecStreamFailed
+     * Starts the exec with its output attached and hands back the stream: the request goes through the HTTP client on a
+     * curl multi handler, whose transfer each read moves on by one wait of at most a second.
      */
     public function attachExec(string $execId): ExecOutput
     {
-        $address = "unix://{$this->socket}";
-        $connection = stream_socket_client($address, $errorCode, $errorText, self::ATTACH_SECONDS_LIMIT);
+        $transfer = new CurlMultiHandler(['select_timeout' => self::READ_WAIT_SECOND_LIMIT]);
+        $received = new BufferStream(PHP_INT_MAX);
 
-        if ($connection === false) {
-            throw ExecStreamFailed::unreachable($this->socket, "{$errorCode} {$errorText}");
-        }
+        $exchange = $this->exec()
+            ->setHandler($transfer)
+            ->async()
+            ->timeout(0)
+            ->withOptions(['sink' => $received])
+            ->post("{$execId}/start", ['Detach' => false, 'Tty' => false])
+            ->buildPromise();
 
-        $body = json_encode(['Detach' => false, 'Tty' => false], JSON_THROW_ON_ERROR);
-
-        $request = implode("\r\n", [
-            "POST /exec/{$execId}/start HTTP/1.1",
-            'Host: docker',
-            'Content-Type: application/json',
-            'Connection: Upgrade',
-            'Upgrade: tcp',
-            'Content-Length: '.strlen($body),
-            '',
-            $body,
-        ]);
-
-        fwrite($connection, $request);
-
-        $status = (string) fgets($connection);
-
-        if (! str_contains($status, ' 101 ') && ! str_contains($status, ' 200 ')) {
-            throw ExecStreamFailed::refused($execId, trim($status));
-        }
-
-        while (! in_array(fgets($connection), ["\r\n", false], true)) {
-            continue;
-        }
-
-        stream_set_timeout($connection, self::READ_WAIT_SECOND_LIMIT);
-
-        return new ExecOutput($connection, $execId);
+        return new ExecOutput($transfer, $received, $exchange, $execId);
     }
 
     public function startDetachedExec(string $execId): void
     {
-        $this->engine()->post("/exec/{$execId}/start", ['Detach' => true, 'Tty' => false])->throw();
+        $this->exec()->post("{$execId}/start", ['Detach' => true, 'Tty' => false])->throw();
     }
 
     public function inspectExec(string $execId): ExecState
     {
-        $response = $this->engine()->get("/exec/{$execId}/json")->throw();
+        $response = $this->exec()->get("{$execId}/json")->throw();
 
         return ExecState::from($response->json());
     }
@@ -259,10 +230,29 @@ final readonly class DockerClient
         });
     }
 
-    private function engine(): PendingRequest
+    /**
+     * A request about containers, its address relative to /containers.
+     */
+    private function containers(): PendingRequest
+    {
+        return $this->endpoint('containers');
+    }
+
+    /**
+     * A request about execs, its address relative to /exec.
+     */
+    private function exec(): PendingRequest
+    {
+        return $this->endpoint('exec');
+    }
+
+    /**
+     * A request to the Docker Engine API on the agent daemon's socket, its address relative to the path.
+     */
+    private function endpoint(string $path = ''): PendingRequest
     {
         return $this->http
-            ->baseUrl('http://docker')
+            ->baseUrl("http://docker/{$path}")
             ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
     }
 }

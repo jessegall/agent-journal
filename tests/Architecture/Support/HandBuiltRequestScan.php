@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Scalar\InterpolatedString;
+use PhpParser\Node\Scalar\String_;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * The places of a file that build an HTTP request by hand instead of through the HTTP client: a socket opened with
+ * stream_socket_client or fsockopen in a function that writes to it, and a string that holds a request line such as
+ * "POST /exec/1/start HTTP/1.1".
+ *
+ * @implements FileScan<array{line: int, fault: string}>
+ */
+final readonly class HandBuiltRequestScan implements FileScan
+{
+    private const array SOCKET_OPENERS = ['stream_socket_client', 'fsockopen', 'pfsockopen'];
+
+    private const string REQUEST_LINE = '#^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) \S+ HTTP/\d#';
+
+    public function key(): string
+    {
+        return 'hand-built-request-2';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $finder = new NodeFinder();
+        $results = [];
+
+        foreach ($finder->findInstanceOf($file->statements, Node\FunctionLike::class) as $function) {
+            $calls = self::functionCallsIn($function);
+
+            // A socket only probed for an answer, such as a port check, sends no request and passes.
+            if (! array_any($calls, fn (FuncCall $call) => self::isNamed($call, ['fwrite', 'fputs']))) {
+                continue;
+            }
+
+            foreach ($calls as $call) {
+                if (self::isNamed($call, self::SOCKET_OPENERS)) {
+                    $results[] = ['line' => $call->getStartLine(), 'fault' => 'a socket opened by hand to send a request: send it through the HTTP client'];
+                }
+            }
+        }
+
+        foreach ($finder->find($file->statements, fn (Node $node) => self::holdsRequestLine($node)) as $text) {
+            $results[] = ['line' => $text->getStartLine(), 'fault' => 'an HTTP request written as text: send it through the HTTP client'];
+        }
+
+        return $results;
+    }
+
+    /**
+     * The function calls of the function's body.
+     *
+     * @return array<FuncCall>
+     */
+    private static function functionCallsIn(Node\FunctionLike $function): array
+    {
+        return new NodeFinder()->findInstanceOf($function->getStmts() ?? [], FuncCall::class);
+    }
+
+    /**
+     * @param  list<string>  $names
+     */
+    private static function isNamed(FuncCall $call, array $names): bool
+    {
+        return $call->name instanceof Node\Name && in_array(strtolower($call->name->getLast()), $names, true);
+    }
+
+    private static function holdsRequestLine(Node $node): bool
+    {
+        $text = match (true) {
+            $node instanceof String_ => $node->value,
+            $node instanceof InterpolatedString => implode('', array_map(
+                fn (Node $part) => $part instanceof Node\InterpolatedStringPart ? $part->value : 'x',
+                $node->parts,
+            )),
+            default => '',
+        };
+
+        return preg_match(self::REQUEST_LINE, $text) === 1;
+    }
+}

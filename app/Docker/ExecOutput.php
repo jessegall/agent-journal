@@ -5,38 +5,71 @@ declare(strict_types=1);
 namespace App\Docker;
 
 use App\Docker\Exceptions\ExecStreamFailed;
+use GuzzleHttp\Handler\CurlMultiHandler;
+use GuzzleHttp\Promise\PromiseInterface;
+use GuzzleHttp\Psr7\BufferStream;
+use Throwable;
 
 /**
- * The raw output of an exec started with its output attached: each read waits at most a second and returns no bytes
- * while the command is silent, and the output has ended once Docker closes the connection.
+ * The raw output of an exec started with its output attached: each read moves the transfer on by one wait of at most a
+ * second and returns what arrived, nothing while the command is silent; the output has ended once Docker closed the
+ * connection and every byte was read.
  */
 final readonly class ExecOutput
 {
-    /**
-     * @param  resource  $connection  the socket Docker handed over to the exec's output
-     */
-    public function __construct(private mixed $connection, private string $execId) {}
+    public function __construct(
+        private CurlMultiHandler $transfer,
+        private BufferStream $received,
+        private PromiseInterface $exchange,
+        private string $execId,
+    ) {}
 
     /**
      * @throws ExecStreamFailed
      */
     public function read(int $byteLimit): string
     {
-        $bytes = fread($this->connection, max(1, $byteLimit));
-
-        if ($bytes !== false) {
-            return $bytes;
+        if ($this->received->getSize() === 0 && ! $this->isClosed()) {
+            $this->transfer->tick();
         }
 
-        if (! stream_get_meta_data($this->connection)['timed_out']) {
-            throw ExecStreamFailed::lost($this->execId);
+        if ($this->isClosed()) {
+            $this->assertAnswered();
         }
 
-        return '';
+        return $this->received->read(max(1, $byteLimit));
     }
 
     public function hasEnded(): bool
     {
-        return feof($this->connection);
+        return $this->isClosed() && $this->received->getSize() === 0;
+    }
+
+    private function isClosed(): bool
+    {
+        return $this->exchange->getState() !== PromiseInterface::PENDING;
+    }
+
+    /**
+     * Docker answered the start with its output; a refusal or a lost connection throws.
+     *
+     * @throws ExecStreamFailed
+     */
+    private function assertAnswered(): void
+    {
+        try {
+            $answer = $this->exchange->wait();
+        } catch (Throwable $failure) {
+            throw ExecStreamFailed::lost($this->execId, $failure);
+        }
+
+        // A failed request resolves to its exception rather than rejecting.
+        if ($answer instanceof Throwable) {
+            throw ExecStreamFailed::lost($this->execId, $answer);
+        }
+
+        if (! $answer->successful()) {
+            throw ExecStreamFailed::refused($this->execId, (string) $answer->status());
+        }
     }
 }
