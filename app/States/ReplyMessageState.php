@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\ActorReference;
+use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
 use App\Agents\Data\AgentText;
+use App\Agents\Dtos\TaggedReply;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolFinished;
 use App\Inboxes\Events\InboxLeft;
@@ -20,10 +22,12 @@ use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Data\ReplyBudget;
+use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\ReplyMessageStart;
 use App\Support\Data\RecordIdentity;
+use Generator;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -87,13 +91,32 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
 
     // ----------[ Hooks ]----------
 
-    public function onStopRequested(StopRequested $input): Decision
+    /**
+     * A stop passes once the message is replied to, right after a refused stop, or when its closing words reply to this
+     * message by tag. Tagged closing words are sent before any refusal, so a stop refused for another message never
+     * loses them; a repeat of the same reply is dropped by the share.
+     *
+     * @return Generator<int, ShareClosingWordsCommand|Decision>
+     */
+    public function onStopRequested(StopRequested $input): Generator
     {
-        if ($this->isReplied || $input->stop->isAfterRefusedStop) {
-            return Decision::delegate();
+        $closingWords = $input->stop->closingWords;
+
+        if (TaggedReply::isWrittenIn($closingWords)) {
+            $stack = new StackTarget($input->hook->agentId, $input->hook->sessionId);
+
+            yield new ShareClosingWordsCommand($stack, $closingWords);
         }
 
-        return Decision::deny($this->actNowText());
+        $isTaggedReply = TaggedReply::isWrittenTo($closingWords, $this->inboxId, $this->messageNumber);
+
+        if ($this->isReplied || $input->stop->isAfterRefusedStop || $isTaggedReply) {
+            yield Decision::delegate();
+
+            return;
+        }
+
+        yield Decision::deny($this->actNowText());
     }
 
     public function onToolFinished(ToolFinished $input): Decision

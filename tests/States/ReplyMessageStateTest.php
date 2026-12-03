@@ -12,6 +12,7 @@ use App\Messages\Models\Message;
 use App\Processes\Contracts\ShellCommandParser;
 use App\States\AgentState;
 use App\States\Data\ReplyBudget;
+use App\States\Listeners\RunStateCommand;
 use App\States\ReplyMessageState;
 use App\States\StartPayloads\ReplyMessageStart;
 use App\States\StateBuilder;
@@ -110,6 +111,26 @@ final class ReplyMessageStateTest extends TestCase
         $this->journal->stateOn('Writer', $this->replying(), fn (StateHandle $replying) => $replying
             ->stop(fn (StateAssert $state) => $state->replies(ReplyType::Deny))
             ->steps([$this->sent($this->agent())], fn (StateAssert $state) => $state->isFinished()));
+    }
+
+    public function test_a_stop_whose_closing_words_reply_to_the_message_by_tag_passes(): void
+    {
+        $tagged = SessionHook::stop('turn-1', '[reply:'.self::INBOX.':1] Done.');
+        // This state and then the turn state send the reply into this test's made-up inbox, which the send refuses.
+        $this->journal->expectListenerFailure(RunStateCommand::class, 2);
+
+        $this->journal->stateOn('Writer', $this->replying(), fn (StateHandle $replying) => $replying
+            ->steps([$tagged], fn (StateAssert $state) => $state->replies(ReplyType::Delegate)));
+    }
+
+    public function test_a_stop_tagged_for_another_message_is_refused_and_its_reply_still_sent(): void
+    {
+        $tagged = SessionHook::stop('turn-1', '[reply:'.self::INBOX.':2] Done.');
+        // The reply is sent before the refusal, into this test's made-up inbox, which the send refuses.
+        $this->journal->expectListenerFailure(RunStateCommand::class);
+
+        $this->journal->stateOn('Writer', $this->replying(), fn (StateHandle $replying) => $replying
+            ->steps([$tagged], fn (StateAssert $state) => $state->replies(ReplyType::Deny)));
     }
 
     public function test_a_file_edit_passes_until_the_budget_is_spent(): void

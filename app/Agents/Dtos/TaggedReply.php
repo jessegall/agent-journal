@@ -30,6 +30,20 @@ final class TaggedReply extends Dto
     }
 
     /**
+     * Whether the words are a tagged reply to the message of this number in this inbox.
+     */
+    public static function isWrittenTo(string $words, string $inboxId, int $messageNumber): bool
+    {
+        if (! self::isWrittenIn($words)) {
+            return false;
+        }
+
+        $reply = self::readFrom($words);
+
+        return $reply->inboxId === $inboxId && $reply->messageNumber === $messageNumber;
+    }
+
+    /**
      * @throws ReplyTagMissing
      */
     public static function readFrom(string $words): self
