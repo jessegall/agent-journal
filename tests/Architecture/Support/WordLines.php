@@ -26,7 +26,7 @@ final readonly class WordLines
      */
     public const string DRIVER_WORDS = '/(?-i:\bTERM_PROGRAM(?:_VERSION)?\b)(*SKIP)(*F)|program(?!s\/)/i';
 
-    private const array EXTENSIONS = ['php', 'go', 'ts', 'vue'];
+    private const array EXTENSIONS = ['php', 'ts', 'vue'];
 
     private const array GENERATED = ['/resources/js/generated/', '/resources/js/actions/', '/resources/js/routes/'];
 
@@ -41,7 +41,7 @@ final readonly class WordLines
     private const array PROJECT_FILES = ['CLAUDE.md', 'README.md', 'compose.yaml', '.env.example'];
 
     private const array PROJECT_EXTENSIONS = [
-        'php', 'go', 'ts', 'vue', 'js', 'md', 'html', 'sh', 'json', 'yaml', 'yml', 'css', 'toml', 'example', '',
+        'php', 'ts', 'vue', 'js', 'md', 'html', 'sh', 'json', 'yaml', 'yml', 'css', 'toml', 'example', '',
     ];
 
     /**
@@ -50,7 +50,7 @@ final readonly class WordLines
      */
     private const array NOT_PROJECT = [
         '/vendor/', '/node_modules/', '/bootstrap/cache/', '/tools/refactoring/naming/',
-        '/programs/runner/testdata/', '/resources/recordings/', '/tests/Fixtures/UserWords/',
+        '/resources/recordings/', '/tests/Fixtures/UserWords/',
         '/tests/Architecture/UserWordTest.php',
         '/tests/Architecture/Support/WordLines.php', '/tests/Architecture/FrozenModelWrites/',
     ];

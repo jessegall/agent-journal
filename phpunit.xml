@@ -35,7 +35,7 @@
         <testsuite name="Architecture">
             <directory>tests/Architecture</directory>
         </testsuite>
-        <!-- What crosses the wire between the journal, the Go host and the programs it starts: run with test:wire. -->
+        <!-- What crosses the wire between the journal and the programs it starts: run with test:wire. -->
         <testsuite name="Wire">
             <directory>tests/Wire</directory>
         </testsuite>

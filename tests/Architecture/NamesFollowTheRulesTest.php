@@ -79,6 +79,15 @@ final class NamesFollowTheRulesTest extends TestCase
         $this->assertStringNotContainsString('PartToSpawn', $scan->getOutput());
     }
 
+    public function test_rename_lists_php_and_frontend_names(): void
+    {
+        $scan = $this->scan(['rename', 'ledger', 'account', '--path='.self::FIXTURE]);
+
+        $this->assertSame(0, $scan->getExitCode(), $scan->getOutput().$scan->getErrorOutput());
+        $this->assertStringContainsString('LedgerRunner AccountRunner', $scan->getOutput());
+        $this->assertStringContainsString('ledgerToCheck accountToCheck', $scan->getOutput());
+    }
+
     public function test_a_staged_fixture_of_faults_kept_on_purpose_still_commits(): void
     {
         $scan = $this->scan(['--staged'], environment: ['GIT_INDEX_FILE' => $this->indexStaging(self::FIXTURE.'/PartToSpawn.php')]);

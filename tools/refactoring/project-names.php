@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Every name the project declares, read fresh from the code each time so nothing is written down: the PHP code's, the
- * frontend's, the shell scripts', the Go host's and the file names.
+ * frontend's, the shell scripts' and the file names.
  */
 
 require_once __DIR__.'/declared-names.php';
@@ -24,11 +24,6 @@ const PROJECT_FOLDERS = [
     'config',
     'routes',
 ];
-
-/**
- * What goReturnsOf answers for a function whose parameters run over several lines.
- */
-const GO_RETURNS_UNREAD = '(unread)';
 
 /**
  * What holds no name of the project's own: installed, generated, built or recorded files, and the fixture that holds
@@ -53,7 +48,6 @@ function projectNames(array $paths): array
     return [
         ...declaredNames(array_values(array_filter($files, fn (string $file) => str_ends_with($file, '.php')))),
         ...$listed,
-        ...goNames(array_values(array_filter($files, fn (string $file) => str_ends_with($file, '.go')))),
         ...fileNames($files),
     ];
 }
@@ -70,20 +64,9 @@ function projectFiles(array $paths): array
     $listed = commandLines(['git', 'ls-files', '-co', '--exclude-standard', '--', ...$paths]);
     $named = array_filter($paths, fn (string $path) => preg_match(NOT_PROJECT_NAMES, rtrim($path, '/').'/') === 1);
 
-    return array_values(array_filter($listed, fn (string $file) => is_file($file) && ! isGenerated($file)
+    return array_values(array_filter($listed, fn (string $file) => is_file($file)
         && (preg_match(NOT_PROJECT_NAMES, $file) !== 1
             || array_any($named, fn (string $path) => $file === $path || str_starts_with($file, rtrim($path, '/').'/')))));
-}
-
-/**
- * Whether the file is a generator's output, which the generator's source names and the checks never judge: a Go file
- * opening with the standard generated-code line.
- */
-function isGenerated(string $file): bool
-{
-    $head = (string) file_get_contents($file, length: 4096);
-
-    return preg_match('#^// Code generated .* DO NOT EDIT\.$#m', $head) === 1;
 }
 
 /**
@@ -130,121 +113,6 @@ function shellNames(array $paths): array
 
         return new DeclaredName($declarationType, $name, $place, $declarationType === 'function' ? 'action' : 'thing');
     }, $lines);
-}
-
-/**
- * The Go host's names: its functions and methods, types, struct fields, constants and variables, each function with
- * its role (goRoleOf).
- *
- * @param  list<string>  $files
- * @return list<DeclaredName>
- */
-function goNames(array $files): array
-{
-    $names = [];
-
-    foreach ($files as $file) {
-        $block = null;
-
-        foreach (file($file, FILE_IGNORE_NEW_LINES) ?: [] as $index => $line) {
-            $place = "{$file}:".($index + 1);
-            $block = goBlockAfter($line, $block);
-            $declared = goDeclaration($line, $block, $place);
-            array_push($names, ...$declared);
-        }
-    }
-
-    return $names;
-}
-
-/**
- * The block a Go line leaves open: a struct's fields, an interface's methods, or a grouped const or var.
- */
-function goBlockAfter(string $line, string|null $block): string|null
-{
-    return match (true) {
-        preg_match('/^type \w+ struct \{$/', $line) === 1 => 'property',
-        preg_match('/^type \w+ interface \{$/', $line) === 1 => 'interface',
-        preg_match('/^const \($/', $line) === 1 => 'constant',
-        preg_match('/^var \($/', $line) === 1 => 'variable',
-        $line === '}' || $line === ')' => null,
-        default => $block,
-    };
-}
-
-/**
- * @return list<DeclaredName>
- */
-function goDeclaration(string $line, string|null $block, string $place): array
-{
-    if (preg_match('/^func (\([^)]*\) )?(\w+)(\[[^\]]*\])?\(/', $line, $match, PREG_OFFSET_CAPTURE) === 1) {
-        $declarationType = $match[1][0] === '' ? 'function' : 'method';
-        $returns = goReturnsOf(substr($line, $match[0][1] + strlen($match[0][0]) - 1));
-
-        return [new DeclaredName($declarationType, $match[2][0], $place, goRoleOf($returns))];
-    }
-
-    if (preg_match('/^type (\w+)/', $line, $match) === 1) {
-        return [new DeclaredName('type', $match[1], $place)];
-    }
-
-    if (preg_match('/^(const|var) (\w+)/', $line, $match) === 1) {
-        return [new DeclaredName($match[1] === 'const' ? 'constant' : 'variable', $match[2], $place)];
-    }
-
-    if ($block === 'interface' && preg_match('/^\t(\w+)\(/', $line, $match, PREG_OFFSET_CAPTURE) === 1) {
-        $returns = goReturnsOf(substr($line, $match[0][1] + strlen($match[0][0]) - 1));
-
-        return [new DeclaredName('method', $match[1][0], $place, goRoleOf($returns), 'interface')];
-    }
-
-    if ($block !== null && $block !== 'interface' && preg_match('/^\t(\w+)\s+\S/', $line, $match) === 1 && $match[1] !== 'return') {
-        return [new DeclaredName($block, $match[1], $place)];
-    }
-
-    if (preg_match('/^\s+((?:\w+\s*,\s*)*\w+)\s*:=/', $line, $match) === 1) {
-        $locals = array_filter(array_map(trim(...), explode(',', $match[1])), fn (string $name) => $name !== '_');
-
-        return array_values(array_map(fn (string $name) => new DeclaredName('variable', $name, $place), $locals));
-    }
-
-    return [];
-}
-
-/**
- * What a Go function returns, read from the text after its parameter list up to its body.
- */
-function goReturnsOf(string $fromParameters): string
-{
-    $depth = 0;
-
-    foreach (str_split($fromParameters) as $at => $character) {
-        $depth += match ($character) {
-            '(' => 1,
-            ')' => -1,
-            default => 0,
-        };
-
-        if ($depth === 0) {
-            return trim((string) preg_replace('/\{.*$/', '', substr($fromParameters, $at + 1)));
-        }
-    }
-
-    // The parameters go on past this line, so what it returns is not on it.
-    return GO_RETURNS_UNREAD;
-}
-
-/**
- * A Go function that returns nothing, or only an error, is a command; one that returns a bool a question.
- */
-function goRoleOf(string $returns): string
-{
-    return match ($returns) {
-        GO_RETURNS_UNREAD => 'thing',
-        '', 'error' => 'action',
-        'bool' => 'question',
-        default => 'thing',
-    };
 }
 
 /**
