@@ -11,7 +11,6 @@ use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Data\ProblemConsoleData;
 use App\Problems\Data\ProblemRowData;
 use App\Problems\Data\ProblemSummaryData;
-use App\Problems\Data\ProblemTransitionData;
 use App\Problems\Data\ProblemTransitionsData;
 use App\Problems\Dtos\ProblemCursor;
 use App\Problems\Dtos\ProblemHistoryView;
@@ -124,12 +123,7 @@ final readonly class ProblemConsoleRead
 
         return ProblemTransitionsData::from([
             'readKey' => $cursor->readKey,
-            'entries' => $shown->map(fn (ProblemChange $change) => ProblemTransitionData::from([
-                'sequence' => $change->sequence,
-                'problemId' => $change->problem_id,
-                'type' => $change->transition,
-                'label' => $change->label,
-            ]))->values()->all(),
+            'entries' => $shown->values()->all(),
             'nextSequence' => $shown->last()->sequence ?? $cursor->after,
             'hasMore' => $changes->count() > ProblemPage::SIZE,
             'hasRetentionGap' => $cursor->after > 0 && $oldestKept > $cursor->after + 1,

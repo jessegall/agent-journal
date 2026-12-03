@@ -7,8 +7,6 @@ namespace App\Accounts;
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountListPageData;
 use App\Accounts\Data\AccountRowData;
-use App\Accounts\Data\AccountStartData;
-use App\Accounts\Data\DriverMethodsData;
 use App\Accounts\Data\EligibleAccountData;
 use App\Accounts\Data\EligibleAccountsData;
 use App\Accounts\Data\SignInMethodData;
@@ -138,10 +136,7 @@ final readonly class AccountList
         return AccountListData::from([
             'rows' => $rows,
             'attempts' => SignInAttempt::findShown(),
-            'methods' => array_map(fn (AgentDriver $driver) => DriverMethodsData::from([
-                'driver' => $driver->key(),
-                'methods' => $driver->signInProtocols(),
-            ]), $this->drivers->all()),
+            'methods' => $this->drivers->all(),
         ]);
     }
 
@@ -193,11 +188,7 @@ final readonly class AccountList
             'runningCount' => $running[$account->id] ?? 0,
             'checkedAt' => null,
             'expiresAt' => null,
-            'recentStarts' => array_map(fn (AgentSession $session) => AccountStartData::from([
-                'sessionId' => $session->id,
-                'startedAt' => $session->created_at,
-                'isRunning' => $session->isActive(),
-            ]), $recent[$account->id] ?? []),
+            'recentStarts' => $recent[$account->id] ?? [],
             'usage' => Optional::create(),
         ]);
     }

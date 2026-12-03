@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Data;
 
+use App\Agents\Models\AgentSession;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
@@ -21,4 +22,13 @@ final class AccountStartData extends Data
         public readonly CarbonImmutable $startedAt,
         public readonly bool $isRunning,
     ) {}
+
+    public static function fromAgentSession(AgentSession $session): self
+    {
+        return self::from([
+            'sessionId' => $session->id,
+            'startedAt' => $session->created_at,
+            'isRunning' => $session->isActive(),
+        ]);
+    }
 }

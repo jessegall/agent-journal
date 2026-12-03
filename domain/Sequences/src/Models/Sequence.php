@@ -105,14 +105,7 @@ final class Sequence extends JournalModel implements ProjectOwned, ReadableModel
      */
     private static function stored(array $steps): DataCollection
     {
-        $stored = array_map(fn (SequenceStep $step) => SequenceStepData::from([
-            'id' => $step->id,
-            'title' => $step->title,
-            'runsWhen' => $step->runsWhen,
-            'doneWhen' => $step->doneWhen,
-        ]), $steps);
-
-        return SequenceStepData::collect($stored, DataCollection::class);
+        return SequenceStepData::collect($steps, DataCollection::class);
     }
 
     // ----------[ Transformers ]----------

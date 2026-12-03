@@ -7,7 +7,6 @@ namespace App\Problems\Problem;
 use App\Actors\ActorReference;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Data\ProblemHelpData;
-use App\Problems\Data\ProblemRecipientData;
 use App\Problems\Dtos\ProblemHelpRecipient;
 use App\Problems\Dtos\ProblemPage;
 use App\Problems\Dtos\ProblemPicker;
@@ -55,12 +54,7 @@ final readonly class ProblemHelp
 
         return ProblemHelpData::from([
             'readKey' => $picker->readKey,
-            'recipients' => array_map(fn (HomeAgent $agent) => ProblemRecipientData::from([
-                'id' => $agent->agentId,
-                'label' => $agent->name,
-                'state' => $agent->presence->label(),
-                'expectedSessionId' => $agent->sessionId,
-            ]), $shown),
+            'recipients' => $shown,
             'next' => $this->next($matching, $picker, $owner),
             'previous' => $picker->page->previous($owner),
         ]);

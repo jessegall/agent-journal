@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Data;
 
+use App\Drivers\Contracts\AgentDriver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -22,4 +23,9 @@ final class DriverMethodsData extends Data
         #[DataCollectionOf(SignInMethodData::class)]
         public readonly array $methods,
     ) {}
+
+    public static function fromAgentDriver(AgentDriver $driver): self
+    {
+        return self::from(['driver' => $driver->key(), 'methods' => $driver->signInProtocols()]);
+    }
 }
