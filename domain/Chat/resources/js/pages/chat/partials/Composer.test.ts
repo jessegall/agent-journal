@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReplyTarget } from "../../../composables/useConversationIntents";
 
 const purgers: Array<() => void> = [];
@@ -41,8 +41,11 @@ vi.mock("../../../composables/useComposerHeight", () => ({
 const { useMessageDrafts } = await import("../../../composables/useMessageDrafts");
 const { default: Composer } = await import("./Composer.vue");
 
+enableAutoUnmount(afterEach);
+
 function mountComposer(replyingTo: ReplyTarget | null = null, workingAgent: object | null = null) {
     return mount(Composer, {
+        attachTo: document.body,
         props: {
             draftKey: "user-1/inbox-chat",
             agent: "agent-1",
@@ -59,6 +62,27 @@ function mountComposer(replyingTo: ReplyTarget | null = null, workingAgent: obje
 }
 
 describe("Composer", () => {
+    it.each(["form", "form > div"])("focuses the textarea when the composer surface %s is clicked", async (surface) => {
+        const composer = mountComposer();
+
+        await composer.get(surface).trigger("click");
+
+        expect(document.activeElement).toBe(composer.get("textarea").element);
+    });
+
+    it("stops an attach click at the button without focusing the textarea", async () => {
+        const composer = mountComposer();
+        const attach = composer.get<HTMLButtonElement>('button[aria-label^="Attaching files"]');
+        const onComposerClick = vi.fn();
+        composer.element.addEventListener("click", onComposerClick);
+
+        expect(attach.element.disabled).toBe(false);
+        await attach.trigger("click");
+
+        expect(onComposerClick).not.toHaveBeenCalled();
+        expect(document.activeElement).not.toBe(composer.get("textarea").element);
+    });
+
     it("clears the text at once when Enter sends it, before any answer", async () => {
         const composer = mountComposer();
         await composer.find("textarea").setValue("Hello there");

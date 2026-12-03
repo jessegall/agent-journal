@@ -95,12 +95,22 @@ function sendOnEnter(event: KeyboardEvent): void {
     event.preventDefault();
     submit();
 }
+
+function focusTextarea(event: MouseEvent): void {
+    const target = event.target;
+    if (!(target instanceof Element) || target.closest("button")) {
+        return;
+    }
+
+    field.value?.focus();
+}
 </script>
 
 <template>
     <form
         aria-label="Composer"
         class="mb-3.5 flex flex-col rounded-composer border border-border-3 bg-bg pt-2.5 pr-2.5 pb-2 pl-3"
+        @click="focusTextarea"
         @submit.prevent="submit"
     >
         <template v-if="replyingTo">
@@ -123,7 +133,13 @@ function sendOnEnter(event: KeyboardEvent): void {
             @keydown.enter="sendOnEnter"
         />
         <div class="mt-2 flex items-center gap-1.5">
-            <IconButton icon="attach" label="Attaching files is not available yet" size="sm" disabled />
+            <IconButton
+                icon="attach"
+                label="Attaching files is not available yet"
+                size="sm"
+                aria-disabled="true"
+                @click.stop
+            />
             <span class="flex-1"></span>
             <Menu label="Message options">
                 <MenuItem disabled>Dump files</MenuItem>
