@@ -6,6 +6,7 @@ namespace Tests\Machinery\Processes;
 
 use App\Processes\Dtos\PartEnd;
 use App\Processes\Dtos\PartKey;
+use App\Processes\Dtos\PartSummary;
 use App\Processes\Enums\PartResultType;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
@@ -51,7 +52,7 @@ final class OutputSummariesTest extends TestCase
         $this->endedPart($run, 1, 'phpstan analyse');
         $this->endedPart($run, 2, 'echo');
 
-        $parts = $this->journal->asOwnerReading(fn () => $this->app->make(OutputSummaries::class)->of($run))->parts;
+        $parts = $this->journal->asOwnerReading(fn () => $this->partsOf($run));
 
         $this->assertSame(
             [PartResultType::NoReader->value, PartResultType::Unread->value],
@@ -65,9 +66,20 @@ final class OutputSummariesTest extends TestCase
         $run = ProcessRun::findForAnyActor($part->process_run_id);
         $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
 
-        $parts = $this->app->make(OutputSummaries::class)->of($run)->parts;
+        $parts = $this->partsOf($run);
 
         $this->assertSame(PartResultType::Reading->value, $parts[0]->partSummary['type']);
+    }
+
+    /**
+     * @return list<PartSummary>
+     */
+    private function partsOf(ProcessRun $run): array
+    {
+        $summaries = $this->app->make(OutputSummaries::class);
+        $parts = $run->parts()->bySyntaxNodeThenAttempt()->get();
+
+        return array_values($parts->map(fn (PartRun $part) => $summaries->partOf($run, $part))->all());
     }
 
     private function endedPart(ProcessRun $run, int $node, string $operation): void

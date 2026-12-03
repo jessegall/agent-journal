@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ProveReader;
 
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ReaderProofCheck;
 use App\Shell\ActiveRules;
+use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\OwnerApproval;
@@ -19,26 +21,29 @@ use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
-use App\Shell\RuleApprovals;
+use Generator;
 
 /**
  * Proves the request's draft reader against its sample runs, records the proof and moves the request on to the owner's
- * approval; a failing check keeps the request awaiting proof and names what failed.
+ * approval, or approves it by the proof when it only adds a reader; a failing check keeps the request awaiting proof
+ * and names what failed.
  */
+#[AtomicChildren('A proof that approves its reader includes the approval.')]
 final readonly class ProveReaderHandler implements CommandHandler
 {
     public function __construct(
         private ReaderProofCheck $check,
-        private RuleApprovals $approvals,
         private ActiveRules $rules,
     ) {}
 
     /**
+     * @return Generator<int, ApproveProvenReaderCommand, mixed, string>
+     *
      * @throws ReaderProofFailed
      * @throws ReaderProposalRefused
      * @throws RequestTransitionRefused
      */
-    public function handle(ProveReaderCommand $command): string
+    public function handle(ProveReaderCommand $command): Generator
     {
         $request = ShellRequest::findLockedForChange($command->shellRequestId);
 
@@ -62,7 +67,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         $request->prove();
 
         if ($this->isOnlyAddingAReader($declaration->payload)) {
-            $this->approveAtOnce($request, $reader, $proof, $declaration->payload, $command);
+            yield $this->approvalFor($request, $reader, $proof, $declaration->payload);
         }
 
         return $proof->getKey();
@@ -84,22 +89,23 @@ final readonly class ProveReaderHandler implements CommandHandler
      * A proven reader of a command already allowed is approved by its proof: an agent never waits on the owner for
      * how it reads its own output.
      */
-    private function approveAtOnce(
+    private function approvalFor(
         ShellRequest $request,
         ReaderRevision $reader,
         ReaderProof $proof,
         ShellRule $rule,
-        ProveReaderCommand $command,
-    ): void {
+    ): ApproveProvenReaderCommand {
         $proposal = RuleProposal::query()->ofShellRequest($request->id)->lockForUpdate()->sole();
         $proposal->loadMissing('project');
         $inForce = ClassificationRule::create($proposal->project, $rule)->active_revision;
 
-        $this->approvals->approve($proposal, new OwnerApproval(
+        $approval = new OwnerApproval(
             $proposal->current_revision,
             $inForce,
             [ReaderApproval::from(['reader_revision_id' => $reader->id, 'proof_id' => $proof->id])],
             'Proven on the agent\'s own runs of a command already allowed.',
-        ), $command->dispatchedBy());
+        );
+
+        return new ApproveProvenReaderCommand($request->id, $reader->id, $proof->id, $approval);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Processes;
 
 use App\Actors\ActorReference;
+use App\Agents\Dtos\EvidenceRange;
 use App\Agents\Models\Agent;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Dtos\CapturedChunk;
@@ -14,8 +15,8 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunMode;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\RunOutcome;
 use App\Processes\OutputRecorder;
-use App\Processes\OutputSummaries;
 use App\Records\Enums\RecordRole;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
@@ -23,6 +24,7 @@ use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
+use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Shell\Commands\SettleSample\SettleSampleCommand;
 use App\Shell\Commands\StartSample\StartSampleCommand;
 use App\Shell\Data\ReaderApproval;
@@ -136,8 +138,10 @@ trait RunsAcmeRequests
     private function readAsAuthor(string $runId): void
     {
         $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
-        $run = ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId);
-        $this->app->make(OutputSummaries::class)->of($run);
+        $parts = ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->parts()->pluck('id');
+        $envelopes = array_values($parts->map(EvidenceRange::envelope(...))->all());
+        $shown = RunOutcome::resolveVersionOf($runId);
+        $this->journal->runAsStart($this->start, new RecordEvidenceReadsCommand($runId, $envelopes, $shown));
         $this->journal->runAsStart($this->start, new ReadOutputTailCommand($runId, 1, OutputStream::Stdout, 50));
     }
 

@@ -6,6 +6,7 @@ namespace Domain\Chat\Commands\DockSource;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use Domain\Chat\Data\DockResult;
@@ -18,6 +19,7 @@ use Domain\Chat\Policies\DockPlacementPolicy;
  *
  * @extends Command<DockResult>
  */
+#[RepeatableRead]
 #[RetainedActorRequestKey]
 #[Authorize(DockPlacementPolicy::class, AccessType::Edit)]
 final readonly class DockSourceCommand extends Command

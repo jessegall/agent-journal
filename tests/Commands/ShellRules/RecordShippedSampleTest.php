@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\ShellRules;
+
+use App\Processes\Models\ProcessRun;
+use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
+use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
+use App\Shell\Commands\RecordShippedSample\RecordShippedSampleCommand;
+use App\Shell\Enums\RequestPauseReason;
+use App\Shell\Rules\ShippedReaders;
+use App\Shell\ShellRuleRegistry;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * A stored sample of a shipped reader becomes a sample run of its request holding the stored bytes as its one part.
+ */
+#[TestsCommand(RecordShippedSampleCommand::class)]
+final class RecordShippedSampleTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_the_sample_is_recorded_as_one_part_of_a_sample_run(): void
+    {
+        $reader = new ShippedReaders()->all()[0];
+        $core = $reader->coreRuleIn($this->app->make(ShellRuleRegistry::class));
+        $digest = hash('sha256', $reader->invocation);
+        $this->journal->owner();
+        $this->localProject();
+        $requestId = $this->journal->asOwner(new OpenShellRequestCommand(
+            $reader->invocation,
+            $digest,
+            $reader->invocation,
+            base_path(),
+            RequestPauseReason::ReaderRequired,
+        ));
+        $this->journal->asOwner(new ProposeShellRuleCommand($requestId, 'shipped', $reader->proposalReplacing($core)));
+        $sample = $reader->samples()[0];
+
+        $runId = $this->journal->asOwner(new RecordShippedSampleCommand($requestId, $reader, $sample));
+
+        $this->assertSame(1, ProcessRun::query()->withoutGlobalScopes()->findOrFail($runId)->parts()->count());
+    }
+}

@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell\Commands\RecordShippedSample;
+
+use App\Agents\Dtos\EvidenceRange;
+use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Contracts\CommandHandler;
+use App\Processes\Dtos\CapturedChunk;
+use App\Processes\Dtos\PartKey;
+use App\Processes\Enums\OutputStream;
+use App\Processes\Models\PartRun;
+use App\Processes\Models\ProcessRun;
+use App\Processes\Models\RunOutcome;
+use App\Processes\OutputRecorder;
+use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
+use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
+use App\Shell\Commands\SettleSample\SettleSampleCommand;
+use App\Shell\Commands\StartSample\StartSampleCommand;
+use App\Shell\Enums\EvidenceSource;
+use App\Shell\Models\ShellRequest;
+use Carbon\CarbonImmutable;
+use Generator;
+
+/**
+ * Approves and starts the sample run, records the stored bytes as its one part, records its envelope and its whole
+ * stdout as read, and settles the request after it.
+ */
+#[AtomicChildren('A shipped sample is recorded, read and settled together.')]
+final readonly class RecordShippedSampleHandler implements CommandHandler
+{
+    public function __construct(private OutputRecorder $recorder) {}
+
+    /**
+     * @return Generator<int, ApproveSampleCommand|StartSampleCommand|RecordEvidenceReadsCommand|SettleSampleCommand, mixed, string>
+     */
+    public function handle(RecordShippedSampleCommand $command): Generator
+    {
+        $reader = $command->reader;
+        $sample = $command->sample;
+        $request = ShellRequest::query()->findOrFail($command->requestId);
+        $permit = yield new ApproveSampleCommand($request->id, 1, $request->source_digest);
+        $runId = yield new StartSampleCommand($request->id, $permit, "shipped-{$reader->tool}-{$sample->file}");
+
+        $run = ProcessRun::findForAnyActor($runId);
+        $bytes = $reader->outputOf($sample);
+        $part = PartRun::create($run, new PartKey(1, 1, $reader->invocation));
+        $part->start('shipped');
+        $this->recorder->append(new CapturedChunk($part, OutputStream::Stdout, $bytes, CarbonImmutable::now()));
+        $part->finishProcess($sample->end());
+        $part->finishDraining();
+        $this->recorder->finish($part, $sample->end());
+
+        $whole = EvidenceRange::whole($part->id, EvidenceSource::of(OutputStream::Stdout), $bytes);
+
+        $ranges = [
+            EvidenceRange::envelope($part->id),
+            $whole,
+        ];
+
+        yield new RecordEvidenceReadsCommand($run->id, $ranges, RunOutcome::resolveVersionOf($run->id));
+
+        yield new SettleSampleCommand($request->id);
+
+        return $runId;
+    }
+}

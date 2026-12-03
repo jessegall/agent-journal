@@ -4,30 +4,34 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\SaveShellRule;
 
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\SelectedProject;
+use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\RuleRevision;
 use App\Shell\ProposalChecks;
-use App\Shell\RuleApprovals;
 use App\Shell\RuleProposals;
+use Generator;
 
+#[AtomicChildren('Saving the rule includes its approval.')]
 final readonly class SaveShellRuleHandler implements CommandHandler
 {
     public function __construct(
         private ProposalChecks $checks,
-        private RuleApprovals $approvals,
         private SelectedProject $projects,
         private RuleProposals $proposals,
     ) {}
 
     /**
+     * @return Generator<int, ApproveRuleProposalCommand, ApprovalReceipt, ApprovalReceipt>
+     *
      * @throws ApprovalRefused
      */
-    public function handle(SaveShellRuleCommand $command): ApprovalReceipt
+    public function handle(SaveShellRuleCommand $command): Generator
     {
         $owner = $command->dispatchedBy();
         $rule = $command->proposed->rule;
@@ -51,6 +55,6 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         $expected = $command->expectedActiveRevision;
         $approval = new OwnerApproval($proposal->current_revision, $expected, [], $command->reason);
 
-        return $this->approvals->approve($proposal, $approval, $owner);
+        return yield new ApproveRuleProposalCommand($proposal->id, $approval);
     }
 }

@@ -4,50 +4,32 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Agents\Dtos\EvidenceRange;
-use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\ResultReceipts;
 use App\Processes\Data\OutputProblem;
-use App\Processes\Dtos\OutputSummary;
 use App\Processes\Dtos\PartSummary;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Models\RunOutcome;
 use App\Processes\Run\PartResult;
 use App\Shell\ActiveRules;
-use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Shell\Models\ShellRequest;
 
 /**
- * Builds a run's output summary and records it as evidence read: each part with how it ended and its result as the
- * one receipt gate answers it, never a pass read from the exit.
+ * Describes each part of a run: how it ended and its result as the one receipt gate answers it, never a pass read
+ * from the exit.
  */
 final readonly class OutputSummaries
 {
     public function __construct(
         private ResultReceipts $receipts,
-        private CommandBus $commands,
         private ActiveRules $rules,
         private PartAssessments $assessments,
     ) {}
 
-    public function of(ProcessRun $run): OutputSummary
-    {
-        $parts = $run->parts()->bySyntaxNodeThenAttempt()->limit(ProcessRun::PART_LIMIT)->get();
-        $envelopes = $parts->map(fn (PartRun $part) => EvidenceRange::envelope($part->id))->all();
-        $shown = RunOutcome::resolveVersionOf($run->id);
-        $this->commands->run(new RecordEvidenceReadsCommand($run->id, array_values($envelopes), $shown));
-
-        return OutputSummary::from([
-            'label' => 'diagnostic output',
-            'mode' => $run->mode->value,
-            'lifecycle' => $run->lifecycle->value,
-            'parts' => array_values($parts->map(fn (PartRun $part) => $this->partOf($run, $part))->all()),
-        ]);
-    }
-
-    private function partOf(ProcessRun $run, PartRun $part): PartSummary
+    /**
+     * How one part of the run ended and its result, without recording it as read.
+     */
+    public function partOf(ProcessRun $run, PartRun $part): PartSummary
     {
         return PartSummary::from([
             'node' => $part->syntax_node,

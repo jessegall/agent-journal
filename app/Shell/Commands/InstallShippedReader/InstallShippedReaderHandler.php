@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell\Commands\InstallShippedReader;
+
+use App\Bus\Attributes\AtomicChildren;
+use App\Bus\Contracts\CommandHandler;
+use App\Shell\ActiveRules;
+use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
+use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
+use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
+use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
+use App\Shell\Commands\ProveReader\ProveReaderCommand;
+use App\Shell\Commands\RecordShippedSample\RecordShippedSampleCommand;
+use App\Shell\Data\ReaderApproval;
+use App\Shell\Dtos\OwnerApproval;
+use App\Shell\Enums\ProposalStatus;
+use App\Shell\Enums\RequestPauseReason;
+use App\Shell\Exceptions\ShippedReaderUnmatched;
+use App\Shell\Models\RuleProposal;
+use App\Shell\ShellRuleRegistry;
+use Generator;
+
+/**
+ * Opens the reader's request, proposes the core rule with the shipped contract, records each sample that proves a
+ * branch, proposes and proves the reader, then approves the rule unless the proof already did; all or nothing.
+ */
+#[AtomicChildren('An installed reader includes its approved proof samples.')]
+final readonly class InstallShippedReaderHandler implements CommandHandler
+{
+    public function __construct(private ActiveRules $rules, private ShellRuleRegistry $coreRules) {}
+
+    /**
+     * @return Generator<int, OpenShellRequestCommand|ProposeShellRuleCommand|RecordShippedSampleCommand|ProposeReaderCommand|ProveReaderCommand|ApproveRuleProposalCommand, mixed, bool>
+     *
+     * @throws ShippedReaderUnmatched
+     */
+    public function handle(InstallShippedReaderCommand $command): Generator
+    {
+        $reader = $command->reader;
+        $core = $reader->coreRuleIn($this->coreRules);
+
+        if ($this->rules->approvedFor($core->operation()) !== []) {
+            return false;
+        }
+
+        $bindingDigest = hash('sha256', $reader->invocation);
+
+        $requestId = yield new OpenShellRequestCommand(
+            $reader->invocation,
+            $bindingDigest,
+            $reader->invocation,
+            $command->folder,
+            RequestPauseReason::ReaderRequired,
+        );
+
+        $draftKey = "shipped-{$reader->tool}-{$reader->version}";
+
+        yield new ProposeShellRuleCommand($requestId, $draftKey, $reader->proposalReplacing($core));
+        $runs = [];
+
+        foreach ($reader->samples() as $sample) {
+            if ($sample->provesABranch()) {
+                $runs[] = yield new RecordShippedSampleCommand($requestId, $reader, $sample);
+            }
+        }
+
+        $readerId = yield new ProposeReaderCommand($requestId, 1, $reader->reader);
+        $proofId = yield new ProveReaderCommand($requestId, $readerId, $runs);
+        $proposal = RuleProposal::query()->ofShellRequest($requestId)->sole();
+
+        if ($proposal->status !== ProposalStatus::Approved) {
+            $approvedReader = ReaderApproval::from(['reader_revision_id' => $readerId, 'proof_id' => $proofId]);
+            $approval = new OwnerApproval(1, 0, [$approvedReader], 'Core ships this reader.');
+
+            yield new ApproveRuleProposalCommand($proposal->id, $approval);
+        }
+
+        return true;
+    }
+}
