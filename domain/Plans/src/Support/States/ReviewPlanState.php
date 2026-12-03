@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Support\States;
 
 use App\Agents\Data\AgentText;
+use App\Agents\Inputs\StopRequested;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Events\Event;
@@ -14,9 +15,8 @@ use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
+use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
-use App\Support\Decisions\Decision;
-use App\Support\Inputs\StopRequested;
 use App\Support\RecordIdentity;
 use Domain\Plans\Events\PlanEvent;
 use Domain\Plans\Events\PlanReviewCancelled;

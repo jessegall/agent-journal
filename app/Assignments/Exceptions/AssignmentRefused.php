@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Assignments\Exceptions;
 
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandRefusal;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
-use App\Support\ActorReference;
 use RuntimeException;
 use Throwable;
 

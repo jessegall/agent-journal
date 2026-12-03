@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Sessions\Contracts\SessionProvenance;
-use App\Support\ActorReference;
 use Domain\Documents\Models\DocumentDraft;
 use Illuminate\Container\Attributes\Scoped;
 

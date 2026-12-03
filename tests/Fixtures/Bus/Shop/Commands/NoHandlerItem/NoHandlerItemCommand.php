@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Bus\Shop\Commands\NoHandlerItem;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 
 /**

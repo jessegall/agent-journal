@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Actors\ActorReference;
 use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Exceptions\NotificationUnavailable;
 use App\Notifications\Models\NotificationChange;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Closure;
 use PhpOption\Option;

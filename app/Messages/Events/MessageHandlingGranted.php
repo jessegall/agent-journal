@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Messages\Events;
 
+use App\Actors\ActorReference;
 use App\Messages\Contracts\MessageHandlingEvent;
 use App\Messages\Contracts\MessageWorkGranted;
-use App\Support\ActorReference;
 
 /**
  * A reader was granted the work of a message beside any other participating readers.

@@ -6,8 +6,8 @@ namespace App\Processes\Commands\RecordRunEvents;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * Applies a batch of a run's spooled events in order, each sequence number once, then assesses the parts that ended

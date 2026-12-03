@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
+use App\Actors\ActorReference;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Exceptions\InvalidInboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use App\Support\ActorReference;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;

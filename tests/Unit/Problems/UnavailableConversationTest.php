@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Problems;
 
+use App\Actors\ActorReference;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\UnavailableConversation;
-use App\Support\ActorReference;
 use Tests\TestCase;
 
 /**

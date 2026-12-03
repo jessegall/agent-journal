@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks\StateEffects;
 
 use App\States\AgentState;
-use App\Support\Decisions\Decision;
-use App\Support\Inputs\StopRequested;
+use App\States\Decisions\Decision;
+use App\Agents\Inputs\StopRequested;
 use Illuminate\Database\Eloquent\Model;
 
 /**

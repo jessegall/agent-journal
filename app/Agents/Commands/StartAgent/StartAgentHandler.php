@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\StartAgent;
 
 use App\Accounts\Models\Account;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\PersonalInboxProvisioner;
 use App\Agents\AgentCreation;
 use App\Agents\Data\NoProject;
@@ -14,7 +15,6 @@ use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileKey;
 use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\ProfileLookup;
-use App\Support\ActorReference;
 
 final readonly class StartAgentHandler implements CommandHandler
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 
 /**
  * A record one actor made, such as a message, a question or a run.

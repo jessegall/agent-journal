@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Actors\ActorReference;
 use App\Agents\Contracts\SubagentReportService as SubagentReportServiceContract;
 use App\Agents\Data\SubagentOutcome;
 use App\Agents\Enums\SubagentOriginType;
@@ -18,7 +19,6 @@ use App\Inboxes\Models\InboxMember;
 use App\Messages\Models\Message;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Events\TurnWorkArrived;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Events\Dispatcher;
 

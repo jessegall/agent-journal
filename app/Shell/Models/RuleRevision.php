@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\Contracts\ReadableModel;
+use App\Shell\Concerns\NamedByRuleScope;
 use App\Shell\Data\CommandRule;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\RuleScope;
 use App\Shell\Data\ScriptBinding;
 use App\Shell\Exceptions\RuleRevisionInvalid;
 use App\Shell\Support\Casts\RuleScopeCast;
-use App\Support\ActorReference;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Eloquent\NamedByRuleScope;
 use App\Support\Eloquent\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

@@ -7,9 +7,9 @@ namespace App\Sharing\Commands\DisableShareGateway;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Command;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
-use App\Support\Command;
 
 /**
  * The owner takes a gateway configuration out of use: every share it serves is revoked first, then its endpoint is

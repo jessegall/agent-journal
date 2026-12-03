@@ -6,9 +6,9 @@ namespace Domain\Documents\Commands\CreateReport;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Projects\Contracts\ProjectCommand;
 use App\Projects\Data\ProjectOwner;
-use App\Support\Command;
 use App\Support\RecordIdentity;
 use App\Support\Validation\OneLine;
 use Domain\Documents\Data\CreatedRecord;

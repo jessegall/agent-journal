@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RecordGatewayOutcome;
 
+use App\Actors\ActorReference;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
 use App\Sharing\Enums\GatewayEndpointStatus;
@@ -18,7 +19,6 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
-use App\Support\ActorReference;
 
 /**
  * Records a gateway outcome under the locks of the installation, configuration, endpoint, shares and operation, once

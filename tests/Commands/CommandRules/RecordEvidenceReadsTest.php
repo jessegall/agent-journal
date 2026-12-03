@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
+use App\Actors\ActorReference;
 use App\Agents\Data\EvidenceRange;
 use App\Agents\Models\Agent;
 use App\Processes\Data\CapturedChunk;
@@ -20,7 +21,6 @@ use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Models\CommandRequest;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclarations;

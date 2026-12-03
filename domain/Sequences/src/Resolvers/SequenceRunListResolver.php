@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Resolvers;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\Http\Pages\Resolver;
-use App\Support\ActorReference;
 use App\Support\Exceptions\InvalidActorText;
 use Domain\Sequences\Http\Requests\SequenceRunsRequest;
 use Domain\Sequences\Http\View\RunFollower;

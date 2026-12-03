@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Bus\Shop\Commands\MisnamedFieldItem;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Spatie\LaravelData\Attributes\Validation\RequiredWithout;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 

@@ -6,11 +6,11 @@ namespace Domain\Plans\Tests\Commands;
 
 use App\Access\AccessSettings;
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Records\Models\AssignmentRecord;
-use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use Domain\Plans\Commands\CancelPlan\CancelPlanCommand;
 use Domain\Plans\Enums\PlanStatus;

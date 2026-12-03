@@ -9,7 +9,7 @@ use App\Agents\States\Delivery\StateEventDelivery;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\ListenerRegistry;
 use App\States\Data\StackTarget;
-use App\Support\StackTransaction;
+use App\States\StackTransaction;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Events\Dispatcher;

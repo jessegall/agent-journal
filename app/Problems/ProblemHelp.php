@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Problems;
 
+use App\Actors\ActorReference;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Data\ProblemHelpData;
 use App\Problems\Data\ProblemHelpRecipient;
@@ -14,7 +15,6 @@ use App\Problems\Data\ProblemRecipientData;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Models\Problem;
 use App\Sessions\Contracts\AgentDirectory;
-use App\Support\ActorReference;
 use App\Support\HomeAgent;
 
 /**

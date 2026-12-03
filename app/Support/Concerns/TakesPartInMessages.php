@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support\Concerns;
 
+use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
-use App\Support\ActorReference;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**

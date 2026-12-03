@@ -6,8 +6,8 @@ namespace Domain\Questions\Commands\ReadQuestion;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
-use App\Support\Command;
 use Domain\Questions\Support\ShownQuestion;
 
 /**

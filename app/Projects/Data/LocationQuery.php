@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Projects\Data;
 
+use App\Actors\ActorReference;
 use App\Projects\Contracts\ProjectDirectory;
-use App\Support\ActorReference;
 use Illuminate\Http\Request;
 use Spatie\LaravelData\Dto;
 

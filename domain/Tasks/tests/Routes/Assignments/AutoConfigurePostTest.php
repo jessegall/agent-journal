@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Routes\Assignments;
 
+use App\Actors\ActorReference;
 use App\Assignments\AutoAssignmentChange;
 use App\Assignments\Commands\ConfigureAutoAssignment\ConfigureAutoAssignmentCommand;
-use App\Support\ActorReference;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
 use App\Support\CandidatesReference;

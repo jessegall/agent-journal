@@ -8,6 +8,7 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Data\PolicyDefinition;
 use App\Actors\Contracts\IdentityLinks as IdentityLinksContract;
 use App\Agents\Enums\AccessType;
+use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Records\Contracts\RecordHolderLabel;
 use App\Records\Contracts\RecordLinker as RecordLinkerContract;
 use App\Records\Contracts\RecordLookup;
@@ -19,7 +20,6 @@ use App\Records\Policies\RecordLinkPolicy;
 use App\Records\RecordLinker;
 use App\Records\RecordProviders;
 use App\Records\RecordSummaries;
-use App\Support\Concerns\LoadsCoreRoutes;
 use Illuminate\Support\ServiceProvider;
 
 /**

@@ -6,10 +6,10 @@ namespace App\Settings\Commands\DisableSettingGroup;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Settings\Data\GroupReference;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Policies\SettingPolicy;
-use App\Support\Command;
 
 /**
  * Switches off a group that can be switched off, keeping its settings' values.

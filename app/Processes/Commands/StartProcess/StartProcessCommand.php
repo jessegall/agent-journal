@@ -7,8 +7,8 @@ namespace App\Processes\Commands\StartProcess;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**

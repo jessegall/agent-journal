@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent;
 
+use App\Agents\Concerns\HasProjectColumn;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Data\ProjectOwner;
 use App\Projects\Data\ProjectSelection;

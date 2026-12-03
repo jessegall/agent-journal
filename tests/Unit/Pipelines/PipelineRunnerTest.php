@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Pipelines;
 
-use App\Support\Pipelines\Exceptions\StepOutOfOrder;
-use App\Support\Pipelines\Support\BuiltSteps;
-use App\Support\Pipelines\Support\PipelineRunner;
-use App\Support\Pipelines\Support\Step;
+use App\Bus\Pipelines\Exceptions\StepOutOfOrder;
+use App\Bus\Pipelines\Support\BuiltSteps;
+use App\Bus\Pipelines\Support\PipelineRunner;
+use App\Bus\Pipelines\Support\Step;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Closure;
 use Illuminate\Container\Container;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Commands\Assignments;
 
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Agents\Models\AgentSession;
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Bus\Contracts\CommandBus;
@@ -15,7 +16,6 @@ use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Models\AssignmentRecord;
 use App\Shell\Enums\ReceiptStatus;
 use App\Skills\Exceptions\RequestKeyConflict;
-use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;

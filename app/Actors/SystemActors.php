@@ -7,7 +7,6 @@ namespace App\Actors;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Exceptions\ActorUnavailable;
-use App\Support\ActorReference;
 
 /**
  * The one system actor, the journal itself.

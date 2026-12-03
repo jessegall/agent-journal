@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Problems\Enums;
 
+use App\Actors\ActorReference;
 use App\Problems\Contracts\ProblemChange;
 use App\Problems\ProblemPreferences;
-use App\Support\ActorReference;
 
 /**
  * What the owner does to every problem at once: show all hidden ones again.

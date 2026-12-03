@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentFocus;
 use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
 use App\States\Contracts\Work\Focusable;
-use App\Support\ActorReference;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

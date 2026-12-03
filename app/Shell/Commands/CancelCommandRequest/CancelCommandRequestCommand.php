@@ -6,8 +6,8 @@ namespace App\Shell\Commands\CancelCommandRequest;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * The actor who opened a command request, or a user, withdraws it; it stays readable as history.

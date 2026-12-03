@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks\Pipes\Answer;
 
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Inputs\ContextCompacted;
+use App\Agents\Inputs\PromptSubmitted;
+use App\Agents\Inputs\SessionStarted;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\SettledCall;
-use App\Support\Inputs\ContextCompacted;
-use App\Support\Inputs\PromptSubmitted;
-use App\Support\Inputs\SessionStarted;
 
 /**
  * Adds the settled stack's instruction, the top live state's that has one, to a fresh session start, prompt or

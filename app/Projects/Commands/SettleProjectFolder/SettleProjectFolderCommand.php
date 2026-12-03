@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Projects\Commands\SettleProjectFolder;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Data\ProjectFolderReceiptData;
-use App\Support\Command;
 
 /**
  * The queue worker settles a folder's preparation with the project manager's receipt: ready when the folder was

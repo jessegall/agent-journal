@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Access\OutputPolicy;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\CommandClassifier;
 use App\Bus\Contracts\CommandPermissionLookup;
@@ -25,8 +26,7 @@ use App\Shell\Enums\ParseOutcome;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Models\CommandRequest;
 use App\Shell\Models\EvidencePermit;
-use App\Support\ActorReference;
-use App\Support\StackTransaction;
+use App\States\StackTransaction;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
 use App\Support\Time\Data\TimingVerdict;

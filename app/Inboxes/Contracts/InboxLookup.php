@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Contracts;
 
+use App\Actors\ActorReference;
 use App\Inboxes\Data\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Support\ActorReference;
 
 /**
  * The inboxes the current actor reaches by their members, and what it may see and do in one of them; it never opens

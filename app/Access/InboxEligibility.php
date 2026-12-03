@@ -6,9 +6,9 @@ namespace App\Access;
 
 use App\Access\Models\EnvironmentUserGrant;
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Inboxes\Contracts\InboxEligibility as InboxEligibilityContract;
 use App\Messages\Enums\InboxPermission;
-use App\Support\ActorReference;
 
 /**
  * Inbox eligibility from environment grants: the owner holds every permission without one, any other user what its

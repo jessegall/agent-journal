@@ -9,7 +9,7 @@ use App\Assignments\Contracts\AssignmentCandidatesFactory;
 use App\Assignments\Enums\CandidatesInputType;
 use App\Assignments\CandidatesDescription;
 use App\Assignments\CandidatesMembers;
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use App\Support\CandidatesReference;
 
 /**

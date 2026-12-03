@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStatus;
 use Spatie\LaravelData\Dto;

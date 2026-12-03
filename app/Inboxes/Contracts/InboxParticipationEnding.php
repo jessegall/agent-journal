@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Contracts;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 
 /**
  * Ends an actor's part in the inboxes it lost the right to be in, inside the caller's transaction: each membership

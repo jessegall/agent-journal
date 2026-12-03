@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Agents\Inputs\ContextCompacted;
+use App\Agents\Inputs\FileEditRequested;
+use App\Agents\Inputs\PromptSubmitted;
+use App\Agents\Inputs\SessionEnded;
+use App\Agents\Inputs\SessionStarted;
+use App\Agents\Inputs\ShellCommandRequested;
+use App\Agents\Inputs\StopRequested;
+use App\Agents\Inputs\ToolFinished;
+use App\Agents\Inputs\ToolRequested;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Contracts\HookDecider;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\Contracts\AnswerPart;
+use App\States\Decisions\Decision;
 use App\States\Inputs\Contracts\HookHandler;
-use App\Support\Decisions\Decision;
-use App\Support\Inputs\ContextCompacted;
-use App\Support\Inputs\FileEditRequested;
-use App\Support\Inputs\PromptSubmitted;
-use App\Support\Inputs\SessionEnded;
-use App\Support\Inputs\SessionStarted;
-use App\Support\Inputs\ShellCommandRequested;
-use App\Support\Inputs\StopRequested;
-use App\Support\Inputs\ToolFinished;
-use App\Support\Inputs\ToolRequested;
 use Generator;
 use PhpOption\None;
 

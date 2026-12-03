@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Concerns;
 
-use App\Support\Bootstrappers\IncomingWorkBootstrapper;
-use App\Support\Contracts\Domains\DomainBootstrapper;
+use App\Domains\Bootstrappers\IncomingWorkBootstrapper;
+use App\Domains\Contracts\DomainBootstrapper;
 
 /**
  * Registers the domain's incoming work at boot.

@@ -6,8 +6,8 @@ namespace App\Actors\Contracts;
 
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Data\StartProfileAuthority;
+use App\Actors\ActorReference;
 use App\Actors\Exceptions\ActorContextMissing;
-use App\Support\ActorReference;
 use PhpOption\Option;
 
 /**

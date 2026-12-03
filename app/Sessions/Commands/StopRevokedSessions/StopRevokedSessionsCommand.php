@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\StopRevokedSessions;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * The journal stops every running session started from a profile revision that was retired: each records its

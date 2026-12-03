@@ -7,9 +7,9 @@ namespace App\Problems\Commands\ChangeProblem;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Bus\Command;
 use App\Problems\Contracts\ProblemChange;
 use App\Problems\Policies\ProblemPolicy;
-use App\Support\Command;
 
 /**
  * The owner fixes, auto-fixes, hides or shows again one problem they saw, or fixes or shows all at once; a replay

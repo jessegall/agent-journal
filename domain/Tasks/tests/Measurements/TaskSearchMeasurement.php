@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Measurements;
 
+use App\Actors\ActorReference;
 use App\Mcp\Support\ToolArguments;
 use App\Search\Data\SearchAnswer;
 use App\Search\Data\SearchOwner;
@@ -13,7 +14,6 @@ use App\Search\Enums\SearchStatus;
 use App\Search\Enums\SearchSurface;
 use App\Search\RecordSearch;
 use App\Search\SearchDiagnostics;
-use App\Support\ActorReference;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Illuminate\Support\Facades\DB;

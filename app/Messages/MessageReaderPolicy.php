@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Messages;
 
+use App\Actors\ActorReference;
 use App\Messages\Contracts\MessageReaderPolicy as MessageReaderPolicyContract;
 use App\Messages\Enums\ReaderAction;
-use App\Support\ActorReference;
 
 /**
  * The reader's profile or role decides what it does with a message it read; nothing about the inbox or the message

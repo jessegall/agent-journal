@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
+use App\Domains\Contracts\DomainAvailability;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 

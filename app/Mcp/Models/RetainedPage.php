@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Mcp\Models;
 
 use App\Actors\Contracts\ActorVisibility;
+use App\Agents\AgentContext;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
-use App\Support\AgentContext;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;

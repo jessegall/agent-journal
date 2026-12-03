@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Http\Navigation\Contracts\NavigationChildren;
+use App\Http\Navigation\Support\ClientOwnerAvailability;
 use App\Support\Declarations\RegisteredNavigation;
 use Illuminate\Contracts\Container\Container;
 use Psr\Log\LoggerInterface;

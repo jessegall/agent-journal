@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Assignments\Contracts;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Assignments\Exceptions\AssignmentRefused;
 use App\Assignments\Exceptions\AutoAssignmentRefused;
-use App\Support\ActorReference;
 
 /**
  * Who may read and who may change an actor's auto-assignments. Selection code never receives it.

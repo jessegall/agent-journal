@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers\Support\Storage;
 
+use App\Drivers\Concerns\ChecksStoredVersion;
 use App\Drivers\Hooks\Enums\AnswerType;
-use App\Support\Storage\ChecksStoredVersion;
 use Spatie\LaravelData\Data;
 
 /**

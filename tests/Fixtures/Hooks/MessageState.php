@@ -6,8 +6,8 @@ namespace Tests\Fixtures\Hooks;
 
 use App\States\AgentState;
 use App\States\Decisions\MessageLine;
-use App\Support\Inputs\FileEditRequested;
-use App\Support\Inputs\StopRequested;
+use App\Agents\Inputs\FileEditRequested;
+use App\Agents\Inputs\StopRequested;
 use Tests\Support\TestText;
 
 /**

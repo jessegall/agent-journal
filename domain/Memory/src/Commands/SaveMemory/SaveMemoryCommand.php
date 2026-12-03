@@ -6,7 +6,7 @@ namespace Domain\Memory\Commands\SaveMemory;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Policies\MemoryPolicy;
 use Spatie\LaravelData\Attributes\Validation\Between;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ReadShare;
 
+use App\Actors\ActorReference;
 use App\Bus\CurrentTransaction;
 use App\Records\Contracts\ShareBudget as ShareBudgetContract;
 use App\Records\Enums\ShareRelationType;
@@ -27,7 +28,6 @@ use App\Sharing\Support\SharedPageItem;
 use App\Sharing\Support\SharePlace;
 use App\Sharing\Support\ShareReadPath;
 use App\Sharing\Support\ShareRecordRegistry;
-use App\Support\ActorReference;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\RecordIdentity;
 use App\Support\ShareContentRequest;

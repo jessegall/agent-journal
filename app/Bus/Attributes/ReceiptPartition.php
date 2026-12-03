@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus\Attributes;
 
+use App\Actors\ActorReference;
 use App\Bus\Contracts\Command;
-use App\Support\ActorReference;
 use Attribute;
 
 /**

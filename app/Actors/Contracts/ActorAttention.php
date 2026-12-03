@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Actors\Contracts;
 
+use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Actors\AttentionOutcome;
-use App\Support\ActorReference;
 
 /**
  * Asks an actor to look, inside the caller's transaction: its current runtime is asked for a turn, if it runs in one. Nothing is

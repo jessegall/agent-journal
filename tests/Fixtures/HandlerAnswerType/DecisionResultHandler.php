@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\HandlerAnswerType;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Support\Decisions\Decision;
+use App\States\Decisions\Decision;
 
 final class DecisionResultHandler implements CommandHandler
 {

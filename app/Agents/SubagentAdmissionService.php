@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\PersonalInboxProvisioner;
 use App\Agents\Commands\StartSubagent\StartSubagentCommand;
 use App\Agents\Data\AdmittedSubagentPolicy;
@@ -27,7 +28,6 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Models\ProjectFolder;
 use App\Sessions\Contracts\ProfileLookup;
 use App\Sessions\Contracts\SessionPolicyReader;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 
 /**

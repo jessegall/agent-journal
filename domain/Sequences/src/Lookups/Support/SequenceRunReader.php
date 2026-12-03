@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Lookups\Support;
 
+use App\Actors\ActorReference;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\States\Data\StackTarget;
-use App\Support\ActorReference;
-use App\Support\NumberedPage;
+use App\Support\NumberedPaging;
 use Domain\Sequences\Data\SequenceRunPage;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Models\SequenceRun;
@@ -67,7 +67,7 @@ final readonly class SequenceRunReader
      */
     public function runsOf(ActorReference $follower, int $pageNumber): SequenceRunPage
     {
-        $page = new NumberedPage($pageNumber, self::RUN_PAGE_SIZE);
+        $page = new NumberedPaging($pageNumber, self::RUN_PAGE_SIZE);
         $runs = SequenceRun::query()->acrossOwners()->followedBy($follower);
         $total = $runs->clone()->count();
         $shown = $runs->orderByDesc('number')->forPage($page->number, $page->size)->get();

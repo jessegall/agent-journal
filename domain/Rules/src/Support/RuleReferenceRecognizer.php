@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Support;
 
-use App\Support\NumberedReferenceRecognizer;
+use App\Records\Numbers\NumberedReferenceRecognizer;
 
 /**
  * Recognizes a whole input that is a rule reference, such as rule 34, in any case.

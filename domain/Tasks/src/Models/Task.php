@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Models;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Assignments\CandidatesMembers;
 use App\Assignments\Contracts\Assignable;
@@ -19,7 +20,6 @@ use App\States\Contracts\Work\Focusable;
 use App\States\Engine\Enums\NoSubject;
 use App\States\References\SubjectReference;
 use App\Support\ActorNames;
-use App\Support\ActorReference;
 use App\Support\AssignmentHolder;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;

@@ -3,7 +3,7 @@
 A model method changes only its own row, and the fact of that change is raised by the same method.
 
 - A transition saves its own row, checks the save (`assertSaved`), then raises its fact (`raise`), through the
-  `App\Support\Eloquent\RaisesEvents` trait on a model that implements `App\Support\Eloquent\Contracts\EventSource`. A refused or
+  `App\Records\Concerns\RaisesEvents` trait on a model that implements `App\Support\Eloquent\Contracts\EventSource`. A refused or
   repeated transition raises nothing.
 - A model never writes another row: not another model's row, not another row of its own class, not a bulk
   `update` or `delete`. Work across rows lives in a support class or the handler, which calls each row's own method.

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Data;
 
 use App\Access\Data\AccessPolicy;
+use App\Actors\ActorReference;
 use App\States\Data\WorkReference;
-use App\Support\ActorReference;
 use Spatie\LaravelData\Dto;
 
 /**

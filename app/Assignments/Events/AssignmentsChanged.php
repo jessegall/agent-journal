@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Assignments\Events;
 
+use App\Actors\ActorReference;
 use App\Assignments\AssignmentChange;
 use App\Assignments\Enums\AssignmentReason;
 use App\Http\Navigation\Contracts\ClientUpdate;
-use App\Support\ActorReference;
 use App\Support\AssignmentResult;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Messages\Events;
 
+use App\Actors\ActorReference;
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
-use App\Support\ActorReference;
 
 /**
  * A message was sent into an inbox, as a reply to its target message when it has one.

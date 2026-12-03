@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks\CallStages;
 
+use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Contracts\RunningTools;
 use App\Agents\Models\AgentStackRow;
 use App\States\AgentStack;
 use App\States\HookAnswer;
-use App\Support\ActorReference;
 
 /**
  * A hook call with its final answer and the stack it found.

@@ -6,8 +6,8 @@ namespace App\Shell\Commands\RefuseRuleProposal;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Shell\Policies\ProcessAdministrationPolicy;
-use App\Support\Command;
 
 /**
  * A project owner refuses a proposal with a reason its author is told; the request it answered is refused too.

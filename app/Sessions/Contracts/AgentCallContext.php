@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Contracts;
 
-use App\Support\AgentContext;
+use App\Agents\AgentContext;
 use Closure;
 use PhpOption\Option;
 

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Agents\StartAgentRequest;
-use App\Support\ActorReference;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;

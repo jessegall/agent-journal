@@ -10,6 +10,7 @@ use App\Bus\Attributes\Effect;
 use App\Bus\Attributes\Entry;
 use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Bus\Command as BaseCommand;
 use App\Bus\CommandDeclarations;
 use App\Bus\CommandGrammar;
 use App\Bus\CommandName;
@@ -21,7 +22,6 @@ use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Bus\Support\Exceptions\CommandHandlerMissing;
 use App\Bus\Support\Exceptions\CommandListedTwice;
 use App\Bus\Support\Exceptions\CommandOperationListedTwice;
-use App\Support\Command as BaseCommand;
 use App\Support\Reflector;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Str;
@@ -103,7 +103,7 @@ final readonly class ReadCommandHandlers implements Pipe
         }
 
         if (! $declaration->isSubclassOf(BaseCommand::class)) {
-            throw CommandDeclarationInvalid::for($command, 'a command extends App\\Support\\Command');
+            throw CommandDeclarationInvalid::for($command, 'a command extends App\\Bus\\Command');
         }
 
         if ($declaration->implements(ShouldQueue::class)) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Inboxes\Models\InboxMember;
@@ -14,7 +15,6 @@ use App\States\Contracts\Work\AgentStacks;
 use App\States\StartPayloads\AnswerMessageStart;
 use App\States\StartPayloads\InboxReading;
 use App\States\StateBuilder;
-use App\Support\ActorReference;
 use App\Support\Time\Contracts\ServerClock;
 
 /**

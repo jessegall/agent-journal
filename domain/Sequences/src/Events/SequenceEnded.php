@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Events;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use App\Support\RecordIdentity;
 use Domain\Sequences\Contracts\ChatLineSource;
 use Domain\Sequences\Contracts\SequenceRunEvent;

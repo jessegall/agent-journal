@@ -7,7 +7,7 @@ namespace Domain\Plans\Commands\ApprovePlanReview;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Support\Command;
+use App\Bus\Command;
 use Domain\Plans\Policies\PlanPolicy;
 
 /**

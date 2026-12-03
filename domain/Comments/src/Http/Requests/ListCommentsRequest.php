@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Http\Requests;
 
 use App\Http\Requests\RecordTargetRequest;
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use App\Support\Reads\Data\PageSize;
 
 /**
@@ -28,14 +28,14 @@ final class ListCommentsRequest extends RecordTargetRequest
                 'nullable',
                 'integer',
                 'min:1',
-                'max:'.IdListPage::LARGEST_LIMIT,
+                'max:'.IdListPaging::LARGEST_LIMIT,
             ],
         ];
     }
 
-    public function page(): IdListPage
+    public function page(): IdListPaging
     {
-        return new IdListPage(
+        return new IdListPaging(
             $this->filled('after') ? $this->string('after')->lower()->toString() : null,
             PageSize::of($this->filled('per_page') ? $this->integer('per_page') : null)->rows,
         );

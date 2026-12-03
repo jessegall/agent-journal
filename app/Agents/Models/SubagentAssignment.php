@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Actors\ActorReference;
 use App\Agents\Events\SubagentAssignmentCancelled;
 use App\Agents\Events\SubagentAssignmentClosed;
 use App\Agents\Events\SubagentBriefCharged;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

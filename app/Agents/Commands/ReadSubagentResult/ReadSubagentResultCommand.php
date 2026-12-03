@@ -9,7 +9,7 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * A parent reads the result of a job it delegated: pending while the job is open, its outcome once it ended, and only

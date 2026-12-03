@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Events\MessageSent;
@@ -15,7 +16,6 @@ use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\WorkHold;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\StopHoldStart;
-use App\Support\ActorReference;
 
 /**
  * The hold a Stop, or a stop that kept failing, puts on an agent's session: while it is live no turn opens and no

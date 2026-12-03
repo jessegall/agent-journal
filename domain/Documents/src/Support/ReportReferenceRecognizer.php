@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
-use App\Support\NumberedReferenceRecognizer;
+use App\Records\Numbers\NumberedReferenceRecognizer;
 
 /**
  * Recognizes a whole input that is a report reference, such as report 104, in any case.

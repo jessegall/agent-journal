@@ -6,7 +6,7 @@ namespace Tests\Reads\Drafts;
 
 use App\Http\Drafts\Data\DraftAnswersInput;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
-use App\Support\DraftProducers;
+use App\Http\Navigation\Support\DraftProducers;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\ClientDeclarations\StubDraftProducer;
 use Tests\Support\Entries\Attributes\TestsRead;

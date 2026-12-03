@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HookMethodNames;
 
-use App\Support\Inputs\ContextCompacted;
-use App\Support\Inputs\SessionStarted;
+use App\Agents\Inputs\ContextCompacted;
+use App\Agents\Inputs\SessionStarted;
 
 /**
  * One hook method named after its input and one named otherwise; only the second is found.

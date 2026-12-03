@@ -6,8 +6,8 @@ namespace App\Processes\Commands\MarkRunsStale;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * Marks every unfinished run of a project stale after its active rules changed: an admission not yet started is

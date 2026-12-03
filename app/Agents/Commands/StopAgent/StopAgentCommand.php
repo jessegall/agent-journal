@@ -7,7 +7,7 @@ namespace App\Agents\Commands\StopAgent;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * The owner stops a running agent: its current run stops and its session ends.

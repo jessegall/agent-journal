@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Commands;
 
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Contracts\ResultReceipts;
@@ -12,7 +13,6 @@ use App\Bus\Enums\CommandEntry;
 use App\Processes\Contracts\ProcessRunLookup;
 use App\Processes\Data\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
-use App\Support\ActorReference;
 use App\Support\Exceptions\ProcessRunOfAnotherActor;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Commands\BindTaskCheck\BindTaskCheckCommand;

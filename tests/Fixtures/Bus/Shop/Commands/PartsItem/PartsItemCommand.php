@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Bus\Shop\Commands\PartsItem;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 use Tests\Fixtures\Bus\Shop\Contracts\Part;
 

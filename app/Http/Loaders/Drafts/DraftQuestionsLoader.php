@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Drafts;
 
 use App\Http\Drafts\Data\DraftQuestionsInput;
+use App\Http\Navigation\Support\DraftProducers;
 use App\Messages\Data\DraftQuestionsData;
-use App\Support\DraftProducers;
 
 /**
  * The questions of the draft producer registered for a noun; a noun with none is unavailable. No record is read.

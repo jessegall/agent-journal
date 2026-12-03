@@ -44,7 +44,7 @@ final class DocumentsEventPayloadTest extends TestCase
             [
                 'documentId' => 'string',
                 'number' => 'int',
-                'actor' => 'App\\Support\\ActorReference',
+                'actor' => 'App\\Actors\\ActorReference',
             ],
         ];
 
@@ -63,7 +63,7 @@ final class DocumentsEventPayloadTest extends TestCase
                 'documentId' => 'string',
                 'number' => 'int',
                 'draftId' => 'string',
-                'author' => 'App\\Support\\ActorReference',
+                'author' => 'App\\Actors\\ActorReference',
                 'version' => 'int',
             ],
         ];
@@ -99,7 +99,7 @@ final class DocumentsEventPayloadTest extends TestCase
             [
                 'reportId' => 'string',
                 'number' => 'int',
-                'actor' => 'App\\Support\\ActorReference',
+                'actor' => 'App\\Actors\\ActorReference',
             ],
         ];
     }

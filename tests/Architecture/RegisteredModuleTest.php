@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Support\Bootstrappers\MorphAliasesBootstrapper;
+use App\Domains\Bootstrappers\MorphAliasesBootstrapper;
 use App\Support\DomainRegistry;
 use App\Support\Exports;
 use Tests\Architecture\Support\BindingRules;

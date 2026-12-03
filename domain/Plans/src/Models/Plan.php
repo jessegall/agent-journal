@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Models;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Exceptions\AssignmentCandidatesTooLarge;
@@ -16,7 +17,6 @@ use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Contracts\Shareable;
 use App\Records\Data\ShareRelationSet;
-use App\Support\ActorReference;
 use App\Support\AssignmentHolder;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;

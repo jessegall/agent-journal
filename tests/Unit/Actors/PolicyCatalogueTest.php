@@ -10,7 +10,7 @@ use App\Access\Exceptions\ActorNotAllowed;
 use App\Access\Exceptions\GrantNotRegistered;
 use App\Access\Exceptions\PolicyDefinitionConflict;
 use App\Agents\Enums\AccessType;
-use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
+use App\Domains\Contracts\DomainAvailability;
 use App\Support\Domain;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;

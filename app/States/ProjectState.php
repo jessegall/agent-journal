@@ -6,6 +6,9 @@ namespace App\States;
 
 use App\Agents\Data\AgentText;
 use App\Agents\Enums\ProjectAccess;
+use App\Agents\Inputs\ContextCompacted;
+use App\Agents\Inputs\PromptSubmitted;
+use App\Agents\Inputs\SessionStarted;
 use App\Projects\Events\ProjectAccessChangeRequested;
 use App\Projects\Events\ProjectRemovalRequested;
 use App\States\Attributes\StateType;
@@ -15,12 +18,9 @@ use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
+use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\ProjectStart;
-use App\Support\Decisions\Decision;
-use App\Support\Inputs\ContextCompacted;
-use App\Support\Inputs\PromptSubmitted;
-use App\Support\Inputs\SessionStarted;
 
 /**
  * The project a session works in, from its first admitted turn until it leaves: it notifies the agent its folder and

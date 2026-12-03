@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\SkillDraft;
@@ -13,7 +14,6 @@ use App\Skills\Exceptions\SkillRequestReused;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRequest;
 use App\Skills\Models\SkillRevision;
-use App\Support\ActorReference;
 use Closure;
 
 /**

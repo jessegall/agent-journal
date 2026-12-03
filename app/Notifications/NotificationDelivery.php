@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Actors\ActorReference;
 use App\Notifications\Contracts\NotificationDelivery as NotificationDeliveryContract;
 use App\Notifications\Data\NotificationTarget;
 use App\Notifications\Enums\NotificationMutationType;
@@ -12,7 +13,6 @@ use App\Notifications\Models\NotificationChange;
 use App\Notifications\Models\NotificationOccurrence;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
-use App\Support\ActorReference;
 
 /**
  * Records one occurrence and one receipt for each distinct recipient, inside the caller's transaction. A replay of

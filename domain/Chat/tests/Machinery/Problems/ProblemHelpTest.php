@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Machinery\Problems;
 
 use App\Access\Contracts\JournalAdmission;
+use App\Actors\ActorReference;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Data\ProblemPicker;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\ProblemHelp;
 use App\Problems\UnavailableConversation;
-use App\Support\ActorReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Http\Request;

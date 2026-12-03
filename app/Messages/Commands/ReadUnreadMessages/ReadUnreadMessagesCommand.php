@@ -6,9 +6,9 @@ namespace App\Messages\Commands\ReadUnreadMessages;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
 use App\Messages\ShownMessages;
-use App\Support\Command;
 
 /**
  * Reads the messages of the actor's inboxes it has not read yet, oldest first, up to the limit, and records each read.

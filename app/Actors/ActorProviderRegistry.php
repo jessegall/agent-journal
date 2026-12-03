@@ -23,7 +23,6 @@ use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\States\Contracts\Work\ActorStackSessionProvider;
 use App\States\Contracts\Work\ActorStackSessions;
 use App\Support\ActorNames;
-use App\Support\ActorReference;
 use App\Support\Reflector;
 use App\Support\Registry;
 use Closure;

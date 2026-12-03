@@ -31,7 +31,7 @@ final class PlansEventPayloadTest extends TestCase
             PlanCancelled::class,
             [
                 'planId' => 'string',
-                'cancelledBy' => 'App\\Support\\ActorReference',
+                'cancelledBy' => 'App\\Actors\\ActorReference',
             ],
         ];
 
@@ -39,7 +39,7 @@ final class PlansEventPayloadTest extends TestCase
             PlanFinished::class,
             [
                 'planId' => 'string',
-                'finishedBy' => 'App\\Support\\ActorReference',
+                'finishedBy' => 'App\\Actors\\ActorReference',
             ],
         ];
 
@@ -74,7 +74,7 @@ final class PlansEventPayloadTest extends TestCase
             PlanStarted::class,
             [
                 'planId' => 'string',
-                'startedBy' => 'App\\Support\\ActorReference',
+                'startedBy' => 'App\\Actors\\ActorReference',
             ],
         ];
     }

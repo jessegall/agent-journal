@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use App\Support\ActorReference;
 use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;

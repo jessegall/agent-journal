@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use App\Support\ReadToolSearchAccess;
+use App\Search\ReadToolSearchAccess;
 use Domain\Plans\Support\Mcp\PlanReadResult;
 
 /**

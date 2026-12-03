@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Messages\Commands\FailDeliveries;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * The queue worker gives up on the messages an agent's failed run was to deliver: each still waiting shows the failure

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Problems\Data;
 
+use App\Actors\ActorReference;
 use App\Problems\Enums\ProblemSection;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use DateTimeZone;
 use Illuminate\Http\Request;

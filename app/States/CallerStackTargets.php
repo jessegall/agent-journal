@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\AgentStackRow;
 use App\States\Contracts\Work\ActorStackSessions;
 use App\States\Data\StackTarget;
-use App\Support\ActorReference;
 
 /**
  * The stacks of the acting actor, the sessions its operation is admitted to, and the open stacks of another actor's

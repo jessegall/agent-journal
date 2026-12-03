@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks\WorkStates;
 
 use App\States\AgentState;
-use App\Support\Decisions\Decision;
-use App\Support\Inputs\FileEditRequested;
+use App\States\Decisions\Decision;
+use App\Agents\Inputs\FileEditRequested;
 use Tests\Support\TestText;
 
 /**

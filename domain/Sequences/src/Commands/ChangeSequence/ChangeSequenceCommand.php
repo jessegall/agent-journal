@@ -6,7 +6,7 @@ namespace Domain\Sequences\Commands\ChangeSequence;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Domain\Sequences\Data\SequenceStep;
 use Domain\Sequences\Policies\SequencePolicy;
 

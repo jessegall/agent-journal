@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
+use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Notifications\Commands\MarkNotificationRead\MarkNotificationReadCommand;
-use App\Support\ActorReference;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

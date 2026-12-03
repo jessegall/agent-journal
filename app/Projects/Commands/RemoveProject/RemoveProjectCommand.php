@@ -6,8 +6,8 @@ namespace App\Projects\Commands\RemoveProject;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Projects\Policies\ConnectionsPolicy;
-use App\Support\Command;
 
 /**
  * The owner removes an exported project while no agent works in it: its folder leaves the projects agents may use,

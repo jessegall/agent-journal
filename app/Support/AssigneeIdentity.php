@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Support\Concerns\ComparesTypeAndId;
 

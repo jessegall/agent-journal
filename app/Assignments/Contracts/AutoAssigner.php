@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Assignments\Contracts;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use App\Support\OrderedRecordIds;
 use App\Support\RecordIdentity;
 

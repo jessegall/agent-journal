@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Data;
 
-use App\Support\NumberedPage;
+use App\Support\NumberedPaging;
 use Domain\Sequences\Models\SequenceRun;
 use Spatie\LaravelData\Dto;
 
@@ -18,7 +18,7 @@ final class SequenceRunPage extends Dto
      */
     public function __construct(
         public readonly array $runs,
-        public readonly NumberedPage $page,
+        public readonly NumberedPaging $page,
         public readonly int $total,
     ) {}
 

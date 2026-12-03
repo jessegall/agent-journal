@@ -6,8 +6,8 @@ namespace Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\ActorReference;
-use App\Support\Command;
+use App\Actors\ActorReference;
+use App\Bus\Command;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 
 /**

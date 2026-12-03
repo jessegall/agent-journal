@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Events\PhaseProgressRecorded;
 use Domain\Plans\Events\PhaseRevisionAdvanced;

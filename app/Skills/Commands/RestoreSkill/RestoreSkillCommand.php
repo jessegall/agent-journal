@@ -6,9 +6,9 @@ namespace App\Skills\Commands\RestoreSkill;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Policies\SkillAuthoringPolicy;
-use App\Support\Command;
 
 /**
  * A user restores an earlier revision's content as a new revision, checked against today's rules; history stays.

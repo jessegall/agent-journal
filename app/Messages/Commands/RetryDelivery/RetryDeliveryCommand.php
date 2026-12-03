@@ -6,8 +6,8 @@ namespace App\Messages\Commands\RetryDelivery;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
-use App\Support\Command;
 
 /**
  * The sender of a message whose delivery failed queues it again: its failure and reason are cleared, and it waits for

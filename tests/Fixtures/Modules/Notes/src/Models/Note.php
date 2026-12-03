@@ -13,7 +13,7 @@ use App\Support\Eloquent\BelongsToOneActor;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use App\Support\RecordIdentity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;

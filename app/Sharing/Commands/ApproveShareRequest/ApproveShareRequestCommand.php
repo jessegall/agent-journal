@@ -7,9 +7,9 @@ namespace App\Sharing\Commands\ApproveShareRequest;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Command;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Support\ShareSummary;
-use App\Support\Command;
 
 /**
  * The owner approves an agent's proposal from a fresh preview of the same record, for a number of minutes: the

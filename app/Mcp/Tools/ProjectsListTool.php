@@ -13,7 +13,7 @@ use App\Mcp\Support\Continuation;
 use App\Mcp\Support\Continuations;
 use App\Mcp\Support\ToolArguments;
 use App\Projects\ProjectCatalogue;
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -45,7 +45,7 @@ final class ProjectsListTool extends JournalReadTool
     {
         return [
             'after_id' => $this->optionalRecordIdArgument($schema),
-            'limit' => $this->wholeNumberArgument($schema, IdListPage::LARGEST_LIMIT),
+            'limit' => $this->wholeNumberArgument($schema, IdListPaging::LARGEST_LIMIT),
             'continuation' => $schema->string(),
         ];
     }
@@ -57,7 +57,7 @@ final class ProjectsListTool extends JournalReadTool
         $filters = $cursor === null
             ? [
                 'after_id' => $arguments->optionalText('after_id'),
-                'limit' => $arguments->positiveIntegerOr('limit', self::DEFAULT_LIMIT, IdListPage::LARGEST_LIMIT),
+                'limit' => $arguments->positiveIntegerOr('limit', self::DEFAULT_LIMIT, IdListPaging::LARGEST_LIMIT),
             ]
             : $this->continuations->open($cursor, $this->name(), 'projects')->filters;
 

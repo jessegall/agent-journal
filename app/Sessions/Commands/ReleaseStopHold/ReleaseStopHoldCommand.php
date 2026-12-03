@@ -7,7 +7,7 @@ namespace App\Sessions\Commands\ReleaseStopHold;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * The owner releases one exact hold of an agent's running session, named by its id, so the agent may stop again with

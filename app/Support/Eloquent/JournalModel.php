@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent;
 
+use App\Records\Concerns\RaisesEvents;
 use App\Support\Eloquent\Contracts\EventSource;
 use Illuminate\Database\Eloquent\Model;
 

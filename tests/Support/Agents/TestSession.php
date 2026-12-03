@@ -6,6 +6,9 @@ namespace Tests\Support\Agents;
 
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
+use App\Agents\Inputs\ContextCompacted;
+use App\Agents\Inputs\SessionStarted;
+use App\Agents\Inputs\ToolFinished;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ToolOutcome;
@@ -14,12 +17,9 @@ use App\Drivers\Inputs\Data\CompactionDetails;
 use App\Drivers\Inputs\Data\SessionStartDetails;
 use App\Sessions\SessionTokens;
 use App\States\Data\StackTarget;
-use App\Support\Inputs\ContextCompacted;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
 use App\Support\Inputs\Data\ToolResult;
-use App\Support\Inputs\SessionStarted;
-use App\Support\Inputs\ToolFinished;
 use Carbon\CarbonImmutable;
 use Tests\Support\Seeding\TestJournal;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Requests\Concerns;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use App\Support\Exceptions\InvalidActorText;
 
 /**

@@ -6,11 +6,11 @@ namespace App\Access\Models;
 
 use App\Access\Concerns\GrantedInEnvironment;
 use App\Access\Events\EnvironmentUserGrantRevoked;
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Enums\InboxPermission;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

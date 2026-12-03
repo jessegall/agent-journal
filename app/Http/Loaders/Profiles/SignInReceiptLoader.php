@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Profiles;
 
 use App\Accounts\Data\SignInReceiptData;
+use App\Accounts\Lookups\SignInReceiptLookup;
 use App\Profiles\Data\SignInReceiptInput;
-use App\Support\SignInReceiptLookup;
 
 /**
  * What became of the owner's own sign-in start under a request key: the receipt is read for the sign-in this caller

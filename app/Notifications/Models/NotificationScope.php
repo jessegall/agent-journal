@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications\Models;
 
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Events\NotificationsChanged;
@@ -12,7 +13,6 @@ use App\Messages\Events\NotificationsMarkAllAdvanced;
 use App\Messages\Events\NotificationsMarkAllFinished;
 use App\Messages\Events\NotificationsMarkAllStarted;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

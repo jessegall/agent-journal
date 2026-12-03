@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Domain\Tasks\Contracts\TaskWaitLookup;
 use Domain\Tasks\Data\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStartWaitEnd;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Bus\Command;
 use App\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
 use App\Http\Pages\Resolver;
 use App\States\AgentState;
-use App\Support\Command;
 use App\Support\Reflector;
 use Illuminate\Console\Command as ArtisanCommand;
 use Illuminate\Database\Eloquent\Model;
@@ -132,7 +132,7 @@ enum FolderType: string
             self::Exceptions => 'an exception',
             self::Listeners => 'a listener (it has a handle method)',
             self::Providers => 'a service provider',
-            self::Commands => 'a command (a final readonly class extending App\Support\Command)',
+            self::Commands => 'a command (a final readonly class extending App\Bus\Command)',
             self::Handlers => 'a handler (a final class with a public handle method)',
             self::CommandMiddleware => 'a command middleware (it implements CommandMiddleware)',
             self::ArtisanCommands => 'an Artisan command (it extends Illuminate\Console\Command)',

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\SupportHelperFaults;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Support holds only passive helpers that others use: no subject's seam, no class acting for a subject, no exception
@@ -33,5 +35,18 @@ final class SupportHelpersTest extends TestCase
             self::FIXTURE_NAMESPACE.'\\Support\\InvoiceListener',
             self::FIXTURE_NAMESPACE.'\\Support\\InvoiceTotals',
         ], $named);
+    }
+
+    #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+    public function test_support_holds_only_passive_helpers(): void
+    {
+        $faults = SupportHelperFaults::in(
+            app_path('Support'),
+            'App\\Support',
+            [app_path(), ...DomainFiles::domainCode()],
+            ['App', 'Domain'],
+        );
+
+        $this->assertNoResults($faults, implode("\n", $faults));
     }
 }

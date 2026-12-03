@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Providers;
 
+use App\Agents\AgentContext;
 use App\Agents\Contracts\Domains\JournalToolNames;
 use App\Mcp\Console\ContractSnapshotCommand;
 use App\Mcp\Contracts\Continuations as ContinuationsContract;
@@ -18,7 +19,6 @@ use App\Mcp\Support\McpCall;
 use App\Mcp\Support\McpCatalogue;
 use App\Mcp\Support\NumberedPages;
 use App\Mcp\Support\TextFields;
-use App\Support\AgentContext;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;

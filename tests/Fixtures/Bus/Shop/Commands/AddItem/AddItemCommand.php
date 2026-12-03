@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Bus\Shop\Commands\AddItem;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RepeatableRead;
-use App\Support\Command;
+use App\Bus\Command;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 use Tests\Fixtures\Bus\Shop\Enums\ItemSize;
 

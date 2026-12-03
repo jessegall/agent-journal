@@ -7,10 +7,10 @@ namespace App\Sessions\Commands\CertifyStopCheck;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Bus\Contracts\AgentStackCommand;
 use App\Sessions\Data\StopIdentity;
 use App\States\Data\StackTarget;
-use App\Support\Command;
 
 /**
  * Certifies the work of a stop whose attempt passed its stop conditions.

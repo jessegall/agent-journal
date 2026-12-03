@@ -12,7 +12,6 @@ use App\Actors\Contracts\ActorRunner;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\Exceptions\ActorContextMissing;
-use App\Support\ActorReference;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 use PhpOption\None;

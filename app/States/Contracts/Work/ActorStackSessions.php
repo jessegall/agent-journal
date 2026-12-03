@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Contracts\Work;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 
 /**
  * The session stacks the operation of whoever acts in this request must be admitted to, from its type's provider.

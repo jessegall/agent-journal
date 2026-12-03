@@ -13,8 +13,8 @@ use App\Bus\Exceptions\HandlerAnswerRefused;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\ContextLine;
+use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
-use App\Support\Decisions\Decision;
 use Throwable;
 
 /**

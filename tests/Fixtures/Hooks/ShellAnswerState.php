@@ -8,7 +8,7 @@ use App\Bus\Contracts\Command;
 use App\States\Contracts\Events\Event;
 use App\States\AgentState;
 use App\States\Decisions\Contracts\AnswerPart;
-use App\Support\Inputs\ShellCommandRequested;
+use App\Agents\Inputs\ShellCommandRequested;
 use Closure;
 use Generator;
 

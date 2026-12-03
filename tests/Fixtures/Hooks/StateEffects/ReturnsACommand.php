@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Hooks\StateEffects;
 
 use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\States\AgentState;
-use App\Support\Inputs\StopRequested;
+use App\Agents\Inputs\StopRequested;
 use App\Support\RecordIdentity;
 
 /**
