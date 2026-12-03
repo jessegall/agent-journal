@@ -35,7 +35,7 @@ final class ProjectExportRowData extends Data
     {
         $diagnostic = ProjectFolderDiagnostic::sentenceFor($folder?->diagnostic);
 
-        $name = $folder === null ? basename($export->hostPath) : $folder->project->label;
+        $name = self::nameOf($export, $folder);
 
         return new self(
             $export->id,
@@ -56,5 +56,17 @@ final class ProjectExportRowData extends Data
         $name = basename($export->hostPath);
 
         return new self($export->id, $name, $export->hostPath, null, null, null, false);
+    }
+
+    /**
+     * A folder's project names it; a folder that is no project yet is named for the last part of its path.
+     */
+    private static function nameOf(ProjectExport $export, ProjectFolder|null $folder): string
+    {
+        if ($folder === null) {
+            return basename($export->hostPath);
+        }
+
+        return $folder->project->label;
     }
 }

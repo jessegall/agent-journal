@@ -120,7 +120,9 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
     {
         $provider = IntegrationProvider::Github;
 
-        return self::query()->ownedBy($owner)->of($provider)->firstOr(fn () => throw IntegrationNotConnected::of($provider));
+        $accounts = self::query()->ownedBy($owner)->of($provider);
+
+        return $accounts->firstOr(fn () => throw IntegrationNotConnected::of($provider));
     }
 
     // ----------[ Scopes ]----------
