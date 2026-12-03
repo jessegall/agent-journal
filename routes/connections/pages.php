@@ -15,7 +15,7 @@ use App\Http\Controllers\Connections\RemoveProjectController;
 use App\Http\Controllers\Connections\RemoveProjectWorktreeController;
 use App\Http\Navigation\DeclaredPages;
 use App\Projects\ConnectionsOwnerCheck;
-use App\Projects\Support\FolderReportCode;
+use App\Support\Handover\OneTimeCode;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
@@ -51,7 +51,7 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
 
 // A folder's one line fetches its script by its one-time code, the only name it is served under.
 Route::get('{code}.sh', FolderReportScriptController::class)
-    ->where('code', FolderReportCode::PATTERN)
+    ->where('code', OneTimeCode::PATTERN)
     ->name('connections.projects.folder-script')
     ->middleware('throttle:30,1');
 

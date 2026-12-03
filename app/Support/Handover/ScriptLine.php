@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Projects\Support;
+namespace App\Support\Handover;
 
 /**
- * The one line the owner runs in a folder to add it: it fetches the folder script named by its one-time code and
- * runs it.
+ * The one line the owner runs on a computer: it fetches the script named by its one-time code and runs it.
  */
-final readonly class FolderReportLine
+final readonly class ScriptLine
 {
     public static function for(string $scriptAddress): string
     {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Connections;
 
 use App\Projects\Models\ProjectExportAttempt;
-use App\Projects\Support\FolderReportCode;
+use App\Support\Handover\OneTimeCode;
 use App\Projects\Support\FolderReportScript;
 use Illuminate\Http\Response;
 use SensitiveParameter;
@@ -19,7 +19,7 @@ final readonly class FolderReportScriptController
     public function __invoke(
         #[SensitiveParameter]
         string $code,
-        FolderReportCode $codes,
+        OneTimeCode $codes,
         FolderReportScript $script,
     ): Response {
         if (! ProjectExportAttempt::isWaitingFor($codes->digestOf($code))) {

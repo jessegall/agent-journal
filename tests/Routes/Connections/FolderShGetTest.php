@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Connections;
 
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
-use App\Projects\Support\FolderReportCode;
+use App\Support\Handover\OneTimeCode;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\RouteCall;
@@ -47,7 +47,7 @@ final class FolderShGetTest extends RouteEntryTestCase
 
     private function issueRequestFor(string $code): void
     {
-        $digest = $this->app->make(FolderReportCode::class)->digestOf($code);
+        $digest = $this->app->make(OneTimeCode::class)->digestOf($code);
         $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand($digest, null));
     }
 }

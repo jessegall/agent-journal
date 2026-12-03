@@ -10,7 +10,7 @@ use App\Bus\Enums\CommandEntry;
 use App\Http\Requests\Connections\RecordProjectExportPathRequest;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Support\FolderReportCode;
+use App\Support\Handover\OneTimeCode;
 use Illuminate\Http\Response;
 
 /**
@@ -23,7 +23,7 @@ final readonly class RecordProjectExportPathController
     public function __invoke(
         RecordProjectExportPathRequest $request,
         JournalCommands $dispatchers,
-        FolderReportCode $codes,
+        OneTimeCode $codes,
     ): Response {
         $digest = $codes->digestOf($request->code());
         $report = new RecordProjectExportPathCommand($digest, $request->path(), $request->hostMachineName());

@@ -9,8 +9,8 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Connections\IssueProjectExportAttemptRequest;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Projects\Models\ProjectExportAttempt;
-use App\Projects\Support\FolderReportCode;
-use App\Projects\Support\FolderReportLine;
+use App\Support\Handover\OneTimeCode;
+use App\Support\Handover\ScriptLine;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +25,7 @@ final readonly class IssueProjectExportAttemptController
     public function __invoke(
         IssueProjectExportAttemptRequest $request,
         CommandBus $commands,
-        FolderReportCode $codes,
+        OneTimeCode $codes,
         UrlGenerator $urls,
     ): JsonResponse {
         $code = $codes->make();
@@ -33,7 +33,7 @@ final readonly class IssueProjectExportAttemptController
         $attemptId = $commands->run(new IssueProjectExportAttemptCommand($digest, $request->folderName()));
         $scriptAddress = $urls->route('connections.projects.folder-script', ['code' => $code]);
         $expiresAt = CarbonImmutable::now()->addMinutes(ProjectExportAttempt::MINUTE_LIMIT)->toIso8601String();
-        $codeLine = FolderReportLine::for($scriptAddress);
+        $codeLine = ScriptLine::for($scriptAddress);
 
         return new JsonResponse(
             ['attemptId' => $attemptId, 'codeLine' => $codeLine, 'expiresAt' => $expiresAt],

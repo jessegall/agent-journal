@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace App\Projects\Support;
+namespace App\Support\Handover;
 
 use Illuminate\Container\Attributes\Config;
 use SensitiveParameter;
 
 /**
- * The one-time code a folder's script reports with: fresh random bytes per request, of which the journal keeps only a
- * keyed digest, so a stored row never holds a code that could be replayed.
+ * The one-time code a script fetched by one line hands something to the journal with: fresh random bytes per request,
+ * of which the journal keeps only a keyed digest, so a stored row never holds a code that could be replayed.
  */
-final readonly class FolderReportCode
+final readonly class OneTimeCode
 {
     /**
-     * A code as it appears in its folder script's address: 32 random bytes in base64url, unpadded.
+     * A code as it appears in its script's address: 32 random bytes in base64url, unpadded.
      */
     public const string PATTERN = '[A-Za-z0-9_-]{43}';
 
     /**
      * Keeps the codes' digests apart from every other use of the application key.
      */
-    private const string PURPOSE = 'project-export-attempt';
+    private const string PURPOSE = 'one-time-code';
 
     public function __construct(
         #[Config('app.key'), SensitiveParameter]
