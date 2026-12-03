@@ -200,20 +200,21 @@ final readonly class ChatWindowReader
             ChatMessage $row,
         ) use ($names, $events, $viewer, $readIds, $readByOthers, $questions): ChatEntryData {
             $author = $row->author;
+            $resource = $row->asResource();
 
             $fields = [
-                'id' => $row->id,
-                'type' => $row->type,
-                'groupNumber' => $row->group_number,
+                'id' => $resource->id,
+                'type' => $resource->type,
+                'groupNumber' => $resource->groupNumber,
                 'author' => $author->text(),
                 'authorLabel' => $names->nameOf($author),
-                'createdAt' => $row->created_at,
+                'createdAt' => $resource->createdAt,
                 ...$this->sourceFieldsOf($row, $viewer, $readIds, $readByOthers, $questions),
             ];
 
-            $event = $events[$row->id] ?? null;
+            $event = $events[$resource->id] ?? null;
 
-            if ($row->type === ChatMessageType::Event && $event !== null) {
+            if ($resource->type === ChatMessageType::Event && $event !== null) {
                 $fields['event'] = $event;
             }
 
