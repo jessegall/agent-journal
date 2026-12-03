@@ -69,7 +69,28 @@ final readonly class FrameRecord
      */
     public function hasSameValuesAs(self $other): bool
     {
-        return $this->values === $other->values;
+        return self::orderedValues($this->values) === self::orderedValues($other->values);
+    }
+
+    /**
+     * JSON objects can change key order when stored. Lists keep their order and values keep their types.
+     *
+     * @param  array<array-key, mixed>  $values
+     * @return array<array-key, mixed>
+     */
+    private static function orderedValues(array $values): array
+    {
+        if (! array_is_list($values)) {
+            ksort($values, SORT_STRING);
+        }
+
+        foreach ($values as $key => $value) {
+            if (is_array($value)) {
+                $values[$key] = self::orderedValues($value);
+            }
+        }
+
+        return $values;
     }
 
     /**

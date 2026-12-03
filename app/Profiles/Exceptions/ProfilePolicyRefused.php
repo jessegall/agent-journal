@@ -23,6 +23,11 @@ final class ProfilePolicyRefused extends InvalidArgumentException implements Com
         );
     }
 
+    public static function dispatchConflict(ProfileKey $key): self
+    {
+        return new self("Profile {$key} has conflicting subagent dispatch settings: native subagents need journal subagents, and journal subagents cannot be on while the dispatch command is refused.");
+    }
+
     public static function protectedArea(ProfileKey $key): self
     {
         return new self("Profile {$key} grants access to a protected resource, which no policy grants.");

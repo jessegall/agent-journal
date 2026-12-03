@@ -14,7 +14,7 @@ use App\Scripts\Dtos\ScriptLiteral;
 use App\Scripts\Exceptions\ScriptSyntaxError;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedParameter;
-use App\Support\Reflection\Reflector;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use BackedEnum;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
@@ -35,7 +35,7 @@ final readonly class ScriptDispatch
         )~x
         REGEX;
 
-    public function __construct(private ScriptCatalogue $catalogue) {}
+    public function __construct(private ScriptCatalogue $catalogue, private ReflectorFactory $reflectors) {}
 
     public function parse(ScriptLine $line): DispatchOperand
     {
@@ -87,7 +87,7 @@ final readonly class ScriptDispatch
     public function validate(DispatchOperand $call, string $input, ScriptRange $range): void
     {
         $parameters = $this->parameters($call, $range);
-        $fields = ScriptCatalogue::fieldTypes($input);
+        $fields = $this->catalogue->fieldTypes($input);
         $supplied = [];
 
         foreach ($call->arguments as $argument) {
@@ -103,7 +103,7 @@ final readonly class ScriptDispatch
             $path = implode('.', $argument->path);
             $field = $fields[$path] ?? throw self::invalid($range);
 
-            if (! self::acceptsInputType($parameter->type()->getOrElse(null), $field->name(), $field->allowsNull)) {
+            if (! $this->isInputTypeAccepted($parameter->type()->getOrElse(null), $field->name(), $field->allowsNull)) {
                 throw self::invalid($range);
             }
         }
@@ -148,7 +148,7 @@ final readonly class ScriptDispatch
             DiagnosticCode::UnknownCommand, $range, "Unknown command {$call->command}.",
         );
 
-        $class = Reflector::of($command);
+        $class = $this->reflectors->make($command);
         $constructor = $class->constructor();
         $parameters = [];
 
@@ -174,7 +174,7 @@ final readonly class ScriptDispatch
         }
 
         foreach ($type->classNames() as $class) {
-            $declaration = Reflector::of($class);
+            $declaration = $this->reflectors->make($class);
 
             if ($declaration->isEnum() && (is_string($value) || is_int($value))) {
                 foreach ($declaration->cases() as $case) {
@@ -194,24 +194,24 @@ final readonly class ScriptDispatch
         throw self::invalid($range);
     }
 
-    private static function acceptsInputType(DeclaredType|null $type, string $given, bool $nullable): bool
+    private function isInputTypeAccepted(DeclaredType|null $type, string $given, bool $allowsNull): bool
     {
         if ($type === null) {
             return true;
         }
 
-        if ($nullable && ! $type->allowsNull) {
+        if ($allowsNull && ! $type->allowsNull) {
             return false;
         }
 
         if (! $type->isNamed()) {
-            return array_any($type->members, fn (DeclaredType $member) => self::acceptsInputType($member, $given, false));
+            return array_any($type->members, fn (DeclaredType $member) => $this->isInputTypeAccepted($member, $given, false));
         }
 
         $name = $type->name();
 
         return $name === $given || $name === 'mixed' || ($given === 'null' && $type->allowsNull)
-            || ($name === 'float' && $given === 'int') || (! $type->isBuiltin() && Reflector::extendsType($given, $name));
+            || ($name === 'float' && $given === 'int') || (! $type->isBuiltin() && $this->reflectors->is($given, $name));
     }
 
     private static function invalid(ScriptRange $range): ScriptSyntaxError

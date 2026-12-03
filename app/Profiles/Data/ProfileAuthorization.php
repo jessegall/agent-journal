@@ -9,6 +9,10 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\AccessDecision;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Access\Exceptions\GrantNotRegistered;
+use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
+use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Agents\Policies\AgentPolicy;
+use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Agents\Data\AgentText;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
@@ -34,6 +38,9 @@ final class ProfileAuthorization extends Data
      * @param  list<PolicyGrant>  $grants
      * @param  list<class-string<Command<mixed>>>  $refusedCommands
      * @param  list<ScopedRead>  $reads  the named reads the profile holds, each for one target or every target
+     * @param  bool|null  $mayDispatchSubagents  whether its agents dispatch journal subagents; none on a revision made
+     *                                           before the setting, which keeps the right its grants give
+     * @param  bool  $mayDispatchNativeSubagents  whether its agents may start their driver's own subagents
      */
     public function __construct(
         public readonly AuthorizationType $type,
@@ -42,6 +49,8 @@ final class ProfileAuthorization extends Data
         public readonly array $refusedCommands = [],
         #[DataCollectionOf(ScopedRead::class)]
         public readonly array $reads = [],
+        public readonly bool|null $mayDispatchSubagents = null,
+        public readonly bool $mayDispatchNativeSubagents = false,
     ) {}
 
     /**
@@ -65,7 +74,7 @@ final class ProfileAuthorization extends Data
             fn (PolicyGrant $held) => $this->isNotRefused($held, $refused),
         );
 
-        return new self($this->type, array_values($kept), $this->refusedCommands, $this->reads);
+        return clone ($this, ['grants' => array_values($kept)]);
     }
 
     /**
@@ -78,6 +87,43 @@ final class ProfileAuthorization extends Data
         $refused = array_values(array_unique([...$this->refusedCommands, ...$commands]));
 
         return clone ($this, ['refusedCommands' => $refused]);
+    }
+
+    /**
+     * These rights with the profile's subagent settings: native dispatch needs journal dispatch, and journal dispatch
+     * set on is refused beside an outright refusal of the dispatch command.
+     *
+     * @throws ProfilePolicyRefused
+     */
+    public function withDispatch(ProfileKey $key, bool|null $journal, bool $native): self
+    {
+        $authorization = clone ($this, ['mayDispatchSubagents' => $journal, 'mayDispatchNativeSubagents' => $native]);
+
+        if ($journal === true && in_array(DispatchSubagentCommand::class, $this->refusedCommands, true)) {
+            throw ProfilePolicyRefused::dispatchConflict($key);
+        }
+
+        if ($native && ! $authorization->permitsJournalDispatch()) {
+            throw ProfilePolicyRefused::dispatchConflict($key);
+        }
+
+        return $authorization;
+    }
+
+    /**
+     * Whether its agents may dispatch journal subagents: as set, else as its grants admit the dispatch command.
+     */
+    public function permitsJournalDispatch(): bool
+    {
+        return $this->mayDispatchSubagents ?? $this->admitsCreating(DispatchSubagentCommand::class);
+    }
+
+    /**
+     * Whether its agents may start another agent directly: never once journal dispatch is set off.
+     */
+    public function permitsDirectStart(): bool
+    {
+        return $this->mayDispatchSubagents !== false && $this->admitsCreating(StartAgentCommand::class);
     }
 
     /**
@@ -180,6 +226,10 @@ final class ProfileAuthorization extends Data
      */
     public function contains(self $other): bool
     {
+        if (! $this->dispatchesAsMuchAs($other)) {
+            return false;
+        }
+
         if ($this->type === AuthorizationType::AllowsEverything) {
             return true;
         }
@@ -188,6 +238,33 @@ final class ProfileAuthorization extends Data
             && $this->holdsEveryGrantOf($other)
             && array_all($other->reads, $this->holdsReadOf(...))
             && $this->refusesNoMoreThan($other);
+    }
+
+    /**
+     * @param  class-string<Command<mixed>>  $command
+     */
+    private function admitsCreating(string $command): bool
+    {
+        $creating = new Authorize(AgentPolicy::class, AccessType::Create);
+
+        return $this->admits($command, $creating)->isAllowed;
+    }
+
+    /**
+     * Whether every dispatch right the other holds is held here too: dispatch rights are compared before the
+     * unrestricted shortcut, as an unrestricted profile may still have them set off.
+     */
+    private function dispatchesAsMuchAs(ProfileAuthorization $other): bool
+    {
+        if ($other->permitsJournalDispatch() && ! $this->permitsJournalDispatch()) {
+            return false;
+        }
+
+        if ($other->mayDispatchNativeSubagents && ! $this->mayDispatchNativeSubagents) {
+            return false;
+        }
+
+        return ! $other->permitsDirectStart() || $this->permitsDirectStart();
     }
 
     private function holdsScopedRead(string $name, string|null $target): bool

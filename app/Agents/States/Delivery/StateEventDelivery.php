@@ -128,7 +128,7 @@ final readonly class StateEventDelivery
             foreach ($dispatch->scriptAudience as $audience) {
                 foreach ($audience->targets as $target) {
                     if ($this->stacks->holdsScript($target)
-                        && ! array_any($targets, fn (StackTarget $already) => $already->isSameAs($target))) {
+                        && ! $this->hasTarget($targets, $target)) {
                         $targets[] = $target;
                     }
                 }
@@ -136,6 +136,12 @@ final readonly class StateEventDelivery
         }
 
         return $targets;
+    }
+
+    /** @param list<StackTarget> $targets */
+    private function hasTarget(array $targets, StackTarget $target): bool
+    {
+        return array_any($targets, fn (StackTarget $already) => $already->isSameAs($target));
     }
 
     /** @param list<StackTarget> $targets */
@@ -181,7 +187,7 @@ final readonly class StateEventDelivery
 
         foreach ($this->selector->forEvent($stackAfter, $dispatch->event) as $selection) {
             if ($selection->frame->state instanceof ScriptedMoments
-                && ! $this->scriptHears($dispatch, $target, $selection)) {
+                && ! $this->canScriptHear($dispatch, $target, $selection)) {
                 continue;
             }
 
@@ -198,16 +204,16 @@ final readonly class StateEventDelivery
             throw StackTargetRefused::forTarget($target->description());
         }
 
-        $this->engineStacks->keepValues($target, $stackAfter);
-
         foreach ($before->momentsOf($stackAfter) as $moment) {
             $listenerResults[] = StateEventResult::fromMoment($moment);
         }
 
+        $this->engineStacks->keepValues($target, $stackAfter);
+
         return new StateEventResults($target, $listenerResults);
     }
 
-    private function scriptHears(
+    private function canScriptHear(
         StateEventDispatch $dispatch,
         StackTarget $target,
         SelectedStateMethod $selection,

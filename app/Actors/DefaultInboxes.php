@@ -8,14 +8,14 @@ use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorTypes;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Support\Reflection\Reflector;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 
 /**
  * Asks the actor a reference names for its default inbox: only an actor knows which inbox is its default.
  */
 final readonly class DefaultInboxes
 {
-    public function __construct(private ActorTypes $types) {}
+    public function __construct(private ActorTypes $types, private ReflectorFactory $reflectors) {}
 
     /**
      * @throws InboxUnavailable
@@ -34,7 +34,7 @@ final readonly class DefaultInboxes
     {
         $class = $this->types->classOf($actor->actorType())->getOrThrow(InboxUnavailable::forActor($actor->id));
 
-        if (! Reflector::extendsType($class, DefaultInboxHolder::class)) {
+        if (! $this->reflectors->is($class, DefaultInboxHolder::class)) {
             throw InboxUnavailable::forActor($actor->id);
         }
 
