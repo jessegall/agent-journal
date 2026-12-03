@@ -20,7 +20,7 @@ final class ProjectAgentRow extends Data
     /**
      * The line beside an agent with no folder: it works in its own scratch folder.
      */
-    public const string SCRATCH_LINE = 'Works in scratch';
+    public const string SCRATCH_LINE = 'Works in a separate workspace';
 
     public function __construct(
         #[Ulid]

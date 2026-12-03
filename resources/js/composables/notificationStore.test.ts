@@ -88,6 +88,22 @@ describe("notificationStore", () => {
         expect(store.shown.value?.unread).toBe(1);
     });
 
+    it("keeps the snapshot while subscribed and applies the lease after losing the connection", async () => {
+        let time = 0;
+        const store = notificationStore(clientOf({}), () => time);
+
+        await store.refresh();
+        store.followConnection();
+        time = 2 * LEASE_MILLISECONDS;
+        store.checkLease();
+        expect(store.shown.value?.unread).toBe(1);
+
+        store.loseConnection();
+        time += LEASE_MILLISECONDS;
+        store.checkLease();
+        expect(store.shown.value).toBeNull();
+    });
+
     it("drops every row, count and late reply after a purge", async () => {
         let answer: (page: NotificationPage) => void = () => undefined;
         const page = vi

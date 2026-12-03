@@ -83,11 +83,10 @@ final readonly class LoaderProps
      */
     private function isOpen(RegisteredLoader $loader): bool
     {
-        if (! $this->owners->isAvailable($loader->owner) || ! $this->actors->hasActor()) {
-            return false;
-        }
-
-        if ($this->actors->authority() instanceof InboxMemberAuthority && ! $this->memberRoutes->admits($loader->key)) {
+        if (! $this->owners->isAvailable($loader->owner) || ! $this->actors->hasActor()
+            || ($this->actors->authority() instanceof InboxMemberAuthority
+                && ! $this->memberRoutes->admits($loader->key))
+        ) {
             return false;
         }
 

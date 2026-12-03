@@ -69,11 +69,7 @@ final readonly class OwnerAutoAssignmentAccess implements AutoAssignmentAccess
         ActorReference $target,
         AutoAssignmentRefused $denial,
     ): void {
-        if (! $target->isAgent()) {
-            throw $denial;
-        }
-
-        if (self::isSelf($actor, $target)) {
+        if (! $target->isAgent() || self::isSelf($actor, $target)) {
             throw $denial;
         }
 

@@ -12,6 +12,9 @@ use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Events\SessionGitStartRecorded;
+use App\Sessions\Events\SessionProjectAdmitted;
+use App\Sessions\Events\SessionProjectChanged;
+use App\Sessions\Events\SessionProjectReleased;
 use App\Sessions\Resources\SessionProjectResource;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Files\Dtos\RelativeWorkspacePath;
@@ -91,6 +94,7 @@ final class SessionProject extends JournalModel implements ReadableModel
         $this->admitted_at = CarbonImmutable::now();
         $this->released_at = null;
         $this->saveAndAssert();
+        $this->raise(new SessionProjectAdmitted($this->session_id, $this->project_id));
     }
 
     /**
@@ -103,6 +107,7 @@ final class SessionProject extends JournalModel implements ReadableModel
         $this->is_main = $isMain;
         $this->worktree = self::worktreeOf($workspace, $agentId);
         $this->saveAndAssert();
+        $this->raise(new SessionProjectChanged($this->session_id, $this->project_id));
     }
 
     /**
@@ -120,6 +125,7 @@ final class SessionProject extends JournalModel implements ReadableModel
     {
         $this->released_at = CarbonImmutable::now();
         $this->saveAndAssert();
+        $this->raise(new SessionProjectReleased($this->session_id, $this->project_id));
     }
 
     /**

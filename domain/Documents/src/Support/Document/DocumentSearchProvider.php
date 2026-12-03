@@ -113,11 +113,8 @@ final readonly class DocumentSearchProvider implements SearchProvider
         $excerpt = $location->excerptOf($body);
         $current = $location->revision === (int) $document->getAttribute('revision');
 
-        if (! $current || $words->titleTier((string) $document->getAttribute('title')) !== null) {
-            return null;
-        }
-
-        if (! $words->isFoundIn($excerpt)) {
+        if (! $current || $words->titleTier((string) $document->getAttribute('title')) !== null
+            || ! $words->isFoundIn($excerpt)) {
             return null;
         }
 

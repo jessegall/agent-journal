@@ -16,5 +16,6 @@ final readonly class CommandReceiptCompleted implements CommandReceiptEvent, She
 
     public function __construct(
         public string $receiptId,
+        public string|null $command = null,
     ) {}
 }

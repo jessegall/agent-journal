@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePage } from "@inertiajs/vue3";
 import SkeletonLines from "@library/SkeletonLines";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
@@ -7,19 +8,17 @@ import SegmentedControl from "@library/SegmentedControl";
 import Select from "@library/Select";
 import { load, LoaderCancelled, settingsRequestLog, settingsRequestLogEntry } from "@library/loaders";
 import type { RequestLogEntryData, RequestLogPageData, RequestLogPageInput, RequestLogRowData } from "@generated/types/settings";
-import { computed, onBeforeUnmount, reactive, ref, useTemplateRef, watch } from "vue";
+import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import RequestLogDetail from "./RequestLogDetail.vue";
 import { count, milliseconds, timeOfDayToTheSecond } from "@library/format";
 import { actorLabel, statusTone } from "./requestLog";
 import ReaderHeader from "@library/ReaderHeader";
 
 /**
- * The request log newest first, under one bar of filters. While live it is read again every few seconds; newer rows
+ * The request log newest first, under one bar of filters. New requests refresh the list. newer rows
  * wait behind an n new requests button while a row is open or the list is scrolled, so what you read never moves, and
  * Pause holds the view still. A row opens its request beside the table.
  */
-// A loader answer is no page prop, so usePoll cannot reread it; the log has no live event of its own.
-const REREAD_MILLISECONDS = 3_000;
 const STATUS_CLASSES = [
     { value: "all", label: "All" },
     { value: "2", label: "2xx" },
@@ -98,7 +97,7 @@ function takeNewer(answer: RequestLogPageData): void {
 }
 
 function readAgain(): void {
-    if (document.hidden || isPaused.value || page.value === null || isUnreadable.value) return;
+    if (isPaused.value || page.value === null || isUnreadable.value) return;
 
     read(null, takeNewer);
 }
@@ -127,13 +126,14 @@ function clearFilters(): void {
 }
 
 watch(filters, readAnew, { deep: true, immediate: true });
-const timer = window.setInterval(readAgain, REREAD_MILLISECONDS);
-onBeforeUnmount(() => window.clearInterval(timer));
+const currentPage = usePage();
+watch(() => currentPage.props.requestLogVersion, readAgain);
+watch(isPaused, readAgain);
 </script>
 
 <template>
     <section class="flex h-full min-h-0 flex-col" data-setting-reader="request-log">
-        <ReaderHeader title="Request log" description="Newest first. Secrets are masked and big bodies cut before they are kept."
+        <ReaderHeader title="Request log" description="Newest first. Secrets are hidden and large request bodies are shortened before saving."
             class="px-4 pt-4 pb-2">
             <template #actions>
                 <Button variant="bordered" size="sm" :pressed="isPaused" @click="isPaused = !isPaused">
@@ -182,7 +182,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
                         <template v-if="isFiltered">
                             <EmptyState
                                 title="No request matches these filters"
-                                :text="`The log holds ${count(page.total)} requests; none of them fit.`"
+                                :text="`No requests match your filters. Clear the filters to see all ${count(page.total)} requests.`"
                             >
                                 <Button variant="bordered" size="sm" @click="clearFilters">Clear filters</Button>
                             </EmptyState>

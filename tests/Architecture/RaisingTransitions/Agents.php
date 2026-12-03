@@ -7,6 +7,11 @@ declare(strict_types=1);
  * or a model (ModelRaiseCallerTest).
  */
 return [
+    'SessionProject::release',
+    'SessionProject::changeTo',
+    'SessionProject::admit',
+    'AgentProject::leave',
+    'AgentProject::keep',
     'AgentFocus::clear',
     'AgentFocus::moveTo',
     'Agent::adoptRuntime',

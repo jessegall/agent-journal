@@ -67,11 +67,8 @@ final class ShellPermissions extends Dto
      */
     public function admits(ShellClassSet $classes, array $argv): bool
     {
-        if ($this->refusedPatterns->matchesAny($argv) || $classes->sharesAnyWith($this->refused)) {
-            return false;
-        }
-
-        if (! $classes->missingFrom($this->ceiling)->isEmpty()) {
+        if ($this->refusedPatterns->matchesAny($argv) || $classes->sharesAnyWith($this->refused)
+            || ! $classes->missingFrom($this->ceiling)->isEmpty()) {
             return false;
         }
 

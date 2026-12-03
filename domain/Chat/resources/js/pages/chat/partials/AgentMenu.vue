@@ -179,8 +179,8 @@ function endSession(): void {
                         data-switch-driver
                         @click="switchDriver"
                     >
-                        <span class="text-body text-text">Switch driver</span>
-                        <small class="text-badge text-text-3">Another driver or account</small>
+                        <span class="text-body text-text">Change provider or account</span>
+                        <small class="text-badge text-text-3">Use a different sign-in or model</small>
                     </Button>
                 </div>
                 <div class="border-t border-line px-1.5 py-1">

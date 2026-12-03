@@ -99,11 +99,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
                     continue;
                 }
 
-                if ($work->prepareNextPush($this->pushes())) {
-                    continue;
-                }
-
-                if ($work->persistNextPreparedPush($this->pushes())) {
+                if ($work->prepareNextPush($this->pushes()) || $work->persistNextPreparedPush($this->pushes())) {
                     continue;
                 }
 

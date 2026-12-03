@@ -39,14 +39,8 @@ final readonly class CheckEntry implements CommandMiddleware
         $hasRefusedEntry = ! $this->entrance->admits($entry);
         $isNestedApplicationCall = $entry === CommandEntry::Application && $this->nesting->isNested();
 
-        if ($hasRefusedEntry && ! $isNestedApplicationCall) {
-            throw CommandNotRegistered::for($call->name());
-        }
-
-        if ($entry === CommandEntry::Application
-            && ! $isNestedApplicationCall
-            && ! $this->canRunApplicationCommands()
-        ) {
+        if (! $isNestedApplicationCall
+            && ($hasRefusedEntry || ($entry === CommandEntry::Application && ! $this->canRunApplicationCommands()))) {
             throw CommandNotRegistered::for($call->name());
         }
 

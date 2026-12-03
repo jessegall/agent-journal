@@ -22,7 +22,7 @@ const TIER_HELP = "A start runs the model of this tier, and any other model can 
         </template>
         <template v-else>
             <SettingGroup label="Profile">
-                <SettingRow title="Key" hint="The name an agent gives to start one of this profile.">
+                <SettingRow title="Key" hint="The name used to start an agent with this profile.">
                     <span class="font-mono" data-profile-key>{{ profile.key }}</span>
                 </SettingRow>
                 <SettingRow title="Type" hint="The kind of agent it is.">{{ profile.type }}</SettingRow>
@@ -32,7 +32,7 @@ const TIER_HELP = "A start runs the model of this tier, and any other model can 
                 <template v-if="profile.preferredDriver">
                     <SettingRow
                         title="Preferred driver"
-                        hint="The driver a start chooses first; you can still choose another."
+                        hint="The default provider for new agents. You can choose another when starting one."
                         >{{ profile.preferredDriver }}</SettingRow
                     >
                 </template>

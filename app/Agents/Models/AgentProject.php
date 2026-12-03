@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Models;
 
 use App\Agents\Dtos\AgentProjectChoice;
+use App\Agents\Events\AgentProjectKept;
+use App\Agents\Events\AgentProjectLeft;
 use App\Agents\Resources\AgentProjectResource;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
@@ -70,6 +72,7 @@ final class AgentProject extends JournalModel implements ReadableModel
         $this->mode = $choice->mode;
         $this->is_main = $isMain;
         $this->saveAndAssert();
+        $this->raise(new AgentProjectKept($this->agent_id, $this->project_id));
     }
 
     /**
@@ -77,7 +80,8 @@ final class AgentProject extends JournalModel implements ReadableModel
      */
     public function leave(): void
     {
-        $this->delete();
+        $this->deleteAndAssert();
+        $this->raise(new AgentProjectLeft($this->agent_id, $this->project_id));
     }
 
     // ----------[ Queries ]----------

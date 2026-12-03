@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Dtos;
 
+use App\Http\Enums\PageData;
 use App\Http\Events\InboxAccessEnded;
 use App\Http\Events\PageChanged;
 use App\Http\Events\ProtectedViewInvalidated;
@@ -39,6 +40,11 @@ final class LiveListeners extends Dto
             ],
             new PrivateChannel(UserChannel::nameFor($userId)),
         );
+    }
+
+    public static function forData(string $userId, PageData $data): self
+    {
+        return new self([$data->eventName()], new PrivateChannel(UserChannel::nameFor($userId)));
     }
 
     /**

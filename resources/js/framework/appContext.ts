@@ -41,7 +41,11 @@ export function useAppContext(): AppContext {
 
     return {
         installation: computed(() => page.props.installation),
-        update: computed(() => page.props.update),
+        update: computed(() => {
+            const update = page.props.update;
+
+            return update?.isAvailable ? update.current : undefined;
+        }),
         viewer: computed(() => page.props.viewer),
         drivers: computed(() => page.props.drivers),
         driverLook: (driver) => lookOf(page.props.drivers, driver),

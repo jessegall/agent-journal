@@ -6,7 +6,7 @@ import Stack from "@library/Stack";
 import type { LinkedFolderSection } from "@library/CoreTypes";
 
 /**
- * Where a project linked from another computer lives: the folder's path, its computer, and what the journal does
+ * Where a project linked from another machine lives: the folder's path, its machine, and what the journal does
  * with it.
  */
 defineProps<{ folder: LinkedFolderSection }>();

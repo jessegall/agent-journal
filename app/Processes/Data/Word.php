@@ -96,11 +96,8 @@ final class Word extends Data
      */
     private function bindSegment(WordSegment $segment, array $positional): WordSegment
     {
-        if ($segment->type !== WordSegmentType::Expansion) {
-            return $segment;
-        }
-
-        if (preg_match('/^\$\{?([1-9])\}?$/', $segment->text, $match) !== 1) {
+        if ($segment->type !== WordSegmentType::Expansion
+            || preg_match('/^\$\{?([1-9])\}?$/', $segment->text, $match) !== 1) {
             return $segment;
         }
 

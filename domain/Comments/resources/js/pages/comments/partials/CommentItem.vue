@@ -34,7 +34,7 @@ const author = computed(() =>
         </HintText>
         <SwitchItem :item="item" by="type">
             <template #record>
-                <HintText>On the whole record</HintText>
+                <HintText>On the whole item</HintText>
             </template>
             <template #text="{ item: text }">
                 <TextLink class="self-start text-small" @click="$emit('open', comment.id)">

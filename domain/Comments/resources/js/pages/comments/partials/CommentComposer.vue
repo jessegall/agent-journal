@@ -184,7 +184,7 @@ function send(): void {
         <template #before>
             <p class="text-small text-text-3" aria-live="polite">
                 <SwitchItem :item="subject" by="type">
-                    <template #record>About the whole record</template>
+                    <template #record>Comment on the whole item</template>
                     <template #text="{ item: text }">About {{ describeRange(text.range) }}</template>
                 </SwitchItem>
             </p>
@@ -206,7 +206,7 @@ function send(): void {
                 <Button variant="bordered" size="sm" @click="openSource">Choose exact text in the source</Button>
                 <Button variant="bordered" size="sm" @click="loadSections">Comment on a section</Button>
                 <template v-if="subject.type === 'text'">
-                    <Button variant="bordered" size="sm" @click="subject = { type: 'record' }">About the whole record</Button>
+                    <Button variant="bordered" size="sm" @click="subject = { type: 'record' }">Comment on the whole item</Button>
                 </template>
             </template>
         </template>

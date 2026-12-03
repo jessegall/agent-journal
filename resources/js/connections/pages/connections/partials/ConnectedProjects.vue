@@ -6,8 +6,8 @@ import LinkedFolderRow from "./LinkedFolderRow.vue";
 import ProjectIcon from "./ProjectIcon.vue";
 
 /**
- * The one list of the Projects page, as plain rows of an icon, a name and a path: each folder linked on this computer,
- * then each folder linked from another computer, then each project with no linked folder, such as the journal's own.
+ * The one list of the Projects page, as plain rows of an icon, a name and a path: each folder linked on this machine,
+ * then each folder linked from another machine, then each project with no linked folder, such as the journal's own.
  */
 const props = defineProps<{
     exports: ProjectExportRowData[];

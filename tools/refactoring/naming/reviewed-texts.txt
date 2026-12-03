@@ -4,7 +4,7 @@ ${gathered.length} new outcomes
 ${hit.title}, ${hit.locationLabel}
 ${node.line}: ${node.label}
 ${option.description} ${option.billingNote}
-, on any computer, and run this command.
+, on any machine, and run this command.
 01JPAGEREQUESTMESSAGE00000
 1 day
 1 hour
@@ -29,10 +29,15 @@ Add an account
 Add another
 Add it as a new account
 Add project
+Add to project
 Agent containers
 Agent pages
 Agents
+Agents can use this skill when needed.
+Agents cannot use this skill.
 Agents in this project
+Agents read mandatory skills before starting and use skills they have access to as needed.
+Agents read this skill before starting.
 Agents' worktrees
 All
 All caught up
@@ -44,6 +49,7 @@ All {{ total }}
 Allow one sample run of this exact line
 Always on
 Any
+Any machine
 Anywhere
 Approve proposal {{ proposal.number }}
 Approve revision {{ proposal.currentRevision }}
@@ -60,7 +66,6 @@ Cancel command
 Cancel sign-in
 Cancel start
 Cancelling the sign-in…
-Cannot load it.
 Change the last answer
 Chats
 Check and switch
@@ -71,11 +76,12 @@ Checking the sign-in with {{ driverLabel(driver) }}…
 Checking your notifications again…
 Choices
 Choose a GitHub repo
+Choose a connection method to try again.
 Choose a folder
+Choose a folder, then run the command inside it to connect it.
 Choose a project
 Choose a source
 Choose a source:
-Choose a way to make a new one-time command.
 Choose a way to sign in to continue.
 Choose again
 Choose another way
@@ -132,10 +138,11 @@ Copy the log
 Could not reach the journal for this sign-in. It keeps waiting.
 Couldn't load notifications
 Couldn't refresh notifications
-Cut where the log's body limit ends.
 Dark
 Default
-Default for new starts
+Default account for new agents
+Default effort
+Default model
 Delete
 Detail
 Diagnostics
@@ -158,7 +165,6 @@ Duration
 Each project is a folder or repository agents work in. Choose one to see its agents.
 Earlier fixes
 Edit
-Effort for new starts
 Email
 End session
 Engine
@@ -182,6 +188,7 @@ First
 Fixed for you
 Fixed public address
 Folder
+Folder not connected
 Follow the system color scheme
 For older lines, run
 From line
@@ -192,8 +199,8 @@ Gateway runtime
 General work
 GitHub did not answer. Search again to retry.
 GitHub is not available
-Give folder
 Global
+Go to Integrations
 Headers
 Health
 Hide it until it changes
@@ -226,7 +233,7 @@ Last
 Leave blank to keep the stored one
 Left to spend
 Light
-Link a folder already on this computer.
+Link a folder already on this machine.
 Link copied.
 Linked
 Linked records
@@ -235,20 +242,17 @@ Load more
 Load older
 Loading more…
 Loading notifications…
-Loads it when its work calls for it.
 Log lines
 Make default
 Make it the default once it is ready
 Making the command…
 Making the line…
 Mandatory
-Mandatory: read before it starts. Access: loaded when its work calls for it. Any other skill it cannot load.
 Mark all read
 Mark read
 Menus and lists
 Mermaid
 Method
-Model for new starts
 Module bundles waiting
 More
 More agents
@@ -258,7 +262,7 @@ Name this account
 Network
 New compared with the rule in use: {{ revision.addedClasses.join(", ") || "none" }}
 New notifications
-Newest first. Secrets are masked and big bodies cut before they are kept.
+Newest first. Secrets are hidden and large request bodies are shortened before saving.
 Newest lines
 Next
 Next step
@@ -299,7 +303,6 @@ Not shared yet
 Notable
 Nothing matches
 Nothing needs you
-Nothing this journal runs declares a setting.
 Nothing to show yet
 Notifications
 Off
@@ -311,12 +314,13 @@ On {{ folder.hostMachineName }}
 One piece of text, without spaces.
 Only a JSON answer is kept; this one was {{ entry.responseContentType ?? "empty" }}.
 Only one new {{ driverLabel(shownDriver) }} account signs in at a time. Resume this one, or cancel it and choose again.
+Only the beginning was saved because the body exceeded the size limit.
 Only the most recent lines are available here.
 Only when you ask for it.
 Open
 Open ${item.label}
 Open a terminal in
-Open a terminal in the folder you want to add, on any computer, and run this command.
+Open a terminal in the folder you want to add, on any machine, and run this command.
 Open commands
 Open folder chooser
 Open full run
@@ -361,6 +365,7 @@ Profile
 Profiles
 Projects
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
+Provider default
 Provider host
 Public address
 Question {{ step + 1 }} of {{ questions.length }}
@@ -382,7 +387,6 @@ Reading the questions
 Reading your repositories
 Reading {{ group.label }}
 Reading, sorting and small chores.
-Reads it before it starts.
 Ready
 Ready to connect
 Ready to connect on this machine
@@ -425,9 +429,9 @@ Rules it works under
 Rules not available
 Run ${props.runId}
 Run a one-time command inside the folder.
-Run one line on a computer where the ${props.service} CLI is signed in.
+Run one line on a machine where the ${props.service} CLI is signed in.
 Run outcome
-Run this in a terminal on a computer where the {{ service }} CLI is signed in. It names the login and asks once before it connects.
+Run this in a terminal on a machine where the {{ service }} CLI is signed in. It names the login and asks once before it connects.
 Run {{ run.id }}
 Run {{ sample.runId }}: {{ sample.parts.join("; ") }}
 Running
@@ -518,20 +522,16 @@ That item is no longer available.
 The address is not available.
 The agent daemon is not reporting
 The agent gets the problem, what happened and what was tried in its chat.
-The browser tells the journal its name. Run the command in the folder to report its full path.
+The default provider for new agents. You can choose another when starting one.
 The desk
 The draft is ready. Drafted by {{ draft.agent }}.
-The driver a start chooses first; you can still choose another.
-The driver's own
-The effort new starts run on this account; the driver's own when none is chosen.
 The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
 The gateway provider can see the public address and everything a share shows.
 The journal did not answer. Requests are still recorded.
 The journal's own project shows here once it is set up.
 The kind of agent it is.
 The log could not be read
-The model new starts run on this account; the driver's own when none is chosen.
-The name an agent gives to start one of this profile.
+The name used to start an agent with this profile.
 The newest requests the journal served
 The page before
 The project has no rule of its own yet.
@@ -541,11 +541,12 @@ The source holds Markdown marks (such as ** or a link) that the page shows as fo
 The states and logs are from {{ timeOfDayToTheSecond(lastObserved) }}.
 The updater is not reporting
 The updater reports the engine. Agent containers are read from the agent daemon.
+There are no settings available.
 This cannot be shown here.
-This command ended
 This driver cannot run in a container.
 This item is unavailable
 This journal
+This machine
 This profile is retired.
 This request carried no payload.
 This run was removed.
@@ -572,6 +573,8 @@ Use the dark color scheme
 Use the light color scheme
 Use these lines
 Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
+Used when starting an agent with this account. Leave blank to use the provider's default effort.
+Used when starting an agent with this account. Leave blank to use the provider's default model.
 Users
 Version control
 Version {{ version }}, lines {{ firstLine }}–{{ lastLine }}

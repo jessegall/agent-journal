@@ -44,7 +44,7 @@ let requestId = newRequestId();
  * Why Start cannot run yet, the one guard Start, every shortcut and its tooltip read; none when it can.
  */
 const notReady = computed<string | null>(() => {
-    if (startAccounts.value.length === 0) return "No driver is set up to start agents yet.";
+    if (startAccounts.value.length === 0) return "Connect an account to start an agent.";
     if (choice.choice() === null) return "Choose a signed-in account, a model and an effort.";
     if (profileKey.value === null) return "Choose the profile the agent starts on.";
 
@@ -146,7 +146,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
                 <SettingRow compact start title="Agent" class="py-2.5" data-new-chat-row="agent">
                     <template v-if="startAccounts.length === 0">
                         <p role="status" class="text-small text-text-3" data-profile-setup>
-                            No driver is set up to start agents yet.
+                            Connect an account to start an agent.
                         </p>
                     </template>
                     <template v-else-if="choice.startable.value.length === 0">

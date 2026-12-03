@@ -291,15 +291,17 @@ final readonly class MarkdownText
 
         $newLevel = self::headingLevel($replacement[0]);
 
-        if ($section->level > 0 && $newLevel === 0) {
-            $replacement = [
-                $lines[$section->firstLine - 1],
-                ...$replacement,
-            ];
-        }
+        if ($section->level > 0) {
+            if ($newLevel === 0) {
+                $replacement = [
+                    $lines[$section->firstLine - 1],
+                    ...$replacement,
+                ];
+            }
 
-        if ($section->level > 0 && $newLevel > 0 && $newLevel !== $section->level) {
-            throw SectionMissing::levelChanged($number);
+            if ($newLevel > 0 && $newLevel !== $section->level) {
+                throw SectionMissing::levelChanged($number);
+            }
         }
 
         $replaced = array_slice($lines, $section->firstLine - 1, $section->lastLine - $section->firstLine + 1);

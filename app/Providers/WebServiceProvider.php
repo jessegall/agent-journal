@@ -19,6 +19,7 @@ use App\Http\Contracts\HomeDestination;
 use App\Http\Contracts\InstalledVersion as InstalledVersionContract;
 use App\Http\Contracts\LivePageProps as LivePagePropsContract;
 use App\Http\Contracts\ProtectedViews as ProtectedViewsContract;
+use App\Http\InstallationChanges;
 use App\Http\InstallationFaults;
 use App\Http\InstalledVersion;
 use App\Http\LivePageProps;
@@ -52,6 +53,7 @@ use App\Support\PageComponents;
 use App\Support\RefusalReason;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Broadcasting\BroadcastManager;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Foundation\Application;
@@ -122,6 +124,7 @@ final class WebServiceProvider extends ServiceProvider
         );
 
         $this->renderRefusals($exceptions);
+        $this->callAfterResolving(Schedule::class, $this->scheduleInstallationRead(...));
 
         $this->loadCoreRoutes('web/web.php');
         $this->loadCoreRoutes('web/problems.php');
@@ -187,6 +190,14 @@ final class WebServiceProvider extends ServiceProvider
      * request its code, message and fields with its status. Refused input and an expired sign-in answer a JSON caller
      * the same way. The text names no class and holds no trace.
      */
+    private function scheduleInstallationRead(Schedule $schedule): void
+    {
+        $schedule->call(fn (InstallationChanges $changes) => $changes->observe())
+            ->name('observe installation changes')
+            ->everyTenSeconds()
+            ->withoutOverlapping(1);
+    }
+
     private function renderRefusals(ExceptionHandler $exceptions): void
     {
         if (! $exceptions instanceof Handler) {

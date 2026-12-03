@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, useHttp, usePoll } from "@inertiajs/vue3";
+import { router, useHttp } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import Button from "@library/Button";
 import Card from "@library/Card";
@@ -64,13 +64,6 @@ const step = computed(() => {
     return chosen.value !== null ? 2 : 1;
 });
 
-const { start: watchAttempt, stop: stopWatching } = usePoll(
-    3000,
-    { only: ["exportAttempt", "exports"], preserveErrors: true },
-    { autoStart: false, background: "pause" },
-);
-
-watch(() => isOpen.value && isWaiting.value, (waiting) => (waiting ? watchAttempt() : stopWatching()));
 watch(() => props.attempt, (attempt) => {
     if (attempt !== null && attempt.id === issued.value?.attemptId) sawAttempt.value = true;
 });
@@ -81,7 +74,6 @@ function open(): void {
 }
 
 function close(): void {
-    stopWatching();
     isOpen.value = false;
 }
 
@@ -238,8 +230,8 @@ function connectFolder(folder: ProjectExportRowData): void {
             <template v-else-if="hasEnded">
                 <CenteredState role="status" data-attempt-ended>
                     <OutcomeMark tone="quiet"><Icon name="clock" :size="18" /></OutcomeMark>
-                    <h3 class="font-semibold">This command ended</h3>
-                    <OutcomeText>Choose a way to make a new one-time command.</OutcomeText>
+                    <h3 class="font-semibold">Folder not connected</h3>
+                    <OutcomeText>Choose a connection method to try again.</OutcomeText>
                 </CenteredState>
             </template>
             <template v-else-if="issuing.processing">
@@ -252,7 +244,7 @@ function connectFolder(folder: ProjectExportRowData): void {
                 <CenteredState data-folder-chooser>
                     <OutcomeMark tone="quiet"><Icon name="folder" :size="18" /></OutcomeMark>
                     <h3 class="font-semibold">Choose the folder agents should work in</h3>
-                    <OutcomeText>The browser tells the journal its name. Run the command in the folder to report its full path.</OutcomeText>
+                    <OutcomeText>Choose a folder, then run the command inside it to connect it.</OutcomeText>
                     <Button variant="primary" data-open-folder-chooser @click="chooseFolder">Open folder chooser</Button>
                 </CenteredState>
             </template>

@@ -5,7 +5,6 @@ import { reactive } from "vue";
 import type { InstallationUpdateData } from "@library/CoreTypes";
 import InstallationUpdateBar from "./InstallationUpdateBar.vue";
 
-const { usePoll, router } = vi.hoisted(() => ({ usePoll: vi.fn(), router: { reload: vi.fn() } }));
 const props = reactive<{ update?: InstallationUpdateData; viewer: { type: string } }>({
     viewer: { type: "owner" },
 });
@@ -19,9 +18,14 @@ const building = {
 } satisfies InstallationUpdateData;
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePoll,
-    router,
-    usePage: () => ({ props }),
+    usePage: () => ({
+        props: {
+            get update() {
+                return { isAvailable: props.update !== undefined, current: props.update };
+            },
+            viewer: props.viewer,
+        },
+    }),
     Link: { template: "<a><slot /></a>" },
 }));
 
@@ -31,27 +35,12 @@ afterEach(() => {
 });
 
 describe("InstallationUpdateBar", () => {
-    it("keeps polling through a restart without an error page, and reads at once when the browser is back online", () => {
-        props.update = building;
-        mount(InstallationUpdateBar);
-
-        const read = usePoll.mock.calls.at(-1)?.[1];
-        expect(read.onHttpException()).toBe(false);
-        expect(read.onNetworkError()).toBe(false);
-
-        window.dispatchEvent(new Event("online"));
-        expect(router.reload).toHaveBeenCalledWith(expect.objectContaining({ only: ["update"] }));
-    });
-
-    it("polls only the update and retires a completed notice after ten seconds", async () => {
+    it("shows the live update and retires the completed notice", async () => {
         vi.useFakeTimers();
         vi.setSystemTime(new Date(building.startedAt));
         props.update = building;
         const view = mount(InstallationUpdateBar);
 
-        expect(usePoll).toHaveBeenCalledWith(
-            10_000, expect.objectContaining({ only: ["update"] }), expect.anything(),
-        );
         expect(view.findAll("[data-step-bar]")).toHaveLength(3);
 
         props.update = { ...building, step: "done" };

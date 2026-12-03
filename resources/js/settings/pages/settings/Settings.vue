@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, setLayoutProps, usePage } from "@inertiajs/vue3";
-import { computed, onMounted, onUnmounted, reactive, ref } from "vue";
+import { computed, onUnmounted, reactive, ref, watch } from "vue";
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import Input from "@library/Input";
@@ -64,8 +64,6 @@ const serviceStatus = computed(() => {
 });
 let reading = false;
 let active = true;
-let refreshTimer: ReturnType<typeof setInterval> | undefined;
-const READ_INTERVAL = 10_000;
 
 async function readServices(): Promise<void> {
     if (reading || !active) return;
@@ -84,15 +82,11 @@ async function readServices(): Promise<void> {
     reading = false;
 }
 
-onMounted(() => {
-    void readServices();
-    refreshTimer = setInterval(() => {
-        if (isServices.value && !document.hidden) void readServices();
-    }, READ_INTERVAL);
-});
+watch([isServices, () => page.props.servicesVersion], ([shown]) => {
+    if (shown) void readServices();
+}, { immediate: true });
 onUnmounted(() => {
     active = false;
-    clearInterval(refreshTimer);
 });
 const chosen = computed(() =>
     isDiagnostic.value ? null : (props.groups.find((group) => group.key === props.section) ?? props.groups[0] ?? null),
@@ -145,7 +139,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                 <EmptyState title="Settings are being set up" icon="settings" data-settings-setup />
             </template>
             <template v-else-if="groups.length === 0">
-                <EmptyState title="No settings" text="Nothing this journal runs declares a setting." icon="settings" />
+                <EmptyState title="No settings" text="There are no settings available." icon="settings" />
             </template>
             <template v-else>
                 <template v-for="part in sections" :key="part.label">

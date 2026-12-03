@@ -29,7 +29,7 @@ final readonly class ClaudeTokenSignIn implements PastedSignIn
             'Setup token',
             'Paste a token made with claude setup-token. Suits a server.',
             'Your Claude subscription pays for what agents use.',
-            'On a computer where you are signed in to Claude Code, run claude setup-token in a terminal and copy the token it prints.',
+            'On a machine where you are signed in to Claude Code, run claude setup-token in a terminal and copy the token it prints.',
         );
     }
 

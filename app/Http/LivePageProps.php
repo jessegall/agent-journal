@@ -9,6 +9,7 @@ use App\Actors\Resolvers\CurrentUserResolver;
 use App\Http\Attributes\Live;
 use App\Http\Contracts\LivePageProps as LivePagePropsContract;
 use App\Http\Dtos\LiveListeners;
+use App\Http\Enums\PageData;
 use Closure;
 use Inertia\LiveProp;
 use Inertia\ResponseFactory;
@@ -32,6 +33,13 @@ final readonly class LivePageProps implements LivePagePropsContract
         return $this->listeners($live)
             ->map(fn (LiveListeners $listeners) => $this->inertia->live($read, $listeners->events, $listeners->channel))
             ->getOrElse($read);
+    }
+
+    public function version(PageData $data): LiveProp|Closure
+    {
+        return $this->users->resolve()
+            ->map(fn (CurrentUser $user) => $this->versionFor($user, $data))
+            ->getOrElse($this->readVersion(...));
     }
 
     /**
@@ -66,6 +74,18 @@ final readonly class LivePageProps implements LivePagePropsContract
     public function mark(SupportsLiveUpdates $prop, Live|null $live = null): SupportsLiveUpdates
     {
         return $this->listeners($live)->map(fn (LiveListeners $listeners) => $listeners->mark($prop))->getOrElse($prop);
+    }
+
+    private function versionFor(CurrentUser $user, PageData $data): LiveProp
+    {
+        $listeners = LiveListeners::forData($user->id, $data);
+
+        return $this->inertia->live($this->readVersion(...), $listeners->events, $listeners->channel);
+    }
+
+    private function readVersion(): string
+    {
+        return (string) hrtime(true);
     }
 
     /**

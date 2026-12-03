@@ -101,11 +101,9 @@ final readonly class ReadShareHandler extends SharingCommandHandler
             $relation = $this->records->relation($from->type, $hop->relation);
 
             if ($relation->type !== ShareRelationType::Linked
-                || ! ShareMember::isApprovedOverLiveLink($share, $from, $hop->target)) {
-                return false;
-            }
-
-            if (! $this->records->provider($hop->target->type)->canDisclose($hop->target)) {
+                || ! ShareMember::isApprovedOverLiveLink($share, $from, $hop->target)
+                || ! $this->records->provider($hop->target->type)->canDisclose($hop->target)
+            ) {
                 return false;
             }
 

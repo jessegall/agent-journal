@@ -81,7 +81,7 @@ final class AccountsPage extends ListPage
         return new PageNoticeData(
             Icon::Accounts,
             'Accounts',
-            'Agents run on an account. Choose one to see its sign-in and what new starts run on, or add another.',
+            'Choose an account to see its sign-in and defaults, or add another.',
         );
     }
 

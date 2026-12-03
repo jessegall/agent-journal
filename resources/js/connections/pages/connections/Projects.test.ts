@@ -30,7 +30,6 @@ vi.mock("@inertiajs/vue3", () => ({
         on: () => () => undefined,
     },
     usePage: () => pageState,
-    usePoll: () => ({ start: () => undefined, stop: () => undefined, polling: false }),
     useHttp: (data: object) => ({ ...data, post: () => Promise.resolve() }),
     useForm: (data: object) => ({ ...data, errors: {}, processing: false, post: () => undefined, reset: () => undefined }),
 }));

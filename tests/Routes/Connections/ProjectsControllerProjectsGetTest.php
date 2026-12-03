@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Connections;
 
 use App\Http\Controllers\Connections\ProjectsController;
+use App\Http\Events\PageChanged;
 use App\Http\View\Projects\LinkedFolderSection;
 use App\Http\View\Projects\ProjectAgentRow;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
@@ -79,6 +80,13 @@ final class ProjectsControllerProjectsGetTest extends GuardedRouteEntryTestCase
                 ->missing('exportAttempt.codeDigest')
                 ->where('isLocalInstallation', true)
                 ->etc(),
+        )->assertViewHas(
+            'page',
+            fn (array $page) => in_array(
+                PageChanged::NAME,
+                $page['liveProps']['exportAttempt']['listeners'][0]['events'],
+                true,
+            ),
         );
     }
 

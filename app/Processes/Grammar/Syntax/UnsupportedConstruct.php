@@ -67,14 +67,14 @@ final class UnsupportedConstruct
             true,
         );
 
-        if ($token->type->isGroupOpener()) {
-            $this->parentheses++;
+        $groupChange = match (true) {
+            $token->type->isGroupOpener() => 1,
+            $token->type->isGroupCloser() && $this->parentheses > 0 => -1,
+            default => 0,
+        };
 
-            return;
-        }
-
-        if ($token->type->isGroupCloser() && $this->parentheses > 0) {
-            $this->parentheses--;
+        if ($groupChange !== 0) {
+            $this->parentheses += $groupChange;
 
             return;
         }

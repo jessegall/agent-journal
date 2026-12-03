@@ -106,7 +106,7 @@ function giveBack(given: GivenSkill): void {
             </template>
         </SettingGroup>
         <HintText>
-            Mandatory: read before it starts. Access: loaded when its work calls for it. Any other skill it cannot load.
+            Agents read mandatory skills before starting and use skills they have access to as needed.
         </HintText>
 
         <Teleport to="body">

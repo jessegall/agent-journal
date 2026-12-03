@@ -50,10 +50,10 @@ const startDefaultHint = computed(() => {
     if (reader.hasStartDefault) return `New starts run on ${reader.startAccountLabel}, the default.`;
     if (reader.startAccountId === null) return "No account is the default, and none is signed in.";
     if (reader.startAccountId === account.value.id) {
-        return "No account is the default, so new starts run on this account, the first one signed in.";
+        return "New agents use this account because it was the first one signed in.";
     }
 
-    return `No account is the default, so new starts run on ${reader.startAccountLabel}, the first one signed in.`;
+    return `New agents use ${reader.startAccountLabel} because it was the first account signed in.`;
 });
 
 const signInHelp = computed(() => {
@@ -106,11 +106,11 @@ function removeAccount(): void {
 }
 
 const modelOptions = computed(() => [
-    { value: "", label: "The driver's own" },
+    { value: "", label: "Provider default" },
     ...choices.value.models.map((model) => ({ value: model, label: model })),
 ]);
 const effortOptions = computed(() => [
-    { value: "", label: "The driver's own" },
+    { value: "", label: "Provider default" },
     ...choices.value.efforts.map((effort) => ({ value: effort, label: effort })),
 ]);
 </script>
@@ -123,18 +123,18 @@ const effortOptions = computed(() => [
             </SettingRow>
             <template v-if="account.status === 'authenticated'">
                 <SettingRow
-                    title="Default for new starts"
+                    title="Default account for new agents"
                     :hint="startDefaultHint"
                 >
                     <Toggle
                         :model-value="account.isStartDefault"
-                        label="Default for new starts"
+                        label="Default account for new agents"
                         @update:model-value="(isDefault: boolean) => saveStartDefaults({ isDefault })"
                     />
                 </SettingRow>
                 <SettingRow
-                    title="Model for new starts"
-                    hint="The model new starts run on this account; the driver's own when none is chosen."
+                    title="Default model"
+                    hint="Used when starting an agent with this account. Leave blank to use the provider's default model."
                 >
                     <Select
                         :model-value="account.startModel ?? ''"
@@ -143,8 +143,8 @@ const effortOptions = computed(() => [
                     />
                 </SettingRow>
                 <SettingRow
-                    title="Effort for new starts"
-                    hint="The effort new starts run on this account; the driver's own when none is chosen."
+                    title="Default effort"
+                    hint="Used when starting an agent with this account. Leave blank to use the provider's default effort."
                 >
                     <Select
                         :model-value="account.startEffort ?? ''"

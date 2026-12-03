@@ -18,5 +18,6 @@ final readonly class CommandReceiptRefused implements CommandReceiptEvent, Shell
     public function __construct(
         public string $receiptId,
         public RefusalCode $code,
+        public string|null $command = null,
     ) {}
 }

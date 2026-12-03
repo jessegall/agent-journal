@@ -102,7 +102,7 @@ final class DocumentsPage extends ListPage
         return new PageNoticeData(
             Icon::Docs,
             'Documents',
-            'Documents hold what lasts, reports what was checked. Choose one to read it.',
+            'Choose a document or report to read it.',
         );
     }
 

@@ -129,7 +129,7 @@ final class ShellReceipt extends JournalModel implements ReadableModel
         $this->status = ReceiptStatus::Completed;
         $this->result = ReceiptResultData::of($reply);
         $this->saveAndAssert();
-        $this->raise(new CommandReceiptCompleted($this->id));
+        $this->raise(new CommandReceiptCompleted($this->id, $this->command));
     }
 
     /**
@@ -147,7 +147,7 @@ final class ShellReceipt extends JournalModel implements ReadableModel
         $this->refusal_message = $message;
         $this->refusal_recovery = $recovery;
         $this->saveAndAssert();
-        $this->raise(new CommandReceiptRefused($this->id, $code));
+        $this->raise(new CommandReceiptRefused($this->id, $code, $this->command));
     }
 
     // ----------[ Predicates ]----------

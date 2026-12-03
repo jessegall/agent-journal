@@ -40,12 +40,14 @@ final readonly class JoinOpenTransaction implements Pipe
     {
         $joined = $run->inIsolation($this->joinableIsolation($run));
 
-        if (! $this->currentTransaction->isActive() && ! $this->isEnlisted()) {
-            throw CommandTransactionMismatch::notEnlisted($run->name());
-        }
+        if (! $this->currentTransaction->isActive()) {
+            if (! $this->isEnlisted()) {
+                throw CommandTransactionMismatch::notEnlisted($run->name());
+            }
 
-        if (! $this->currentTransaction->isActive() && $this->isUnownedOuterTransaction()) {
-            return $this->lifecycle->runInOpen($this->database, $run->name(), fn () => $next($joined));
+            if ($this->isUnownedOuterTransaction()) {
+                return $this->lifecycle->runInOpen($this->database, $run->name(), fn () => $next($joined));
+            }
         }
 
         return $this->lifecycle->within($this->database, fn () => $this->runJoiningTransaction($run, $next, $joined));

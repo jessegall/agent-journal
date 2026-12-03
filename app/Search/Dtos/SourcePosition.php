@@ -34,11 +34,8 @@ final class SourcePosition extends Dto
         }
 
         foreach ($fields as $name => $value) {
-            if (preg_match('/^[a-z][a-z_]*$/', $name) !== 1) {
-                throw SearchValueInvalid::forPositionField($name);
-            }
-
-            if (is_string($value) && strlen($value) > self::TEXT_BYTE_LIMIT) {
+            if (preg_match('/^[a-z][a-z_]*$/', $name) !== 1
+                || (is_string($value) && strlen($value) > self::TEXT_BYTE_LIMIT)) {
                 throw SearchValueInvalid::forPositionField($name);
             }
         }

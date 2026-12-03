@@ -24,6 +24,7 @@ final readonly class ProjectsController
         'projects',
         'shown',
         'exports',
+        'exportAttempt',
         'githubAccount',
     ];
 
