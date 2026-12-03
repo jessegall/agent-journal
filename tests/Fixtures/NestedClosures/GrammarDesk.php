@@ -26,6 +26,16 @@ final class GrammarDesk
         return fn (string $class) => array_any($this->owners, fn (string $owner) => str_starts_with($class, $owner));
     }
 
+    public function looped(string $class): bool
+    {
+        return $class === '' || array_any($this->owners, fn (string $owner) => str_starts_with($class, $owner));
+    }
+
+    public function askedByName(string $class): bool
+    {
+        return $class === '' || $this->oneLevel($class);
+    }
+
     public function passedOn(): callable
     {
         return $this->mayName(...);

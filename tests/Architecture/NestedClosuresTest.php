@@ -15,12 +15,12 @@ final class NestedClosuresTest extends TestCase
 {
     private const string FIXTURE = 'tests/Fixtures/NestedClosures';
 
-    public function test_a_kept_and_a_nested_closure_are_listed_and_a_method_passed_on_and_one_level_are_not(): void
+    public function test_a_kept_a_nested_and_a_looping_closure_are_listed_and_a_method_passed_on_and_one_level_are_not(): void
     {
         preg_match_all('#NestedClosures/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 
         $this->assertSame(
-            ['GrammarDesk:19', 'GrammarDesk:26'],
+            ['GrammarDesk:19', 'GrammarDesk:26', 'GrammarDesk:31'],
             array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
         );
     }

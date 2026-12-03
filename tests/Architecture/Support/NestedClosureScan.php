@@ -7,14 +7,21 @@ namespace Tests\Architecture\Support;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
+use PhpParser\Node\Expr\BinaryOp\BooleanOr;
+use PhpParser\Node\Expr\BinaryOp\LogicalAnd;
+use PhpParser\Node\Expr\BinaryOp\LogicalOr;
+use PhpParser\Node\Expr\BooleanNot;
+use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
 /**
- * The closures of a file that read inside out: one kept in a local variable to be called or passed on later, and one
- * that holds another closure. A private method passed on as $this->method(...) takes their place.
+ * The closures of a file that read inside out: one kept in a local variable to be called or passed on later, one that
+ * holds another closure, and a loop given a closure as one side of a condition. A private method named for what it
+ * answers takes their place, passed on as $this->method(...) where a callable is needed.
  *
  * @implements FileScan<array{line: int, fault: string}>
  */
@@ -48,7 +55,35 @@ final readonly class NestedClosureScan implements FileScan
             }
         }
 
+        foreach ($finder->find($file->statements, self::isCondition(...)) as $condition) {
+            foreach ([$condition->left, $condition->right] as $side) {
+                $side = $side instanceof BooleanNot ? $side->expr : $side;
+
+                if (self::takesClosure($side)) {
+                    $results[] = ['line' => $side->getStartLine(), 'fault' => 'a loop with a closure as one side of a condition: name it as a private method'];
+                }
+            }
+        }
+
         return $results;
+    }
+
+    /**
+     * @phpstan-assert-if-true BooleanAnd|BooleanOr|LogicalAnd|LogicalOr $node
+     */
+    private static function isCondition(Node $node): bool
+    {
+        return $node instanceof BooleanAnd || $node instanceof BooleanOr || $node instanceof LogicalAnd
+            || $node instanceof LogicalOr;
+    }
+
+    /**
+     * Whether the expression is a call given a closure, such as array_any($owners, fn ...) or $tasks->contains(fn ...).
+     */
+    private static function takesClosure(Node $node): bool
+    {
+        return $node instanceof CallLike && ! $node->isFirstClassCallable()
+            && array_any($node->getArgs(), fn (Node\Arg $argument) => self::isClosure($argument->value));
     }
 
     private static function isClosure(Node $node): bool

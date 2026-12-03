@@ -67,8 +67,15 @@ final readonly class CommandDeclarations
      */
     private function mayName(CommandOwner $owner, string $class): bool
     {
-        return $owner->owns($class)
-            || array_any($this->owners, fn (CommandOwner $other) => $this->exportsTo($other, $owner, $class));
+        return $owner->owns($class) || $this->isExportedTo($owner, $class);
+    }
+
+    /**
+     * Whether any other owner exports the class to the owner.
+     */
+    private function isExportedTo(CommandOwner $owner, string $class): bool
+    {
+        return array_any($this->owners, fn (CommandOwner $other) => $this->exportsTo($other, $owner, $class));
     }
 
     /**
