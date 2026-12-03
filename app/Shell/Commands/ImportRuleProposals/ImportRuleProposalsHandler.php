@@ -41,7 +41,7 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
         $declared = $this->declarations->read($command->declarations);
 
         foreach ($declared as $declaration) {
-            $this->checks->check($declaration->proposed->rule, false);
+            $this->checks->assertProposable($declaration->proposed->rule, false);
         }
 
         $receipts = array_map(

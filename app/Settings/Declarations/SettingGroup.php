@@ -31,7 +31,7 @@ final readonly class SettingGroup implements GroupDeclaration
      */
     public static function make(string $key, string $label, array $settings, string|null $description = null): self
     {
-        SettingKey::require($key, $label);
+        SettingKey::assertValidDeclaration($key, $label);
 
         return new self($key, $label, $settings, $description);
     }

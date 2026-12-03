@@ -20,7 +20,7 @@ final class SettingKey
     /**
      * @throws SettingDeclarationInvalid
      */
-    public static function require(string $key, string $label): void
+    public static function assertValidDeclaration(string $key, string $label): void
     {
         if (! self::isValidKey($key)) {
             throw SettingDeclarationInvalid::badKey($key, self::KEY_CHARACTERS);

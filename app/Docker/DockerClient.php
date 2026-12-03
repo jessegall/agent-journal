@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Docker;
 
 use App\Docker\Contracts\DockerImage;
+use App\Docker\Data\ContainerConfig;
+use App\Docker\Data\ExecConfig;
+use App\Docker\Data\ExecStartConfig;
 use App\Docker\Dtos\BuildStep;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
-use App\Docker\Dtos\Mount;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use GuzzleHttp\Handler\CurlMultiHandler;
@@ -18,6 +20,7 @@ use GuzzleHttp\Psr7\BufferStream;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use PharData;
 
 /**
@@ -64,10 +67,25 @@ final readonly class DockerClient
             ->post('build')
             ->throw();
 
-        // The build responds with one JSON line per step; a failed step says so in its error field.
-        $lines = implode(',', explode("\n", trim($response->body())));
+        return self::stepsOf($response);
+    }
 
-        return BuildStep::collect(json_decode("[{$lines}]", true, flags: JSON_THROW_ON_ERROR));
+    /**
+     * The steps a build answered with: one JSON object per line rather than one document, so each line is decoded on
+     * its own; a failed step says so in its error field.
+     *
+     * @return list<BuildStep>
+     */
+    private static function stepsOf(Response $response): array
+    {
+        $lines = explode("\n", trim($response->body()));
+
+        return array_map(self::stepOf(...), $lines);
+    }
+
+    private static function stepOf(string $line): BuildStep
+    {
+        return BuildStep::from(json_decode($line, true, flags: JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -75,23 +93,11 @@ final readonly class DockerClient
      */
     public function createContainer(ContainerStart $start): string
     {
-        // Docker's init runs first in the container, so a stop reaches the command and its ended children are reaped.
-        $body = [
-            'Image' => $start->image,
-            'Cmd' => $start->command,
-            'Env' => self::joined($start->environment, '='),
-            'Labels' => (object) $start->labels,
-            'WorkingDir' => $start->workingFolder ?? '',
-            'HostConfig' => [
-                'Init' => true,
-                'ExtraHosts' => self::joined($start->hosts, ':'),
-                'Mounts' => array_map(fn (Mount $mount) => $mount->toEngine(), $start->mounts),
-            ],
-        ];
+        $config = ContainerConfig::fromStart($start);
 
         $response = $this->containers()
             ->withQueryParameters(['name' => $start->name])
-            ->post('create', $body)
+            ->post('create', $config)
             ->throw();
 
         return (string) $response->json('Id');
@@ -161,15 +167,9 @@ final readonly class DockerClient
      */
     public function createExec(string $containerId, ExecStart $start): string
     {
-        $body = [
-            'Cmd' => $start->command,
-            'User' => $start->user,
-            'WorkingDir' => $start->workingFolder ?? '',
-            'AttachStdout' => true,
-            'AttachStderr' => true,
-        ];
+        $config = ExecConfig::fromStart($start);
 
-        $response = $this->containers()->post("{$containerId}/exec", $body)->throw();
+        $response = $this->containers()->post("{$containerId}/exec", $config)->throw();
 
         return (string) $response->json('Id');
     }
@@ -188,7 +188,7 @@ final readonly class DockerClient
             ->async()
             ->timeout(0)
             ->withOptions(['sink' => $received])
-            ->post("{$execId}/start", ['Detach' => false, 'Tty' => false])
+            ->post("{$execId}/start", ExecStartConfig::attached())
             ->buildPromise();
 
         return new ExecOutput($transfer, $received, $exchange, $execId);
@@ -196,7 +196,7 @@ final readonly class DockerClient
 
     public function startDetachedExec(string $execId): void
     {
-        $this->exec()->post("{$execId}/start", ['Detach' => true, 'Tty' => false])->throw();
+        $this->exec()->post("{$execId}/start", ExecStartConfig::detached())->throw();
     }
 
     public function inspectExec(string $execId): ExecState
@@ -204,17 +204,6 @@ final readonly class DockerClient
         $response = $this->exec()->get("{$execId}/json")->throw();
 
         return ExecState::from($response->json());
-    }
-
-    /**
-     * Each name and its value as one line, such as NAME=value, the way the Engine API takes a list of them.
-     *
-     * @param  array<string, string>  $values
-     * @return list<string>
-     */
-    private static function joined(array $values, string $separator): array
-    {
-        return array_map(fn (string $name) => $name.$separator.$values[$name], array_keys($values));
     }
 
     /**

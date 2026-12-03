@@ -60,7 +60,8 @@ final class RunEvents implements RunEventsContract
 
     public function output(PartKey $part, OutputStream $stream, string $bytes): void
     {
-        $this->recorder->append(new CapturedChunk($this->part($part), $stream, $bytes, CarbonImmutable::now()));
+        $record = $this->part($part);
+        $this->recorder->append(new CapturedChunk($record, $stream, $bytes, CarbonImmutable::now()));
     }
 
     public function ended(PartKey $part, PartEnd $end, bool $isDrained): void
@@ -85,7 +86,8 @@ final class RunEvents implements RunEventsContract
             return;
         }
 
-        $this->part($part)->skip($controllingResult);
+        $record = $this->part($part);
+        $record->skip($controllingResult);
     }
 
     public function spawnFailed(PartKey $part, string $reason): void
@@ -94,7 +96,8 @@ final class RunEvents implements RunEventsContract
             return;
         }
 
-        $this->part($part)->failToSpawn($reason);
+        $record = $this->part($part);
+        $record->failToSpawn($reason);
     }
 
     public function stopped(PartKey $part, string $reason): void
@@ -103,7 +106,8 @@ final class RunEvents implements RunEventsContract
             return;
         }
 
-        $this->part($part)->stop($reason);
+        $record = $this->part($part);
+        $record->stop($reason);
     }
 
     public function lost(PartKey $part): void
@@ -112,7 +116,8 @@ final class RunEvents implements RunEventsContract
             return;
         }
 
-        $this->part($part)->lose();
+        $record = $this->part($part);
+        $record->lose();
     }
 
     public function staleReason(PartKey $part): string
@@ -191,7 +196,8 @@ final class RunEvents implements RunEventsContract
             return;
         }
 
-        $this->part($part)->start($host, $pid);
+        $record = $this->part($part);
+        $record->start($host, $pid);
         $this->run->recordSpawn();
     }
 

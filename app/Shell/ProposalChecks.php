@@ -21,7 +21,7 @@ final readonly class ProposalChecks
      *
      * @throws RuleProposalRefused
      */
-    public function check(ShellRule $rule, bool $isHeldForReader): void
+    public function assertProposable(ShellRule $rule, bool $isHeldForReader): void
     {
         if ($rule->scope->type !== ScopeType::Project) {
             throw RuleProposalRefused::outsideProject($rule->id);

@@ -57,7 +57,7 @@ final readonly class DecimalSetting implements Setting
         Decimal|null $maximum = null,
         string|null $description = null,
     ): self {
-        SettingKey::require($key, $label);
+        SettingKey::assertValidDeclaration($key, $label);
 
         if ($precision < 1
             || $precision > self::MOST_DIGITS

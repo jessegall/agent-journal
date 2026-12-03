@@ -40,7 +40,9 @@ final readonly class AgentDirectory implements AgentDirectoryContract
 
     public function visible(): array
     {
-        return $this->optionsOf($this->visibleQuery()->byCreatedAt()->limit(self::AGENTS_SHOWN)->get());
+        $agents = $this->visibleQuery()->byCreatedAt()->limit(self::AGENTS_SHOWN)->get();
+
+        return $this->optionsOf($agents);
     }
 
     public function visibleAmong(array $ids): array

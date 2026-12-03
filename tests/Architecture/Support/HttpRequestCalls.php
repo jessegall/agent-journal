@@ -1,0 +1,141 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\NodeFinder;
+
+/**
+ * The requests a class sends through Laravel's HTTP client: a get, post, put, patch or delete whose chain starts at
+ * the Http facade, at a property holding the client or a pending request, or at a method of the class that returns a
+ * pending request, so a collection's put or a router's post is no request.
+ */
+final readonly class HttpRequestCalls
+{
+    private const array VERBS = ['get', 'post', 'put', 'patch', 'delete', 'head'];
+
+    private const array BODY_VERBS = ['post', 'put', 'patch', 'delete'];
+
+    private const array CLIENT_TYPES = ['Factory', 'PendingRequest'];
+
+    /**
+     * @return list<MethodCall>
+     */
+    public static function in(Class_ $class): array
+    {
+        $clientProperties = self::clientPropertiesOf($class);
+        $requestMakers = self::requestMakersOf($class);
+        $requests = [];
+
+        foreach (new NodeFinder()->findInstanceOf($class->stmts, MethodCall::class) as $call) {
+            $isVerb = in_array(self::verbOf($call), self::VERBS, true);
+
+            if ($isVerb && self::startsAtClient($call->var, $clientProperties, $requestMakers)) {
+                $requests[] = $call;
+            }
+        }
+
+        return $requests;
+    }
+
+    /**
+     * The body a request sends: its second argument, for a verb that takes one.
+     */
+    public static function bodyOf(MethodCall $request): Node\Expr|null
+    {
+        return in_array(self::verbOf($request), self::BODY_VERBS, true) ? $request->getArgs()[1]->value ?? null : null;
+    }
+
+    private static function verbOf(MethodCall $call): string
+    {
+        return $call->name instanceof Node\Identifier ? strtolower($call->name->toString()) : '';
+    }
+
+    /**
+     * Whether a request chain begins at the client: each link before the verb is walked back to its start.
+     *
+     * @param  list<string>  $clientProperties
+     * @param  list<string>  $requestMakers
+     */
+    private static function startsAtClient(Node\Expr $link, array $clientProperties, array $requestMakers): bool
+    {
+        if ($link instanceof StaticCall) {
+            return $link->class instanceof Node\Name && $link->class->getLast() === 'Http';
+        }
+
+        if ($link instanceof PropertyFetch) {
+            return self::isThis($link->var) && in_array(self::nameOf($link->name), $clientProperties, true);
+        }
+
+        if (! $link instanceof MethodCall) {
+            return false;
+        }
+
+        if (self::isThis($link->var)) {
+            return in_array(self::nameOf($link->name), $requestMakers, true);
+        }
+
+        return self::startsAtClient($link->var, $clientProperties, $requestMakers);
+    }
+
+    /**
+     * The names of the class's properties typed as the HTTP client or a pending request.
+     *
+     * @return list<string>
+     */
+    private static function clientPropertiesOf(Class_ $class): array
+    {
+        $names = [];
+
+        foreach ($class->getProperties() as $property) {
+            if (self::isClientType($property->type)) {
+                $names[] = $property->props[0]->name->toString();
+            }
+        }
+
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
+            $isPromoted = $parameter->flags !== 0 && $parameter->var instanceof Variable;
+
+            if ($isPromoted && is_string($parameter->var->name) && self::isClientType($parameter->type)) {
+                $names[] = $parameter->var->name;
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * The names of the class's methods that return a pending request.
+     *
+     * @return list<string>
+     */
+    private static function requestMakersOf(Class_ $class): array
+    {
+        $makers = array_filter($class->getMethods(), fn (ClassMethod $method) => self::isClientType($method->returnType));
+
+        return array_values(array_map(fn (ClassMethod $method) => $method->name->toString(), $makers));
+    }
+
+    private static function isClientType(Node|null $type): bool
+    {
+        return $type instanceof Node\Name && in_array($type->getLast(), self::CLIENT_TYPES, true);
+    }
+
+    private static function isThis(Node\Expr $value): bool
+    {
+        return $value instanceof Variable && $value->name === 'this';
+    }
+
+    private static function nameOf(Node $name): string
+    {
+        return $name instanceof Node\Identifier ? $name->toString() : '';
+    }
+}

@@ -45,7 +45,7 @@ final readonly class StringSetting implements Setting
         int $maximumLength = self::LONGEST,
         string|null $description = null,
     ): self {
-        SettingKey::require($key, $label);
+        SettingKey::assertValidDeclaration($key, $label);
 
         if ($minimumLength < 0 || $maximumLength > self::LONGEST || $minimumLength > $maximumLength) {
             throw SettingDeclarationInvalid::badLengths($key, self::LONGEST);

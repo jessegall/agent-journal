@@ -109,7 +109,7 @@ final class ProcessesServiceProvider extends ServiceProvider
 
         $systemEntries->allow(WatchedRunReport::ENTRY, ProcessPolicy::class);
 
-        RequiredServices::check($this->app);
+        RequiredServices::assertBound($this->app);
 
         $this->callAfterResolving(
             Schedule::class,

@@ -458,7 +458,9 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      */
     public function hasEnded(): bool
     {
-        return self::areAllPartsFinal($this->parts()->limit(self::PART_LIMIT)->get());
+        $parts = $this->parts()->limit(self::PART_LIMIT)->get();
+
+        return self::areAllPartsFinal($parts);
     }
 
     /**

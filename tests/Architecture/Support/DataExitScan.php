@@ -63,7 +63,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-18';
+        return 'data-exits-20';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -258,6 +258,8 @@ final readonly class DataExitScan implements FileScan
 
         array_push($types, ...self::serializedIn($class));
 
+        $requests = HttpRequestCalls::in($class);
+
         // A value handed to a response's constructor is sent as the answer, such as new JsonResponse($inspection).
         foreach ($class->getMethods() as $method) {
             $known = self::variableTypesIn($method, self::propertyTypesOf($class), self::returnTypesOf($class));
@@ -267,6 +269,17 @@ final readonly class DataExitScan implements FileScan
                     foreach ($made->getArgs() as $argument) {
                         array_push($types, ...self::typesOf($argument->value, $known, self::propertyTypesOf($class), self::returnTypesOf($class)));
                     }
+                }
+            }
+
+            // A value handed to an HTTP request as its body is sent to the other side, such as post('create', $config).
+            $callsOfMethod = $finder->findInstanceOf([$method], MethodCall::class);
+
+            foreach ($requests as $request) {
+                $body = HttpRequestCalls::bodyOf($request);
+
+                if ($body !== null && in_array($request, $callsOfMethod, true)) {
+                    array_push($types, ...self::typesOf($body, $known, self::propertyTypesOf($class), self::returnTypesOf($class)));
                 }
             }
         }

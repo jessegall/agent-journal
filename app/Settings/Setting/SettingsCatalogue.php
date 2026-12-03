@@ -43,7 +43,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
 
     public function owner(string $owner): SettingsCatalogueData
     {
-        $this->gate->require();
+        $this->gate->assertAllowed();
 
         if (! array_key_exists($owner, $this->registry->definitions())) {
             throw SettingsOwnerUnknown::for($owner);
@@ -54,7 +54,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
 
     public function everyOwner(): array
     {
-        $this->gate->require();
+        $this->gate->assertAllowed();
         $owners = array_keys($this->registry->definitions());
         $records = SettingsRecord::findSharedRuntimeForOwners($owners);
 

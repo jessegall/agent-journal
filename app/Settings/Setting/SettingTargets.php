@@ -59,7 +59,7 @@ final readonly class SettingTargets
      */
     public function anySetting(SettingReference $reference): Setting
     {
-        $this->gate->require();
+        $this->gate->assertAllowed();
 
         return $this->registry->settingAt($reference->owner, $reference->key);
     }
@@ -73,7 +73,7 @@ final readonly class SettingTargets
      */
     public function toggleGroup(GroupReference $reference): ToggleGroup
     {
-        $this->gate->require();
+        $this->gate->assertAllowed();
         $group = $this->registry->groupAt($reference->owner, $reference->key);
 
         if ($group instanceof ToggleGroup) {

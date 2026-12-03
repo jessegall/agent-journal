@@ -49,7 +49,7 @@ final class StopConditions extends Data
         $keys = [];
 
         foreach ($conditions as $condition) {
-            self::check($condition, $keys);
+            self::assertValid($condition, $keys);
             $keys[] = $condition->key;
         }
 
@@ -86,7 +86,7 @@ final class StopConditions extends Data
      *
      * @throws StopConditionsInvalid
      */
-    private static function check(StopCondition $condition, array $keys): void
+    private static function assertValid(StopCondition $condition, array $keys): void
     {
         if (in_array($condition->key, $keys, true)) {
             throw StopConditionsInvalid::repeatedKey($condition->key);

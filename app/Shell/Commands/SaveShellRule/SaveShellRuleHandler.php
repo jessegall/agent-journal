@@ -36,7 +36,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
             throw ApprovalRefused::checkWithoutRequest($rule->id);
         }
 
-        $this->checks->check($rule, false);
+        $this->checks->assertProposable($rule, false);
         $project = $this->projects->find();
         $proposal = $this->proposals->open($project, $owner, $command->requestId, $command->proposed, null);
 

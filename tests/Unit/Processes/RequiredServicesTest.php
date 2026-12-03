@@ -21,6 +21,6 @@ final class RequiredServicesTest extends TestCase
         $this->expectException(ProcessesServiceMissing::class);
         $this->expectExceptionMessage(ShellCommandParser::class);
 
-        RequiredServices::check(new Container());
+        RequiredServices::assertBound(new Container());
     }
 }

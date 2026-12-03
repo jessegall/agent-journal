@@ -30,4 +30,33 @@ final class ContainerStart extends Dto
         public readonly array $labels = [],
         public readonly string|null $workingFolder = null,
     ) {}
+
+    /**
+     * Each environment variable as NAME=value.
+     *
+     * @return list<string>
+     */
+    public function environmentEntries(): array
+    {
+        return self::joined($this->environment, '=');
+    }
+
+    /**
+     * Each extra host as name:address.
+     *
+     * @return list<string>
+     */
+    public function hostEntries(): array
+    {
+        return self::joined($this->hosts, ':');
+    }
+
+    /**
+     * @param  array<string, string>  $values
+     * @return list<string>
+     */
+    private static function joined(array $values, string $separator): array
+    {
+        return array_map(fn (string $name) => $name.$separator.$values[$name], array_keys($values));
+    }
 }

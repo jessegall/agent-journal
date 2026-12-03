@@ -23,6 +23,7 @@ final class DataExitsTest extends TestCase
         $this->assertSame([
             'Tests\\Fixtures\\DataExits\\Data\\CartLine: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\OrderRow: Data -> Resource',
+            'Tests\\Fixtures\\DataExits\\Data\\OrderSubmission: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\OrderTotals: Data -> Dto',
             'Tests\\Fixtures\\DataExits\\Data\\Receipt: Dto -> Data',
             'Tests\\Fixtures\\DataExits\\Data\\ShelfLine: Dto -> Data',

@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Support\DecodedResponseBodyScan;
 use Tests\Architecture\Support\HandBuiltRequestScan;
+use Tests\Architecture\Support\RawRequestBodyScan;
 use Tests\Architecture\Support\RepeatedRoutePrefixScan;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Every HTTP request goes through Laravel's HTTP client, the Docker socket included: nothing opens a socket to write a
- * request it built as text, and no class writes the same route prefix twice, a method holding it as its base address.
+ * request it built as text, no class writes the same route prefix twice, a method holding it as its base address, and
+ * no body goes out as an array written in place, only as a Data object, and no response body is decoded by hand.
  */
 final class HandBuiltRequestsTest extends TestCase
 {
@@ -55,11 +58,45 @@ final class HandBuiltRequestsTest extends TestCase
         );
     }
 
+    #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+    public function test_no_request_sends_an_array_as_its_body(): void
+    {
+        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+
+        $this->assertNoResults($this->faultsIn($folders, new RawRequestBodyScan()));
+    }
+
+    public function test_an_array_body_in_place_or_in_a_variable_is_listed_and_a_data_body_is_not(): void
+    {
+        $faults = $this->faultsIn([base_path(self::FIXTURE)], new RawRequestBodyScan());
+        preg_match_all('#HandBuiltRequests/(\w+)\.php:(\d+)\t#', implode("\n", $faults), $found, PREG_SET_ORDER);
+        $places = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
+        sort($places);
+
+        $this->assertSame(['ContainerCreator:21', 'ExecStarter:28'], $places);
+    }
+
+    #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+    public function test_no_response_body_is_decoded_by_hand(): void
+    {
+        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+
+        $this->assertNoResults($this->faultsIn($folders, new DecodedResponseBodyScan()));
+    }
+
+    public function test_a_body_decoded_through_a_variable_is_listed_and_json_is_not(): void
+    {
+        $faults = $this->faultsIn([base_path(self::FIXTURE)], new DecodedResponseBodyScan());
+        preg_match_all('#HandBuiltRequests/(\w+)\.php:(\d+)\t#', implode("\n", $faults), $found, PREG_SET_ORDER);
+
+        $this->assertSame(['ContainerCreator:33'], array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found));
+    }
+
     /**
      * @param  list<string>  $folders
      * @return list<string>
      */
-    private function faultsIn(array $folders, HandBuiltRequestScan|RepeatedRoutePrefixScan $scan): array
+    private function faultsIn(array $folders, HandBuiltRequestScan|RepeatedRoutePrefixScan|RawRequestBodyScan|DecodedResponseBodyScan $scan): array
     {
         $faults = [];
 

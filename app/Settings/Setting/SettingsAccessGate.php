@@ -20,7 +20,7 @@ final readonly class SettingsAccessGate
     /**
      * @throws SettingsAccessRefused
      */
-    public function require(): void
+    public function assertAllowed(): void
     {
         if (! $this->actor->hasActor() || ! $this->access->allows($this->actor->actor())) {
             throw SettingsAccessRefused::forActor();

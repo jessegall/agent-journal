@@ -34,7 +34,7 @@ final readonly class BooleanSetting implements Setting
      */
     public static function make(string $key, string $label, bool $isDefault, string|null $description = null): self
     {
-        SettingKey::require($key, $label);
+        SettingKey::assertValidDeclaration($key, $label);
 
         return new self($key, $label, $isDefault, $description);
     }

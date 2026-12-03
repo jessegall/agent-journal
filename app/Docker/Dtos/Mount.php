@@ -34,37 +34,6 @@ final class Mount extends Dto
     }
 
     /**
-     * The mount as the Engine API's HostConfig.Mounts takes it.
-     *
-     * @return array<string, mixed>
-     */
-    public function toEngine(): array
-    {
-        return match ($this->type) {
-            MountType::Bind => [
-                'Type' => 'bind',
-                'Source' => $this->source,
-                'Target' => $this->target,
-                'ReadOnly' => $this->isReadOnly,
-                'BindOptions' => [
-                    'NonRecursive' => true,
-                ],
-            ],
-            MountType::Volume => [
-                'Type' => 'volume',
-                'Source' => $this->source,
-                'Target' => $this->target,
-                'ReadOnly' => $this->isReadOnly,
-            ],
-            MountType::Tmpfs => [
-                'Type' => 'tmpfs',
-                'Target' => $this->target,
-                'ReadOnly' => $this->isReadOnly,
-            ],
-        };
-    }
-
-    /**
      * Whether a mount Docker reports for a container is this one: the same type, source, target and access.
      *
      * @param  array<string, mixed>  $reported

@@ -37,7 +37,7 @@ final readonly class ToggleGroup implements GroupDeclaration
         array $settings,
         string|null $description = null,
     ): self {
-        SettingKey::require($key, $label);
+        SettingKey::assertValidDeclaration($key, $label);
 
         return new self($key, $label, $isDefaultEnabled, $settings, $description);
     }

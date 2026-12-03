@@ -47,7 +47,7 @@ final readonly class IntegerSetting implements Setting
         int $maximum = self::LARGEST,
         string|null $description = null,
     ): self {
-        SettingKey::require($key, $label);
+        SettingKey::assertValidDeclaration($key, $label);
 
         if ($minimum < self::SMALLEST || $maximum > self::LARGEST || $minimum > $maximum) {
             throw SettingDeclarationInvalid::badBounds($key);

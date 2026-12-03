@@ -20,11 +20,9 @@ use Tests\Support\ScanCache\FileScan;
  */
 final readonly class RepeatedRoutePrefixScan implements FileScan
 {
-    private const array REQUEST_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head'];
-
     public function key(): string
     {
-        return 'repeated-route-prefix-1';
+        return 'repeated-route-prefix-2';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -35,11 +33,11 @@ final readonly class RepeatedRoutePrefixScan implements FileScan
         foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
             $requestsByPrefix = [];
 
-            foreach ($finder->findInstanceOf($class->stmts, MethodCall::class) as $call) {
-                $prefix = self::prefixOf($call);
+            foreach (HttpRequestCalls::in($class) as $request) {
+                $prefix = self::prefixOf($request);
 
                 if ($prefix !== null) {
-                    $requestsByPrefix[$prefix][] = $call->getStartLine();
+                    $requestsByPrefix[$prefix][] = $request->getStartLine();
                 }
             }
 
@@ -57,14 +55,12 @@ final readonly class RepeatedRoutePrefixScan implements FileScan
     }
 
     /**
-     * The first path segment of a request's address, such as containers for "/containers/{$id}/start"; none for a
-     * call that is no request, an address with no path, or one that starts with a value.
+     * The first path segment of a request's address, such as containers for "/containers/{$id}/start"; none for an
+     * address with no path, or one that starts with a value.
      */
-    private static function prefixOf(MethodCall $call): string|null
+    private static function prefixOf(MethodCall $request): string|null
     {
-        $isRequest = $call->name instanceof Node\Identifier
-            && in_array(strtolower($call->name->toString()), self::REQUEST_METHODS, true);
-        $address = $isRequest ? self::addressOf($call->getArgs()[0]->value ?? null) : null;
+        $address = self::addressOf($request->getArgs()[0]->value ?? null);
 
         if ($address === null || ! str_contains($address, '/')) {
             return null;

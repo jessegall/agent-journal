@@ -60,7 +60,7 @@ final readonly class EnumSetting implements OptionSetting
         BackedEnum $default,
         string|null $description = null,
     ): self {
-        SettingKey::require($key, $label);
+        SettingKey::assertValidDeclaration($key, $label);
 
         $type = Reflector::of($enum);
 

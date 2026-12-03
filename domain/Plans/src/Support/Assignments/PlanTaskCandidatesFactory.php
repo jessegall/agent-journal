@@ -35,7 +35,10 @@ final readonly class PlanTaskCandidatesFactory implements AssignmentCandidatesFa
      */
     public function open(CandidatesReference $candidates, ActorReference $assignee): AssignmentCandidates
     {
-        return new PlanTaskCandidates(CandidatesMembers::ordered($this->plan($candidates)->candidatesTaskIds()));
+        $plan = $this->plan($candidates);
+        $members = CandidatesMembers::ordered($plan->candidatesTaskIds());
+
+        return new PlanTaskCandidates($members);
     }
 
     /**

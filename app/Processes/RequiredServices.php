@@ -28,7 +28,7 @@ final readonly class RequiredServices
     /**
      * @throws ProcessesServiceMissing
      */
-    public static function check(Container $container): void
+    public static function assertBound(Container $container): void
     {
         foreach (self::SERVICES as $service) {
             if (! $container->bound($service)) {
