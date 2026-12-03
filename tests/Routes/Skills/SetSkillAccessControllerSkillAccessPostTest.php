@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Routes\Skills;
+
+use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use App\Skills\Enums\SkillAccess;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * The owner sets what one profile's agents get of a skill, from the skill's page or the profile's.
+ */
+#[TestsRoute('POST', 'accounts.skill-access')]
+final class SetSkillAccessControllerSkillAccessPostTest extends GuardedRouteEntryTestCase
+{
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->user('Member');
+
+        return RouteCall::as(Caller::User)
+            ->parameters(['skill' => 'journal-shell', 'profile' => 'agent'])
+            ->payload(['access' => SkillAccess::Mandatory->value])
+            ->expects(SetProfileSkillAccessCommand::class, [
+                'profile' => 'agent',
+                'skill' => 'journal-shell',
+                'access' => SkillAccess::Mandatory,
+            ])
+            ->hiddenFrom('Member');
+    }
+}

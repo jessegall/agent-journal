@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Documents\Tests\Routes;
+
+use Domain\Documents\Commands\CreateReport\CreateReportCommand;
+use Domain\Documents\DocumentsDomain;
+use Domain\Documents\Http\Controllers\DocumentsController;
+use Domain\Documents\Tests\Fixtures\DocumentFixtures;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+use Tests\Support\TestProjects;
+
+/**
+ * The owner opens the library of documents and reports.
+ */
+#[TestsRoute('GET', 'documents.library')]
+final class DocumentsControllerLibraryGetTest extends GuardedRouteEntryTestCase
+{
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(DocumentsDomain::class);
+    }
+
+    public function test_the_page_lays_out_documents_and_reports_as_one_list_newest_first(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $journal->fixtures(DocumentFixtures::class)->publishedDocument('Design', 'Owner', 'The text');
+        $journal->runAs('Owner', new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjects::local()->id));
+
+        $this->actingAs($journal->ownerUser())->get(route('documents.library'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(DocumentsController::PAGE)
+                ->where('layout.total', 2)
+                ->where('layout.rows.0.label', 'report 1 · Trace')
+                ->where('layout.rows.1.label', 'doc 1 · Design')
+                ->where('layout.search.label', null)
+                ->where('layout.filters.0.isCurrent', true)
+                ->etc(),
+        );
+    }
+
+    public function test_a_search_from_outside_finds_records_by_their_text_and_says_where(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $journal->fixtures(DocumentFixtures::class)->publishedDocument('Design', 'Owner', 'The text');
+        $journal->runAs('Owner', new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjects::local()->id));
+
+        $this->actingAs($journal->ownerUser())->get(route('documents.library', ['q' => 'Found']))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->where('layout.total', 1)
+                ->where('layout.rows.0.key', 'report-1')
+                ->where('layout.rows.0.line', fn (string $line) => str_starts_with($line, 'report: '))
+                ->where('layout.search.label', null)
+                ->where('layout.search.words', 'Found')
+                ->etc(),
+        );
+    }
+
+    public function test_the_settled_filter_leaves_out_records_that_still_ask_for_attention(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $journal->fixtures(DocumentFixtures::class)->publishedDocument('Design', 'Owner', 'The text');
+
+        $this->actingAs($journal->ownerUser())->get(route('documents.library', ['filter' => 'settled']))->assertInertia(
+            fn (AssertableInertia $page) => $page->where('layout.total', 0)->etc(),
+        );
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->installProfiles();
+
+        return RouteCall::as(Caller::User);
+    }
+}

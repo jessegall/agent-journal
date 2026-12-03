@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Routes\Accounts;
+
+use App\Accounts\Commands\StartSignIn\StartSignInCommand;
+use App\Accounts\Enums\SignInMethod;
+use Illuminate\Support\Str;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\GuardedRouteEntryTestCase;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Seeding\TestJournal;
+
+/**
+ * The owner reads a running sign-in's challenge, which no cache keeps.
+ */
+#[TestsRoute('POST', 'accounts.challenge')]
+final class SignInChallengeControllerChallengePostTest extends GuardedRouteEntryTestCase
+{
+    public function test_a_sign_in_shows_no_challenge_until_its_login_prints_one_and_no_cache_keeps_it(): void
+    {
+        $this->journal->owner();
+        $attemptId = $this->journal->asOwner(new StartSignInCommand('claude', SignInMethod::ProviderToken));
+
+        $read = $this->journal->post('accounts.challenge', ['attempt' => $attemptId])->assertOk();
+
+        $this->assertSame(['address' => null, 'code' => null], $read->json());
+        $this->assertStringContainsString('no-store', (string) $read->headers->get('Cache-Control'));
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->user('Member');
+
+        return RouteCall::as(Caller::User)
+            ->parameters(['attempt' => strtolower((string) Str::ulid())])
+            ->hiddenFrom('Member');
+    }
+}

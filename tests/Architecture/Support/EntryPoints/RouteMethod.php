@@ -8,9 +8,7 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Str;
 
 /**
- * One method of a named journal route, with the namespace of its owner, core's App or a domain's, and the file its
- * entry test is written in: a domain's route drops the domain's own first name segment, a core route takes its first
- * segment as the folder, and the rest of the name in StudlyCase is followed by the method.
+ * One method of a named journal route and the test for its controller action.
  */
 final readonly class RouteMethod
 {
@@ -50,9 +48,12 @@ final readonly class RouteMethod
 
     public function testClass(): string
     {
-        $words = array_map(Str::studly(...), $this->nameWithinFolder());
+        $controller = class_basename((string) $this->route->getControllerClass());
+        $segments = explode('.', $this->name());
+        $route = count($segments) === 1 ? $segments : array_slice($segments, 1);
+        $label = implode('', array_map(Str::studly(...), $route));
 
-        return implode('', $words).Str::studly(strtolower($this->method)).'Test';
+        return $controller.$label.Str::studly(strtolower($this->method)).'Test';
     }
 
     public function isDomains(): bool
@@ -68,18 +69,5 @@ final readonly class RouteMethod
         $segments = explode('.', $this->name());
 
         return $this->isDomains() || count($segments) === 1 ? '' : Str::studly($segments[0]);
-    }
-
-    /**
-     * The name segments the class is named after: a domain's without its own first segment, a core one's without its
-     * folder.
-     *
-     * @return list<string>
-     */
-    private function nameWithinFolder(): array
-    {
-        $segments = explode('.', $this->name());
-
-        return count($segments) === 1 ? $segments : array_slice($segments, 1);
     }
 }

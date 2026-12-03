@@ -4,106 +4,114 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Drivers\Contracts\DriverAdapterRegistry;
 use Illuminate\Support\Str;
-use ReflectionAttribute;
 use ReflectionClass;
+use Tests\Architecture\Support\EntryPoints\RouteEntries;
 use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Entries\Attributes\TestsHook;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Support\Entries\Attributes\TestsRead;
+use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\ScanCache\ScanCache;
 
-/**
- * A test is named after the class it tests: an entry test is that class's name, a command's without its Command
- * suffix, plus Test; a machinery test starts with the name of an engine class it proves and may add the part it proves.
- */
-final class TestNames
+final readonly class TestNames
 {
     private const string TEST_SUFFIX = 'Test';
 
-    /**
-     * Each test class under these folders named for something other than what it tests, by its full name.
-     *
-     * @param  list<string>  $folders
-     * @return list<string>
-     */
-    public static function misnamedIn(array $folders): array
+    /** @param array<string, string> $routes */
+    private function __construct(private array $routes, private DriverAdapterRegistry $adapters) {}
+
+    public static function forEntries(RouteEntries $entries, DriverAdapterRegistry $adapters): self
     {
-        $classes = ScanCache::findings(new ClassesDeclared(), DomainFiles::in($folders));
-        $misnamed = array_values(array_filter(array_map(self::faultOf(...), $classes)));
-        sort($misnamed);
+        $routes = [];
+
+        foreach ($entries->methods() as $method) {
+            $routes[$method->entryName()] = $method->testClass();
+        }
+
+        return new self($routes, $adapters);
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return array<string, string> full test names keyed by their file
+     */
+    public function misnamedIn(array $folders): array
+    {
+        $classesByFile = ScanCache::findingsInFolders(new ClassesDeclared(), $folders);
+        $misnamed = [];
+
+        foreach ($classesByFile as $file => $classes) {
+            foreach ($classes as $class) {
+                if (! class_exists($class) || ! $this->isMisnamed(new ReflectionClass($class), $file)) {
+                    continue;
+                }
+
+                $relative = str_replace(base_path().'/', '', $file);
+                $misnamed[$relative] = $class;
+            }
+        }
+
+        asort($misnamed);
 
         return $misnamed;
     }
 
-    private static function faultOf(string $class): string|null
+    /** @param ReflectionClass<object> $type */
+    private function isMisnamed(ReflectionClass $type, string $file): bool
     {
-        if (! class_exists($class)) {
-            return null;
-        }
-
-        $type = new ReflectionClass($class);
         $name = $type->getShortName();
-        $entryName = self::entryNameOf($type);
+        $machinery = [];
 
-        if ($entryName !== null) {
-            return $name === $entryName.self::TEST_SUFFIX ? null : $class;
-        }
-
-        $subjects = array_map(self::machinerySubjectOf(...), $type->getAttributes(TestsMachinery::class));
-
-        if ($subjects === [] || self::startsWithAny($name, $subjects)) {
-            return null;
-        }
-
-        return $class;
-    }
-
-    /**
-     * The name an entry test carries before Test, from its one entry attribute.
-     *
-     * @param  ReflectionClass<object>  $type
-     */
-    private static function entryNameOf(ReflectionClass $type): string|null
-    {
         foreach ($type->getAttributes() as $attribute) {
-            $instance = $attribute->newInstance();
-            $subject = match (true) {
-                $instance instanceof TestsCommand => Str::replaceEnd('Command', '', class_basename($instance->command)),
-                $instance instanceof TestsState, $instance instanceof TestsRead,
-                $instance instanceof TestsMiddleware, $instance instanceof TestsMcpTool => class_basename($instance->entryName()),
-                default => null,
-            };
+            $entry = $attribute->newInstance();
 
-            if ($subject !== null) {
-                return $subject;
+            if ($entry instanceof TestsMachinery) {
+                $machinery[] = class_basename($entry->subject);
+
+                continue;
             }
-        }
 
-        return null;
-    }
+            $expected = $this->expectedEntryName($entry);
 
-    /**
-     * @param  ReflectionAttribute<TestsMachinery>  $attribute
-     */
-    private static function machinerySubjectOf(ReflectionAttribute $attribute): string
-    {
-        return class_basename($attribute->newInstance()->subject);
-    }
-
-    /**
-     * @param  list<string>  $subjects
-     */
-    private static function startsWithAny(string $name, array $subjects): bool
-    {
-        foreach ($subjects as $subject) {
-            if (str_starts_with($name, $subject)) {
+            if ($expected !== null && ($name !== $expected || basename($file, '.php') !== $name)) {
                 return true;
             }
         }
 
-        return false;
+        if ($machinery === []) {
+            return false;
+        }
+
+        return basename($file, '.php') !== $name
+            || ! str_ends_with($name, self::TEST_SUFFIX)
+            || ! array_any($machinery, fn (string $subject): bool => str_starts_with($name, $subject));
+    }
+
+    private function expectedEntryName(object $entry): ?string
+    {
+        return match (true) {
+            $entry instanceof TestsCommand => Str::replaceEnd('Command', '', class_basename($entry->command))
+                .self::TEST_SUFFIX,
+            $entry instanceof TestsState, $entry instanceof TestsRead,
+            $entry instanceof TestsMiddleware, $entry instanceof TestsMcpTool => class_basename($entry->entryName())
+                .self::TEST_SUFFIX,
+            $entry instanceof TestsRoute => $this->routes[$entry->entryName()] ?? null,
+            $entry instanceof TestsHook => $this->hookTestName($entry),
+            default => null,
+        };
+    }
+
+    private function hookTestName(TestsHook $hook): ?string
+    {
+        if (! $this->adapters->supports($hook->protocol)) {
+            return null;
+        }
+
+        return class_basename($this->adapters->for($hook->protocol)).$hook->moment->name.self::TEST_SUFFIX;
     }
 }

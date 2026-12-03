@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Routes;
+
+use App\Support\Files\Enums\Place;
+use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
+use Domain\Integrations\Enums\CredentialSource;
+use Domain\Integrations\Exceptions\GithubHandoverRefused;
+use Domain\Integrations\IntegrationsDomain;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Entries\RouteEntryTestCase;
+use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Seeding\TestJournal;
+
+#[TestsRoute('POST', 'integrations.github-handover')]
+final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEntryTestCase
+{
+    use UsesTemporaryPlaces;
+
+    private const string TOKEN = 'gho_clitoken';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->placeInTemporaryFolder(Place::IntegrationCredentials);
+    }
+
+    public function test_the_handed_over_login_connects_the_handovers_owner(): void
+    {
+        $journal = $this->journal->owner();
+        $journal->fixtures(IntegrationFixtures::class)->githubHandover('Owner');
+        $this->githubResponds('user.json', 200);
+
+        $this->handOver(IntegrationFixtures::HANDOVER_CODE)->assertOk();
+
+        $account = IntegrationAccount::connectedGithubOf($journal->actorCalled('Owner'));
+        $this->assertSame(['octo-owner', CredentialSource::CliHandover], [$account->login, $account->source]);
+    }
+
+    public function test_a_token_github_refuses_connects_nothing(): void
+    {
+        $journal = $this->journal->owner();
+        $journal->fixtures(IntegrationFixtures::class)->githubHandover('Owner');
+        $this->githubResponds('user-refused.json', 401);
+
+        $this->handOver(IntegrationFixtures::HANDOVER_CODE)->assertUnprocessable();
+
+        $this->assertNull(IntegrationAccount::githubOf($journal->actorCalled('Owner')));
+    }
+
+    public function test_a_code_no_handover_waits_on_is_refused_before_github_is_asked(): void
+    {
+        $this->journal->owner();
+        Http::fake();
+
+        $response = $this->handOver(IntegrationFixtures::HANDOVER_CODE)->assertUnauthorized();
+
+        $this->assertSame(GithubHandoverRefused::codeUnknown()->getMessage(), $response->getContent());
+        Http::assertNothingSent();
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(IntegrationsDomain::class);
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $journal->owner()->fixtures(IntegrationFixtures::class)->githubHandover('Owner');
+        $this->githubResponds('user.json', 200);
+
+        return RouteCall::as(Caller::Public)
+            ->headers(['Authorization' => 'Bearer '.IntegrationFixtures::HANDOVER_CODE])
+            ->payload(['token' => self::TOKEN])
+            ->expects(HandOverGithubLoginCommand::class)
+            ->reply(HandOverGithubLoginCommand::class, '01m8xmc94dngz5f91jwfys3r3n');
+    }
+
+    private function handOver(string $code): TestResponse
+    {
+        $headers = ['Authorization' => "Bearer {$code}", 'Accept' => 'application/json'];
+
+        return $this->post(route('integrations.github-handover'), ['token' => self::TOKEN], $headers);
+    }
+
+    private function githubResponds(string $recording, int $status): void
+    {
+        $response = (string) file_get_contents(dirname(__DIR__)."/Fixtures/Github/{$recording}");
+
+        Http::fake(['api.github.com/*' => Http::response($response, $status, ['Content-Type' => 'application/json'])]);
+    }
+}
