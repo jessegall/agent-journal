@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
-import type { RepositoryPageData } from "@generated/types/connections";
+import type { IntegrationsPage } from "@generated/types/integrations";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import RepositoryList from "./RepositoryList.vue";
+
+type RepositoryPageData = NonNullable<IntegrationsPage["repositories"]>;
 
 const page: RepositoryPageData = {
     repositories: [
