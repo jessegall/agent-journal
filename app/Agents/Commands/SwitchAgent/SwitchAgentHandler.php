@@ -10,12 +10,13 @@ use App\Agents\AgentStopService;
 use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Exceptions\StartRefused;
-use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Sessions\AgentSessions;
+use App\Sessions\Models\SessionSwitch;
+use App\Support\Lifecycle\AgentLocks;
 use Generator;
 
 #[AtomicChildren('The switch and its model change commit together.')]
@@ -25,6 +26,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         private DriverService $drivers,
         private AgentSessions $sessions,
         private AgentStopService $stops,
+        private AgentLocks $lifecycle,
     ) {}
 
     /**
@@ -38,7 +40,8 @@ final readonly class SwitchAgentHandler implements CommandHandler
      */
     public function handle(SwitchAgentCommand $command): Generator
     {
-        $agent = Agent::query()->findOrFail($command->agentId);
+        $agent = $this->lifecycle->lockExclusiveActive($command->agentId);
+        $this->sessions->holdChangeLock($agent->id);
         $driver = $this->drivers->get($command->driver);
         $driver->assertStartableByJournal();
         $account = Account::query()->findOrFail($command->accountId);
@@ -63,7 +66,11 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $effort = $session->effort ?? $driver->defaultEffort();
 
         if ($session !== null) {
-            $this->stops->stop($session);
+            $departing = AgentSession::findLockedForUpdate($session->id);
+            SessionSwitch::remember($departing, $driver->key(), $account->id, $command->model, $effort);
+            $this->stops->stop($departing);
+
+            return;
         }
 
         $this->sessions->start($agent, $driver->key(), $account->id, $command->model, $effort);

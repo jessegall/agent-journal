@@ -18,7 +18,14 @@ use SensitiveParameter;
  */
 final readonly class AccountLoginService
 {
+    private const string GENERATIONS = 'credential-generations';
+
     public function __construct(private Files $files, private AgentUserService $agentUser) {}
+
+    public static function generationFolder(string $attemptId): string
+    {
+        return self::GENERATIONS.'/'.$attemptId;
+    }
 
     /**
      * Writes the files the pasted secret signs the account in with into its folder, owned by the agents' user and
@@ -27,15 +34,60 @@ final readonly class AccountLoginService
     public function write(string $accountId, PastedSignIn $signIn, #[SensitiveParameter] string $secret): void
     {
         $folder = FilePath::in(Place::Accounts, $accountId);
+        $this->writeFiles($folder, $signIn->loginFilesOf($secret));
+    }
+
+    /** @param array<string, string> $loginFiles */
+    private function writeFiles(FilePath $folder, #[SensitiveParameter] array $loginFiles): void
+    {
         $owner = $this->agentUser->onVolume();
         $this->files->makeFolder($folder, Permissions::OwnerOnly);
         $this->files->changeOwner($folder, $owner);
 
-        foreach ($signIn->loginFilesOf($secret) as $name => $bytes) {
+        foreach ($loginFiles as $name => $bytes) {
             $file = $folder->child($name);
             $this->files->write($file, $bytes, Permissions::OwnerOnly);
             $this->files->changeOwner($file, $owner);
         }
+    }
+
+    /** @param array<string, string> $loginFiles */
+    public function stage(string $attemptId, #[SensitiveParameter] array $loginFiles): void
+    {
+        $root = FilePath::in(Place::Accounts, self::GENERATIONS);
+        $this->files->makeFolder($root, Permissions::PassThrough);
+
+        $this->files->locked(
+            $root->child($attemptId.'.lock'),
+            fn () => $this->writeGeneration($root, $attemptId, $loginFiles),
+        );
+    }
+
+    public function discardGeneration(string $attemptId): void
+    {
+        $root = FilePath::in(Place::Accounts, self::GENERATIONS);
+        $this->files->makeFolder($root, Permissions::PassThrough);
+        $this->files->locked($root->child($attemptId.'.lock'), function () use ($root, $attemptId): void {
+            $this->files->deleteFolder($root->child($attemptId), Depth::levels(Depth::LEVEL_LIMIT));
+            $this->files->deleteFolder($root->child($attemptId.'.writing'), Depth::levels(Depth::LEVEL_LIMIT));
+        });
+    }
+
+    private function writeGeneration(
+        FilePath $root,
+        string $attemptId,
+        #[SensitiveParameter] array $loginFiles,
+    ): void {
+        $ready = $root->child($attemptId);
+
+        if ($this->files->isFolder($ready)) {
+            return;
+        }
+
+        $draft = $root->child($attemptId.'.writing');
+        $this->files->deleteFolder($draft, Depth::levels(Depth::LEVEL_LIMIT));
+        $this->writeFiles($draft, $loginFiles);
+        $this->files->move($draft, $ready);
     }
 
     /**

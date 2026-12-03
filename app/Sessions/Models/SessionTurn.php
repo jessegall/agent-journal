@@ -26,6 +26,9 @@ use Illuminate\Database\Eloquent\Builder;
  * claim, so a repeated or racing reservation leaves exactly one durable winner, and the attempt's container is named
  * by the request for every try.
  *
+ * @property CarbonImmutable|null $launch_claimed_at
+ * @property string|null $credential_folder
+ * @property CarbonImmutable|null $last_watched_at
  * @property string $id
  * @property string $session_id
  * @property int $runtime_generation
@@ -59,6 +62,8 @@ final class SessionTurn extends JournalModel implements ReadableModel
             'folder_generation' => 'integer',
             'status' => SessionTurnStatus::class,
             'prompt_accepted_at' => 'immutable_datetime',
+            'launch_claimed_at' => 'immutable_datetime',
+            'last_watched_at' => 'immutable_datetime',
         ];
     }
 
@@ -95,6 +100,23 @@ final class SessionTurn extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
+    public function claimLaunch(string $credentialFolder): void
+    {
+        if ($this->launch_claimed_at !== null) {
+            return;
+        }
+
+        $this->credential_folder = $credentialFolder;
+        $this->launch_claimed_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+    }
+
+    public function recordWatch(): void
+    {
+        $this->last_watched_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+    }
+
     /**
      * The attempt's container started under the reserved name.
      */
@@ -105,6 +127,7 @@ final class SessionTurn extends JournalModel implements ReadableModel
         }
 
         $this->container_id = $containerId;
+        $this->last_watched_at = CarbonImmutable::now();
         $this->settleAs(SessionTurnStatus::Running);
     }
 
@@ -204,6 +227,35 @@ final class SessionTurn extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    public static function findById(string $turnId): self
+    {
+        return self::query()->whereKey($turnId)->firstOrFail();
+    }
+
+    public static function findLockedReservation(string $turnId): self|null
+    {
+        return self::query()->whereKey($turnId)->where('status', SessionTurnStatus::Reserved)->lockForUpdate()->first();
+    }
+
+    /** @return list<string> */
+    public static function findReservedIds(): array
+    {
+        $ids = self::query()->where('status', SessionTurnStatus::Reserved)->orderBy('id')->limit(100)->pluck('id');
+
+        return array_values($ids->all());
+    }
+
+    /** @return list<string> */
+    public static function findUnwatchedIds(): array
+    {
+        $before = CarbonImmutable::now()->subMinute();
+        $ids = self::query()->where('status', SessionTurnStatus::Running)->whereNotNull('container_id')
+            ->where(fn (Builder $query) => $query->whereNull('last_watched_at')->orWhere('last_watched_at', '<', $before))
+            ->orderBy('id')->limit(100)->pluck('id');
+
+        return array_values($ids->all());
+    }
 
     public static function findOfRequest(string $requestId): self|null
     {

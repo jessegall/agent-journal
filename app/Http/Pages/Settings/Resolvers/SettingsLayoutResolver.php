@@ -14,7 +14,6 @@ use App\Http\View\Settings\SettingRowView;
 use App\Http\View\Settings\SettingsGroupView;
 use App\Http\Pages\Settings\SettingsPage;
 use App\Settings\Setting\SettingRegistry;
-use Illuminate\Http\Request;
 
 /** @extends Resolver<ListPageLayoutData> */
 final class SettingsLayoutResolver extends Resolver

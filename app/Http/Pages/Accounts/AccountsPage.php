@@ -8,6 +8,7 @@ use App\Accounts\AccountList;
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountRowData;
 use App\Accounts\Models\Account;
+use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
 use App\Http\Pages\Accounts\Resolvers\AccountIdResolver;
 use App\Http\Pages\Accounts\Resolvers\AccountReaderResolver;
 use App\Http\Pages\Accounts\Resolvers\AccountsBackResolver;
@@ -17,10 +18,8 @@ use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ListPage;
-use App\Http\Requests\Profiles\AccountsRequest;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
@@ -37,14 +36,6 @@ use App\Http\View\Accounts\AccountReader;
 #[TypeScript]
 final class AccountsPage extends ListPage
 {
-    /**
-     * The sign-in beside the list, while Add account is open.
-     */
-    #[Computed]
-    public AccountListData|null $addForm {
-        get => $this->request->isAdding() ? $this->accounts->addForm() : null;
-    }
-
     public function __construct(
         #[Resolver(AccountIdResolver::class)]
         public readonly string|null $chosen,
@@ -52,8 +43,8 @@ final class AccountsPage extends ListPage
         public readonly string|null $back,
         #[Resolver(AccountReaderResolver::class)]
         public readonly AccountReader|Optional $reader,
-        #[Hidden, FromContainer(AccountsRequest::class)]
-        public readonly AccountsRequest $request,
+        #[Resolver(AccountAddFormResolver::class)]
+        public readonly AccountListData|null $addForm,
         #[Hidden, FromContainer(AccountList::class)]
         public readonly AccountList $accounts,
     ) {}

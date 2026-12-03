@@ -53,6 +53,69 @@ final class DockerfileCacheTest extends TestCase
         $this->assertCount(2, $faults);
     }
 
+    public function test_application_build_copies_only_frontend_inputs_before_vite(): void
+    {
+        $this->assertNoResults($this->frontendInputsOutsideBuild(base_path('.docker/app/Dockerfile')));
+    }
+
+    public function test_a_copy_that_includes_skills_and_host_scripts_is_reported(): void
+    {
+        $fixture = 'tests/Fixtures/Architecture/Dockerfiles/frontend-inputs.Dockerfile';
+
+        $this->assertSame(["{$fixture}:3 copies resources into the frontend build"], $this->frontendInputsOutsideBuild(
+            base_path($fixture),
+        ));
+    }
+
+    /** @return list<string> */
+    private function frontendInputsOutsideBuild(string $dockerfile): array
+    {
+        $faults = [];
+        $stage = '';
+
+        foreach ($this->instructions($dockerfile) as $line => $instruction) {
+            if (preg_match('~^FROM\s+\S+\s+AS\s+(\S+)~i', $instruction, $from) === 1) {
+                $stage = $from[1];
+            }
+
+            if ($stage !== 'frontend-sources' || str_starts_with($instruction, 'COPY --from=')) {
+                continue;
+            }
+
+            if (preg_match('~^COPY\s+(?:--\S+\s+)*(.*?)\s+\S+$~', $instruction, $copy) !== 1) {
+                continue;
+            }
+
+            $sources = preg_split('~\s+~', $copy[1]) ?: [];
+
+            foreach ($sources as $source) {
+                if (self::isFrontendContextInput($source)) {
+                    continue;
+                }
+
+                $where = str_replace(base_path().'/', '', $dockerfile).':'.$line;
+                $faults[] = "{$where} copies {$source} into the frontend build";
+            }
+        }
+
+        return $faults;
+    }
+
+    private static function isFrontendContextInput(string $source): bool
+    {
+        return in_array($source, [
+            'package.json',
+            'package-lock.json',
+            'vite*.ts',
+            'tsconfig*.json',
+            'scripts/check-domain-imports.mjs',
+            'resources/js',
+            'resources/css',
+            'resources/views',
+            'domain/*/resources/js',
+        ], true);
+    }
+
     /**
      * The steps run in a stage that holds the code, copied whole in it or in a stage it builds on.
      *

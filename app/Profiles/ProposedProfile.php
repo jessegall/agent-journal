@@ -36,7 +36,7 @@ final readonly class ProposedProfile
         public array $refusedGrants = [],
         public array $refusedCommands = [],
         public string $description = '',
-        public bool|null $mayDispatchSubagents = null,
-        public bool $mayDispatchNativeSubagents = false,
+        public bool|null $canDispatchSubagents = null,
+        public bool $canDispatchNativeSubagents = false,
     ) {}
 }

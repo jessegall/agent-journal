@@ -11,6 +11,7 @@ use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Agents\Support\AgentProfiles;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\Contracts\AgentDriver;
@@ -27,6 +28,7 @@ final readonly class StartAgentHandler implements CommandHandler
         private DriverService $drivers,
         private AgentSessions $sessions,
         private ProfileRepository $profiles,
+        private AgentProfiles $agentProfiles,
     ) {}
 
     /**
@@ -42,6 +44,7 @@ final readonly class StartAgentHandler implements CommandHandler
         $driver->assertStartableByJournal();
         $starter = $command->dispatchedBy();
         $this->assertAccountFits($starter, $start->accountId, $driver);
+        $this->assertDispatchNotSetOff($starter);
 
         $profile = $this->profiles->snapshotFor(ProfileKey::fromString($start->profileKey));
 
@@ -80,6 +83,24 @@ final readonly class StartAgentHandler implements CommandHandler
 
         if ($account->driver !== $driver->key()) {
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
+        }
+    }
+
+    /**
+     * An agent whose dispatch is set off, by the owner or its profile, starts no agent, directly or by dispatch.
+     *
+     * @throws StartRefused
+     */
+    private function assertDispatchNotSetOff(ActorReference $starter): void
+    {
+        if (! $starter->isAgent()) {
+            return;
+        }
+
+        $agent = Agent::query()->findOrFail($starter->id);
+
+        if ($agent->isDispatchSetOff($this->agentProfiles->authorizationOf($agent))) {
+            throw StartRefused::dispatchSetOff($agent->name);
         }
     }
 

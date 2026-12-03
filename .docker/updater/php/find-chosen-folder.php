@@ -72,9 +72,9 @@ foreach (array_unique($roots) as $root) {
     $output = stream_get_contents($pipes[1]);
     fclose($pipes[1]);
     $exitCode = proc_close($process);
-    $answer = json_decode($output, true);
+    $result = json_decode($output, true);
 
-    if ($exitCode !== 0 || ! ($answer['ok'] ?? false)) {
+    if ($exitCode !== 0 || ! ($result['ok'] ?? false)) {
         $failedRoots[] = $root;
     }
 
@@ -82,7 +82,7 @@ foreach (array_unique($roots) as $root) {
         $shouldNarrow = true;
     }
 
-    foreach ($answer['hits'] ?? [] as $hit) {
+    foreach ($result['hits'] ?? [] as $hit) {
         $path = $root.$hit;
         if (preg_match('/[\x00-\x1f\x7f]/', $path) !== 1) {
             $paths[] = $path;

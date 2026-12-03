@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Models;
 
 use App\Actors\ActorReference;
+use App\Actors\AttentionOrigin;
 use App\Agents\Models\AgentSession;
 use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\BoundedReads;
@@ -351,6 +352,30 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     public static function findUnreadIn(string $inboxId, MessageParticipant $reader, int $limit): Collection
     {
         return self::query()->inInbox($inboxId)->unreadBy($reader)->limit($limit)->get();
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Collection<int, self> */
+    public static function awaitingFor(
+        MessageParticipant $reader,
+        string|null $turnId,
+        int $limit,
+    ): \Illuminate\Database\Eloquent\Collection
+    {
+        $messages = self::query()->unreadBy($reader)->awaitingDelivery();
+
+        if ($turnId !== null) {
+            $prefix = 'attention:'.AttentionOrigin::MESSAGE.':';
+            $suffix = ":{$reader->participantType()}:{$reader->participantId()}";
+
+            $messages->whereExists(function ($origins) use ($turnId, $prefix, $suffix): void {
+                $origins->select('id')->from('turn_origin_receipts')->where('turn_id', $turnId)->whereRaw(
+                    "origin_key = encode(sha256(convert_to(concat(?, messages.id, ?), 'UTF8')), 'hex')",
+                    [$prefix, $suffix],
+                );
+            });
+        }
+
+        return $messages->limit($limit)->lockForUpdate()->get();
     }
 
     // ----------[ Scopes ]----------

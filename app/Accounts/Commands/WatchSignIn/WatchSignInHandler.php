@@ -14,6 +14,6 @@ final readonly class WatchSignInHandler implements CommandHandler
 
     public function handle(WatchSignInCommand $command): bool
     {
-        return $this->signIns->watch(SignInAttempt::findById($command->attemptId));
+        return $this->signIns->watch(SignInAttempt::findLocked($command->attemptId), $command->containerId);
     }
 }

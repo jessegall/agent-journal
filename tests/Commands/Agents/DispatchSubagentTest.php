@@ -6,6 +6,8 @@ namespace Tests\Commands\Agents;
 
 use App\Actors\ActorReference;
 use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
+use App\Agents\Commands\SetAgentDispatch\SetAgentDispatchCommand;
+use App\Agents\Enums\DispatchSetting;
 use App\Agents\Data\DispatchedAgentData;
 use App\Agents\Dtos\AgentDispatch;
 use App\Agents\Exceptions\StartRefused;
@@ -59,6 +61,16 @@ final class DispatchSubagentTest extends TestCase
         $this->expectExceptionObject(StartRefused::agentCallerRequired());
 
         $this->journal->asOwner($this->dispatch());
+    }
+
+    public function test_an_agent_whose_dispatch_the_owner_set_off_dispatches_nothing(): void
+    {
+        $lead = $this->journal->agentCalled('Lead');
+        $this->journal->asOwner(new SetAgentDispatchCommand($lead->id, DispatchSetting::Journal, false));
+
+        $this->assertThrows(fn () => $this->journal->runAs('Lead', $this->dispatch()), StartRefused::class);
+
+        $this->assertDatabaseMissing('agents', ['name' => 'Reader']);
     }
 
     private function dispatch(): DispatchSubagentCommand

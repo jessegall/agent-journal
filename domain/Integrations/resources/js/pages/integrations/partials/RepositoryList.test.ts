@@ -4,7 +4,9 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import RepositoryList from "./RepositoryList.vue";
 
-const page: NonNullable<IntegrationsPage["repositories"]> = {
+type RepositoryPageData = NonNullable<IntegrationsPage["repositories"]>;
+
+const page: RepositoryPageData = {
     repositories: [
         { id: "9000", fullName: "octo-owner/shop", isPrivate: true, description: null, updatedAt: null },
         { id: "9001", fullName: "octo-owner/notes", isPrivate: false, description: null, updatedAt: null },

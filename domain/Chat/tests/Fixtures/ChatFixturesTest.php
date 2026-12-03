@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Fixtures;
 use App\Inboxes\Models\InboxMember;
 use Domain\Chat\Commands\UnpinMessage\UnpinMessageCommand;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Support\CommitsHookRows;
 
 /**
  * A chat of two actors arranged through the journal is the one their members reach, with both attached, and pins
@@ -15,7 +15,9 @@ use Tests\Support\RefreshHookDatabase;
  */
 final class ChatFixturesTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRows;
+
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     public function test_a_pair_chat_is_the_one_its_members_reach_with_both_attached(): void
     {

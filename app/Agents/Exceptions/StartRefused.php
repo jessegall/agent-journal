@@ -40,6 +40,11 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
         return new self($message);
     }
 
+    public static function dispatchSetOff(string $agent): self
+    {
+        return new self("{$agent} may not start or dispatch other agents: its dispatch is set off.");
+    }
+
     public static function agentCallerRequired(): self
     {
         return new self('Only an agent dispatches a subagent: it becomes the child of the agent that asks.');

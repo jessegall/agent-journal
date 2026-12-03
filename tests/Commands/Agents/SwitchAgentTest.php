@@ -9,6 +9,7 @@ use App\Drivers\Exceptions\TerminalDriverFixed;
 use App\Agents\Commands\SwitchAgent\SwitchAgentCommand;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
+use App\Sessions\Commands\FinishSessionStop\FinishSessionStopCommand;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -45,6 +46,11 @@ final class SwitchAgentTest extends TestCase
         $home = $this->journal->createAccount('Home');
 
         $this->journal->asOwner(new SwitchAgentCommand($session->agent_id, 'claude', $home->id, 'sonnet'));
+
+        $this->assertTrue($session->refresh()->isDeparting());
+        $this->assertSame($session->id, AgentSession::findLiveOf($session->agent_id)?->id);
+
+        $this->journal->asSystem(new FinishSessionStopCommand($session->id));
 
         $live = AgentSession::findLiveOf($session->agent_id);
         $this->assertNotSame($session->id, $live?->id);

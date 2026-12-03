@@ -16,6 +16,7 @@ use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\AgentSessionHeartbeatRecorded;
+use App\Sessions\Events\SessionClosed;
 use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
@@ -268,6 +269,7 @@ final class AgentSession extends JournalModel implements ReadableModel
         $this->ended_at = $time;
         $this->saveAndAssert();
         $this->raise(new AgentSessionEnded($this->id));
+        $this->raise(new SessionClosed($this->agent_id, $this->id));
     }
 
     /**
@@ -296,6 +298,11 @@ final class AgentSession extends JournalModel implements ReadableModel
         $lastSign = $this->last_heartbeat_at ?? $this->created_at;
 
         return $this->hasEnded() || ($lastSign instanceof CarbonImmutable && $lastSign->lessThan($moment));
+    }
+
+    public function isDeparting(): bool
+    {
+        return $this->isActive() && $this->departure_requested_at !== null;
     }
 
     public function isActive(): bool
@@ -427,6 +434,15 @@ final class AgentSession extends JournalModel implements ReadableModel
     public static function findById(string $sessionId): self
     {
         return self::query()->whereKey($sessionId)->firstOrFail();
+    }
+
+    /** @return list<string> */
+    public static function findDepartingIds(): array
+    {
+        $ids = self::query()->running()->whereNotNull('departure_requested_at')
+            ->orderBy('departure_requested_at')->limit(100)->pluck('id');
+
+        return array_values($ids->all());
     }
 
     /**

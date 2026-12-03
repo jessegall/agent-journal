@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Commands\ClaimTurnLaunch;
+
+use App\Accounts\Models\Account;
+use App\Agents\Exceptions\ProfileRefused;
+use App\Agents\Models\AgentSession;
+use App\Bus\Contracts\CommandHandler;
+use App\Drivers\DriverService;
+use App\Profiles\Models\ProfileRevisionRetirement;
+use App\Sessions\Models\SessionTurn;
+use App\Skills\SessionSkillService;
+
+final readonly class ClaimTurnLaunchHandler implements CommandHandler
+{
+    public function __construct(private SessionSkillService $skills, private DriverService $drivers) {}
+
+    public function handle(ClaimTurnLaunchCommand $command): bool
+    {
+        $turn = SessionTurn::findOfRequest($command->turnId);
+
+        if ($turn === null) {
+            return false;
+        }
+
+        $session = AgentSession::findLockedForUpdate($turn->session_id);
+
+        $locked = SessionTurn::findLockedReservation($turn->id);
+
+        if ($locked === null || ! $session->isActive() || $session->isDeparting()) {
+            return false;
+        }
+
+        $this->drivers->get($session->driver_key)->assertStartableByJournal();
+
+        if (ProfileRevisionRetirement::isRetired($session->profile_key, $session->profile_revision)) {
+            throw ProfileRefused::retiredRevision();
+        }
+
+        $this->skills->hand($session);
+        $account = Account::query()->findOrFail($session->account_id);
+        $locked->claimLaunch($account->loginFolder());
+
+        return true;
+    }
+}

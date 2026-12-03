@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Models;
 
+use App\Accounts\AccountLoginService;
 use App\Drivers\Contracts\TerminalDriver;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Events\AccountAdded;
@@ -31,6 +32,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
  * @property string $label
  * @property int $name_revision
  * @property SignInMethod $sign_in_method
+ * @property string|null $credential_generation
  * @property string|null $start_model
  * @property string|null $start_effort
  * @property bool $is_start_default
@@ -105,6 +107,21 @@ final class Account extends JournalModel implements EventSource, ReadableModel
         $this->sign_in_method = $method;
         $this->saveAndAssert();
         $this->raise(new AccountSignedIn($this->id, $this->driver));
+    }
+
+    public function publishLogin(SignInMethod $method, string $attemptId): void
+    {
+        $this->credential_generation = $attemptId;
+        $this->signInAgain($method);
+    }
+
+    public function loginFolder(): string
+    {
+        if ($this->credential_generation === null) {
+            return $this->id;
+        }
+
+        return AccountLoginService::generationFolder($this->credential_generation);
     }
 
     /**

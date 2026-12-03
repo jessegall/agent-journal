@@ -8,12 +8,12 @@ fill_template() {
     shift
     text=$(cat "$template")
     for pair in "$@"; do
-        text=$(printf '%s' "$text" | sed "s|{{${pair%%=*}}}|$(literal_for_sed "${pair#*=}")|g")
+        text=$(printf '%s' "$text" | sed "s|{{${pair%%=*}}}|$(escape_replacement "${pair#*=}")|g")
     done
     printf '%s\n' "$text"
 }
 
 # A value written so sed puts it in as it is.
-literal_for_sed() {
+escape_replacement() {
     printf '%s' "$1" | sed 's/[\\&|]/\\&/g'
 }

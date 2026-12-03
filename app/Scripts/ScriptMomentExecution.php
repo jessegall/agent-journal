@@ -12,6 +12,7 @@ use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\DispatchOperand;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\States\Contracts\Events\Event;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Generator;
 
 final readonly class ScriptMomentExecution
@@ -24,6 +25,7 @@ final readonly class ScriptMomentExecution
         private ScriptCatalogue $catalogue,
         private ScriptDispatch $dispatch,
         private CommandAdmission $admission,
+        private ReflectorFactory $reflectors,
     ) {}
 
     public function compiledFor(string $sessionId): CompiledScript
@@ -60,7 +62,7 @@ final readonly class ScriptMomentExecution
         }
 
         foreach ($this->catalogue->eventGroups() as $name => $group) {
-            if ($event instanceof $group && isset($script->handlers['EVENT '.$name])) {
+            if ($this->reflectors->is($event, $group) && isset($script->handlers['EVENT '.$name])) {
                 yield from $this->commands($sessionId, 'EVENT '.$name, $event);
 
                 return;
@@ -73,7 +75,7 @@ final readonly class ScriptMomentExecution
     {
         $declared = $this->inputClass($trigger);
 
-        if ($declared === null || ! $input instanceof $declared) {
+        if ($declared === null || ! $this->reflectors->is($input, $declared)) {
             return;
         }
 

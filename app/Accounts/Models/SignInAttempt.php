@@ -36,6 +36,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string|null $container_id
  * @property string|null $refusal
  * @property CarbonImmutable $expires_at
+ * @property CarbonImmutable|null $cleaned_at
+ * @property CarbonImmutable|null $credentials_pruned_at
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  * @property-read SignInType $type
@@ -58,6 +60,8 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
             'method' => SignInMethod::class,
             'status' => SignInStatus::class,
             'expires_at' => 'immutable_datetime',
+            'cleaned_at' => 'immutable_datetime',
+            'credentials_pruned_at' => 'immutable_datetime',
         ];
     }
 
@@ -140,6 +144,18 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
         $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
     }
 
+    public function recordCleanup(): void
+    {
+        $this->cleaned_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+    }
+
+    public function recordCredentialsPruned(): void
+    {
+        $this->credentials_pruned_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+    }
+
     // ----------[ Predicates ]----------
 
     public function isLive(): bool
@@ -207,6 +223,46 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
     public static function findLiveFor(string $driver, SignInMethod $method, string|null $accountId): self|null
     {
         return self::query()->live()->ofSignIn($driver, $method, $accountId)->newestFirst()->first();
+    }
+
+    public static function findLocked(string $attemptId): self
+    {
+        return self::query()->whereKey($attemptId)->lockForUpdate()->firstOrFail();
+    }
+
+    public static function findLiveOfAccount(string $accountId): self|null
+    {
+        return self::query()->live()->where('account_id', $accountId)->newestFirst()->first();
+    }
+
+    /** @return list<string> */
+    public static function findWatchIds(): array
+    {
+        $attempts = self::query()->live()->orderBy('updated_at')->limit(100)->pluck('id');
+
+        return array_values($attempts->all());
+    }
+
+    /** @return list<string> */
+    public static function findCleanupIds(): array
+    {
+        $attempts = self::query()->whereNotIn('status', SignInStatus::live())
+            ->whereNull('cleaned_at')->orderBy('id')->limit(100)->pluck('id');
+
+        return array_values($attempts->all());
+    }
+
+    /** @return list<string> */
+    public static function findOrphanedGenerations(): array
+    {
+        $attempts = self::query()
+            ->whereNotNull('result_account_id')
+            ->whereNull('credentials_pruned_at')
+            ->whereNotExists(fn ($accounts) => $accounts->select('id')->from('accounts')
+                ->whereColumn('accounts.id', 'sign_in_attempts.result_account_id'))
+            ->orderBy('id')->limit(100)->pluck('id');
+
+        return array_values($attempts->all());
     }
 
     // ----------[ Scopes ]----------

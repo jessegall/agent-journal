@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes\Data;
+
+use App\Access\Dtos\AdmissionRefusal;
+use App\Actors\Contracts\AgentTextRenderer;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Data;
+
+/** The committed shell admission denial returned before a run can start. */
+final class ProcessRefusalData extends Data
+{
+    public function __construct(
+        public readonly string $code,
+        public readonly string $message,
+        #[Ulid]
+        public readonly string|null $requestId,
+    ) {}
+
+    public static function fromAdmissionRefusal(AdmissionRefusal $refusal, AgentTextRenderer $texts): self
+    {
+        return self::from([
+            'code' => $refusal->code->value,
+            'message' => $texts->render($refusal->message()),
+            'requestId' => $refusal->requestId,
+        ]);
+    }
+}
