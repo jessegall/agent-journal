@@ -1,5 +1,4 @@
 ${diagnostic.code}: ${diagnostic.message}
-${down} down
 ${gathered.length} new outcomes
 ${hit.title}, ${hit.locationLabel}
 ${node.line}: ${node.label}
@@ -14,7 +13,6 @@ ${option.description} ${option.billingNote}
 4xx
 5xx
 7 days
-= range.from && line
 A note for it (optional)
 A sample run: it shows what the command does and gives no result.
 A share of a {{ recordType }}.
@@ -41,9 +39,6 @@ Agents read this skill before starting.
 Agents' worktrees
 All
 All caught up
-All projects
-All running
-All sources
 All states
 All {{ total }}
 Allow one sample run of this exact line
@@ -59,10 +54,8 @@ Audit
 Back
 Back to the accounts
 Before you share
-Breadcrumb
 Build
 Cancel
-Cancel command
 Cancel sign-in
 Cancel start
 Cancelling the sign-in…
@@ -78,36 +71,32 @@ Choices
 Choose a GitHub repo
 Choose a connection method to try again.
 Choose a folder
-Choose a folder, then run the command inside it to connect it.
+Choose a folder on this machine.
 Choose a project
-Choose a source
 Choose a source:
 Choose a way to sign in to continue.
-Choose again
+Choose another repository
 Choose another way
 Choose one
 Choose the folder agents should work in
-Choose the project you see
-Chosen: {{ describeRange(chosen) }}.
 Classifying a command does not allow it to run.
 Claude Code
 Clear filters
+Clear search
 Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
+Clone stopped
+Cloning the repository
+Cloning the repository…
 Close
 Close the log
 Code from the sign-in page
 Codex
 Coding where the way is clear.
-Color scheme
 Command
 Command palette
 Command review
 Commands, pages and records
-Comment
-Comment on the selected lines
-Comment on this
-Comment on {{ range }} · “{{ quote }}”
 Complex coding that needs invention.
 Complex work
 Configure a gateway
@@ -115,14 +104,11 @@ Confirm
 Confirm folder
 Confirm the folder and the updater will add it. The agent daemon restarts, so agents may be unavailable for a moment.
 Confirm the folder to link it from {{ attempt.hostMachineName }} as a project of its own.
-Connect GitHub
+Connect GitHub to see your repositories
+Connect again
 Connect using CLI
-Connect with a ${props.service} token
-Connect with the ${props.service} CLI
 Connected
-Connected to GitHub as {{ account.login }}
 Connecting
-Connecting GitHub is switched off on this journal. Link a folder with Connect using CLI.
 Containers appear while an agent takes a turn, an account signs in or a project folder is managed.
 Continue
 Continues on its own
@@ -138,14 +124,14 @@ Copy the log
 Could not reach the journal for this sign-in. It keeps waiting.
 Couldn't load notifications
 Couldn't refresh notifications
-Dark
+Couldn’t add the repository
+Couldn’t read {{ search.failedRoots.join(", ") }}. Check Docker’s file sharing.
 Default
 Default account for new agents
 Default effort
 Default model
 Delete
 Detail
-Diagnostics
 Disable
 Disabled
 Disabling revokes these shares:
@@ -154,7 +140,6 @@ Disconnect project
 Dismiss
 Documents
 Domain off
-Domains
 Done
 Drafted by {{ agent }}. Nothing is saved until you submit.
 Drafting
@@ -162,7 +147,6 @@ Driver
 Driver version
 Dropped compared with the rule in use: {{ revision.removedClasses.join(", ") || "none" }}
 Duration
-Each project is a folder or repository agents work in. Choose one to see its agents.
 Earlier fixes
 Edit
 Email
@@ -188,16 +172,13 @@ First
 Fixed for you
 Fixed public address
 Folder
-Folder not connected
 Follow the system color scheme
 For older lines, run
-From line
 Full
-Full screen
 Gateway
 Gateway runtime
 General work
-GitHub did not answer. Search again to retry.
+GitHub did not answer
 GitHub is not available
 Global
 Go to Integrations
@@ -206,8 +187,6 @@ Health
 Hide it until it changes
 Hide pop-ups for now
 Hide this notice
-Home
-How to link a project
 How to sign in
 Idle
 Ignore
@@ -226,14 +205,13 @@ Keep the sign-in waiting?
 Keep waiting
 Kept in the account's own folder and never shown again.
 Key
-Keyboard help
 Keyboard shortcuts
 KiB
 Last
 Leave blank to keep the stored one
 Left to spend
-Light
 Link a folder already on this machine.
+Link a folder from your machine instead.
 Link copied.
 Linked
 Linked records
@@ -243,6 +221,10 @@ Load older
 Loading more…
 Loading notifications…
 Log lines
+Looking for {{ search.name }} on this machine…
+Looking for {{ searchName }} on this machine…
+Make a new command
+Make a token
 Make default
 Make it the default once it is ready
 Making the command…
@@ -259,6 +241,7 @@ More agents
 More pages
 Name
 Name this account
+Narrow to a folder
 Network
 New compared with the rule in use: {{ revision.addedClasses.join(", ") || "none" }}
 New notifications
@@ -271,7 +254,7 @@ No agent containers
 No agent works in this project.
 No connected host runs agents in this place.
 No endpoint is serving this share.
-No folder
+No folder named {{ search.name }} was found.
 No gateway is configured yet.
 No linked record can be shared with it.
 No linked record is shared with it.
@@ -280,22 +263,18 @@ No matches
 No matches in {{ search.within.value.label }}
 No module bundle is waiting.
 No output yet. Status {{ part.lifecycle }}, ended by {{ part.end }}.
-No projects
-No repository matches.
 No request matches these filters
 No requests recorded yet
 No rows yet
 No rules
 No run yet.
 No samples
-No settings
 No share matches these filters.
 No share uses this gateway.
 No shares yet.
 No skills yet
 No sources are available to search.
 No {{ open.severity === "error" ? "errors" : "warnings" }}. All shows the {{ total }} open.
-Not delivered
 Not filled in yet: {{ revision.missingFields.join(", ") }}
 Not reporting
 Not run yet.
@@ -321,7 +300,6 @@ Open
 Open ${item.label}
 Open a terminal in
 Open a terminal in the folder you want to add, on any machine, and run this command.
-Open commands
 Open folder chooser
 Open full run
 Open it on Skills
@@ -330,6 +308,7 @@ Open the chat
 Open the draft
 Open the {{ label }} sign-in page and sign in.
 Open ↗
+Opening it as a project
 Operation
 Ordinary
 Other agents
@@ -346,6 +325,7 @@ Package install
 Page {{ page }} of {{ lastPage }}
 Pages
 Password
+Paste a token
 Paste a token you made on ${props.service}.
 Paste it below and send it.
 Path
@@ -357,18 +337,20 @@ Pool too large
 Preferred driver
 Preview saved; it can be confirmed until
 Previous
-Private
 Privilege change
 Problems
 Process control
 Profile
 Profiles
 Projects
+Proposal
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
 Provider default
 Provider host
 Public address
 Question {{ step + 1 }} of {{ questions.length }}
+Reached the repository
+Reaching the repository…
 Read
 Read before acting on who may use the journal.
 Read before dispatching a subagent, working as one, or acting on news of one.
@@ -388,12 +370,13 @@ Reading your repositories
 Reading {{ group.label }}
 Reading, sorting and small chores.
 Ready
+Ready to add on this machine
 Ready to connect
-Ready to connect on this machine
 Reason
 Reason to retire it
+Receiving files
+Receiving files · {{ attempt.progress.received }}
 Reconnecting to the sign-in…
-Reconnecting…
 Record type
 Recorded
 Reject
@@ -403,14 +386,11 @@ Remove account
 Remove stored output ({{ storedBytes }} bytes)
 Removed
 Removed, branch kept
-Reply
 Reported {{ timeOfDayToTheSecond(lastObserved) }}
+Repository added
 Request
 Request log
-Request: ${props.detail.request.operation}
 Requests
-Reset to defaults
-Resize panes
 Response
 Restarts
 Restore revision {{ revision }}
@@ -427,7 +407,6 @@ Rule in use: {{ data.activeRevision === 0 ? "none yet" : `revision ${data.active
 Rules
 Rules it works under
 Rules not available
-Run ${props.runId}
 Run a one-time command inside the folder.
 Run one line on a machine where the ${props.service} CLI is signed in.
 Run outcome
@@ -440,33 +419,28 @@ Samples
 Save
 Save gateway
 Save preview
-Save revision {{ revision + 1 }}
-Script of ${props.profile}
 Scripts
 Search
 Search again
 Search all
 Search commands, pages and records
+Search folder
 Search results
 Search your repositories
 Search {{ key }}
 Searching
 Secrets
 Send
-Send again
 Send code
 Services
 Settings
-Settings are being set up
 Severity
 Share
-Share ${props.preview.rootTitle}
 Share details
 Share for
 Share gateways
 Share {{ share.number }} · {{ share.status }}
 Shares
-Shell actions
 Show again
 Show all shares
 Show in notifications
@@ -491,14 +465,13 @@ Skills
 Slow only
 Slow: {{ milliseconds(slowBy) }} over the slow mark
 Sorting a command into kinds does not allow it to run, and a sample run only shows what the command does.
-Source text
-Sources
 Spent
 Start again
 Start from a repository on GitHub.
 Start it on the machine with
 Start refused
 Starting
+Starting the clone…
 Starting the sign-in…
 State
 Status
@@ -506,11 +479,11 @@ Status unknown
 Status: {{ part.lifecycle }}, ended by {{ part.end }}
 Step {{ progress.step }} of 3
 Still to do: {{ data.steps.join("; ") }}
+Stop the clone
 Stopping
 Stops after {{ sample.byteCap }} bytes or {{ sample.secondsCap }} seconds
 Switch
 Switch the chat on in Settings to talk with your agents here.
-System
 Terminal
 Tests and checks
 That conversation belongs to another agent.
@@ -528,24 +501,21 @@ The draft is ready. Drafted by {{ draft.agent }}.
 The folder did not pass the write check, so {{ agent.name }} reads it without changing it.
 The gateway provider can see the public address and everything a share shows.
 The journal did not answer. Requests are still recorded.
-The journal's own project shows here once it is set up.
+The journal looks for the folder in the installation’s search folders.
 The kind of agent it is.
 The log could not be read
 The name used to start an agent with this profile.
-The newest requests the journal served
 The page before
 The project has no rule of its own yet.
 The rule in use
 The search could not be completed.
-The source holds Markdown marks (such as ** or a link) that the page shows as formatting.
 The states and logs are from {{ timeOfDayToTheSecond(lastObserved) }}.
 The updater is not reporting
 The updater reports the engine. Agent containers are read from the agent daemon.
-There are no settings available.
 This cannot be shown here.
+This command stopped working
 This driver cannot run in a container.
 This item is unavailable
-This journal
 This machine
 This profile is retired.
 This request carried no payload.
@@ -555,29 +525,25 @@ This sign-in is already running
 This usually takes a few seconds. You can close this window: the account appears in the list when it is ready.
 Time
 Timing
-To
 To renew it, choose Sign in again on the account.
 Try again
 Turning off traffic inspection does not hide the content from the provider.
 Type
 Type a command, a page, a task, a document or a file
-Type a source's name
-Type at least {{ MINIMUM_CHARACTERS }} characters to search.
 Undo
 Unknown
 Update share {{ liveShare.number }}
 Updating
 Usage
 Usage unavailable
+Use the ${props.service} CLI
 Use the dark color scheme
 Use the light color scheme
-Use these lines
 Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
 Used when starting an agent with this account. Leave blank to use the provider's default effort.
 Used when starting an agent with this account. Leave blank to use the provider's default model.
 Users
 Version control
-Version {{ version }}, lines {{ firstLine }}–{{ lastLine }}
 Views
 Waiting
 Waiting for sign-in
@@ -590,6 +556,7 @@ What it says
 What the journal is and how to read and write its records.
 What to do
 When
+Where are the project’s files?
 Where the request stands
 Where to get it.
 Who
@@ -601,11 +568,12 @@ Write
 Wrong folder? Choose again
 You can approve once the request is ready for review; a check first needs a checked reader.
 You can change it later from the list.
+You can close this dialog and see the clone’s progress in Projects.
 You can close this window: the sign-in keeps waiting. Resume it from the Accounts header.
-Your comment
 Your last answer did not arrive. Paste it again.
 Your last code did not arrive. Paste it again.
 Your repositories
+Your repositories on GitHub as {{ account.login }}
 a file the user names on the command line, wherever it lies
 a sharing gateway's program in the host's tool folders
 as {{ sample.approvedClasses.join(", ") }}
@@ -617,7 +585,6 @@ docker compose --profile updater up -d updater
 docker compose logs {{ service.name }}
 effort
 errors
-every project and Global
 executable parts
 exit %s: %s when %s
 field
@@ -647,17 +614,13 @@ shapes
 the classified command's own file system: its folder, tools and worktree
 the host's own account folders, written by the host tools without the application
 the host's secret file the sign-in runner is given
-to
 tools
 unresolved
 warnings
-{{ completed }} of {{ total }}
 {{ data.request.state }}: waiting because {{ data.request.pauseReason }}
-{{ failure }} Choose fewer lines, or comment on the lines instead of a quote.
 {{ form.guidedWay }} instead
 {{ index
 {{ list.total }} requests
-{{ name }}'s chat
 {{ newCount }} new {{ newCount === 1 ? "request" : "requests" }}
 {{ output.stream }}: bytes {{ output.startsAt }} to {{ output.size }} of {{ output.size }}
 {{ revision.gatewayKey }} version {{ revision.version }}
@@ -665,6 +628,7 @@ warnings
 {{ row.ruleId }} ({{ row.owner }}) revision {{ row.revision }}
 {{ run.operations.join(", ") }} · {{ run.mode === "evidence" ? "evidence only" : "normal" }} · started {{ run.startedAt }}
 {{ runtime.isHealthy ? "Running" : "Not answering: no sign of life in the last 45 seconds" }}. Version {{ runtime.endpointVersion }}, last seen {{ runtime.lastHealthAt ?? "never" }}.
+{{ service }} checks the token first. The journal stores it sealed.
 {{ summary.length }} more outcomes
 {{ window.value }}% used
 · device sign-in

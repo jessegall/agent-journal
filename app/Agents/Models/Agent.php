@@ -231,14 +231,6 @@ final class Agent extends JournalModel implements
         return $this->dispatch_override ?? $profile->permitsJournalDispatch();
     }
 
-    /**
-     * Whether the agent may start its driver's own subagents: only while it may dispatch journal subagents.
-     */
-    public function canDispatchNative(ProfileAuthorization $profile): bool
-    {
-        return $this->canDispatch($profile) && ($this->native_dispatch_override ?? $profile->canDispatchNativeSubagents);
-    }
-
     public function isCurrentRuntime(AgentSession $session): bool
     {
         return $this->current_session_id === $session->id;
