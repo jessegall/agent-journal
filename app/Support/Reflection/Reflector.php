@@ -442,6 +442,7 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * @param  class-string<UnitEnum>  $name
      * @return list<ReflectedEnumCase>
      */
     private static function enumCasesOf(string $name): array

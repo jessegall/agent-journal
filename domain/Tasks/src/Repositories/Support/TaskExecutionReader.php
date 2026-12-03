@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Repositories\Support;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
 use App\Processes\Contracts\RunClaims;
 use App\States\Contracts\Work\AgentFocusStore;
 use App\Support\ActorNames;
-use App\Support\ActorReference;
 use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;

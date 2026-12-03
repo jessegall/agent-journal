@@ -62,7 +62,7 @@ final readonly class RefusalMapper implements RefusalMapperContract
         };
     }
 
-    private static function codedRefusalOf(CodedRefusal $failure, RecoveryCall|null $recovery): MappedRefusal
+    private static function codedRefusalOf(CodedRefusal&Throwable $failure, RecoveryCall|null $recovery): MappedRefusal
     {
         return new MappedRefusal($failure->refusalCode(), $failure->getMessage(), RecoveryCall::detailsOf($recovery));
     }

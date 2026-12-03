@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ImportRuleProposals;
 
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\Project;
 use App\Projects\SelectedProject;
@@ -15,7 +16,6 @@ use App\Shell\Exceptions\DeclarationInvalid;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\ProposalChecks;
 use App\Shell\RuleProposals;
-use App\Support\ActorReference;
 
 /**
  * Reads every declaration of the file first and stores nothing when one is refused; then opens one proposal per

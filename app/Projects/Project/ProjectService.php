@@ -248,11 +248,11 @@ final readonly class ProjectService
         $access = $isWritable ? ProjectAccess::Writable : ProjectAccess::ReadOnly;
 
         return $this->exports->find($folder->export_id)->map(
-            fn (ProjectExport $export) => $this->mountsOf($workspace, $export, $access),
+            fn (ProjectExport $export) => $this->exportMounts($workspace, $export, $access),
         );
     }
 
-    private function mountsOf(FrozenWorkspace $workspace, ProjectExport $export, ProjectAccess $access): ProjectMounts
+    private function exportMounts(FrozenWorkspace $workspace, ProjectExport $export, ProjectAccess $access): ProjectMounts
     {
         $containerFolder = Project::resolveContainerFolderOf($workspace->projectId);
 
