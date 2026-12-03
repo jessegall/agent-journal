@@ -41,8 +41,8 @@ final class BookCard extends Data
         return self::from($fields);
     }
 
-    public static function json(Book $book): \\Illuminate\\Http\\JsonResponse
+    public static function json(Book $book): \Illuminate\Http\JsonResponse
     {
-        return new \\Illuminate\\Http\\JsonResponse(['title' => $book->title]);
+        return new \Illuminate\Http\JsonResponse(['title' => $book->title]);
     }
 }
