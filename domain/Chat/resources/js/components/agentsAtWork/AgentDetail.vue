@@ -2,17 +2,15 @@
 import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import Tabs from "@library/Tabs";
-import { Link } from "@inertiajs/vue3";
-import { load, chatSubagentChat, tasksAgentTasks, webAgentToolCalls } from "@library/loaders";
+import { load, chatSubagentChat, webAgentToolCalls } from "@library/loaders";
 import type { AgentToolCallsData } from "@library/CoreTypes";
 import type { ChatRowsPageData, SubagentData } from "@generated/types/chat";
-import type { TaskListView } from "@generated/types/tasks";
-import { task as taskRoute } from "@generated/routes/tasks";
 import { router } from "@inertiajs/vue3";
 import { startPair } from "@generated/routes/chat";
 import { ref, watch } from "vue";
 import ToolCallLine from "../toolLog/ToolCallLine.vue";
 import SubagentChat from "./SubagentChat.vue";
+import AgentTaskList from "@domain/tasks/exports/AgentTaskList";
 
 /**
  * One subagent opened in the Subagents panel: its Chat with its parent (the brief first), the Activity of its tool
@@ -31,14 +29,12 @@ const TABS = [
 const tab = ref("chat");
 const conversation = ref<ChatRowsPageData | null>(null);
 const activity = ref<AgentToolCallsData | null>(null);
-const tasks = ref<TaskListView | null>(null);
 
 watch(
     () => props.child.id,
     (agentId) => {
         conversation.value = null;
         activity.value = null;
-        tasks.value = null;
         load(chatSubagentChat, { agentId }).then((answer) => {
             if (answer.status === "ok") conversation.value = answer.value;
         });
@@ -48,18 +44,11 @@ watch(
 
 watch(tab, (chosen) => {
     if (chosen === "activity" && activity.value === null) readActivity();
-    if (chosen === "tasks" && tasks.value === null) readTasks();
 });
 
 function readActivity(): void {
     load(webAgentToolCalls, { agentId: props.child.id }).then((answer) => {
         if (answer.status === "ok") activity.value = answer.value;
-    });
-}
-
-function readTasks(): void {
-    load(tasksAgentTasks, { agentId: props.child.id }).then((answer) => {
-        if (answer.status === "ok") tasks.value = answer.value;
     });
 }
 
@@ -112,28 +101,7 @@ function openChat(): void {
                 </template>
             </template>
             <template #tasks>
-                <template v-if="tasks === null">
-                    <p class="p-3 text-small text-text-3" role="status">Reading the tasks…</p>
-                </template>
-                <template v-else-if="tasks.rows.length === 0">
-                    <div class="p-6"><EmptyState title="No tasks" text="The child holds no task." /></div>
-                </template>
-                <template v-else>
-                    <ul class="divide-y divide-line" data-subagent-tasks>
-                        <template v-for="row in tasks.rows" :key="row.id">
-                            <li>
-                                <Link
-                                    :href="taskRoute.url(row.number)"
-                                    class="flex items-baseline gap-3 px-3 py-2 text-small hover:bg-hover"
-                                >
-                                    <span class="flex-none text-text-3 tabular-nums">#{{ row.number }}</span>
-                                    <span class="min-w-0 flex-1 truncate">{{ row.title }}</span>
-                                    <span class="flex-none text-badge text-text-3 capitalize">{{ row.status }}</span>
-                                </Link>
-                            </li>
-                        </template>
-                    </ul>
-                </template>
+                <AgentTaskList :agent-id="child.id" />
             </template>
         </Tabs>
     </div>

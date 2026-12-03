@@ -16,7 +16,6 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\RunOutcome;
 use App\Processes\OutputSummaries;
 use App\Processes\ProcessOutputAccess;
-use App\Processes\Run\PartResult;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use Generator;
 
@@ -65,8 +64,8 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     {
         $summary = $this->summaries->partOf($run, $part);
         $code = $summary->code === null ? '' : " with code {$summary->code}";
-        $result = PartResult::fromReply($summary->partSummary)->describe();
+        $result = $summary->result->describe();
 
-        return "{$summary->operation} {$summary->end}{$code}".($result === '' ? '' : ": {$result}");
+        return "{$summary->operation} {$summary->end->value}{$code}".($result === '' ? '' : ": {$result}");
     }
 }

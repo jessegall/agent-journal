@@ -35,12 +35,12 @@ final readonly class OutputSummaries
             'node' => $part->syntax_node,
             'attempt' => $part->attempt,
             'operation' => $part->operation,
-            'lifecycle' => $part->lifecycle->value,
-            'end' => $part->end_type->value,
+            'lifecycle' => $part->lifecycle,
+            'end' => $part->end_type,
             'code' => $part->end->hasStatus() ? $part->end_code : null,
-            'capture' => $part->capture_state->value,
+            'capture' => $part->capture_state,
             'bytes' => $part->stream_offsets,
-            'result' => $this->resultOf($run, $part)->toArray(),
+            'result' => $this->resultOf($run, $part),
         ]);
     }
 

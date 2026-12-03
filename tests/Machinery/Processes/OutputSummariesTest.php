@@ -55,8 +55,8 @@ final class OutputSummariesTest extends TestCase
         $parts = $this->journal->asOwnerReading(fn () => $this->partsOf($run));
 
         $this->assertSame(
-            [PartResultType::NoReader->value, PartResultType::Unread->value],
-            [$parts[0]->partSummary['type'], $parts[1]->partSummary['type']],
+            [PartResultType::NoReader, PartResultType::Unread],
+            [$parts[0]->result->type, $parts[1]->result->type],
         );
     }
 
@@ -68,7 +68,7 @@ final class OutputSummariesTest extends TestCase
 
         $parts = $this->partsOf($run);
 
-        $this->assertSame(PartResultType::Reading->value, $parts[0]->partSummary['type']);
+        $this->assertSame(PartResultType::Reading, $parts[0]->result->type);
     }
 
     /**

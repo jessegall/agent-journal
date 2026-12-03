@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Dtos;
 
-use Spatie\LaravelData\Attributes\MapName;
+use App\Processes\Enums\CaptureStatus;
+use App\Processes\Enums\LifecycleStatus;
+use App\Processes\Enums\PartEndType;
+use App\Processes\Run\PartResult;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -14,18 +17,16 @@ final class PartSummary extends Dto
 {
     /**
      * @param  array<string, int>  $bytes
-     * @param  array{type: string, outcome: string|null, receipt_id: string|null, request_id: string|null, problems: list<string>}  $partSummary
      */
     public function __construct(
         public readonly int $node,
         public readonly int $attempt,
         public readonly string $operation,
-        public readonly string $lifecycle,
-        public readonly string $end,
+        public readonly LifecycleStatus $lifecycle,
+        public readonly PartEndType $end,
         public readonly int|null $code,
-        public readonly string $capture,
+        public readonly CaptureStatus $capture,
         public readonly array $bytes,
-        #[MapName('result')]
-        public readonly array $partSummary,
+        public readonly PartResult $result,
     ) {}
 }

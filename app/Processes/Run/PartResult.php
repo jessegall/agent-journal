@@ -72,36 +72,6 @@ final readonly class PartResult
     }
 
     /**
-     * @param  array{type: string, outcome: string|null, receipt_id: string|null, request_id: string|null, problems: list<string>}  $reply
-     */
-    public static function fromReply(array $reply): self
-    {
-        $partResultType = PartResultType::from($reply['type']);
-
-        return new self(
-            $partResultType,
-            $reply['outcome'],
-            $reply['receipt_id'],
-            $reply['problems'],
-            $reply['request_id'],
-        );
-    }
-
-    /**
-     * @return array{type: string, outcome: string|null, receipt_id: string|null, request_id: string|null, problems: list<string>}
-     */
-    public function toArray(): array
-    {
-        return [
-            'type' => $this->type->value,
-            'outcome' => $this->outcome,
-            'receipt_id' => $this->receiptId,
-            'request_id' => $this->requestId,
-            'problems' => $this->problems,
-        ];
-    }
-
-    /**
      * The result as one line for a user to read.
      */
     public function describe(): string

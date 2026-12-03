@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
+use App\Processes\Enums\LifecycleStatus;
+use App\Processes\Enums\RunMode;
 use App\Processes\Models\ProcessRun;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -21,10 +24,10 @@ final class RunRowData extends Resource
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $mode,
-        public readonly string $lifecycle,
+        public readonly RunMode $mode,
+        public readonly LifecycleStatus $lifecycle,
         public readonly array $operations,
-        public readonly string $startedAt,
+        public readonly CarbonImmutable $startedAt,
     ) {}
 
     /**
@@ -32,10 +35,12 @@ final class RunRowData extends Resource
      */
     public static function fromRun(ProcessRun $run, array $operations): self
     {
-        $started = $run->started_at ?? $run->created_at;
-
-        $startedAt = (string) $started?->toIso8601String();
-
-        return new self($run->id, $run->mode->value, $run->lifecycle->value, $operations, $startedAt);
+        return self::from([
+            'id' => $run->id,
+            'mode' => $run->mode,
+            'lifecycle' => $run->lifecycle,
+            'operations' => $operations,
+            'startedAt' => $run->started_at ?? $run->created_at,
+        ]);
     }
 }
