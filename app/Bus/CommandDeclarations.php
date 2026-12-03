@@ -59,12 +59,23 @@ final readonly class CommandDeclarations
      */
     public function grammarFor(CommandOwner $owner): CommandGrammar
     {
-        $owners = $this->owners;
+        return new CommandGrammar(fn (string $class) => $this->mayName($owner, $class));
+    }
 
-        $exportsTo = static fn (CommandOwner $other, string $class) => $other->exportsClass($class)
-            && ($other->name === CommandOwner::CORE || $owner->requiresOwner($other->name));
+    /**
+     * Whether the owner's commands may name the class: one of the owner's own, or one another owner exports to it.
+     */
+    private function mayName(CommandOwner $owner, string $class): bool
+    {
+        return $owner->owns($class)
+            || array_any($this->owners, fn (CommandOwner $other) => $this->exportsTo($other, $owner, $class));
+    }
 
-        return new CommandGrammar(static fn (string $class) => str_starts_with($class, $owner->namespace.'\\')
-            || array_filter($owners, static fn (CommandOwner $other): bool => $exportsTo($other, $class)) !== []);
+    /**
+     * Whether the other owner exports the class and the owner requires it; Core is required by every owner.
+     */
+    private function exportsTo(CommandOwner $other, CommandOwner $owner, string $class): bool
+    {
+        return $other->exportsClass($class) && $owner->requiresOwner($other->name);
     }
 }

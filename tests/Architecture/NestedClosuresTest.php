@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Tests\Architecture\Support\NestedClosureScan;
+use Tests\Support\ScanCache\ScanCache;
+
+/**
+ * No closure is kept in a local variable and no closure holds another: each is a private method, passed on as a
+ * first-class callable where a callable is needed.
+ */
+final class NestedClosuresTest extends TestCase
+{
+    private const string FIXTURE = 'tests/Fixtures/NestedClosures';
+
+    public function test_a_kept_and_a_nested_closure_are_listed_and_a_method_passed_on_and_one_level_are_not(): void
+    {
+        preg_match_all('#NestedClosures/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
+
+        $this->assertSame(
+            ['GrammarDesk:19', 'GrammarDesk:26'],
+            array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
+        );
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private function faultsIn(array $folders): array
+    {
+        $faults = [];
+
+        foreach (ScanCache::findingsInFolders(new NestedClosureScan(), $folders) as $path => $results) {
+            foreach ($results as $result) {
+                $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
+            }
+        }
+
+        sort($faults);
+
+        return $faults;
+    }
+}

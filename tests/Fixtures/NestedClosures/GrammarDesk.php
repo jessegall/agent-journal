@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\NestedClosures;
+
+/**
+ * Closures that read inside out, beside a private method passed on and a closure of one level.
+ */
+final class GrammarDesk
+{
+    /**
+     * @param  list<string>  $owners
+     */
+    public function __construct(private array $owners) {}
+
+    public function kept(string $class): bool
+    {
+        $owns = fn (string $owner) => str_starts_with($class, $owner);
+
+        return array_any($this->owners, $owns);
+    }
+
+    public function nested(): callable
+    {
+        return fn (string $class) => array_any($this->owners, fn (string $owner) => str_starts_with($class, $owner));
+    }
+
+    public function passedOn(): callable
+    {
+        return $this->mayName(...);
+    }
+
+    public function oneLevel(string $class): bool
+    {
+        return array_any($this->owners, fn (string $owner) => str_starts_with($class, $owner));
+    }
+
+    private function mayName(string $class): bool
+    {
+        return $this->oneLevel($class);
+    }
+}
