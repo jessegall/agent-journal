@@ -59,12 +59,12 @@ describe("the Accounts page", () => {
         expect(view.find("[data-reader-start]").exists()).toBe(true);
     });
 
-    it("has no list column while there is no account, only the way to add one", () => {
+    it("says there is no account yet, with the way to add one", () => {
         const none = { ...list, rows: [], total: 0 };
         const view = mount(Accounts, { props: { chosen: null, back: null, accounts: none, reader: undefined } });
 
-        expect(view.find("[data-accounts-empty]").exists()).toBe(true);
-        expect(view.find("[data-accounts]").exists()).toBe(false);
+        expect(view.get("[data-list-page-empty]").text()).toContain("No accounts yet");
+        expect(view.get("[data-list-page-empty] [data-page-primary]").text()).toBe("Add account");
     });
 
     it("reads the chosen account with its defaults for new starts", () => {
@@ -88,6 +88,6 @@ describe("the Accounts page", () => {
         const view = mount(Accounts, { props: { chosen: null, back: "/?newChat=1", accounts: adding, reader: undefined } });
 
         expect(view.find("[data-add-account-part]").exists()).toBe(true);
-        expect(view.find('[aria-label="Back to the accounts"]').attributes("href")).toBe("/?newChat=1");
+        expect(view.get("[data-page-action]").attributes("href")).toBe("/?newChat=1");
     });
 });

@@ -241,6 +241,7 @@ Method
 Model for new starts
 Module bundles waiting
 More
+More actions
 More agents
 More pages
 Name
@@ -253,7 +254,6 @@ Newest lines
 Next
 Next step
 No access
-No accounts yet
 No agent containers
 No agent works in this project.
 No connected host runs agents in this place.
@@ -267,7 +267,6 @@ No matches
 No matches in {{ search.within.value.label }}
 No module bundle is waiting.
 No output yet. Status {{ part.lifecycle }}, ended by {{ part.end }}.
-No profiles yet
 No projects
 No request matches these filters
 No requests recorded yet

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import ListRow from "@library/ListRow";
 import ListPageLayout from "@library/ListPageLayout";
+import ListPageRow from "@library/ListPageRow";
+import type { ListPageItem } from "@library/listPageConfig";
 import { dateTime } from "@library/format";
 import type { RemindersPage } from "@generated/types/reminders";
 
@@ -8,6 +9,12 @@ import type { RemindersPage } from "@generated/types/reminders";
  * The calling actor's reminders, open ones first by due time, a page at a time.
  */
 defineProps<{ reminders: NonNullable<RemindersPage["reminders"]> }>();
+
+type ReminderCard = NonNullable<RemindersPage["reminders"]>["cards"][number];
+
+function rowOf(card: ReminderCard): ListPageItem {
+    return { key: card.id, label: card.title, icon: "bell" };
+}
 
 function statusWord(status: string): string {
     return status.charAt(0).toUpperCase() + status.slice(1);
@@ -17,27 +24,23 @@ function statusWord(status: string): string {
 <template>
     <ListPageLayout
         title="Reminders"
-        :is-empty="reminders.cards.length === 0"
+        :items="reminders.cards"
+        :row-of="rowOf"
+        :pager="{ page: reminders.page, lastPage: reminders.lastPage }"
         :empty="{
+            icon: 'bell',
             title: 'No reminders yet',
             text: 'A reminder brings something back to you or an agent at the time you choose.',
-            icon: 'bell',
         }"
-        :page="reminders.page"
-        :last-page="reminders.lastPage"
+        data-reminders
     >
-        <ul role="list" data-reminders>
-            <template v-for="card in reminders.cards" :key="card.id">
-                <li>
-                    <ListRow static>
-                        <template #title>{{ card.title }}</template>
-                        <template #trail>
-                            <time :datetime="card.dueAt" class="text-text-3">{{ dateTime(card.dueAt) }}</time>
-                            <span class="text-text-2" data-reminder-status>{{ statusWord(card.status) }}</span>
-                        </template>
-                    </ListRow>
-                </li>
-            </template>
-        </ul>
+        <template #item="{ item, row, selected }">
+            <ListPageRow :item="row" :selected="selected">
+                <template #subline>
+                    <time :datetime="item.dueAt">{{ dateTime(item.dueAt) }}</time> ·
+                    <span data-reminder-status>{{ statusWord(item.status) }}</span>
+                </template>
+            </ListPageRow>
+        </template>
     </ListPageLayout>
 </template>

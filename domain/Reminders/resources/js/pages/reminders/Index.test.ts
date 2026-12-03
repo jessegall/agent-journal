@@ -29,7 +29,7 @@ describe("the Reminders page", () => {
     it("shows the empty state and no pager while there is no reminder", () => {
         const view = mount(Index, { props: { reminders: listOf([]) } });
 
-        expect(view.find("[data-reminders]").exists()).toBe(false);
+        expect(view.find("[data-list-page-items]").exists()).toBe(false);
         expect(view.text()).toContain("No reminders yet");
         expect(view.find("[data-list-pager]").exists()).toBe(false);
     });
