@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Resolvers;
 
 use App\Http\Pages\Resolver;
-use App\Projects\ProjectRowLabel;
+use App\Projects\Contracts\ProjectRowLabel;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Http\Requests\ListRecordsRequest;
 use Domain\Documents\Http\View\LibraryList;

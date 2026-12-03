@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Contracts;
+
+use App\Projects\Dtos\ProjectOwner;
+
+/**
+ * The words a list row names its project by, as every list of the journal shows them.
+ */
+interface ProjectRowLabel
+{
+    public function labelFor(ProjectOwner $owner): string|null;
+}

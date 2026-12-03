@@ -10,6 +10,7 @@ const revealedProps = ref(new Set<string>());
 const purgers: Array<() => void> = [];
 const reads: Array<Record<string, unknown>> = [];
 
+vi.mock("./AgentsAtWorkButton.vue", () => ({ default: { template: "<div />" } }));
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: '<a :href="href?.url ?? href"><slot /></a>' },
     usePage: () => ({ props: { viewer: { type: "owner", id: "user-1", canShare: true }, drivers: [] } }),

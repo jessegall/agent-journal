@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Http\Loaders;
+
+use App\Agents\Models\Agent;
+use Domain\Tasks\Contracts\TaskRepository;
+use Domain\Tasks\Data\AgentTasksInput;
+use Domain\Tasks\Dtos\TaskFilters;
+use Domain\Tasks\Http\View\TaskListView;
+use Domain\Tasks\Support\TaskListViews;
+
+/**
+ * The first page of the tasks an agent holds, read when a subagent's Tasks tab opens; an agent the viewer cannot see
+ * has none to read.
+ */
+final readonly class AgentTasksLoader
+{
+    public function __construct(private TaskRepository $tasks, private TaskListViews $views) {}
+
+    public function __invoke(AgentTasksInput $input): TaskListView
+    {
+        $agent = Agent::findExisting($input->agentId);
+        $held = $this->tasks->assignedTo($agent->assigneeIdentity(), new TaskFilters());
+
+        return $this->views->of($held);
+    }
+}

@@ -4,13 +4,15 @@ import Icon from "@library/Icon";
 import { computed, ref, watch } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import type { RunningCommandData } from "@library/runningCommands";
+import { useChatSplit } from "../../../composables/useChatSplit";
 import AgentMenu from "./AgentMenu.vue";
+import AgentsAtWorkButton from "./AgentsAtWorkButton.vue";
 import RunningCommand from "./RunningCommand.vue";
 
 /**
  * The row above a chat's composer that names its agent: on the left what it does now, on the right its mark, name,
- * and the model and effort it runs, which open the agent's own menu. The one action a state needs, such as a failed
- * start's, sits beside it. Above an empty chat's composer only the agent's menu shows.
+ * and the model and effort it runs, which open the agent's own menu, with its Subagents button just left of them while
+ * it has any. Above an empty chat's composer only the agent's menu shows.
  */
 const props = defineProps<{
     agent: AgentOptionData;
@@ -20,6 +22,14 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ switchDriver: []; sessionEnded: [] }>();
+
+// The panel of the subagents the agent dispatched: panels/AgentsAtWork.vue of this domain, beside the chat.
+const SUBAGENTS = "chat.agents-at-work";
+const split = useChatSplit();
+
+function openSubagents(): void {
+    split.open({ recordType: SUBAGENTS, recordKey: props.agent.id, label: "Subagents" });
+}
 
 // A model or effort chosen in the menu shows at once, before the next turn applies it, until the session runs at it.
 const chosen = ref<{ model: string | null; effort: string | null }>({ model: null, effort: null });
@@ -58,13 +68,9 @@ const settings = computed(() =>
             </template>
         </div>
         <template v-if="!isMenuOnly">
+            <AgentsAtWorkButton :agent-id="agent.id" @open="openSubagents" />
         </template>
-        <AgentMenu
-            :agent="shown"
-            @switch-driver="emit('switchDriver')"
-            @ended="emit('sessionEnded')"
-            @chose="choose"
-        >
+        <AgentMenu :agent="shown" @switch-driver="emit('switchDriver')" @ended="emit('sessionEnded')" @chose="choose">
             <template #trigger>
                 <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
                     <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />

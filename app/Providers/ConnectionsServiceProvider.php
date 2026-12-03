@@ -13,11 +13,13 @@ use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
 use App\Projects\Contracts\ProjectDirectory as ProjectDirectoryContract;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
+use App\Projects\Contracts\ProjectRowLabel as ProjectRowLabelContract;
 use App\Projects\CurrentProject;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\ProjectDestination;
 use App\Projects\ProjectDirectory;
 use App\Projects\ProjectJoinValidator;
+use App\Projects\ProjectRowLabel;
 use App\Projects\Resolvers\ListedProjectsResolver;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use Illuminate\Support\ServiceProvider;
@@ -36,6 +38,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
         $this->app->scoped(ListedProjectsResolver::class);
         $this->app->bind(ProjectJoinValidatorContract::class, ProjectJoinValidator::class);
         $this->app->bind(CurrentProjectContract::class, CurrentProject::class);
+        $this->app->bind(ProjectRowLabelContract::class, ProjectRowLabel::class);
         $this->app->bind(AgentProjects::class, AgentProjectService::class);
         $this->app->bind(ProjectDestinationContract::class, ProjectDestination::class);
     }

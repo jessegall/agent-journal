@@ -81,6 +81,11 @@ final readonly class TaskRepository implements TaskResolverContract
     {
         $holder = AssigneeIdentity::of($this->actors->actor());
 
+        return $this->assignedTo($holder, $filters);
+    }
+
+    public function assignedTo(AssigneeIdentity $holder, TaskFilters $filters): TaskList
+    {
         return $this->transaction->run(function () use ($filters, $holder): TaskList {
             $heldIds = $this->heldAssignments->allRecordIdsFor(Task::linkType(), $holder);
 

@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Tests\Reads;
+
+use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
+use App\Support\Data\RecordIdentity;
+use Domain\Tasks\Data\AgentTasksInput;
+use Domain\Tasks\Http\Loaders\AgentTasksLoader;
+use Domain\Tasks\Http\View\TaskListView;
+use Domain\Tasks\Http\View\TaskRow;
+use Domain\Tasks\TasksDomain;
+use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsRead;
+use Tests\TestCase;
+
+/**
+ * The tasks one agent holds, as the subagent view's Tasks tab lists them; a task held by another agent is not among
+ * them.
+ */
+#[TestsRead(AgentTasksLoader::class)]
+final class AgentTasksLoaderTest extends TestCase
+{
+    use CommitsHookRows;
+
+    private const array TABLES = ['users', 'agents', 'tasks', 'inboxes', 'inbox_members', 'assignments', 'shell_receipts'];
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(TasksDomain::class);
+    }
+
+    public function test_the_tasks_an_agent_holds_are_listed_and_another_agents_are_not(): void
+    {
+        $this->journal->installInboxes()->owner()->idleAgent('Reader')->idleAgent('Writer');
+        $tasks = $this->journal->fixtures(TaskFixtures::class)->task('Read the code')->task('Write the docs');
+        $this->holds('Reader', $tasks->taskCalled('Read the code')->assignmentIdentity());
+        $this->holds('Writer', $tasks->taskCalled('Write the docs')->assignmentIdentity());
+        $this->journal->actAs('Owner');
+
+        $rows = $this->read('Reader')->rows;
+
+        $this->assertSame(['Read the code'], array_map(fn (TaskRow $row) => $row->title, $rows));
+    }
+
+    private function holds(string $agent, RecordIdentity $task): void
+    {
+        $holder = $this->journal->agentCalled($agent)->assigneeIdentity();
+
+        $this->journal->asOwner(new AssignRecordCommand($task, $holder));
+    }
+
+    private function read(string $agent): TaskListView
+    {
+        $agentId = $this->journal->agentCalled($agent)->id;
+
+        return $this->app->make(AgentTasksLoader::class)(AgentTasksInput::validateAndCreate(['agentId' => $agentId]));
+    }
+}

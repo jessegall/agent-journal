@@ -6,6 +6,7 @@ namespace App\Projects;
 
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory;
+use App\Projects\Contracts\ProjectRowLabel as ProjectRowLabelContract;
 use App\Projects\Data\ProjectData;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Enums\ProjectSelectionType;
@@ -14,7 +15,7 @@ use App\Projects\Enums\ProjectSelectionType;
  * The words a list row names its project by: under All projects the project's label, with its key beside a label two
  * projects share; a Global row says Global under every choice; a row of the one project chosen says nothing.
  */
-final class ProjectRowLabel
+final class ProjectRowLabel implements ProjectRowLabelContract
 {
     private const string GLOBAL_LABEL = 'Global';
 

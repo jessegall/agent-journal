@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Contracts;
 
 use App\Shell\Enums\ReadView;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\Exceptions\AgentActorRequired;
 use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Dtos\TaskFilters;
@@ -38,6 +39,11 @@ interface TaskRepository
      * @throws AgentActorRequired
      */
     public function assignedToCaller(TaskFilters $filters): TaskList;
+
+    /**
+     * The tasks this holder holds directly, terminal ones included, read in one snapshot.
+     */
+    public function assignedTo(AssigneeIdentity $holder, TaskFilters $filters): TaskList;
 
     /**
      * The task the calling agent is working on now: the highest unfinished task frame on its stack, covered or not.

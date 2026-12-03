@@ -7,7 +7,7 @@ import { ref } from "vue";
 import { agentStates } from "../../sessionLooks";
 
 /**
- * One child in the Agents at work tree: its status dot and word, its name, and a fold that reads its own children the
+ * One child in the Subagents tree: its status dot and word, its name, and a fold that reads its own children the
  * first time it opens. Choosing the row picks the child.
  */
 const props = defineProps<{ child: SubagentData; depth: number; selectedChildId: string | null }>();

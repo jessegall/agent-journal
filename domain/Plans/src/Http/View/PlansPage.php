@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\View;
 
 use App\Http\Navigation\Contracts\DraftProducers;
-use App\Projects\ProjectRowLabel;
+use App\Projects\Contracts\ProjectRowLabel;
 use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\PhaseReaderData;
 use Domain\Plans\Data\PlanCardData;

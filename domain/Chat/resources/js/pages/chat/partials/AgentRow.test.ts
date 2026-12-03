@@ -3,6 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { AgentOptionData } from "@generated/types/chat";
 
+vi.mock("./AgentsAtWorkButton.vue", () => ({ default: { template: "<div />" } }));
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ url: "/", props: { drivers: [], viewer: { id: "user-row" } } }),
     router: { on: () => () => undefined, reload: () => undefined },

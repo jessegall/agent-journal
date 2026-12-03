@@ -6,6 +6,7 @@ import type { SubagentData } from "@generated/types/chat";
 
 const reads: { key: string; input: Record<string, unknown> }[] = [];
 let children: SubagentData[] = [];
+const heldTasks = [{ id: "task-7", number: 7, title: "Read the code", status: "started", focusedBy: null, project: null }];
 
 function child(id: string, name: string, sessionState: SessionActivityStatus, label: string): SubagentData {
     return {
@@ -32,6 +33,7 @@ vi.mock("@library/loaders", () => ({
         reads.push({ key: loader.key, input });
 
         if (loader.key === "chat.subagent-chat") return { status: "ok", value: { entries: [], hasOlder: false } };
+        if (loader.key === "tasks.agent-tasks") return { status: "ok", value: { rows: heldTasks, total: 1, page: 1, lastPage: 1 } };
 
         return { status: "ok", value: { children } };
     },
@@ -39,6 +41,7 @@ vi.mock("@library/loaders", () => ({
     chatSubagents: { key: "chat.subagents", prop: "load_chat_subagents" },
     chatSubagentChat: { key: "chat.subagent-chat", prop: "load_chat_subagent_chat" },
     webAgentToolCalls: { key: "web.agent-tool-calls", prop: "load_web_agent_tool_calls" },
+    tasksAgentTasks: { key: "tasks.agent-tasks", prop: "load_tasks_agent_tasks" },
     webAgentToolCall: { key: "web.agent-tool-call", prop: "load_web_agent_tool_call" },
 }));
 
@@ -59,12 +62,25 @@ describe("AgentsAtWork", () => {
         expect(reads[0]?.input).toEqual({ agentId: "lead" });
     });
 
+    it("lists the tasks a chosen child holds on its Tasks tab", async () => {
+        children = [child("reader", "Reader", "working", "Working")];
+        const panel = mount(AgentsAtWork, { props: { recordKey: "lead" } });
+        await flushPromises();
+        await panel.get('[data-agent-row="reader"] button').trigger("click");
+        await flushPromises();
+        await panel.get('[role="tab"][data-value="tasks"], [role="tab"]:nth-child(3)').trigger("click");
+        await flushPromises();
+
+        expect(panel.get("[data-subagent-tasks]").text()).toContain("Read the code");
+        expect(reads.at(-1)).toEqual({ key: "tasks.agent-tasks", input: { agentId: "reader" } });
+    });
+
     it("says so when the agent dispatched none", async () => {
         children = [];
         const panel = mount(AgentsAtWork, { props: { recordKey: "lead" } });
         await flushPromises();
 
-        expect(panel.text()).toContain("No agents at work");
+        expect(panel.text()).toContain("No subagents");
     });
 });
 
@@ -80,7 +96,7 @@ describe("AgentsAtWorkButton", () => {
         expect([
             hidden.find("[data-agents-at-work-button]").exists(),
             shown.get("[data-agents-at-work-button]").text(),
-        ]).toEqual([false, "Agents at work · 1"]);
+        ]).toEqual([false, "Subagents · 1"]);
     });
 
     it("appears once a child is dispatched after the chat opened", async () => {
@@ -93,6 +109,6 @@ describe("AgentsAtWorkButton", () => {
         await flushPromises();
         vi.useRealTimers();
 
-        expect(button.get("[data-agents-at-work-button]").text()).toBe("Agents at work · 1");
+        expect(button.get("[data-agents-at-work-button]").text()).toBe("Subagents · 1");
     });
 });

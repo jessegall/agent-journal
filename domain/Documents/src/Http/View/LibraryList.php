@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\View;
 
+use App\Projects\Contracts\ProjectRowLabel;
 use App\Projects\Dtos\ProjectOwner;
-use App\Projects\ProjectRowLabel;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
