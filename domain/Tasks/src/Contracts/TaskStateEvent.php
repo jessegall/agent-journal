@@ -16,7 +16,7 @@ interface TaskStateEvent extends Event
 {
     public string $taskId { get; }
 
-    public TaskStatus $previousState { get; }
+    public TaskStatus $previousStatus { get; }
 
     public string $historyEntryId { get; }
 

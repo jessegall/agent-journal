@@ -108,8 +108,8 @@ final class BlockTaskTest extends TestCase
             array_map(
                 fn (TaskTransition $entry) => [
                     $entry->runNumber,
-                    $entry->fromState,
-                    $entry->toState,
+                    $entry->fromStatus,
+                    $entry->toStatus,
                     $entry->text,
                 ],
                 $history->entries,

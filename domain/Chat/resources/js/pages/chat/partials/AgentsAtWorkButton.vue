@@ -20,7 +20,7 @@ const branch = ref<SubagentsData | null>(null);
 const isOneWorking = computed(() => branch.value?.children.some(isWorking) === true);
 
 function isWorking(child: SubagentData): boolean {
-    return agentStates[child.status.sessionState] === "working";
+    return agentStates[child.status.sessionStatus] === "working";
 }
 
 function read(): void {

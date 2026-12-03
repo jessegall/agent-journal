@@ -51,7 +51,7 @@ function toggle(): void {
                 class="flex min-w-0 flex-1 items-center gap-2 text-left"
                 @click="emit('select', child)"
             >
-                <Dot :state="agentStates[child.status.sessionState]" />
+                <Dot :state="agentStates[child.status.sessionStatus]" />
                 <span class="truncate">{{ child.name }}</span>
                 <span class="ml-auto flex-none text-badge text-text-3">{{ child.status.label }}</span>
             </Button>

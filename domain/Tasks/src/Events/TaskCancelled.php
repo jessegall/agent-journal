@@ -18,7 +18,7 @@ final readonly class TaskCancelled implements ClientUpdate, RecordChanged, TaskE
 {
     public function __construct(
         public string $taskId,
-        public TaskStatus $previousState,
+        public TaskStatus $previousStatus,
         public string $historyEntryId,
     ) {}
 

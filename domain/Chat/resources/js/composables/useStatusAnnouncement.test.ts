@@ -3,14 +3,14 @@ import { nextTick, ref } from "vue";
 import type { AgentStatusData } from "@generated/types/chat";
 import { useStatusAnnouncement } from "./useStatusAnnouncement";
 
-function status(sessionState: AgentStatusData["sessionState"], label: string, version = 1): AgentStatusData {
+function status(sessionStatus: AgentStatusData["sessionStatus"], label: string, version = 1): AgentStatusData {
     return {
-        sessionState,
-        isStartRefused: sessionState === "refused",
+        sessionStatus,
+        isStartRefused: sessionStatus === "refused",
         label,
-        reason: sessionState === "refused" ? "Choose a model for this session." : null,
+        reason: sessionStatus === "refused" ? "Choose a model for this session." : null,
         remedy: null,
-        operation: { id: "start-1", type: "start", stage: sessionState, version },
+        operation: { id: "start-1", type: "start", stage: sessionStatus, version },
         commandOutcome: null,
         observationAgeSeconds: null,
         actions: [],

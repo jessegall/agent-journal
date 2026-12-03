@@ -49,7 +49,7 @@ describe("AgentToolLog panel", () => {
     beforeEach(() => {
         reads.length = 0;
         logAnswer = logOf([]);
-        callAnswer = () => ({ status: "ok", value: { arguments: '{"task":7}', answer: '{"done":true}' } });
+        callAnswer = () => ({ status: "ok", value: { arguments: '{"task":7}', reply: '{"done":true}' } });
         document.body.innerHTML = "";
     });
 
@@ -84,7 +84,7 @@ describe("AgentToolLog panel", () => {
         expect(json.text()).toBe('{  "task": 7}');
         expect(json.get('[data-json-piece="key"]').text()).toBe('"task"');
         expect(json.get('[data-json-piece="number"]').classes()).toContain("text-sx-num");
-        expect(panel.get('[data-json-view="answer"] [data-json-piece="literal"]').text()).toBe("true");
+        expect(panel.get('[data-json-view="reply"] [data-json-piece="literal"]').text()).toBe("true");
 
         await line.trigger("click");
         expect(panel.find("[data-tool-call-detail]").exists()).toBe(false);

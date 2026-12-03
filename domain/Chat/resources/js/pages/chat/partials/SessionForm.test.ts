@@ -63,7 +63,7 @@ const { default: SessionForm } = await import("./SessionForm.vue");
 // An agent's status in its whole shape, as the chat sends it: idle and confirmed unless the test says otherwise.
 function statusOf(facts: Partial<AgentStatusData> = {}): AgentStatusData {
     return {
-        sessionState: "idle",
+        sessionStatus: "idle",
         isStartRefused: false,
         label: "Idle",
         reason: null,
@@ -159,7 +159,7 @@ describe("the Switch driver dialog", () => {
     });
 
     it("says only that an agent with no session is idle", async () => {
-        const stopped = agentOn({ sessionId: null, status: statusOf({ sessionState: "stopped", label: "Stopped" }) });
+        const stopped = agentOn({ sessionId: null, status: statusOf({ sessionStatus: "stopped", label: "Stopped" }) });
         const form = mount(SessionForm, { props: { agent: stopped } });
         await flushPromises();
 

@@ -70,7 +70,7 @@ final class TaskHistoryEntry extends JournalModel implements ReadableModel
         Task $task,
         TaskRun|null $run,
         ActorReference $actor,
-        TaskStatus $fromState,
+        TaskStatus $fromStatus,
         string|null $text,
     ): self {
         $entry = new self();
@@ -79,7 +79,7 @@ final class TaskHistoryEntry extends JournalModel implements ReadableModel
         $entry->run_number = $run?->run_number;
         $entry->actor_type = $actor->type;
         $entry->actor_id = $actor->id;
-        $entry->from_state = $fromState;
+        $entry->from_state = $fromStatus;
         $entry->to_state = $task->status;
         $entry->text = $text;
         $entry->sequence = self::lastSequenceOf($task->id) + 1;

@@ -23,8 +23,8 @@ final class TaskTransition extends Dto
         public readonly string $actorType,
         #[Ulid]
         public readonly string $actorId,
-        public readonly TaskStatus $fromState,
-        public readonly TaskStatus $toState,
+        public readonly TaskStatus $fromStatus,
+        public readonly TaskStatus $toStatus,
         public readonly string|null $text,
         public readonly int $sequence,
         public readonly CarbonImmutable $at,

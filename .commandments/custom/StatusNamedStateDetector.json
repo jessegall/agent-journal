@@ -1,0 +1,98 @@
+{
+    "$schema": "commandments:generic-rule/v2",
+    "engine": [
+        "php"
+    ],
+    "sin": {
+        "name": "status-named-state",
+        "aliases": [
+            "StatusesAreNamedStatus"
+        ],
+        "description": "A value typed by a status enum is named state",
+        "rule": "A value whose type is a status enum is named status, never state, with every reader.",
+        "suggestion": "Rename the value to status (or a name ending in Status), with every reader.",
+        "skill": "shared/enums"
+    },
+    "definitions": {
+        "statusEnum": {
+            "args": [
+                "x"
+            ],
+            "expr": [
+                "some",
+                [
+                    "list",
+                    [
+                        "declarationOf",
+                        "$x"
+                    ]
+                ],
+                "e",
+                [
+                    "and",
+                    [
+                        "=",
+                        "$e.kind",
+                        "type"
+                    ],
+                    [
+                        "=",
+                        "$e.form",
+                        "enum"
+                    ],
+                    [
+                        "=",
+                        [
+                            "last",
+                            [
+                                "words",
+                                "$e.name"
+                            ]
+                        ],
+                        "status"
+                    ]
+                ]
+            ]
+        }
+    },
+    "find": {
+        "select": [
+            "parameter",
+            "field"
+        ],
+        "as": "p",
+        "let": [
+            [
+                "name",
+                [
+                    "coalesce",
+                    "$p.binding.name",
+                    "$p.name"
+                ]
+            ]
+        ],
+        "where": [
+            "exists",
+            "$p.declaredType"
+        ],
+        "having": [
+            "and",
+            [
+                "=",
+                [
+                    "last",
+                    [
+                        "words",
+                        "$name"
+                    ]
+                ],
+                "state"
+            ],
+            [
+                "statusEnum",
+                "$p.declaredType"
+            ]
+        ],
+        "emit": "$p"
+    }
+}

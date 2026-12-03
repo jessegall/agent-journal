@@ -114,14 +114,14 @@ final class InstallTest extends TestCase
     }
 
     /**
-     * @param  array<string, string>  $answers
+     * @param  array<string, string>  $environment
      */
-    private function install(array $answers = []): Process
+    private function install(array $environment = []): Process
     {
         $install = new Process(['sh', base_path('install.sh')], $this->scratch, [
             'JOURNAL_FOLDER' => $this->folder(),
             ...$this->docker->environment(),
-            ...$answers,
+            ...$environment,
         ]);
         $install->run();
 

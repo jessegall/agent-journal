@@ -8,7 +8,7 @@ import { notifyRunningCommand, type RunningCommandData } from "@library/runningC
 import { RUNNING_COMMAND_GAP_MS } from "../../../composables/useRunningCommand";
 import RunningCommand from "./RunningCommand.vue";
 
-function agentIn(sessionState: SessionActivityStatus, reason: string | null = null): AgentOptionData {
+function agentIn(sessionStatus: SessionActivityStatus, reason: string | null = null): AgentOptionData {
     const labels: Partial<Record<SessionActivityStatus, string>> = {
         working: "Working",
         starting: "Starting the session",
@@ -19,7 +19,7 @@ function agentIn(sessionState: SessionActivityStatus, reason: string | null = nu
         id: "agent-1",
         waitsOnYou: false,
         needsAttention: false,
-        status: { sessionState, reason, label: labels[sessionState] ?? "Stopped" },
+        status: { sessionStatus, reason, label: labels[sessionStatus] ?? "Stopped" },
     } as unknown as AgentOptionData;
 }
 
@@ -28,12 +28,12 @@ function running(line: string | null, changedAt = new Date().toISOString()): Run
 }
 
 function mountStrip(
-    sessionState: SessionActivityStatus = "working",
+    sessionStatus: SessionActivityStatus = "working",
     seed: RunningCommandData | null = null,
     reason: string | null = null,
 ) {
     return mount(RunningCommand, {
-        props: { agent: agentIn(sessionState, reason), inboxId: "chat-1", seed },
+        props: { agent: agentIn(sessionStatus, reason), inboxId: "chat-1", seed },
     });
 }
 
@@ -57,8 +57,8 @@ describe("RunningCommand", () => {
         ["waiting-for-sign-in", "Waiting for sign-in", "waiting"],
     ] as const)(
         "shows a %s agent with no command in its session's words beside its dot",
-        (sessionState, word, state) => {
-            const strip = mountStrip(sessionState);
+        (sessionStatus, word, state) => {
+            const strip = mountStrip(sessionStatus);
 
             expect(strip.get("[data-running-idle]").text()).toBe(word);
             expect(strip.find("[data-running-line]").exists()).toBe(false);

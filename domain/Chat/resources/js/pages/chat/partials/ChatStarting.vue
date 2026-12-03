@@ -12,7 +12,7 @@ const props = defineProps<{ agent: AgentOptionData; lines: AgentLogLineData[] }>
 const emit = defineEmits<{ open: [lineId: string] }>();
 
 const openStep = ref<number>();
-const state = computed(() => props.agent.status.sessionState);
+const state = computed(() => props.agent.status.sessionStatus);
 const failed = computed(() => state.value === "failed" || state.value === "refused");
 // Why the start failed, in the words its status gives, or its label when it names no reason.
 const failure = computed(() => props.agent.status.reason || props.agent.status.label);

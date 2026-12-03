@@ -21,7 +21,7 @@ export function useStatusAnnouncement(status: () => AgentStatusData | undefined,
             }
 
             const operation = shown.operation;
-            const key = [shown.sessionState, shown.label, operation?.id ?? "", operation?.version ?? ""].join("|");
+            const key = [shown.sessionStatus, shown.label, operation?.id ?? "", operation?.version ?? ""].join("|");
 
             if (key === lastAnnounced) {
                 return;
@@ -30,7 +30,7 @@ export function useStatusAnnouncement(status: () => AgentStatusData | undefined,
             lastAnnounced = key;
             const words = shown.reason === null ? shown.label : `${shown.label}. ${shown.reason}`;
 
-            if (actionable.has(shown.sessionState)) {
+            if (actionable.has(shown.sessionStatus)) {
                 alert.value = words;
                 polite.value = "";
 

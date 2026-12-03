@@ -17,7 +17,7 @@ final readonly class AgentStatus
      * @param  list<StatusAction>  $actions
      */
     public function __construct(
-        public SessionActivityStatus $sessionState,
+        public SessionActivityStatus $sessionStatus,
         public string $label,
         public string|null $reason,
         public string|null $remedy,

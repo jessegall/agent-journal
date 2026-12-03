@@ -33,7 +33,7 @@ final class TasksEventPayloadTest extends TestCase
             TaskBlocked::class,
             [
                 'taskId' => 'string',
-                'previousState' => 'Domain\\Tasks\\Enums\\TaskStatus',
+                'previousStatus' => 'Domain\\Tasks\\Enums\\TaskStatus',
                 'historyEntryId' => 'string',
             ],
         ];
@@ -42,7 +42,7 @@ final class TasksEventPayloadTest extends TestCase
             TaskCancelled::class,
             [
                 'taskId' => 'string',
-                'previousState' => 'Domain\\Tasks\\Enums\\TaskStatus',
+                'previousStatus' => 'Domain\\Tasks\\Enums\\TaskStatus',
                 'historyEntryId' => 'string',
             ],
         ];
@@ -66,7 +66,7 @@ final class TasksEventPayloadTest extends TestCase
             TaskFinished::class,
             [
                 'taskId' => 'string',
-                'previousState' => 'Domain\\Tasks\\Enums\\TaskStatus',
+                'previousStatus' => 'Domain\\Tasks\\Enums\\TaskStatus',
                 'historyEntryId' => 'string',
             ],
         ];
@@ -84,7 +84,7 @@ final class TasksEventPayloadTest extends TestCase
             [
                 'taskId' => 'string',
                 'actor' => 'App\\Actors\\ActorReference',
-                'previousState' => 'Domain\\Tasks\\Enums\\TaskStatus',
+                'previousStatus' => 'Domain\\Tasks\\Enums\\TaskStatus',
                 'historyEntryId' => 'string',
             ],
         ];

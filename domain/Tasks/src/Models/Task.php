@@ -186,10 +186,10 @@ final class Task extends JournalModel implements
             $this->run_number++;
         }
 
-        $previousState = $this->status;
+        $previousStatus = $this->status;
         $this->status = TaskStatus::Started;
         $this->saveAndAssert();
-        $this->raise(new TaskStarted($this->id, $actor, $previousState, (string) Str::ulid()));
+        $this->raise(new TaskStarted($this->id, $actor, $previousStatus, (string) Str::ulid()));
     }
 
     /**
@@ -197,11 +197,11 @@ final class Task extends JournalModel implements
      */
     public function finish(string $note): void
     {
-        $previousState = $this->status;
+        $previousStatus = $this->status;
         $this->status = TaskStatus::Finished;
         $this->result_note = $note;
         $this->saveAndAssert();
-        $this->raise(new TaskFinished($this->id, $previousState, (string) Str::ulid()));
+        $this->raise(new TaskFinished($this->id, $previousStatus, (string) Str::ulid()));
     }
 
     /**
@@ -213,11 +213,11 @@ final class Task extends JournalModel implements
     {
         $this->assertBlockable();
 
-        $previousState = $this->status;
+        $previousStatus = $this->status;
         $this->status = TaskStatus::Blocked;
         $this->block_reason = $reason;
         $this->saveAndAssert();
-        $this->raise(new TaskBlocked($this->id, $previousState, (string) Str::ulid()));
+        $this->raise(new TaskBlocked($this->id, $previousStatus, (string) Str::ulid()));
     }
 
     /**
@@ -225,11 +225,11 @@ final class Task extends JournalModel implements
      */
     public function cancel(string $reason): void
     {
-        $previousState = $this->status;
+        $previousStatus = $this->status;
         $this->status = TaskStatus::Cancelled;
         $this->cancel_reason = $reason;
         $this->saveAndAssert();
-        $this->raise(new TaskCancelled($this->id, $previousState, (string) Str::ulid()));
+        $this->raise(new TaskCancelled($this->id, $previousStatus, (string) Str::ulid()));
     }
 
     // ----------[ Predicates ]----------

@@ -26,11 +26,11 @@ function runText(entry: TaskStreamEntryData): string {
 }
 
 function changeText(entry: TaskStreamEntryData): string {
-    if (entry.fromState === undefined || entry.toState === undefined) {
+    if (entry.fromStatus === undefined || entry.toStatus === undefined) {
         return "";
     }
 
-    return `${taskStateLook[entry.fromState].label} to ${taskStateLook[entry.toState].label}`;
+    return `${taskStateLook[entry.fromStatus].label} to ${taskStateLook[entry.toStatus].label}`;
 }
 </script>
 

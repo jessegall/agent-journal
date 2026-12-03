@@ -18,7 +18,7 @@ final readonly class TaskFinished implements ClientUpdate, RecordChanged, TaskEv
 {
     public function __construct(
         public string $taskId,
-        public TaskStatus $previousState,
+        public TaskStatus $previousStatus,
         public string $historyEntryId,
     ) {}
 

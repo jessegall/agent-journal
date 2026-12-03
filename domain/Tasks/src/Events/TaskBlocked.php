@@ -19,7 +19,7 @@ final readonly class TaskBlocked implements ClientUpdate, RecordChanged, TaskEve
 {
     public function __construct(
         public string $taskId,
-        public TaskStatus $previousState,
+        public TaskStatus $previousStatus,
         public string $historyEntryId,
     ) {}
 

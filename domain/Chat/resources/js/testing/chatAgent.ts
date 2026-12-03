@@ -1,12 +1,12 @@
 import type { AgentOptionData, AgentStatusData } from "@generated/types/chat";
 
 export function chatAgentStatus(
-    sessionState: AgentStatusData["sessionState"],
+    sessionStatus: AgentStatusData["sessionStatus"],
     label: string,
     reason: string | null = null,
 ): AgentStatusData {
     return {
-        sessionState,
+        sessionStatus,
         label,
         reason,
         isStartRefused: false,

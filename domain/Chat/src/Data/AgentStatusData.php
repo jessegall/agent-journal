@@ -25,7 +25,7 @@ final class AgentStatusData extends Data
      * @param  list<StatusActionData>  $actions
      */
     public function __construct(
-        public readonly SessionActivityStatus $sessionState,
+        public readonly SessionActivityStatus $sessionStatus,
         public readonly bool $isStartRefused,
         public readonly string $label,
         public readonly string|null $reason,
@@ -42,8 +42,8 @@ final class AgentStatusData extends Data
     public static function fromAgentStatus(AgentStatus $status): self
     {
         return self::from([
-            'sessionState' => $status->sessionState,
-            'isStartRefused' => $status->sessionState->isStartRefused(),
+            'sessionStatus' => $status->sessionStatus,
+            'isStartRefused' => $status->sessionStatus->isStartRefused(),
             'label' => $status->label,
             'reason' => $status->reason,
             'remedy' => $status->remedy,

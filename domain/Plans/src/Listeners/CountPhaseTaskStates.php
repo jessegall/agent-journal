@@ -23,7 +23,7 @@ final readonly class CountPhaseTaskStates implements Listener
     {
         $enteredState = $event->enteredState();
 
-        if ($event->previousState === $enteredState) {
+        if ($event->previousStatus === $enteredState) {
             return;
         }
 
@@ -36,7 +36,7 @@ final readonly class CountPhaseTaskStates implements Listener
         $plan = Plan::findLockedStructure((string) $planId);
         $phase = Phase::query()->holdingTask($event->taskId)->sole();
 
-        $phase->recordProgress(PlanProgressCount::afterMove($phase->progress, $event->previousState, $enteredState));
-        $plan->recordProgress(PlanProgressCount::afterMove($plan->progress, $event->previousState, $enteredState));
+        $phase->recordProgress(PlanProgressCount::afterMove($phase->progress, $event->previousStatus, $enteredState));
+        $plan->recordProgress(PlanProgressCount::afterMove($plan->progress, $event->previousStatus, $enteredState));
     }
 }

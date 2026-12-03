@@ -20,7 +20,7 @@ final readonly class TaskStarted implements TaskEvent, TaskStateEvent
     public function __construct(
         public string $taskId,
         public ActorReference $actor,
-        public TaskStatus $previousState,
+        public TaskStatus $previousStatus,
         public string $historyEntryId,
     ) {}
 

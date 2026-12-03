@@ -29,7 +29,7 @@ function agentWith(facts: Partial<AgentOptionData> = {}): AgentOptionData {
         waitsOnYou: false,
         unreadCount: 0,
         lastActiveAt: null,
-        status: { sessionState: "working", label: "Working", actions: [] },
+        status: { sessionStatus: "working", label: "Working", actions: [] },
         ...facts,
     } as unknown as AgentOptionData;
 }

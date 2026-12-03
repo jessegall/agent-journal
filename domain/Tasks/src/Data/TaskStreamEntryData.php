@@ -31,8 +31,8 @@ final class TaskStreamEntryData extends Data
         public readonly string $actorId,
         public readonly int|Optional $runNumber = new Optional(),
         public readonly string|Optional $text = new Optional(),
-        public readonly TaskStatus|Optional $fromState = new Optional(),
-        public readonly TaskStatus|Optional $toState = new Optional(),
+        public readonly TaskStatus|Optional $fromStatus = new Optional(),
+        public readonly TaskStatus|Optional $toStatus = new Optional(),
     ) {}
 
     public static function ofTransition(TaskTransition $transition): self
@@ -45,8 +45,8 @@ final class TaskStreamEntryData extends Data
             'actorId' => $transition->actorId,
             'runNumber' => $transition->runNumber,
             'text' => $transition->text,
-            'fromState' => $transition->fromState,
-            'toState' => $transition->toState,
+            'fromStatus' => $transition->fromStatus,
+            'toStatus' => $transition->toStatus,
         ], fn (mixed $entryValue) => $entryValue !== null);
 
         return self::from($payloads);

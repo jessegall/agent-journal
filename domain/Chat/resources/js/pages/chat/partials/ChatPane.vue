@@ -89,7 +89,7 @@ const selected = computed(() => {
 // The chosen agent while its status offers to stop its turn: the composer then shows Stop beside Send.
 // While the chosen agent starts, the user's last messages wait under their bubble for it.
 const startWait = computed(() =>
-    selected.value?.status.sessionState === "starting" ? `Waiting for ${selected.value.name} to start` : null,
+    selected.value?.status.sessionStatus === "starting" ? `Waiting for ${selected.value.name} to start` : null,
 );
 const key = computed(() => {
     const userId = viewer.value.id;
@@ -125,7 +125,7 @@ const timeline = useChatTimeline(conversation);
 
 // A new chat shows its starting screen until the agent's first message arrives, also after the owner wrote first.
 const startsChat = computed(() => {
-    const state = selected.value?.status.sessionState;
+    const state = selected.value?.status.sessionStatus;
     const hasAgentMessage = timeline.entries.value.some(
         (entry) => entry.type === "message" && entry.author !== conversation.value?.viewer,
     );
@@ -137,7 +137,7 @@ const startsChat = computed(() => {
     );
 });
 const runs = computed(() =>
-    chatRuns(conversation.value?.debugLines ?? [], selected.value?.status.sessionState ?? "idle"),
+    chatRuns(conversation.value?.debugLines ?? [], selected.value?.status.sessionStatus ?? "idle"),
 );
 
 watch([startsChat, () => conversation.value?.inboxId], ([starting, inbox], [wasStarting, previous]) => {

@@ -26,7 +26,7 @@ const { default: ChatTabs } = await import("./ChatTabs.vue");
 const { useOpenChats } = await import("../../../composables/useOpenChats");
 const { requestNewChat } = await import("../../../composables/useChatBarRequests");
 
-function agentWithChat(id: string, name: string, sessionState = "idle"): AgentOptionData {
+function agentWithChat(id: string, name: string, sessionStatus = "idle"): AgentOptionData {
     return {
         id,
         name,
@@ -35,7 +35,7 @@ function agentWithChat(id: string, name: string, sessionState = "idle"): AgentOp
         sessionId: null,
         sessionDriver: "claude-code",
         unreadCount: id === "agent-3" ? 2 : 0,
-        status: { sessionState, label: sessionState, actions: [] },
+        status: { sessionStatus, label: sessionStatus, actions: [] },
     } as unknown as AgentOptionData;
 }
 

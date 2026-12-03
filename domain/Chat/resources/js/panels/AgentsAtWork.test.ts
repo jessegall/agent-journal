@@ -8,12 +8,12 @@ const reads: { key: string; input: Record<string, unknown> }[] = [];
 let children: SubagentData[] = [];
 const heldTasks = [{ id: "task-7", number: 7, title: "Read the code", status: "started", focusedBy: null, project: null }];
 
-function child(id: string, name: string, sessionState: SessionActivityStatus, label: string): SubagentData {
+function child(id: string, name: string, sessionStatus: SessionActivityStatus, label: string): SubagentData {
     return {
         id,
         name,
         status: {
-            sessionState,
+            sessionStatus,
             isStartRefused: false,
             label,
             reason: null,

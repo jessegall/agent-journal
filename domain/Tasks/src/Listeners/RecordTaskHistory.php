@@ -34,7 +34,7 @@ final readonly class RecordTaskHistory implements Listener
             $task,
             $currentRun,
             $actor,
-            $event->previousState,
+            $event->previousStatus,
             $task->stateText,
         );
     }

@@ -17,7 +17,7 @@ function chatWith(agent: Partial<AgentOptionData>): ChatData {
             {
                 id: "agent-1",
                 name: "Agent 1",
-                status: { sessionState: "idle", label: "Idle", reason: null, actions: [] },
+                status: { sessionStatus: "idle", label: "Idle", reason: null, actions: [] },
                 ...agent,
             },
         ],

@@ -29,6 +29,6 @@ enum ProfileRunStatus: string
      */
     public static function unfinished(): array
     {
-        return array_values(array_filter(self::cases(), fn (self $state) => $state->isUnfinished()));
+        return array_values(array_filter(self::cases(), fn (self $status) => $status->isUnfinished()));
     }
 }

@@ -39,7 +39,7 @@ final class SubagentsLoaderTest extends TestCase
 
         $this->assertSame(['Reader', 'Checker'], array_map(fn (SubagentData $child) => $child->name, $children));
         $this->assertSame([1, 0], array_map(fn (SubagentData $child) => $child->childCount, $children));
-        $this->assertInstanceOf(SessionActivityStatus::class, $children[0]->status->sessionState);
+        $this->assertInstanceOf(SessionActivityStatus::class, $children[0]->status->sessionStatus);
     }
 
     public function test_an_agent_that_dispatched_none_lists_none(): void

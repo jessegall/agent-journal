@@ -24,7 +24,7 @@ export const agentStates: Record<SessionActivityStatus, AgentState> = {
  * session state shows.
  */
 export function agentStateOf(agent: Pick<AgentOptionData, "status" | "waitsOnYou">): AgentState {
-    const state = agentStates[agent.status.sessionState];
+    const state = agentStates[agent.status.sessionStatus];
 
     if (state !== "failed" && agent.waitsOnYou) {
         return "waiting";
