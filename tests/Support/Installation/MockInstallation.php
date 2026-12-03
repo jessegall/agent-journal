@@ -79,6 +79,14 @@ final readonly class MockInstallation
     }
 
     /**
+     * Deletes one file of the installation folder, as a checkout that never installed a commit lacks it.
+     */
+    public function deleteFile(string $path): void
+    {
+        File::delete("{$this->root()}/{$path}");
+    }
+
+    /**
      * Writes a file into the installation folder, as a build or the app writes one that no commit holds.
      */
     public function writeFile(string $path, string $content): void

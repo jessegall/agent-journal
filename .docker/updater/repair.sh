@@ -9,7 +9,7 @@ main() {
     root=${JOURNAL_ROOT:?the updater names the installation folder}
     state=${JOURNAL_UPDATER_STATE:-/var/lib/journal-updater}/repair
     cd "$root"
-    [ -f .installed-commit ] || exit 0
+    [ -f .installed-commit ] || [ -e .git ] || exit 0
     . scripts/lib/settings.sh
     mkdir -p "$state" storage/installation
     faults=$(find_faults "$state")

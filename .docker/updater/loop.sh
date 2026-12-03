@@ -20,7 +20,7 @@ pause() {
 
 update_once() {
     local newest fetched
-    if is_working_copy; then
+    if [ -e "$JOURNAL_ROOT/.git" ]; then
         update_working_copy
         return
     fi
@@ -31,11 +31,6 @@ update_once() {
     else
         echo "$(date -u +%FT%TZ) could not fetch update.sh of $JOURNAL_BRANCH ($newest)"
     fi
-}
-
-# A git working copy is someone's own checkout: never fetch a commit's script for it.
-is_working_copy() {
-    [ -e "$JOURNAL_ROOT/.git" ]
 }
 
 # The checkout's own update.sh binds its folders and writes its logs, and stops before installing anything.

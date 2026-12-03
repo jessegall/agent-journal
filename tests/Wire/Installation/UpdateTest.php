@@ -298,6 +298,8 @@ final class UpdateTest extends TestCase
     {
         $this->installation->update();
         $checkedOut = $this->installation->installedCommit();
+        $this->installation->deleteFile('.installed-commit');
+        $this->installation->deleteFile('storage/installation/service-logs/app.log');
         $this->installation->writeFile('.git/HEAD', "ref: refs/heads/version-6\n");
         $this->installation->writeFile(self::ASKED_EXPORTS, "books /srv/journal-test/books\n");
         $this->installation->push(['app/Models/Task.php' => '<?php']);
@@ -307,8 +309,9 @@ final class UpdateTest extends TestCase
         $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
         $this->assertTrue($this->installation->docker->wasAsked('source=/srv/journal-test/books'));
         $this->assertTrue($this->installation->holdsFile(self::BOUND_EXPORTS));
+        $this->assertTrue($this->installation->holdsFile('storage/installation/service-logs/app.log'));
         $this->assertFalse($this->installation->holdsFile('app/Models/Task.php'));
-        $this->assertSame($checkedOut, $this->installation->installedCommit());
+        $this->assertSame('', $this->installation->installedCommit());
     }
 
     public function test_a_refused_folder_keeps_the_binds_and_says_why(): void

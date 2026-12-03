@@ -40,10 +40,15 @@ main() {
     [ "$outcome" = installed ]
 }
 
-# A git working copy is someone's own checkout: its folders are bound and its logs written, but no commit is ever
+# A git working copy is someone's own checkout: its folders are bound and its services reported, but no commit is ever
 # written over its files.
 is_working_copy() {
     [ -e .git ]
+}
+
+# An installed journal or a working copy: either has folders to bind and services to report.
+holds_journal() {
+    [ -f .installed-commit ] || is_working_copy
 }
 
 find_newest_commit() {
@@ -155,7 +160,7 @@ install() {
 # thousand log lines for the Services page; the repair pass writes their states (storage/installation/faults.json).
 write_service_logs() {
     local folder=storage/installation/service-logs profiles service
-    [ -f .installed-commit ] || return 0
+    holds_journal || return 0
     . scripts/lib/settings.sh
     profiles="$(compose_profiles) --profile updater"
     mkdir -p "$folder"
@@ -199,7 +204,7 @@ write_whole() {
 # A folder the owner asked for on the Projects page is bound between commits too: the export step runs again and the
 # agent daemon starts on the new binds; a refused list keeps the old binds and says why in project-exports.
 bind_asked_exports() {
-    [ -f .installed-commit ] || is_working_copy || return 0
+    holds_journal || return 0
     [ -f project-exports/asked.list ] || return 0
     ! cmp -s project-exports/asked.list project-exports/bound.list || return 0
     . scripts/lib/settings.sh
