@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import MenuFooter from "@library/MenuFooter";
-import Button from "@library/Button";
-import IconButton from "@library/IconButton";
-import Kbd from "@library/Kbd";
-import Icon from "@library/Icon";
-import ListBox from "@library/ListBox";
-import ChipButton from "@library/ChipButton";
-import Popover from "@library/Popover";
-import SearchField from "@library/SearchField";
-import { useHostProp } from "@library/hostProp";
+import MenuFooter from "./MenuFooter.vue";
+import Button from "@components/button/Button.vue";
+import IconButton from "@components/button/IconButton.vue";
+import Kbd from "@components/Text/Kbd.vue";
+import Icon from "@components/icon/Icon.vue";
+import ListBox from "@components/list/ListBox.vue";
+import ChipButton from "@components/button/ChipButton.vue";
+import Popover from "@components/menu/Popover.vue";
+import SearchField from "@components/form/SearchField.vue";
+import { useHostProp } from "@shared/hostProp";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { CHAT_LIST_FILTERS, chatListRows, type ChatListFilter } from "../../../chatList";

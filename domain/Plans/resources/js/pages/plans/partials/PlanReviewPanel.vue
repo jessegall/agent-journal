@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import RetryNotice from "@library/RetryNotice";
-import Field from "@library/Field";
-import { dateTime } from "@library/format";
-import Textarea from "@library/Textarea";
+import RetryNotice from "@components/feedback/RetryNotice.vue";
+import Field from "@components/form/Field.vue";
+import { dateTime } from "@shared/format";
+import Textarea from "@components/form/Textarea.vue";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
-import Button from "@library/Button";
-import { keyedPost } from "@library/keyedPost";
+import Button from "@components/button/Button.vue";
+import { keyedPost } from "@shared/keyedPost";
 import { approveReview, requestChanges, requestReview, cancelReview } from "@generated/routes/plans";
 import type { PlanReviewData, PlanStatus } from "@generated/types/plans";
 import PlanEndDialog from "./PlanEndDialog.vue";
 import PlanWorkDialog from "./PlanWorkDialog.vue";
-import { useHostProp } from "@library/hostProp";
+import { useHostProp } from "@shared/hostProp";
 
 /**
  * A plan's review in its reader: Request or Withdraw review, which review is open, Approve or Request changes with a

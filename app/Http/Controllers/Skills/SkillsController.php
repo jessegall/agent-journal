@@ -13,7 +13,7 @@ use Inertia\ResponseFactory;
  */
 final readonly class SkillsController
 {
-    public const string PAGE = 'accounts/Skills';
+    public const string PAGE = 'skills/Index';
 
     public function __construct(private ResponseFactory $inertia) {}
 

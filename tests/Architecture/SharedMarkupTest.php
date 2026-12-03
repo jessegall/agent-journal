@@ -15,7 +15,7 @@ final class SharedMarkupTest extends TestCase
 {
     private const string BASELINE = __DIR__.'/Support/shared-markup-baseline.txt';
 
-    private const string EXTRACT_THEM = 'Move each shared piece into one @library part and use it in both places.';
+    private const string EXTRACT_THEM = 'Move each shared piece into one @components part and use it in both places.';
 
     private const string SHRINK_THE_BASELINE = 'These are no longer shared: remove their lines from the baseline.';
 

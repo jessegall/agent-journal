@@ -6,6 +6,7 @@ use App\Accounts\AccountOwnerCheck;
 use App\Http\Navigation\DeclaredPages;
 use App\Support\Handover\OneTimeCode;
 use Domain\Integrations\Enums\IntegrationProvider;
+use Domain\Integrations\Http\Controllers\CancelGithubCloneController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenController;
 use Domain\Integrations\Http\Controllers\DisconnectGithubController;
 use Domain\Integrations\Http\Controllers\GithubCloneRelayController;
@@ -38,6 +39,11 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Integrations']
     Route::post('integrations/github/imports', ImportGithubRepositoryController::class)
         ->name('integrations.github-imports')
         ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:10,1']);
+
+    Route::post('integrations/github/imports/{import}/cancel', CancelGithubCloneController::class)
+        ->whereUlid('import')
+        ->name('integrations.github-cancel-import')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
 
     Route::post('integrations/github/disconnect', DisconnectGithubController::class)
         ->name('integrations.github-disconnect')

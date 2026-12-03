@@ -16,7 +16,12 @@ final readonly class Loader
      * @param  class-string  $reader
      * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone signed in may call it
      */
-    private function __construct(public string $name, public string $reader, public string|null $visibility = null) {}
+    private function __construct(
+        public string $name,
+        public string $reader,
+        public string|null $visibility = null,
+        public string|null $pageRoute = null,
+    ) {}
 
     /**
      * @param  class-string  $reader
@@ -31,6 +36,11 @@ final readonly class Loader
      */
     public function visibleWhen(string $check): self
     {
-        return new self($this->name, $this->reader, $check);
+        return clone ($this, ['visibility' => $check]);
+    }
+
+    public function onPage(string $route): self
+    {
+        return clone ($this, ['pageRoute' => $route]);
     }
 }

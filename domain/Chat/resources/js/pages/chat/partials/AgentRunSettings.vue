@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { useAppContext } from "@library/appContext";
-import { keyedPost } from "@library/keyedPost";
-import Select from "@library/Select";
-import { newRequestId } from "@library/requestId";
-import { changeAgentEffort, changeAgentModel } from "@library/sessionStarts";
+import { useAppContext } from "@shared/appContext";
+import { keyedPost } from "@shared/keyedPost";
+import Select from "@components/form/Select.vue";
+import { newRequestId } from "@shared/requestId";
+import { changeAgentEffort, changeAgentModel } from "@shared/sessionStarts";
 import type { AgentOptionData } from "@generated/types/chat";
 import { computed, ref } from "vue";
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
 import { watch } from "vue";
-import Logo from "@/components/library/Logo.vue";
-import Sheet from "@/components/library/Sheet.vue";
+import Logo from "@components/icon/Logo.vue";
+import Sheet from "@components/dialog/Sheet.vue";
 import { useSidebar } from "@/composables/useSidebar";
 import { useAppContext } from "@/framework/appContext";
 import NavigationList from "./NavigationList.vue";

@@ -15,7 +15,7 @@ use Inertia\ResponseFactory;
  */
 final readonly class AccountsController
 {
-    public const string PAGE = 'accounts/Accounts';
+    public const string PAGE = 'accounts/Index';
 
     /**
      * What the sign-in service changes while the page is open: an attempt that waits for its answer or ends, an

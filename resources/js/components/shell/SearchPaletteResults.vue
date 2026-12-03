@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import NameBlock from "@library/NameBlock";
+import NameBlock from "@components/Text/NameBlock.vue";
 import { computed, ref, useId, useTemplateRef } from "vue";
-import Button from "@/components/library/Button.vue";
-import ListBox from "@/components/library/ListBox.vue";
-import MenuItem from "@/components/library/MenuItem.vue";
+import Button from "@components/button/Button.vue";
+import ListBox from "@components/list/ListBox.vue";
+import MenuItem from "@components/menu/MenuItem.vue";
 import type { PaletteHitData } from "@/types/generated";
 import type { useSearchPalette } from "./useSearchPalette";
 

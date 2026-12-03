@@ -6,12 +6,19 @@ namespace Domain\Integrations\Jobs;
 
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
+use App\Docker\Exceptions\ImageBuildFailed;
+use App\Docker\Exceptions\MountsRefused;
 use App\Projects\Contracts\ProjectCheckouts;
+use App\Projects\Data\CloneProgressData;
+use App\Projects\Exceptions\ProjectFolderReceiptMissing;
+use App\Projects\Exceptions\ProjectFolderRefused;
 use Domain\Integrations\Commands\FailGithubClone\FailGithubCloneCommand;
 use Domain\Integrations\Commands\FinishGithubClone\FinishGithubCloneCommand;
+use Domain\Integrations\Commands\RecordGithubCloneProgress\RecordGithubCloneProgressCommand;
 use Domain\Integrations\Commands\StartGithubClone\StartGithubCloneCommand;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
+use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Models\GithubImport;
@@ -52,7 +59,11 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         }
 
         if (! $checkouts->isBound($import->export_id)) {
-            $this->release(self::BIND_WAIT_SECONDS);
+            if ($this->attempts() >= $this->tries) {
+                $this->settle($commands, new FailGithubCloneCommand($import->id, 'folder_not_bound'));
+            } else {
+                $this->release(self::BIND_WAIT_SECONDS);
+            }
 
             return;
         }
@@ -67,15 +78,30 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
 
         $credential = bin2hex(random_bytes(32));
         $digest = hash('sha256', $credential);
-        $this->settle($commands, new StartGithubCloneCommand($import->id, $digest));
+        if (! $this->settle($commands, new StartGithubCloneCommand($import->id, $digest))) {
+            return;
+        }
 
         $relayPath = "/integrations/github/clones/{$import->id}/repository.git";
         $origin = "https://github.com/{$repository->fullName}.git";
         $authorization = "Authorization: Bearer {$credential}";
-        $receipt = $checkouts->cloneInto($import->export_id, $import->id, $relayPath, $authorization, $origin);
+        try {
+            $receipt = $checkouts->cloneInto(
+                $import->export_id,
+                $import->id,
+                $relayPath,
+                $authorization,
+                $origin,
+                fn (string $output) => $this->observe($commands, $output),
+            );
+        } catch (ImageBuildFailed|MountsRefused|ProjectFolderReceiptMissing|ProjectFolderRefused) {
+            $this->settle($commands, new FailGithubCloneCommand($import->id, 'clone_unavailable'));
+
+            return;
+        }
 
         if ($receipt->diagnostic !== null) {
-            $this->settle($commands, new FailGithubCloneCommand($import->id, $receipt->diagnostic));
+            $this->settle($commands, new FailGithubCloneCommand($import->id, $receipt->diagnostic, $receipt->details));
 
             return;
         }
@@ -83,10 +109,44 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         $this->settle($commands, new FinishGithubCloneCommand($import->id));
     }
 
+    private function observe(JournalCommands $commands, string $output): bool
+    {
+        $import = GithubImport::findOfAnyone($this->importId);
+
+        if ($import === null || $import->status !== GithubImportStatus::Cloning) {
+            return false;
+        }
+
+        if (preg_match_all('/^PROGRESS ([0-9]{1,3}) ([0-9.]+ [KMG]?i?B)$/m', $output, $matches) === 0) {
+            return true;
+        }
+
+        $percent = (int) end($matches[1]);
+        $received = (string) end($matches[2]);
+
+        if ($import->progress_percent === $percent && $import->progress_received === $received) {
+            return true;
+        }
+
+        $progress = CloneProgressData::from(['percent' => $percent, 'received' => $received]);
+
+        return $commands->runAsJournal(
+            CommandEntry::DriverWorker,
+            'repository clone',
+            new RecordGithubCloneProgressCommand($this->importId, $progress),
+        );
+    }
+
     private function settle(
         JournalCommands $commands,
         StartGithubCloneCommand|FinishGithubCloneCommand|FailGithubCloneCommand $command,
-    ): void {
-        $commands->runAsJournal(CommandEntry::DriverWorker, 'repository clone', $command);
+    ): bool {
+        try {
+            $commands->runAsJournal(CommandEntry::DriverWorker, 'repository clone', $command);
+        } catch (GithubImportRefused) {
+            return false;
+        }
+
+        return true;
     }
 }

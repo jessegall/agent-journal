@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Contracts;
 
 use App\Projects\Data\ProjectCloneReceiptData;
+use Closure;
 use SensitiveParameter;
 
 /**
@@ -18,6 +19,8 @@ interface ProjectCheckouts
     /**
      * Clones the repository the journal serves at the path into the managed folder of the export id, reading it with
      * the authorization header given, and names the origin; the receipt says the commit checked out or why it failed.
+     *
+     * @param  Closure(string): bool  $observe  reads the current progress and answers whether cloning should continue
      */
     public function cloneInto(
         string $exportId,
@@ -26,5 +29,6 @@ interface ProjectCheckouts
         #[SensitiveParameter]
         string $authorization,
         string $originUrl,
+        Closure $observe,
     ): ProjectCloneReceiptData;
 }

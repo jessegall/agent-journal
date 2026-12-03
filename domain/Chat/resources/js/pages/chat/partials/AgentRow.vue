@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import Avatar from "@library/Avatar";
-import Icon from "@library/Icon";
+import Avatar from "./Avatar.vue";
+import Icon from "@components/icon/Icon.vue";
 import { computed, ref, watch } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
-import type { RunningCommandData } from "@library/runningCommands";
+import type { RunningCommandData } from "@shared/runningCommands";
 import { useChatSplit } from "../../../composables/useChatSplit";
 import AgentMenu from "./AgentMenu.vue";
 import AgentsAtWorkButton from "./AgentsAtWorkButton.vue";

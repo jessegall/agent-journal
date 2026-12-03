@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\View\Document;
 
+use App\Http\Pages\ReaderPage\ReaderPage;
 use App\Http\Navigation\Layout\Data\LayoutMenuData;
 use App\Records\Pages\Data\RecordCard;
 use Domain\Documents\Data\DocumentFeedbackPartData;
@@ -22,6 +23,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class DocumentRecordView extends Data
 {
+    public readonly ReaderPage $reader;
+
     /**
      * @param  list<RevisionCard>|null  $history
      * @param  list<RecordCard>|null  $links
@@ -36,7 +39,9 @@ final class DocumentRecordView extends Data
         public readonly array|null $history,
         public readonly array|null $links,
         public readonly RecordInspection|null $details,
-    ) {}
+    ) {
+        $this->reader = ReaderPage::forRecord($this->document->title, $this->document->abstract);
+    }
 
     /**
      * The document's key in the library list, which marks its row as the one open.

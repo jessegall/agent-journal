@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import RowAction from "@library/RowAction";
-import SettingRow from "@library/SettingRow";
-import Avatar from "@library/Avatar";
+import RowAction from "@components/button/RowAction.vue";
+import SettingRow from "@components/display/SettingRow.vue";
+import Avatar from "./Avatar.vue";
 import AccountOption from "./AccountOption.vue";
-import Icon from "@library/Icon";
-import ListBox from "@library/ListBox";
-import MenuItem from "@library/MenuItem";
-import Popover from "@library/Popover";
-import SegmentedControl from "@library/SegmentedControl";
-import { useAppContext } from "@library/appContext";
-import { accountsPage } from "@library/sessionStarts";
+import Icon from "@components/icon/Icon.vue";
+import ListBox from "@components/list/ListBox.vue";
+import MenuItem from "@components/menu/MenuItem.vue";
+import Popover from "@components/menu/Popover.vue";
+import SegmentedControl from "@components/tabs/SegmentedControl.vue";
+import { useAppContext } from "@shared/appContext";
+import { accountsPage } from "@shared/sessionStarts";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import type { StartAccount, StartDriverChoice } from "../../../composables/useStartDriverChoice";
 

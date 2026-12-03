@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import RetryNotice from "@library/RetryNotice";
-import { useRecordProps } from "@library/useRecordQuery";
+import RetryNotice from "@components/feedback/RetryNotice.vue";
+import { useRecordProps } from "@shared/useRecordQuery";
 import { router } from "@inertiajs/vue3";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
-import Block from "@library/Block";
-import CommentBar from "@library/CommentBar";
-import CommentThread from "@library/CommentThread";
-import LineCommentable from "@library/LineCommentable";
-import MenuItem from "@library/MenuItem";
-import MenuTrigger from "@library/MenuTrigger";
-import Button from "@library/Button";
+import Block from "./partials/Block.vue";
+import CommentBar from "./partials/CommentBar.vue";
+import CommentThread from "./partials/CommentThread.vue";
+import LineCommentable from "./partials/LineCommentable.vue";
+import MenuItem from "@components/menu/MenuItem.vue";
+import MenuTrigger from "@components/menu/MenuTrigger.vue";
+import Button from "@components/button/Button.vue";
 import type { DocumentCommentsPartData } from "@generated/types/documents";
-import { draftFor, sendLineComment } from "@library/lineComments";
+import { draftFor, sendLineComment } from "@shared/lineComments";
 
 /**
  * A document's text drawn as its Markdown blocks for a reader to comment on: select text or press Comment (C) on a

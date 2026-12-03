@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import NumberedStep from "@library/NumberedStep";
-import StepList from "@library/StepList";
+import NumberedStep from "./NumberedStep.vue";
+import StepList from "./StepList.vue";
 import type { SequenceRunRow } from "@generated/types/sequences";
 
 /**

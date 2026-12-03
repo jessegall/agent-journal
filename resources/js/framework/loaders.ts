@@ -1,6 +1,6 @@
 import type { Page, VisitOptions } from "@inertiajs/core";
 import { router, usePage } from "@inertiajs/vue3";
-import { newRequestId } from "@/library/requestId";
+import { newRequestId } from "@shared/requestId";
 
 /**
  * The header that names the loader a call reads; a visit that carries it is a loader call, never a page read.

@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import ToolbarRegion from "@library/ToolbarRegion";
-import { setLayoutProps } from "@inertiajs/vue3";
+import ToolbarRegion from "./partials/ToolbarRegion.vue";
 import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
 import type { ChatWindowData } from "@generated/types/chat";
-import PanelContent from "@library/PanelContent";
-import Splitter from "@library/Splitter";
-import { provideHostProp } from "@library/hostProp";
-import { offerBeside, provideSidePanel } from "@library/sidePanels";
+import PanelContent from "@components/reader/PanelContent.vue";
+import Splitter from "./partials/Splitter.vue";
+import { provideHostProp } from "@shared/hostProp";
+import { offerBeside, provideSidePanel } from "@shared/sidePanels";
 import { useChatSplit } from "../../composables/useChatSplit";
 import ChatPart from "./ChatPart.vue";
 import ChosenAgent from "./ChosenAgent.vue";
@@ -17,7 +16,6 @@ import ChosenAgent from "./ChosenAgent.vue";
  */
 defineProps<{ chat: ChatWindowData }>();
 
-setLayoutProps({ title: "Chat" });
 // The chat reads and reloads its own prop of this page, and shows once that prop was read for the viewer.
 provideHostProp("chat");
 

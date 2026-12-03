@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { SessionActivityStatus } from "@library/CoreTypes";
+import type { SessionActivityStatus } from "@shared/CoreTypes";
 import { chatAgent, chatAgentStatus } from "./testing/chatAgent";
-import type { AgentState } from "@library/DriverMark";
+import type { AgentState } from "@components/display/agentState";
 import { agentStateOf, agentStates, driverOf } from "./sessionLooks";
 
 

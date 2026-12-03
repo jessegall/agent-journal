@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import DockedCard from "@library/DockedCard";
-import type { DockCardEnvelope } from "@library/dockCards";
+import DockedCard from "./DockedCard.vue";
+import type { DockCardEnvelope } from "@shared/dockCards";
 import { startHanding } from "../../../composables/useHandOver";
 import DockPart from "../../../components/dock/DockPart.vue";
 import { visitLink } from "../../../dockLinks";

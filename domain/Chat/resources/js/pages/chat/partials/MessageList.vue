@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { timeOfDay } from "@library/format";
-import TextLink from "@library/TextLink";
-import QuietLine from "@library/QuietLine";
+import { timeOfDay } from "@shared/format";
+import TextLink from "@components/Text/TextLink.vue";
+import QuietLine from "./QuietLine.vue";
 import { computed, useTemplateRef } from "vue";
 import { isSessionMark, turnLog, type ChatRun } from "../../../chatRuns";
 import DebugLines from "./DebugLines.vue";
-import type { DockCardEnvelope } from "@library/dockCards";
+import type { DockCardEnvelope } from "@shared/dockCards";
 import { ACTING_AGENT, groupTurns } from "../../../chatTurns";
 import { entriesByMessage, reactionsByMessage, type ReactionCount } from "../../../chatEntries";
 import type { ChatEntryData, MessageEntryData, ParticipantData } from "@generated/types/chat";

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Button from "@/components/library/Button.vue";
+import Button from "@components/button/Button.vue";
 import { useAppContext } from "@/framework/appContext";
 
 /**

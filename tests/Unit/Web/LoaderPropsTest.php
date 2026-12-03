@@ -18,6 +18,7 @@ use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Notifications\Exceptions\NotificationCursorInvalid;
 use App\Support\ClientDeclarations;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use RuntimeException;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\NobodySees;
@@ -47,6 +48,7 @@ final class LoaderPropsTest extends TestCase
             types: [ShelfRowsInput::class, ShelfRowsData::class],
             loaders: [
                 Loader::make('shelf-rows', ShelfRowsLoader::class),
+                Loader::make('page-rows', ShelfRowsLoader::class)->onPage('library.shelf'),
                 Loader::make('hidden-rows', ShelfRowsLoader::class)->visibleWhen(NobodySees::class),
                 Loader::make('refusing', RefusingLoader::class),
             ],
@@ -113,6 +115,20 @@ final class LoaderPropsTest extends TestCase
         );
     }
 
+    public function test_a_page_loader_is_only_available_on_its_declared_page(): void
+    {
+        $input = ['shelfId' => 's-1'];
+
+        $this->assertSame(
+            ['loaderFailure' => ['token' => 't1', 'status' => 'unavailable']],
+            $this->replied('library.page-rows', $input, 'library.index'),
+        );
+        $this->assertArrayHasKey(
+            'load_library_page_rows',
+            $this->replied('library.page-rows', $input, 'library.shelf'),
+        );
+    }
+
     public function test_an_invalid_input_gives_its_field_errors_and_the_reader_is_not_called(): void
     {
         $reply = $this->replied('library.refusing', []);
@@ -151,7 +167,7 @@ final class LoaderPropsTest extends TestCase
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
-    private function replied(string $key, array $input): array
+    private function replied(string $key, array $input, string|null $page = null): array
     {
         $json = (string) json_encode(['token' => 't1', 'input' => $input]);
         $header = rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
@@ -159,6 +175,12 @@ final class LoaderPropsTest extends TestCase
             'HTTP_X_JOURNAL_LOADER' => $key,
             'HTTP_X_JOURNAL_LOADER_INPUT' => $header,
         ]);
+
+        if ($page !== null) {
+            $route = new Route('GET', '/', []);
+            $route->name($page);
+            $request->setRouteResolver(fn () => $route);
+        }
 
         return array_map(fn ($reply) => $reply->toArray(), $this->loaders()->of($request));
     }

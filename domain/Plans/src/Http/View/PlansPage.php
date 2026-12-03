@@ -7,7 +7,7 @@ namespace Domain\Plans\Http\View;
 use App\Http\Navigation\Contracts\DraftProducers;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\CreationFieldData;
-use App\Http\Pages\ListPage\Data\CreationFormData;
+use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\CreationOptionData;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageActionData;
@@ -158,7 +158,7 @@ final class PlansPage extends ListPage
         $url = route('plans.create-plan', absolute: false);
         $noun = $this->canDraft() ? 'plan' : null;
 
-        $form = CreationFormData::forRecord(self::NEW_PLAN, 'New plan', $url, $fields, 'Create plan', 'Plan created');
+        $form = FormData::forRecord(self::NEW_PLAN, 'New plan', $url, $fields, 'Create plan', 'Plan created');
 
         return [$form->draftedAs($noun, 'Plan it with an agent')];
     }

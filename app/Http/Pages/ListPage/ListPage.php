@@ -8,7 +8,7 @@ use App\Http\Pages\ListPage\Contracts\ItemFilter;
 use App\Http\Pages\ListPage\Contracts\ItemSearch;
 use App\Http\Pages\ListPage\Contracts\ListFilter;
 use App\Http\Pages\ListPage\Contracts\SearchProvider;
-use App\Http\Pages\ListPage\Data\CreationFormData;
+use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageLayoutData;
 use App\Http\Pages\ListPage\Data\ListPagePagerData;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
@@ -101,7 +101,7 @@ abstract class ListPage extends Data
     /**
      * The dialogs the page's actions open to make a new record, each by its name.
      *
-     * @return list<CreationFormData>
+     * @return list<FormData>
      */
     protected function creationForms(): array
     {

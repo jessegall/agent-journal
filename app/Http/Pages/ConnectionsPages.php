@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use App\Http\Loaders\Projects\GithubRepositoriesLoader;
 use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
-use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
+use App\Http\View\Projects\ProjectsPage;
 use App\Projects\ConnectionsOwnerCheck;
+use App\Projects\Data\CloneProgressData;
+use App\Projects\Data\FolderSearchData;
 use App\Projects\Data\RepositoryData;
+use App\Projects\Data\RepositoryImportData;
 use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
 use App\Records\Contracts\TypeProvider;
@@ -38,10 +40,7 @@ final class ConnectionsPages implements LoaderProvider, NavigationProvider, Type
      */
     public function loaders(): array
     {
-        return [
-            Loader::make('github-repositories', GithubRepositoriesLoader::class)
-                ->visibleWhen(ConnectionsOwnerCheck::class),
-        ];
+        return ProjectsPage::loaders();
     }
 
     /**
@@ -53,6 +52,9 @@ final class ConnectionsPages implements LoaderProvider, NavigationProvider, Type
             RepositoryPageInput::class,
             RepositoryPageData::class,
             RepositoryData::class,
+            CloneProgressData::class,
+            FolderSearchData::class,
+            RepositoryImportData::class,
         ];
     }
 

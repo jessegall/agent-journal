@@ -3,7 +3,7 @@ import type { DefineComponent } from "vue";
 import { liveTransport } from "@/framework/liveTransport";
 import { pressedButtons } from "@/framework/pressedButtons";
 import { serializeReloads } from "@/framework/serialReloads";
-import AppSidebarLayout from "@/components/layout/AppSidebarLayout.vue";
+import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
 import { followProjectChoice } from "@/composables/useProject";
 import { protectVisitResponses } from "@/composables/protectedView";
 

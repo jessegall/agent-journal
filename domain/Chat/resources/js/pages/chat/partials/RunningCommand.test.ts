@@ -3,8 +3,8 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
-import type { SessionActivityStatus } from "@library/CoreTypes";
-import { notifyRunningCommand, type RunningCommandData } from "@library/runningCommands";
+import type { SessionActivityStatus } from "@shared/CoreTypes";
+import { notifyRunningCommand, type RunningCommandData } from "@shared/runningCommands";
 import { RUNNING_COMMAND_GAP_MS } from "../../../composables/useRunningCommand";
 import RunningCommand from "./RunningCommand.vue";
 

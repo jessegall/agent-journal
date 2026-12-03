@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { StateLabelNode } from "@library/dockCards";
-import Icon from "@library/Icon";
-import Spinner from "@library/Spinner";
-import SwitchCase from "@library/SwitchCase";
-import ToneLabel from "@library/ToneLabel";
+import type { StateLabelNode } from "@shared/dockCards";
+import Icon from "@components/icon/Icon.vue";
+import Spinner from "@components/feedback/Spinner.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
+import ToneLabel from "@components/display/ToneLabel.vue";
 
 /**
  * A short state word in its tone, after its mark: a spinner while the work goes on, a check once it is done, an alert

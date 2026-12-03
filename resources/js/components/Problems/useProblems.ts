@@ -4,8 +4,8 @@ import { isRevealed, onPurge, protectedViewGeneration, trackProtectedRead } from
 import { liveGeneration } from "@/composables/useLiveConnection";
 import { appliedReadGeneration } from "@/composables/usePageChanges";
 import { useShellOverlays } from "@/composables/useShellOverlays";
-import { sendPageAction, type PageActionOptions } from "@/library/pageActions";
-import { newRequestId } from "@/library/requestId";
+import { sendPageAction, type PageActionOptions } from "@shared/pageActions";
+import { newRequestId } from "@shared/requestId";
 import { change, help } from "@/routes/problems";
 import type {
     ProblemAction,

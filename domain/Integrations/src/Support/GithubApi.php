@@ -147,6 +147,8 @@ final readonly class GithubApi
             (string) $listed['full_name'],
             (bool) $listed['private'],
             (string) $listed['default_branch'],
+            is_string($listed['description'] ?? null) ? $listed['description'] : null,
+            is_string($listed['updated_at'] ?? null) ? $listed['updated_at'] : null,
         );
     }
 

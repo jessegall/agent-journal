@@ -17,6 +17,8 @@ final class GithubRepository extends Dto
         public readonly string $fullName,
         public readonly bool $isPrivate,
         public readonly string $defaultBranch,
+        public readonly string|null $description = null,
+        public readonly string|null $updatedAt = null,
     ) {}
 
     /**

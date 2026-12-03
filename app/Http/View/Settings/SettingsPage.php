@@ -4,6 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\View\Settings;
 
+use App\Http\Loaders\Settings\RequestLogEntryLoader;
+use App\Http\Loaders\Settings\RequestLogPageLoader;
+use App\Http\Loaders\Settings\ServiceLogLoader;
+use App\Http\Loaders\Settings\ServicesLoader;
+use App\Settings\SettingsOwnerCheck;
+use App\Http\Navigation\Declarations\Loader;
+use App\Http\Navigation\Enums\Icon;
+use App\Http\Pages\ListPage\Data\FormData;
+use App\Http\Pages\ListPage\Data\ListPageLayoutData;
+use App\Http\Pages\ListPage\Data\ListPageRowData;
+use App\Http\Pages\ListPage\Data\PageActionSetData;
+use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Records\Models\SettingsRecord;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\CoreSettings;
@@ -26,6 +38,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SettingsPage extends Data
 {
+    private const string ROUTE = 'settings.settings';
+
     private const array ORDER = [
         'general',
         'tasks',
@@ -46,11 +60,23 @@ final class SettingsPage extends Data
 
     public readonly bool $isSetupRequired;
 
+    public readonly string $unavailableLabel;
+
+    public readonly FormData $saveForm;
+
+    public readonly FormData $switchForm;
+
+    public readonly FormData $resetForm;
+
+    public readonly ServiceListLabels $serviceLabels;
+
     /**
      * @var list<SettingsGroupView>
      */
     #[DataCollectionOf(SettingsGroupView::class)]
     public readonly Lazy|array $groups;
+
+    public readonly Lazy|ListPageLayoutData $layout;
 
     public function __construct(
         // ----------[ Dependencies ]----------
@@ -65,10 +91,43 @@ final class SettingsPage extends Data
         $this->section = $this->request->string('section')->toString();
 
         $this->isSetupRequired = ! SettingsRecord::isStorageReady();
-        $this->groups = Lazy::closure(fn () => $this->resolveGroups());
+        $this->unavailableLabel = 'Not shown';
+        $this->saveForm = FormData::forAction('save', 'Save setting', route('settings.save', absolute: false));
+        $this->switchForm = FormData::forAction('switch', 'Switch group', route('settings.switch', absolute: false));
+        $this->resetForm = FormData::forAction('reset', 'Reset to defaults', route('settings.reset', absolute: false));
+        $this->serviceLabels = ServiceListLabels::from([
+            'engine' => 'engine services',
+            'agents' => 'agent containers',
+            'updating' => 'Updating',
+            'missing' => 'Not reporting',
+            'down' => 'down',
+            'running' => 'All running',
+        ]);
+        $this->groups = Lazy::closure($this->groupsForPage(...));
+        $this->layout = Lazy::closure($this->resolveLayout(...));
     }
 
     // ----------[ Resolvers ]----------
+
+    /** @return list<Loader> */
+    public static function loaders(): array
+    {
+        return [
+            Loader::make('request-log', RequestLogPageLoader::class)
+                ->visibleWhen(SettingsOwnerCheck::class)->onPage(self::ROUTE),
+            Loader::make('request-log-entry', RequestLogEntryLoader::class)
+                ->visibleWhen(SettingsOwnerCheck::class)->onPage(self::ROUTE),
+            Loader::make('services', ServicesLoader::class)
+                ->visibleWhen(SettingsOwnerCheck::class)->onPage(self::ROUTE),
+            Loader::make('service-log', ServiceLogLoader::class)
+                ->visibleWhen(SettingsOwnerCheck::class)->onPage(self::ROUTE),
+        ];
+    }
+
+    public function title(): string
+    {
+        return 'Settings';
+    }
 
     /**
      * @return list<SettingsGroupView>
@@ -93,6 +152,67 @@ final class SettingsPage extends Data
         usort($ranked, fn (array $first, array $second) => $first[0] <=> $second[0]);
 
         return array_column($ranked, 1);
+    }
+
+    /**
+     * @return list<SettingsGroupView>
+     */
+    private function groupsForPage(): array
+    {
+        return once($this->resolveGroups(...));
+    }
+
+    private function resolveLayout(): ListPageLayoutData
+    {
+        $groups = $this->groupsForPage();
+        $rows = array_map($this->rowOf(...), $groups);
+
+        if ($groups !== []) {
+            $rows[] = $this->row('request-log', 'Request log', 'The newest requests the journal served', 'Diagnostics');
+            $rows[] = $this->row('services', 'Services', 'Engine services and agent containers', 'Diagnostics');
+        }
+
+        return ListPageLayoutData::forRows(
+            $this->title(),
+            route(self::ROUTE, absolute: false),
+            $rows,
+            $this->emptyNotice(),
+            new PageActionSetData(),
+            $this->section === '' ? ($groups[0]->key ?? null) : $this->section,
+        );
+    }
+
+    private function emptyNotice(): PageNoticeData
+    {
+        if ($this->isSetupRequired) {
+            return new PageNoticeData(Icon::Settings, 'Settings are being set up', '');
+        }
+
+        return new PageNoticeData(Icon::Settings, 'No settings', 'There are no settings available.');
+    }
+
+    private function rowOf(SettingsGroupView $group): ListPageRowData
+    {
+        $name = array_find($group->rows, fn (SettingRowView $row) => $row->key === 'display_name');
+        $line = $group->isSwitched ? null : ($name?->text ?? $group->description);
+
+        $heading = $group->owner === SettingRegistry::CORE && ! str_starts_with($group->key, self::DOMAIN_SWITCH)
+            ? 'This journal'
+            : 'Domains';
+
+        return $this->row($group->key, $group->label, $line, $heading, $group->isSwitched && ! $group->isOn ? 'Off' : null);
+    }
+
+    private function row(string $key, string $label, string|null $line, string $heading, string|null $mark = null): ListPageRowData
+    {
+        return new ListPageRowData(
+            $key,
+            $label,
+            $line,
+            route(self::ROUTE, ['section' => $key], false),
+            markLabel: $mark,
+            groupLabel: $heading,
+        );
     }
 
     // ----------[ Internals ]----------

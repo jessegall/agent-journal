@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import CountedProgress from "@library/CountedProgress";
-import Icon from "@library/Icon";
-import Reader from "@library/Reader";
-import StateBadge from "@library/StateBadge";
+import CountedProgress from "./CountedProgress.vue";
+import Icon from "@components/icon/Icon.vue";
+import Reader from "@components/reader/Reader.vue";
+import StateBadge from "@components/feedback/StateBadge.vue";
 import type { PlanReaderData } from "@generated/types/plans";
 import { currentPhaseRule, planHeading, planName, progressText, stateLook, typeIcon } from "../../../planLooks";
 import PhaseOutline from "./PhaseOutline.vue";
@@ -27,7 +27,7 @@ const paragraphs = computed(() =>
 </script>
 
 <template>
-    <Reader :title="card.title">
+    <Reader :page="reader.reader">
         <template #meta>
             <Icon :name="typeIcon[card.type]" :size="12" />
             <span class="tabular-nums">{{ planHeading(reader.card) }}</span>

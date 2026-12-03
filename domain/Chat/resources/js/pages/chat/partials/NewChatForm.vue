@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import SettingRow from "@library/SettingRow";
-import Field from "@library/Field";
+import SettingRow from "@components/display/SettingRow.vue";
+import Field from "@components/form/Field.vue";
 import { router } from "@inertiajs/vue3";
-import Button from "@library/Button";
-import Icon from "@library/Icon";
-import Input from "@library/Input";
-import Select from "@library/Select";
-import { useAppContext } from "@library/appContext";
+import Button from "@components/button/Button.vue";
+import Icon from "@components/icon/Icon.vue";
+import Input from "@components/form/Input.vue";
+import Select from "@components/form/Select.vue";
+import { useAppContext } from "@shared/appContext";
 import type { NewChatPage } from "@generated/types/chat";
-import { keyedPost } from "@library/keyedPost";
-import { newRequestId } from "@library/requestId";
-import { accountsPage, startAgent } from "@library/sessionStarts";
+import { keyedPost } from "@shared/keyedPost";
+import { newRequestId } from "@shared/requestId";
+import { accountsPage, startAgent } from "@shared/sessionStarts";
 import { newChat } from "@generated/routes/chat";
 import { computed, ref, watch } from "vue";
 import { useStartDriverChoice } from "../../../composables/useStartDriverChoice";

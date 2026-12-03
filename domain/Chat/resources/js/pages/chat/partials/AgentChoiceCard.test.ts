@@ -54,7 +54,7 @@ vi.mock("@inertiajs/vue3", () => ({
         },
     }),
 }));
-vi.mock("@library/sessionStarts", () => ({ accountsPage: { url: () => "/accounts" } }));
+vi.mock("@shared/sessionStarts", () => ({ accountsPage: { url: () => "/accounts" } }));
 
 const { useStartDriverChoice } = await import("../../../composables/useStartDriverChoice");
 const { default: AgentChoiceCard } = await import("./AgentChoiceCard.vue");

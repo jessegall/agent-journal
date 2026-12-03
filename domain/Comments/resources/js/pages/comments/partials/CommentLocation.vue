@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import Stack from "@library/Stack";
+import Stack from "@components/layout/Stack.vue";
 import { Link, router } from "@inertiajs/vue3";
 import { onMounted, ref, watch } from "vue";
 import type { RecordCommentLocation, TextCommentLocation } from "@generated/types/comments";
-import Button from "@library/Button";
-import { useHostProp } from "@library/hostProp";
-import SwitchItem from "@library/SwitchItem";
+import Button from "@components/button/Button.vue";
+import { useHostProp } from "@shared/hostProp";
+import SwitchItem from "./SwitchItem.vue";
 import CommentSource from "./CommentSource.vue";
-import HintText from "@library/HintText";
+import HintText from "@components/Text/HintText.vue";
 
 /**
  * Where one comment leads: a whole-record comment opens its record and shows no text; a text comment shows the

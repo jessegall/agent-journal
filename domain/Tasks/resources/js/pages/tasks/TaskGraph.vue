@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
-import Button from "@library/Button";
-import EmptyState from "@library/EmptyState";
-import FactItem from "@library/FactItem";
-import FactList from "@library/FactList";
-import StateBadge from "@library/StateBadge";
-import TextLink from "@library/TextLink";
-import Toggle from "@library/Toggle";
-import { useRecordProps } from "@library/useRecordQuery";
+import Button from "@components/button/Button.vue";
+import EmptyState from "@components/feedback/EmptyState.vue";
+import FactItem from "@components/list/FactItem.vue";
+import FactList from "@components/list/FactList.vue";
+import StateBadge from "@components/feedback/StateBadge.vue";
+import TextLink from "@components/Text/TextLink.vue";
+import Toggle from "@components/form/Toggle.vue";
+import { useRecordProps } from "@shared/useRecordQuery";
 import type { TaskGraph } from "@generated/types/tasks";
-import Toast from "@library/Toast";
-import { overlayTarget } from "@library/overlayLayer";
+import Toast from "@components/feedback/Toast.vue";
+import { overlayTarget } from "@shared/overlayLayer";
 import TaskGraphCanvas from "./partials/TaskGraphCanvas.vue";
 import { bottlenecksOf, chainOf, diffOf, longestChainOf, maxConcurrencyOf } from "../../taskGraph";
 import { taskStateLook } from "../../taskLooks";
-import HintText from "@library/HintText";
+import HintText from "@components/Text/HintText.vue";
 
 /**
  * A plan's tasks as a graph with an inspector: selecting a node lights its whole chain, Show bottlenecks marks the most

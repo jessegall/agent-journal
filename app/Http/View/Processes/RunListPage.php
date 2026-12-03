@@ -24,4 +24,8 @@ final class RunListPage extends Data
         #[DataCollectionOf(RunRowData::class), Resolver(RunRowsResolver::class)]
         public readonly array $runs,
     ) {}
+    public function title(): string
+    {
+        return 'Runs';
+    }
 }

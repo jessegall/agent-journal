@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Notice from "@library/Notice";
-import ReadReceipt from "@library/ReadReceipt";
-import Reader from "@library/Reader";
-import RichText from "@library/RichText";
+import Notice from "./Notice.vue";
+import ReadReceipt from "@components/record/ReadReceipt.vue";
+import Reader from "@components/reader/Reader.vue";
+import RichText from "@components/Text/RichText.vue";
 import RecordComments from "@domain/comments/exports/RecordComments";
 import { settleReport } from "@generated/routes/documents";
 import type { ReportRecordView } from "@generated/types/documents";
@@ -25,7 +25,7 @@ const TABS = [
 </script>
 
 <template>
-    <Reader :title="view.report.title" :abstract="view.report.abstract" data-report-record>
+    <Reader :page="view.reader" data-report-record>
         <template #meta>
             <span class="font-mono">{{ label }}</span>
             <ReadReceipt target-key="report" :target-id="view.report.number" />

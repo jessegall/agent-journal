@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import Button from "@library/Button";
-import HintText from "@library/HintText";
-import NumberedStep from "@library/NumberedStep";
-import Reader from "@library/Reader";
-import StepList from "@library/StepList";
+import Button from "@components/button/Button.vue";
+import HintText from "@components/Text/HintText.vue";
+import NumberedStep from "./NumberedStep.vue";
+import Reader from "@components/reader/Reader.vue";
+import StepList from "./StepList.vue";
 import { edit } from "@generated/routes/sequences";
 import type { SequenceDetail } from "@generated/types/sequences";
 

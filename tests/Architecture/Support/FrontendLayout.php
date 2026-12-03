@@ -14,8 +14,6 @@ final readonly class FrontendLayout
 {
     private const string SHELL = 'resources/js';
 
-    private const string KIT = 'resources/js/components/library/';
-
     private const string IMPORT = '/(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)([\'"])([^\'"\n]+)\1/';
 
     /**
@@ -40,7 +38,11 @@ final readonly class FrontendLayout
             true,
             flags: JSON_THROW_ON_ERROR,
         );
-        $aliases = ['@/' => self::SHELL.'/', '@library/' => self::SHELL.'/library/'];
+        $aliases = ['@/' => self::SHELL.'/'];
+
+        foreach (['components', 'layouts', 'shared'] as $folder) {
+            $aliases["@{$folder}/"] = self::SHELL.'/'.$folder.'/';
+        }
 
         foreach ($written['owners'] as $key => $folder) {
             $aliases["@domain/{$key}/"] = $folder.'/';
@@ -62,11 +64,17 @@ final readonly class FrontendLayout
         $faults = [];
 
         foreach ($files as $file) {
-            if (! str_ends_with($file, '.vue')) {
+            $place = $this->placeOf($file);
+
+            if (str_starts_with($place, 'library/') || str_starts_with($place, 'components/library/')) {
+                $faults[] = "{$file} belongs in a component type folder or in shared/";
+
                 continue;
             }
 
-            $place = $this->placeOf($file);
+            if (! str_ends_with($file, '.vue')) {
+                continue;
+            }
 
             if (preg_match('#^(layouts|panels|components/[^/]+|pages/[^/]+(/partials)?)/[^/]+\.vue$#', $place) !== 1) {
                 $faults[] = "{$file} is outside layouts/, panels/, components/<component>/, pages/<page>/ and "
@@ -117,7 +125,7 @@ final readonly class FrontendLayout
     private function importFaults(string $file, string $place, array $importers): array
     {
         $isPartial = preg_match('#^pages/[^/]+/partials/#', $place) === 1;
-        $isShared = str_starts_with($place, 'components/') && ! str_starts_with($file, self::KIT);
+        $isShared = str_starts_with($place, 'components/');
         $codeImporters = array_filter($importers, fn (string $importer) => ! str_ends_with($importer, '.test.ts'));
 
         if ($isPartial) {

@@ -52,7 +52,7 @@ final readonly class LibraryReuse
     /**
      * Folders whose files are the library itself or generated, never judged.
      */
-    private const array SKIPPED = ['/components/library/', '/generated/', '/actions/', '/routes/'];
+    private const array SKIPPED = ['/resources/js/components/', '/resources/js/layouts/', '/generated/', '/actions/', '/routes/'];
 
     /**
      * Every offending element under the folders, as `path:element` keyed by `path:line:element`, paths from the root.

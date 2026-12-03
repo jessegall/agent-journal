@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import Stack from "@library/Stack";
-import Field from "@library/Field";
-import Input from "@library/Input";
-import Textarea from "@library/Textarea";
+import Stack from "@components/layout/Stack.vue";
+import Field from "@components/form/Field.vue";
+import Input from "@components/form/Input.vue";
+import Textarea from "@components/form/Textarea.vue";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
-import Button from "@library/Button";
-import { keyedPost } from "@library/keyedPost";
-import Dialog from "@library/Dialog";
-import SendNotices from "@library/SendNotices";
-import OptionCards from "@library/OptionCards";
-import { useRecordQuery } from "@library/useRecordQuery";
+import Button from "@components/button/Button.vue";
+import { keyedPost } from "@shared/keyedPost";
+import Dialog from "@components/dialog/Dialog.vue";
+import SendNotices from "@components/record/SendNotices.vue";
+import OptionCards from "@components/form/OptionCards.vue";
+import { useRecordQuery } from "@shared/useRecordQuery";
 import { addWait, removeWait, skipWait } from "@generated/routes/tasks";
 import type { TaskWaitChoiceData } from "@generated/types/tasks";
-import { useHostProp } from "@library/hostProp";
-import HintText from "@library/HintText";
-import ChoiceFieldset from "@library/ChoiceFieldset";
+import { useHostProp } from "@shared/hostProp";
+import HintText from "@components/Text/HintText.vue";
+import ChoiceFieldset from "@components/form/ChoiceFieldset.vue";
 
 /**
  * One change of a task's waits in a dialog that names the task and the effect: adding a prerequisite found by search,

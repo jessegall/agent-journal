@@ -1,6 +1,6 @@
-import type { InstallationUpdateData } from "@library/CoreTypes";
+import type { InstallationUpdateData } from "@shared/CoreTypes";
 import type { ServiceRowData } from "@generated/types/settings";
-import type { StateTone } from "@library/StateBadge";
+import type { StateTone } from "@components/feedback/StateBadge.vue";
 
 export const SERVICES_SECTION = "services";
 export const UPDATER_SERVICE = "updater";

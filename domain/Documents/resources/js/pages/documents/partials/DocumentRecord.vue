@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { router } from "@inertiajs/vue3";
-import Button from "@library/Button";
-import Notice from "@library/Notice";
-import Reader from "@library/Reader";
-import RecordMenu from "@library/RecordMenu";
-import TextLink from "@library/TextLink";
-import { dateTime } from "@library/format";
+import Button from "@components/button/Button.vue";
+import Notice from "./Notice.vue";
+import Reader from "@components/reader/Reader.vue";
+import RecordMenu from "@components/menu/RecordMenu.vue";
+import TextLink from "@components/Text/TextLink.vue";
+import { dateTime } from "@shared/format";
 import RecordComments from "@domain/comments/exports/RecordComments";
 import { openDocument, revision as revisionRoute, settleDocument } from "@generated/routes/documents";
 import type { DocumentRecordView } from "@generated/types/documents";
@@ -45,7 +45,7 @@ const TABS = [
 </script>
 
 <template>
-    <Reader :title="record.title" :abstract="record.abstract" data-document-record>
+    <Reader :page="view.reader" data-document-record>
         <template #meta>Doc {{ record.number }} · revision {{ record.revision }}</template>
         <template #actions>
             <template v-if="editing.status === 'free'">

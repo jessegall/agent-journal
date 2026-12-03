@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import RichText from "@library/RichText";
+import RichText from "@components/Text/RichText.vue";
 import { Link } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
-import FactItem from "@library/FactItem";
-import FactList from "@library/FactList";
-import Reader from "@library/Reader";
-import StateBadge from "@library/StateBadge";
-import Tabs from "@library/Tabs";
+import FactItem from "@components/list/FactItem.vue";
+import FactList from "@components/list/FactList.vue";
+import Reader from "@components/reader/Reader.vue";
+import StateBadge from "@components/feedback/StateBadge.vue";
+import Tabs from "@components/tabs/Tabs.vue";
 import RecordComments from "@domain/comments/exports/RecordComments";
 import { task as taskRoute } from "@generated/routes/tasks";
 import type { TaskReaderView, TaskWaitItemData } from "@generated/types/tasks";
@@ -58,7 +58,7 @@ function numbersOf(items: TaskWaitItemData[]): string[] {
 </script>
 
 <template>
-    <Reader :title="task.title" data-task-reader>
+    <Reader :page="view.reader" data-task-reader>
         <template #meta
             ><span class="font-mono tabular-nums">Task {{ task.number }}</span
             ><template v-if="task.planLabel"> · {{ task.planLabel }}</template></template

@@ -15,6 +15,11 @@ use App\Projects\Data\RepositoryPageInput;
  */
 final readonly class NoRepositoryAccounts implements RepositoryAccounts
 {
+    public function reservedExports(ActorReference $owner, array $exports): array
+    {
+        return [];
+    }
+
     public function github(ActorReference $owner): RepositoryAccountData
     {
         return RepositoryAccountData::unconnected();

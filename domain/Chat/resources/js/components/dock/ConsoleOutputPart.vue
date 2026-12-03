@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import type { ConsoleOutputNode } from "@library/dockCards";
+import type { ConsoleOutputNode } from "@shared/dockCards";
 
 /**
  * The last lines of a stream as plain text, whether earlier lines were left out, and its page when it has one.

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
-import { useSidePanels } from "@library/sidePanels";
+import { useSidePanels } from "@shared/sidePanels";
 import { useChatSplit } from "./useChatSplit";
 
 const record = { recordType: "documents.document", recordKey: "7", label: "Doc 7" };

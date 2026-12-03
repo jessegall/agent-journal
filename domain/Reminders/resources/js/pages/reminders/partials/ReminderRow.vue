@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import ListPageRow from "@library/ListPageRow";
-import { dateTime } from "@library/format";
+import ListPageRow from "@components/list/ListPageRow.vue";
+import { dateTime } from "@shared/format";
 import type { ReminderRowData } from "@generated/types/reminders";
 
 /**

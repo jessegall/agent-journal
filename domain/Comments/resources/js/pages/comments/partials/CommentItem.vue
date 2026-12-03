@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import RichText from "@library/RichText";
+import RichText from "@components/Text/RichText.vue";
 import type { RecordCommentView, TextCommentView } from "@generated/types/comments";
-import SwitchItem from "@library/SwitchItem";
-import TextLink from "@library/TextLink";
-import { useAppContext } from "@library/appContext";
-import { dateTime } from "@library/format";
+import SwitchItem from "./SwitchItem.vue";
+import TextLink from "@components/Text/TextLink.vue";
+import { useAppContext } from "@shared/appContext";
+import { dateTime } from "@shared/format";
 import { computed } from "vue";
-import HintText from "@library/HintText";
+import HintText from "@components/Text/HintText.vue";
 
 /**
  * One comment in a list: who left it and when, what it is about, and its text. A whole-record comment says so, as the

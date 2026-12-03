@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\AppContext;
+
+use App\Http\Pages\ListPage\Data\PageActionData;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+#[TypeScript]
+final class ShellData extends Data
+{
+    /** @param array<string, string> $schemes */
+    public function __construct(
+        public readonly string $breadcrumbLabel,
+        public readonly string $actionsLabel,
+        public readonly string $projectsLabel,
+        public readonly string $chooseProjectLabel,
+        public readonly string $allProjects,
+        public readonly string $allProjectsHint,
+        public readonly string $searchLabel,
+        public readonly string $searchResultsLabel,
+        public readonly string $sourcesLabel,
+        public readonly string $allSourcesLabel,
+        public readonly string $chooseSourceLabel,
+        public readonly string $sourcePlaceholder,
+        public readonly string $searchHint,
+        public readonly string $commandsLabel,
+        public readonly string $keyboardHelpLabel,
+        public readonly string $showPageNames,
+        public readonly string $hidePageNames,
+        public readonly string $schemeLabel,
+        public readonly array $schemes,
+        public readonly string $fullScreenLabel,
+        public readonly string $reconnecting,
+        public readonly string $retry,
+        public readonly PageActionData $signOut,
+    ) {}
+}

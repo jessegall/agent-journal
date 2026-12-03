@@ -1,7 +1,7 @@
 import type { ChatEntryData, ChatRowsPageData, ConversationData } from "@generated/types/chat";
-import { onChatAccessEnded } from "@library/chatAccess";
-import type { DockNode } from "@library/dockCards";
-import { chatRows, load } from "@library/loaders";
+import { onChatAccessEnded } from "@shared/chatAccess";
+import type { DockNode } from "@shared/dockCards";
+import { chatRows, load } from "@shared/loaders";
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import type { ComputedRef, Ref } from "vue";
 

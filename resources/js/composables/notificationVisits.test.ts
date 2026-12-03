@@ -14,7 +14,7 @@ vi.mock("@/routes/communication/notifications", () => ({
     readAll: { url: () => "/communication/notifications/read-all" },
     readTarget: { url: () => "/communication/notifications/read-target" },
 }));
-vi.mock("@library/loaders", () => {
+vi.mock("@shared/loaders", () => {
     class LoaderFailed extends Error {
         constructor(public readonly status: number | null) {
             super("failed");
@@ -47,7 +47,7 @@ vi.mock("@library/loaders", () => {
 
 const { notificationVisits } = await import("./notificationVisits");
 const { NotificationRequestFailed } = await import("./notificationStore");
-const { LoaderFailed } = await import("@library/loaders");
+const { LoaderFailed } = await import("@shared/loaders");
 
 describe("notificationVisits", () => {
     it("reads a page by its cursor and the changes since a cursor through the shell loaders", async () => {

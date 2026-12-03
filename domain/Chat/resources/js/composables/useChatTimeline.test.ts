@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { defineComponent, nextTick, ref } from "vue";
 import type { ChatEntryData, ChatRowsPageData, ConversationData } from "@generated/types/chat";
-import { notifyChatAccessEnded } from "@library/chatAccess";
+import { notifyChatAccessEnded } from "@shared/chatAccess";
 import { useChatTimeline } from "./useChatTimeline";
 import type { ChatTimelineClient, ChatTimelineView } from "./useChatTimeline";
 

@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import TitledSection from "@library/TitledSection";
-import RetryNotice from "@library/RetryNotice";
-import InlineLoading from "@library/InlineLoading";
-import { dateTime } from "@library/format";
+import TitledSection from "@components/display/TitledSection.vue";
+import RetryNotice from "@components/feedback/RetryNotice.vue";
+import InlineLoading from "@components/feedback/InlineLoading.vue";
+import { dateTime } from "@shared/format";
 import { Link } from "@inertiajs/vue3";
 import { nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
-import Button from "@library/Button";
-import SwitchCase from "@library/SwitchCase";
-import { useRecordQuery } from "@library/useRecordQuery";
+import Button from "@components/button/Button.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
+import { useRecordQuery } from "@shared/useRecordQuery";
 import { task as taskRoute } from "@generated/routes/tasks";
 import type { TaskWaitActionsData, TaskWaitItemData, TaskWaitsData } from "@generated/types/tasks";
 import TaskWaitDialog from "./partials/TaskWaitDialog.vue";
 import { rememberFollowedWait, takeFollowedWait } from "../../openedWaits";
 import { taskStateLook } from "../../taskLooks";
-import HintText from "@library/HintText";
+import HintText from "@components/Text/HintText.vue";
 
 /**
  * A task's waits both ways: Waits for and Holds up, each line naming the other task, its state and whether the wait is

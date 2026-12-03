@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import GrabHandle from "@library/GrabHandle";
+import GrabHandle from "./partials/GrabHandle.vue";
 import { router } from "@inertiajs/vue3";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
-import Button from "@library/Button";
-import DraftedBanner from "@library/DraftedBanner";
-import Field from "@library/Field";
-import FormErrors from "@library/FormErrors";
-import Icon from "@library/Icon";
-import Select from "@library/Select";
-import { useProjectChoice } from "@library/useProjectChoice";
+import Button from "@components/button/Button.vue";
+import DraftedBanner from "@components/feedback/DraftedBanner.vue";
+import Field from "@components/form/Field.vue";
+import FormErrors from "@components/form/FormErrors.vue";
+import Icon from "@components/icon/Icon.vue";
+import Select from "@components/form/Select.vue";
+import { useProjectChoice } from "@shared/useProjectChoice";
 import type { SequenceEditorPartData } from "@generated/types/sequences";
 import { canMove, emptyStep, errorsByStep, moveStep, moveTo, oppositeOf, removeStep } from "../../sequenceDraft";
 import type { Direction, FocusAfter } from "../../sequenceDraft";
-import HintText from "@library/HintText";
+import HintText from "@components/Text/HintText.vue";
 
 /**
  * The steps of a sequence definition as an editable list: each row holds Step title, Runs when and Done when, a drag

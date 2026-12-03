@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import IconButton from "@library/IconButton";
-import Button from "@/components/library/Button.vue";
+import IconButton from "@components/button/IconButton.vue";
+import Button from "@components/button/Button.vue";
 import type { ProblemAction, ProblemConsoleData, ProblemRowData } from "@/types/generated";
 import ProblemRow from "./ProblemRow.vue";
 import type { ProblemHistory } from "./problemTypes";

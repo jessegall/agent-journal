@@ -1,5 +1,5 @@
-import type { IconName } from "@library/Icon";
-import type { StateTone } from "@library/StateBadge";
+import type { IconName } from "@components/icon/Icon.vue";
+import type { StateTone } from "@components/feedback/StateBadge.vue";
 import type { TaskStatus } from "@generated/types/tasks";
 
 /**

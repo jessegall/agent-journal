@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { DurationNode } from "@library/dockCards";
-import ElapsedTime from "@library/ElapsedTime";
+import type { DurationNode } from "@shared/dockCards";
+import ElapsedTime from "@components/Text/ElapsedTime.vue";
 
 /**
  * How long something ran, counted while it runs and fixed at its finish: the dock's adapter onto the kit's shared

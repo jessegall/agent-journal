@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
-import SkeletonBar from "@library/SkeletonBar";
-import Button from "@library/Button";
-import Icon from "@library/Icon";
-import SidePanelHeader from "@library/SidePanelHeader";
-import SwitchCase from "@library/SwitchCase";
-import { load, LoaderCancelled, webAgentToolCalls } from "@library/loaders";
-import type { AgentToolCallsData } from "@library/CoreTypes";
+import SkeletonBar from "@components/feedback/SkeletonBar.vue";
+import Button from "@components/button/Button.vue";
+import Icon from "@components/icon/Icon.vue";
+import SidePanelHeader from "@components/reader/SidePanelHeader.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
+import { load, LoaderCancelled, webAgentToolCalls } from "@shared/loaders";
+import type { AgentToolCallsData } from "@shared/CoreTypes";
 import { computed, ref, useTemplateRef, watch } from "vue";
 import ToolCallLine from "../components/toolLog/ToolCallLine.vue";
-import HintText from "@library/HintText";
+import HintText from "@components/Text/HintText.vue";
 
 /**
  * An agent's recent activity beside the chat, or in a side panel: its newest MCP tool calls first, one line each, at

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ChipButton from "@library/ChipButton";
+import ChipButton from "@components/button/ChipButton.vue";
 import type { ReactionCount } from "../../../chatEntries";
 import { sendReaction } from "../../../reactions";
 

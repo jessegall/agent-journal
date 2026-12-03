@@ -37,9 +37,7 @@ final readonly class LivePageProps implements LivePagePropsContract
 
     public function version(PageData $data): LiveProp|Closure
     {
-        return $this->users->resolve()
-            ->map(fn (CurrentUser $user) => $this->versionFor($user, $data))
-            ->getOrElse($this->readVersion(...));
+        return $this->readOn($data, $this->readVersion(...));
     }
 
     /**
@@ -76,11 +74,18 @@ final readonly class LivePageProps implements LivePagePropsContract
         return $this->listeners($live)->map(fn (LiveListeners $listeners) => $listeners->mark($prop))->getOrElse($prop);
     }
 
-    private function versionFor(CurrentUser $user, PageData $data): LiveProp
+    public function readOn(PageData $data, Closure $read): LiveProp|Closure
+    {
+        return $this->users->resolve()
+            ->map(fn (CurrentUser $user) => $this->readFor($user, $data, $read))
+            ->getOrElse($read);
+    }
+
+    private function readFor(CurrentUser $user, PageData $data, Closure $read): LiveProp
     {
         $listeners = LiveListeners::forData($user->id, $data);
 
-        return $this->inertia->live($this->readVersion(...), $listeners->events, $listeners->channel);
+        return $this->inertia->live($read, $listeners->events, $listeners->channel);
     }
 
     private function readVersion(): string

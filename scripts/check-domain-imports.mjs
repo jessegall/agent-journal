@@ -1,5 +1,5 @@
 // Checks that each domain's browser code imports only what it may: its own files, @domain/<itself>, another domain's
-// exports folder, @kit, its own generated types and routes, and packages. Web, the shell, may also use @/. The owners
+// exports folder, shared components, layouts and utilities, its generated types and routes, and packages. Web, the shell, may also use @/. The owners
 // and their folders come from resources/js/generated/domain-roots.json, written by journal:client-manifest.
 // Usage: node scripts/check-domain-imports.mjs [roots.json] [project root]
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
@@ -11,6 +11,7 @@ const projectRoot = resolve(process.argv[3] ?? process.cwd());
 const rootsFile = resolve(process.argv[2] ?? join(projectRoot, 'resources/js/generated/domain-roots.json'));
 const owners = JSON.parse(readFileSync(rootsFile, 'utf8')).owners;
 const shellOwner = 'web';
+const sharedFolders = new Set(['@components', '@layouts', '@shared']);
 
 /**
  * Every .ts and .vue file under a folder, generated output left out.
@@ -97,8 +98,14 @@ function refusalOf(owner, ownFolder, file, specifier) {
         return isOwnGenerated || owner === shellOwner ? null : `another owner's generated ${second}`;
     }
 
-    if (first === '@kit') {
-        return null;
+    if (sharedFolders.has(first)) {
+        const segments = specifier.split('/').slice(1);
+
+        return segments.length === 0 || segments.includes('..') ? 'a shared import leaves its folder' : null;
+    }
+
+    if (first === '@library') {
+        return 'the shared library alias was removed';
     }
 
     if (first === '@') {

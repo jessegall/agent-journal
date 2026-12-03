@@ -1,6 +1,6 @@
 import type { AgentOptionData } from "@generated/types/chat";
-import type { SessionActivityStatus } from "@library/CoreTypes";
-import type { AgentState } from "@library/DriverMark";
+import type { SessionActivityStatus } from "@shared/CoreTypes";
+import type { AgentState } from "@components/display/agentState";
 
 /**
  * Each session state as one of the four agent states; a state the journal cannot show yet reads as idle.

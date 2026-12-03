@@ -5,8 +5,14 @@
             "@/*": [
                 "./resources/js/*"
             ],
-            "@library/*": [
-                "./resources/js/library/*"
+            "@components/*": [
+                "./resources/js/components/*"
+            ],
+            "@layouts/*": [
+                "./resources/js/layouts/*"
+            ],
+            "@shared/*": [
+                "./resources/js/shared/*"
             ],
             "@generated/types/*": [
                 "./resources/js/generated/types/*"

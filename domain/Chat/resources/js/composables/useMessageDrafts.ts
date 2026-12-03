@@ -1,5 +1,5 @@
 import { reactive } from "vue";
-import { isStorageAvailable, keepStoredJson, readStoredJson } from "@library/browserStorage";
+import { isStorageAvailable, keepStoredJson, readStoredJson } from "@shared/browserStorage";
 
 /**
  * Unsent message text per user and chat inbox, kept in this tab's session storage, so browsing, a driver switch or a

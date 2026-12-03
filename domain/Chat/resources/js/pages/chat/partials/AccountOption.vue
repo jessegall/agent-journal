@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Avatar from "@library/Avatar";
-import MenuItem from "@library/MenuItem";
+import Avatar from "./Avatar.vue";
+import MenuItem from "@components/menu/MenuItem.vue";
 import { computed } from "vue";
 import type { StartAccount } from "../../../composables/useStartDriverChoice";
 

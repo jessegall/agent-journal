@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
-import type { AgentToolCallRowData } from "@library/CoreTypes";
+import type { AgentToolCallRowData } from "@shared/CoreTypes";
 
 type Read = { key: string; input: Record<string, string> };
 type Answer = { status: "ok"; value: unknown } | { status: "unavailable" };
@@ -12,7 +12,7 @@ vi.mock("@inertiajs/vue3", () => ({ usePage: () => ({ props }) }));
 let logAnswer: () => Answer;
 let callAnswer: () => Answer;
 
-vi.mock("@library/loaders", () => ({
+vi.mock("@shared/loaders", () => ({
     load: async (loader: { key: string }, input: Record<string, string>) => {
         reads.push({ key: loader.key, input });
 

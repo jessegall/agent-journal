@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { useHostProp } from "@library/hostProp";
+import { useHostProp } from "@shared/hostProp";
 import { ref, watch } from "vue";
 import { router, useForm } from "@inertiajs/vue3";
 import type { RecordReadsData } from "@generated/types/comments";
-import type { Section } from "@library/CoreTypes";
+import type { Section } from "@shared/CoreTypes";
 import { post } from "@generated/routes/comments";
-import Button from "@library/Button";
-import SwitchItem from "@library/SwitchItem";
-import { formSendingHooks } from "@library/usePageChanges";
-import SourcePane from "@library/SourcePane";
-import TextComposer from "@library/TextComposer";
-import { describeRange, subjectFields, type CommentSubject, type TextRangeChoice } from "@library/textRange";
-import { renderedLineRange } from "@library/useRenderedSelection";
+import Button from "@components/button/Button.vue";
+import SwitchItem from "./SwitchItem.vue";
+import { formSendingHooks } from "@shared/usePageChanges";
+import SourcePane from "./SourcePane.vue";
+import TextComposer from "./TextComposer.vue";
+import { describeRange, subjectFields, type CommentSubject, type TextRangeChoice } from "@shared/textRange";
+import { renderedLineRange } from "@shared/useRenderedSelection";
 import { clearCommentThread, type CommentThread } from "./commentThreads";
 
 /**

@@ -18,7 +18,7 @@ use Inertia\ResponseFactory;
  */
 final readonly class SharingPagesController
 {
-    public const string SHARES_PAGE = 'sharing/Shares';
+    public const string SHARES_PAGE = 'sharing/Index';
 
     public const string PREVIEW_PAGE = 'sharing/SharePreview';
 
@@ -30,21 +30,29 @@ final readonly class SharingPagesController
 
     public function shares(): Response
     {
-        return $this->inertia->render(self::SHARES_PAGE, SharesPage::from());
+        $page = SharesPage::from();
+
+        return $this->inertia->render(self::SHARES_PAGE, $page)->with('title', $page->title());
     }
 
     public function preview(): Response
     {
-        return $this->inertia->render(self::PREVIEW_PAGE, SharePreviewPage::from());
+        $page = SharePreviewPage::from();
+
+        return $this->inertia->render(self::PREVIEW_PAGE, $page)->with('title', $page->title());
     }
 
     public function gateways(): Response
     {
-        return $this->inertia->render(self::GATEWAYS_PAGE, GatewaysPage::from());
+        $page = GatewaysPage::from();
+
+        return $this->inertia->render(self::GATEWAYS_PAGE, $page)->with('title', $page->title());
     }
 
     public function share(ShareRequest $request): Response
     {
-        return $this->inertia->render(self::SHARE_PAGE, SharePage::from());
+        $page = SharePage::from();
+
+        return $this->inertia->render(self::SHARE_PAGE, $page)->with('title', $page->title());
     }
 }

@@ -38,6 +38,8 @@ final readonly class DocumentsController
 
     public function revision(): Response
     {
-        return $this->inertia->render(self::REVISION_PAGE, RevisionPage::from());
+        $page = RevisionPage::from();
+
+        return $this->inertia->render(self::REVISION_PAGE, $page)->with('title', $page->title());
     }
 }

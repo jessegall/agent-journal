@@ -3,7 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import type { ChatData } from "@generated/types/chat";
-import { notifyRunningCommand, type RunningCommandData } from "@library/runningCommands";
+import { notifyRunningCommand, type RunningCommandData } from "@shared/runningCommands";
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
 const revealedProps = ref(new Set<string>());
@@ -19,11 +19,11 @@ vi.mock("@inertiajs/vue3", () => ({
         post: (_url: string, body: Record<string, unknown>) => reads.push(body),
     },
 }));
-vi.mock("@library/notifications", () => ({
+vi.mock("@shared/notifications", () => ({
     LEASE_MILLISECONDS: 30_000,
     useNotifications: () => ({}),
 }));
-vi.mock("@library/protectedView", () => ({
+vi.mock("@shared/protectedView", () => ({
     isRevealed: (prop: string) => revealedProps.value.has(prop),
     onPurge: (purger: () => void) => {
         purgers.push(purger);

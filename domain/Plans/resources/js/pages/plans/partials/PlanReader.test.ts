@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readerPage } from "@shared/listPageTesting";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
@@ -9,7 +10,7 @@ vi.mock("@inertiajs/vue3", () => ({
     useForm: () => reactive({ errors: {}, processing: false, submit: vi.fn() }),
     Link: { template: "<a><slot /></a>" },
 }));
-vi.mock("@library/usePageChanges", () => ({ formSendingHooks: () => ({}) }));
+vi.mock("@shared/usePageChanges", () => ({ formSendingHooks: () => ({}) }));
 vi.mock("@generated/routes/plans", () => ({
     start: ({ plan }: { plan: string }) => ({ url: `/plans/${plan}/start`, method: "post" }),
 }));
@@ -18,6 +19,7 @@ const { default: PlanReader } = await import("./PlanReader.vue");
 
 function reader(card: Partial<PlanCardData>, brief: string): PlanReaderData {
     return {
+        reader: readerPage(card.title ?? "Build the release page"),
         card: {
             id: "40",
             number: "12",

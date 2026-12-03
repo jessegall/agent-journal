@@ -26,17 +26,17 @@ vi.mock("../../../composables/useConversationIntents", async () => {
         }),
     };
 });
-vi.mock("@library/protectedView", () => ({
+vi.mock("@shared/protectedView", () => ({
     onPurge: (purger: () => void) => {
         purgers.push(purger);
 
         return () => undefined;
     },
 }));
-vi.mock("@library/Button", () => ({
+vi.mock("@components/button/Button.vue", () => ({
     default: { template: "<button><slot /></button>" },
 }));
-vi.mock("@library/Icon", () => ({ default: { template: "<i />" } }));
+vi.mock("@components/icon/Icon.vue", () => ({ default: { template: "<i />" } }));
 vi.mock("../../../composables/useComposerHeight", () => ({
     useComposerHeight: () => undefined,
 }));

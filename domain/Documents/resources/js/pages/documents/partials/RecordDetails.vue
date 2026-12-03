@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import Button from "@library/Button";
-import FactItem from "@library/FactItem";
-import FactList from "@library/FactList";
-import Input from "@library/Input";
-import { keyedPost } from "@library/keyedPost";
-import { newRequestId } from "@library/requestId";
+import Button from "@components/button/Button.vue";
+import FactItem from "@components/list/FactItem.vue";
+import FactList from "@components/list/FactList.vue";
+import Input from "@components/form/Input.vue";
+import { keyedPost } from "@shared/keyedPost";
+import { newRequestId } from "@shared/requestId";
 import type { AttentionStatus, SettlementCard } from "@generated/types/documents";
 import RecordShare from "../RecordShare.vue";
 

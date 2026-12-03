@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { StackNode } from "@library/dockCards";
+import type { StackNode } from "@shared/dockCards";
 import DockPart from "./DockPart.vue";
 
 /**

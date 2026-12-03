@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
+use App\Access\Contracts\SystemEntryPolicies;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Projects\AgentProjectService;
@@ -18,6 +19,7 @@ use App\Projects\Contracts\ProjectRowLabel as ProjectRowLabelContract;
 use App\Projects\Contracts\RepositoryAccounts;
 use App\Projects\CurrentProject;
 use App\Projects\Policies\ConnectionsPolicy;
+use App\Projects\Project\ConnectFoundFolder;
 use App\Projects\Project\ProjectCheckouts;
 use App\Projects\ProjectDestination;
 use App\Projects\ProjectDirectory;
@@ -59,8 +61,9 @@ final class ConnectionsServiceProvider extends ServiceProvider
             ->everyMinute();
     }
 
-    public function boot(PolicyCatalogue $policies): void
+    public function boot(PolicyCatalogue $policies, SystemEntryPolicies $entries): void
     {
+        $entries->allow(ConnectFoundFolder::ENTRY, ConnectionsPolicy::class);
         $policies->register('Core', new PolicyDefinition(
             ConnectionsPolicy::class,
             [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Delete],

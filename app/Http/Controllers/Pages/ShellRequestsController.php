@@ -22,11 +22,15 @@ final readonly class ShellRequestsController
 
     public function index(): Response
     {
-        return $this->inertia->render(self::PAGE, ShellRequestsPage::from());
+        $page = ShellRequestsPage::from();
+
+        return $this->inertia->render(self::PAGE, $page)->with('title', $page->title());
     }
 
     public function show(string $request): Response
     {
-        return $this->inertia->render(self::REQUEST_PAGE, ShellRequestPage::from(['requestId' => $request]));
+        $page = ShellRequestPage::from(['requestId' => $request]);
+
+        return $this->inertia->render(self::REQUEST_PAGE, $page)->with('title', $page->title());
     }
 }

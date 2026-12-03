@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TitleNode } from "@library/dockCards";
+import type { TitleNode } from "@shared/dockCards";
 
 /**
  * The card's fixed heading.

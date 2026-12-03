@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import Tabs from "@library/Tabs";
-import type { TabItem } from "@library/Tabs";
-import { useRecordQuery } from "@library/useRecordQuery";
+import Tabs from "@components/tabs/Tabs.vue";
+import type { TabItem } from "@components/display/tabs";
+import { useRecordQuery } from "@shared/useRecordQuery";
 import type { RecordLinksPartData } from "@generated/types/documents";
 import RecordLinks from "../RecordLinks.vue";
 

@@ -15,8 +15,8 @@ final readonly class FailGithubCloneHandler implements CommandHandler
      */
     public function handle(FailGithubCloneCommand $command): void
     {
-        $import = GithubImport::findOfAnyone($command->importId)
+        $import = GithubImport::lockOfAnyone($command->importId)
             ?? throw GithubImportRefused::ended($command->importId);
-        $import->fail($command->failure);
+        $import->fail($command->failure, $command->details);
     }
 }

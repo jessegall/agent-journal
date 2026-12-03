@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import HistoryEntry from "@library/HistoryEntry";
-import Stack from "@library/Stack";
-import MetaLine from "@library/MetaLine";
-import RetryNotice from "@library/RetryNotice";
-import InlineLoading from "@library/InlineLoading";
-import { dateTime } from "@library/format";
+import HistoryEntry from "./partials/HistoryEntry.vue";
+import Stack from "@components/layout/Stack.vue";
+import MetaLine from "./partials/MetaLine.vue";
+import RetryNotice from "@components/feedback/RetryNotice.vue";
+import InlineLoading from "@components/feedback/InlineLoading.vue";
+import { dateTime } from "@shared/format";
 import { computed, onMounted } from "vue";
-import Button from "@library/Button";
-import SwitchCase from "@library/SwitchCase";
+import Button from "@components/button/Button.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { TaskLogsData, TaskStreamEntryData } from "@generated/types/tasks";
 import TaskLogFoundLine from "./partials/TaskLogFoundLine.vue";
 import { taskStateLook } from "../../taskLooks";

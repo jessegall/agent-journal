@@ -21,7 +21,7 @@ vi.mock("@inertiajs/vue3", async () => ({
         visit: (route: { url: string }, options: VisitOptions) => visits.push({ url: route.url, options }),
     },
 }));
-vi.mock("@library/sessionStarts", () => ({
+vi.mock("@shared/sessionStarts", () => ({
     stopAgent: (agent: string) => ({ url: `/agents/${agent}/stop` }),
 }));
 

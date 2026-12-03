@@ -31,6 +31,7 @@ final readonly class RegisteredLoader
         public string $inputClass,
         public string $outputClass,
         public string|null $visibility,
+        public string|null $pageRoute,
     ) {}
 
     public static function of(DomainClient $owner, Loader $loader): self
@@ -48,6 +49,7 @@ final readonly class RegisteredLoader
             inputClass: $types->input,
             outputClass: $types->output,
             visibility: $loader->visibility,
+            pageRoute: $loader->pageRoute,
         );
     }
 }

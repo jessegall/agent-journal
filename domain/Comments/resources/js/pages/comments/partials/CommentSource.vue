@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import CodeBlock from "@library/CodeBlock";
-import Stack from "@library/Stack";
+import CodeBlock from "@components/Text/CodeBlock.vue";
+import Stack from "@components/layout/Stack.vue";
 import { computed } from "vue";
 import type { TextCommentLocation } from "@generated/types/comments";
-import HintText from "@library/HintText";
+import HintText from "@components/Text/HintText.vue";
 
 /**
  * The source lines a text comment points at, from the version it was left on, numbered as in the whole text, with

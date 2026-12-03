@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { listPageLayout } from "@library/listPageTesting";
+import { listPageLayout, readerPage } from "@shared/listPageTesting";
 import Index from "./Index.vue";
 import type { RuleView } from "@generated/types/rules";
 
@@ -12,7 +12,7 @@ vi.mock("@inertiajs/vue3", () => ({
     router: { get: () => undefined, on: () => () => undefined },
 }));
 
-const proposed: RuleView = { id: "r1", number: 4, text: "Keep the desk tidy", status: "proposed", canReview: true };
+const proposed: RuleView = { reader: readerPage("Rule 4"), id: "r1", number: 4, text: "Keep the desk tidy", status: "proposed", canReview: true };
 const row = { key: "r1", label: "Keep the desk tidy", line: "Rule 4 · Proposed", href: "/rules?rule=r1", icon: null, mark: null, markLabel: null };
 const start = { icon: "rules", title: "Rules", text: "Choose one to read it." } as const;
 

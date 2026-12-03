@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Form } from "@inertiajs/vue3";
-import Button from "@library/Button";
-import StateBadge from "@library/StateBadge";
+import Reader from "@components/reader/Reader.vue";
+import Button from "@components/button/Button.vue";
+import StateBadge from "@components/feedback/StateBadge.vue";
 import { approve, deny } from "@generated/routes/rules";
 import type { RuleView } from "@generated/types/rules";
 import { RULE_STATUS } from "./ruleStatus";
@@ -14,11 +15,10 @@ defineProps<{ rule: RuleView }>();
 </script>
 
 <template>
-    <article class="space-y-3 p-4" data-rule-reader>
-        <header class="flex items-center gap-2">
-            <h2 class="text-title font-semibold">Rule {{ rule.number }}</h2>
+    <Reader :page="rule.reader" compact data-rule-reader>
+        <template #meta>
             <StateBadge :label="RULE_STATUS[rule.status].label" :tone="RULE_STATUS[rule.status].tone" />
-        </header>
+        </template>
         <p class="whitespace-pre-wrap text-text">{{ rule.text }}</p>
         <template v-if="rule.canReview">
             <div class="flex gap-2" data-rule-review>
@@ -30,5 +30,5 @@ defineProps<{ rule: RuleView }>();
                 </Form>
             </div>
         </template>
-    </article>
+    </Reader>
 </template>

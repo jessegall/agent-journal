@@ -7,6 +7,7 @@ namespace App\Http\Pages\ListPage\Data;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Enums\RowMark;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,5 +25,6 @@ class ListPageRowData extends Data
         public readonly Icon|null $icon = null,
         public readonly RowMark|null $mark = null,
         public readonly string|null $markLabel = null,
+        public readonly string|Optional $groupLabel = new Optional(),
     ) {}
 }

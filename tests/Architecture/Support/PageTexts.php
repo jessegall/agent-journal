@@ -48,10 +48,13 @@ final readonly class PageTexts
 
         foreach (new FrontendFiles($this->root)->paths(['vue']) as $path) {
             $isLayout = str_contains($path, '/resources/js/layouts/');
+            $isTopbar = preg_match('~/components/shell/(AppTopbar|ProjectMenu|TopbarSearch)\.vue$~', $path) === 1;
             $isPage = str_contains($path, '/pages/') && ! str_contains($path, '/partials/');
-            $usesListPageLayout = str_contains((string) file_get_contents($path), self::LIST_PAGE_LAYOUT);
+            $markup = (string) file_get_contents($path);
+            $usesListPageLayout = str_contains($markup, self::LIST_PAGE_LAYOUT);
+            $usesReaderPage = str_contains($markup, '<Reader :page=');
 
-            if ($isLayout || ($isPage && $usesListPageLayout)) {
+            if ($isLayout || $isTopbar || ($isPage && ($usesListPageLayout || $usesReaderPage))) {
                 $judged[] = $path;
             }
         }

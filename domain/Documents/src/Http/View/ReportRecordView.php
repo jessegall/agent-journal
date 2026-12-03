@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\View;
 
+use App\Http\Pages\ReaderPage\ReaderPage;
 use App\Records\Pages\Data\RecordCard;
 use Domain\Comments\Data\RecordCommentsPartData;
 use Domain\Documents\Data\RecordInspection;
@@ -19,6 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ReportRecordView extends Data
 {
+    public readonly ReaderPage $reader;
+
     /**
      * @param  list<RecordCard>|null  $links
      */
@@ -30,7 +33,9 @@ final class ReportRecordView extends Data
         public readonly RecordCommentsPartData|null $comments,
         public readonly array|null $links,
         public readonly RecordInspection|null $details,
-    ) {}
+    ) {
+        $this->reader = ReaderPage::forRecord($this->report->title, $this->report->abstract);
+    }
 
     /**
      * The report's key in the library list, which marks its row as the one open.

@@ -18,12 +18,20 @@ $receipt = [
     'operationId' => $operationId,
     'commit' => null,
     'diagnostic' => null,
+    'details' => [],
 ];
 
 try {
     identityOfRoot();
     assertEmptyRoot();
-    cloneIntoStage((string) getenv('CLONE_URL'));
+    $failure = cloneIntoStage((string) getenv('CLONE_URL'));
+
+    if ($failure !== null) {
+        $receipt['details'] = $failure;
+
+        throw new RuntimeException('clone_failed');
+    }
+
     publishStage();
     git(['remote', 'set-url', 'origin', (string) getenv('ORIGIN_URL')], 'origin_not_set');
     $receipt['commit'] = trim(git(['rev-parse', '--verify', 'HEAD^{commit}'], 'repository_has_no_commit'));
@@ -32,7 +40,7 @@ try {
     $receipt['diagnostic'] = $failure->getMessage();
 }
 
-echo 'RECEIPT '.json_encode($receipt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES).PHP_EOL;
+echo 'RECEIPT '.json_encode($receipt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE).PHP_EOL;
 
 /**
  * A clone goes only into a folder that holds nothing yet, so it never mixes with or replaces what is there.
@@ -50,7 +58,7 @@ function assertEmptyRoot(): void
  * Clones into a private folder inside the export, with no submodules, hooks or prompt; the credential reaches Git as a
  * header taken from the environment by name.
  */
-function cloneIntoStage(string $url): void
+function cloneIntoStage(string $url): array|null
 {
     $command = [
         'git',
@@ -58,7 +66,7 @@ function cloneIntoStage(string $url): void
         '-c',
         'core.hooksPath=/dev/null',
         'clone',
-        '--quiet',
+        '--progress',
         '--no-recurse-submodules',
         $url,
         STAGE,
@@ -70,14 +78,44 @@ function cloneIntoStage(string $url): void
         'GIT_TERMINAL_PROMPT' => '0',
         'CLONE_AUTHORIZATION' => (string) getenv('CLONE_AUTHORIZATION'),
     ];
-    $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $environment);
-    stream_get_contents($pipes[1]);
-    stream_get_contents($pipes[2]);
-    fclose($pipes[1]);
+    $process = proc_open($command, [1 => ['file', '/dev/null', 'w'], 2 => ['pipe', 'w']], $pipes, null, $environment);
+    $line = '';
+    $details = [];
+
+    while (($character = fgetc($pipes[2])) !== false) {
+        if ($character === "\r" || $character === "\n") {
+            readCloneLine($line, $details);
+            $line = '';
+
+            continue;
+        }
+
+        if (strlen($line) < 4096) {
+            $line .= $character;
+        }
+    }
+
+    readCloneLine($line, $details);
     fclose($pipes[2]);
 
-    if (proc_close($process) !== 0) {
-        throw new RuntimeException('clone_failed');
+    return proc_close($process) === 0 ? null : $details;
+}
+
+/** @param list<string> $details */
+function readCloneLine(string $line, array &$details): void
+{
+    if (preg_match('/^Receiving objects:\s+(100|[0-9]{1,2})%.*?\b(\d{1,12}(?:\.\d+)? [KMG]?i?B)\b/', $line, $progress) === 1) {
+        echo "PROGRESS {$progress[1]} {$progress[2]}".PHP_EOL;
+        flush();
+
+        return;
+    }
+
+    if (str_starts_with($line, 'fatal: ') || str_starts_with($line, 'error: ')) {
+        $authorization = (string) getenv('CLONE_AUTHORIZATION');
+        $safe = str_replace($authorization, '[credential]', $line);
+        $safe = (string) preg_replace('~https?://[^\s]+|[a-f0-9]{64}~i', '[redacted]', $safe);
+        $details = array_slice([...$details, substr($safe, 0, 256)], -4);
     }
 }
 

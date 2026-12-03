@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { settings } from "@generated/routes/settings";
-import Icon from "@library/Icon";
-import IconButton from "@library/IconButton";
-import Spinner from "@library/Spinner";
-import StepBars from "@library/StepBars";
-import TextLink from "@library/TextLink";
-import { useAppContext } from "@library/appContext";
+import Icon from "@components/icon/Icon.vue";
+import IconButton from "@components/button/IconButton.vue";
+import Spinner from "@components/feedback/Spinner.vue";
+import StepBars from "@components/feedback/StepBars.vue";
+import TextLink from "@components/Text/TextLink.vue";
+import { useAppContext } from "@shared/appContext";
 import { SERVICES_SECTION, UPDATER_SERVICE, updateProgress } from "@/settings/services";
 
 const DONE_DURATION = 10_000;

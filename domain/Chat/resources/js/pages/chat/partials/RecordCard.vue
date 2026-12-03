@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DockCardEnvelope } from "@library/dockCards";
+import type { DockCardEnvelope } from "@shared/dockCards";
 import DockPart from "../../../components/dock/DockPart.vue";
 
 /**

@@ -2,7 +2,7 @@
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentOptionData } from "@generated/types/chat";
-import { declaredLooks } from "@library/testing/driverLooks";
+import { declaredLooks } from "@shared/testing/driverLooks";
 
 // The pages visited, each as the last part of its address, and the chats started.
 const visited: string[] = [];

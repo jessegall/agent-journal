@@ -26,4 +26,8 @@ final class RunOutcomePage extends Data
         #[Resolver(RunOutcomeSummaryResolver::class)]
         public readonly RunOutcomeSummaryData|null $summary,
     ) {}
+    public function title(): string
+    {
+        return 'Run outcome';
+    }
 }

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
 import { ref } from "vue";
-import Button from "@library/Button";
-import FormErrors from "@library/FormErrors";
-import { useHostProp } from "@library/hostProp";
-import { formSendingHooks } from "@library/usePageChanges";
+import Button from "@components/button/Button.vue";
+import FormErrors from "@components/form/FormErrors.vue";
+import { useHostProp } from "@shared/hostProp";
+import { formSendingHooks } from "@shared/usePageChanges";
 import { start as startRoute } from "@generated/routes/plans";
 import type { StartPlanData } from "@generated/types/plans";
 

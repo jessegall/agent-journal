@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import Button from "@library/Button";
-import Input from "@library/Input";
-import { keyedPost } from "@library/keyedPost";
-import { newRequestId } from "@library/requestId";
+import Button from "@components/button/Button.vue";
+import Input from "@components/form/Input.vue";
+import { keyedPost } from "@shared/keyedPost";
+import { newRequestId } from "@shared/requestId";
 import { block, cancel, finish, start } from "@generated/routes/tasks";
 import type { TaskReaderData } from "@generated/types/tasks";
-import HintText from "@library/HintText";
+import HintText from "@components/Text/HintText.vue";
 
 /**
  * What the reader may do with the task: Start, or why it cannot, Block and Cancel with their reason, and Finish with

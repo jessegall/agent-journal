@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import ListPageLayout from "@library/ListPageLayout";
-import { provideHostProp } from "@library/hostProp";
-import { provideRecordQuery } from "@library/useRecordQuery";
+import ListPageLayout from "@layouts/ListPageLayout.vue";
+import { provideHostProp } from "@shared/hostProp";
+import { provideRecordQuery } from "@shared/useRecordQuery";
 import type { PlansPage } from "@generated/types/plans";
 import PhaseDetail from "./partials/PhaseDetail.vue";
 import PlanDetail from "./partials/PlanDetail.vue";

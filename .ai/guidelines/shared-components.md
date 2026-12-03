@@ -1,6 +1,6 @@
 # The frontend is built from the shared library
 
-Every piece of UI comes from the shared component library in `resources/js/components/library`, imported as `@library/<Name>`. A page, panel or domain component composes library parts and holds only what is its own: its data, its wording and its layout.
+Shared Vue components live in `resources/js/components/<type>` and are imported as `@components/<type>/<Name>.vue`. Group them by what they do, such as `button`, `dialog`, `form`, `list` and `menu`. Layouts live in `resources/js/layouts` and use the `@layouts` alias. Shared TypeScript modules use `@shared`. Keep components specific to one page in that page’s `pages/<page>/partials` folder. Pages compose those parts from server-provided data and wording.
 
 - Before writing any markup that draws a control or a surface (a button, a tab, a dialog or any of its parts, a menu, a list row, a field, a badge, an empty or loading state, a pager), find the library part that draws it and use it. Search the library folder first; never rebuild one inside a page, panel or domain.
 - A page never restyles a library part to make it look right, such as adding a cursor, padding or colours to one tab bar. When a part looks wrong in one place, fix it in the library so every use gets the fix, or add a variant to the part.

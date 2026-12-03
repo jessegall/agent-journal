@@ -10,7 +10,7 @@ vi.mock("@/composables/protectedView", () => ({
     onPurge: () => () => undefined,
 }));
 
-vi.mock("@/library/loaders", () => ({
+vi.mock("@shared/loaders", () => ({
     LoaderCancelled: class extends Error {},
     LoaderFailed: class extends Error {},
     shellSearch: { key: "shell.search", prop: "load_shell_search" },
@@ -27,6 +27,8 @@ vi.mock("@/library/loaders", () => ({
     },
 }));
 
+import { shell } from "./shellTesting";
+
 const { default: TopbarSearch } = await import("./TopbarSearch.vue");
 const { SEARCH_DEBOUNCE_MS } = await import("./useSearchPalette");
 const { useShellOverlays } = await import("@/composables/useShellOverlays");
@@ -34,7 +36,7 @@ const { useShellOverlays } = await import("@/composables/useShellOverlays");
 const views: VueWrapper[] = [];
 
 function mounted(): VueWrapper {
-    const view = mount(TopbarSearch, { attachTo: document.body });
+    const view = mount(TopbarSearch, { props: { shell }, attachTo: document.body });
     views.push(view);
 
     return view;

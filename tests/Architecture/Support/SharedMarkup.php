@@ -57,7 +57,7 @@ final readonly class SharedMarkup
     /**
      * Folders whose files are the library itself or generated, never judged.
      */
-    private const array SKIPPED = ['/components/library/', '/generated/', '/actions/', '/routes/'];
+    private const array SKIPPED = ['/resources/js/components/', '/resources/js/layouts/', '/generated/', '/actions/', '/routes/'];
 
     private const array VOID = ['br', 'hr', 'img', 'input', 'meta', 'link', 'source', 'col', 'wbr', 'path', 'circle'];
 

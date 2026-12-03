@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Button from "@library/Button";
-import Icon from "@library/Icon";
+import Button from "@components/button/Button.vue";
+import Icon from "@components/icon/Icon.vue";
 import { ref } from "vue";
 import type { ChatRun } from "../../../chatRuns";
 import AgentLogLines from "./AgentLogLines.vue";

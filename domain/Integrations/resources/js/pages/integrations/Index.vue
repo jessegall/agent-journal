@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ListPageLayout from "@library/ListPageLayout";
+import ListPageLayout from "@layouts/ListPageLayout.vue";
 import type { IntegrationsPage } from "@generated/types/integrations";
 import GithubReader from "./partials/GithubReader.vue";
 

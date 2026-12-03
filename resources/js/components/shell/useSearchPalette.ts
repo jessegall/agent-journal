@@ -1,6 +1,6 @@
 import { onBeforeUnmount, ref } from "vue";
 import { onPurge } from "@/composables/protectedView";
-import { LoaderCancelled, LoaderFailed, load, shellSearch, shellSearchSources } from "@/library/loaders";
+import { LoaderCancelled, LoaderFailed, load, shellSearch, shellSearchSources } from "@shared/loaders";
 import type { PaletteHitData, PaletteSearchData, PaletteSourceData, SearchInput } from "@/types/generated";
 
 /**

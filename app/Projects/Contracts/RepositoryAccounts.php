@@ -15,6 +15,12 @@ use App\Projects\Data\RepositoryPageInput;
  */
 interface RepositoryAccounts
 {
+    /**
+     * @param  list<string>  $exports
+     * @return list<string>
+     */
+    public function reservedExports(ActorReference $owner, array $exports): array;
+
     public function github(ActorReference $owner): RepositoryAccountData;
 
     /**

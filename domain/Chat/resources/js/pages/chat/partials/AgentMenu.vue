@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import NameBlock from "@library/NameBlock";
-import Button from "@library/Button";
-import DriverMark from "@library/DriverMark";
-import Icon from "@library/Icon";
-import IconButton from "@library/IconButton";
-import Popover from "@library/Popover";
+import NameBlock from "@components/Text/NameBlock.vue";
+import Button from "@components/button/Button.vue";
+import DriverMark from "@components/icon/DriverMark.vue";
+import Icon from "@components/icon/Icon.vue";
+import IconButton from "@components/button/IconButton.vue";
+import Popover from "@components/menu/Popover.vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import AgentRunSettings from "./AgentRunSettings.vue";

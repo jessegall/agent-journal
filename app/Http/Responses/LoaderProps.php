@@ -68,7 +68,7 @@ final readonly class LoaderProps
 
         $loader = $this->declarations
             ->loader((string) $request->headers->get(self::HEADER))
-            ->filter($this->isOpen(...));
+            ->filter(fn (RegisteredLoader $loader) => $this->isOpen($request, $loader));
 
         if ($loader->isEmpty()) {
             return [self::FAILURE => LoaderReplyData::unavailable($call->token)];
@@ -81,12 +81,16 @@ final readonly class LoaderProps
      * Whether the viewer may call the loader: its owner is on, someone is signed in, an inbox member only on a key
      * opened to members, and the viewer passes its check.
      */
-    private function isOpen(RegisteredLoader $loader): bool
+    private function isOpen(Request $request, RegisteredLoader $loader): bool
     {
         if (! $this->owners->isAvailable($loader->owner) || ! $this->actors->hasActor()
             || ($this->actors->authority() instanceof InboxMemberAuthority
                 && ! $this->memberRoutes->admits($loader->key))
         ) {
+            return false;
+        }
+
+        if ($loader->pageRoute !== null && ! $request->routeIs($loader->pageRoute)) {
             return false;
         }
 

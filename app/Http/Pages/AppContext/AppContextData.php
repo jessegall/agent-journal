@@ -30,6 +30,7 @@ use App\Http\Navigation\Contracts\NavigationRecords;
 use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
 use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Problems\Data\ProblemConsoleData;
 use App\Problems\Data\ProblemHelpData;
 use App\Problems\Data\ProblemSummaryData;
@@ -70,6 +71,8 @@ final class AppContextData extends Data
     public readonly Lazy|InstallationData $installation;
 
     public readonly Lazy|ViewerData $viewer;
+
+    public readonly Lazy|ShellData|Optional $shell;
 
     /**
      * The updater's last update, for the update bar on every page; left out on a journal no updater installs.
@@ -187,6 +190,9 @@ final class AppContextData extends Data
         );
 
         $this->viewer = ContextLazy::always(fn () => $this->resolveViewer());
+        $this->shell = $this->user
+            ->map(fn () => ContextLazy::once($this->resolveShell(...), $this->isStale, "shell.{$this->viewerKey}"))
+            ->getOrElse(Optional::create());
         $this->update = $this->user
             ->map(fn (CurrentUser $signedIn) => $this->liveInstallationUpdate($signedIn))
             ->getOrElse(Optional::create());
@@ -232,6 +238,35 @@ final class AppContextData extends Data
             $this->actors->hasActor() && $this->actors->authority() instanceof InboxMemberAuthority => ViewerType::InboxMember,
             default => ViewerType::Owner,
         };
+    }
+
+    private function resolveShell(): ShellData
+    {
+        return ShellData::from([
+            'breadcrumbLabel' => 'Breadcrumb',
+            'actionsLabel' => 'Shell actions',
+            'projectsLabel' => 'Projects',
+            'chooseProjectLabel' => 'Choose the project you see',
+            'allProjects' => 'All projects',
+            'allProjectsHint' => 'every project and Global',
+            'searchLabel' => 'Search',
+            'searchResultsLabel' => 'Search results',
+            'sourcesLabel' => 'Sources',
+            'allSourcesLabel' => 'All sources',
+            'chooseSourceLabel' => 'Choose a source',
+            'sourcePlaceholder' => "Type a source's name",
+            'searchHint' => 'Type at least two characters to search.',
+            'commandsLabel' => 'Open commands',
+            'keyboardHelpLabel' => 'Keyboard help',
+            'showPageNames' => 'Show the page names',
+            'hidePageNames' => 'Hide the page names',
+            'schemeLabel' => 'Color scheme',
+            'schemes' => ['system' => 'System', 'light' => 'Light', 'dark' => 'Dark'],
+            'fullScreenLabel' => 'Full screen',
+            'reconnecting' => 'Reconnecting…',
+            'retry' => 'Retry',
+            'signOut' => PageActionData::visit('Sign out', route('logout', absolute: false)),
+        ]);
     }
 
     private function resolveInstallation(): InstallationData

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import DeliveryStrip from "@library/DeliveryStrip";
-import NotDeliveredMark from "@library/NotDeliveredMark";
-import Button from "@library/Button";
+import DeliveryStrip from "./DeliveryStrip.vue";
+import NotDeliveredMark from "./NotDeliveredMark.vue";
+import Button from "@components/button/Button.vue";
 import type { RecoveryEntry } from "../../../composables/useMessageDrafts";
 
 /**

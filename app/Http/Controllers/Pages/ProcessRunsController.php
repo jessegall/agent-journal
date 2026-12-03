@@ -15,7 +15,7 @@ use Inertia\ResponseFactory;
  */
 final readonly class ProcessRunsController
 {
-    public const string RUNS_PAGE = 'processes/Runs';
+    public const string RUNS_PAGE = 'processes/Index';
 
     public const string RUN_PAGE = 'processes/Run';
 
@@ -25,16 +25,22 @@ final readonly class ProcessRunsController
 
     public function runs(): Response
     {
-        return $this->inertia->render(self::RUNS_PAGE, RunListPage::from());
+        $page = RunListPage::from();
+
+        return $this->inertia->render(self::RUNS_PAGE, $page)->with('title', $page->title());
     }
 
     public function run(): Response
     {
-        return $this->inertia->render(self::RUN_PAGE, RunPage::from());
+        $page = RunPage::from();
+
+        return $this->inertia->render(self::RUN_PAGE, $page)->with('title', $page->title());
     }
 
     public function outcome(): Response
     {
-        return $this->inertia->render(self::OUTCOME_PAGE, RunOutcomePage::from());
+        $page = RunOutcomePage::from();
+
+        return $this->inertia->render(self::OUTCOME_PAGE, $page)->with('title', $page->title());
     }
 }

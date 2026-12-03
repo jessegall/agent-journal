@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import ToastSurface from "@library/ToastSurface";
-import TextLink from "@library/TextLink";
+import ToastSurface from "@components/feedback/ToastSurface.vue";
+import TextLink from "@components/Text/TextLink.vue";
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, ref } from "vue";
-import Button from "@library/Button";
-import Icon from "@/components/library/Icon.vue";
+import Button from "@components/button/Button.vue";
+import Icon from "@components/icon/Icon.vue";
 import { flashedNoticeToast } from "@/composables/flashedNotice";
 import { notificationToasts } from "@/composables/notificationToasts";
 import { holdsPresentation } from "@/composables/presentationLease";
