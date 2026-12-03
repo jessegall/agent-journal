@@ -10,6 +10,7 @@ use App\Agents\Events\AgentRestartAsked;
 use App\Agents\Events\AgentRestartFailed;
 use App\Agents\Jobs\RunSession;
 use App\Agents\Models\AgentRestart;
+use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStop;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
@@ -18,7 +19,9 @@ use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
+use App\Sessions\Events\TerminalSessionRegistered;
 use App\Sessions\Events\TurnWorkArrived;
+use App\Sessions\Models\SessionTurn;
 use App\States\RestartState;
 use App\States\StartPayloads\RestartStart;
 use App\States\StartPayloads\SessionStart;
@@ -217,6 +220,47 @@ final class TurnStateTest extends TestCase
         $target = $this->journal->sessionCalled('Writer')->target;
 
         return new RestartState(new RestartStart($target, $asked->restartId, (string) $asked->turnId, $asked->killDueAt));
+    }
+
+    public function test_a_prompt_typed_in_a_terminal_session_opens_a_running_turn_that_its_stop_closes(): void
+    {
+        $session = $this->terminalSession('Chat');
+
+        $this->journal->stateOn('Chat', $this->turnState('Chat'), fn (StateHandle $turns) => $turns
+            ->event(new TerminalSessionRegistered($session->id, 'folder'), fn (StateAssert $state) => $state->isLive())
+            ->steps([SessionHook::prompt('Fix the build.')], fn (StateAssert $state) => $state->isLive()));
+        $turn = SessionTurn::findLiveOf($session->id);
+
+        $this->journal->stateOn('Chat', $this->turnState('Chat'), fn (StateHandle $turns) => $turns
+            ->steps([SessionHook::stop((string) $turn?->id)], fn (StateAssert $state) => $state->isLive()));
+
+        $this->assertNotNull($turn?->prompt_accepted_at);
+        $this->assertSame(SessionTurnStatus::Exited, $turn->refresh()->status);
+    }
+
+    public function test_work_for_a_terminal_session_is_never_run_by_the_journal_but_offered_once_at_its_stop(): void
+    {
+        $session = $this->terminalSession('Chat');
+        $work = new TurnWorkArrived($session->agent_id, $session->id, 'message:1', 'Read your new messages.');
+
+        $this->journal->stateOn('Chat', $this->turnState('Chat'), fn (StateHandle $turns) => $turns
+            ->event(new TerminalSessionRegistered($session->id, 'folder'), fn (StateAssert $state) => $state->isLive())
+            ->event($work, fn (StateAssert $state) => $state->isLive())
+            ->steps([SessionHook::prompt('Fix the build.')], fn (StateAssert $state) => $state->isLive()));
+        $turn = SessionTurn::findLiveOf($session->id);
+
+        $this->journal->stateOn('Chat', $this->turnState('Chat'), fn (StateHandle $turns) => $turns
+            ->steps([SessionHook::stop((string) $turn?->id)], fn (StateAssert $state) => $state->refuses($work->prompt))
+            ->event($work, fn (StateAssert $state) => $state->isLive())
+            ->steps([SessionHook::stop((string) $turn?->id)], fn (StateAssert $state) => $state->isLive()));
+
+        Bus::assertNotDispatched(RunSession::class);
+        $this->assertSame(SessionTurnStatus::Exited, $turn?->refresh()->status);
+    }
+
+    private function terminalSession(string $agent): AgentSession
+    {
+        return $this->journal->idleAgent($agent)->startSession($agent, $agent, 'terminal-claude')->sessionOf($agent);
     }
 
     private function ended(string $turnId, string $agent = 'Writer'): SessionTurnRecorded

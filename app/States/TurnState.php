@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
+use App\Agents\Commands\CloseTerminalTurn\CloseTerminalTurnCommand;
+use App\Agents\Commands\OfferTurnWork\OfferTurnWorkCommand;
+use App\Agents\Commands\OpenObservedTurn\OpenObservedTurnCommand;
 use App\Agents\Commands\QueueTurn\QueueTurnCommand;
 use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
 use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
+use App\Agents\Data\AgentText;
 use App\Agents\Events\AgentRestartApplied;
 use App\Agents\Events\AgentRestartAsked;
 use App\Agents\Events\AgentRestartFailed;
@@ -18,6 +22,7 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
+use App\Sessions\Events\TerminalSessionRegistered;
 use App\Sessions\Events\TurnWorkArrived;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Events\Event;
@@ -81,6 +86,12 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     private bool $isHeldForRestart = false;
 
+    /**
+     * Whether the session runs in its own terminal on a host machine: its turns start at prompts typed there, and
+     * waiting work is offered at its stops instead of run by the journal.
+     */
+    private bool $isTerminalSession = false;
+
     private readonly string $agentId;
 
     private readonly string $sessionId;
@@ -104,14 +115,17 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     // ----------[ Hooks ]----------
 
     /**
-     * The driver hands in a prompt while a turn runs: whether it is that turn's own is checked against its digest.
+     * The driver hands in a prompt while a turn runs: whether it is that turn's own is checked against its digest. A
+     * prompt typed in a terminal session with no turn running opens the turn it starts.
      *
-     * @return Generator<int, AcceptTurnPromptCommand|Decision>
+     * @return Generator<int, AcceptTurnPromptCommand|OpenObservedTurnCommand|Decision>
      */
     public function onPromptSubmitted(PromptSubmitted $input): Generator
     {
         if ($this->attempt !== null) {
             yield new AcceptTurnPromptCommand($this->sessionId, $this->attempt->id, $input->prompt->text);
+        } elseif ($this->isTerminalSession) {
+            yield $this->observedTurnOf($input->prompt->text);
         }
 
         yield Decision::delegate();
@@ -119,9 +133,10 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
     /**
      * The agent asks to stop, and every state above has let it: the words it closed the turn with are shared once a
-     * turn, in the agent's own name, which a hook moment carries and a fact does not.
+     * turn, in the agent's own name, which a hook moment carries and a fact does not. A terminal session's turn takes
+     * the work waiting for it by refusing the stop with its text, and closes when none waits.
      *
-     * @return Generator<int, ShareClosingWordsCommand|Decision>
+     * @return Generator<int, ShareClosingWordsCommand|OfferTurnWorkCommand|CloseTerminalTurnCommand|Decision>
      */
     public function onStopRequested(StopRequested $input): Generator
     {
@@ -133,7 +148,29 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
             yield new ShareClosingWordsCommand($stack, $input->stop->closingWords);
         }
 
-        yield Decision::delegate();
+        if (! $this->isTerminalSession || $this->attempt === null) {
+            yield Decision::delegate();
+
+            return;
+        }
+
+        if ($this->pending === []) {
+            yield new CloseTerminalTurnCommand($this->agentId, $this->sessionId, $this->attempt->id);
+            yield Decision::delegate();
+
+            return;
+        }
+
+        $offered = $this->pending;
+        $this->attemptTexts = [...$this->attemptTexts, ...$offered];
+        $this->pending = [];
+        $this->isClosingShared = false;
+        $originKeys = array_keys($offered);
+
+        yield new OfferTurnWorkCommand($this->agentId, $this->sessionId, $this->attempt->id, $originKeys);
+        $work = implode("\n\n", array_values(array_unique($offered)));
+
+        yield Decision::deny(AgentText::of('core.stop.work_waiting', ['work' => $work]));
     }
 
     // ----------[ Events ]----------
@@ -145,7 +182,8 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     public function onTurnWorkArrived(TurnWorkArrived $event): Generator
     {
-        $isClaimed = in_array($event->originKey, $this->attempt->originKeys ?? [], true);
+        $isClaimed = in_array($event->originKey, $this->attempt->originKeys ?? [], true)
+            || isset($this->attemptTexts[$event->originKey]);
 
         if (isset($this->parked[$event->originKey]) || $isClaimed) {
             return;
@@ -237,7 +275,25 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         return $this->releaseFor($event->sessionId);
     }
 
+    public function onTerminalSessionRegistered(TerminalSessionRegistered $event): void
+    {
+        $this->isTerminalSession = true;
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * The turn a prompt typed in the terminal opens: it carries no waiting work, and its prompt is the agent's already.
+     */
+    private function observedTurnOf(string $prompt): OpenObservedTurnCommand
+    {
+        $id = strtolower((string) Str::ulid());
+        $this->attempt = new TurnRequest($id, $this->agentId, $this->sessionId, 1, null, $prompt, []);
+        $this->attemptTexts = [];
+        $this->isAttemptDelivered = true;
+
+        return new OpenObservedTurnCommand($this->attempt);
+    }
 
     /**
      * The restart of this session ended: the work that waited is claimed.
@@ -263,7 +319,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
      */
     private function claim(): QueueTurnCommand|null
     {
-        if ($this->attempt !== null || $this->pending === [] || $this->isHeldForRestart) {
+        if ($this->attempt !== null || $this->pending === [] || $this->isHeldForRestart || $this->isTerminalSession) {
             return null;
         }
 

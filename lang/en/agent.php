@@ -13,6 +13,7 @@ return [
         'script_waits' => 'The stop script waits for the host: you are woken to stop again',
         'script_returned' => 'The stop script sent you back: {evidence}',
         'script_held' => 'Your job is held for repair and your parent is told: {reason}',
+        'work_waiting' => "New work came in while you worked; carry on with it before you stop:\n{work}",
         'definitions_changed' => 'a definition the stop script uses changed since the profile was activated',
         'unchanged_returns' => "the stop script sent you back three times with no change\n{evidence}",
     ],

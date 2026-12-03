@@ -124,6 +124,20 @@ final class SessionTurn extends JournalModel implements ReadableModel
     }
 
     /**
+     * A prompt typed in a terminal session's own terminal: the turn it opens runs at once, its prompt already handed in.
+     */
+    public function observePrompt(): void
+    {
+        if ($this->status !== SessionTurnStatus::Reserved) {
+            return;
+        }
+
+        $this->prompt_accepted_at = CarbonImmutable::now();
+        $this->settleAs(SessionTurnStatus::Running);
+        $this->raise(new SessionTurnPromptAccepted($this->id, $this->session_id));
+    }
+
+    /**
      * The attempt's container exited; the session may take its next turn.
      */
     public function exit(): void
