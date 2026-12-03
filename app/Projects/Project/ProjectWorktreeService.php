@@ -23,10 +23,10 @@ final readonly class ProjectWorktreeService
     ) {}
 
     /**
-     * The agent's worktree of the folder's project, made or found by the manager when it is not ready for the folder
-     * yet; a manager answer lost on the way is asked again under the same operation.
+     * The agent's worktree of the folder's project, made at the session's start commit or found by the manager when it
+     * is not ready for the folder yet; a manager answer lost on the way is asked again under the same operation.
      */
-    public function checkoutFor(ProjectFolder $folder, string $agentId): ProjectWorktree
+    public function checkoutFor(ProjectFolder $folder, string $agentId, string $startCommit): ProjectWorktree
     {
         $tree = ProjectWorktree::findLockedOfAgentIn($folder->project_id, $agentId)
             ?? ProjectWorktree::create($folder, $agentId);
@@ -39,7 +39,7 @@ final readonly class ProjectWorktreeService
             $tree->prepareFor($folder);
         }
 
-        $tree->settle($this->receiptOf($folder, $tree, 'make'));
+        $tree->settle($this->receiptOf($folder, $tree, 'make', [$startCommit]));
 
         return $tree;
     }
@@ -64,8 +64,15 @@ final readonly class ProjectWorktreeService
         return $tree;
     }
 
-    private function receiptOf(ProjectFolder $folder, ProjectWorktree $tree, string $action): WorktreeReceiptData
-    {
+    /**
+     * @param  list<string>  $arguments  what the action takes beyond the worktree, such as a new checkout's commit
+     */
+    private function receiptOf(
+        ProjectFolder $folder,
+        ProjectWorktree $tree,
+        string $action,
+        array $arguments = [],
+    ): WorktreeReceiptData {
         $export = $this->exports->find($folder->export_id)->getOrThrow(
             ProjectFolderRefused::unknownExport($folder->export_id),
         );
@@ -78,6 +85,7 @@ final readonly class ProjectWorktreeService
             $tree->id,
             $tree->branch,
             $tree->relative_path,
+            ...$arguments,
         ];
 
         return $this->folders->runManager(

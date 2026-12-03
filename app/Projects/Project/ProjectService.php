@@ -70,9 +70,12 @@ final readonly class ProjectService
                 $folder = ProjectFolder::findReadyOfProject($frozen->projectId)
                     ?? throw ProjectFolderRefused::notReady($frozen->projectId);
 
-                $tree = $this->worktrees->checkoutFor($folder, $session->agent_id);
+                // The start is recorded from the folder first, so the checkout is made at that commit even when
+                // the folder moved on since.
+                $this->recordGitStartOf($session, $frozen, '');
+                $startCommit = $session->start_commit ?? throw ProjectFolderRefused::noStartCommit($frozen->projectId);
+                $tree = $this->worktrees->checkoutFor($folder, $session->agent_id, $startCommit);
                 $tree->assertReady();
-                $this->recordGitStartOf($session, $frozen, $tree->relative_path);
 
                 return new Some($folderMounts->inCheckout($tree->relative_path));
             }

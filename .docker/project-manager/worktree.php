@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 /*
- * Makes, finds or removes one agent's linked worktree in the exported repository mounted at its machine path, and
- * prints one receipt line: RECEIPT, then JSON with the operation and worktree echoed, branch, base and a diagnostic.
- * Usage: worktree.php <make|remove> <folder> <operation> <worktree> <branch> <relative path>
+ * Makes (at the start commit given, else HEAD), finds or removes one agent's linked worktree, and prints one RECEIPT
+ * line of JSON: the operation and worktree echoed, branch, base and a diagnostic.
+ * Usage: worktree.php <make|remove> <folder> <operation> <worktree> <branch> <relative path> [<start commit>]
  */
 
 require __DIR__.'/folder.php';
@@ -13,6 +13,7 @@ require __DIR__.'/folder.php';
 const MOST_BRANCH_TRIES = 20;
 
 [, $action, $folderId, $operationId, $treeId, $branch, $relativePath] = $argv;
+$startCommit = $argv[7] ?? 'HEAD';
 
 $receipt = [
     'operationId' => $operationId,
@@ -33,7 +34,7 @@ try {
         $receipt['branch'] = removeCleanCheckout(ROOT.'/'.$relativePath, $branch);
         $receipt['isRemoved'] = true;
     } else {
-        [$receipt['branch'], $receipt['baseCommit']] = checkout(ROOT.'/'.$relativePath, $branch);
+        [$receipt['branch'], $receipt['baseCommit']] = checkout(ROOT.'/'.$relativePath, $branch, $startCommit);
         excludeJournalFolder();
     }
 } catch (RuntimeException $refusal) {
@@ -79,14 +80,19 @@ function assertSupportedRepository(): void
 }
 
 /**
- * The branch and base commit of the agent's checkout: the one Git already lists at the path, kept with its files as
- * they are, or a new branch from the committed head on the first free name; an unknown folder at the path is refused.
+ * The branch and base commit of the agent's checkout: the one Git already lists at the path on its registered branch,
+ * kept with its files and commits as they are, or a new branch from the start commit on the first free name; a
+ * listed checkout on another branch and an unknown folder at the path are refused, and nothing of either is touched.
  *
  * @return array{string, string}
  */
-function checkout(string $path, string $branch): array
+function checkout(string $path, string $branch, string $startCommit): array
 {
     $listed = listedWorktrees();
+
+    if (isset($listed[$path]) && $listed[$path] !== $branch) {
+        throw new RuntimeException('worktree_on_another_branch');
+    }
 
     if (isset($listed[$path])) {
         return [$listed[$path], trim(git(['rev-parse', 'HEAD'], 'head_unreadable'))];
@@ -96,7 +102,7 @@ function checkout(string $path, string $branch): array
         throw new RuntimeException('unknown_folder_at_worktree_path');
     }
 
-    $base = trim(git(['rev-parse', '--verify', 'HEAD^{commit}'], 'repository_has_no_commit'));
+    $base = trim(git(['rev-parse', '--verify', '--end-of-options', $startCommit.'^{commit}'], 'start_commit_missing'));
     $free = freeBranch($branch);
     git(['worktree', 'add', '-b', $free, '--', $path, $base], 'worktree_not_added');
 

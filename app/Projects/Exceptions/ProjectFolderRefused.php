@@ -33,6 +33,13 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
         return new self("The project's Git repository cannot be read ({$diagnostic}): repair it, then start again.", RefusalCode::Conflict);
     }
 
+    public static function noStartCommit(string $projectId): self
+    {
+        $message = "Project {$projectId} has no commit to start a checkout from: commit once in its folder, then start again.";
+
+        return new self($message, RefusalCode::Conflict);
+    }
+
     public static function attemptEnded(): self
     {
         return new self('This request to add a folder has ended: get a new line and run it in the folder.', RefusalCode::Conflict);

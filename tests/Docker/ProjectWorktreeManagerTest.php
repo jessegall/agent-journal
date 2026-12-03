@@ -63,6 +63,34 @@ final class ProjectWorktreeManagerTest extends DockerTestCase
     }
 
     #[Test]
+    public function a_new_checkout_starts_at_the_recorded_commit_after_the_folder_moved_on(): void
+    {
+        $this->repository();
+        $recorded = $this->commitIn($this->inExport('git -c safe.directory=* -C '.self::MACHINE_PATH.' rev-parse HEAD'));
+        $this->inExport('cd '.self::MACHINE_PATH.' && echo later > later.txt && git -c safe.directory=* add later.txt'
+            .' && git -c safe.directory=* -c user.email=owner@example.com -c user.name=Owner commit -q -m later');
+
+        $made = $this->worktree('journal/environment-1/agent-1', 'make', $recorded);
+        $checkout = $this->inExport('git -c safe.directory=* -C '.self::MACHINE_PATH.'/'.self::TREE_PATH.' rev-parse HEAD');
+
+        $this->assertSame([null, $recorded], [$made->diagnostic, $made->baseCommit]);
+        $this->assertSame($recorded, $this->commitIn($checkout));
+    }
+
+    #[Test]
+    public function a_checkout_on_another_branch_is_refused_and_kept(): void
+    {
+        $this->repository();
+        $this->worktree('journal/environment-1/agent-1');
+        $this->inExport("echo draft > '".self::MACHINE_PATH.'/'.self::TREE_PATH."/notes.txt'");
+
+        $refused = $this->worktree('journal/environment-1/agent-2');
+
+        $this->assertSame('worktree_on_another_branch', $refused->diagnostic);
+        $this->assertStringContainsString('draft', $this->inExport("cat '".self::MACHINE_PATH.'/'.self::TREE_PATH."/notes.txt'"));
+    }
+
+    #[Test]
     public function a_taken_branch_name_gets_a_number(): void
     {
         $this->repository();
@@ -134,7 +162,7 @@ final class ProjectWorktreeManagerTest extends DockerTestCase
             ->runManager($command, $this->folder, self::MACHINE_PATH, 'operation-1', GitObservationReceiptData::class);
     }
 
-    private function worktree(string $branch, string $action = 'make'): WorktreeReceiptData
+    private function worktree(string $branch, string $action = 'make', string ...$arguments): WorktreeReceiptData
     {
         $command = [
             ProjectFolderService::MANAGER_FOLDER.'/worktree.php',
@@ -144,10 +172,21 @@ final class ProjectWorktreeManagerTest extends DockerTestCase
             'tree-1',
             $branch,
             self::TREE_PATH,
+            ...$arguments,
         ];
 
         return $this->app->make(ProjectFolderService::class)
             ->runManager($command, $this->folder, self::MACHINE_PATH, 'operation-1', WorktreeReceiptData::class);
+    }
+
+    /**
+     * The commit a Git line printed, without the frame bytes Docker puts around a container's output.
+     */
+    private function commitIn(string $output): string
+    {
+        preg_match('/[0-9a-f]{40}/', $output, $commit);
+
+        return $commit[0] ?? '';
     }
 
     /**
