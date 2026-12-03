@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile reviewer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="{{ rootStyle }}">
+<div style="width: 1280px; height: 800px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: Geist, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 13px; overflow: hidden; position: relative">
+
+<header style="height: 52px; flex: none; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding: 0 16px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600">Profiles</h1><span style="font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums">7</span>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex">
+<nav aria-label="Profiles" style="width: 300px; flex: none; border-right: 1px solid var(--line); overflow: auto">
+<ul role="list" style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ profiles }}" as="p" hint-placeholder-count="7">
+<li><a href="#" aria-current="{{ p.current }}" style="{{ p.style }}"><span style="font-size: 12.5px; color: var(--text)">{{ p.label }}</span><span style="font-size: 12px; color: var(--text-3)">{{ p.sub }}</span></a></li>
+</sc-for>
+</ul>
+</nav>
+
+<article aria-labelledby="profile-title" style="flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0">
+<header style="flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px 12px; border-bottom: 1px solid var(--line)">
+<div style="flex: 1; min-width: 0">
+<h2 id="profile-title" style="margin: 0; font-size: 15px; font-weight: 600">{{ title }}</h2>
+<p style="margin: 2px 0 0; font-size: 12px; color: var(--text-3)">{{ metaText }}</p>
+</div>
+<sc-if value="{{ isRead }}" hint-placeholder-val="{{ true }}">
+<a href="#" style="height: 32px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font-size: 12.5px; text-decoration: none">Edit script</a>
+<button type="button" style="height: 32px; padding: 0 14px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: var(--bg); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer">Edit profile</button>
+</sc-if>
+<sc-if value="{{ isEditing }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+<div style="display: flex; gap: 8px">
+<button type="button" style="height: 32px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer">Cancel</button>
+<button type="button" disabled="{{ saveDisabled }}" style="{{ saveStyle }}"><sc-if value="{{ isSaving }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 11px; height: 11px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite"></span></sc-if>{{ saveLabel }}</button>
+</div>
+<span style="font-size: 11.5px; color: var(--text-3)">{{ saveHint }}</span>
+</div>
+</sc-if>
+</header>
+
+<sc-if value="{{ hasBanner }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="flex: none; margin: 12px 20px 0; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--raised)">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="{{ bannerTone }}" stroke-width="1.5" style="flex: none; margin-top: 1px"><circle cx="8" cy="8" r="6.25"></circle><path d="M8 4.75v3.75M8 10.75v.5" stroke-linecap="round"></path></svg>
+<div style="flex: 1; font-size: 12px; color: var(--text-2)"><div style="font-size: 12.5px; font-weight: 600; color: var(--text)">{{ bannerTitle }}</div><div>{{ bannerText }}</div></div>
+<sc-if value="{{ hasBannerAction }}" hint-placeholder-val="{{ false }}"><button type="button" style="height: 28px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; flex: none">{{ bannerAction }}</button></sc-if>
+</div>
+</sc-if>
+
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 8px 20px 20px">
+
+<h3 style="margin: 12px 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3)">Profile</h3>
+<div style="border: 1px solid var(--line); border-radius: 8px; overflow: hidden">
+<sc-for list="{{ profileRows }}" as="r" hint-placeholder-count="4">
+<div style="{{ r.rowStyle }}">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="display: flex; gap: 6px; align-items: center; font-size: 12.5px">{{ r.title }}<sc-if value="{{ r.changed }}" hint-placeholder-val="{{ false }}"><span style="font-size: 10.5px; padding: 0 5px; border-radius: 4px; background: var(--chip); color: var(--text-2)">changed</span></sc-if></span><span style="font-size: 11.5px; color: var(--text-3)">{{ r.hint }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{ r.isText }}" hint-placeholder-val="{{ true }}"><span style="{{ r.valueStyle }}">{{ r.value }}</span></sc-if>
+<sc-if value="{{ r.isInput }}" hint-placeholder-val="{{ false }}"><label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ r.title }}</span><input type="text" value="{{ r.value }}" aria-invalid="{{ r.invalid }}" style="{{ r.inputStyle }}"></label></sc-if>
+<sc-if value="{{ r.isArea }}" hint-placeholder-val="{{ false }}"><label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ r.title }}</span><textarea rows="2" style="{{ r.inputStyle }}">{{ r.value }}</textarea></label></sc-if>
+<sc-if value="{{ r.isSelect }}" hint-placeholder-val="{{ false }}"><label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ r.title }}</span><select style="{{ r.inputStyle }}"><option>{{ r.value }}</option></select></label></sc-if>
+<sc-if value="{{ r.isSegments }}" hint-placeholder-val="{{ false }}"><div role="radiogroup" aria-label="{{ r.title }}" style="display: inline-flex; border: 1px solid var(--border-2); border-radius: 7px; overflow: hidden; align-self: flex-start"><sc-for list="{{ r.segments }}" as="g" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ g.on }}" style="{{ g.style }}">{{ g.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ r.hasError }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11.5px; color: var(--danger)">{{ r.error }}</span></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+
+<h3 style="margin: 18px 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3)">Starts with</h3>
+<div style="border: 1px solid var(--line); border-radius: 8px; overflow: hidden">
+<sc-for list="{{ startRows }}" as="r" hint-placeholder-count="3">
+<div style="{{ r.rowStyle }}">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="display: flex; gap: 6px; align-items: center; font-size: 12.5px">{{ r.title }}<sc-if value="{{ r.changed }}" hint-placeholder-val="{{ false }}"><span style="font-size: 10.5px; padding: 0 5px; border-radius: 4px; background: var(--chip); color: var(--text-2)">changed</span></sc-if></span><span style="font-size: 11.5px; color: var(--text-3)">{{ r.hint }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{ r.isText }}" hint-placeholder-val="{{ true }}"><span style="{{ r.valueStyle }}">{{ r.value }}</span></sc-if>
+<sc-if value="{{ r.isSelect }}" hint-placeholder-val="{{ false }}"><label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ r.title }}</span><select style="{{ r.inputStyle }}"><option>{{ r.value }}</option></select></label></sc-if>
+<sc-if value="{{ r.isSegments }}" hint-placeholder-val="{{ false }}"><div role="radiogroup" aria-label="{{ r.title }}" style="display: inline-flex; border: 1px solid var(--border-2); border-radius: 7px; overflow: hidden; align-self: flex-start"><sc-for list="{{ r.segments }}" as="g" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ g.on }}" style="{{ g.style }}">{{ g.label }}</button></sc-for></div></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+
+<h3 style="margin: 18px 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3)">What it may do</h3>
+<div style="border: 1px solid var(--line); border-radius: 8px; overflow: hidden">
+<sc-for list="{{ grantRows }}" as="g" hint-placeholder-count="6">
+<div style="{{ g.rowStyle }}">
+<span style="font-size: 12.5px">{{ g.policy }}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ g.access }}" as="a" hint-placeholder-count="3">
+<label style="{{ a.style }}"><sc-if value="{{ isEditing }}" hint-placeholder-val="{{ false }}"><input type="checkbox" checked="{{ a.on }}" style="margin: 0; accent-color: var(--brand)"></sc-if>{{ a.label }}</label>
+</sc-for>
+<sc-if value="{{ g.isNone }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--text-3)">nothing</span></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+
+<h3 style="margin: 18px 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3)">Skills</h3>
+<div style="border: 1px solid var(--line); border-radius: 8px; overflow: hidden">
+<sc-for list="{{ skillRows }}" as="s" hint-placeholder-count="3">
+<div style="{{ s.rowStyle }}"><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; flex: 1">{{ s.key }}</span><span style="font-size: 12px; color: var(--text-2)">{{ s.access }}</span></div>
+</sc-for>
+<div style="padding: 8px 12px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--text-3)">Skills save as you change them, as on this page today. Mandatory: read before it starts. Access: loaded when its work calls for it.</div>
+</div>
+
+<h3 style="margin: 18px 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3)">Script</h3>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px">
+<span style="flex: 1; font-size: 12.5px">ON STOP · revision 4 · no problems</span>
+<a href="#" style="font-size: 12.5px; color: var(--text)">Open the script editor</a>
+</div>
+</div>
+</article>
+</div>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; background: var(--brand); color: var(--bg); font-size: 12.5px; box-shadow: 0 6px 24px rgba(0,0,0,.18)">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg>
+Reviewer saved as revision 6. New agents start with it.
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scenario":{"editor":"enum","options":["read","edit","saving","saved","conflict","invalid","builtin"],"default":"read"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  palette(theme) {
+    const light = { bg: '#ffffff', 'bg-2': '#fbfaf9', raised: '#f7f6f4', sel: '#e8e5e1', chip: '#edeae6', 'border-2': '#dcd8d3', line: '#e9e6e2', text: '#1c1a18', 'text-2': '#4a4540', 'text-3': '#625c56', brand: '#262422', 'tone-good': '#2e8a4e', 'tone-warn': '#a4731a', danger: '#bf4f3d', 'status-working': '#5d7fae', 'changed-bg': '#fbf6ea' };
+    const dark = { bg: '#141312', 'bg-2': '#11100f', raised: '#1a1817', sel: '#252220', chip: '#282523', 'border-2': '#33302d', line: '#252220', text: '#e9e6e2', 'text-2': '#b0aaa3', 'text-3': '#a09a93', brand: '#e8e6e3', 'tone-good': '#63b37c', 'tone-warn': '#d8a94a', danger: '#df8b7e', 'status-working': '#8aa2c4', 'changed-bg': '#221d12' };
+    const chosen = theme === 'dark' ? dark : light;
+    return Object.keys(chosen).map((key) => '--' + key + ': ' + chosen[key]).join('; ');
+  }
+
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const s = this.props.scenario ?? 'read';
+    const editing = ['edit', 'saving', 'conflict', 'invalid', 'builtin'].indexOf(s) >= 0;
+    const invalid = s === 'invalid';
+    const isBuiltIn = s === 'builtin';
+    const changes = editing && !isBuiltIn;
+    const rowStyle = (changed, last) => 'display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: start; padding: 10px 12px; ' + (last ? '' : 'border-bottom: 1px solid var(--line); ') + (changed ? 'background: var(--changed-bg)' : '');
+    const input = (bad) => 'width: 100%; box-sizing: border-box; min-height: 30px; padding: 5px 8px; border: 1px solid ' + (bad ? 'var(--danger)' : 'var(--border-2)') + '; border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: 12.5px; resize: none';
+    const segs = (labels, on) => labels.map((label) => ({ label, on: label === on, style: 'height: 28px; padding: 0 10px; border: 0; border-right: 1px solid var(--border-2); font: inherit; font-size: 12px; cursor: pointer; ' + (label === on ? 'background: var(--brand); color: var(--bg)' : 'background: var(--bg); color: var(--text-2)') }));
+    const field = (title, hint, value, kind, changed, last, extra) => Object.assign({ title, hint, value, changed: changes && changed,
+      isText: !editing || kind === 'text', isInput: editing && kind === 'input', isArea: editing && kind === 'area', isSelect: editing && kind === 'select', isSegments: editing && kind === 'segments',
+      valueStyle: 'font-size: 12.5px; color: var(--text)', inputStyle: input(false), invalid: false, hasError: false, error: '', segments: [], rowStyle: rowStyle(changes && changed, last) }, extra || {});
+    const label = isBuiltIn ? 'Script editor' : (invalid ? '' : (changes || s === 'saved' ? 'Reviewer (strict)' : 'Reviewer'));
+    const key = isBuiltIn ? 'script-editor' : 'reviewer';
+    const description = isBuiltIn ? 'Writes and tests profile scripts beside the script editor.' : 'Reads finished work and compares it with what was asked.';
+    const profileRows = [
+      field('Name', 'What people and agents see.', label, 'input', true, false, invalid ? { invalid: true, hasError: true, error: 'A profile needs a name.', inputStyle: input(true) } : {}),
+      field('Key', 'The name an agent gives to start one. It never changes.', key, 'text', false, false, { valueStyle: 'font-size: 12.5px; font-family: Geist Mono, monospace; color: var(--text-2)' }),
+      field('Description', 'One line on the list of profiles.', description, 'area', false, false),
+      field('Work it does', 'How hard its work is; a start picks a model that fits.', 'General', 'segments', false, true, { segments: segs(['Simplest', 'General', 'Inventive', 'Exceptional'], 'General') })
+    ];
+    const effort = changes ? 'High' : 'Medium';
+    const startRows = [
+      field('Driver', 'The driver a start chooses first.', 'Claude Code', 'select', false, false),
+      field('Model', 'Chosen for its next start unless a start names another.', 'Sonnet 5.5', 'select', false, false),
+      field('Effort', 'How long it thinks before it answers.', effort, 'segments', true, true, { segments: segs(['Low', 'Medium', 'High', 'Max'], effort) })
+    ];
+    const grant = (policy, all, on, changedOne, last) => {
+      const shown = editing ? all : on;
+      return { policy, isNone: shown.length === 0, rowStyle: 'display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 12px; ' + (last ? '' : 'border-bottom: 1px solid var(--line)'),
+        access: shown.map((name) => { const isOn = on.indexOf(name) >= 0; const isChanged = changes && name === changedOne; return { label: name, on: isOn, style: 'display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; ' + (isChanged ? 'border: 1px solid var(--tone-warn); background: var(--changed-bg); color: var(--text)' : (isOn ? 'border: 1px solid var(--border-2); background: var(--chip); color: var(--text)' : 'border: 1px dashed var(--border-2); color: var(--text-3)')) }; }) };
+    };
+    const grantRows = isBuiltIn ? [
+      grant('Profile drafts', ['read', 'edit', 'test'], ['read', 'edit', 'test'], '', false),
+      grant('Messages', ['read', 'search', 'create'], [], '', false),
+      grant('Tasks', ['read', 'search', 'create', 'edit'], [], '', false),
+      grant('Processes', ['read', 'execute', 'test'], [], '', true)
+    ] : [
+      grant('Messages', ['read', 'search', 'create'], ['read', 'search', 'create'], '', false),
+      grant('Tasks', ['read', 'search', 'create', 'edit'], changes ? ['read', 'search', 'create'] : ['read', 'search'], 'create', false),
+      grant('Comments', ['read', 'create', 'edit', 'delete'], ['read', 'create'], '', false),
+      grant('Processes', ['read', 'execute', 'test'], ['read', 'test'], '', false),
+      grant('Skills', ['read', 'search'], ['read', 'search'], '', false),
+      grant('Profile drafts', ['read', 'edit', 'test'], [], '', true)
+    ];
+    const skills = isBuiltIn ? [['journal-profile-scripts', 'Mandatory']] : [['journal-tasks', 'Mandatory'], ['journal-messages', 'Mandatory'], ['testing-best-practices', 'Access']];
+    const skillRows = skills.map((k, i) => ({ key: k[0], access: k[1], rowStyle: 'display: flex; gap: 10px; padding: 8px 12px; ' + (i > 0 ? 'border-top: 1px solid var(--line)' : '') }));
+    const names = [['Reviewer', 'Reads finished work and compares it with what was asked.'], ['Script editor', 'Writes and tests profile scripts. Built in.'], ['Worker', 'Works the tasks assigned to it.'], ['Senior worker', 'A worker for jobs that need judgement.'], ['Planner', 'Designs how to build a change.'], ['Designer', 'Designs one screen or flow.'], ['Researcher', 'Answers a question with evidence.']];
+    const current = isBuiltIn ? 1 : 0;
+    const profiles = names.map((n, i) => ({ label: i === 0 && s === 'saved' ? 'Reviewer (strict)' : n[0], sub: n[1], current: i === current, style: 'display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; border-bottom: 1px solid var(--line); text-decoration: none; ' + (i === current ? 'background: var(--sel)' : '') }));
+    const banner = { conflict: ['var(--tone-warn)', 'Revision 6 was saved while you edited', 'Your changes are still here and not saved. Reload revision 6 to see it; your changed fields stay marked so you can apply them again.', 'Reload revision 6'],
+      builtin: ['var(--status-working)', 'Script editor is a built-in profile', 'You can change it. An update that brings a new version of it asks before it replaces your changes.', ''] }[s];
+    const blocked = invalid || s === 'saving' || isBuiltIn;
+    return {
+      rootStyle: this.palette(theme),
+      isRead: !editing, isEditing: editing, isSaving: s === 'saving',
+      title: isBuiltIn ? 'Script editor' : (s === 'saved' ? 'Reviewer (strict)' : 'Reviewer'),
+      metaText: s === 'saved' ? 'Revision 6 · saved just now by you' : (isBuiltIn ? 'Built in · revision 1' : 'Revision 5 · saved 2 days ago'),
+      saveDisabled: blocked,
+      saveLabel: s === 'saving' ? 'Saving…' : (s === 'conflict' ? 'Save as revision 7' : (isBuiltIn ? 'Save as revision 2' : 'Save as revision 6')),
+      saveStyle: 'display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 7px; font: inherit; font-size: 12.5px; font-weight: 500; ' + (blocked ? 'border: 1px solid var(--border-2); background: var(--chip); color: var(--text-3); cursor: not-allowed' : 'border: 1px solid var(--brand); background: var(--brand); color: var(--bg); cursor: pointer'),
+      saveHint: invalid ? 'Give it a name to save' : (isBuiltIn ? 'Nothing changed yet' : '3 changes · new agents start with them'),
+      hasBanner: banner !== undefined, bannerTone: banner ? banner[0] : '', bannerTitle: banner ? banner[1] : '', bannerText: banner ? banner[2] : '', hasBannerAction: banner ? banner[3] !== '' : false, bannerAction: banner ? banner[3] : '',
+      profiles, profileRows, startRows, grantRows, skillRows, hasToast: s === 'saved'
+    };
+  }
+}
+</script>
+</body>
+</html>
