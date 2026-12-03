@@ -1,7 +1,7 @@
 #!/bin/sh
 # Saves the terminal state before and after the menu and records its result outside the alternate screen.
 set -u
-. "$JOURNAL_BUNDLE/menu.sh"
+. "$JOURNAL_BUNDLE/lib/menu.sh"
 
 main() {
     local folder=$1 before after status=0

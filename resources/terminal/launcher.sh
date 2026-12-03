@@ -3,7 +3,7 @@
 # program with the journal's hooks and tools. The stub passes JOURNAL_ORIGIN_FOLDER, JOURNAL_LINK_FOLDER, JOURNAL_BUNDLE.
 set -u
 
-. "$JOURNAL_BUNDLE/menu.sh"
+. "$JOURNAL_BUNDLE/lib/menu.sh"
 
 main() {
     local origin key program token session config name model effort fixed_model fixed_effort values

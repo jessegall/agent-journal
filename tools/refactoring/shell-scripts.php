@@ -291,7 +291,7 @@ final class ShellScript
 
     private function isLibrary(): bool
     {
-        return str_contains($this->path, '/lib/') || str_ends_with($this->path, 'resources/terminal/menu.sh');
+        return str_contains($this->path, '/lib/');
     }
 
     /**
