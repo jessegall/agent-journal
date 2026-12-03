@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
+use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
@@ -16,6 +17,8 @@ use App\Drivers\Enums\SignInCodeDirection;
  */
 final readonly class CodexDriver implements AgentDriver
 {
+    use NamesItsDockerfile;
+
     /**
      * The name of Codex's login file, in its folder and in an account's.
      */

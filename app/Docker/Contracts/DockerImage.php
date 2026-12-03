@@ -18,4 +18,14 @@ interface DockerImage
      * The path of the Dockerfile the image is built from.
      */
     public function dockerfile(): string;
+
+    /**
+     * The Dockerfile's own name, without its folder, as a build names it inside its context.
+     */
+    public function dockerfileName(): string;
+
+    /**
+     * The folder the Dockerfile lies in, sent as the build's context.
+     */
+    public function contextFolder(): string;
 }

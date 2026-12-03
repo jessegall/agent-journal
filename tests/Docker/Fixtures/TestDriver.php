@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Docker\Fixtures;
 
+use App\Docker\Concerns\NamesItsDockerfile;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
@@ -16,6 +17,8 @@ use App\Drivers\Enums\SignInCodeDirection;
  */
 final readonly class TestDriver implements AgentDriver
 {
+    use NamesItsDockerfile;
+
     public const string FILE = '/etc/test-driver/greeting.txt';
 
     public function key(): string

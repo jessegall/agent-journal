@@ -55,10 +55,10 @@ final readonly class DockerClient
     {
         $query = [
             't' => $image->name(),
-            'dockerfile' => basename($image->dockerfile()),
+            'dockerfile' => $image->dockerfileName(),
         ];
 
-        $context = $this->contextOf(dirname($image->dockerfile()));
+        $context = $this->contextOf($image->contextFolder());
 
         $response = $this->endpoint()
             ->timeout(self::BUILD_SECONDS_LIMIT)

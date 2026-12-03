@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Docker\Dtos;
 
+use App\Docker\Concerns\NamesItsDockerfile;
 use App\Docker\Contracts\DockerImage;
 use Spatie\LaravelData\Dto;
 
@@ -12,6 +13,8 @@ use Spatie\LaravelData\Dto;
  */
 final class DockerfileImage extends Dto implements DockerImage
 {
+    use NamesItsDockerfile;
+
     public function __construct(
         private readonly string $name,
         private readonly string $dockerfile,
