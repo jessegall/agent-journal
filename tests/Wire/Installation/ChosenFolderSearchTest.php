@@ -14,7 +14,7 @@ final class ChosenFolderSearchTest extends TestCase
 {
     use UsesTemporaryFolder;
 
-    public static function matches(): iterable
+    public static function folderCounts(): iterable
     {
         yield 'one match' => [1, '/selected/shop', 1];
         yield 'five matches' => [5, '/selected/shop', 5];
@@ -23,7 +23,7 @@ final class ChosenFolderSearchTest extends TestCase
         yield 'none' => [0, '/selected', 0];
     }
 
-    #[DataProvider('matches')]
+    #[DataProvider('folderCounts')]
     public function test_it_searches_for_the_exact_name_and_limits_the_results(
         int $matches,
         string $nested,
