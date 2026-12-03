@@ -11,8 +11,8 @@ use Domain\Chat\Events\ChatStarted;
 use Generator;
 
 /**
- * Opens the members' inbox through Core; a first message goes out after the open commits, through ChatStarted, since
- * sending needs a transaction of its own isolation. Chat never picks how a message is handled.
+ * Opens the members' inbox through Core and raises ChatStarted once the open commits, with or without a first message;
+ * the first message goes out through that event, since sending needs a transaction of its own isolation.
  */
 final readonly class StartChatHandler extends ChatCommandHandler
 {
@@ -23,9 +23,7 @@ final readonly class StartChatHandler extends ChatCommandHandler
     {
         $inboxId = yield new OpenInboxCommand($command->members, $command->title);
 
-        if ($command->firstMessage !== null) {
-            yield new AfterCommit(new ChatStarted($inboxId, $command->firstMessage));
-        }
+        yield new AfterCommit(new ChatStarted($inboxId, $command->firstMessage));
 
         return $inboxId;
     }

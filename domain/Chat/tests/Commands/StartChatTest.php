@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
+use Domain\Chat\Events\ChatStarted;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRows;
@@ -32,9 +33,13 @@ final class StartChatTest extends TestCase
         $this->journal->owner()->agent('Planner');
     }
 
-    public function test_a_start_with_no_first_message_only_opens(): void
+    public function test_a_start_with_no_first_message_opens_and_still_tells_that_the_chat_started(): void
     {
+        $this->journal->observeEvents(ChatStarted::class);
+
         $inboxId = $this->journal->run(new StartChatCommand($this->members()));
+
+        $this->journal->assertEvent(ChatStarted::class, fn (ChatStarted $started) => $started->inboxId === $inboxId);
 
         $inbox = Inbox::query()->whereKey($inboxId)->exists();
         $this->assertTrue($inbox);
