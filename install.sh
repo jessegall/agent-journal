@@ -18,6 +18,7 @@ main() {
     . scripts/lib/settings.sh
     write_settings "$folder" "$branch" "$repository" "$email" "$password"
     take_given_settings
+    choose_agent_network
     start_updater
     wait_for_install
     print_sign_in "$(read_setting APP_URL)" "$email" "$password"
@@ -82,10 +83,29 @@ write_settings() {
 take_given_settings() {
     local name value
     for name in APP_URL APP_ENV APP_DEBUG REVERB_ALLOWED_ORIGINS VITE_REVERB_HOST VITE_REVERB_PORT VITE_REVERB_SCHEME \
-        AGENT_DAEMON_IMAGE AGENT_DAEMON_RUNTIME AGENT_DAEMON_DATA AGENT_DAEMON_SOCKET_GROUP AGENT_DAEMON_APPARMOR; do
+        AGENT_DAEMON_IMAGE AGENT_DAEMON_RUNTIME AGENT_DAEMON_DATA AGENT_DAEMON_SOCKET_GROUP AGENT_DAEMON_APPARMOR \
+        JOURNAL_DOCKER_SUBNET JOURNAL_DOCKER_JOURNAL_ADDRESS; do
         value=$(printenv "$name" || true)
         [ -z "$value" ] || set_setting "$name" "$value"
     done
+}
+
+# The agent network takes the first range no network of this Docker holds, so two journals on one Docker never
+# clash; a range given in the environment stays.
+choose_agent_network() {
+    local taken third=209
+    [ -z "$(read_setting JOURNAL_DOCKER_SUBNET)" ] || return 0
+    taken=$(read_network_ranges)
+    while printf '%s' "$taken" | grep -qE "172\.30\.0\.0/16|172\.30\.$third\.0/24"; do
+        [ "$third" -lt 254 ] || fail "No free range for the agent network: name one with JOURNAL_DOCKER_SUBNET=<range>."
+        third=$((third + 1))
+    done
+    set_setting JOURNAL_DOCKER_SUBNET "172.30.$third.0/24"
+    set_setting JOURNAL_DOCKER_JOURNAL_ADDRESS "172.30.$third.10"
+}
+
+read_network_ranges() {
+    docker network ls --quiet | xargs docker network inspect --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}'
 }
 
 # The updater builds, migrates, makes the owner and starts every service, as it does for each later commit.

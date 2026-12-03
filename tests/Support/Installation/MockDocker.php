@@ -18,10 +18,6 @@ final readonly class MockDocker
      */
     public const string NO_REAL_DOCKER = 'unix:///nonexistent/mock-only.sock';
 
-    private const string BUILD_CALL = 'buildx build';
-
-    private const string BUILD_TAG = '--tag journal-%s:build';
-
     public function __construct(public string $folder) {}
 
     /**
@@ -117,16 +113,6 @@ final readonly class MockDocker
     public function fileLentToPlay(string $name): string
     {
         return File::get("{$this->folder}/lent/{$name}");
-    }
-
-    public function hasBuilt(string $image): bool
-    {
-        $tag = sprintf(self::BUILD_TAG, $image);
-
-        return array_any(
-            $this->calls(),
-            fn (string $call): bool => str_starts_with($call, self::BUILD_CALL) && str_contains($call, $tag),
-        );
     }
 
     /**

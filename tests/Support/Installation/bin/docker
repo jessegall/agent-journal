@@ -22,6 +22,7 @@ main() {
         load) load_archive "$@" ;;
         container) reply_container "$@" ;;
         volume) reply_volume "$@" ;;
+        network) reply_network "$@" ;;
         wait) cat "$STAND_IN/step-exit" 2>/dev/null || echo 0 ;;
         compose) shift; reply_compose "$@" ;;
     esac
@@ -109,6 +110,14 @@ reply_volume() {
     case "$2" in
         ls) grep -F -- "$(read_name_filter "$@")" "$STAND_IN/volumes" || true ;;
         rm) shift 2; for volume; do sed -i.before "\|^$volume\$|d" "$STAND_IN/volumes"; done; rm -f "$STAND_IN/volumes.before" ;;
+    esac
+}
+
+# The networks of a recorded Docker, one of which holds the journal's default agent range.
+reply_network() {
+    case "$2" in
+        ls) echo bridge ;;
+        inspect) cat "$replies/network-subnets.txt" ;;
     esac
 }
 

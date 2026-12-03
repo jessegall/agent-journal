@@ -209,29 +209,6 @@ final readonly class MockInstallation
     }
 
     /**
-     * How many built images the installation's record holds.
-     */
-    public function recordedImages(): int
-    {
-        $record = json_decode(
-            File::get($this->root().'/docs/accounts/docker-images.json'),
-            true,
-            16,
-            JSON_THROW_ON_ERROR,
-        );
-
-        return count($record['images']);
-    }
-
-    /**
-     * The secret the installation keeps for its contained host.
-     */
-    public function hostSecret(): string
-    {
-        return $this->recorded('secrets/journal_host_secret');
-    }
-
-    /**
      * The version file the app services mount: the commit, its branch and its tag, one per line.
      */
     public function installedVersion(): string

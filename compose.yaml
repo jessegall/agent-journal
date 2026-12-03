@@ -39,9 +39,6 @@ services:
             agent-egress:
                 ipv4_address: ${JOURNAL_DOCKER_JOURNAL_ADDRESS:-172.30.209.10}
         volumes:
-            # The record of the images built for this installation, which no image holds (.dockerignore): the builds
-            # write it, and a start is admitted only on an image it records.
-            - ./docs/accounts:/app/docs/accounts:ro
             # The version the updater installed (storage/installation/installed-version), which no image holds.
             - ./storage/installation:/app/storage/installation:ro
             # Every run's committed output bytes, one private volume the web, workers, scheduler and ticker share.
@@ -101,7 +98,6 @@ services:
         pull_policy: never
         command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5"]
         volumes:
-            - ./docs/accounts:/app/docs/accounts:ro
             - ./storage/installation:/app/storage/installation:ro
             - process-output-data:/app/storage/app/process-output
             - agent-docker-socket:/run/agent-docker
@@ -127,7 +123,6 @@ services:
         pull_policy: never
         command: ["php", "artisan", "schedule:work"]
         volumes:
-            - ./docs/accounts:/app/docs/accounts:ro
             - ./storage/installation:/app/storage/installation:ro
             - process-output-data:/app/storage/app/process-output
         # The scheduler listens on no port; the image's web server check does not apply.
@@ -150,7 +145,6 @@ services:
         pull_policy: never
         command: ["php", "artisan", "engine:tick"]
         volumes:
-            - ./docs/accounts:/app/docs/accounts:ro
             - ./storage/installation:/app/storage/installation:ro
             - process-output-data:/app/storage/app/process-output
         # The ticker listens on no port; the image's web server check does not apply.
@@ -302,4 +296,4 @@ networks:
     agent-egress:
         ipam:
             config:
-                - subnet: 172.30.209.0/24
+                - subnet: ${JOURNAL_DOCKER_SUBNET:-172.30.209.0/24}

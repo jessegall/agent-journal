@@ -93,6 +93,15 @@ final class InstallTest extends TestCase
         $this->assertSame('sysbox-runc', $this->setting('AGENT_DAEMON_RUNTIME'));
     }
 
+    public function test_the_agent_network_takes_a_range_no_other_network_holds(): void
+    {
+        $install = $this->install();
+
+        $this->assertTrue($install->isSuccessful(), $install->getErrorOutput());
+        $this->assertSame('172.30.210.0/24', $this->setting('JOURNAL_DOCKER_SUBNET'));
+        $this->assertSame('172.30.210.10', $this->setting('JOURNAL_DOCKER_JOURNAL_ADDRESS'));
+    }
+
     public function test_a_failed_install_ends_in_failure(): void
     {
         File::put("{$this->scratch}/mock/updater-fails", '');
