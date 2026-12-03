@@ -140,6 +140,8 @@ services:
         profiles: !reset []
         environment:
             JOURNAL_ROOT: ${PWD}
+            # The export check probes a folder outside the checkout with the app image, here the development one.
+            PROJECT_EXPORTS_PROBE_IMAGE: ${COMPOSE_PROJECT_NAME}-development
         working_dir: ${PWD}
         volumes: !override
             - .:${PWD}
