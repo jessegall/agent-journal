@@ -6,7 +6,6 @@ namespace Domain\Chat\Support;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Contracts\DepartingInboxes;
-use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 
 /**
@@ -16,7 +15,8 @@ final readonly class ChatDepartureService implements DepartingInboxes
 {
     public function inboxesOf(ActorReference $actor): array
     {
-        $ids = Inbox::query()->unnamed()->attachedTo($actor)->oldestFirst()->limit(InboxMember::ATTACHED_LIMIT)->pluck('id');
+        $ids = ChatDirectory::conversations()->attachedTo($actor)
+            ->oldestFirst()->limit(InboxMember::ATTACHED_LIMIT)->pluck('id');
 
         return array_values(array_map(strval(...), $ids->all()));
     }

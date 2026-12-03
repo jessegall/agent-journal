@@ -27,17 +27,18 @@ final class ChatControllerNewChatGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
 
+        $inboxes = Inbox::query()->count();
         $this->actingAs($this->journal->ownerUser())->get(route('chat.new-chat'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(ChatController::NEW_CHAT_PAGE)
                 ->has('chat.agents', 1)
                 ->missing('chat.conversation')
+                ->where('chat.chats', [])
                 ->where('selectedProfileKey', ProfileBase::agent()->key)
                 ->where('profiles.0.key', ProfileBase::agent()->key)
                 ->etc(),
         );
 
-        $chats = Inbox::query()->unnamed()->count();
-        $this->assertSame(0, $chats);
+        $this->assertSame($inboxes, Inbox::query()->count());
     }
 
     protected static function bootedDomains(): array
