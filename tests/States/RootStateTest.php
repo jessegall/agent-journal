@@ -6,38 +6,31 @@ namespace Tests\States;
 
 use App\Agents\Data\AgentText;
 use App\Drivers\Hooks\Enums\ReplyType;
-use App\Sessions\Events\SessionSkillsHanded;
-use App\Skills\SessionSkillService;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
-use App\States\ReadSkillState;
 use App\States\RootState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
-use App\Support\Files\Enums\Place;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
-use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\Support\Seeding\StateHandle;
 use Tests\Support\TestText;
 use Tests\TestCase;
 
 /**
  * The root state on the real engine: at the bottom of every stack, it gives the agent the journal's guide at each
- * session start and again after each compaction, asks the agent at its next hook to read the mandatory skills it was
- * handed, and never finishes.
+ * session start and again after each compaction, and never finishes.
  */
 #[TestsState(RootState::class)]
 final class RootStateTest extends TestCase
 {
     use CommitsHookRows;
-    use UsesTemporaryPlaces;
 
     /**
      * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
      */
-    private const array TABLES = ['agent_stacks', 'shell_receipts', 'skill_generations', 'skill_requests'];
+    private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
     private const string GUIDE = 'core.root.guide';
 
@@ -77,29 +70,6 @@ final class RootStateTest extends TestCase
                 'mystery-tool && php artisan test',
                 fn (StateAssert $state) => $state->replies(ReplyType::Delegate),
             ));
-    }
-
-    public function test_at_its_next_prompt_the_agent_is_asked_to_read_the_mandatory_skills_handed_whole(): void
-    {
-        $this->placeInTemporaryFolder(Place::SessionSkills);
-        $this->journal->refreshSkills();
-        $session = $this->journal->sessionCalled('Writer');
-        $this->app->make(SessionSkillService::class)->hand($session);
-        $handed = new SessionSkillsHanded($session->id, (string) $session->skill_generation_id, ['journal'], ['journal']);
-
-        $this->journal->stateOn('Writer', $this->rootState(), fn (StateHandle $root) => $root
-            ->event($handed, fn (StateAssert $state) => $state->isLive())
-            ->prompt(fn (StateAssert $state) => $state->isLive()));
-
-        $this->journal->stateOn('Writer', $this->readingState(), fn (StateHandle $reading) => $reading
-            ->stop(fn (StateAssert $stop) => $stop->replies(ReplyType::Deny)));
-    }
-
-    private function readingState(): AgentState
-    {
-        $target = $this->journal->sessionCalled('Writer')->target;
-
-        return $this->app->make(StateBuilder::class)->makeAs(ReadSkillState::class, new SessionStart($target));
     }
 
     private function rootState(): AgentState
