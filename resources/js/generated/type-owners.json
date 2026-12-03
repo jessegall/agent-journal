@@ -3180,6 +3180,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Data\\AgentDispatchInput",
+        "owner": "chat",
+        "symbol": "AgentDispatchInput",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Data\\AgentInput",
         "owner": "chat",
         "symbol": "AgentInput",

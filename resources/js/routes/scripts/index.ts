@@ -3,7 +3,7 @@ import draft from './draft'
 import runs from './runs'
 /**
 * @see \App\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see app/Http/Controllers/ReadProfileLanguageController.php:16
+* @see Http/Controllers/ReadProfileLanguageController.php:16
 * @route '/profiles/language'
 */
 export const language = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -18,7 +18,7 @@ language.definition = {
 
 /**
 * @see \App\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see app/Http/Controllers/ReadProfileLanguageController.php:16
+* @see Http/Controllers/ReadProfileLanguageController.php:16
 * @route '/profiles/language'
 */
 language.url = (options?: RouteQueryOptions) => {
@@ -27,7 +27,7 @@ language.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see app/Http/Controllers/ReadProfileLanguageController.php:16
+* @see Http/Controllers/ReadProfileLanguageController.php:16
 * @route '/profiles/language'
 */
 language.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -37,7 +37,7 @@ language.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see app/Http/Controllers/ReadProfileLanguageController.php:16
+* @see Http/Controllers/ReadProfileLanguageController.php:16
 * @route '/profiles/language'
 */
 const languageForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -47,7 +47,7 @@ const languageForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> 
 
 /**
 * @see \App\Http\Controllers\ReadProfileLanguageController::__invoke
-* @see app/Http/Controllers/ReadProfileLanguageController.php:16
+* @see Http/Controllers/ReadProfileLanguageController.php:16
 * @route '/profiles/language'
 */
 languageForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -59,7 +59,7 @@ language.form = languageForm
 
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see app/Http/Controllers/ProfileScriptController.php:20
+* @see Http/Controllers/ProfileScriptController.php:20
 * @route '/scripts/{profile}'
 */
 export const profileScript = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -74,7 +74,7 @@ profileScript.definition = {
 
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see app/Http/Controllers/ProfileScriptController.php:20
+* @see Http/Controllers/ProfileScriptController.php:20
 * @route '/scripts/{profile}'
 */
 profileScript.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -101,7 +101,7 @@ profileScript.url = (args: { profile: string | number } | [profile: string | num
 
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see app/Http/Controllers/ProfileScriptController.php:20
+* @see Http/Controllers/ProfileScriptController.php:20
 * @route '/scripts/{profile}'
 */
 profileScript.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -111,7 +111,7 @@ profileScript.get = (args: { profile: string | number } | [profile: string | num
 
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see app/Http/Controllers/ProfileScriptController.php:20
+* @see Http/Controllers/ProfileScriptController.php:20
 * @route '/scripts/{profile}'
 */
 profileScript.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -121,7 +121,7 @@ profileScript.head = (args: { profile: string | number } | [profile: string | nu
 
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see app/Http/Controllers/ProfileScriptController.php:20
+* @see Http/Controllers/ProfileScriptController.php:20
 * @route '/scripts/{profile}'
 */
 const profileScriptForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -131,7 +131,7 @@ const profileScriptForm = (args: { profile: string | number } | [profile: string
 
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see app/Http/Controllers/ProfileScriptController.php:20
+* @see Http/Controllers/ProfileScriptController.php:20
 * @route '/scripts/{profile}'
 */
 profileScriptForm.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +141,7 @@ profileScriptForm.get = (args: { profile: string | number } | [profile: string |
 
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see app/Http/Controllers/ProfileScriptController.php:20
+* @see Http/Controllers/ProfileScriptController.php:20
 * @route '/scripts/{profile}'
 */
 profileScriptForm.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -158,7 +158,7 @@ profileScript.form = profileScriptForm
 
 /**
 * @see \App\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/CheckDraftPageController.php:25
+* @see Http/Controllers/Pages/CheckDraftPageController.php:25
 * @route '/scripts/{profile}/draft/check'
 */
 export const checkDraft = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -173,7 +173,7 @@ checkDraft.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/CheckDraftPageController.php:25
+* @see Http/Controllers/Pages/CheckDraftPageController.php:25
 * @route '/scripts/{profile}/draft/check'
 */
 checkDraft.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -200,7 +200,7 @@ checkDraft.url = (args: { profile: string | number } | [profile: string | number
 
 /**
 * @see \App\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/CheckDraftPageController.php:25
+* @see Http/Controllers/Pages/CheckDraftPageController.php:25
 * @route '/scripts/{profile}/draft/check'
 */
 checkDraft.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -210,7 +210,7 @@ checkDraft.post = (args: { profile: string | number } | [profile: string | numbe
 
 /**
 * @see \App\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/CheckDraftPageController.php:25
+* @see Http/Controllers/Pages/CheckDraftPageController.php:25
 * @route '/scripts/{profile}/draft/check'
 */
 const checkDraftForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -220,7 +220,7 @@ const checkDraftForm = (args: { profile: string | number } | [profile: string | 
 
 /**
 * @see \App\Http\Controllers\Pages\CheckDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/CheckDraftPageController.php:25
+* @see Http/Controllers/Pages/CheckDraftPageController.php:25
 * @route '/scripts/{profile}/draft/check'
 */
 checkDraftForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -232,7 +232,7 @@ checkDraft.form = checkDraftForm
 
 /**
 * @see \App\Http\Controllers\Pages\SaveDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/SaveDraftPageController.php:27
+* @see Http/Controllers/Pages/SaveDraftPageController.php:27
 * @route '/scripts/{profile}/draft/save'
 */
 export const saveDraft = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -247,7 +247,7 @@ saveDraft.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\SaveDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/SaveDraftPageController.php:27
+* @see Http/Controllers/Pages/SaveDraftPageController.php:27
 * @route '/scripts/{profile}/draft/save'
 */
 saveDraft.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -274,7 +274,7 @@ saveDraft.url = (args: { profile: string | number } | [profile: string | number 
 
 /**
 * @see \App\Http\Controllers\Pages\SaveDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/SaveDraftPageController.php:27
+* @see Http/Controllers/Pages/SaveDraftPageController.php:27
 * @route '/scripts/{profile}/draft/save'
 */
 saveDraft.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -284,7 +284,7 @@ saveDraft.post = (args: { profile: string | number } | [profile: string | number
 
 /**
 * @see \App\Http\Controllers\Pages\SaveDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/SaveDraftPageController.php:27
+* @see Http/Controllers/Pages/SaveDraftPageController.php:27
 * @route '/scripts/{profile}/draft/save'
 */
 const saveDraftForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -294,7 +294,7 @@ const saveDraftForm = (args: { profile: string | number } | [profile: string | n
 
 /**
 * @see \App\Http\Controllers\Pages\SaveDraftPageController::__invoke
-* @see app/Http/Controllers/Pages/SaveDraftPageController.php:27
+* @see Http/Controllers/Pages/SaveDraftPageController.php:27
 * @route '/scripts/{profile}/draft/save'
 */
 saveDraftForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

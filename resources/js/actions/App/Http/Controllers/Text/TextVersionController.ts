@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:17
+* @see Http/Controllers/Text/TextVersionController.php:17
 * @route '/text/version'
 */
 const TextVersionController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ TextVersionController.definition = {
 
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:17
+* @see Http/Controllers/Text/TextVersionController.php:17
 * @route '/text/version'
 */
 TextVersionController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ TextVersionController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:17
+* @see Http/Controllers/Text/TextVersionController.php:17
 * @route '/text/version'
 */
 TextVersionController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ TextVersionController.get = (options?: RouteQueryOptions): RouteDefinition<'get'
 
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:17
+* @see Http/Controllers/Text/TextVersionController.php:17
 * @route '/text/version'
 */
 TextVersionController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ TextVersionController.head = (options?: RouteQueryOptions): RouteDefinition<'hea
 
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:17
+* @see Http/Controllers/Text/TextVersionController.php:17
 * @route '/text/version'
 */
 const TextVersionControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const TextVersionControllerForm = (options?: RouteQueryOptions): RouteFormDefini
 
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:17
+* @see Http/Controllers/Text/TextVersionController.php:17
 * @route '/text/version'
 */
 TextVersionControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ TextVersionControllerForm.get = (options?: RouteQueryOptions): RouteFormDefiniti
 
 /**
 * @see \App\Http\Controllers\Text\TextVersionController::__invoke
-* @see app/Http/Controllers/Text/TextVersionController.php:17
+* @see Http/Controllers/Text/TextVersionController.php:17
 * @route '/text/version'
 */
 TextVersionControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

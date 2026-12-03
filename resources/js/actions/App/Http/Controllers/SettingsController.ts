@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 const SettingsController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ SettingsController.definition = {
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 SettingsController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SettingsController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 SettingsController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ SettingsController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 SettingsController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ SettingsController.head = (options?: RouteQueryOptions): RouteDefinition<'head'>
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 const SettingsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const SettingsControllerForm = (options?: RouteQueryOptions): RouteFormDefinitio
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 SettingsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ SettingsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 SettingsControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

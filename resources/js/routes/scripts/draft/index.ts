@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ShowProfileDraftController::__invoke
-* @see app/Http/Controllers/ShowProfileDraftController.php:16
+* @see Http/Controllers/ShowProfileDraftController.php:16
 * @route '/profiles/draft/show'
 */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\ShowProfileDraftController::__invoke
-* @see app/Http/Controllers/ShowProfileDraftController.php:16
+* @see Http/Controllers/ShowProfileDraftController.php:16
 * @route '/profiles/draft/show'
 */
 show.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ show.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ShowProfileDraftController::__invoke
-* @see app/Http/Controllers/ShowProfileDraftController.php:16
+* @see Http/Controllers/ShowProfileDraftController.php:16
 * @route '/profiles/draft/show'
 */
 show.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ show.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\ShowProfileDraftController::__invoke
-* @see app/Http/Controllers/ShowProfileDraftController.php:16
+* @see Http/Controllers/ShowProfileDraftController.php:16
 * @route '/profiles/draft/show'
 */
 const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\ShowProfileDraftController::__invoke
-* @see app/Http/Controllers/ShowProfileDraftController.php:16
+* @see Http/Controllers/ShowProfileDraftController.php:16
 * @route '/profiles/draft/show'
 */
 showForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\SaveProfileDraftController::__invoke
-* @see app/Http/Controllers/SaveProfileDraftController.php:20
+* @see Http/Controllers/SaveProfileDraftController.php:20
 * @route '/profiles/draft/save'
 */
 export const save = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ save.definition = {
 
 /**
 * @see \App\Http\Controllers\SaveProfileDraftController::__invoke
-* @see app/Http/Controllers/SaveProfileDraftController.php:20
+* @see Http/Controllers/SaveProfileDraftController.php:20
 * @route '/profiles/draft/save'
 */
 save.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ save.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SaveProfileDraftController::__invoke
-* @see app/Http/Controllers/SaveProfileDraftController.php:20
+* @see Http/Controllers/SaveProfileDraftController.php:20
 * @route '/profiles/draft/save'
 */
 save.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -91,7 +91,7 @@ save.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\SaveProfileDraftController::__invoke
-* @see app/Http/Controllers/SaveProfileDraftController.php:20
+* @see Http/Controllers/SaveProfileDraftController.php:20
 * @route '/profiles/draft/save'
 */
 const saveForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -101,7 +101,7 @@ const saveForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\SaveProfileDraftController::__invoke
-* @see app/Http/Controllers/SaveProfileDraftController.php:20
+* @see Http/Controllers/SaveProfileDraftController.php:20
 * @route '/profiles/draft/save'
 */
 saveForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -113,7 +113,7 @@ save.form = saveForm
 
 /**
 * @see \App\Http\Controllers\CheckProfileScriptController::__invoke
-* @see app/Http/Controllers/CheckProfileScriptController.php:18
+* @see Http/Controllers/CheckProfileScriptController.php:18
 * @route '/profiles/draft/check'
 */
 export const check = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -128,7 +128,7 @@ check.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckProfileScriptController::__invoke
-* @see app/Http/Controllers/CheckProfileScriptController.php:18
+* @see Http/Controllers/CheckProfileScriptController.php:18
 * @route '/profiles/draft/check'
 */
 check.url = (options?: RouteQueryOptions) => {
@@ -137,7 +137,7 @@ check.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CheckProfileScriptController::__invoke
-* @see app/Http/Controllers/CheckProfileScriptController.php:18
+* @see Http/Controllers/CheckProfileScriptController.php:18
 * @route '/profiles/draft/check'
 */
 check.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -147,7 +147,7 @@ check.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\CheckProfileScriptController::__invoke
-* @see app/Http/Controllers/CheckProfileScriptController.php:18
+* @see Http/Controllers/CheckProfileScriptController.php:18
 * @route '/profiles/draft/check'
 */
 const checkForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -157,7 +157,7 @@ const checkForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\CheckProfileScriptController::__invoke
-* @see app/Http/Controllers/CheckProfileScriptController.php:18
+* @see Http/Controllers/CheckProfileScriptController.php:18
 * @route '/profiles/draft/check'
 */
 checkForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

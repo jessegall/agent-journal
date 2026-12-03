@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see app/Http/Controllers/Connections/FolderReportScriptController.php:19
+* @see Http/Controllers/Connections/FolderReportScriptController.php:19
 * @route '/{code}.sh'
 */
 const FolderReportScriptController = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ FolderReportScriptController.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see app/Http/Controllers/Connections/FolderReportScriptController.php:19
+* @see Http/Controllers/Connections/FolderReportScriptController.php:19
 * @route '/{code}.sh'
 */
 FolderReportScriptController.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ FolderReportScriptController.url = (args: { code: string | number } | [code: str
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see app/Http/Controllers/Connections/FolderReportScriptController.php:19
+* @see Http/Controllers/Connections/FolderReportScriptController.php:19
 * @route '/{code}.sh'
 */
 FolderReportScriptController.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ FolderReportScriptController.get = (args: { code: string | number } | [code: str
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see app/Http/Controllers/Connections/FolderReportScriptController.php:19
+* @see Http/Controllers/Connections/FolderReportScriptController.php:19
 * @route '/{code}.sh'
 */
 FolderReportScriptController.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ FolderReportScriptController.head = (args: { code: string | number } | [code: st
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see app/Http/Controllers/Connections/FolderReportScriptController.php:19
+* @see Http/Controllers/Connections/FolderReportScriptController.php:19
 * @route '/{code}.sh'
 */
 const FolderReportScriptControllerForm = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const FolderReportScriptControllerForm = (args: { code: string | number } | [cod
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see app/Http/Controllers/Connections/FolderReportScriptController.php:19
+* @see Http/Controllers/Connections/FolderReportScriptController.php:19
 * @route '/{code}.sh'
 */
 FolderReportScriptControllerForm.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ FolderReportScriptControllerForm.get = (args: { code: string | number } | [code:
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see app/Http/Controllers/Connections/FolderReportScriptController.php:19
+* @see Http/Controllers/Connections/FolderReportScriptController.php:19
 * @route '/{code}.sh'
 */
 FolderReportScriptControllerForm.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

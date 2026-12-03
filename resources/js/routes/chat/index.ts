@@ -485,6 +485,62 @@ reactForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 react.form = reactForm
 
 /**
+* @see \Domain\Chat\Http\Controllers\SetAgentDispatchController::__invoke
+* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:20
+* @route '/chat/agents/dispatch'
+*/
+export const agentDispatch = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: agentDispatch.url(options),
+    method: 'post',
+})
+
+agentDispatch.definition = {
+    methods: ["post"],
+    url: '/chat/agents/dispatch',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\SetAgentDispatchController::__invoke
+* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:20
+* @route '/chat/agents/dispatch'
+*/
+agentDispatch.url = (options?: RouteQueryOptions) => {
+    return agentDispatch.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\SetAgentDispatchController::__invoke
+* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:20
+* @route '/chat/agents/dispatch'
+*/
+agentDispatch.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: agentDispatch.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\SetAgentDispatchController::__invoke
+* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:20
+* @route '/chat/agents/dispatch'
+*/
+const agentDispatchForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: agentDispatch.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\SetAgentDispatchController::__invoke
+* @see domain/Chat/src/Http/Controllers/SetAgentDispatchController.php:20
+* @route '/chat/agents/dispatch'
+*/
+agentDispatchForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: agentDispatch.url(options),
+    method: 'post',
+})
+
+agentDispatch.form = agentDispatchForm
+
+/**
 * @see \Domain\Chat\Http\Controllers\AnswerQuestionController::__invoke
 * @see domain/Chat/src/Http/Controllers/AnswerQuestionController.php:20
 * @route '/chat/questions/answer'
@@ -1052,6 +1108,7 @@ const chat = {
     startAgent: Object.assign(startAgent, startAgent),
     read: Object.assign(read, read),
     react: Object.assign(react, react),
+    agentDispatch: Object.assign(agentDispatch, agentDispatch),
     answer: Object.assign(answer, answer),
     dock: Object.assign(dock, dock),
     undock: Object.assign(undock, undock),

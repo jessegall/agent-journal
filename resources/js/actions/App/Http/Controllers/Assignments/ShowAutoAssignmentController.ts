@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Assignments\ShowAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
 * @route '/assignments/auto/show'
 */
 const ShowAutoAssignmentController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ShowAutoAssignmentController.definition = {
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
 * @route '/assignments/auto/show'
 */
 ShowAutoAssignmentController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ShowAutoAssignmentController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
 * @route '/assignments/auto/show'
 */
 ShowAutoAssignmentController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ ShowAutoAssignmentController.get = (options?: RouteQueryOptions): RouteDefinitio
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
 * @route '/assignments/auto/show'
 */
 ShowAutoAssignmentController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ ShowAutoAssignmentController.head = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
 * @route '/assignments/auto/show'
 */
 const ShowAutoAssignmentControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const ShowAutoAssignmentControllerForm = (options?: RouteQueryOptions): RouteFor
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
 * @route '/assignments/auto/show'
 */
 ShowAutoAssignmentControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ ShowAutoAssignmentControllerForm.get = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \App\Http\Controllers\Assignments\ShowAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
+* @see Http/Controllers/Assignments/ShowAutoAssignmentController.php:17
 * @route '/assignments/auto/show'
 */
 ShowAutoAssignmentControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

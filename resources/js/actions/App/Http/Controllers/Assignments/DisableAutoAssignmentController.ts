@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Assignments\DisableAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/DisableAutoAssignmentController.php:20
+* @see Http/Controllers/Assignments/DisableAutoAssignmentController.php:20
 * @route '/assignments/auto/disable'
 */
 const DisableAutoAssignmentController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ DisableAutoAssignmentController.definition = {
 
 /**
 * @see \App\Http\Controllers\Assignments\DisableAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/DisableAutoAssignmentController.php:20
+* @see Http/Controllers/Assignments/DisableAutoAssignmentController.php:20
 * @route '/assignments/auto/disable'
 */
 DisableAutoAssignmentController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ DisableAutoAssignmentController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Assignments\DisableAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/DisableAutoAssignmentController.php:20
+* @see Http/Controllers/Assignments/DisableAutoAssignmentController.php:20
 * @route '/assignments/auto/disable'
 */
 DisableAutoAssignmentController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ DisableAutoAssignmentController.post = (options?: RouteQueryOptions): RouteDefin
 
 /**
 * @see \App\Http\Controllers\Assignments\DisableAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/DisableAutoAssignmentController.php:20
+* @see Http/Controllers/Assignments/DisableAutoAssignmentController.php:20
 * @route '/assignments/auto/disable'
 */
 const DisableAutoAssignmentControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const DisableAutoAssignmentControllerForm = (options?: RouteQueryOptions): Route
 
 /**
 * @see \App\Http\Controllers\Assignments\DisableAutoAssignmentController::__invoke
-* @see app/Http/Controllers/Assignments/DisableAutoAssignmentController.php:20
+* @see Http/Controllers/Assignments/DisableAutoAssignmentController.php:20
 * @route '/assignments/auto/disable'
 */
 DisableAutoAssignmentControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

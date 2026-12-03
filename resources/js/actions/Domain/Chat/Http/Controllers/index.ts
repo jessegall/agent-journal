@@ -3,6 +3,7 @@ import SendMessageController from './SendMessageController'
 import StartAgentChatController from './StartAgentChatController'
 import ReadShownController from './ReadShownController'
 import ReactController from './ReactController'
+import SetAgentDispatchController from './SetAgentDispatchController'
 import AnswerQuestionController from './AnswerQuestionController'
 import DockController from './DockController'
 import UndockController from './UndockController'
@@ -14,6 +15,7 @@ const Controllers = {
     StartAgentChatController: Object.assign(StartAgentChatController, StartAgentChatController),
     ReadShownController: Object.assign(ReadShownController, ReadShownController),
     ReactController: Object.assign(ReactController, ReactController),
+    SetAgentDispatchController: Object.assign(SetAgentDispatchController, SetAgentDispatchController),
     AnswerQuestionController: Object.assign(AnswerQuestionController, AnswerQuestionController),
     DockController: Object.assign(DockController, DockController),
     UndockController: Object.assign(UndockController, UndockController),

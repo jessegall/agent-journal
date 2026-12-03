@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CheckProfileScriptController::__invoke
-* @see app/Http/Controllers/CheckProfileScriptController.php:18
+* @see Http/Controllers/CheckProfileScriptController.php:18
 * @route '/profiles/draft/check'
 */
 const CheckProfileScriptController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CheckProfileScriptController.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckProfileScriptController::__invoke
-* @see app/Http/Controllers/CheckProfileScriptController.php:18
+* @see Http/Controllers/CheckProfileScriptController.php:18
 * @route '/profiles/draft/check'
 */
 CheckProfileScriptController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CheckProfileScriptController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CheckProfileScriptController::__invoke
-* @see app/Http/Controllers/CheckProfileScriptController.php:18
+* @see Http/Controllers/CheckProfileScriptController.php:18
 * @route '/profiles/draft/check'
 */
 CheckProfileScriptController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ CheckProfileScriptController.post = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \App\Http\Controllers\CheckProfileScriptController::__invoke
-* @see app/Http/Controllers/CheckProfileScriptController.php:18
+* @see Http/Controllers/CheckProfileScriptController.php:18
 * @route '/profiles/draft/check'
 */
 const CheckProfileScriptControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const CheckProfileScriptControllerForm = (options?: RouteQueryOptions): RouteFor
 
 /**
 * @see \App\Http\Controllers\CheckProfileScriptController::__invoke
-* @see app/Http/Controllers/CheckProfileScriptController.php:18
+* @see Http/Controllers/CheckProfileScriptController.php:18
 * @route '/profiles/draft/check'
 */
 CheckProfileScriptControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Problems\ChangeProblemController::__invoke
-* @see app/Http/Controllers/Problems/ChangeProblemController.php:20
+* @see Http/Controllers/Problems/ChangeProblemController.php:20
 * @route '/problems/action'
 */
 const ChangeProblemController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ChangeProblemController.definition = {
 
 /**
 * @see \App\Http\Controllers\Problems\ChangeProblemController::__invoke
-* @see app/Http/Controllers/Problems/ChangeProblemController.php:20
+* @see Http/Controllers/Problems/ChangeProblemController.php:20
 * @route '/problems/action'
 */
 ChangeProblemController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ChangeProblemController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Problems\ChangeProblemController::__invoke
-* @see app/Http/Controllers/Problems/ChangeProblemController.php:20
+* @see Http/Controllers/Problems/ChangeProblemController.php:20
 * @route '/problems/action'
 */
 ChangeProblemController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ChangeProblemController.post = (options?: RouteQueryOptions): RouteDefinition<'p
 
 /**
 * @see \App\Http\Controllers\Problems\ChangeProblemController::__invoke
-* @see app/Http/Controllers/Problems/ChangeProblemController.php:20
+* @see Http/Controllers/Problems/ChangeProblemController.php:20
 * @route '/problems/action'
 */
 const ChangeProblemControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ChangeProblemControllerForm = (options?: RouteQueryOptions): RouteFormDefi
 
 /**
 * @see \App\Http\Controllers\Problems\ChangeProblemController::__invoke
-* @see app/Http/Controllers/Problems/ChangeProblemController.php:20
+* @see Http/Controllers/Problems/ChangeProblemController.php:20
 * @route '/problems/action'
 */
 ChangeProblemControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Problems\AskAboutProblemController::__invoke
-* @see app/Http/Controllers/Problems/AskAboutProblemController.php:20
+* @see Http/Controllers/Problems/AskAboutProblemController.php:20
 * @route '/problems/help'
 */
 const AskAboutProblemController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ AskAboutProblemController.definition = {
 
 /**
 * @see \App\Http\Controllers\Problems\AskAboutProblemController::__invoke
-* @see app/Http/Controllers/Problems/AskAboutProblemController.php:20
+* @see Http/Controllers/Problems/AskAboutProblemController.php:20
 * @route '/problems/help'
 */
 AskAboutProblemController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ AskAboutProblemController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Problems\AskAboutProblemController::__invoke
-* @see app/Http/Controllers/Problems/AskAboutProblemController.php:20
+* @see Http/Controllers/Problems/AskAboutProblemController.php:20
 * @route '/problems/help'
 */
 AskAboutProblemController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ AskAboutProblemController.post = (options?: RouteQueryOptions): RouteDefinition<
 
 /**
 * @see \App\Http\Controllers\Problems\AskAboutProblemController::__invoke
-* @see app/Http/Controllers/Problems/AskAboutProblemController.php:20
+* @see Http/Controllers/Problems/AskAboutProblemController.php:20
 * @route '/problems/help'
 */
 const AskAboutProblemControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const AskAboutProblemControllerForm = (options?: RouteQueryOptions): RouteFormDe
 
 /**
 * @see \App\Http\Controllers\Problems\AskAboutProblemController::__invoke
-* @see app/Http/Controllers/Problems/AskAboutProblemController.php:20
+* @see Http/Controllers/Problems/AskAboutProblemController.php:20
 * @route '/problems/help'
 */
 AskAboutProblemControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

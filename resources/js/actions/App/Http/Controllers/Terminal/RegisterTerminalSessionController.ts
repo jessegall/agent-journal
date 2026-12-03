@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see app/Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
 * @route '/terminal/sessions'
 */
 const RegisterTerminalSessionController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RegisterTerminalSessionController.definition = {
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see app/Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
 * @route '/terminal/sessions'
 */
 RegisterTerminalSessionController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ RegisterTerminalSessionController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see app/Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
 * @route '/terminal/sessions'
 */
 RegisterTerminalSessionController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ RegisterTerminalSessionController.post = (options?: RouteQueryOptions): RouteDef
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see app/Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
 * @route '/terminal/sessions'
 */
 const RegisterTerminalSessionControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const RegisterTerminalSessionControllerForm = (options?: RouteQueryOptions): Rou
 
 /**
 * @see \App\Http\Controllers\Terminal\RegisterTerminalSessionController::__invoke
-* @see app/Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
+* @see Http/Controllers/Terminal/RegisterTerminalSessionController.php:21
 * @route '/terminal/sessions'
 */
 RegisterTerminalSessionControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:46
+* @see Http/Controllers/Hooks/HookController.php:46
 * @route '/hooks/{driver}'
 */
 const HookController = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ HookController.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:46
+* @see Http/Controllers/Hooks/HookController.php:46
 * @route '/hooks/{driver}'
 */
 HookController.url = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ HookController.url = (args: { driver: string | number } | [driver: string | numb
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:46
+* @see Http/Controllers/Hooks/HookController.php:46
 * @route '/hooks/{driver}'
 */
 HookController.post = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ HookController.post = (args: { driver: string | number } | [driver: string | num
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:46
+* @see Http/Controllers/Hooks/HookController.php:46
 * @route '/hooks/{driver}'
 */
 const HookControllerForm = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const HookControllerForm = (args: { driver: string | number } | [driver: string 
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:46
+* @see Http/Controllers/Hooks/HookController.php:46
 * @route '/hooks/{driver}'
 */
 HookControllerForm.post = (args: { driver: string | number } | [driver: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

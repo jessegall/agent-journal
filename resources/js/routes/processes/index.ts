@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequests
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:23
+* @see Http/Controllers/Pages/ShellRequestsController.php:23
 * @route '/processes'
 */
 export const shellRequests = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ shellRequests.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequests
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:23
+* @see Http/Controllers/Pages/ShellRequestsController.php:23
 * @route '/processes'
 */
 shellRequests.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ shellRequests.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequests
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:23
+* @see Http/Controllers/Pages/ShellRequestsController.php:23
 * @route '/processes'
 */
 shellRequests.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ shellRequests.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequests
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:23
+* @see Http/Controllers/Pages/ShellRequestsController.php:23
 * @route '/processes'
 */
 shellRequests.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ shellRequests.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => (
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequests
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:23
+* @see Http/Controllers/Pages/ShellRequestsController.php:23
 * @route '/processes'
 */
 const shellRequestsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const shellRequestsForm = (options?: RouteQueryOptions): RouteFormDefinition<'ge
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequests
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:23
+* @see Http/Controllers/Pages/ShellRequestsController.php:23
 * @route '/processes'
 */
 shellRequestsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ shellRequestsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequests
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:23
+* @see Http/Controllers/Pages/ShellRequestsController.php:23
 * @route '/processes'
 */
 shellRequestsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ shellRequests.form = shellRequestsForm
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequest
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:30
+* @see Http/Controllers/Pages/ShellRequestsController.php:30
 * @route '/processes/requests/{request}'
 */
 export const shellRequest = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ shellRequest.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequest
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:30
+* @see Http/Controllers/Pages/ShellRequestsController.php:30
 * @route '/processes/requests/{request}'
 */
 shellRequest.url = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -124,7 +124,7 @@ shellRequest.url = (args: { request: string | number } | [request: string | numb
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequest
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:30
+* @see Http/Controllers/Pages/ShellRequestsController.php:30
 * @route '/processes/requests/{request}'
 */
 shellRequest.get = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -134,7 +134,7 @@ shellRequest.get = (args: { request: string | number } | [request: string | numb
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequest
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:30
+* @see Http/Controllers/Pages/ShellRequestsController.php:30
 * @route '/processes/requests/{request}'
 */
 shellRequest.head = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -144,7 +144,7 @@ shellRequest.head = (args: { request: string | number } | [request: string | num
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequest
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:30
+* @see Http/Controllers/Pages/ShellRequestsController.php:30
 * @route '/processes/requests/{request}'
 */
 const shellRequestForm = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -154,7 +154,7 @@ const shellRequestForm = (args: { request: string | number } | [request: string 
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequest
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:30
+* @see Http/Controllers/Pages/ShellRequestsController.php:30
 * @route '/processes/requests/{request}'
 */
 shellRequestForm.get = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +164,7 @@ shellRequestForm.get = (args: { request: string | number } | [request: string | 
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::shellRequest
-* @see app/Http/Controllers/Pages/ShellRequestsController.php:30
+* @see Http/Controllers/Pages/ShellRequestsController.php:30
 * @route '/processes/requests/{request}'
 */
 shellRequestForm.head = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -181,7 +181,7 @@ shellRequest.form = shellRequestForm
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:26
 * @route '/processes/runs'
 */
 export const runs = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -196,7 +196,7 @@ runs.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:26
 * @route '/processes/runs'
 */
 runs.url = (options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ runs.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:26
 * @route '/processes/runs'
 */
 runs.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -215,7 +215,7 @@ runs.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:26
 * @route '/processes/runs'
 */
 runs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -225,7 +225,7 @@ runs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:26
 * @route '/processes/runs'
 */
 const runsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -235,7 +235,7 @@ const runsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:26
 * @route '/processes/runs'
 */
 runsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -245,7 +245,7 @@ runsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runs
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:26
+* @see Http/Controllers/Pages/ProcessRunsController.php:26
 * @route '/processes/runs'
 */
 runsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -262,7 +262,7 @@ runs.form = runsForm
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:33
 * @route '/processes/runs/{run}'
 */
 export const run = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -277,7 +277,7 @@ run.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:33
 * @route '/processes/runs/{run}'
 */
 run.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -304,7 +304,7 @@ run.url = (args: { run: string | number } | [run: string | number ] | string | n
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:33
 * @route '/processes/runs/{run}'
 */
 run.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -314,7 +314,7 @@ run.get = (args: { run: string | number } | [run: string | number ] | string | n
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:33
 * @route '/processes/runs/{run}'
 */
 run.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -324,7 +324,7 @@ run.head = (args: { run: string | number } | [run: string | number ] | string | 
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:33
 * @route '/processes/runs/{run}'
 */
 const runForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -334,7 +334,7 @@ const runForm = (args: { run: string | number } | [run: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:33
 * @route '/processes/runs/{run}'
 */
 runForm.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -344,7 +344,7 @@ runForm.get = (args: { run: string | number } | [run: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::run
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:33
+* @see Http/Controllers/Pages/ProcessRunsController.php:33
 * @route '/processes/runs/{run}'
 */
 runForm.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -361,7 +361,7 @@ run.form = runForm
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runOutcome
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:40
 * @route '/processes/runs/{run}/outcome'
 */
 export const runOutcome = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -376,7 +376,7 @@ runOutcome.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runOutcome
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:40
 * @route '/processes/runs/{run}/outcome'
 */
 runOutcome.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -403,7 +403,7 @@ runOutcome.url = (args: { run: string | number } | [run: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runOutcome
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:40
 * @route '/processes/runs/{run}/outcome'
 */
 runOutcome.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -413,7 +413,7 @@ runOutcome.get = (args: { run: string | number } | [run: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runOutcome
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:40
 * @route '/processes/runs/{run}/outcome'
 */
 runOutcome.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -423,7 +423,7 @@ runOutcome.head = (args: { run: string | number } | [run: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runOutcome
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:40
 * @route '/processes/runs/{run}/outcome'
 */
 const runOutcomeForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -433,7 +433,7 @@ const runOutcomeForm = (args: { run: string | number } | [run: string | number ]
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runOutcome
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:40
 * @route '/processes/runs/{run}/outcome'
 */
 runOutcomeForm.get = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -443,7 +443,7 @@ runOutcomeForm.get = (args: { run: string | number } | [run: string | number ] |
 
 /**
 * @see \App\Http\Controllers\Pages\ProcessRunsController::runOutcome
-* @see app/Http/Controllers/Pages/ProcessRunsController.php:40
+* @see Http/Controllers/Pages/ProcessRunsController.php:40
 * @route '/processes/runs/{run}/outcome'
 */
 runOutcomeForm.head = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -460,7 +460,7 @@ runOutcome.form = runOutcomeForm
 
 /**
 * @see \App\Http\Controllers\ApproveBundlePageController::__invoke
-* @see app/Http/Controllers/ApproveBundlePageController.php:19
+* @see Http/Controllers/ApproveBundlePageController.php:19
 * @route '/processes/bundles/approval'
 */
 export const approveRuleBundle = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -475,7 +475,7 @@ approveRuleBundle.definition = {
 
 /**
 * @see \App\Http\Controllers\ApproveBundlePageController::__invoke
-* @see app/Http/Controllers/ApproveBundlePageController.php:19
+* @see Http/Controllers/ApproveBundlePageController.php:19
 * @route '/processes/bundles/approval'
 */
 approveRuleBundle.url = (options?: RouteQueryOptions) => {
@@ -484,7 +484,7 @@ approveRuleBundle.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ApproveBundlePageController::__invoke
-* @see app/Http/Controllers/ApproveBundlePageController.php:19
+* @see Http/Controllers/ApproveBundlePageController.php:19
 * @route '/processes/bundles/approval'
 */
 approveRuleBundle.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -494,7 +494,7 @@ approveRuleBundle.post = (options?: RouteQueryOptions): RouteDefinition<'post'> 
 
 /**
 * @see \App\Http\Controllers\ApproveBundlePageController::__invoke
-* @see app/Http/Controllers/ApproveBundlePageController.php:19
+* @see Http/Controllers/ApproveBundlePageController.php:19
 * @route '/processes/bundles/approval'
 */
 const approveRuleBundleForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -504,7 +504,7 @@ const approveRuleBundleForm = (options?: RouteQueryOptions): RouteFormDefinition
 
 /**
 * @see \App\Http\Controllers\ApproveBundlePageController::__invoke
-* @see app/Http/Controllers/ApproveBundlePageController.php:19
+* @see Http/Controllers/ApproveBundlePageController.php:19
 * @route '/processes/bundles/approval'
 */
 approveRuleBundleForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -516,7 +516,7 @@ approveRuleBundle.form = approveRuleBundleForm
 
 /**
 * @see \App\Http\Controllers\ApproveSamplePageController::__invoke
-* @see app/Http/Controllers/ApproveSamplePageController.php:19
+* @see Http/Controllers/ApproveSamplePageController.php:19
 * @route '/processes/requests/{request}/sample-approval'
 */
 export const approveSample = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -531,7 +531,7 @@ approveSample.definition = {
 
 /**
 * @see \App\Http\Controllers\ApproveSamplePageController::__invoke
-* @see app/Http/Controllers/ApproveSamplePageController.php:19
+* @see Http/Controllers/ApproveSamplePageController.php:19
 * @route '/processes/requests/{request}/sample-approval'
 */
 approveSample.url = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -558,7 +558,7 @@ approveSample.url = (args: { request: string | number } | [request: string | num
 
 /**
 * @see \App\Http\Controllers\ApproveSamplePageController::__invoke
-* @see app/Http/Controllers/ApproveSamplePageController.php:19
+* @see Http/Controllers/ApproveSamplePageController.php:19
 * @route '/processes/requests/{request}/sample-approval'
 */
 approveSample.post = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -568,7 +568,7 @@ approveSample.post = (args: { request: string | number } | [request: string | nu
 
 /**
 * @see \App\Http\Controllers\ApproveSamplePageController::__invoke
-* @see app/Http/Controllers/ApproveSamplePageController.php:19
+* @see Http/Controllers/ApproveSamplePageController.php:19
 * @route '/processes/requests/{request}/sample-approval'
 */
 const approveSampleForm = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -578,7 +578,7 @@ const approveSampleForm = (args: { request: string | number } | [request: string
 
 /**
 * @see \App\Http\Controllers\ApproveSamplePageController::__invoke
-* @see app/Http/Controllers/ApproveSamplePageController.php:19
+* @see Http/Controllers/ApproveSamplePageController.php:19
 * @route '/processes/requests/{request}/sample-approval'
 */
 approveSampleForm.post = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -590,7 +590,7 @@ approveSample.form = approveSampleForm
 
 /**
 * @see \App\Http\Controllers\ApproveProposalPageController::__invoke
-* @see app/Http/Controllers/ApproveProposalPageController.php:21
+* @see Http/Controllers/ApproveProposalPageController.php:21
 * @route '/processes/proposals/{proposal}/approval'
 */
 export const approveProposal = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -605,7 +605,7 @@ approveProposal.definition = {
 
 /**
 * @see \App\Http\Controllers\ApproveProposalPageController::__invoke
-* @see app/Http/Controllers/ApproveProposalPageController.php:21
+* @see Http/Controllers/ApproveProposalPageController.php:21
 * @route '/processes/proposals/{proposal}/approval'
 */
 approveProposal.url = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -632,7 +632,7 @@ approveProposal.url = (args: { proposal: string | number } | [proposal: string |
 
 /**
 * @see \App\Http\Controllers\ApproveProposalPageController::__invoke
-* @see app/Http/Controllers/ApproveProposalPageController.php:21
+* @see Http/Controllers/ApproveProposalPageController.php:21
 * @route '/processes/proposals/{proposal}/approval'
 */
 approveProposal.post = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -642,7 +642,7 @@ approveProposal.post = (args: { proposal: string | number } | [proposal: string 
 
 /**
 * @see \App\Http\Controllers\ApproveProposalPageController::__invoke
-* @see app/Http/Controllers/ApproveProposalPageController.php:21
+* @see Http/Controllers/ApproveProposalPageController.php:21
 * @route '/processes/proposals/{proposal}/approval'
 */
 const approveProposalForm = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -652,7 +652,7 @@ const approveProposalForm = (args: { proposal: string | number } | [proposal: st
 
 /**
 * @see \App\Http\Controllers\ApproveProposalPageController::__invoke
-* @see app/Http/Controllers/ApproveProposalPageController.php:21
+* @see Http/Controllers/ApproveProposalPageController.php:21
 * @route '/processes/proposals/{proposal}/approval'
 */
 approveProposalForm.post = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -664,7 +664,7 @@ approveProposal.form = approveProposalForm
 
 /**
 * @see \App\Http\Controllers\RefuseProposalPageController::__invoke
-* @see app/Http/Controllers/RefuseProposalPageController.php:19
+* @see Http/Controllers/RefuseProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/rejection'
 */
 export const refuseProposal = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -679,7 +679,7 @@ refuseProposal.definition = {
 
 /**
 * @see \App\Http\Controllers\RefuseProposalPageController::__invoke
-* @see app/Http/Controllers/RefuseProposalPageController.php:19
+* @see Http/Controllers/RefuseProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/rejection'
 */
 refuseProposal.url = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -706,7 +706,7 @@ refuseProposal.url = (args: { proposal: string | number } | [proposal: string | 
 
 /**
 * @see \App\Http\Controllers\RefuseProposalPageController::__invoke
-* @see app/Http/Controllers/RefuseProposalPageController.php:19
+* @see Http/Controllers/RefuseProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/rejection'
 */
 refuseProposal.post = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -716,7 +716,7 @@ refuseProposal.post = (args: { proposal: string | number } | [proposal: string |
 
 /**
 * @see \App\Http\Controllers\RefuseProposalPageController::__invoke
-* @see app/Http/Controllers/RefuseProposalPageController.php:19
+* @see Http/Controllers/RefuseProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/rejection'
 */
 const refuseProposalForm = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -726,7 +726,7 @@ const refuseProposalForm = (args: { proposal: string | number } | [proposal: str
 
 /**
 * @see \App\Http\Controllers\RefuseProposalPageController::__invoke
-* @see app/Http/Controllers/RefuseProposalPageController.php:19
+* @see Http/Controllers/RefuseProposalPageController.php:19
 * @route '/processes/proposals/{proposal}/rejection'
 */
 refuseProposalForm.post = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -738,7 +738,7 @@ refuseProposal.form = refuseProposalForm
 
 /**
 * @see \App\Http\Controllers\RetireRulePageController::__invoke
-* @see app/Http/Controllers/RetireRulePageController.php:19
+* @see Http/Controllers/RetireRulePageController.php:19
 * @route '/processes/rules/{rule}/retirement'
 */
 export const retireRule = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -753,7 +753,7 @@ retireRule.definition = {
 
 /**
 * @see \App\Http\Controllers\RetireRulePageController::__invoke
-* @see app/Http/Controllers/RetireRulePageController.php:19
+* @see Http/Controllers/RetireRulePageController.php:19
 * @route '/processes/rules/{rule}/retirement'
 */
 retireRule.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -780,7 +780,7 @@ retireRule.url = (args: { rule: string | number } | [rule: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\RetireRulePageController::__invoke
-* @see app/Http/Controllers/RetireRulePageController.php:19
+* @see Http/Controllers/RetireRulePageController.php:19
 * @route '/processes/rules/{rule}/retirement'
 */
 retireRule.post = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -790,7 +790,7 @@ retireRule.post = (args: { rule: string | number } | [rule: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\RetireRulePageController::__invoke
-* @see app/Http/Controllers/RetireRulePageController.php:19
+* @see Http/Controllers/RetireRulePageController.php:19
 * @route '/processes/rules/{rule}/retirement'
 */
 const retireRuleForm = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -800,7 +800,7 @@ const retireRuleForm = (args: { rule: string | number } | [rule: string | number
 
 /**
 * @see \App\Http\Controllers\RetireRulePageController::__invoke
-* @see app/Http/Controllers/RetireRulePageController.php:19
+* @see Http/Controllers/RetireRulePageController.php:19
 * @route '/processes/rules/{rule}/retirement'
 */
 retireRuleForm.post = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -812,7 +812,7 @@ retireRule.form = retireRuleForm
 
 /**
 * @see \App\Http\Controllers\RestoreRulePageController::__invoke
-* @see app/Http/Controllers/RestoreRulePageController.php:19
+* @see Http/Controllers/RestoreRulePageController.php:19
 * @route '/processes/rules/{rule}/restoration'
 */
 export const restoreRule = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -827,7 +827,7 @@ restoreRule.definition = {
 
 /**
 * @see \App\Http\Controllers\RestoreRulePageController::__invoke
-* @see app/Http/Controllers/RestoreRulePageController.php:19
+* @see Http/Controllers/RestoreRulePageController.php:19
 * @route '/processes/rules/{rule}/restoration'
 */
 restoreRule.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -854,7 +854,7 @@ restoreRule.url = (args: { rule: string | number } | [rule: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\RestoreRulePageController::__invoke
-* @see app/Http/Controllers/RestoreRulePageController.php:19
+* @see Http/Controllers/RestoreRulePageController.php:19
 * @route '/processes/rules/{rule}/restoration'
 */
 restoreRule.post = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -864,7 +864,7 @@ restoreRule.post = (args: { rule: string | number } | [rule: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RestoreRulePageController::__invoke
-* @see app/Http/Controllers/RestoreRulePageController.php:19
+* @see Http/Controllers/RestoreRulePageController.php:19
 * @route '/processes/rules/{rule}/restoration'
 */
 const restoreRuleForm = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -874,7 +874,7 @@ const restoreRuleForm = (args: { rule: string | number } | [rule: string | numbe
 
 /**
 * @see \App\Http\Controllers\RestoreRulePageController::__invoke
-* @see app/Http/Controllers/RestoreRulePageController.php:19
+* @see Http/Controllers/RestoreRulePageController.php:19
 * @route '/processes/rules/{rule}/restoration'
 */
 restoreRuleForm.post = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -886,7 +886,7 @@ restoreRule.form = restoreRuleForm
 
 /**
 * @see \App\Http\Controllers\StopRunPageController::__invoke
-* @see app/Http/Controllers/StopRunPageController.php:19
+* @see Http/Controllers/StopRunPageController.php:19
 * @route '/processes/runs/{run}/stop'
 */
 export const stopRun = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -901,7 +901,7 @@ stopRun.definition = {
 
 /**
 * @see \App\Http\Controllers\StopRunPageController::__invoke
-* @see app/Http/Controllers/StopRunPageController.php:19
+* @see Http/Controllers/StopRunPageController.php:19
 * @route '/processes/runs/{run}/stop'
 */
 stopRun.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -928,7 +928,7 @@ stopRun.url = (args: { run: string | number } | [run: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\StopRunPageController::__invoke
-* @see app/Http/Controllers/StopRunPageController.php:19
+* @see Http/Controllers/StopRunPageController.php:19
 * @route '/processes/runs/{run}/stop'
 */
 stopRun.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -938,7 +938,7 @@ stopRun.post = (args: { run: string | number } | [run: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\StopRunPageController::__invoke
-* @see app/Http/Controllers/StopRunPageController.php:19
+* @see Http/Controllers/StopRunPageController.php:19
 * @route '/processes/runs/{run}/stop'
 */
 const stopRunForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -948,7 +948,7 @@ const stopRunForm = (args: { run: string | number } | [run: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\StopRunPageController::__invoke
-* @see app/Http/Controllers/StopRunPageController.php:19
+* @see Http/Controllers/StopRunPageController.php:19
 * @route '/processes/runs/{run}/stop'
 */
 stopRunForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -960,7 +960,7 @@ stopRun.form = stopRunForm
 
 /**
 * @see \App\Http\Controllers\CleanRunPageController::__invoke
-* @see app/Http/Controllers/CleanRunPageController.php:19
+* @see Http/Controllers/CleanRunPageController.php:19
 * @route '/processes/runs/{run}/clean'
 */
 export const cleanRun = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -975,7 +975,7 @@ cleanRun.definition = {
 
 /**
 * @see \App\Http\Controllers\CleanRunPageController::__invoke
-* @see app/Http/Controllers/CleanRunPageController.php:19
+* @see Http/Controllers/CleanRunPageController.php:19
 * @route '/processes/runs/{run}/clean'
 */
 cleanRun.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1002,7 +1002,7 @@ cleanRun.url = (args: { run: string | number } | [run: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\CleanRunPageController::__invoke
-* @see app/Http/Controllers/CleanRunPageController.php:19
+* @see Http/Controllers/CleanRunPageController.php:19
 * @route '/processes/runs/{run}/clean'
 */
 cleanRun.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1012,7 +1012,7 @@ cleanRun.post = (args: { run: string | number } | [run: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\CleanRunPageController::__invoke
-* @see app/Http/Controllers/CleanRunPageController.php:19
+* @see Http/Controllers/CleanRunPageController.php:19
 * @route '/processes/runs/{run}/clean'
 */
 const cleanRunForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1022,7 +1022,7 @@ const cleanRunForm = (args: { run: string | number } | [run: string | number ] |
 
 /**
 * @see \App\Http\Controllers\CleanRunPageController::__invoke
-* @see app/Http/Controllers/CleanRunPageController.php:19
+* @see Http/Controllers/CleanRunPageController.php:19
 * @route '/processes/runs/{run}/clean'
 */
 cleanRunForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1034,7 +1034,7 @@ cleanRun.form = cleanRunForm
 
 /**
 * @see \App\Http\Controllers\VerifyRestoredOutputPageController::__invoke
-* @see app/Http/Controllers/VerifyRestoredOutputPageController.php:19
+* @see Http/Controllers/VerifyRestoredOutputPageController.php:19
 * @route '/processes/runs/{run}/restored-output-check'
 */
 export const verifyRestoredOutput = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1049,7 +1049,7 @@ verifyRestoredOutput.definition = {
 
 /**
 * @see \App\Http\Controllers\VerifyRestoredOutputPageController::__invoke
-* @see app/Http/Controllers/VerifyRestoredOutputPageController.php:19
+* @see Http/Controllers/VerifyRestoredOutputPageController.php:19
 * @route '/processes/runs/{run}/restored-output-check'
 */
 verifyRestoredOutput.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1076,7 +1076,7 @@ verifyRestoredOutput.url = (args: { run: string | number } | [run: string | numb
 
 /**
 * @see \App\Http\Controllers\VerifyRestoredOutputPageController::__invoke
-* @see app/Http/Controllers/VerifyRestoredOutputPageController.php:19
+* @see Http/Controllers/VerifyRestoredOutputPageController.php:19
 * @route '/processes/runs/{run}/restored-output-check'
 */
 verifyRestoredOutput.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1086,7 +1086,7 @@ verifyRestoredOutput.post = (args: { run: string | number } | [run: string | num
 
 /**
 * @see \App\Http\Controllers\VerifyRestoredOutputPageController::__invoke
-* @see app/Http/Controllers/VerifyRestoredOutputPageController.php:19
+* @see Http/Controllers/VerifyRestoredOutputPageController.php:19
 * @route '/processes/runs/{run}/restored-output-check'
 */
 const verifyRestoredOutputForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1096,7 +1096,7 @@ const verifyRestoredOutputForm = (args: { run: string | number } | [run: string 
 
 /**
 * @see \App\Http\Controllers\VerifyRestoredOutputPageController::__invoke
-* @see app/Http/Controllers/VerifyRestoredOutputPageController.php:19
+* @see Http/Controllers/VerifyRestoredOutputPageController.php:19
 * @route '/processes/runs/{run}/restored-output-check'
 */
 verifyRestoredOutputForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

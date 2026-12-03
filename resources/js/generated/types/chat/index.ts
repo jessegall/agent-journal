@@ -1,5 +1,10 @@
-import { ProfileResource, SessionActivityStatus, StatusActionType, AgentPresence, AgentAction, UploadResource, RunningCommandData } from '../core';
+import { ProfileResource, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, UploadResource, RunningCommandData } from '../core';
 import { DockCardEnvelope } from '../shared';
+export type AgentDispatchInput = {
+readonly agentId: string,
+readonly setting: DispatchSetting,
+readonly isEnabled: boolean,
+};
 export type AgentInput = {
 readonly agentId: string,
 };
@@ -34,6 +39,9 @@ readonly unreadCount: number,
 readonly lastActiveAt: string | null,
 readonly waitsOnYou: boolean,
 readonly scratchFolderDescription: string,
+readonly canDispatch: boolean,
+readonly canDispatchNative: boolean,
+readonly canEditDispatch: boolean,
 };
 export type AgentPageCursorData = {
 readonly afterAgentId: string,

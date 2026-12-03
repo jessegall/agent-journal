@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\LocalFolderSearchController::__invoke
-* @see app/Http/Controllers/Connections/LocalFolderSearchController.php:21
+* @see Http/Controllers/Connections/LocalFolderSearchController.php:21
 * @route '/connections/projects/folder-search'
 */
 const LocalFolderSearchController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ LocalFolderSearchController.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\LocalFolderSearchController::__invoke
-* @see app/Http/Controllers/Connections/LocalFolderSearchController.php:21
+* @see Http/Controllers/Connections/LocalFolderSearchController.php:21
 * @route '/connections/projects/folder-search'
 */
 LocalFolderSearchController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ LocalFolderSearchController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\LocalFolderSearchController::__invoke
-* @see app/Http/Controllers/Connections/LocalFolderSearchController.php:21
+* @see Http/Controllers/Connections/LocalFolderSearchController.php:21
 * @route '/connections/projects/folder-search'
 */
 LocalFolderSearchController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ LocalFolderSearchController.post = (options?: RouteQueryOptions): RouteDefinitio
 
 /**
 * @see \App\Http\Controllers\Connections\LocalFolderSearchController::__invoke
-* @see app/Http/Controllers/Connections/LocalFolderSearchController.php:21
+* @see Http/Controllers/Connections/LocalFolderSearchController.php:21
 * @route '/connections/projects/folder-search'
 */
 const LocalFolderSearchControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const LocalFolderSearchControllerForm = (options?: RouteQueryOptions): RouteForm
 
 /**
 * @see \App\Http\Controllers\Connections\LocalFolderSearchController::__invoke
-* @see app/Http/Controllers/Connections/LocalFolderSearchController.php:21
+* @see Http/Controllers/Connections/LocalFolderSearchController.php:21
 * @route '/connections/projects/folder-search'
 */
 LocalFolderSearchControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SaveProfileDraftController::__invoke
-* @see app/Http/Controllers/SaveProfileDraftController.php:20
+* @see Http/Controllers/SaveProfileDraftController.php:20
 * @route '/profiles/draft/save'
 */
 const SaveProfileDraftController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SaveProfileDraftController.definition = {
 
 /**
 * @see \App\Http\Controllers\SaveProfileDraftController::__invoke
-* @see app/Http/Controllers/SaveProfileDraftController.php:20
+* @see Http/Controllers/SaveProfileDraftController.php:20
 * @route '/profiles/draft/save'
 */
 SaveProfileDraftController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SaveProfileDraftController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SaveProfileDraftController::__invoke
-* @see app/Http/Controllers/SaveProfileDraftController.php:20
+* @see Http/Controllers/SaveProfileDraftController.php:20
 * @route '/profiles/draft/save'
 */
 SaveProfileDraftController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ SaveProfileDraftController.post = (options?: RouteQueryOptions): RouteDefinition
 
 /**
 * @see \App\Http\Controllers\SaveProfileDraftController::__invoke
-* @see app/Http/Controllers/SaveProfileDraftController.php:20
+* @see Http/Controllers/SaveProfileDraftController.php:20
 * @route '/profiles/draft/save'
 */
 const SaveProfileDraftControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const SaveProfileDraftControllerForm = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \App\Http\Controllers\SaveProfileDraftController::__invoke
-* @see app/Http/Controllers/SaveProfileDraftController.php:20
+* @see Http/Controllers/SaveProfileDraftController.php:20
 * @route '/profiles/draft/save'
 */
 SaveProfileDraftControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

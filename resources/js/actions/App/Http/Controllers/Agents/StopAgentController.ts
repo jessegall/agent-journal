@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Agents\StopAgentController::__invoke
-* @see app/Http/Controllers/Agents/StopAgentController.php:19
+* @see Http/Controllers/Agents/StopAgentController.php:19
 * @route '/agents/{agent}/stop'
 */
 const StopAgentController = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ StopAgentController.definition = {
 
 /**
 * @see \App\Http\Controllers\Agents\StopAgentController::__invoke
-* @see app/Http/Controllers/Agents/StopAgentController.php:19
+* @see Http/Controllers/Agents/StopAgentController.php:19
 * @route '/agents/{agent}/stop'
 */
 StopAgentController.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ StopAgentController.url = (args: { agent: string | number } | [agent: string | n
 
 /**
 * @see \App\Http\Controllers\Agents\StopAgentController::__invoke
-* @see app/Http/Controllers/Agents/StopAgentController.php:19
+* @see Http/Controllers/Agents/StopAgentController.php:19
 * @route '/agents/{agent}/stop'
 */
 StopAgentController.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ StopAgentController.post = (args: { agent: string | number } | [agent: string | 
 
 /**
 * @see \App\Http\Controllers\Agents\StopAgentController::__invoke
-* @see app/Http/Controllers/Agents/StopAgentController.php:19
+* @see Http/Controllers/Agents/StopAgentController.php:19
 * @route '/agents/{agent}/stop'
 */
 const StopAgentControllerForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const StopAgentControllerForm = (args: { agent: string | number } | [agent: stri
 
 /**
 * @see \App\Http\Controllers\Agents\StopAgentController::__invoke
-* @see app/Http/Controllers/Agents/StopAgentController.php:19
+* @see Http/Controllers/Agents/StopAgentController.php:19
 * @route '/agents/{agent}/stop'
 */
 StopAgentControllerForm.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

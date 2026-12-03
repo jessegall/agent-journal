@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts'
 */
 const AccountsController577f898b9efe99e2813f63fd231bd8c7 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ AccountsController577f898b9efe99e2813f63fd231bd8c7.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts'
 */
 AccountsController577f898b9efe99e2813f63fd231bd8c7.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ AccountsController577f898b9efe99e2813f63fd231bd8c7.url = (options?: RouteQueryOp
 
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts'
 */
 AccountsController577f898b9efe99e2813f63fd231bd8c7.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ AccountsController577f898b9efe99e2813f63fd231bd8c7.get = (options?: RouteQueryOp
 
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts'
 */
 AccountsController577f898b9efe99e2813f63fd231bd8c7.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ AccountsController577f898b9efe99e2813f63fd231bd8c7.head = (options?: RouteQueryO
 
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts'
 */
 const AccountsController577f898b9efe99e2813f63fd231bd8c7Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const AccountsController577f898b9efe99e2813f63fd231bd8c7Form = (options?: RouteQ
 
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts'
 */
 AccountsController577f898b9efe99e2813f63fd231bd8c7Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ AccountsController577f898b9efe99e2813f63fd231bd8c7Form.get = (options?: RouteQue
 
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts'
 */
 AccountsController577f898b9efe99e2813f63fd231bd8c7Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,7 +81,7 @@ AccountsController577f898b9efe99e2813f63fd231bd8c7Form.head = (options?: RouteQu
 AccountsController577f898b9efe99e2813f63fd231bd8c7.form = AccountsController577f898b9efe99e2813f63fd231bd8c7Form
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts/{account}'
 */
 const AccountsControllere130108836210f9a67d38ae76f50612b = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,7 +96,7 @@ AccountsControllere130108836210f9a67d38ae76f50612b.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts/{account}'
 */
 AccountsControllere130108836210f9a67d38ae76f50612b.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -123,7 +123,7 @@ AccountsControllere130108836210f9a67d38ae76f50612b.url = (args: { account: strin
 
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts/{account}'
 */
 AccountsControllere130108836210f9a67d38ae76f50612b.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -133,7 +133,7 @@ AccountsControllere130108836210f9a67d38ae76f50612b.get = (args: { account: strin
 
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts/{account}'
 */
 AccountsControllere130108836210f9a67d38ae76f50612b.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -143,7 +143,7 @@ AccountsControllere130108836210f9a67d38ae76f50612b.head = (args: { account: stri
 
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts/{account}'
 */
 const AccountsControllere130108836210f9a67d38ae76f50612bForm = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -153,7 +153,7 @@ const AccountsControllere130108836210f9a67d38ae76f50612bForm = (args: { account:
 
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts/{account}'
 */
 AccountsControllere130108836210f9a67d38ae76f50612bForm.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ AccountsControllere130108836210f9a67d38ae76f50612bForm.get = (args: { account: s
 
 /**
 * @see \App\Http\Controllers\AccountsController::__invoke
-* @see app/Http/Controllers/AccountsController.php:31
+* @see Http/Controllers/AccountsController.php:31
 * @route '/accounts/{account}'
 */
 AccountsControllere130108836210f9a67d38ae76f50612bForm.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

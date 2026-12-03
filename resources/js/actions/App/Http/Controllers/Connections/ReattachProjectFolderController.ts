@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\ReattachProjectFolderController::__invoke
-* @see app/Http/Controllers/Connections/ReattachProjectFolderController.php:19
+* @see Http/Controllers/Connections/ReattachProjectFolderController.php:19
 * @route '/connections/projects/{project}/reattach'
 */
 const ReattachProjectFolderController = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ReattachProjectFolderController.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\ReattachProjectFolderController::__invoke
-* @see app/Http/Controllers/Connections/ReattachProjectFolderController.php:19
+* @see Http/Controllers/Connections/ReattachProjectFolderController.php:19
 * @route '/connections/projects/{project}/reattach'
 */
 ReattachProjectFolderController.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ReattachProjectFolderController.url = (args: { project: string | number } | [pro
 
 /**
 * @see \App\Http\Controllers\Connections\ReattachProjectFolderController::__invoke
-* @see app/Http/Controllers/Connections/ReattachProjectFolderController.php:19
+* @see Http/Controllers/Connections/ReattachProjectFolderController.php:19
 * @route '/connections/projects/{project}/reattach'
 */
 ReattachProjectFolderController.post = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ReattachProjectFolderController.post = (args: { project: string | number } | [pr
 
 /**
 * @see \App\Http\Controllers\Connections\ReattachProjectFolderController::__invoke
-* @see app/Http/Controllers/Connections/ReattachProjectFolderController.php:19
+* @see Http/Controllers/Connections/ReattachProjectFolderController.php:19
 * @route '/connections/projects/{project}/reattach'
 */
 const ReattachProjectFolderControllerForm = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ReattachProjectFolderControllerForm = (args: { project: string | number } 
 
 /**
 * @see \App\Http\Controllers\Connections\ReattachProjectFolderController::__invoke
-* @see app/Http/Controllers/Connections/ReattachProjectFolderController.php:19
+* @see Http/Controllers/Connections/ReattachProjectFolderController.php:19
 * @route '/connections/projects/{project}/reattach'
 */
 ReattachProjectFolderControllerForm.post = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

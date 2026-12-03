@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\ConnectProjectFolderController::__invoke
-* @see app/Http/Controllers/Connections/ConnectProjectFolderController.php:21
+* @see Http/Controllers/Connections/ConnectProjectFolderController.php:21
 * @route '/connections/projects/connect'
 */
 const ConnectProjectFolderController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ConnectProjectFolderController.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\ConnectProjectFolderController::__invoke
-* @see app/Http/Controllers/Connections/ConnectProjectFolderController.php:21
+* @see Http/Controllers/Connections/ConnectProjectFolderController.php:21
 * @route '/connections/projects/connect'
 */
 ConnectProjectFolderController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ConnectProjectFolderController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\ConnectProjectFolderController::__invoke
-* @see app/Http/Controllers/Connections/ConnectProjectFolderController.php:21
+* @see Http/Controllers/Connections/ConnectProjectFolderController.php:21
 * @route '/connections/projects/connect'
 */
 ConnectProjectFolderController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ ConnectProjectFolderController.post = (options?: RouteQueryOptions): RouteDefini
 
 /**
 * @see \App\Http\Controllers\Connections\ConnectProjectFolderController::__invoke
-* @see app/Http/Controllers/Connections/ConnectProjectFolderController.php:21
+* @see Http/Controllers/Connections/ConnectProjectFolderController.php:21
 * @route '/connections/projects/connect'
 */
 const ConnectProjectFolderControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const ConnectProjectFolderControllerForm = (options?: RouteQueryOptions): RouteF
 
 /**
 * @see \App\Http\Controllers\Connections\ConnectProjectFolderController::__invoke
-* @see app/Http/Controllers/Connections/ConnectProjectFolderController.php:21
+* @see Http/Controllers/Connections/ConnectProjectFolderController.php:21
 * @route '/connections/projects/connect'
 */
 ConnectProjectFolderControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

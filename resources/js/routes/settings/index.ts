@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 export const settings = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ settings.definition = {
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 settings.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ settings.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 settings.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ settings.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 settings.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ settings.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 const settingsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const settingsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 settingsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ settingsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:22
+* @see Http/Controllers/SettingsController.php:22
 * @route '/settings'
 */
 settingsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ settings.form = settingsForm
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see app/Http/Controllers/SaveSettingsPageController.php:23
+* @see Http/Controllers/SaveSettingsPageController.php:23
 * @route '/settings/save'
 */
 export const save = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -97,7 +97,7 @@ save.definition = {
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see app/Http/Controllers/SaveSettingsPageController.php:23
+* @see Http/Controllers/SaveSettingsPageController.php:23
 * @route '/settings/save'
 */
 save.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ save.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see app/Http/Controllers/SaveSettingsPageController.php:23
+* @see Http/Controllers/SaveSettingsPageController.php:23
 * @route '/settings/save'
 */
 save.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -116,7 +116,7 @@ save.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see app/Http/Controllers/SaveSettingsPageController.php:23
+* @see Http/Controllers/SaveSettingsPageController.php:23
 * @route '/settings/save'
 */
 const saveForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -126,7 +126,7 @@ const saveForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\SaveSettingsPageController::__invoke
-* @see app/Http/Controllers/SaveSettingsPageController.php:23
+* @see Http/Controllers/SaveSettingsPageController.php:23
 * @route '/settings/save'
 */
 saveForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -138,7 +138,7 @@ save.form = saveForm
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:23
+* @see Http/Controllers/ResetSettingsPageController.php:23
 * @route '/settings/reset'
 */
 export const reset = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -153,7 +153,7 @@ reset.definition = {
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:23
+* @see Http/Controllers/ResetSettingsPageController.php:23
 * @route '/settings/reset'
 */
 reset.url = (options?: RouteQueryOptions) => {
@@ -162,7 +162,7 @@ reset.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:23
+* @see Http/Controllers/ResetSettingsPageController.php:23
 * @route '/settings/reset'
 */
 reset.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +172,7 @@ reset.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:23
+* @see Http/Controllers/ResetSettingsPageController.php:23
 * @route '/settings/reset'
 */
 const resetForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -182,7 +182,7 @@ const resetForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\ResetSettingsPageController::__invoke
-* @see app/Http/Controllers/ResetSettingsPageController.php:23
+* @see Http/Controllers/ResetSettingsPageController.php:23
 * @route '/settings/reset'
 */
 resetForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -194,7 +194,7 @@ reset.form = resetForm
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see app/Http/Controllers/SwitchSettingsGroupPageController.php:24
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 export const switchMethod = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -209,7 +209,7 @@ switchMethod.definition = {
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see app/Http/Controllers/SwitchSettingsGroupPageController.php:24
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 switchMethod.url = (options?: RouteQueryOptions) => {
@@ -218,7 +218,7 @@ switchMethod.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see app/Http/Controllers/SwitchSettingsGroupPageController.php:24
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 switchMethod.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -228,7 +228,7 @@ switchMethod.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see app/Http/Controllers/SwitchSettingsGroupPageController.php:24
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 const switchMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -238,7 +238,7 @@ const switchMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'pos
 
 /**
 * @see \App\Http\Controllers\SwitchSettingsGroupPageController::__invoke
-* @see app/Http/Controllers/SwitchSettingsGroupPageController.php:24
+* @see Http/Controllers/SwitchSettingsGroupPageController.php:24
 * @route '/settings/switch'
 */
 switchMethodForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
