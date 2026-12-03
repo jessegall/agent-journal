@@ -184,7 +184,7 @@ final class ProjectWorktreeManagerTest extends DockerTestCase
             'tree-1',
             $branch,
             self::TREE_PATH,
-            ...$arguments,
+            ...array_values($arguments),
         ];
 
         return $this->app->make(ProjectFolderService::class)
@@ -232,17 +232,5 @@ final class ProjectWorktreeManagerTest extends DockerTestCase
         $this->exitCodeOf($container);
 
         return $this->logsOf($container);
-    }
-
-    private function asRoot(string $line): void
-    {
-        $container = $this->docker()->startContainer(new ContainerStart(
-            'alpine:3.20',
-            'journal-docker-test-'.Str::lower(Str::random(8)),
-            ['sh', '-c', $line],
-            mounts: [new Mount('/tmp', '/tmp', false)],
-        ));
-        $this->started($container);
-        $this->exitCodeOf($container);
     }
 }
