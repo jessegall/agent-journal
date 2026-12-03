@@ -19,6 +19,8 @@ final readonly class FolderReportScript
 {
     private const string TERMINAL_LIBRARY = 'resources/host-scripts/lib/terminal-ui.sh';
 
+    private const string STUB = 'resources/host-scripts/journal-stub.sh';
+
     public function __construct(
         private Factory $views,
         private MachineMark $mark,
@@ -37,6 +39,7 @@ final readonly class FolderReportScript
             'projectsAddress' => escapeshellarg($this->urls->route('connections.projects')),
             'confirmationSeconds' => ProjectExportAttempt::MINUTE_LIMIT * 60,
             'terminalLibrary' => $this->files->read(FilePath::in(Place::Project, self::TERMINAL_LIBRARY)),
+            'stub' => $this->files->read(FilePath::in(Place::Project, self::STUB)),
         ];
 
         return $this->views->make('generators.folder-report-script', $values)->render();

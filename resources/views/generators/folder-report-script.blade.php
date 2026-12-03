@@ -69,14 +69,39 @@ stage_folder_key() {
     printf '{"path":"%s"}\n' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')" > "$link_folder/folder.json"
 }
 
-# The confirmed folder keeps its key; a refused or expired one drops it.
+# The confirmed folder keeps its key and gets the journal command; a refused or expired one drops its key.
 settle_folder_key() {
     [ -n "$link_folder" ] || return 0
     if [ "$1" = confirmed ]; then
-        mv "$link_folder/.key.pending" "$link_folder/key"
+        mv "$link_folder/.key.pending" "$link_folder/key" && install_stub
     else
         rm -f "$link_folder/.key.pending"
     fi
+}
+
+# The stub is the journal command of a linked folder; each shell runs it through a block between markers.
+install_stub() {
+    mkdir -p "$HOME/.agent-journal/stub" || return 1
+    cat > "$HOME/.agent-journal/stub/journal" <<'JOURNAL_STUB'
+{!! $stub !!}
+JOURNAL_STUB
+    chmod 0755 "$HOME/.agent-journal/stub/journal"
+    add_shell_block "${ZDOTDIR:-$HOME}/.zshrc"
+    add_shell_block "$HOME/.bashrc"
+    [ ! -d "${XDG_CONFIG_HOME:-$HOME/.config}/fish" ] || add_fish_function
+}
+
+add_shell_block() {
+    ! grep -q '^# >>> agent journal >>>$' "$1" 2>/dev/null || return 0
+    printf '%s\n' '# >>> agent journal >>>' \
+        'journal() { "$HOME/.agent-journal/stub/journal" "$@"; }' \
+        '# <<< agent journal <<<' >> "$1"
+}
+
+add_fish_function() {
+    mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d"
+    printf '%s\n' 'function journal; $HOME/.agent-journal/stub/journal $argv; end' \
+        > "${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d/agent-journal.fish"
 }
 
 wait_for_decision() {
@@ -103,7 +128,11 @@ wait_for_decision() {
 show_decision() {
     case "$1" in
         confirmed)
-            draw_terminal_card success 'Folder confirmed' 'You can follow the connection on the Projects page.'
+            if [ -n "$link_folder" ]; then
+                draw_terminal_card success 'Folder linked' 'Open a new terminal in this folder and run journal.'
+            else
+                draw_terminal_card success 'Folder confirmed' 'You can follow the connection on the Projects page.'
+            fi
             ;;
         refused)
             draw_terminal_card error 'Folder not connected' 'The confirmation was cancelled on the Projects page.'

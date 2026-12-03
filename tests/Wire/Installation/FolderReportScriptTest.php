@@ -23,6 +23,11 @@ final class FolderReportScriptTest extends TestCase
 
     private const string STATUS = 'connections.projects.folder-report-status';
 
+    /**
+     * The folder key the journal's recorded replies were made with; the script's own key is made on the host.
+     */
+    private const string HOST_KEY = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
     private string $folder;
 
     protected function setUp(): void
@@ -75,6 +80,30 @@ final class FolderReportScriptTest extends TestCase
         $this->assertStringNotContainsString(File::get("{$link}/key"), File::get("{$this->folder}/requests.log"));
     }
 
+    public function test_a_linked_folders_journal_command_runs_the_launcher_its_journal_serves(): void
+    {
+        $this->markAnotherMachine();
+        $this->terminalAfter(
+            fn (string $attempt) => $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt)),
+        );
+        $headers = ['Authorization' => 'Bearer '.self::HOST_KEY];
+        $version = $this->get(route('terminal.bundle'), $headers)->assertOk();
+        $bundle = $this->get(route('terminal.bundle-content', ['digest' => $version->json('digest')]), $headers);
+        File::put("{$this->folder}/bundle-version", (string) $version->getContent());
+        File::put("{$this->folder}/bundle.tar", (string) $bundle->assertOk()->getContent());
+
+        $home = "{$this->folder}/home";
+        $environment = [...new MockDocker($this->folder)->environment(), 'HOME' => $home];
+        $journal = new Process(['sh', "{$home}/.agent-journal/stub/journal", 'claude'], $this->folder, $environment, null, 10);
+        $journal->run();
+
+        $this->assertSame(0, $journal->getExitCode(), $journal->getErrorOutput());
+        $this->assertStringContainsString(rtrim(url('/'), '/'), $journal->getOutput());
+        $this->assertFileExists("{$home}/.agent-journal/bundles/{$version->json('digest')}/launcher.sh");
+        $this->assertDirectoryDoesNotExist("{$home}/.agent-journal/bundles/.lock.{$version->json('digest')}");
+        $this->assertStringContainsString('.agent-journal/stub/journal', File::get("{$home}/.zshrc"));
+    }
+
     public function test_a_refused_folder_on_another_machine_drops_its_key(): void
     {
         $this->markAnotherMachine();
@@ -121,7 +150,7 @@ final class FolderReportScriptTest extends TestCase
         $reported = $this->postJson(route('connections.projects.folder-reports'), [
             'path' => $this->folder,
             'machine' => 'folder-reporter',
-            'folder_key' => str_repeat('b', 64),
+            'folder_key' => self::HOST_KEY,
         ], $headers)->assertOk();
         $waiting = $this->get(route(self::STATUS), $headers)->assertOk();
         $decide($attempt);

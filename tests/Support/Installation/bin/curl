@@ -11,6 +11,8 @@ main() {
     printf '%s\n' "$*" >> "$STAND_IN/requests.log"
     case "$*" in
         *"/hooks/"*) hook_reply "$@" ;;
+        *"/terminal/bundle/"*) cp "$STAND_IN/bundle.tar" "$(read_option --output "$@")" ;;
+        *"/terminal/bundle") cat "$STAND_IN/bundle-version" ;;
         *"/connections/projects/folder-reports") cat "$STAND_IN/folder-report" ;;
         *"/connections/projects/folder-report-status") folder_report_status ;;
         *"http://127.0.0.1:"*) probe_port "$*" ;;
