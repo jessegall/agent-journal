@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Attributes;
 
+use App\Bus\Contracts\CommandCreationAccess;
 use App\Access\Contracts\Policy;
 use App\Agents\Enums\AccessType;
 use Attribute;
@@ -16,8 +17,13 @@ final readonly class Authorize
 {
     /**
      * @param  class-string<Policy>  $policy
+     * @param  class-string<CommandCreationAccess>|null  $creationAccess  admits the caller past its profile's grants
      */
-    public function __construct(public string $policy, public AccessType $access) {}
+    public function __construct(
+        public string $policy,
+        public AccessType $access,
+        public string|null $creationAccess = null,
+    ) {}
 
     /**
      * The declaration as an audit line's fields: the policy, the model it guards and the access.

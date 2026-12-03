@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Models;
 
-use App\Drivers\Contracts\TerminalDriver;
+use App\Accounts\AccountLoginService;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Events\AccountAdded;
 use App\Accounts\Events\AccountRemoved;
@@ -12,14 +12,17 @@ use App\Accounts\Events\AccountRenamed;
 use App\Accounts\Events\AccountSignedIn;
 use App\Accounts\Events\AccountStartDefaultsChanged;
 use App\Accounts\Resources\AccountResource;
+use App\Drivers\Contracts\TerminalDriver;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -31,6 +34,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
  * @property string $label
  * @property int $name_revision
  * @property SignInMethod $sign_in_method
+ * @property string|null $credential_generation
+ * @property-read string $login_folder
  * @property string|null $start_model
  * @property string|null $start_effort
  * @property bool $is_start_default
@@ -108,6 +113,15 @@ final class Account extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
+     * Selects the completed attempt's login for future runs.
+     */
+    public function publishLogin(SignInMethod $method, string $attemptId): void
+    {
+        $this->credential_generation = $attemptId;
+        $this->signInAgain($method);
+    }
+
+    /**
      * The model and effort agents of this account start with, and whether it is its driver's default account.
      */
     public function setStartDefaults(string|null $model, string|null $effort, bool $isDefault): void
@@ -136,6 +150,27 @@ final class Account extends JournalModel implements EventSource, ReadableModel
     public function asResource(): AccountResource
     {
         return AccountResource::from($this);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<string, never>
+     */
+    protected function loginFolder(): Attribute
+    {
+        return Accessor::get($this->credentialFolder(...));
+    }
+
+    // ----------[ Internals ]----------
+
+    private function credentialFolder(): string
+    {
+        if ($this->credential_generation === null) {
+            return $this->id;
+        }
+
+        return AccountLoginService::generationFolder($this->credential_generation);
     }
 
     // ----------[ Queries ]----------

@@ -7,9 +7,9 @@ namespace Tests\Architecture;
 use Illuminate\Support\Facades\File;
 
 /**
- * Every image build keeps its slow steps in Docker's cache: a package install
- * carries a cache mount for its package manager, and no package install follows a copy of the whole checkout in its
- * stage, where any changed file would run it again.
+ * Every image build keeps its slow steps in Docker's cache: installs carry cache mounts, follow no copy of the whole
+ * checkout, and no step runs once a stage holds the code, so a code change only copies the code again. A stage named
+ * -sources may gather files by name, as the stage after it compares them by content.
  */
 final class DockerfileCacheTest extends TestCase
 {
@@ -33,6 +33,116 @@ final class DockerfileCacheTest extends TestCase
         $faults = $this->faultsIn(base_path('tests/Fixtures/Architecture/Dockerfiles/cache-breaking.Dockerfile'));
 
         $this->assertCount(3, $faults);
+    }
+
+    public function test_no_step_runs_once_a_stage_holds_the_code(): void
+    {
+        $faults = [];
+
+        foreach (File::glob(base_path('.docker/*/Dockerfile')) as $dockerfile) {
+            array_push($faults, ...$this->stepsAfterCodeIn($dockerfile));
+        }
+
+        $this->assertNoResults($faults);
+    }
+
+    public function test_a_step_after_the_code_is_caught(): void
+    {
+        $faults = $this->stepsAfterCodeIn(base_path('tests/Fixtures/Architecture/Dockerfiles/steps-after-code.Dockerfile'));
+
+        $this->assertCount(2, $faults);
+    }
+
+    public function test_application_build_copies_only_frontend_inputs_before_vite(): void
+    {
+        $this->assertNoResults($this->frontendInputsOutsideBuild(base_path('.docker/app/Dockerfile')));
+    }
+
+    public function test_a_copy_that_includes_skills_and_host_scripts_is_reported(): void
+    {
+        $fixture = 'tests/Fixtures/Architecture/Dockerfiles/frontend-inputs.Dockerfile';
+
+        $this->assertSame(["{$fixture}:3 copies resources into the frontend build"], $this->frontendInputsOutsideBuild(
+            base_path($fixture),
+        ));
+    }
+
+    /** @return list<string> */
+    private function frontendInputsOutsideBuild(string $dockerfile): array
+    {
+        $faults = [];
+        $stage = '';
+
+        foreach ($this->instructions($dockerfile) as $line => $instruction) {
+            if (preg_match('~^FROM\s+\S+\s+AS\s+(\S+)~i', $instruction, $from) === 1) {
+                $stage = $from[1];
+            }
+
+            if ($stage !== 'frontend-sources' || str_starts_with($instruction, 'COPY --from=')) {
+                continue;
+            }
+
+            if (preg_match('~^COPY\s+(?:--\S+\s+)*(.*?)\s+\S+$~', $instruction, $copy) !== 1) {
+                continue;
+            }
+
+            $sources = preg_split('~\s+~', $copy[1]) ?: [];
+
+            foreach ($sources as $source) {
+                if (self::isFrontendContextInput($source)) {
+                    continue;
+                }
+
+                $where = str_replace(base_path().'/', '', $dockerfile).':'.$line;
+                $faults[] = "{$where} copies {$source} into the frontend build";
+            }
+        }
+
+        return $faults;
+    }
+
+    private static function isFrontendContextInput(string $source): bool
+    {
+        return in_array($source, [
+            'package.json',
+            'package-lock.json',
+            'vite*.ts',
+            'tsconfig*.json',
+            'scripts/check-domain-imports.mjs',
+            'resources/js',
+            'resources/css',
+            'resources/views',
+            'domain/*/resources/js',
+        ], true);
+    }
+
+    /**
+     * The steps run in a stage that holds the code, copied whole in it or in a stage it builds on.
+     *
+     * @return list<string>
+     */
+    private function stepsAfterCodeIn(string $dockerfile): array
+    {
+        $faults = [];
+        $holdsCode = [];
+        $stage = '';
+        $hasCode = false;
+
+        foreach ($this->instructions($dockerfile) as $line => $instruction) {
+            if (preg_match('~^FROM\s+(\S+)(?:\s+AS\s+(\S+))?~i', $instruction, $from) === 1) {
+                $stage = $from[2] ?? '';
+                $hasCode = $holdsCode[$from[1]] ?? false;
+            } elseif (preg_match(self::WHOLE_CHECKOUT_COPY, $instruction) === 1) {
+                $hasCode = true;
+            } elseif (str_starts_with($instruction, 'RUN ') && $hasCode && ! str_ends_with($stage, '-sources')) {
+                $where = str_replace(base_path().'/', '', $dockerfile).':'.$line;
+                $faults[] = "{$where}: a step runs in a stage that holds the code";
+            }
+
+            $holdsCode[$stage] = $hasCode;
+        }
+
+        return $faults;
     }
 
     /**

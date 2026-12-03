@@ -54,6 +54,8 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
      */
     private const int PAGE_SIZE_LIMIT = 20;
 
+    private const int REMOVAL_SWEEP_LIMIT = 20;
+
     /**
      * @return array<string, string>
      */
@@ -137,6 +139,10 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
      */
     public function startRemoving(): void
     {
+        if (in_array($this->status, [ProjectWorktreeStatus::Removing, ProjectWorktreeStatus::Removed], true)) {
+            return;
+        }
+
         $this->operation_id = strtolower((string) Str::ulid());
         $this->status = ProjectWorktreeStatus::Removing;
         $this->diagnostic = null;
@@ -148,14 +154,14 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
      * Takes the manager's answer to the removal: the checkout is gone with its branch kept, or it stays ready with the
      * diagnostic why it was kept; an answer to another operation changes nothing.
      */
-    public function settleRemoval(WorktreeReceiptData $receipt): void
+    public function settleRemoval(string $operationId, bool $isRemoved, string|null $diagnostic): void
     {
-        if ($this->status !== ProjectWorktreeStatus::Removing || ! $receipt->replies($this->id, $this->operation_id)) {
+        if ($this->status !== ProjectWorktreeStatus::Removing || $operationId !== $this->operation_id) {
             return;
         }
 
-        $this->status = $receipt->isRemoved ? ProjectWorktreeStatus::Removed : ProjectWorktreeStatus::Ready;
-        $this->diagnostic = $receipt->diagnostic;
+        $this->status = $isRemoved ? ProjectWorktreeStatus::Removed : ProjectWorktreeStatus::Ready;
+        $this->diagnostic = $diagnostic;
         $this->saveAndAssert();
         $this->raiseChanged();
     }
@@ -219,6 +225,14 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
         }
     }
 
+    /** @throws ProjectFolderRefused */
+    public function assertNotRemoving(): void
+    {
+        if ($this->status === ProjectWorktreeStatus::Removing) {
+            throw ProjectFolderRefused::worktreeRemovalPending($this->id);
+        }
+    }
+
     // ----------[ Queries ]----------
 
     /**
@@ -266,6 +280,19 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
         return self::query()->ofAgentIn($projectId, $agentId)->lockForUpdate()->first();
     }
 
+    public static function findRemoval(string $treeId, string $operationId): self|null
+    {
+        return self::query()->whereKey($treeId)->removing()->forOperation($operationId)->first();
+    }
+
+    /** @return list<self> */
+    public static function findPendingRemovals(): array
+    {
+        $pending = self::query()->removing()->limit(self::REMOVAL_SWEEP_LIMIT)->get();
+
+        return array_values($pending->all());
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -302,5 +329,18 @@ final class ProjectWorktree extends JournalModel implements ReadableModel
     protected function ofAgentIn(Builder $query, string $projectId, string $agentId): void
     {
         $query->where('project_id', $projectId)->where('agent_id', $agentId);
+    }
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function removing(Builder $query): void
+    {
+        $query->where('status', ProjectWorktreeStatus::Removing)->oldest('id');
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function forOperation(Builder $query, string $operationId): void
+    {
+        $query->where('operation_id', $operationId);
     }
 }

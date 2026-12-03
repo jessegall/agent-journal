@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Agents\AgentStopService;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Models\AgentStackRow;
 use App\Bus\ConsoleOwner;
@@ -27,13 +28,14 @@ final class RebuildSessionStacksCommand extends Command
     /**
      * @throws ConsoleOwnerMissing
      */
-    public function handle(ConsoleOwner $owner, CommandBus $commands): int
+    public function handle(ConsoleOwner $owner, CommandBus $commands, AgentStopService $stops): int
     {
-        return $owner->within(function () use ($commands): int {
+        return $owner->within(function () use ($commands, $stops): int {
             $targets = AgentStackRow::targetsWithBottomOtherThan(StateTypes::keyOf(ProfileState::class));
 
             foreach ($targets as $target) {
                 $commands->run(new StopAgentCommand($target->agentId));
+                $stops->finish($target->sessionId);
             }
 
             $this->line(sprintf('Ended %d sessions; each agent starts on the profile state next time.', count($targets)));

@@ -9,6 +9,7 @@ use Attribute;
 use Illuminate\Container\Container;
 use Spatie\LaravelData\Attributes\InjectsPropertyValue;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataProperty;
 
@@ -22,7 +23,7 @@ final readonly class Resolver implements InjectsPropertyValue
     /**
      * @param  class-string<PropertyResolver<mixed>>  $resolver
      */
-    public function __construct(public string $resolver) {}
+    public function __construct(public string $resolver, public bool $isLazy = false) {}
 
     /**
      * @param  array<array-key, mixed>  $properties
@@ -34,7 +35,18 @@ final readonly class Resolver implements InjectsPropertyValue
         array $properties,
         CreationContext $creationContext,
     ): mixed {
-        return Container::getInstance()->make($this->resolver)->resolve();
+        if ($this->isLazy) {
+            return Lazy::closure($this->read(...));
+        }
+
+        return $this->read();
+    }
+
+    private function read(): mixed
+    {
+        $resolver = Container::getInstance()->make($this->resolver);
+
+        return $resolver->resolve();
     }
 
     public function shouldBeReplacedWhenPresentInPayload(): bool

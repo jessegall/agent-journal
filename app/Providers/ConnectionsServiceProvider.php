@@ -21,11 +21,12 @@ use App\Projects\CurrentProject;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\Project\ConnectFoundFolder;
 use App\Projects\Project\ProjectCheckouts;
+use App\Projects\Project\ProjectWorktreeService;
 use App\Projects\ProjectDestination;
 use App\Projects\ProjectDirectory;
 use App\Projects\ProjectJoinValidator;
 use App\Projects\ProjectRowLabel;
-use App\Projects\Resolvers\ListedProjectsResolver;
+use App\Http\Pages\Projects\Resolvers\ListedProjectsResolver;
 use App\Projects\Support\NoRepositoryAccounts;
 use App\Projects\Support\ProjectExportAttemptRetention;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -57,6 +58,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
 
     private function scheduleAttemptPruning(Schedule $schedule): void
     {
+        $schedule->call(fn (ProjectWorktreeService $worktrees) => $worktrees->queuePendingRemovals())->everyMinute();
         $schedule->call(fn (ProjectExportAttemptRetention $pruning) => $pruning->prune(CarbonImmutable::now()))
             ->everyMinute();
     }

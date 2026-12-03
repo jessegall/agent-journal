@@ -17,5 +17,5 @@ use App\Bus\Enums\CommandEntry;
 #[Entry(CommandEntry::DriverWorker)]
 final readonly class FailDeliveriesCommand extends Command
 {
-    public function __construct(public string $agentId) {}
+    public function __construct(public string $agentId, public string $turnId) {}
 }

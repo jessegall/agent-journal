@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Connections;
 
 use App\Projects\Project\LocalFolderSearch;
-use App\Projects\Resolvers\InstallationIsLocalResolver;
+use App\Http\Pages\Projects\Resolvers\InstallationIsLocalResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;

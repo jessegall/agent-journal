@@ -1,0 +1,15 @@
+{
+  "id": "new-chat",
+  "panel": { "width": 64, "height": 24, "at": { "from": "center" }, "title": "New chat" },
+  "components": [
+    { "type": "text", "id": "journal", "at": { "from": "top-left", "x": 2, "y": 1 }, "text": "Journal    {state.journal}", "tone": "dim" },
+    { "type": "text", "id": "project", "at": { "from": "top-left", "x": 2, "y": 2 }, "text": "Project    {state.project} · {state.path}", "tone": "dim" },
+    { "type": "text", "id": "program", "at": { "from": "top-left", "x": 2, "y": 3 }, "text": "Program    [{state.programLabel}]", "tone": "accent" },
+    { "type": "field", "id": "name", "at": { "from": "top-left", "x": 2, "y": 5 }, "width": "panel", "label": "Name", "value": "{state.defaultName}", "selectable": true },
+    { "type": "list", "id": "profile", "at": { "from": "top-left", "x": 2, "y": 9 }, "width": "panel", "rows": 4, "label": "Profile", "items": { "from": "state.profiles" }, "selectable": true },
+    { "type": "list", "id": "model", "at": { "from": "top-left", "x": 2, "y": 15 }, "width": 26, "rows": 3, "label": "Model", "items": { "from": "state.models" }, "selected": "{state.model}", "fixed": "{state.modelFixed}", "selectable": true },
+    { "type": "list", "id": "effort", "at": { "from": "top-left", "x": 32, "y": 15 }, "width": 26, "rows": 3, "label": "Effort", "items": { "from": "state.efforts[model]" }, "choicesBy": { "from": "state.efforts" }, "selected": "{state.effort}", "fixed": "{state.effortFixed}", "selectable": true },
+    { "type": "button", "id": "start", "at": { "from": "bottom-left", "x": 22, "y": -2 }, "text": "Start chat", "selectable": true },
+    { "type": "hints", "id": "keys", "actions": ["next", "choose", "start-on-button", "leave"] }
+  ]
+}

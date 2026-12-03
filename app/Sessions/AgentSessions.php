@@ -18,20 +18,24 @@ use App\Sessions\Exceptions\AgentBusy;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Sessions\Models\SessionPolicy;
 use App\Sessions\Models\SessionProject;
+use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Support\Lifecycle\AgentLocks;
 use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * Starts and ends agent sessions. A start takes the agent's exclusive start reservation before its shared lifecycle
- * lock so another start waits without locking the agent row.
+ * Starts and ends agent sessions under the agent's lifecycle lock.
  */
 final readonly class AgentSessions
 {
-    public function __construct(private AgentLocks $lifecycle, private AdvisoryLock $lock) {}
+    public function __construct(
+        private AgentLocks $lifecycle,
+        private AdvisoryLock $lock,
+        private SessionStateLifecycle $states,
+    ) {}
 
     /**
-     * Holds the start reservation, then the shared lifecycle lock, until the transaction ends.
+     * Holds the lifecycle lock and the start reservation until the transaction ends.
      * The lifecycle lock refuses a retired agent and makes retirement wait for the start.
      *
      * @template TResult
@@ -41,15 +45,13 @@ final readonly class AgentSessions
      */
     public function lockForStart(Agent $agent, Closure $work): mixed
     {
-        return $this->lock->lock("agent-start:{$agent->id}", function () use ($agent, $work): mixed {
-            try {
-                $this->lifecycle->lockShared($agent->id);
-            } catch (AgentNotAvailable $retired) {
-                throw StartRefused::forRetiredAgent($agent->id, $retired);
-            }
+        try {
+            $this->lifecycle->lockShared($agent->id);
+        } catch (AgentNotAvailable $retired) {
+            throw StartRefused::forRetiredAgent($agent->id, $retired);
+        }
 
-            return $work();
-        });
+        return $this->lock->lock("agent-start:{$agent->id}", $work);
     }
 
     public function holdChangeLock(string $agentId): void
@@ -86,6 +88,20 @@ final readonly class AgentSessions
         string $model,
         string $effort,
     ): AgentSession {
+        $session = $this->reserve($agent, $driver, $accountId, $model, $effort);
+        $this->states->open($session->target);
+
+        return $session;
+    }
+
+    /** Opens the session with its frozen policy before its stack becomes available. */
+    public function reserve(
+        Agent $agent,
+        string $driver,
+        string $accountId,
+        string $model,
+        string $effort,
+    ): AgentSession {
         $profile = Profile::findByKey(ProfileKey::fromString($agent->profile_key));
         $revision = ProfileRevision::findCurrentOf($profile);
 
@@ -104,6 +120,7 @@ final readonly class AgentSessions
 
     public function end(AgentSession $session): void
     {
+        $this->states->close($session->target);
         $session->endAt(CarbonImmutable::now());
     }
 

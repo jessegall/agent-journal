@@ -105,8 +105,9 @@ final readonly class ChatDirectory
      */
     public static function conversations(): Builder
     {
-        return Inbox::query()->unnamed()
-            ->whereNotIn('id', Agent::query()->defaultInboxIds())
-            ->whereNotIn('id', User::query()->defaultInboxIds());
+        $agentInboxes = Agent::query()->defaultInboxIds();
+        $userInboxes = User::query()->defaultInboxIds();
+
+        return Inbox::query()->unnamed()->withoutIds($agentInboxes)->withoutIds($userInboxes);
     }
 }

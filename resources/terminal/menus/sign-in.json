@@ -1,0 +1,11 @@
+{
+  "id": "sign-in",
+  "panel": { "width": 64, "height": 12, "at": { "from": "center" }, "title": "Sign in" },
+  "components": [
+    { "type": "text", "id": "login", "at": { "from": "top-left", "x": 2, "y": 2 }, "text": "{state.programLabel} has no login for this journal on this machine yet." },
+    { "type": "text", "id": "next", "at": { "from": "top-left", "x": 2, "y": 3 }, "text": "Its own sign-in opens now." },
+    { "type": "text", "id": "registration", "at": { "from": "top-left", "x": 2, "y": 4 }, "text": "Nothing is registered until you are signed in.", "tone": "dim" },
+    { "type": "button", "id": "open", "at": { "from": "bottom-left", "x": 20, "y": -2 }, "text": "Open sign-in", "selectable": true },
+    { "type": "hints", "id": "keys", "actions": ["pick", "leave"] }
+  ]
+}

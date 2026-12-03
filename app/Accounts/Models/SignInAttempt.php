@@ -36,6 +36,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string|null $container_id
  * @property string|null $refusal
  * @property CarbonImmutable $expires_at
+ * @property CarbonImmutable|null $cleaned_at
+ * @property CarbonImmutable|null $credentials_pruned_at
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  * @property-read SignInType $type
@@ -58,6 +60,8 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
             'method' => SignInMethod::class,
             'status' => SignInStatus::class,
             'expires_at' => 'immutable_datetime',
+            'cleaned_at' => 'immutable_datetime',
+            'credentials_pruned_at' => 'immutable_datetime',
         ];
     }
 
@@ -140,6 +144,24 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
         $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
     }
 
+    /**
+     * Records that the attempt's container and temporary files are gone.
+     */
+    public function recordCleanup(): void
+    {
+        $this->cleaned_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+    }
+
+    /**
+     * Records that the unused credential generation is gone.
+     */
+    public function recordCredentialsPruned(): void
+    {
+        $this->credentials_pruned_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+    }
+
     // ----------[ Predicates ]----------
 
     public function isLive(): bool
@@ -209,7 +231,90 @@ final class SignInAttempt extends JournalModel implements EventSource, ReadableM
         return self::query()->live()->ofSignIn($driver, $method, $accountId)->newestFirst()->first();
     }
 
+    public static function findLocked(string $attemptId): self
+    {
+        return self::query()->whereKey($attemptId)->lockForUpdate()->firstOrFail();
+    }
+
+    public static function findLiveOfAccount(string $accountId): self|null
+    {
+        return self::query()->live()->ofAccount($accountId)->newestFirst()->first();
+    }
+
+    /** @return list<string> */
+    public static function resolveWatchIds(): array
+    {
+        $before = CarbonImmutable::now()->subMinute();
+        $attempts = self::query()->live()->lastSeenBefore($before)->limit(100)->pluck('id');
+
+        return array_values($attempts->all());
+    }
+
+    /** @return list<string> */
+    public static function resolveCleanupIds(): array
+    {
+        $attempts = self::query()->needsCleanup()->oldestFirst()->limit(100)->pluck('id');
+
+        return array_values($attempts->all());
+    }
+
+    /** @return list<string> */
+    public static function resolveOrphanedGenerationIds(): array
+    {
+        $attempts = self::query()->orphanedGeneration()->oldestFirst()->limit(100)->pluck('id');
+
+        return array_values($attempts->all());
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofAccount(Builder $query, string $accountId): void
+    {
+        $query->where('account_id', $accountId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lastSeenBefore(Builder $query, CarbonImmutable $before): void
+    {
+        $query->where('updated_at', '<', $before)->orderBy('updated_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function needsCleanup(Builder $query): void
+    {
+        $query->whereNotIn('status', SignInStatus::live())->whereNull('cleaned_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function orphanedGeneration(Builder $query): void
+    {
+        $query->whereNotNull('result_account_id')
+            ->whereNull('credentials_pruned_at')
+            ->whereNotExists(fn ($accounts) => $accounts->select('id')->from('accounts')
+                ->whereColumn('accounts.id', 'sign_in_attempts.result_account_id'));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('id');
+    }
 
     /**
      * @param  Builder<self>  $query

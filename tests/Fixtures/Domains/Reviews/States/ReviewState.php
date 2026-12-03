@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Domains\Reviews\States;
 
 use App\Settings\Contracts\EnabledSettingsGroup;
 use App\Settings\DisabledSettingsGroup;
-use App\Settings\Resolvers\CurrentSettingsResolver;
+use App\Http\Pages\Resolvers\CurrentSettingsResolver;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\ConditionalState;

@@ -1,0 +1,119 @@
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
+/**
+* @see \App\Http\Controllers\Problems\ChangeProblemController::__invoke
+* @see Http/Controllers/Problems/ChangeProblemController.php:20
+* @route '/problems/action'
+*/
+export const change = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: change.url(options),
+    method: 'post',
+})
+
+change.definition = {
+    methods: ["post"],
+    url: '/problems/action',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Problems\ChangeProblemController::__invoke
+* @see Http/Controllers/Problems/ChangeProblemController.php:20
+* @route '/problems/action'
+*/
+change.url = (options?: RouteQueryOptions) => {
+    return change.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Problems\ChangeProblemController::__invoke
+* @see Http/Controllers/Problems/ChangeProblemController.php:20
+* @route '/problems/action'
+*/
+change.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: change.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Problems\ChangeProblemController::__invoke
+* @see Http/Controllers/Problems/ChangeProblemController.php:20
+* @route '/problems/action'
+*/
+const changeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: change.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Problems\ChangeProblemController::__invoke
+* @see Http/Controllers/Problems/ChangeProblemController.php:20
+* @route '/problems/action'
+*/
+changeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: change.url(options),
+    method: 'post',
+})
+
+change.form = changeForm
+
+/**
+* @see \App\Http\Controllers\Problems\AskAboutProblemController::__invoke
+* @see Http/Controllers/Problems/AskAboutProblemController.php:20
+* @route '/problems/help'
+*/
+export const help = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: help.url(options),
+    method: 'post',
+})
+
+help.definition = {
+    methods: ["post"],
+    url: '/problems/help',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Problems\AskAboutProblemController::__invoke
+* @see Http/Controllers/Problems/AskAboutProblemController.php:20
+* @route '/problems/help'
+*/
+help.url = (options?: RouteQueryOptions) => {
+    return help.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Problems\AskAboutProblemController::__invoke
+* @see Http/Controllers/Problems/AskAboutProblemController.php:20
+* @route '/problems/help'
+*/
+help.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: help.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Problems\AskAboutProblemController::__invoke
+* @see Http/Controllers/Problems/AskAboutProblemController.php:20
+* @route '/problems/help'
+*/
+const helpForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: help.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Problems\AskAboutProblemController::__invoke
+* @see Http/Controllers/Problems/AskAboutProblemController.php:20
+* @route '/problems/help'
+*/
+helpForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: help.url(options),
+    method: 'post',
+})
+
+help.form = helpForm
+
+const problems = {
+    change: Object.assign(change, change),
+    help: Object.assign(help, help),
+}
+
+export default problems

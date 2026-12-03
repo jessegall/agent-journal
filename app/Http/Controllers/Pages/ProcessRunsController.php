@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Pages;
 
-use App\Http\View\Processes\RunListPage;
-use App\Http\View\Processes\RunOutcomePage;
-use App\Http\View\Processes\RunPage;
+use App\Http\Pages\RunList\RunListPage;
+use App\Http\Pages\RunOutcome\RunOutcomePage;
+use App\Http\Pages\Run\RunPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

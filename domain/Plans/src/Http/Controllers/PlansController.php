@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Controllers;
 
-use Domain\Plans\Http\Requests\PhaseRequest;
-use Domain\Plans\Http\Requests\PlanRequest;
-use Domain\Plans\Http\Requests\PlanTaskRequest;
-use Domain\Plans\Http\View\PlansPage;
+use Domain\Plans\Http\Pages\Plans\PlansPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -25,18 +22,18 @@ final readonly class PlansController
         return $this->inertia->render(self::PAGE, PlansPage::from());
     }
 
-    public function plan(PlanRequest $request): Response
+    public function plan(): Response
     {
-        return $this->inertia->render(self::PAGE, PlansPage::from(['planId' => $request->planId()]));
+        return $this->inertia->render(self::PAGE, PlansPage::from());
     }
 
-    public function phase(PhaseRequest $request): Response
+    public function phase(): Response
     {
-        return $this->inertia->render(self::PAGE, PlansPage::from(['phaseRequest' => $request]));
+        return $this->inertia->render(self::PAGE, PlansPage::from());
     }
 
-    public function planTask(PlanTaskRequest $request): Response
+    public function planTask(): Response
     {
-        return $this->inertia->render(self::PAGE, PlansPage::from(['planTaskRequest' => $request]));
+        return $this->inertia->render(self::PAGE, PlansPage::from());
     }
 }

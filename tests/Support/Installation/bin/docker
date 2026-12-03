@@ -73,7 +73,10 @@ keep_version() {
 
 # A build of the tag counts, unless the test said every layer is cached.
 count_build() {
-    [ -f "$STAND_IN/cached" ] || echo $(($(count_builds "$1") + 1)) > "$(read_builds_file "$1")"
+    local image=$1
+    [ ! -f "$STAND_IN/cached" ] || return 0
+    grep -Fqx -- "$image" "$STAND_IN/cached-images" 2>/dev/null && return 0
+    echo $(($(count_builds "$image") + 1)) > "$(read_builds_file "$image")"
 }
 
 read_builds_file() {

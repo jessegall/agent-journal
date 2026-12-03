@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1.20
+
 FROM node:24-bookworm-slim AS node
 
 # Tunler for the share service, built from one pinned commit whose source archive must match its checksum; see
@@ -46,12 +48,13 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 
-# The Composer packages, from composer.json and composer.lock alone: a code change never reinstalls them.
+# The Composer packages and their autoloader, from composer.json and composer.lock alone: the autoloader maps each
+# namespace to its folder, so the code itself is never needed here and a code change never reinstalls anything.
 FROM php AS vendor
 
 COPY composer.json composer.lock ./
 RUN --mount=type=cache,target=/root/.cache/composer COMPOSER_CACHE_DIR=/root/.cache/composer \
-    composer install --no-interaction --prefer-dist --no-scripts --no-autoloader
+    composer install --no-interaction --prefer-dist --no-scripts
 
 # The npm packages, from package.json and package-lock.json alone.
 FROM node AS node-modules
@@ -61,33 +64,15 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 
-# The journal's PHP console: the pinned gateway programs, the packages and the code, with no frontend build. The app,
-# the development container and the share service build on it, so each can check and open a gateway; the programs come
-# first, as they change least, and are copied from their own stages, never downloaded twice.
-FROM php AS console
+# Only inputs read by Vite and Tailwind, with their project paths kept.
+FROM scratch AS frontend-sources
 
-COPY --from=tunler /out/tunler /opt/sharing/bin/tunler
-COPY --from=ngrok /out/ngrok /opt/sharing/bin/ngrok
-COPY --from=vendor /app/vendor ./vendor
-COPY . .
-RUN composer dump-autoload --optimize
+COPY --parents package.json package-lock.json vite*.ts tsconfig*.json scripts/check-domain-imports.mjs \
+    resources/js resources/css resources/views domain/*/resources/js /frontend/
+COPY --from=vendor /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views \
+    /frontend/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/
 
-# What the frontend build reads, gathered into /frontend: the files PHP generates (the UI manifest, the routes and the
-# types), resources/ and each domain's component folder. A code change that leaves all of them as they were leaves the
-# frontend build below cached, since a copy from another stage is compared by content.
-FROM console AS frontend-sources
-
-RUN php artisan journal:client-manifest \
-    && php artisan wayfinder:generate --with-form \
-    && php -d memory_limit=512M artisan typescript:transform \
-    && mkdir /frontend \
-    && cp -R --parents package.json package-lock.json vite.config.ts vite.sharing.config.ts vite.domains.ts \
-        tsconfig.json tsconfig.domains.json scripts/check-domain-imports.mjs resources \
-        vendor/laravel/framework/src/Illuminate/Pagination/resources/views /frontend \
-    && php -r 'foreach (json_decode(file_get_contents("resources/js/generated/domain-roots.json"), true)["owners"] as $folder) { echo $folder, PHP_EOL; }' \
-        | xargs -I{} cp -R --parents {} /frontend
-
-# The frontend build, in Node alone: the routes are already generated, so the Wayfinder plugin does not call PHP.
+# The frontend build, in Node alone: the routes and types are committed, so the Wayfinder plugin does not call PHP.
 FROM node-modules AS frontend
 
 COPY --from=frontend-sources /frontend/ ./
@@ -96,30 +81,46 @@ COPY --from=frontend-sources /frontend/ ./
 ARG VITE_REVERB_APP_KEY=""
 RUN WAYFINDER_GENERATED=1 npm run build:frontend
 
-# Local development on the Mac: the console with Node and the npm packages, for the Vite dev server and the frontend
-# commands run in the app container. The source is mounted over /app.
-FROM console AS development
+# PHP with the pinned gateway programs and the folders a running journal writes, and nothing of the journal's code:
+# every stage that holds the code builds on it and copies the code last, with no step after it. A named volume mounted
+# on an empty folder takes its mode on first use: runs' output and the sealed integration credentials owner-only.
+FROM php AS runtime
+
+COPY --from=tunler /out/tunler /opt/sharing/bin/tunler
+COPY --from=ngrok /out/ngrok /opt/sharing/bin/ngrok
+RUN mkdir -p bootstrap/cache storage/app/integrations storage/integration-secrets storage/app/process-output \
+    && chmod 0700 storage/integration-secrets storage/app/process-output
+
+# The journal's PHP console: the runtime, the packages and the code, copied last; a code change copies the code again
+# and runs nothing.
+FROM runtime AS console
+
+COPY --from=vendor /app/vendor ./vendor
+COPY . .
+
+# Local development on the Mac: the runtime with Node and the npm packages, for the Vite dev server and the frontend
+# commands run in the app container. The source is mounted over /app; the code copied last keeps the image whole.
+FROM runtime AS development
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 COPY --from=node-modules /app/node_modules ./node_modules
+COPY --from=vendor /app/vendor ./vendor
+COPY . .
 
 EXPOSE 54706
 
 CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=54706", "--caddyfile=.docker/app/Caddyfile"]
 
-# The served application: the console and the built frontend, with no Node.
-FROM console AS app
+# The served application includes the built frontend, with no Node.
+FROM runtime AS app
 
+COPY --from=vendor /app/vendor ./vendor
 COPY --from=frontend /app/public/build ./public/build
 COPY --from=frontend /app/public/build-sharing ./public/build-sharing
-
-# A named volume mounted on an empty folder takes its mode on first use: installed integration modules are readable,
-# runs' output and the sealed integration credentials owner-only.
-RUN mkdir -p storage/app/integrations storage/integration-secrets storage/app/process-output \
-    && chmod 0700 storage/integration-secrets storage/app/process-output
+COPY . .
 
 EXPOSE 54706
 

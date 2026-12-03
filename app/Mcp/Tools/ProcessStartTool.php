@@ -9,6 +9,8 @@ use App\Bus\Contracts\Command;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
+use App\Processes\Data\ProcessRefusalData;
+use App\Processes\Exceptions\StartProcessRefused;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -42,6 +44,10 @@ final class ProcessStartTool extends JournalWriteTool
 
     protected function present(mixed $commandReply): ToolResult
     {
+        if ($commandReply instanceof ProcessRefusalData) {
+            throw StartProcessRefused::refused($commandReply->code, $commandReply->message);
+        }
+
         return ToolResult::succeeded(['output' => $commandReply]);
     }
 }

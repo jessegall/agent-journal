@@ -13,7 +13,7 @@ use App\Settings\Declarations\ToggleGroup;
 use App\Settings\DisabledSettingsGroup;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Exceptions\SettingsUnavailable;
-use App\Settings\Resolvers\CurrentSettingsResolver;
+use App\Http\Pages\Resolvers\CurrentSettingsResolver;
 use App\Settings\Setting\SettingRegistry;
 
 /**

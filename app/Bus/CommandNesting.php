@@ -55,6 +55,18 @@ final class CommandNesting
         return count($this->commands) > 1;
     }
 
+    /**
+     * Whether the command running now was dispatched from the handler of the command named.
+     *
+     * @param  class-string  $command
+     */
+    public function isChildOf(string $command): bool
+    {
+        $count = count($this->commands);
+
+        return $count > 1 && $this->commands[$count - 2] === $command;
+    }
+
     public function runs(string $command): bool
     {
         return end($this->commands) === $command;

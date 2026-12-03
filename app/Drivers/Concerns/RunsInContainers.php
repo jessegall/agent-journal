@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Drivers\Concerns;
 
+use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
+use App\Docker\Exceptions\ImageBuildFailed;
+use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Dtos\RunExit;
 use App\Drivers\Enums\WorkAdmission;
@@ -32,7 +35,11 @@ trait RunsInContainers
 
     public function start(AgentSession $session, SessionTurn $turn): string
     {
-        return $this->containers->run($this, $session, $turn);
+        try {
+            return $this->containers->run($this, $session, $turn);
+        } catch (ImageBuildFailed|MountsRefused $refusal) {
+            throw StartRefused::containerUnavailable($refusal);
+        }
     }
 
     /**

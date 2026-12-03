@@ -24,6 +24,14 @@ final class RaisingRow extends Model implements EventSource
     protected $fillable = ['name', 'times'];
 
     /**
+     * The row's morph alias: the enforced morph map names only the journal's own models, and a unit notes each insert.
+     */
+    public function getMorphClass(): string
+    {
+        return 'raising-row';
+    }
+
+    /**
      * Inserts the row unless its id is taken, raising its fact only when it inserted.
      */
     public static function claimOnce(int $id, string $name): self

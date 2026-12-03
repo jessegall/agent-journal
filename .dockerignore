@@ -11,12 +11,14 @@ frankenphp
 storage/**
 !storage/**/.gitignore
 public/build
+public/build-sharing
 public/hot
 corpus
 programs/runner/testdata
 tools/shell-oracle/bin
 # The saved agent and runner images (build.sh): loaded into the agent daemon, never part of another image.
 images
+project-checkouts
 # Build and browser-test output, rewritten by every local build or run and never part of an image.
 .build
 .playwright-mcp

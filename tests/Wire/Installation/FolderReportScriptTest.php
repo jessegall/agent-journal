@@ -125,7 +125,10 @@ final class FolderReportScriptTest extends TestCase
         $this->assertSame("{$config}/journal-mcp.json", $arguments[array_search('--mcp-config', $arguments, true) + 1]);
         $this->assertStringContainsString('/journal-hook.sh', File::get("{$config}/settings.json"));
         $this->assertStringContainsString("token_digest={$start['token']}", File::get("{$this->folder}/requests.log"));
-        $this->assertFileExists("{$home}/.agent-journal/bundles/{$version->json('digest')}/launcher.sh");
+        $installed = "{$home}/.agent-journal/bundles/{$version->json('digest')}";
+        $this->assertFileExists("{$installed}/launcher.sh");
+        $this->assertFileExists("{$installed}/lib/menu.sh");
+        $this->assertFileExists("{$installed}/menus/new-chat.json");
         $this->assertDirectoryDoesNotExist("{$home}/.agent-journal/bundles/.lock.{$version->json('digest')}");
         $this->assertStringContainsString('.agent-journal/stub/journal', File::get("{$home}/.zshrc"));
     }

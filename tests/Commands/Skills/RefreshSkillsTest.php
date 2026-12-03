@@ -104,6 +104,8 @@ final class RefreshSkillsTest extends TestCase
             ),
         );
 
+        $this->assertSame(1, SkillGeneration::query()->count());
+        $this->refresh();
         $this->assertSame(2, SkillGeneration::query()->count());
         $this->assertSame($before, AgentSession::findById($session->id)->getAttributes());
     }

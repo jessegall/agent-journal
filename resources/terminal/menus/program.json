@@ -1,0 +1,9 @@
+{
+  "id": "program",
+  "panel": { "width": 54, "height": 12, "at": { "from": "center" }, "title": "Choose a program" },
+  "components": [
+    { "type": "list", "id": "program", "at": { "from": "top-left", "x": 2, "y": 2 }, "width": "panel", "rows": 4, "label": "Program", "items": { "from": "state.programs" }, "selected": "{state.program}", "selectable": true },
+    { "type": "button", "id": "open", "at": { "from": "bottom-left", "x": 18, "y": -2 }, "text": "Continue", "selectable": true },
+    { "type": "hints", "id": "keys", "actions": ["next", "choose", "pick", "leave"] }
+  ]
+}

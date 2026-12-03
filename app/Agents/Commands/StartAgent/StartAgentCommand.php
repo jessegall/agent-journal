@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartAgent;
 
+use App\Agents\AgentCreationAccess;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
@@ -20,7 +21,7 @@ use App\Bus\Command;
  * @extends Command<string>
  */
 #[ReadsOneSnapshot]
-#[Authorize(AgentPolicy::class, AccessType::Create)]
+#[Authorize(AgentPolicy::class, AccessType::Create, AgentCreationAccess::class)]
 final readonly class StartAgentCommand extends Command
 {
     public function __construct(public AgentStart $start) {}

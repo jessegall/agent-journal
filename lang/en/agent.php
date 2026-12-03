@@ -130,6 +130,7 @@ return [
     'subagents' => [
         'stopped' => 'Your subagent {agent} stopped in session {session}: read what it sent in the inbox you share, '
             .'and send it a message there to give it more work.',
+        'dispatch_set_on' => 'Dispatch is set on for this agent, by its owner or its profile.',
     ],
 
     'messages' => [

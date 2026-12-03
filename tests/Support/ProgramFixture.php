@@ -42,6 +42,16 @@ final readonly class ProgramFixture
     }
 
     /**
+     * The recorded payload as the program sent it, for a test that posts it to the hook route.
+     *
+     * @return array<string, mixed>
+     */
+    public function sentPayload(string $name): array
+    {
+        return $this->payloads[$name];
+    }
+
+    /**
      * @return array<string, string>
      */
     public function mapping(): array

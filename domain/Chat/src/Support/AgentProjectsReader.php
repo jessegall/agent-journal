@@ -9,7 +9,7 @@ use App\Agents\Models\AgentProject;
 use App\Agents\Models\AgentSession;
 use App\Projects\ConnectionsOwnerAccess;
 use App\Projects\Models\HostMachineFolder;
-use App\Projects\Resolvers\ProjectChoicesResolver;
+use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
 use Domain\Chat\Data\AgentProjectsData;
 
 final readonly class AgentProjectsReader

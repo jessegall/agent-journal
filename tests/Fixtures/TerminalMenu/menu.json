@@ -1,0 +1,9 @@
+{
+  "panel": { "width": 60, "height": 20, "title": "Choose a profile" },
+  "components": [
+    { "type": "field", "id": "name", "at": { "from": "top-left", "x": 2, "y": 2 }, "label": "Name", "value": "{state.name}", "selectable": true },
+    { "type": "list", "id": "profile", "at": { "from": "top-left", "x": 2, "y": 6 }, "rows": 2, "items": { "from": "state.profiles" }, "label": "Profile", "selectable": true },
+    { "type": "button", "id": "start", "at": { "from": "bottom-left", "x": 22, "y": -2 }, "text": "Start chat", "selectable": true },
+    { "type": "hints", "actions": ["next", "choose", "start-on-button", "leave"] }
+  ]
+}

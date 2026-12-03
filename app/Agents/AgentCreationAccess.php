@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents;
+
+use App\Actors\Contracts\CurrentActor;
+use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
+use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Agents\Models\Agent;
+use App\Agents\Support\AgentProfiles;
+use App\Bus\CommandNesting;
+use App\Bus\Contracts\CommandCreationAccess;
+
+/**
+ * An agent whose dispatch is set on, by the owner or by its profile, dispatches subagents even where its profile grants
+ * no agent creation: the dispatch and the start it yields pass; any other start keeps its profile's answer.
+ */
+final readonly class AgentCreationAccess implements CommandCreationAccess
+{
+    public function __construct(
+        private CurrentActor $actors,
+        private AgentProfiles $profiles,
+        private CommandNesting $nesting,
+    ) {}
+
+    public function admitsPastProfile(string $command): bool
+    {
+        $caller = $this->actors->actor();
+
+        if (! $caller->isAgent() || ! $this->isDispatchStep($command)) {
+            return false;
+        }
+
+        $agent = Agent::findWithId($caller->id)->get();
+
+        return $agent->isDispatchSetOn($this->profiles->authorizationOf($agent));
+    }
+
+    /**
+     * The dispatch itself, or the start a dispatch yields.
+     */
+    private function isDispatchStep(string $command): bool
+    {
+        if ($command === DispatchSubagentCommand::class) {
+            return true;
+        }
+
+        return $command === StartAgentCommand::class && $this->nesting->isChildOf(DispatchSubagentCommand::class);
+    }
+}

@@ -16,14 +16,13 @@ use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
-use App\Skills\Events\SkillsChanged;
 use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillRequestReused;
 use App\Skills\Models\Skill;
+use App\Skills\Models\SkillRefreshRequest;
 use App\Skills\Models\SkillRevision;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestActors;
@@ -126,14 +125,12 @@ final class CreateSkillTest extends TestCase
         $this->assertSame(0, Skill::query()->count());
     }
 
-    public function test_a_save_raises_skills_changed_and_a_replay_raises_none(): void
+    public function test_a_save_records_one_publication_and_a_replay_adds_none(): void
     {
-        Event::fake([SkillsChanged::class]);
-
         $this->runCommand(new CreateSkillCommand('user-review-notes', 'create-1', $this->draft('First.')));
         $this->runCommand(new CreateSkillCommand('user-review-notes', 'create-1', $this->draft('First.')));
 
-        Event::assertDispatchedTimes(SkillsChanged::class, 1);
+        $this->assertCount(1, SkillRefreshRequest::findPending());
     }
 
     public function test_make_edit_preview_and_restore_run_end_to_end(): void

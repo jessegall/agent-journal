@@ -108,6 +108,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
+            'app/Agents/Models/AgentSession.php',
         ],
     ],
     SessionOpened::class => [

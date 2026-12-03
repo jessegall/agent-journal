@@ -4,37 +4,39 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\StartProcess;
 
-use App\Access\Contracts\ShellAdmission;
-use App\Access\Dtos\AdmissionRefusal;
 use App\Agents\Models\AgentSession;
-use App\Agents\TranslatorAgentTextRenderer;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
-use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
+use App\Processes\Data\ProcessRefusalData;
+use App\Processes\Data\RecordedProcessRunData;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\StartProcessRefused;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
 use App\Sessions\Contracts\CurrentSession;
 use Carbon\CarbonImmutable;
+use Generator;
 
 /**
  * Starts the run in the agent's own container and gives back its output number. A started process runs on behind
  * the agent from the start, so its output is moved on at once and its work attached: the agent is told when it ends.
  */
+#[AtomicChildren('A refused admission and its reason commit with the process request.')]
 final readonly class StartProcessHandler implements CommandHandler
 {
     public function __construct(
-        private ShellAdmission $admissions,
         private CurrentSession $session,
         private RequestKey $requestKey,
-        private TranslatorAgentTextRenderer $texts,
     ) {}
 
     /**
+     * @return Generator<int, RecordProcessRunCommand, RecordedProcessRunData, int|ProcessRefusalData>
+     *
      * @throws StartProcessRefused
      */
-    public function handle(StartProcessCommand $command): int
+    public function handle(StartProcessCommand $command): Generator
     {
         $session = AgentSession::findById($this->session->sessionId());
 
@@ -43,29 +45,24 @@ final readonly class StartProcessHandler implements CommandHandler
         }
 
         $folder = $command->folder ?? '.';
-        $context = new ExecutionContext(ShellDialect::Bash, $folder, $folder);
 
         $requestKey = $this->requestKey->requireFor(StartProcessCommand::class);
 
-        $admission = $this->admissions->admit(
-            $command->line,
-            ShellDialect::Bash,
-            $context,
-            $requestKey,
-        );
+        $result = yield new RecordProcessRunCommand($command->line, ShellDialect::Bash, $folder, $requestKey);
 
-        $refusal = $admission->decision;
+        $outcome = $result->outcome;
 
-        if ($refusal instanceof AdmissionRefusal) {
-            throw StartProcessRefused::refused($refusal->code->value, $this->texts->render($refusal->reason));
+        if ($outcome instanceof ProcessRefusalData) {
+            return $outcome;
         }
 
-        $run = ProcessRun::findForAnyActor($admission->runId());
+        $run = ProcessRun::findForAnyActor($outcome->runId);
         // The run executes its words itself, with no shell, so a line it cannot run that way is refused before it is kept.
         $run->plan->watchedArguments();
         $run->watchIn($session->id, $session->container_id, CarbonImmutable::now());
         $output = ProcessOutput::create($run);
         $output->moveOn(0);
+
         return $output->number;
     }
 }

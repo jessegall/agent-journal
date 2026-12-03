@@ -1,0 +1,351 @@
+import { ReaderPage, RecordCard, LayoutMenuData, ListPageLayoutData } from '../core';
+import { RecordCommentsPartData } from '../comments';
+export type AttentionFilter = 'active' | 'settled' | 'all';
+export type AttentionStatus = 'active' | 'settled';
+export type CloseCard = {
+readonly cause: string,
+readonly closerId: string | null,
+readonly reason: string | null,
+readonly baseRevision: string,
+readonly resultRevision: string,
+readonly isPublished: boolean,
+readonly closedAt: string,
+};
+export type CloseCause = 'author' | 'recovery' | 'lifecycle';
+export type DockSuggestion = {
+readonly type: string,
+readonly number: string,
+readonly title: string,
+readonly abstract: string,
+readonly route: string,
+};
+export type DocumentBlockData = {
+readonly type: DocumentBlockType,
+readonly text: string,
+readonly html: string,
+readonly firstLine: number,
+readonly lastLine: number,
+};
+export type DocumentBlockType = 'paragraph' | 'heading' | 'item' | 'code';
+export type DocumentCloseResource = {
+readonly id: string,
+readonly documentId: string,
+readonly baseRevisionNumber: number,
+readonly resultRevisionNumber: number,
+readonly authorType: string,
+readonly authorId: string,
+readonly cause: CloseCause,
+readonly closerType: string | null,
+readonly closerId: string | null,
+readonly reason: string | null,
+readonly isPublished: boolean,
+readonly closedAt: string,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type DocumentCommentsPartData = {
+readonly revision: string,
+readonly target: string,
+readonly commentAddress: string,
+readonly blocks: DocumentBlockData[],
+readonly threads: DocumentThreadData[],
+readonly recipients: DocumentRecipientData[],
+readonly feedbackAddress?: string,
+};
+export type DocumentDraftResource = {
+readonly id: string,
+readonly documentId: string,
+readonly authorType: string,
+readonly authorId: string,
+readonly baseRevisionNumber: number,
+readonly version: number,
+readonly title: string,
+readonly abstract: string,
+readonly body: string,
+readonly openedAt: string,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type DocumentFeedbackPartData = {
+readonly recipients: DocumentRecipientData[],
+readonly address: string,
+};
+export type DocumentFilters = {
+readonly attention: AttentionFilter,
+readonly page: number,
+readonly perPage: number,
+readonly query: string | null,
+readonly revisions: boolean,
+readonly after: string | null,
+};
+export type DocumentPanelData = {
+readonly number: string,
+readonly title: string,
+readonly revision: string,
+readonly createdAt: string,
+readonly bodyHtml: string,
+};
+export type DocumentPanelInput = {
+readonly recordKey: string,
+};
+export type DocumentRecipientData = {
+readonly id: string,
+readonly name: string,
+};
+export type DocumentRecordView = {
+readonly reader: ReaderPage,
+readonly document: DocumentView,
+readonly editing: DraftState,
+readonly actions: LayoutMenuData,
+readonly feedback: DocumentFeedbackPartData,
+readonly tab: string,
+readonly text: DocumentTextView | null,
+readonly history: RevisionCard[] | null,
+readonly links: RecordCard[] | null,
+readonly details: RecordInspection | null,
+};
+export type DocumentResource = {
+readonly id: string,
+readonly projectId: string | null,
+readonly numberGroupId: string,
+readonly number: number,
+readonly creatorType: string,
+readonly creatorId: string,
+readonly attention: AttentionStatus,
+readonly currentRevisionId: string | null,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type DocumentRevisionResource = {
+readonly id: string,
+readonly documentId: string,
+readonly numberGroupId: string,
+readonly number: number,
+readonly title: string,
+readonly abstract: string,
+readonly body: string,
+readonly authorType: string,
+readonly authorId: string,
+readonly closedAt: string | null,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type DocumentTextView = {
+readonly isPublic: boolean,
+readonly lines: DocumentCommentsPartData,
+readonly comments: RecordCommentsPartData,
+};
+export type DocumentThreadData = {
+readonly id: string,
+readonly firstLine: number,
+readonly lastLine: number,
+readonly author: string,
+readonly text: string,
+readonly recipient?: string,
+readonly readBy?: string,
+};
+export type DocumentView = {
+readonly id: string,
+readonly number: string,
+readonly title: string,
+readonly abstract: string,
+readonly body: string,
+readonly revision: string,
+readonly creatorType: string,
+readonly creatorId: string,
+readonly attention: AttentionStatus,
+readonly createdAt: string,
+};
+export type DocumentsPage = {
+readonly record?: DocumentRecordView | ReportRecordView,
+layout: ListPageLayoutData,
+};
+export type DraftEditorPartData = {
+readonly number: string,
+readonly draft: DraftView,
+};
+export type DraftState = {
+readonly status: EditingStatus,
+readonly draft?: DraftView,
+readonly holder?: string,
+readonly held?: DraftView,
+};
+export type DraftView = {
+readonly documentNumber: string,
+readonly token: string,
+readonly version: number,
+readonly baseRevisionNumber: string,
+readonly title: string,
+readonly abstract: string,
+readonly body: string,
+readonly savedAt: string,
+};
+export type EditingStatus = 'free' | 'held_by_viewer' | 'held';
+export type LibraryEntryResource = {
+readonly type: string,
+readonly id: string,
+};
+export type PublicationCard = {
+readonly id: string,
+readonly number: string,
+readonly title: string,
+readonly abstract: string,
+readonly attention: AttentionStatus,
+readonly ownerKey: string,
+readonly excerpt?: string,
+readonly foundIn?: string,
+};
+export type PublicationList = {
+readonly rows: PublicationCard[],
+readonly page: number,
+readonly hasNextPage: boolean,
+readonly next: string | null,
+readonly total: number,
+};
+export type PublicationView = 'summary' | 'body' | 'revisions' | 'comments';
+export type RecordInspection = {
+readonly label: string,
+readonly attention: AttentionStatus,
+readonly editing: DraftState,
+readonly settlements: SettlementCard[],
+readonly closes: CloseCard[],
+readonly links: RecordCard[],
+};
+export type RecordLinksPartData = {
+readonly source: string,
+readonly links: RecordCard[],
+};
+export type RecordSettlementResource = {
+readonly id: string,
+readonly parentType: string,
+readonly parentId: string,
+readonly actorType: string,
+readonly actorId: string,
+readonly reason: string,
+readonly revisionNumber: number | null,
+readonly settledAt: string,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type RecordSharePartData = {
+readonly reference: string,
+};
+export type RecordText = {
+readonly label: string,
+readonly revision: string,
+readonly title: string,
+readonly abstract: string,
+readonly outline: string[],
+readonly text?: string,
+readonly lines?: string,
+readonly continuation?: string,
+};
+export type RecoverDraftPartData = {
+readonly number: string,
+readonly holder: string,
+readonly held: DraftView,
+};
+export type ReportRecordView = {
+readonly reader: ReaderPage,
+readonly report: ReportView,
+readonly bodyHtml: string,
+readonly tab: string,
+readonly isPublic: boolean | null,
+readonly comments: RecordCommentsPartData | null,
+readonly links: RecordCard[] | null,
+readonly details: RecordInspection | null,
+};
+export type ReportResource = {
+readonly id: string,
+readonly projectId: string,
+readonly numberGroupId: string,
+readonly number: number,
+readonly title: string,
+readonly abstract: string,
+readonly body: string,
+readonly creatorType: string,
+readonly creatorId: string,
+readonly filedAt: string,
+readonly attention: AttentionStatus,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type ReportView = {
+readonly id: string,
+readonly number: string,
+readonly title: string,
+readonly abstract: string,
+readonly body: string,
+readonly creatorType: string,
+readonly creatorId: string,
+readonly attention: AttentionStatus,
+readonly filedAt: string,
+};
+export type RetainedDraftResource = {
+readonly id: string,
+readonly documentId: string,
+readonly baseRevisionNumber: number,
+readonly title: string,
+readonly abstract: string,
+readonly body: string,
+readonly reason: string,
+readonly authorType: string,
+readonly authorId: string,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type RevisionCard = {
+readonly number: string,
+readonly title: string,
+readonly authorType: string,
+readonly authorId: string,
+readonly closedAt: string,
+};
+export type RevisionPage = {
+readonly reader: ReaderPage,
+readonly savedLabel: string,
+readonly historicalLabel: string,
+readonly emptyLabel: string,
+readonly revision: RevisionView,
+readonly bodyHtml: string,
+};
+export type RevisionView = {
+readonly documentNumber: string,
+readonly number: string,
+readonly title: string,
+readonly abstract: string,
+readonly body: string,
+readonly authorType: string,
+readonly authorId: string,
+readonly closedAt: string,
+readonly isHistorical: boolean,
+};
+export type SettlementCard = {
+readonly actorType: string,
+readonly actorId: string,
+readonly reason: string,
+readonly revision: string | null,
+readonly settledAt: string,
+};
+export type TextUploadChunkResource = {
+readonly id: string,
+readonly uploadId: string,
+readonly position: number,
+readonly encodedText: string,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type TextUploadResource = {
+readonly id: string,
+readonly projectId: string,
+readonly type: UploadType,
+readonly bytes: number,
+readonly receivedBytes: number,
+readonly nextIndex: number,
+readonly expiresAt: string,
+readonly sealedAt: string | null,
+readonly consumedAt: string | null,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type UploadType = 'document_body' | 'edit_replacement' | 'report_body';

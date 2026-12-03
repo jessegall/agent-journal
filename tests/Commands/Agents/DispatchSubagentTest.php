@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use Tests\Fixtures\Profiles\TestProposals;
+use App\Profiles\Data\ProfileBase;
+use App\Profiles\Dtos\RefusedGrant;
+use App\Agents\Policies\AgentPolicy;
+use App\Agents\Enums\AccessType;
+use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Actors\ActorReference;
 use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
 use App\Agents\Commands\SetAgentDispatch\SetAgentDispatchCommand;
@@ -71,6 +78,41 @@ final class DispatchSubagentTest extends TestCase
         $this->assertThrows(fn () => $this->journal->runAs('Lead', $this->dispatch()), StartRefused::class);
 
         $this->assertDatabaseMissing('agents', ['name' => 'Reader']);
+    }
+
+    public function test_the_owners_setting_on_lets_an_agent_dispatch_where_its_profile_grants_no_starts(): void
+    {
+        $this->journal->agent('Scout', $this->profileWithoutStarts());
+        $scout = $this->journal->agentCalled('Scout');
+        $this->assertThrows(fn () => $this->journal->runAs('Scout', $this->dispatch()), CommandAdmissionRefused::class);
+
+        $this->journal->asOwner(new SetAgentDispatchCommand($scout->id, DispatchSetting::Journal, true));
+        $dispatched = $this->journal->runAs('Scout', $this->dispatch());
+
+        $this->assertSame($scout->id, Agent::findWithId($dispatched->agentId)->get()->parent_agent_id);
+    }
+
+    public function test_the_setting_on_grants_no_start_outside_a_dispatch(): void
+    {
+        $this->journal->agent('Scout', $this->profileWithoutStarts());
+        $scout = $this->journal->agentCalled('Scout');
+        $this->journal->asOwner(new SetAgentDispatchCommand($scout->id, DispatchSetting::Journal, true));
+        $start = new StartAgentCommand($this->dispatch()->dispatch->start());
+
+        $this->assertThrows(fn () => $this->journal->runAs('Scout', $start), CommandAdmissionRefused::class);
+        $this->assertDatabaseMissing('agents', ['name' => 'Reader']);
+    }
+
+    /**
+     * A writing subagent profile whose grants refuse starting agents, activated, by its key.
+     */
+    private function profileWithoutStarts(): string
+    {
+        $refusal = new RefusedGrant(AgentPolicy::class, AccessType::Create);
+        $profile = TestProposals::profile('no-starts', ProfileBase::writingSubagent(), refusedGrants: [$refusal]);
+        $this->journal->activatedProfile(TestProposals::of($profile));
+
+        return 'no-starts';
     }
 
     private function dispatch(): DispatchSubagentCommand

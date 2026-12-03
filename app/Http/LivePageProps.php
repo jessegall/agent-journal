@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Actors\CurrentUser;
-use App\Actors\Resolvers\CurrentUserResolver;
+use App\Http\Pages\Resolvers\CurrentUserResolver;
 use App\Http\Attributes\Live;
 use App\Http\Contracts\LivePageProps as LivePagePropsContract;
 use App\Http\Dtos\LiveListeners;

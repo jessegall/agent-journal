@@ -10,7 +10,7 @@ use Closure;
 use Domain\Chat\Data\AgentProjectsData;
 use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Http\Requests\ConversationRequest;
-use Domain\Chat\Http\View\NewChatPage;
+use Domain\Chat\Http\Pages\NewChat\NewChatPage;
 use Domain\Chat\Support\AgentProjectsReader;
 use Domain\Chat\Support\ChatDirectory;
 use Domain\Chat\Support\ChatReader;

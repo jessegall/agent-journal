@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Skills;
 
-use App\Http\View\Skills\SkillsPage;
+use App\Http\Pages\Skills\SkillsPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
