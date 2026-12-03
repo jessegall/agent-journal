@@ -12,6 +12,7 @@ import { remove } from "@generated/routes/connections/projects";
 import { remove as removeWorktree } from "@generated/routes/connections/worktrees";
 import ConfirmAction from "@library/ConfirmAction";
 import ProjectWorkspacePicker from "./ProjectWorkspacePicker.vue";
+import HintText from "@library/HintText";
 
 /**
  * One project read beside the list: the agents working in it and the other agents, each page on its own; on a project
@@ -61,7 +62,7 @@ function removeProject(): void {
         </template>
         <TitledSection title="Agents in this project" :level="3" compact>
             <template v-if="assigned.agents.length === 0">
-                <p class="text-small text-text-3">No agent works in this project.</p>
+                <HintText>No agent works in this project.</HintText>
             </template>
             <SettingGroup label="Agents in this project">
                 <template v-for="agent in assigned.agents" :key="agent.id">
@@ -80,7 +81,7 @@ function removeProject(): void {
         <template v-if="reader.hasReadyFolder">
             <TitledSection title="Other agents" :level="3" compact data-project-others>
                 <template v-if="others.agents.length === 0">
-                    <p class="text-small text-text-3">Every agent works in this project.</p>
+                    <HintText>Every agent works in this project.</HintText>
                 </template>
                 <SettingGroup label="Other agents">
                     <template v-for="agent in others.agents" :key="agent.id">

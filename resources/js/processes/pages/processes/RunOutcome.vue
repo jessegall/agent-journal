@@ -6,6 +6,7 @@ import ReadReceipt from "@library/ReadReceipt";
 import { dateTime } from "@library/format";
 import { run as runRoute } from "@generated/routes/processes";
 import type { RunOutcomePage } from "@library/CoreTypes";
+import HintText from "@library/HintText";
 
 /**
  * A run's outcome as its notification shows it: its label, attempt and time, Open full run for a reader who may read
@@ -25,9 +26,9 @@ setLayoutProps({ title: "Run outcome" });
         </PageHeader>
         <div class="space-y-3 px-4 pb-4" data-run-outcome>
             <template v-if="summary">
-                <p class="text-small text-text-3">
+                <HintText>
                     Recorded <time :datetime="summary.completedAt">{{ dateTime(summary.completedAt) }}</time>
-                </p>
+                </HintText>
                 <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
                     <dt class="text-text-3">Outcome</dt>
                     <dd>{{ summary.label }}</dd>

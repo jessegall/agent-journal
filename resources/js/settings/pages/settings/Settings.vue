@@ -22,6 +22,7 @@ import type { ServiceGroup, ServiceRowData, ServicesPageData } from "@generated/
 import { SERVICES_SECTION, serviceState, updateProgress } from "../../services";
 import ServicesReader from "./partials/ServicesReader.vue";
 import RequestLogReader from "./partials/RequestLogReader.vue";
+import ReaderHeader from "@library/ReaderHeader";
 
 /**
  * Settings as a list and a reader: each group a row, On or Off for a switched one, and the chosen group's settings
@@ -204,21 +205,17 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
             <template v-else-if="isRequestLog"><RequestLogReader /></template>
             <template v-else-if="chosen">
                 <section class="space-y-3 p-4" :data-setting-reader="chosen.key">
-                    <header class="flex items-start gap-3">
-                        <div class="flex-1">
-                            <h2 class="text-title font-semibold">{{ chosen.label }}</h2>
-                            <template v-if="chosen.description"
-                                ><p class="text-text-2">{{ chosen.description }}</p></template
-                            >
-                        </div>
-                        <template v-if="chosen.isSwitched">
-                            <Toggle
-                                :model-value="chosen.isOn"
-                                :label="chosen.label"
-                                @update:model-value="(isOn: boolean) => switchGroup(chosen!, isOn)"
-                            />
+                    <ReaderHeader :title="chosen.label" :description="chosen.description">
+                        <template #actions>
+                            <template v-if="chosen.isSwitched">
+                                <Toggle
+                                    :model-value="chosen.isOn"
+                                    :label="chosen.label"
+                                    @update:model-value="(isOn: boolean) => switchGroup(chosen!, isOn)"
+                                />
+                            </template>
                         </template>
-                    </header>
+                    </ReaderHeader>
                     <SettingGroup :label="chosen.label">
                         <template v-for="row in chosen.rows" :key="row.key">
                             <SettingRow :title="row.label" :hint="row.description ?? undefined" :data-setting="row.key">

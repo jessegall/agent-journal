@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import DeliveryStrip from "@library/DeliveryStrip";
+import NotDeliveredMark from "@library/NotDeliveredMark";
 import Button from "@library/Button";
-import Icon from "@library/Icon";
 import type { RecoveryEntry } from "../../../composables/useMessageDrafts";
 
 /**
@@ -24,9 +24,7 @@ const emit = defineEmits<{
             {{ entry.text }}
         </p>
         <DeliveryStrip>
-            <span class="inline-flex items-center gap-1 font-medium text-danger"
-                ><Icon name="alert" :size="12" />Not delivered</span
-            >
+            <NotDeliveredMark />
             <span class="text-border-3">·</span>
             <span class="text-text-3">{{ reason }}</span>
             <Button size="small" variant="ghost" @click="emit('restore', entry.intentKey)">Retry</Button>

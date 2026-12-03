@@ -463,6 +463,17 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
+     * Each agent's newest session, running or ended, by agent id; an agent that never ran has none.
+     *
+     * @param  array<int, int|string>  $ids
+     * @return array<string, self>
+     */
+    public static function findLatestOfAgents(array $ids): array
+    {
+        return self::query()->newestOfEach($ids)->limit(count($ids))->get()->keyBy('agent_id')->all();
+    }
+
+    /**
      * The ids of the agent's own sessions, newest first.
      *
      * @return list<string>
@@ -663,6 +674,19 @@ final class AgentSession extends JournalModel implements ReadableModel
     protected function ofAgents(Builder $query, array|Builder|Closure $ids): void
     {
         $query->whereIn('agent_id', $ids);
+    }
+
+    /**
+     * The newest session of each of the agents: its ids are ULIDs, so the greatest id of an agent is its newest.
+     *
+     * @param  Builder<self>  $query
+     * @param  array<int, int|string>  $ids
+     */
+    #[Scope]
+    protected function newestOfEach(Builder $query, array $ids): void
+    {
+        $newest = self::query()->selectRaw('max(id)')->whereIn('agent_id', $ids)->groupBy('agent_id');
+        $query->whereIn('id', $newest);
     }
 
     /**

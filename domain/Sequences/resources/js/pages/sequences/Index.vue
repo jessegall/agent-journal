@@ -12,6 +12,9 @@ import { edit, index, newMethod as newSequence, sequence as sequenceRoute } from
 import type { SequencesPage } from "@generated/types/sequences";
 import SequenceEditor from "./SequenceEditor.vue";
 import SequenceViews from "./partials/SequenceViews.vue";
+import HintText from "@library/HintText";
+import NumberedStep from "@library/NumberedStep";
+import StepList from "@library/StepList";
 
 /**
  * The sequences, newest first, and beside them the one chosen with its steps, or the editor of a new sequence or of
@@ -90,19 +93,18 @@ function detailOf(row: { stepCount: number; summary: string }): string {
                     <template #actions>
                         <Button :href="edit.url(chosen.id)" variant="bordered" size="small">Edit steps</Button>
                     </template>
-                    <ol class="divide-y divide-border" data-sequence-steps>
+                    <StepList data-sequence-steps>
                         <template v-for="(step, place) in chosen.steps" :key="step.id">
-                            <li class="flex gap-3 py-2">
-                                <span class="text-text-3">{{ place + 1 }}</span>
+                            <NumberedStep :number="place + 1">
                                 <div>
                                     <p>{{ step.title }}</p>
-                                    <p class="text-small text-text-3">
+                                    <HintText>
                                         Runs when {{ step.runsWhen }} · done when {{ step.doneWhen }}
-                                    </p>
+                                    </HintText>
                                 </div>
-                            </li>
+                            </NumberedStep>
                         </template>
-                    </ol>
+                    </StepList>
                 </Reader>
             </template>
             <template v-else>

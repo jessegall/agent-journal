@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PagerStep from "./internal/PagerStep.vue";
+import PagerStep from "./PagerStep.vue";
 
 /**
  * The pager under a paged list: the way to the first, previous, next and last page around the page it is on; a list of

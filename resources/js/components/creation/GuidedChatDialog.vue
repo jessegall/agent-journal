@@ -9,6 +9,7 @@ import type { DraftQuestionData } from "@/generated/types/core";
 import type { DraftedRecordData } from "@/types/generated";
 import { draftFrom, readQuestions } from "./draftRequests";
 import { useGuidedCreation } from "./guidedCreation";
+import HintText from "@library/HintText";
 
 /**
  * The guided way to start a record: the draft producer's questions one at a time with suggested answers and free text,
@@ -140,7 +141,7 @@ function openDraft(): void {
                 <InlineLoading>Reading the questions</InlineLoading>
             </template>
             <template v-else-if="stage === 'asking' && question !== undefined">
-                <p class="text-small text-text-3">Question {{ step + 1 }} of {{ questions.length }}</p>
+                <HintText>Question {{ step + 1 }} of {{ questions.length }}</HintText>
                 <p class="text-text">{{ question.prompt }}</p>
                 <div class="flex flex-wrap gap-2">
                     <template v-for="(suggestion, index) in question.suggestions" :key="suggestion">

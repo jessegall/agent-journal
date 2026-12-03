@@ -6,6 +6,7 @@ import { nextTick, ref, useTemplateRef, watch } from "vue";
 import Button from "@library/Button";
 import StateBadge from "@library/StateBadge";
 import type { PhasePages } from "../../../usePhasePages";
+import HintText from "@library/HintText";
 
 /**
  * A phase's tasks in order, a page at a time, each link opening its task on the task's own page; a waiting task also
@@ -46,7 +47,7 @@ watch(
 <template>
     <Stack gap="tight">
         <template v-if="pages.rows.length === 0 && pages.status === 'shown'">
-            <p class="text-small text-text-3">This phase has no tasks yet.</p>
+            <HintText>This phase has no tasks yet.</HintText>
         </template>
         <ol class="flex flex-col gap-1" :aria-label="`Tasks of ${phaseName}`">
             <template v-for="task in pages.rows" :key="task.number">

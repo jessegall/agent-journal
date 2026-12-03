@@ -13,6 +13,7 @@ import { UPDATER_SERVICE } from "../../../services";
 import ServiceLogPanel from "./ServiceLogPanel.vue";
 import ServiceRows from "./ServiceRows.vue";
 import UpdaterSilentNote from "./UpdaterSilentNote.vue";
+import ReaderHeader from "@library/ReaderHeader";
 
 const props = defineProps<{
     reports: Partial<Record<ServiceGroup, ServicesPageData>>;
@@ -80,17 +81,15 @@ watch(() => props.requestedService, (name) => {
 
 <template>
     <section class="flex h-full min-h-0 flex-col" data-setting-reader="services">
-        <header class="flex shrink-0 items-start gap-3 px-4 pt-4 pb-2">
-            <div class="min-w-0 flex-1">
-                <h2 class="text-title font-semibold">Services</h2>
-                <p class="text-small text-text-2">
-                    The updater reports the engine. Agent containers are read from the agent daemon.
-                </p>
-            </div>
-            <template v-if="lastObserved">
-                <span class="text-small text-text-3 tabular-nums">Reported {{ timeOfDayToTheSecond(lastObserved) }}</span>
+        <ReaderHeader title="Services"
+            description="The updater reports the engine. Agent containers are read from the agent daemon."
+            class="px-4 pt-4 pb-2">
+            <template #actions>
+                <template v-if="lastObserved">
+                    <span class="text-small text-text-3 tabular-nums">Reported {{ timeOfDayToTheSecond(lastObserved) }}</span>
+                </template>
             </template>
-        </header>
+        </ReaderHeader>
         <Tabs
             :model-value="selectedGroup" label="Services" variant="filters" fill
             @update:model-value="chooseGroup"

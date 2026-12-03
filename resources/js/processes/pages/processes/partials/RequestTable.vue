@@ -8,6 +8,7 @@ import Select from "@library/Select";
 import { useListQuery } from "@library/useListQuery";
 import type { ShellRequestsPage } from "@library/CoreTypes";
 import type { RequestList, RequestSort } from "@generated/types/processes";
+import HintText from "@library/HintText";
 
 /**
  * The requests waiting for review: searched by exact operation, filtered by state, ordered by newest or by
@@ -97,7 +98,7 @@ function sortBy(sort: RequestSort): void {
                 </table>
             </div>
         </template>
-        <p class="text-small text-text-3">{{ list.total }} requests</p>
+        <HintText>{{ list.total }} requests</HintText>
         <ListPager :page="list.page" :last-page="list.lastPage" />
         <template v-if="errors.page">
             <p role="alert">{{ errors.page }}</p>

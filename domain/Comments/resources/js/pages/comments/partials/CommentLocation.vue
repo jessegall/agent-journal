@@ -7,6 +7,7 @@ import Button from "@library/Button";
 import { useHostProp } from "@library/hostProp";
 import SwitchItem from "@library/SwitchItem";
 import CommentSource from "./CommentSource.vue";
+import HintText from "@library/HintText";
 
 /**
  * Where one comment leads: a whole-record comment opens its record and shows no text; a text comment shows the
@@ -50,7 +51,7 @@ onMounted(() => {
     <Stack aria-live="polite" as="section">
         <SwitchItem :item="loaded" by="state">
             <template #loading>
-                <p class="text-small text-text-3">Opening the comment's place…</p>
+                <HintText>Opening the comment's place…</HintText>
             </template>
             <template #unavailable="{ item: unavailable }">
                 <p class="text-small text-warn">

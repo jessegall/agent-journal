@@ -13,6 +13,7 @@ import { skillAccess, skill as skillRoute } from "@generated/routes/accounts";
 import type { GivenSkill, ProfileSkills, SkillAccess, SkillRow } from "@library/CoreTypes";
 import ProfileSkillRow from "./ProfileSkillRow.vue";
 import { oneOf } from "./skillWords";
+import HintText from "@library/HintText";
 
 /**
  * A profile's skills (Home v6 step 51): each skill its agents get, as Access or Mandatory, with a cross that takes it
@@ -104,9 +105,9 @@ function giveBack(given: GivenSkill): void {
                 />
             </template>
         </SettingGroup>
-        <p class="text-small text-text-3">
+        <HintText>
             Mandatory: read before it starts. Access: loaded when its work calls for it. Any other skill it cannot load.
-        </p>
+        </HintText>
 
         <Teleport to="body">
             <template v-if="takenAway">

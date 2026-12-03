@@ -3,6 +3,7 @@ import CodeBlock from "@library/CodeBlock";
 import Stack from "@library/Stack";
 import { computed } from "vue";
 import type { TextCommentLocation } from "@generated/types/comments";
+import HintText from "@library/HintText";
 
 /**
  * The source lines a text comment points at, from the version it was left on, numbered as in the whole text, with
@@ -61,11 +62,11 @@ const lines = computed<SourceLine[]>(() => {
 
 <template>
     <Stack as="section">
-        <p class="text-small text-text-3">
+        <HintText>
             Version {{ location.anchor.versionLabel }}, lines {{ location.anchor.firstLine }}–{{
                 location.anchor.lastLine
             }}
-        </p>
+        </HintText>
         <CodeBlock
            ><template v-for="line in lines" :key="line.number"><span class="text-text-3 tabular-nums">{{ String(line.number).padStart(4, ' ') }}  </span><template v-for="(piece, at) in line.pieces" :key="at"><template v-if="piece.marked"><mark>{{ piece.text }}</mark></template><template v-else>{{ piece.text }}</template></template>
 </template></CodeBlock>

@@ -11,6 +11,7 @@ use App\Agents\Enums\AgentPresence;
 use App\Agents\Enums\StatusActionType;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Agents\Models\AgentStartChoice;
 use App\Drivers\DriverService;
 use App\Sessions\Contracts\AgentDirectory as AgentDirectoryContract;
 use App\Sessions\Enums\SessionActivityStatus;
@@ -76,13 +77,48 @@ final readonly class AgentDirectory implements AgentDirectoryContract
     private function optionsOf(EloquentCollection $agents): array
     {
         $sessions = AgentSession::query()->ofAgents($agents->modelKeys())->running()->get()->keyBy('agent_id');
+        $nextStarts = $this->nextStartsOf($agents);
 
-        $options = $agents->map(fn (Agent $agent) => $this->optionOf($agent, $sessions->get($agent->id)));
+        $options = $agents->map(
+            fn (Agent $agent) => $this->optionOf($agent, $sessions->get($agent->id), $nextStarts[$agent->id] ?? null),
+        );
 
         return array_values($options->all());
     }
 
-    private function optionOf(Agent $agent, AgentSession|null $session): HomeAgent
+    /**
+     * The model and effort each agent's next start runs on: the one the owner chose for it, or else its last
+     * session's, which a resume starts like.
+     *
+     * @param  EloquentCollection<int, Agent>  $agents
+     * @return array<string, array{string, string|null}>
+     */
+    private function nextStartsOf(EloquentCollection $agents): array
+    {
+        $ids = $agents->modelKeys();
+        $latestSessions = AgentSession::findLatestOfAgents($ids);
+        $choices = AgentStartChoice::findForAgents($ids);
+
+        $latest = array_map(fn (AgentSession $session) => [
+            $session->model,
+            $session->effort,
+        ], $latestSessions);
+
+        $chosen = array_map(fn (AgentStartChoice $choice) => [
+            $choice->model,
+            $choice->effort,
+        ], $choices);
+
+        return [
+            ...$latest,
+            ...$chosen,
+        ];
+    }
+
+    /**
+     * @param  array{string, string|null}|null  $nextStart  the model and effort the agent's next start runs on
+     */
+    private function optionOf(Agent $agent, AgentSession|null $session, array|null $nextStart): HomeAgent
     {
         $isLive = $session !== null;
         $presence = AgentPresence::of($agent->isRetired(), $isLive);
@@ -123,8 +159,8 @@ final readonly class AgentDirectory implements AgentDirectoryContract
             $status,
             sessionDriver: $sessionDriver,
             sessionDriverLabel: $sessionDriverLabel,
-            sessionModel: $session?->model,
-            sessionEffort: $session?->effort,
+            sessionModel: $session->model ?? $nextStart[0] ?? null,
+            sessionEffort: $session->effort ?? $nextStart[1] ?? null,
         );
     }
 

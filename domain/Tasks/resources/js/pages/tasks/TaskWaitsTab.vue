@@ -13,6 +13,7 @@ import type { TaskWaitActionsData, TaskWaitItemData, TaskWaitsData } from "@gene
 import TaskWaitDialog from "./partials/TaskWaitDialog.vue";
 import { rememberFollowedWait, takeFollowedWait } from "../../openedWaits";
 import { taskStateLook } from "../../taskLooks";
+import HintText from "@library/HintText";
 
 /**
  * A task's waits both ways: Waits for and Holds up, each line naming the other task, its state and whether the wait is
@@ -118,7 +119,7 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
             <InlineLoading>Loading the waits</InlineLoading>
         </template>
         <template v-if="actions?.reason !== undefined">
-            <p class="text-small text-text-3">{{ actions.reason }}</p>
+            <HintText>{{ actions.reason }}</HintText>
         </template>
         <template v-if="actions?.canEdit">
             <div>
@@ -131,7 +132,7 @@ function spoken(direction: "waitsFor" | "holdsUp", item: TaskWaitItemData): stri
             <template v-for="direction in ['waitsFor', 'holdsUp'] as const" :key="direction">
                 <TitledSection :title="direction === 'waitsFor' ? 'Waits for' : 'Holds up'" :level="3" compact :aria-label="direction === 'waitsFor' ? 'Waits for' : 'Holds up'">
                     <template v-if="shown[direction].length === 0">
-                        <p class="text-small text-text-3">None</p>
+                        <HintText>None</HintText>
                     </template>
                     <ul class="flex flex-col gap-1">
                         <template

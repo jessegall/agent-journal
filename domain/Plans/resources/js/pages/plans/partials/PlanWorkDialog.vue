@@ -13,6 +13,8 @@ import { useRecordQuery } from "@library/useRecordQuery";
 import { assignWork, reassignWork } from "@generated/routes/plans";
 import type { PlanWorkPreviewData } from "@generated/types/plans";
 import { useHostProp } from "@library/hostProp";
+import HintText from "@library/HintText";
+import ChoiceFieldset from "@library/ChoiceFieldset";
 
 /**
  * Assigns or reassigns a plan's work in a dialog: the dispatcher chooses an eligible worker, and the preview names the
@@ -94,13 +96,12 @@ function send(): void {
         @close="emit('close')"
     >
         <Stack gap="wide">
-            <fieldset class="flex flex-col gap-1">
-                <legend class="text-small text-text-3">Worker</legend>
+            <ChoiceFieldset legend="Worker">
                 <template v-if="work.recipients.length === 0">
-                    <p class="text-small text-text-3">No worker can take this work now.</p>
+                    <HintText>No worker can take this work now.</HintText>
                 </template>
                 <OptionCards v-model="chosen" label="Worker" :options="recipientOptions" />
-            </fieldset>
+            </ChoiceFieldset>
             <FactList compact>
                 <FactItem term="Scope">{{ scope }}</FactItem>
                 <FactItem term="Held by">{{ holder?.name ?? "Nobody" }}</FactItem>

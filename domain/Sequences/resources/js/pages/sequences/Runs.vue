@@ -12,6 +12,8 @@ import { useListQuery } from "@library/useListQuery";
 import { run as runRoute, runs as runsRoute } from "@generated/routes/sequences";
 import type { SequenceRunRow, SequenceRunsPage } from "@generated/types/sequences";
 import SequenceViews from "./partials/SequenceViews.vue";
+import NumberedStep from "@library/NumberedStep";
+import StepList from "@library/StepList";
 
 /**
  * The sequence runs: a page of the chosen actor's runs beside the run asked for, or that run alone for a caller who
@@ -99,18 +101,18 @@ function runHref(row: SequenceRunRow, follower: string | null, page: number): st
                     <p class="font-mono text-small text-text-3">sequence run {{ run.number }}</p>
                     <h2 class="text-title font-semibold">{{ run.name }}</h2>
                     <p class="text-text-2">State: {{ stateWord(run) }}</p>
-                    <ol class="divide-y divide-border" data-run-steps>
+                    <StepList data-run-steps>
                         <template v-for="(title, index) in run.steps" :key="index">
-                            <li
-                                class="flex items-center gap-3 py-2"
+                            <NumberedStep
+                                :number="index + 1"
+                                class="items-center"
                                 :aria-current="markOf(run, index + 1) === 'Current' ? 'step' : undefined"
                             >
-                                <span class="text-text-3">{{ index + 1 }}</span>
                                 <span class="flex-1">{{ title }}</span>
                                 <span class="text-small text-text-3">{{ markOf(run, index + 1) }}</span>
-                            </li>
+                            </NumberedStep>
                         </template>
-                    </ol>
+                    </StepList>
                 </article>
             </template>
             <template v-else>

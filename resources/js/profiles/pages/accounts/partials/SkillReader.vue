@@ -14,6 +14,7 @@ import { sendPageAction } from "@library/pageActions";
 import { profile as profileRoute, skillAccess, skillOff, skillOn } from "@generated/routes/accounts";
 import type { SkillAccess, SkillProfileAccess, SkillReader } from "@library/CoreTypes";
 import { oneOf } from "./skillWords";
+import HintText from "@library/HintText";
 
 /**
  * The skill read beside the list: where it comes from, its On switch, what each profile gets of it, and its text as
@@ -86,7 +87,7 @@ function choose(profile: SkillProfileAccess, chosen: SkillAccess): void {
 <template>
     <article class="space-y-4 p-4" :data-skill-reader="skill.key">
         <header>
-            <p class="text-small text-text-3">Skill · {{ skill.source }}</p>
+            <HintText>Skill · {{ skill.source }}</HintText>
             <h2 class="mt-1 font-mono text-title font-semibold">{{ skill.key }}</h2>
             <p class="text-text-2">{{ skill.description }}</p>
         </header>

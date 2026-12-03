@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
+use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
@@ -67,6 +69,18 @@ final class AgentListingTest extends TestCase
                 $reviewer->waitsOnYou,
             ],
         );
+    }
+
+    public function test_an_agent_with_no_running_session_shows_the_model_its_next_start_runs_on(): void
+    {
+        $agent = $this->journal->owner()->createAgent('Planner');
+        $ran = AgentSession::findLatestOf($agent->id) ?? $this->fail('No session.');
+        $this->journal->asOwner(new StopAgentCommand($agent->id));
+        $this->journal->actAs('Owner');
+
+        $listed = $this->listed('Planner');
+
+        $this->assertSame([null, $ran->model], [$listed->sessionId, $listed->sessionModel]);
     }
 
     public function test_the_first_page_holds_the_newest_active_agents_and_the_next_follows_it_in_as_many_reads(): void

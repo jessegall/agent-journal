@@ -12,6 +12,7 @@ import { useProjectChoice } from "@library/useProjectChoice";
 import type { SequenceEditorPartData } from "@generated/types/sequences";
 import { canMove, emptyStep, errorsByStep, moveStep, moveTo, oppositeOf, removeStep } from "../../sequenceDraft";
 import type { Direction, FocusAfter } from "../../sequenceDraft";
+import HintText from "@library/HintText";
 
 /**
  * The steps of a sequence definition as an editable list: each row holds Step title, Runs when and Done when, a drag
@@ -134,7 +135,7 @@ function save(): void {
         </template>
         <Field v-model="name" label="Name" :error="errors.name" />
         <template v-if="steps.length === 0">
-            <p class="text-small text-text-3">This sequence has no steps yet.</p>
+            <HintText>This sequence has no steps yet.</HintText>
         </template>
         <ol class="m-0 flex list-none flex-col gap-2 p-0">
             <template v-for="(step, index) in steps" :key="step.id">

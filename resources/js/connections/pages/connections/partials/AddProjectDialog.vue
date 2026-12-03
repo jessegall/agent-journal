@@ -22,6 +22,7 @@ import { cancel as cancelAttempt, confirm as confirmAttempt } from "@generated/r
 import FolderReportLine from "./FolderReportLine.vue";
 import LinkProjectWays from "./LinkProjectWays.vue";
 import { projectWays, type LinkWay } from "./projectWays";
+import HintText from "@library/HintText";
 
 /**
  * Add project, a dialog as on every list page: the ways in on one row. A folder is added by one command run in it,
@@ -198,10 +199,10 @@ function connectFolder(folder: ProjectExportRowData): void {
                             <template #subline><span data-reported-path>{{ attempt.reportedPath }}</span></template>
                         </NameBlock>
                     </Card>
-                    <p class="text-small text-text-3">
+                    <HintText>
                         Confirm the folder and the updater will add it. The agent daemon restarts, so agents may be
                         unavailable for a moment.
-                    </p>
+                    </HintText>
                 </Stack>
             </template>
             <template v-else-if="isWaiting && issued !== null">

@@ -8,6 +8,7 @@ import type { SignInAttemptData, SignInMethodData } from "@generated/types/accou
 import Spinner from "@library/Spinner";
 import ChosenSignIn from "./ChosenSignIn.vue";
 import { completedTitle, endedMessage } from "../../../signIn";
+import HintText from "@library/HintText";
 
 const { driverLabel } = useAppContext();
 
@@ -50,7 +51,7 @@ defineProps<{
                     is saved as a {{ driverLabel(driver) }} account.
                 </OutcomeText>
                 <template v-if="accountIdentity !== null && accountIdentity !== accountName">
-                    <p class="text-small text-text-3">Signed in as {{ accountIdentity }}.</p>
+                    <HintText>Signed in as {{ accountIdentity }}.</HintText>
                 </template>
             </template>
             <template #already_added>

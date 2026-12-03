@@ -11,6 +11,7 @@ import { computed, onBeforeUnmount, reactive, ref, useTemplateRef, watch } from 
 import RequestLogDetail from "./RequestLogDetail.vue";
 import { count, milliseconds, timeOfDayToTheSecond } from "@library/format";
 import { actorLabel, statusTone } from "./requestLog";
+import ReaderHeader from "@library/ReaderHeader";
 
 /**
  * The request log newest first, under one bar of filters. While live it is read again every few seconds; newer rows
@@ -132,15 +133,14 @@ onBeforeUnmount(() => window.clearInterval(timer));
 
 <template>
     <section class="flex h-full min-h-0 flex-col" data-setting-reader="request-log">
-        <header class="flex shrink-0 items-start gap-3 px-4 pt-4 pb-2">
-            <div class="flex-1">
-                <h2 class="text-[15px] font-semibold">Request log</h2>
-                <p class="text-xs text-text-2">Newest first. Secrets are masked and big bodies cut before they are kept.</p>
-            </div>
-            <Button variant="bordered" size="sm" :pressed="isPaused" @click="isPaused = !isPaused">
-                {{ isPaused ? "Go live" : "Pause" }}
-            </Button>
-        </header>
+        <ReaderHeader title="Request log" description="Newest first. Secrets are masked and big bodies cut before they are kept."
+            class="px-4 pt-4 pb-2">
+            <template #actions>
+                <Button variant="bordered" size="sm" :pressed="isPaused" @click="isPaused = !isPaused">
+                    {{ isPaused ? "Go live" : "Pause" }}
+                </Button>
+            </template>
+        </ReaderHeader>
         <div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-4 pb-2">
             <SegmentedControl v-model="filters.statusClass" label="Status" :items="STATUS_CLASSES" />
             <Select v-model="filters.method" :options="METHODS" placeholder="Method" aria-label="Method" />

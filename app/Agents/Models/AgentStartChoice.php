@@ -104,6 +104,17 @@ final class AgentStartChoice extends JournalModel implements ReadableModel
     }
 
     /**
+     * The choices the agents' next starts run on, by agent id; an agent nothing was chosen for has none.
+     *
+     * @param  array<int, int|string>  $ids
+     * @return array<string, self>
+     */
+    public static function findForAgents(array $ids): array
+    {
+        return self::query()->ofAgents($ids)->get()->keyBy('agent_id')->all();
+    }
+
+    /**
      * The account chosen with it and the sign-in revision seen then; none for the driver's default account.
      */
     public function chosenAccount(): ChosenAccount|null
@@ -124,5 +135,15 @@ final class AgentStartChoice extends JournalModel implements ReadableModel
     protected function ofAgent(Builder $query, string $agentId): void
     {
         $query->where('agent_id', $agentId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  array<int, int|string>  $ids
+     */
+    #[Scope]
+    protected function ofAgents(Builder $query, array $ids): void
+    {
+        $query->whereIn('agent_id', $ids);
     }
 }

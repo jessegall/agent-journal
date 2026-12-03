@@ -10,6 +10,7 @@ import SwitchCase from "@/components/library/SwitchCase.vue";
 import { MARK_ALL } from "@/composables/notificationStore";
 import type { NotificationLoadState } from "@/composables/notificationStore";
 import NotificationRow from "./NotificationRow.vue";
+import HintText from "@library/HintText";
 
 /**
  * The signed-in actor's notifications, newest first across read and unread: each row's title as plain text, an
@@ -120,7 +121,7 @@ defineExpose({ focusHeading });
                 <template v-else>
                     <div class="flex items-center justify-between gap-2 px-2">
                         <template v-if="page.unread === 0">
-                            <p class="text-small text-text-3">All caught up</p>
+                            <HintText>All caught up</HintText>
                         </template>
                         <Button
                             size="small"

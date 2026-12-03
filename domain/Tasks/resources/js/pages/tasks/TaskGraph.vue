@@ -15,6 +15,7 @@ import { overlayTarget } from "@library/overlayLayer";
 import TaskGraphCanvas from "./partials/TaskGraphCanvas.vue";
 import { bottlenecksOf, chainOf, diffOf, longestChainOf, maxConcurrencyOf } from "../../taskGraph";
 import { taskStateLook } from "../../taskLooks";
+import HintText from "@library/HintText";
 
 /**
  * A plan's tasks as a graph with an inspector: selecting a node lights its whole chain, Show bottlenecks marks the most
@@ -233,9 +234,9 @@ function undo(): void {
                 <div class="flex flex-col gap-3 @2xl:flex-row" data-compare>
                     <div class="flex min-w-0 flex-1 flex-col gap-2">
                         <h3 class="text-text">Now</h3>
-                        <p class="text-small text-text-3">
+                        <HintText>
                             {{ figuresLine(figures.now) }}
-                        </p>
+                        </HintText>
                         <TaskGraphCanvas
                             label="Now"
                             :nodes="nodes"
@@ -248,9 +249,9 @@ function undo(): void {
                     </div>
                     <div class="flex min-w-0 flex-1 flex-col gap-2">
                         <h3 class="text-text">Suggested</h3>
-                        <p class="text-small text-text-3">
+                        <HintText>
                             {{ figuresLine(figures.suggested) }}
-                        </p>
+                        </HintText>
                         <TaskGraphCanvas
                             label="Suggested"
                             :nodes="nodes"

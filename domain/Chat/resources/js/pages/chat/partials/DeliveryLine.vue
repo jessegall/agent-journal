@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import DeliveryStrip from "@library/DeliveryStrip";
+import NotDeliveredMark from "@library/NotDeliveredMark";
 import Button from "@library/Button";
 import DeliveryTicks from "@library/DeliveryTicks";
-import Icon from "@library/Icon";
 import { computed } from "vue";
 import type { MessageEntryData } from "@generated/types/chat";
 
@@ -35,9 +35,7 @@ const words = computed(
 <template>
     <DeliveryStrip align-end :data-delivery="message.delivery">
         <template v-if="message.delivery === 'failed'">
-            <span class="inline-flex items-center gap-1 font-medium text-danger"
-                ><Icon name="alert" :size="12" />Not delivered</span
-            >
+            <NotDeliveredMark />
             <template v-if="message.deliveryFailure">
                 <span class="text-text-3">{{ message.deliveryFailure }}</span>
             </template>

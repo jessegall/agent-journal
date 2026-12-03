@@ -8,6 +8,7 @@ import type { TextPart } from "@/generated/types/core";
 import Button from "@/components/library/Button.vue";
 import Input from "@/components/library/Input.vue";
 import { describeRange, quoteIn, type TextRangeChoice } from "./textRange";
+import HintText from "@library/HintText";
 
 /**
  * A window of a record's source text at one pinned version, with its real line numbers. The reader selects exact
@@ -112,7 +113,7 @@ function confirm(): void {
 
 <template>
     <Stack aria-label="Source text" as="section">
-        <p class="text-small text-text-3">Version {{ version }}, lines {{ firstLine }}–{{ lastLine }}</p>
+        <HintText>Version {{ version }}, lines {{ firstLine }}–{{ lastLine }}</HintText>
         <template v-if="failure">
             <p class="text-small text-warn">
                 {{ failure }} Choose fewer lines, or comment on the lines instead of a quote.
@@ -139,9 +140,9 @@ function confirm(): void {
             <template v-if="chosen">Chosen: {{ describeRange(chosen) }}.</template>
         </p>
         <template v-if="hasMarkdown">
-            <p class="text-small text-text-3">
+            <HintText>
                 The source holds Markdown marks (such as ** or a link) that the page shows as formatting.
-            </p>
+            </HintText>
         </template>
     </Stack>
 </template>

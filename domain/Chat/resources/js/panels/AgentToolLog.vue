@@ -8,6 +8,7 @@ import { load, LoaderCancelled, webAgentToolCalls } from "@library/loaders";
 import type { AgentToolCallsData } from "@library/CoreTypes";
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
 import ToolCallLine from "../components/toolLog/ToolCallLine.vue";
+import HintText from "@library/HintText";
 
 /**
  * An agent's recent activity beside the chat, or in a side panel: its newest MCP tool calls first, one line each, at
@@ -109,7 +110,7 @@ onBeforeUnmount(() => clearInterval(rereading));
                         data-tool-log-empty
                     >
                         <b class="text-empty font-medium text-text-2">No tool calls yet</b>
-                        <p class="text-small text-text-3">The tools {{ log?.agentName }} calls show here as it works.</p>
+                        <HintText>The tools {{ log?.agentName }} calls show here as it works.</HintText>
                     </div>
                 </template>
                 <template #unreadable>
@@ -119,7 +120,7 @@ onBeforeUnmount(() => clearInterval(rereading));
                         data-tool-log-unreadable
                     >
                         <b class="text-empty font-medium text-text-2">The log could not be read</b>
-                        <p class="text-small text-text-3">The journal did not answer. Nothing was lost.</p>
+                        <HintText>The journal did not answer. Nothing was lost.</HintText>
                         <Button size="small" class="mt-2.5" data-tool-log-retry @click="readAnew">Try again</Button>
                     </div>
                 </template>

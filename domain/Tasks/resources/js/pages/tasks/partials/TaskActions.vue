@@ -6,6 +6,7 @@ import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
 import { block, cancel, finish, start } from "@generated/routes/tasks";
 import type { TaskReaderData } from "@generated/types/tasks";
+import HintText from "@library/HintText";
 
 /**
  * What the reader may do with the task: Start, or why it cannot, Block and Cancel with their reason, and Finish with
@@ -76,7 +77,7 @@ function send(change: Change): void {
             </template>
         </div>
         <template v-if="task.actions.offersStart && !task.actions.canStart && task.actions.startReason">
-            <p class="text-small text-text-3">{{ task.actions.startReason }}</p>
+            <HintText>{{ task.actions.startReason }}</HintText>
         </template>
         <template v-if="asking">
             <form class="flex items-center gap-2" @submit.prevent="send(asking)">

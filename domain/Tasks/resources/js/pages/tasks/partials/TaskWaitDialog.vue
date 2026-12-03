@@ -13,6 +13,8 @@ import { useRecordQuery } from "@library/useRecordQuery";
 import { addWait, removeWait, skipWait } from "@generated/routes/tasks";
 import type { TaskWaitChoiceData } from "@generated/types/tasks";
 import { useHostProp } from "@library/hostProp";
+import HintText from "@library/HintText";
+import ChoiceFieldset from "@library/ChoiceFieldset";
 
 /**
  * One change of a task's waits in a dialog that names the task and the effect: adding a prerequisite found by search,
@@ -129,10 +131,9 @@ function checkTask(): void {
                     />
                     <Button type="submit" variant="bordered" size="small">Find</Button>
                 </form>
-                <fieldset class="flex flex-col gap-1">
-                    <legend class="text-small text-text-3">Prerequisite</legend>
+                <ChoiceFieldset legend="Prerequisite">
                     <template v-if="choices.length === 0">
-                        <p class="text-small text-text-3">Search for the task to wait for.</p>
+                        <HintText>Search for the task to wait for.</HintText>
                     </template>
                     <OptionCards
                         :model-value="chosen === '' ? null : chosen"
@@ -140,7 +141,7 @@ function checkTask(): void {
                         :options="choiceOptions"
                         @update:model-value="chosen = $event ?? ''"
                     />
-                </fieldset>
+                </ChoiceFieldset>
             </template>
             <template v-if="change === 'skip'">
                 <Field label="Reason" v-slot="{ id, describedBy, invalid }">

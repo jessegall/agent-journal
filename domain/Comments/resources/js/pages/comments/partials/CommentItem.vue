@@ -6,6 +6,7 @@ import TextLink from "@library/TextLink";
 import { useAppContext } from "@library/appContext";
 import { dateTime } from "@library/format";
 import { computed } from "vue";
+import HintText from "@library/HintText";
 
 /**
  * One comment in a list: who left it and when, what it is about, and its text. A whole-record comment says so, as the
@@ -28,12 +29,12 @@ const author = computed(() =>
 
 <template>
     <article class="flex flex-col gap-1">
-        <p class="text-small text-text-3">
+        <HintText>
             {{ author }} · <time :datetime="comment.createdAt">{{ dateTime(comment.createdAt) }}</time>
-        </p>
+        </HintText>
         <SwitchItem :item="item" by="type">
             <template #record>
-                <p class="text-small text-text-3">On the whole record</p>
+                <HintText>On the whole record</HintText>
             </template>
             <template #text="{ item: text }">
                 <TextLink class="self-start text-small" @click="$emit('open', comment.id)">
