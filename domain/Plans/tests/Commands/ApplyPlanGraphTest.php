@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Tests\Commands;
+
+use App\Actors\ActorReference;
+use Domain\Plans\Commands\ApplyPlanGraph\ApplyPlanGraphCommand;
+use Domain\Plans\Exceptions\PlanGraphChangeMissing;
+use Domain\Plans\Models\Plan;
+use Domain\Plans\Support\Plan\PlanGraphEditor;
+use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\TestPhase;
+use Domain\Plans\Tests\Fixtures\TestPlan;
+use Domain\Plans\Tests\TestCase;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskWait;
+use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Illuminate\Support\Str;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+
+/**
+ * The planner applies the kept suggestion as one change of the plan's waits; with no suggestion kept, Apply is
+ * refused.
+ */
+#[TestsCommand(ApplyPlanGraphCommand::class)]
+final class ApplyPlanGraphTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    private Plan $plan;
+
+    private Task $design;
+
+    private Task $build;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->journal->installProfiles()->owner();
+        $tasks = $this->journal->fixtures(TaskFixtures::class)->task('Design')->task('Build');
+        $this->design = $tasks->taskCalled('Design');
+        $this->build = $tasks->taskCalled('Build');
+        $this->plan = $this->journal->fixtures(PlanFixtures::class)
+            ->plan('Ship')
+            ->withPlan('Ship', fn (TestPlan $plan) => $plan
+                ->addPhase('Design')->withPhase('Design', fn (TestPhase $phase) => $phase
+                ->place($this->design->assignmentIdentity()))->addPhase('Build'))
+            ->withPhase('Build', fn (TestPhase $phase) => $phase->place($this->build->assignmentIdentity()))
+            ->planCalled('Ship');
+        TaskWait::create($this->build, $this->design, ActorReference::system());
+        $this->journal->asOwnerReading(fn () => $this->app->make(PlanGraphEditor::class)->suggest($this->plan));
+    }
+
+    public function test_the_suggestion_is_applied_once(): void
+    {
+        $this->asOwnerKeyed(new ApplyPlanGraphCommand($this->plan->id));
+
+        $this->assertSame(0, TaskWait::query()->count());
+        $this->assertThrows(
+            fn () => $this->asOwnerKeyed(new ApplyPlanGraphCommand($this->plan->id)),
+            PlanGraphChangeMissing::class,
+        );
+    }
+
+    private function asOwnerKeyed(object $command): mixed
+    {
+        return $this->journal->asOwnerReading(fn () => $this->journal->run($command, strtolower((string) Str::ulid())));
+    }
+}

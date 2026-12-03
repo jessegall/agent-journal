@@ -5,11 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Support\Plan;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Bus\Contracts\CommandBus;
-use Domain\Plans\Dtos\PlanGraphUndo;
-use Domain\Plans\Exceptions\PlanGraphChangeMissing;
 use Domain\Plans\Models\Plan;
-use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Domain\Tasks\Contracts\TaskGraphQuery;
 use Domain\Tasks\Data\TaskGraph;
 use Domain\Tasks\Data\TaskGraphEdge;
@@ -17,8 +13,8 @@ use Domain\Tasks\Data\TaskGraphNode;
 use Domain\Tasks\Dtos\TaskWaitPair;
 
 /**
- * Suggest, Apply and Undo on a plan's graph: a suggestion is asked for and kept, applied as one version-checked change
- * of the waits, and undone by the inverse change at the version the apply left.
+ * Suggestions on a plan's graph: a suggestion is asked for and kept, offered with Apply and Undo, and the difference
+ * between two sets of waits is worked out for the apply.
  */
 final readonly class PlanGraphEditor
 {
@@ -26,7 +22,6 @@ final readonly class PlanGraphEditor
         private TaskGraphQuery $graphs,
         private PlanWaitSuggester $suggester,
         private PlanGraphCache $changes,
-        private CommandBus $commands,
         private CurrentActor $actors,
     ) {}
 
@@ -35,38 +30,6 @@ final readonly class PlanGraphEditor
         $graph = $this->graphs->graphOf($plan->id, $plan->taskIds(), '', '');
 
         $this->changes->keepSuggestion($plan->id, $this->actorId(), $this->suggester->suggestionFor($graph));
-    }
-
-    /**
-     * @throws PlanGraphChangeMissing
-     */
-    public function apply(Plan $plan): void
-    {
-        $suggestion = $this->changes->suggestion($plan->id, $this->actorId())
-            ->getOrThrow(PlanGraphChangeMissing::suggestion());
-
-        $ids = $plan->taskIds();
-        $now = $this->graphs->graphOf($plan->id, $ids, '', '')->edges;
-        $added = $this->pairsOnlyIn($suggestion->edges, $now);
-        $removed = $this->pairsOnlyIn($now, $suggestion->edges);
-
-        $version = $this->commands->run(new ApplyTaskWaitsCommand($ids, $suggestion->baseVersion, $added, $removed));
-
-        $this->changes->keepUndo($plan->id, $this->actorId(), new PlanGraphUndo($version, $removed, $added));
-    }
-
-    /**
-     * @throws PlanGraphChangeMissing
-     */
-    public function undo(Plan $plan): void
-    {
-        $undo = $this->changes->undo($plan->id, $this->actorId())->getOrThrow(PlanGraphChangeMissing::undo());
-
-        $this->commands->run(
-            new ApplyTaskWaitsCommand($plan->taskIds(), $undo->version, $undo->added, $undo->removed),
-        );
-
-        $this->changes->forgetUndo($plan->id, $this->actorId());
     }
 
     /**
@@ -111,7 +74,7 @@ final readonly class PlanGraphEditor
      * @param  list<TaskGraphEdge>  $others
      * @return list<TaskWaitPair>
      */
-    private function pairsOnlyIn(array $edges, array $others): array
+    public function pairsOnlyIn(array $edges, array $others): array
     {
         $present = array_flip(array_map(fn (TaskGraphEdge $edge) => self::waitKeyOf($edge), $others));
 

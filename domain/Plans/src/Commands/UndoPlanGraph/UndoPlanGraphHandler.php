@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Commands\UndoPlanGraph;
+
+use App\Bus\Attributes\AtomicChildren;
+use Domain\Plans\Commands\Support\PlanCommandHandler;
+use Domain\Plans\Exceptions\PlanGraphChangeMissing;
+use Domain\Plans\Models\Plan;
+use Domain\Plans\Support\Plan\PlanGraphCache;
+use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
+use Generator;
+
+/**
+ * Applies the kept inverse change at the version the apply left, then forgets it; a change made meanwhile refuses
+ * the undo and keeps the newer waits.
+ */
+#[AtomicChildren('The change of the waits is the undo.')]
+final readonly class UndoPlanGraphHandler extends PlanCommandHandler
+{
+    public function __construct(private PlanGraphCache $changes) {}
+
+    /**
+     * @return Generator<int, ApplyTaskWaitsCommand, int, null>
+     *
+     * @throws PlanGraphChangeMissing
+     */
+    public function handle(UndoPlanGraphCommand $command): Generator
+    {
+        $plan = Plan::findLockedStructure($command->planId);
+        $actorId = $command->dispatchedBy()->id;
+        $undo = $this->changes->undo($plan->id, $actorId)->getOrThrow(PlanGraphChangeMissing::undo());
+
+        yield new ApplyTaskWaitsCommand($plan->taskIds(), $undo->version, $undo->added, $undo->removed);
+
+        $this->changes->forgetUndo($plan->id, $actorId);
+
+        return null;
+    }
+}

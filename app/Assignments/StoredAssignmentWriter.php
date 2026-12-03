@@ -121,7 +121,7 @@ final readonly class StoredAssignmentWriter implements
         return $this->changed(AssignmentReason::Unassigned, $record, $current, null);
     }
 
-    public function assignUnfinished(AssigneeIdentity $recipient, Closure $records): AssignmentResult
+    public function assignUnfinished(AssigneeIdentity $recipient, AssignmentGroup $records): AssignmentResult
     {
         $this->transaction->assertOpen();
         [$group, $finished] = $this->checkedGroup($records);
@@ -144,12 +144,10 @@ final readonly class StoredAssignmentWriter implements
     public function reassignUnfinished(
         AssignmentReference $expectedRoot,
         AssigneeIdentity $recipient,
-        Closure $records,
+        AssignmentGroup $records,
     ): AssignmentResult {
-        $this->transaction->assertOpen();
-        [$group, $finished] = $this->checkedGroup($records);
+        [$group, $finished] = $this->expectedGroup($records, $expectedRoot);
         $admitted = $this->admission->admitPublic($group->root, $recipient);
-        $this->store->lockExpected($group->root, $expectedRoot);
 
         $change = $this->each(
             $group,
@@ -160,12 +158,10 @@ final readonly class StoredAssignmentWriter implements
         return $this->published(AssignmentReason::Reassigned, $change)->forRequest($admitted->request());
     }
 
-    public function unassignUnfinished(AssignmentReference $expectedRoot, Closure $records): AssignmentResult
+    public function unassignUnfinished(AssignmentReference $expectedRoot, AssignmentGroup $records): AssignmentResult
     {
-        $this->transaction->assertOpen();
         $this->assertCanUnassign();
-        [$group, $finished] = $this->checkedGroup($records);
-        $this->store->lockExpected($group->root, $expectedRoot);
+        [$group, $finished] = $this->expectedGroup($records, $expectedRoot);
 
         $change = $this->each($group, $finished, fn (RecordIdentity $record) => $this->batch->clear($record));
 
@@ -176,12 +172,28 @@ final readonly class StoredAssignmentWriter implements
     }
 
     /**
-     * The owner's group, every record checked, refused when its root is finished.
+     * The owner's group checked, its root locked as the caller saw it held; refused when it is held otherwise now.
      *
-     * @param  Closure(): AssignmentGroup  $records
      * @return array{AssignmentGroup, list<RecordIdentity>}
      */
-    private function checkedGroup(Closure $records): array
+    private function expectedGroup(AssignmentGroup $records, AssignmentReference $expectedRoot): array
+    {
+        $this->transaction->assertOpen();
+        [$group, $finished] = $this->checkedGroup($records);
+        $this->store->lockExpected($group->root, $expectedRoot);
+
+        return [
+            $group,
+            $finished,
+        ];
+    }
+
+    /**
+     * The owner's group, every record checked, refused when its root is finished.
+     *
+     * @return array{AssignmentGroup, list<RecordIdentity>}
+     */
+    private function checkedGroup(AssignmentGroup $records): array
     {
         [$group, $finished] = $this->batch->checkedGroup($records);
 

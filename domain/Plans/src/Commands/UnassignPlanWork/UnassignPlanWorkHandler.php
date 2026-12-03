@@ -21,6 +21,8 @@ final readonly class UnassignPlanWorkHandler extends PlanCommandHandler
 
     public function handle(UnassignPlanWorkCommand $command): AssignmentResult
     {
-        return $this->writer->unassignUnfinished($command->expectedRoot, fn () => $this->groups->for($command->root));
+        $group = $this->groups->for($command->root);
+
+        return $this->writer->unassignUnfinished($command->expectedRoot, $group);
     }
 }

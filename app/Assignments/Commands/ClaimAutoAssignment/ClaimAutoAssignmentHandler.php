@@ -11,19 +11,24 @@ use App\Assignments\AutoAssignmentOutcome;
 use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
 use App\Assignments\Contracts\AssignedWorkQuery;
 use App\Assignments\Contracts\AssignmentProviders;
-use App\Assignments\Contracts\AutoAssignmentWriter;
 use App\Bus\Contracts\CommandHandler;
+use App\Records\Models\AutoAssignment;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\AutoAssignmentFact;
 use App\Support\Data\RecordIdentity;
+use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
+/**
+ * Under the locked configuration, picks one candidate the agent may hold while it has room, assigns it, and records
+ * the serve only when the assignment changed.
+ */
 final readonly class ClaimAutoAssignmentHandler implements CommandHandler
 {
     public function __construct(
         private CleanupAdmission $cleanup,
-        private AutoAssignmentWriter $writer,
+        private ServerClock $clock,
         private AutoAssignmentAvailability $availability,
         private AssignmentProviders $providers,
         private AssignedWorkQuery $work,
@@ -36,8 +41,20 @@ final readonly class ClaimAutoAssignmentHandler implements CommandHandler
     public function handle(ClaimAutoAssignmentCommand $command): Generator
     {
         $this->cleanup->assertCleanupGranted(AssignRecordForCleanupCommand::FILL_SCOPE);
+        $locked = AutoAssignment::findLockedFor($command->key);
 
-        return yield from $this->writer->claim($command->key, $this->claim(...));
+        if ($locked->isEmpty() || ! $locked->get()->enabled) {
+            return AutoAssignmentOutcome::off();
+        }
+
+        $assignment = $locked->get();
+        $outcome = yield from $this->claim($assignment->toFact());
+
+        if ($outcome->isAssigned()) {
+            $assignment->markServedAt($this->clock->now());
+        }
+
+        return $outcome;
     }
 
     /**

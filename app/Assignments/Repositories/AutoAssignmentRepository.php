@@ -7,13 +7,11 @@ namespace App\Assignments\Repositories;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\AutoAssignmentChange;
-use App\Assignments\AutoAssignmentOutcome;
 use App\Assignments\AutoAssignmentStatuses;
 use App\Assignments\AutoAssignmentView;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\Contracts\AutoAssignmentRepository as AutoAssignmentRepositoryContract;
-use App\Assignments\Contracts\AutoAssignmentWriter;
 use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AutoAssignmentMissing;
 use App\Assignments\Exceptions\AutoAssignmentRevisionChanged;
@@ -22,9 +20,6 @@ use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
 use App\Support\IdListPage;
-use App\Support\Time\Contracts\ServerClock;
-use Closure;
-use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -33,14 +28,13 @@ use PhpOption\Some;
  * The auto-assignments kept in their table: read by key or by page, and changed only inside the bus's repeatable-read
  * transaction against the revision the caller read.
  */
-final readonly class AutoAssignmentRepository implements AutoAssignmentRepositoryContract, AutoAssignmentWriter
+final readonly class AutoAssignmentRepository implements AutoAssignmentRepositoryContract
 {
     public function __construct(
         private AssignmentTransaction $transaction,
         private CurrentActor $actors,
         private AutoAssignmentAccess $access,
         private AutoAssignmentStatuses $statuses,
-        private ServerClock $clock,
     ) {}
 
     public function forActor(AutoAssignmentKey $key): Option
@@ -122,25 +116,6 @@ final readonly class AutoAssignmentRepository implements AutoAssignmentRepositor
         $changed = $row->configure(false, $row->pool, $row->size);
 
         return new AutoAssignmentChange($changed, $row->configuration_revision);
-    }
-
-    public function claim(AutoAssignmentKey $key, Closure $claim): Generator
-    {
-        $this->transaction->assertOpen();
-        $row = AutoAssignment::findLockedFor($key);
-
-        if ($row->isEmpty() || ! $row->get()->enabled) {
-            return AutoAssignmentOutcome::off();
-        }
-
-        $assignment = $row->get();
-        $outcome = yield from $claim($assignment->toFact());
-
-        if ($outcome->isAssigned()) {
-            $assignment->markServedAt($this->clock->now());
-        }
-
-        return $outcome;
     }
 
     /**

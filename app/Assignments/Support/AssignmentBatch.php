@@ -13,7 +13,6 @@ use App\Assignments\Storage\AssignmentStorage;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
-use Closure;
 
 /**
  * The steps of a batch command over a group its owner collected: check every record with its owner, learn which are
@@ -27,15 +26,13 @@ final readonly class AssignmentBatch
     ) {}
 
     /**
-     * Runs the owner's database-only collection, checks every record under a key-share lock and returns the group
-     * with the records whose work is finished.
+     * Checks every record of the owner's group under a key-share lock and returns the group with the records whose
+     * work is finished.
      *
-     * @param  Closure(): AssignmentGroup  $records
      * @return array{AssignmentGroup, list<RecordIdentity>}
      */
-    public function checkedGroup(Closure $records): array
+    public function checkedGroup(AssignmentGroup $group): array
     {
-        $group = $records();
         $byType = [];
 
         foreach ($group->records as $record) {

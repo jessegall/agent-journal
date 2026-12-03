@@ -21,10 +21,12 @@ final readonly class ReassignPlanWorkHandler extends PlanCommandHandler
 
     public function handle(ReassignPlanWorkCommand $command): AssignmentResult
     {
+        $group = $this->groups->for($command->root);
+
         return $this->writer->reassignUnfinished(
             $command->expectedRoot,
             $command->recipient,
-            fn () => $this->groups->for($command->root),
+            $group,
         );
     }
 }

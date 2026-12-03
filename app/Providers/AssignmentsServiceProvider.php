@@ -26,7 +26,6 @@ use App\Assignments\Contracts\AssignmentTransaction as AssignmentTransactionCont
 use App\Assignments\Contracts\AssignmentWriter;
 use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\Contracts\AutoAssignmentRepository as AutoAssignmentRepositoryContract;
-use App\Assignments\Contracts\AutoAssignmentWriter;
 use App\Assignments\Contracts\CleanupAssignmentWriter;
 use App\Assignments\Contracts\ResponsibilityWriter as ResponsibilityWriterContract;
 use App\Assignments\DenyAllAutoAssignmentAccess;
@@ -71,7 +70,6 @@ final class AssignmentsServiceProvider extends ServiceProvider
         $this->app->scoped(AssignmentQueryContract::class, AssignmentQuery::class);
         $this->app->scoped(AssignedWorkResolverContract::class, AssignedWorkQuery::class);
         $this->app->scoped(AutoAssignmentRepositoryContract::class, AutoAssignmentRepository::class);
-        $this->app->alias(AutoAssignmentRepository::class, AutoAssignmentWriter::class);
         $this->app->scoped(AssignmentRoom::class);
         $this->app->scoped(AutoAssignmentRepository::class);
     }

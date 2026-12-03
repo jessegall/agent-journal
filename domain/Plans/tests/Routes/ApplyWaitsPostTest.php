@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Routes;
 
+use Domain\Plans\Commands\ApplyPlanGraph\ApplyPlanGraphCommand;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
-use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -33,7 +33,7 @@ final class ApplyWaitsPostTest extends GuardedRouteEntryTestCase
 
         return RouteCall::as(Caller::User)
             ->parameters(['plan' => $plan->number])
-            ->reply(ApplyTaskWaitsCommand::class, 'graph-2')
-            ->expects(ApplyTaskWaitsCommand::class);
+            ->reply(ApplyPlanGraphCommand::class, null)
+            ->expects(ApplyPlanGraphCommand::class, ['planId' => $plan->id]);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Assignments\AssignmentGroup;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Assignments\Contracts\AssignmentWriter;
 use App\Assignments\StoredAssignmentWriter;
@@ -11,7 +12,6 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
-use Closure;
 
 /**
  * Core's assignment writer with the repeatable-read transaction the command bus gives it in the application, for the
@@ -39,7 +39,7 @@ final readonly class AssignmentWriterInTransaction implements AssignmentWriter
         return $this->transaction->run(fn () => $this->writer->unassign($record, $expected));
     }
 
-    public function assignUnfinished(AssigneeIdentity $recipient, Closure $records): AssignmentResult
+    public function assignUnfinished(AssigneeIdentity $recipient, AssignmentGroup $records): AssignmentResult
     {
         return $this->transaction->run(fn () => $this->writer->assignUnfinished($recipient, $records));
     }
@@ -47,12 +47,12 @@ final readonly class AssignmentWriterInTransaction implements AssignmentWriter
     public function reassignUnfinished(
         AssignmentReference $expectedRoot,
         AssigneeIdentity $recipient,
-        Closure $records,
+        AssignmentGroup $records,
     ): AssignmentResult {
         return $this->transaction->run(fn () => $this->writer->reassignUnfinished($expectedRoot, $recipient, $records));
     }
 
-    public function unassignUnfinished(AssignmentReference $expectedRoot, Closure $records): AssignmentResult
+    public function unassignUnfinished(AssignmentReference $expectedRoot, AssignmentGroup $records): AssignmentResult
     {
         return $this->transaction->run(fn () => $this->writer->unassignUnfinished($expectedRoot, $records));
     }

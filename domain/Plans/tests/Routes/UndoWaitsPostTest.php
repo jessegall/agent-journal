@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Routes;
 
+use Domain\Plans\Commands\UndoPlanGraph\UndoPlanGraphCommand;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
-use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -29,13 +29,11 @@ final class UndoWaitsPostTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $plan = $journal->owner()->fixtures(PlanFixtures::class)->createPlan('Release');
-        $graph = $journal->service(PlanGraphEditor::class);
-        $graph->suggest($plan);
-        $journal->keyed(fn () => $graph->apply($plan));
+        $journal->service(PlanGraphEditor::class)->suggest($plan);
 
         return RouteCall::as(Caller::User)
             ->parameters(['plan' => $plan->number])
-            ->reply(ApplyTaskWaitsCommand::class, 'graph-3')
-            ->expects(ApplyTaskWaitsCommand::class);
+            ->reply(UndoPlanGraphCommand::class, null)
+            ->expects(UndoPlanGraphCommand::class, ['planId' => $plan->id]);
     }
 }

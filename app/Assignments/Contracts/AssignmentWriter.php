@@ -14,7 +14,6 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
-use Closure;
 
 /**
  * The one way to change who is responsible for a record. The admitted owner and a main agent may give work to any
@@ -52,22 +51,14 @@ interface AssignmentWriter
      * Gives a root record and every unfinished record its owner collects under it to the recipient. The root must be
      * unheld or held by the recipient; finished records are skipped and a finished root is refused. The collection
      * runs again when the transaction does, so it only touches the database.
-     *
-     * @param  Closure(): AssignmentGroup  $records
      */
-    public function assignUnfinished(AssigneeIdentity $recipient, Closure $records): AssignmentResult;
+    public function assignUnfinished(AssigneeIdentity $recipient, AssignmentGroup $records): AssignmentResult;
 
-    /**
-     * @param  Closure(): AssignmentGroup  $records
-     */
     public function reassignUnfinished(
         AssignmentReference $expectedRoot,
         AssigneeIdentity $recipient,
-        Closure $records,
+        AssignmentGroup $records,
     ): AssignmentResult;
 
-    /**
-     * @param  Closure(): AssignmentGroup  $records
-     */
-    public function unassignUnfinished(AssignmentReference $expectedRoot, Closure $records): AssignmentResult;
+    public function unassignUnfinished(AssignmentReference $expectedRoot, AssignmentGroup $records): AssignmentResult;
 }
