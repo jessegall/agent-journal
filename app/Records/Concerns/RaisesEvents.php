@@ -32,12 +32,8 @@ trait RaisesEvents
      */
     public static function bootRaisesEvents(): void
     {
-        $capture = static fn (Model&EventSource $row) => Container::getInstance()
-            ->make(RowCapture::class)
-            ->persisted($row);
-
-        static::saved($capture);
-        static::deleted($capture);
+        static::saved(self::capturePersistedRow(...));
+        static::deleted(self::capturePersistedRow(...));
     }
 
     /**
@@ -86,5 +82,10 @@ trait RaisesEvents
         }
 
         throw RowWriteRefused::for(static::class);
+    }
+
+    private static function capturePersistedRow(Model&EventSource $row): void
+    {
+        Container::getInstance()->make(RowCapture::class)->persisted($row);
     }
 }

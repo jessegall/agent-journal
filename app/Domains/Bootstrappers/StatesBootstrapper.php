@@ -26,23 +26,10 @@ final readonly class StatesBootstrapper implements DomainBootstrapper
 
     public function __invoke(DomainEntry $domain): void
     {
-        $availability = static fn (): DomainAvailability => ContainerInstance::getInstance()->make(
-            DomainAvailability::class,
+        $this->events->listen(
+            StateTypesRequested::class,
+            fn (StateTypesRequested $event) => $this->registerStates($domain, $event),
         );
-
-        $this->events->listen(StateTypesRequested::class, function (
-            StateTypesRequested $event,
-        ) use ($domain, $availability): void {
-            $switchable = $this->container->make(DomainRegistry::class)->has($domain->name);
-
-            foreach ($domain->states() as $stateClass) {
-                $type = RegisteredStateType::of($stateClass);
-
-                $event->registry->register(
-                    $this->switchableType($switchable, $type, $availability, $domain),
-                );
-            }
-        });
     }
 
     /**
@@ -59,5 +46,27 @@ final readonly class StatesBootstrapper implements DomainBootstrapper
         }
 
         return $type->switchedBy(fn (): bool => $availability()->isEnabled($domain->name));
+    }
+
+    /**
+     * Registers the domain's states for the request, each switched off with its domain when the domain is switchable.
+     */
+    private function registerStates(DomainEntry $domain, StateTypesRequested $event): void
+    {
+        $switchable = $this->container->make(DomainRegistry::class)->has($domain->name);
+
+        foreach ($domain->states() as $stateClass) {
+            $type = RegisteredStateType::of($stateClass);
+
+            $event->registry->register($this->switchableType($switchable, $type, self::availability(...), $domain));
+        }
+    }
+
+    /**
+     * Which domains are switched on, read when a state asks, never kept.
+     */
+    private static function availability(): DomainAvailability
+    {
+        return ContainerInstance::getInstance()->make(DomainAvailability::class);
     }
 }

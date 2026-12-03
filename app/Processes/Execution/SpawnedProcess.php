@@ -105,13 +105,6 @@ final class SpawnedProcess
             2 => '',
         ];
 
-        $emitOutput = function (int $descriptor, int $atLeast) use (&$gathered, $onOutput): void {
-            if ($gathered[$descriptor] !== '' && strlen($gathered[$descriptor]) >= $atLeast) {
-                $onOutput($descriptor === 1 ? OutputStream::Stdout : OutputStream::Stderr, $gathered[$descriptor]);
-                $gathered[$descriptor] = '';
-            }
-        };
-
         while ($streams !== [] && ! $stop->isRequested()) {
             $read = array_values($streams);
             $write = null;
@@ -125,7 +118,8 @@ final class SpawnedProcess
             foreach ($streams as $descriptor => $stream) {
                 $bytes = fread($stream, 1_048_576);
                 $gathered[$descriptor] .= $bytes === false ? '' : $bytes;
-                $emitOutput($descriptor, $ready === 0 || feof($stream) ? 1 : self::EXCERPT_BYTE_LIMIT);
+                $atLeast = $ready === 0 || feof($stream) ? 1 : self::EXCERPT_BYTE_LIMIT;
+                $gathered = self::emitted($gathered, $descriptor, $atLeast, $onOutput);
 
                 if (feof($stream)) {
                     fclose($stream);
@@ -137,15 +131,15 @@ final class SpawnedProcess
 
             if ($deadline !== null && $streams !== [] && microtime(true) > $deadline) {
                 array_map(fclose(...), $streams);
-                $emitOutput(1, 1);
-                $emitOutput(2, 1);
+                $gathered = self::emitted($gathered, 1, 1, $onOutput);
+                $gathered = self::emitted($gathered, 2, 1, $onOutput);
 
                 return false;
             }
         }
 
-        $emitOutput(1, 1);
-        $emitOutput(2, 1);
+        $gathered = self::emitted($gathered, 1, 1, $onOutput);
+        $gathered = self::emitted($gathered, 2, 1, $onOutput);
 
         return $streams === [];
     }
@@ -294,5 +288,25 @@ final class SpawnedProcess
         }
 
         return microtime(true) + $seconds;
+    }
+
+    /**
+     * Hands the gathered output of the stream on once it reaches the size, and gives back what is still gathered.
+     *
+     * @param  array<int, string>  $gathered
+     * @param  callable(OutputStream, string): void  $onOutput
+     * @return array<int, string>
+     */
+    private static function emitted(array $gathered, int $descriptor, int $atLeast, callable $onOutput): array
+    {
+        if ($gathered[$descriptor] === '' || strlen($gathered[$descriptor]) < $atLeast) {
+            return $gathered;
+        }
+
+        $stream = $descriptor === 1 ? OutputStream::Stdout : OutputStream::Stderr;
+        $onOutput($stream, $gathered[$descriptor]);
+        $gathered[$descriptor] = '';
+
+        return $gathered;
     }
 }

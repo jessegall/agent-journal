@@ -9,6 +9,7 @@ use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Models\EngineFrameTime;
 use App\Bus\CommandEntrance;
+use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
 use App\States\Engine\Dtos\TickCandidate;
@@ -123,12 +124,7 @@ final readonly class TickDelivery
 
             foreach ($commands->all() as $command) {
                 $locks = WorkLockSet::for($candidate->occurrence, $command);
-                $run = fn () => $this->commands->run($command);
-
-                $this->origins->runWith(
-                    $locks,
-                    fn () => $this->entrance->through(CommandEntry::Application, $run),
-                );
+                $this->origins->runWith($locks, fn () => $this->runAsApplication($command));
             }
 
             return true;
@@ -234,5 +230,13 @@ final readonly class TickDelivery
         }
 
         return new Some($candidate);
+    }
+
+    /**
+     * @param  Command<mixed>  $command
+     */
+    private function runAsApplication(Command $command): mixed
+    {
+        return $this->entrance->through(CommandEntry::Application, fn () => $this->commands->run($command));
     }
 }

@@ -37,9 +37,13 @@ final readonly class DraftCloser
      */
     public function closeOwn(DraftTarget $target): CloseResult
     {
-        $requireEditor = fn (DocumentDraft $draft) => $this->assertDraftEditor($draft, $this->editors);
-
-        return $this->closeTarget($target, $requireEditor, CloseCause::Author, null, null);
+        return $this->closeTarget(
+            $target,
+            fn (DocumentDraft $draft) => $this->assertDraftEditor($draft, $this->editors),
+            CloseCause::Author,
+            null,
+            null,
+        );
     }
 
     /**

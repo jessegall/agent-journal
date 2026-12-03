@@ -133,13 +133,22 @@ final readonly class StoredOutput implements StoredOutputContract
      */
     public function preview(string $bytes): string
     {
-        $escape = fn (array $byte) => sprintf('\x%02X', ord($byte[0]));
-        $escaped = (string) preg_replace_callback('/[\x00-\x08\x0B-\x1F\x7F]/', $escape, $bytes);
+        $escaped = (string) preg_replace_callback('/[\x00-\x08\x0B-\x1F\x7F]/', self::escapedByte(...), $bytes);
 
         if (! mb_check_encoding($escaped, 'UTF-8')) {
-            $escaped = (string) preg_replace_callback('/[\x80-\xFF]/', $escape, $escaped);
+            $escaped = (string) preg_replace_callback('/[\x80-\xFF]/', self::escapedByte(...), $escaped);
         }
 
         return mb_substr($escaped, 0, self::PREVIEW_CHARACTER_LIMIT);
+    }
+
+    /**
+     * A matched byte written as its hex escape, such as \x1B.
+     *
+     * @param  array<int, string>  $byte
+     */
+    private static function escapedByte(array $byte): string
+    {
+        return sprintf('\x%02X', ord($byte[0]));
     }
 }

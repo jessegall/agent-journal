@@ -7,6 +7,7 @@ namespace App\Projects\Jobs;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
 use App\Projects\Commands\SettleProjectFolder\SettleProjectFolderCommand;
+use App\Projects\Data\ProjectFolderReceiptData;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Models\ProjectFolder;
@@ -33,18 +34,10 @@ final class PrepareProjectFolder implements ShouldQueueAfterCommit
         $folder = ProjectFolder::query()->findOrFail($this->folderId);
         $source = $exports->find($folder->export_id)->get()->daemonPath;
 
-        $run = fn (ProjectFolderOperationType $type) => $manager->run(
-            $type,
-            $source,
-            $folder->id,
-            $folder->operation_id,
-            $folder->generation,
-        );
-
         try {
-            $receipt = $run(ProjectFolderOperationType::Prepare);
+            $receipt = self::operation($manager, ProjectFolderOperationType::Prepare, $source, $folder);
         } catch (ProjectFolderReceiptMissing) {
-            $receipt = $run(ProjectFolderOperationType::Inspect);
+            $receipt = self::operation($manager, ProjectFolderOperationType::Inspect, $source, $folder);
         }
 
         $commands->runAsJournal(
@@ -52,5 +45,14 @@ final class PrepareProjectFolder implements ShouldQueueAfterCommit
             'folder preparation',
             new SettleProjectFolderCommand($receipt),
         );
+    }
+
+    private static function operation(
+        ProjectFolderService $manager,
+        ProjectFolderOperationType $type,
+        string $source,
+        ProjectFolder $folder,
+    ): ProjectFolderReceiptData {
+        return $manager->run($type, $source, $folder->id, $folder->operation_id, $folder->generation);
     }
 }

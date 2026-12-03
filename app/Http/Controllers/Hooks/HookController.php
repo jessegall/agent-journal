@@ -66,14 +66,9 @@ final readonly class HookController
             $call = $adapter->callFor($hookInput, $access->hookIdentity());
             $capabilities = $adapter->capabilities();
 
-            $answer = function (HookInput $input, Closure $render) use (
-                $machine,
-                $capabilities,
-            ) {
-                return $machine->answer($input, $capabilities, $this->deadline, $render);
-            };
-
-            $reply = $call->replyWith($answer);
+            $reply = $call->replyWith(
+                fn (HookInput $input, Closure $render) => $machine->answer($input, $capabilities, $this->deadline, $render),
+            );
         } catch (UnsupportedHook|UnreadablePayload $refused) {
             return $this->failure($refused->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);
         } catch (HookIdentityExpired|HookDigestChanged|ConversationIncompatible $conflict) {

@@ -40,13 +40,7 @@ final readonly class GitRules
             ShellClass::Delete,
         );
 
-        $revisions = fn (string ...$flags) => ArgumentGrammar::operands(
-            OperandType::Revision,
-        )->repeating()->endingOptionsAtDoubleDash()->acceptingNumericOptions()->withOptions(
-            ...$this->flags(...$flags),
-        );
-
-        $withOptions = $revisions(
+        $withOptions = $this->revisionOperands(
             '-s',
             '--short',
             '-b',
@@ -70,7 +64,7 @@ final readonly class GitRules
             ),
             $this->rule(
                 ['log'],
-                $revisions(
+                $this->revisionOperands(
                     '--oneline',
                     '--graph',
                     '--all',
@@ -104,7 +98,7 @@ final readonly class GitRules
             ),
             $this->rule(
                 ['show'],
-                $revisions(
+                $this->revisionOperands(
                     '--stat',
                     '--name-only',
                     '--name-status',
@@ -117,7 +111,7 @@ final readonly class GitRules
             ),
             $this->rule(
                 ['diff'],
-                $revisions(
+                $this->revisionOperands(
                     '--stat',
                     '--shortstat',
                     '--name-only',
@@ -137,12 +131,12 @@ final readonly class GitRules
             ),
             $this->rule(
                 ['blame'],
-                $revisions('-w', '-e', '-s', '--porcelain')->withOptions(...$this->valued('-L')),
+                $this->revisionOperands('-w', '-e', '-s', '--porcelain')->withOptions(...$this->valued('-L')),
                 $read,
             ),
             $this->rule(
                 ['ls-files'],
-                $revisions(
+                $this->revisionOperands(
                     '-m',
                     '-o',
                     '-d',
@@ -159,7 +153,7 @@ final readonly class GitRules
             ),
             $this->rule(
                 ['rev-parse'],
-                $revisions(
+                $this->revisionOperands(
                     '--abbrev-ref',
                     '--short',
                     '--show-toplevel',
@@ -259,7 +253,7 @@ final readonly class GitRules
                 $read,
             ),
             $this->rule(['stash', 'list'], ArgumentGrammar::none(), $read),
-            $this->rule(['stash', 'show'], $revisions('-p', '--stat'), $read),
+            $this->rule(['stash', 'show'], $this->revisionOperands('-p', '--stat'), $read),
             $this->rule(['worktree', 'list'], ArgumentGrammar::options(['--porcelain']), $read),
             $this->rule(
                 ['add'],
@@ -303,7 +297,7 @@ final readonly class GitRules
             ...array_map(
                 fn (string $subcommand) => $this->rule(
                     [$subcommand],
-                    $revisions(
+                    $this->revisionOperands(
                         '-b',
                         '-B',
                         '-c',
@@ -342,7 +336,7 @@ final readonly class GitRules
             ...array_map(
                 fn (string $subcommand) => $this->rule(
                     ['stash', $subcommand],
-                    $revisions(
+                    $this->revisionOperands(
                         '-u',
                         '--include-untracked',
                         '-k',
@@ -385,7 +379,7 @@ final readonly class GitRules
             ),
             $this->rule(
                 ['fetch'],
-                $revisions(
+                $this->revisionOperands(
                     '--all',
                     '--prune',
                     '-p',
@@ -401,7 +395,7 @@ final readonly class GitRules
             $this->namedRule(
                 'push',
                 ['push'],
-                $revisions(
+                $this->revisionOperands(
                     '-f',
                     '--force',
                     '--force-with-lease',
@@ -429,7 +423,7 @@ final readonly class GitRules
             ),
             $this->rule(
                 ['pull'],
-                $revisions('--rebase', '--no-rebase', '--ff-only', '--no-edit', '-q', '--quiet', '--all', '--prune'),
+                $this->revisionOperands('--rebase', '--no-rebase', '--ff-only', '--no-edit', '-q', '--quiet', '--all', '--prune'),
                 $remoteChange,
             ),
             $this->rule(
@@ -504,5 +498,17 @@ final readonly class GitRules
     private function valued(string ...$names): array
     {
         return array_values(array_map(fn (string $name) => OptionGrammar::valued(OperandType::Text, $name), $names));
+    }
+
+    /**
+     * The grammar of revision operands, repeating, ending options at --, taking numeric options and these flags.
+     */
+    private function revisionOperands(string ...$flags): ArgumentGrammar
+    {
+        return ArgumentGrammar::operands(OperandType::Revision)
+            ->repeating()
+            ->endingOptionsAtDoubleDash()
+            ->acceptingNumericOptions()
+            ->withOptions(...$this->flags(...$flags));
     }
 }

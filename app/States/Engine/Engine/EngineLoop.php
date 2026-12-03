@@ -117,12 +117,7 @@ final class EngineLoop
         $event = new EngineTicked(CarbonImmutable::now(), ElapsedTime::between($previousPassStart, $start));
 
         try {
-            $pass = function () use ($event, $start): void {
-                $this->events->dispatch($event);
-                $this->container->make(TickDelivery::class)->deliver($start);
-            };
-
-            $this->loopTimeout->within($this->settings->loopTimeoutSeconds, fn () => $this->pass->run($pass));
+            $this->loopTimeout->within($this->settings->loopTimeoutSeconds, fn () => $this->runTick($event, $start));
         } catch (Throwable $failure) {
             $this->log->error('Engine pass failed', ['exception' => $failure]);
         }
@@ -133,5 +128,19 @@ final class EngineLoop
         ]);
 
         return $start;
+    }
+
+    /**
+     * One pass of the engine: the tick reaches the listening states, then their answers are delivered.
+     */
+    private function runTick(EngineTicked $event, int $start): void
+    {
+        $this->pass->run(fn () => $this->deliverTick($event, $start));
+    }
+
+    private function deliverTick(EngineTicked $event, int $start): void
+    {
+        $this->events->dispatch($event);
+        $this->container->make(TickDelivery::class)->deliver($start);
     }
 }

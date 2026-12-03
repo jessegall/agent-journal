@@ -74,12 +74,8 @@ final readonly class StateEventOriginGuard
             return false;
         }
 
-        $answered = fn (StateMethod $method) => $origin->listenerResult->matches(
-            new SelectedStateMethod($settled, $method),
-        );
-
         return $this->methods->methodFor($settled->state::class, $origin->dispatch->event)
-            ->map($answered)
+            ->map(fn (StateMethod $method) => $origin->listenerResult->matches(new SelectedStateMethod($settled, $method)))
             ->getOrElse(false);
     }
 }

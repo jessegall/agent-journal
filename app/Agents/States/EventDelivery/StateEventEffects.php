@@ -95,16 +95,13 @@ final readonly class StateEventEffects
      */
     private function withCaller(StateEventAudience $audience, Closure $work): mixed
     {
-        $run = fn () => $this->inCallerSession($audience, $work);
-
         if ($audience->engineFrame->isEmpty()) {
-            return $run();
+            return $this->inCallerSession($audience, $work);
         }
 
-        return $this->engine->withinFrameGrant(
-            $audience->engineFrame->get(),
-            fn () => $this->entrance->through(CommandEntry::Application, $run),
-        );
+        $frame = $audience->engineFrame->get();
+
+        return $this->engine->withinFrameGrant($frame, fn () => $this->asApplicationCaller($audience, $work));
     }
 
     private function audience(StateEventOrigin $origin): StateEventAudience
@@ -137,5 +134,16 @@ final readonly class StateEventEffects
             $audience->authority,
             fn () => $this->session->within($audience->session, $work),
         );
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function asApplicationCaller(StateEventAudience $audience, Closure $work): mixed
+    {
+        return $this->entrance->through(CommandEntry::Application, fn () => $this->inCallerSession($audience, $work));
     }
 }

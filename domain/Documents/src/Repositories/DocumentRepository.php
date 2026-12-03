@@ -37,7 +37,6 @@ final readonly class DocumentRepository implements DocumentResolverContract
         $size = $filters->pageSize()->rows;
         $searched = $filters->revisions ? 'revisions' : 'currentRevision';
         $words = $filters->searchWords();
-        $matching = fn (Builder|HasOneOrMany $revisions) => self::closedMatching($revisions, $words->get());
 
         $matches = $this->matching($filters);
 
@@ -49,7 +48,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
             )
             ->when(
                 $filters->searches() && $filters->revisions,
-                fn (Builder $query) => $query->with(['revisions' => $matching]),
+                fn (Builder $query) => self::withMatchedRevisions($query, $words->get()),
             )
             ->when(
                 $filters->after !== null,
@@ -79,12 +78,11 @@ final readonly class DocumentRepository implements DocumentResolverContract
     private function matching(DocumentFilters $filters): Builder
     {
         $words = $filters->searchWords();
-        $matching = fn (Builder|HasOneOrMany $revisions) => self::closedMatching($revisions, $words->get());
 
         return Document::query()->sharedPublished()->inAttention($filters->attention->state())
             ->when(
                 $filters->searches() && $filters->revisions,
-                fn (Builder $query) => $query->whereHas('revisions', $matching),
+                fn (Builder $query) => self::whereRevisionMatches($query, $words->get()),
             )
             ->when(
                 $filters->searches() && ! $filters->revisions,
@@ -213,5 +211,25 @@ final readonly class DocumentRepository implements DocumentResolverContract
         $words = $filters->searchWords()->get();
 
         return $page->map(fn (Document $document) => $document->searchResult($words, $searched));
+    }
+
+    /**
+     * The documents with only their closed revisions that hold the words loaded.
+     *
+     * @param  Builder<Document>  $documents
+     */
+    private static function withMatchedRevisions(Builder $documents, string $words): void
+    {
+        $documents->with(['revisions' => fn (HasOneOrMany $revisions) => self::closedMatching($revisions, $words)]);
+    }
+
+    /**
+     * The documents with a closed revision that holds the words.
+     *
+     * @param  Builder<Document>  $documents
+     */
+    private static function whereRevisionMatches(Builder $documents, string $words): void
+    {
+        $documents->whereHas('revisions', fn (Builder $revisions) => self::closedMatching($revisions, $words));
     }
 }

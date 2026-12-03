@@ -61,17 +61,12 @@ final readonly class ChildCommands
      */
     public function declareGuarded(Command $command, Closure $check): ChildCommand
     {
-        $dispatch = function (Command $child) use ($check): mixed {
-            $reply = $this->guarded->guardedReply($child, $check);
-
-            if ($reply->status !== CommandOriginStatus::Eligible) {
-                throw DroppedAnswerOrigin::forStatus($reply->status);
-            }
-
-            return $reply->value;
-        };
-
-        return new ChildCommand($command, $this->scopeNow(), $dispatch, $this);
+        return new ChildCommand(
+            $command,
+            $this->scopeNow(),
+            fn (Command $child): mixed => $this->guardedValue($child, $check),
+            $this,
+        );
     }
 
     /**
@@ -149,5 +144,22 @@ final readonly class ChildCommands
             $engineFrame,
             $this->entrance->opened(),
         );
+    }
+
+    /**
+     * The child's result when its origin is still eligible; a dropped origin throws.
+     *
+     * @param  Command<mixed>  $child
+     * @param  Closure(): CommandOriginStatus  $check
+     */
+    private function guardedValue(Command $child, Closure $check): mixed
+    {
+        $reply = $this->guarded->guardedReply($child, $check);
+
+        if ($reply->status !== CommandOriginStatus::Eligible) {
+            throw DroppedAnswerOrigin::forStatus($reply->status);
+        }
+
+        return $reply->value;
     }
 }

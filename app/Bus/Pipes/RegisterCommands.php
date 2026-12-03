@@ -73,20 +73,27 @@ final readonly class RegisterCommands implements Pipe
 
         $applying = array_values($middleware);
 
-        $position = array_flip(array_keys($applying));
+        $ranks = [];
 
-        // Stage first, then the owner's place, then the declaration's place, as one whole number to sort by.
-        $rank = static fn (RegisteredMiddleware $entry) => (
-            $entry->runsIn(MiddlewareStage::BeforeTransaction) ? 0 : 1_000_000_000
-        )
-            + $order[$entry->owner] * 100_000
-            + $position[array_search($entry, $applying, true)];
+        foreach ($applying as $index => $entry) {
+            $ranks[$index] = self::rankOf($entry, $order, $index);
+        }
 
-        usort(
-            $applying,
-            static fn (RegisteredMiddleware $one, RegisteredMiddleware $other) => $rank($one) <=> $rank($other),
-        );
+        asort($ranks);
 
-        return $applying;
+        return array_map(fn (int $index) => $applying[$index], array_keys($ranks));
+    }
+
+    /**
+     * Where the middleware runs among the others: its stage first, then its owner's place, then its declaration's
+     * place, as one whole number to sort by.
+     *
+     * @param  array<string, int>  $order
+     */
+    private static function rankOf(RegisteredMiddleware $entry, array $order, int $index): int
+    {
+        $stage = $entry->runsIn(MiddlewareStage::BeforeTransaction) ? 0 : 1_000_000_000;
+
+        return $stage + $order[$entry->owner] * 100_000 + $index;
     }
 }

@@ -45,9 +45,7 @@ final readonly class RunStateCommand implements Listener
             throw StateAnswerRefused::notApplicationCommand($command::class);
         }
 
-        $run = fn () => $this->admittedRun($answered, $command);
-
-        $status = $this->status($command, $answered, $run);
+        $status = $this->status($command, $answered, fn () => $this->admittedRun($answered, $command));
 
         if ($status !== CommandOriginStatus::Eligible) {
             $this->log->info('A command a state answered with was skipped.', [
@@ -97,7 +95,7 @@ final readonly class RunStateCommand implements Listener
         return $this->admission->admit(
             $answered->target->sessionId,
             $this->deadline,
-            fn () => $this->bus->runGuarded($command, fn () => self::targetStatus($answered)),
+            fn () => $this->guardedRun($command, $answered),
         );
     }
 
@@ -111,5 +109,13 @@ final readonly class RunStateCommand implements Listener
         }
 
         return CommandOriginStatus::Eligible;
+    }
+
+    /**
+     * @param  Command<mixed>  $command
+     */
+    private function guardedRun(Command $command, StateCommandAnswered $answered): CommandOriginStatus
+    {
+        return $this->bus->runGuarded($command, fn () => self::targetStatus($answered));
     }
 }

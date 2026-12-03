@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use Tests\Architecture\Support\NestedClosureScan;
 use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * No closure is kept in a local variable and no closure holds another: each is a private method, passed on as a
@@ -14,6 +15,12 @@ use Tests\Support\ScanCache\ScanCache;
 final class NestedClosuresTest extends TestCase
 {
     private const string FIXTURE = 'tests/Fixtures/NestedClosures';
+
+    #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
+    public function test_no_closure_of_the_project_is_kept_nested_or_a_looping_side_of_a_condition(): void
+    {
+        $this->assertNoResults($this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));
+    }
 
     public function test_a_kept_a_nested_and_a_looping_closure_are_listed_and_a_method_passed_on_and_one_level_are_not(): void
     {

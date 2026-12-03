@@ -48,11 +48,10 @@ final readonly class ProblemConsoleRead
     public function summary(ActorReference $owner): ProblemSummaryData
     {
         $this->assertOwner();
-        $open = fn () => Problem::query()->active()->open()->shownTo($owner);
 
         $counts = [
-            'errors' => $open()->ofSeverity(ProblemSeverity::Error)->count(),
-            'warnings' => $open()->ofSeverity(ProblemSeverity::Warning)->count(),
+            'errors' => $this->openShownTo($owner)->ofSeverity(ProblemSeverity::Error)->count(),
+            'warnings' => $this->openShownTo($owner)->ofSeverity(ProblemSeverity::Warning)->count(),
             'cleared' => Problem::query()->closedAs(ProblemStatus::Cleared)->count(),
             'fixed' => Problem::query()->closedAs(ProblemStatus::Fixed)->count(),
             'ignored' => Problem::query()->active()->hiddenFrom($owner)->count(),
@@ -188,37 +187,9 @@ final readonly class ProblemConsoleRead
 
         $isHelpAvailable = $this->conversation->isAvailable();
 
-        $row = function (Problem $problem) use ($names, $read, $isHelpAvailable): ProblemRowData {
-            $observation = $problem->observation;
-            $recipient = $problem->recipient();
-            $inbox = $problem->inbox_id;
+        $rows = $problems->map(fn (Problem $problem) => $this->rowOf($problem, $names, $read, $isHelpAvailable));
 
-            return ProblemRowData::from([
-                'id' => $problem->id,
-                'version' => $problem->version,
-                'severity' => $observation->severity,
-                'status' => $problem->status,
-                'source' => $observation->source,
-                'since' => $problem->since->utc()->toIso8601ZuluString(),
-                'title' => $observation->title,
-                'reason' => $observation->reason,
-                'advice' => $observation->advice,
-                'command' => $observation->command,
-                'closedAt' => $problem->closed_at?->utc()->toIso8601ZuluString(),
-                'closedReason' => $problem->closed_reason,
-                'recipient' => $this->recipient($recipient, $names),
-                'conversationUrl' => $this->conversationUrl($inbox),
-                'hasHelp' => $isHelpAvailable && $problem->active_key !== null,
-                'isRecipientRead' => $recipient !== null && in_array(
-                    "{$problem->message_id}|{$recipient->actorType()}|{$recipient->actorId()}",
-                    $read,
-                    true,
-                ),
-                'repairResult' => $problem->status === ProblemStatus::Fixed ? $problem->closed_reason : null,
-            ]);
-        };
-
-        return array_values($problems->map($row)->all());
+        return array_values($rows->all());
     }
 
     /**
@@ -279,5 +250,47 @@ final readonly class ProblemConsoleRead
         }
 
         return $rows->shownTo($owner);
+    }
+
+    /**
+     * @param  array<int, string>  $read
+     */
+    private function rowOf(Problem $problem, ActorNames $names, array $read, bool $isHelpAvailable): ProblemRowData
+    {
+        $observation = $problem->observation;
+        $recipient = $problem->recipient();
+        $inbox = $problem->inbox_id;
+
+        return ProblemRowData::from([
+            'id' => $problem->id,
+            'version' => $problem->version,
+            'severity' => $observation->severity,
+            'status' => $problem->status,
+            'source' => $observation->source,
+            'since' => $problem->since->utc()->toIso8601ZuluString(),
+            'title' => $observation->title,
+            'reason' => $observation->reason,
+            'advice' => $observation->advice,
+            'command' => $observation->command,
+            'closedAt' => $problem->closed_at?->utc()->toIso8601ZuluString(),
+            'closedReason' => $problem->closed_reason,
+            'recipient' => $this->recipient($recipient, $names),
+            'conversationUrl' => $this->conversationUrl($inbox),
+            'hasHelp' => $isHelpAvailable && $problem->active_key !== null,
+            'isRecipientRead' => $recipient !== null && in_array(
+                "{$problem->message_id}|{$recipient->actorType()}|{$recipient->actorId()}",
+                $read,
+                true,
+            ),
+            'repairResult' => $problem->status === ProblemStatus::Fixed ? $problem->closed_reason : null,
+        ]);
+    }
+
+    /**
+     * @return Builder<Problem>
+     */
+    private function openShownTo(ActorReference $owner): Builder
+    {
+        return Problem::query()->active()->open()->shownTo($owner);
     }
 }

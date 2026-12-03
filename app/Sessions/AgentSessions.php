@@ -15,6 +15,7 @@ use App\Profiles\Models\ProfileRevision;
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\StartProfilePin;
 use App\Sessions\Data\FrozenWorkspace;
+use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Dtos\SubagentJobBinding;
 use App\Sessions\Exceptions\AgentBusy;
 use App\Sessions\Exceptions\AgentNotAvailable;
@@ -98,39 +99,45 @@ final readonly class AgentSessions
         $pin = new StartProfilePin($profile->key, $revision->revision);
         $policy = $revision->start_policy->freeze($profile->key, $revision->revision);
 
-        $open = function () use (
+        return $this->lockForStart(
             $agent,
-            $driver,
-            $accountId,
-            $model,
-            $effort,
-            $pin,
-            $policy,
-            $jobBinding,
-        ): AgentSession {
-            $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin, $jobBinding);
-
-            $workspace = FrozenWorkspace::ofAgent($agent);
-            $grants = AgentProjectGrant::resolveFrozenOfAgent($agent);
-
-            SessionPolicy::create(
-                $session,
-                $workspace,
-                $policy,
-                $agent->project_revision,
-                $grants,
-            );
-
-            $agent->adoptRuntime($session);
-
-            return $session;
-        };
-
-        return $this->lockForStart($agent, $open);
+            fn (): AgentSession => $this->opened($agent, $driver, $accountId, $model, $effort, $pin, $policy, $jobBinding),
+        );
     }
 
     public function end(AgentSession $session): void
     {
         $session->endAt(CarbonImmutable::now());
+    }
+
+    /**
+     * Opens the session, freezes its workspace and policy beside it, and makes it the agent's current one.
+     */
+    private function opened(
+        Agent $agent,
+        string $driver,
+        string $accountId,
+        string $model,
+        string $effort,
+        StartProfilePin $pin,
+        StartPolicy $policy,
+        SubagentJobBinding|null $jobBinding,
+    ): AgentSession {
+        $session = AgentSession::create($agent, $driver, $accountId, $model, $effort, $pin, $jobBinding);
+
+        $workspace = FrozenWorkspace::ofAgent($agent);
+        $grants = AgentProjectGrant::resolveFrozenOfAgent($agent);
+
+        SessionPolicy::create(
+            $session,
+            $workspace,
+            $policy,
+            $agent->project_revision,
+            $grants,
+        );
+
+        $agent->adoptRuntime($session);
+
+        return $session;
     }
 }

@@ -179,18 +179,12 @@ final readonly class MiddlewareRunner
             $this->actors->hasActor() ? $this->actors->actor() : null,
         );
 
-        $inside = fn (CommandCall $current, Closure $handler) => $this->through(
-            [...$this->core(CommandFrame::INSIDE), ...$this->module($name, MiddlewareStage::InsideTransaction)],
-            $current,
-            $handler,
-        );
-
         $steps = [
             ...$this->core(CommandFrame::FIRST),
             fn (CommandCall $current, Closure $next) => $this->ifAvailable($owner, $name, $current, $next),
             fn (CommandCall $current, Closure $next) => $this->beforeTransaction($name, $current, $next),
             $this->container->make(CommandFrame::TRANSACTION),
-            $inside,
+            fn (CommandCall $current, Closure $handler) => $this->insideTransaction($name, $current, $handler),
         ];
 
         return $this->through(
@@ -198,5 +192,20 @@ final readonly class MiddlewareRunner
             $call,
             fn (CommandCall $current) => $this->authorize($current, $next),
         );
+    }
+
+    /**
+     * The command run through Core's and the modules' middleware that belongs inside its transaction.
+     *
+     * @param  class-string  $name
+     */
+    private function insideTransaction(string $name, CommandCall $current, Closure $handler): mixed
+    {
+        $steps = [
+            ...$this->core(CommandFrame::INSIDE),
+            ...$this->module($name, MiddlewareStage::InsideTransaction),
+        ];
+
+        return $this->through($steps, $current, $handler);
     }
 }

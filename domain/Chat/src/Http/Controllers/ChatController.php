@@ -69,8 +69,9 @@ final readonly class ChatController
      */
     private function chat(ConversationRequest $request): LiveProp|Closure
     {
-        $read = fn () => $this->reader->fill($request, ChatWindowData::build())->finish();
-
-        return $this->live->value($read, new Live(Live::AGENT_ACTIVITY));
+        return $this->live->value(
+            fn () => $this->reader->fill($request, ChatWindowData::build())->finish(),
+            new Live(Live::AGENT_ACTIVITY),
+        );
     }
 }

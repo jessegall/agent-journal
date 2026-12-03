@@ -461,38 +461,40 @@ final class Files implements FilesContract
     private function readJsonFresh(FilePath $file): array
     {
         $stat = FileStat::of($file, $this->confinement->resolved($file));
-        $loader = fn () => $this->loaded($file, $stat, null);
-        $parser = fn (string $bytes) => $this->decoded($file, $bytes);
 
         if ($file->place->isPrivate()) {
-            return $parser($this->contents->fresh($stat, $loader));
+            $bytes = $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, null));
+
+            return $this->decoded($file, $bytes);
         }
 
-        return $this->contents->decoded($stat, $parser, $loader);
+        return $this->contents->decoded(
+            $stat,
+            fn (string $bytes) => $this->decoded($file, $bytes),
+            fn () => $this->loaded($file, $stat, null),
+        );
     }
 
     private function digestFresh(FilePath $file): string
     {
         $stat = FileStat::of($file, $this->confinement->resolved($file));
-        $hasher = fn () => $this->hashed($file, $stat);
 
         if ($file->place->isPrivate()) {
-            return $this->contents->fresh($stat, $hasher);
+            return $this->contents->fresh($stat, fn () => $this->hashed($file, $stat));
         }
 
-        return $this->contents->digest($stat, $hasher);
+        return $this->contents->digest($stat, fn () => $this->hashed($file, $stat));
     }
 
     private function readFresh(FilePath $file): string
     {
         $stat = FileStat::of($file, $this->confinement->resolved($file));
-        $loader = fn () => $this->loaded($file, $stat, null);
 
         if ($file->place->isPrivate()) {
-            return $this->contents->fresh($stat, $loader);
+            return $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, null));
         }
 
-        return $this->contents->kept($stat, $loader);
+        return $this->contents->kept($stat, fn () => $this->loaded($file, $stat, null));
     }
 
     private function readAtMostFresh(FilePath $file, int $bytes): string

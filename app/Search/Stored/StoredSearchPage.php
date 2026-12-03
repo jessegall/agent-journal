@@ -32,14 +32,15 @@ final class StoredSearchPage extends Data
      */
     public static function fromAnswer(SearchAnswer $answer): self
     {
-        $stored = fn (EmittedHit $hit) => StoredSearchHit::fromBufferedHit(
-            new BufferedHit($hit->identity(), $hit->score),
-        );
-
         return self::from([
             'status' => $answer->status,
-            'hits' => array_map($stored, $answer->hits),
+            'hits' => array_map(self::storedHit(...), $answer->hits),
             'narrower' => $answer->narrowerScopes,
         ]);
+    }
+
+    private static function storedHit(EmittedHit $hit): StoredSearchHit
+    {
+        return StoredSearchHit::fromBufferedHit(new BufferedHit($hit->identity(), $hit->score));
     }
 }

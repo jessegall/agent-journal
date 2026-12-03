@@ -147,15 +147,11 @@ final readonly class NavigationIndexBuilder
             $groupPositions[$root->group()] = min($groupPositions[$root->group()] ?? PHP_INT_MAX, $root->position());
         }
 
-        $order = fn (NavigationCandidate $root) => [
-            ! $root->isHome(),
-            $groupPositions[$root->group()],
-            $root->group(),
-            $root->position(),
-            $root->key(),
-        ];
-
-        usort($roots, fn (NavigationCandidate $one, NavigationCandidate $other) => $order($one) <=> $order($other));
+        usort(
+            $roots,
+            fn (NavigationCandidate $one, NavigationCandidate $other) => self::orderOf($one, $groupPositions)
+                <=> self::orderOf($other, $groupPositions),
+        );
 
         return $roots;
     }
@@ -196,5 +192,22 @@ final readonly class NavigationIndexBuilder
         $keys = array_map(fn (RegisteredNavigation $root) => $root->keys(), $this->declarations->navigation());
 
         return array_merge([], ...$keys);
+    }
+
+    /**
+     * Where a root goes: home first, then by its group's place, its group, its own place and its key.
+     *
+     * @param  array<string, int>  $groupPositions
+     * @return list<bool|int|string>
+     */
+    private static function orderOf(NavigationCandidate $root, array $groupPositions): array
+    {
+        return [
+            ! $root->isHome(),
+            $groupPositions[$root->group()],
+            $root->group(),
+            $root->position(),
+            $root->key(),
+        ];
     }
 }
