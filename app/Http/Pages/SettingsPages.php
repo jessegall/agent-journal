@@ -6,6 +6,8 @@ namespace App\Http\Pages;
 
 use App\Http\Loaders\Settings\RequestLogEntryLoader;
 use App\Http\Loaders\Settings\RequestLogPageLoader;
+use App\Http\Loaders\Settings\ServiceLogLoader;
+use App\Http\Loaders\Settings\ServicesLoader;
 use App\Http\Navigation\Contracts\LoaderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
@@ -18,6 +20,12 @@ use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
 use App\Http\Requests\Log\Data\RequestLogRowData;
 use App\Http\Requests\Log\Resources\RequestLogEntryData;
+use App\Http\Requests\Services\Data\ServiceLogData;
+use App\Http\Requests\Services\Data\ServiceLogInput;
+use App\Http\Requests\Services\Data\ServiceRowData;
+use App\Http\Requests\Services\Data\ServicesInput;
+use App\Http\Requests\Services\Data\ServicesPageData;
+use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Records\Contracts\TypeProvider;
 use App\Settings\Data\BooleanValueData;
 use App\Settings\Data\DecimalConstraintsData;
@@ -99,6 +107,12 @@ final class SettingsPages implements LoaderProvider, NavigationProvider, TypePro
             RequestLogPageData::class,
             RequestLogPageInput::class,
             RequestLogRowData::class,
+            ServiceGroup::class,
+            ServiceLogData::class,
+            ServiceLogInput::class,
+            ServiceRowData::class,
+            ServicesInput::class,
+            ServicesPageData::class,
         ];
     }
 
@@ -110,6 +124,8 @@ final class SettingsPages implements LoaderProvider, NavigationProvider, TypePro
         return [
             Loader::make('request-log', RequestLogPageLoader::class)->visibleWhen(SettingsOwnerCheck::class),
             Loader::make('request-log-entry', RequestLogEntryLoader::class)->visibleWhen(SettingsOwnerCheck::class),
+            Loader::make('services', ServicesLoader::class)->visibleWhen(SettingsOwnerCheck::class),
+            Loader::make('service-log', ServiceLogLoader::class)->visibleWhen(SettingsOwnerCheck::class),
         ];
     }
 

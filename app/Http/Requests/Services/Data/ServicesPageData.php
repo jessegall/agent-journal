@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Services\Data;
+
+use App\Http\Requests\Services\Enums\ServiceGroup;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One tab of the Services page: the engine's services as the updater last observed them, and when, or the agent
+ * daemon's containers; unavailable when no updater observes the installation or the daemon cannot be reached.
+ */
+#[TypeScript]
+final class ServicesPageData extends Data
+{
+    /**
+     * @param  list<ServiceRowData>  $rows
+     */
+    public function __construct(
+        public readonly ServiceGroup $group,
+        public readonly bool $isAvailable,
+        public readonly string|null $observedAt,
+        #[DataCollectionOf(ServiceRowData::class)]
+        public readonly array $rows,
+    ) {}
+}

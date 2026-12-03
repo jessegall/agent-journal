@@ -21,7 +21,10 @@ use App\Projects\ProjectDirectory;
 use App\Projects\ProjectJoinValidator;
 use App\Projects\ProjectRowLabel;
 use App\Projects\Resolvers\ListedProjectsResolver;
+use App\Projects\Support\ProjectExportAttemptRetention;
 use App\Providers\Concerns\LoadsCoreRoutes;
+use Carbon\CarbonImmutable;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -41,6 +44,13 @@ final class ConnectionsServiceProvider extends ServiceProvider
         $this->app->bind(ProjectRowLabelContract::class, ProjectRowLabel::class);
         $this->app->bind(AgentProjects::class, AgentProjectService::class);
         $this->app->bind(ProjectDestinationContract::class, ProjectDestination::class);
+        $this->callAfterResolving(Schedule::class, $this->scheduleAttemptPruning(...));
+    }
+
+    private function scheduleAttemptPruning(Schedule $schedule): void
+    {
+        $schedule->call(fn (ProjectExportAttemptRetention $pruning) => $pruning->prune(CarbonImmutable::now()))
+            ->everyMinute();
     }
 
     public function boot(PolicyCatalogue $policies): void

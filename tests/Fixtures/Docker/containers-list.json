@@ -1,0 +1,50 @@
+[
+  {
+    "Id": "1111111111111111111111111111111111111111111111111111111111111111",
+    "Names": [
+      "/journal-agent-01m8xc7sdtaaaaaaaaaaaaaaaa-01m8xczz0bbbbbbbbbbbbbbbbb"
+    ],
+    "Image": "journal-agent-claude",
+    "ImageID": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "Command": "journal-agent",
+    "Created": 1796283039,
+    "Ports": [],
+    "Labels": {
+      "journal.session": "01m8xfakevalue000000000000",
+      "journal.turn": "01m8xfakevalue000000000000"
+    },
+    "State": "running",
+    "Status": "Up 4 minutes",
+    "HostConfig": {
+      "NetworkMode": "bridge"
+    },
+    "NetworkSettings": {
+      "Networks": {}
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "2222222222222222222222222222222222222222222222222222222222222222",
+    "Names": [
+      "/journal-agent-01m8xc7sdtaaaaaaaaaaaaaaaa-01m8xc8474cccccccccccccccc"
+    ],
+    "Image": "journal-agent-claude",
+    "ImageID": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "Command": "journal-agent",
+    "Created": 1796282261,
+    "Ports": [],
+    "Labels": {
+      "journal.session": "01m8xfakevalue000000000001",
+      "journal.turn": "01m8xfakevalue000000000001"
+    },
+    "State": "exited",
+    "Status": "Exited (0) 5 hours ago",
+    "HostConfig": {
+      "NetworkMode": "bridge"
+    },
+    "NetworkSettings": {
+      "Networks": {}
+    },
+    "Mounts": []
+  }
+]

@@ -94,13 +94,17 @@ final class RecordRequestsTest extends TestCase
         $this->assertGreaterThan(0, $entry->queries_run);
     }
 
-    public function test_the_secret_in_an_install_or_share_path_is_masked(): void
+    public function test_the_secret_in_an_install_share_or_folder_script_path_is_masked(): void
     {
         $this->get('/install/invite-code-1');
         $this->get('/s/share-token-1/page');
+        $this->get('/Kx3mQ9vT2pL7wR4nY8bF1cH6jD0sA5gE2uZ9qW3tV7k.sh');
 
         $paths = RequestLogEntry::query()->orderBy('id')->pluck('path')->all();
-        $this->assertSame(['/install/'.RequestMask::MASKED, '/s/'.RequestMask::MASKED.'/page'], $paths);
+        $this->assertSame(
+            ['/install/'.RequestMask::MASKED, '/s/'.RequestMask::MASKED.'/page', '/'.RequestMask::MASKED.'.sh'],
+            $paths,
+        );
     }
 
     /**

@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Services\Data;
+
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A service's last log lines, at most the line limit; no text when the journal holds no log for it.
+ */
+#[TypeScript]
+final class ServiceLogData extends Data
+{
+    public function __construct(
+        public readonly string|null $text,
+        public readonly int $lineLimit,
+    ) {}
+}

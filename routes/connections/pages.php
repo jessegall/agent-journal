@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Connections\CancelProjectExportAttemptController;
 use App\Http\Controllers\Connections\ConfirmProjectExportAttemptController;
 use App\Http\Controllers\Connections\ConnectProjectFolderController;
+use App\Http\Controllers\Connections\FolderReportScriptController;
 use App\Http\Controllers\Connections\GiveProjectToAgentController;
 use App\Http\Controllers\Connections\IssueProjectExportAttemptController;
 use App\Http\Controllers\Connections\ProjectsController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Connections\RemoveProjectController;
 use App\Http\Controllers\Connections\RemoveProjectWorktreeController;
 use App\Http\Navigation\DeclaredPages;
 use App\Projects\ConnectionsOwnerCheck;
+use App\Projects\Support\FolderReportCode;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
@@ -46,6 +48,12 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('connections.worktrees.remove')
         ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
 });
+
+// A folder's one line fetches its script by its one-time code, the only name it is served under.
+Route::get('{code}.sh', FolderReportScriptController::class)
+    ->where('code', FolderReportCode::PATTERN)
+    ->name('connections.projects.folder-script')
+    ->middleware('throttle:30,1');
 
 // A folder's script reports with its one-time code alone: no session, cookie or CSRF token, and a tight limit.
 Route::post('connections/projects/folder-reports', RecordProjectExportPathController::class)

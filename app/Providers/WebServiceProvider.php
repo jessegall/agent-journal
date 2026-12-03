@@ -253,7 +253,7 @@ final class WebServiceProvider extends ServiceProvider
     private function installationFaults(): InstallationFaults
     {
         $files = $this->app->make(Files::class);
-        $path = FilePath::in(Place::Project, 'storage/installation/faults.json');
+        $path = FilePath::in(Place::Project, (string) config('journal.installation.faults'));
         $logger = $this->app->make(LoggerInterface::class);
 
         return new InstallationFaults($files, $path, $logger);

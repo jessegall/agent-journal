@@ -299,6 +299,22 @@ return [
         CodexDriver::class,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | What the updater observes
+    |--------------------------------------------------------------------------
+    |
+    | The updater runs beside the journal and sees the machine's Docker: each round its
+    | repair pass writes every service's state, and the update writes each service's
+    | last log lines, for the Services page.
+    |
+    */
+
+    'installation' => [
+        'faults' => 'storage/installation/faults.json',
+        'service_logs' => 'storage/installation/service-logs',
+    ],
+
     'docker' => [
         /*
         |--------------------------------------------------------------------------

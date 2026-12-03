@@ -16,7 +16,7 @@ const emit = defineEmits<{ cancel: [] }>();
 
 const isShown = ref(false);
 const copyNotice = ref<string | null>(null);
-const shownLine = computed(() => (isShown.value ? props.codeLine : props.codeLine.replace(/Bearer [^"]+/, "Bearer ••••••")));
+const shownLine = computed(() => (isShown.value ? props.codeLine : props.codeLine.replace(/\/[^/\s]+\.sh /, "/••••••.sh ")));
 const expiryTime = computed(() => new Date(props.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
 const where = computed(() => (props.isLocalInstallation ? "on this computer" : "on the server"));
 

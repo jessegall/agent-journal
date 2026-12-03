@@ -11,6 +11,8 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The owner's request to add a folder by its one-line script: it waits for the script to report the folder's real
@@ -144,6 +146,30 @@ final class ProjectExportAttempt extends JournalModel
             ->where('status', ProjectExportAttemptStatus::Waiting)
             ->lockForUpdate()
             ->first();
+    }
+
+    /**
+     * The requests whose ten minutes have passed by the time given.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function expiredAt(Builder $query, CarbonImmutable $now): void
+    {
+        $query->where('expires_at', '<', $now);
+    }
+
+    /**
+     * Whether a live request waits on the code of this digest, so its folder script may be served.
+     */
+    public static function isWaitingFor(string $codeDigest): bool
+    {
+        $attempt = self::query()->acrossActors()
+            ->where('code_digest', $codeDigest)
+            ->where('status', ProjectExportAttemptStatus::Waiting)
+            ->first();
+
+        return $attempt !== null && $attempt->isLive();
     }
 
     /**

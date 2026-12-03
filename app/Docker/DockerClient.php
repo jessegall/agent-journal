@@ -14,6 +14,7 @@ use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\ContainerSummary;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
+use App\Docker\Support\DockerLogText;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use GuzzleHttp\Handler\CurlMultiHandler;
@@ -180,7 +181,9 @@ final readonly class DockerClient
             'tail' => $lineLimit,
         ];
 
-        return $this->containers()->get("{$containerId}/logs", $query)->throw()->body();
+        $body = $this->containers()->get("{$containerId}/logs", $query)->throw()->body();
+
+        return DockerLogText::of($body);
     }
 
     /**

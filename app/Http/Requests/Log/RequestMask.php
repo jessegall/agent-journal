@@ -22,6 +22,11 @@ final readonly class RequestMask
      */
     private const string SECRET_PATH = '#^/(install|s)/[^/]+#';
 
+    /**
+     * A folder script's address, named by its one-time code.
+     */
+    private const string FOLDER_SCRIPT_PATH = '#^/[A-Za-z0-9_-]{43}\.sh$#';
+
     private const string SECRET_NAME = '/pass|token|secret|key|credential|cookie|auth|signature|code|ticket|stdin/i';
 
     /**
@@ -71,7 +76,9 @@ final readonly class RequestMask
      */
     public function path(string $path): string
     {
-        return (string) preg_replace(self::SECRET_PATH, '/$1/'.self::MASKED, $path);
+        $masked = (string) preg_replace(self::SECRET_PATH, '/$1/'.self::MASKED, $path);
+
+        return (string) preg_replace(self::FOLDER_SCRIPT_PATH, '/'.self::MASKED.'.sh', $masked);
     }
 
     private function isSecretName(string $name): bool

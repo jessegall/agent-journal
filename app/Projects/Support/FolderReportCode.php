@@ -14,6 +14,11 @@ use SensitiveParameter;
 final readonly class FolderReportCode
 {
     /**
+     * A code as it appears in its folder script's address: 32 random bytes in base64url, unpadded.
+     */
+    public const string PATTERN = '[A-Za-z0-9_-]{43}';
+
+    /**
      * Keeps the codes' digests apart from every other use of the application key.
      */
     private const string PURPOSE = 'project-export-attempt';
