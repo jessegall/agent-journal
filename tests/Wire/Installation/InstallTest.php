@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Wire\Installation;
+
+use Illuminate\Support\Facades\File;
+use Symfony\Component\Process\Process;
+use Tests\Support\Entries\Attributes\OverTheWire;
+use Tests\Support\Installation\MockDocker;
+use Tests\Support\TimeLimits\TimeLimit;
+use Tests\TestCase;
+
+/**
+ * The one-line installer run for real against a mock Docker: it fetches the branch into a new folder, writes the
+ * settings with fresh keys and lets the updater do the install, refuses a folder that exists and says when the
+ * install failed.
+ */
+#[TimeLimit(seconds: 30, reason: 'Each test runs the real installer, which unpacks an archive and starts small programs.')]
+#[OverTheWire]
+final class InstallTest extends TestCase
+{
+    private const string UPDATER_START = '--profile updater up -d --build updater';
+
+    private const string OWNER = 'owner@journal.local';
+
+    private string $scratch;
+
+    private MockDocker $docker;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->scratch = sys_get_temp_dir().'/journal-install-'.bin2hex(random_bytes(6));
+        File::makeDirectory("{$this->scratch}/mock", 0o755, true);
+        $this->docker = new MockDocker("{$this->scratch}/mock");
+    }
+
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->scratch);
+
+        parent::tearDown();
+    }
+
+    public function test_a_fresh_install_writes_its_settings_and_lets_the_updater_install(): void
+    {
+        $install = $this->install();
+
+        $this->assertTrue($install->isSuccessful(), $install->getErrorOutput());
+        $this->assertSame($this->folder(), $this->setting('JOURNAL_ROOT'));
+        $this->assertSame('version-6', $this->setting('JOURNAL_BRANCH'));
+        $this->assertSame('contained', $this->setting('AGENTS_ARRANGEMENT'));
+        $this->assertStringStartsWith('base64:', $this->setting('APP_KEY'));
+        $this->assertSame(32, strlen($this->setting('JOURNAL_OWNER_PASSWORD')));
+        $this->assertSame($this->setting('REVERB_APP_KEY'), $this->setting('VITE_REVERB_APP_KEY'));
+        $this->assertStringContainsString(self::UPDATER_START, $this->calls());
+        $this->assertStringContainsString(self::OWNER, $install->getOutput());
+        $this->assertStringContainsString($this->setting('JOURNAL_OWNER_PASSWORD'), $install->getOutput());
+    }
+
+    public function test_an_existing_folder_is_left_alone(): void
+    {
+        File::makeDirectory($this->folder());
+
+        $install = $this->install();
+
+        $this->assertFalse($install->isSuccessful());
+        $this->assertFileDoesNotExist("{$this->folder()}/.env");
+        $this->assertStringNotContainsString(self::UPDATER_START, $this->calls());
+    }
+
+    public function test_a_failed_install_ends_in_failure(): void
+    {
+        File::put("{$this->scratch}/mock/updater-fails", '');
+
+        $install = $this->install();
+
+        $this->assertFalse($install->isSuccessful());
+        $this->assertFileExists("{$this->folder()}/.failed-commit");
+    }
+
+    private function install(): Process
+    {
+        $install = new Process(['sh', base_path('install.sh')], $this->scratch, [
+            'JOURNAL_FOLDER' => $this->folder(),
+            ...$this->docker->environment(),
+        ]);
+        $install->run();
+
+        return $install;
+    }
+
+    private function folder(): string
+    {
+        return "{$this->scratch}/journal";
+    }
+
+    private function setting(string $name): string
+    {
+        $settings = (string) file_get_contents("{$this->folder()}/.env");
+        preg_match("/^{$name}=(.*)$/m", $settings, $match);
+
+        return $match[1] ?? '';
+    }
+
+    private function calls(): string
+    {
+        return (string) @file_get_contents("{$this->scratch}/mock/calls.log");
+    }
+}

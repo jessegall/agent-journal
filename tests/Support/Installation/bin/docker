@@ -227,11 +227,18 @@ reply_compose() {
         *"ps -q app"*) cat "$STAND_IN/app-containers" 2>/dev/null || true ;;
         *"--scale app=2"*) start_new_app ;;
         *"--scale app=1"*) keep_newest_app ;;
+        *"--profile updater up -d --build updater"*) install_as_updater ;;
         *"up -d --wait"*) start_first_app ;;
         *"getent hosts host.docker.internal"*) cat "$replies/daemon-hosts.txt" ;;
         *agents:host-enroll*) fill_template "$replies/host-enrolled.txt" host=01mockhost secret=mock-secret ;;
         *"artisan tinker"*) reply_host_known ;;
     esac
+}
+
+# The updater's first round in the folder compose runs in: the commit counts as installed, or as failed when
+# $STAND_IN/updater-fails is there.
+install_as_updater() {
+    if [ -f "$STAND_IN/updater-fails" ]; then echo mock-commit > .failed-commit; else echo mock-commit > .installed-commit; fi
 }
 
 # A play of claude-code/terminal-turn in the journal's container: it keeps each of its arguments on a line of

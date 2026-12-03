@@ -1,6 +1,22 @@
 # Agent Journal
 
+## Installing
+
+Paste this into a terminal on a Mac or a Linux server that runs Docker with the Compose plugin:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/jessegall/agent-journal/version-6/install.sh | sh
+```
+
+It downloads the `version-6` branch into `~/agent-journal` (set `JOURNAL_FOLDER` to choose another folder), writes a
+`.env` with fresh keys and an owner password, and starts the updater, which builds the images, runs the migrations,
+makes the owner account and starts every service. The first build takes a while. When it is done it prints the address
+and the owner's sign-in. Agents run in the journal's own Docker daemon (`AGENTS_ARRANGEMENT=contained`). On Ubuntu
+24.04 and later, load `.docker/helper/apparmor-agent-daemon` and set `AGENT_DAEMON_APPARMOR=journal-agent-daemon` first.
+
 ## Updating automatically
+
+An installation made with the line above updates itself already.
 
 An installation can keep itself on the newest commit of its branch. A small updater container fetches
 `.docker/updater/update.sh` from the repository every minute and runs it; the script checks whether the branch has a
@@ -11,7 +27,7 @@ The app restarts as a rolling update: the `web` service in front holds the publi
 beside the old one, and the old one stops once the new one is healthy, so the journal keeps answering through an
 install. Migrations run before the switch, so a migration must leave the code before it working.
 
-To turn it on, run this in the installation folder:
+To turn it on for an installation made by hand, run this in the installation folder:
 
 ```sh
 cat >> .env <<EOF
@@ -29,8 +45,9 @@ the branch holds a minute after each push.
 
 ## Rebuilding a development database
 
-A rebuild discards every development row and makes the schema again from the create migrations; how to keep a
-snapshot first and the order to rebuild in are in [docs/operations/rebuild.md](docs/operations/rebuild.md).
+A rebuild discards every row and makes the schema again from the migrations, so keep a dump first if anything in it
+matters: `docker compose exec app php artisan migrate:fresh --seed --force`. The updater does the same by itself when
+a commit changes or removes a migration, since nothing is released yet.
 
 ## Licence
 
