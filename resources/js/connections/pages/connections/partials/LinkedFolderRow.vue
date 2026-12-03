@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { ProjectExportRowData } from "@library/CoreTypes";
-import Button from "@library/Button";
 import Icon from "@library/Icon";
 import IconButton from "@library/IconButton";
 import ListRow from "@library/ListRow";
@@ -69,15 +68,15 @@ function openProject(): void {
                 </template>
                 <template #removed>
                     <template v-if="folder.projectId">
-                        <Button size="small" variant="bordered" data-reattach-folder
-                            @click.stop="emit('reattach', folder.projectId)">Reattach</Button>
+                        <IconButton icon="restore" label="Reattach" data-reattach-folder
+                            @click.stop="emit('reattach', folder.projectId)" />
                     </template>
                 </template>
                 <template #failed>
-                    <Button size="small" variant="bordered" data-connect-folder @click.stop="emit('connect', folder)">Retry</Button>
+                    <IconButton icon="refresh" label="Retry" data-connect-folder @click.stop="emit('connect', folder)" />
                 </template>
                 <template #unconnected>
-                    <Button size="small" variant="bordered" data-connect-folder @click.stop="emit('connect', folder)">Connect</Button>
+                    <IconButton icon="folder-link" label="Connect" data-connect-folder @click.stop="emit('connect', folder)" />
                 </template>
             </SwitchCase>
         </template>
