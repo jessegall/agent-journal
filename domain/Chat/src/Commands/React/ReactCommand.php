@@ -6,7 +6,7 @@ namespace Domain\Chat\Commands\React;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
@@ -14,9 +14,11 @@ use App\Messages\Policies\MessagePolicy;
 /**
  * Reacts to a message with one emoji: an ordinary reply to it whose whole body is that emoji.
  *
+ * The reacted-to message and the sender's membership of its inbox are read without locks.
+ *
  * @extends Command<string>
  */
-#[RepeatableRead]
+#[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(MessagePolicy::class, AccessType::Create)]
 final readonly class ReactCommand extends Command

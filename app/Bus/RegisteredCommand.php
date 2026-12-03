@@ -27,7 +27,7 @@ final readonly class RegisteredCommand
         public string $handler,
         public string $owner,
         public bool $isExported,
-        public bool $isRepeatableRead,
+        public bool $readsOneSnapshot,
         public CommandEffectType $effect,
         public bool $requiresRequestKey,
         public bool $isActorScopedReceipt,

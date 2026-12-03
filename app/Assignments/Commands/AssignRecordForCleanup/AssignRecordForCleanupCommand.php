@@ -6,7 +6,7 @@ namespace App\Assignments\Commands\AssignRecordForCleanup;
 
 use App\Bus\Attributes\Effect;
 use App\Bus\Attributes\Entry;
-use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\States\Engine\Enums\CommandEffectType;
@@ -15,9 +15,11 @@ use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 
 /**
+ * The assignable record and the resolved destination are read before locking the assignment.
+ *
  * @extends Command<AssignmentResult>
  */
-#[RepeatableRead]
+#[ReadsOneSnapshot]
 #[Entry(CommandEntry::EngineCleanup)]
 #[Effect(CommandEffectType::AssignmentChange)]
 final readonly class AssignRecordForCleanupCommand extends Command

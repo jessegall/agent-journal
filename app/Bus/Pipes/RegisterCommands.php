@@ -28,7 +28,7 @@ final readonly class RegisterCommands implements Pipe
         foreach ($declarations->commands as $declared) {
             $isExported = $declared->owner->exportsCommand($declared->command);
 
-            $isRepeatableRead = $declared->isRepeatableReadNeeded();
+            $readsOneSnapshot = $declared->needsSnapshot();
             $effect = $declared->effect();
             $requiresRequestKey = $declared->isRequestKeyRequired();
             $isActorScopedReceipt = $declared->hasActorScopedReceipt();
@@ -40,7 +40,7 @@ final readonly class RegisterCommands implements Pipe
                 handler: $declared->handler,
                 owner: $declared->owner->name,
                 isExported: $isExported,
-                isRepeatableRead: $isRepeatableRead,
+                readsOneSnapshot: $readsOneSnapshot,
                 effect: $effect,
                 requiresRequestKey: $requiresRequestKey,
                 isActorScopedReceipt: $isActorScopedReceipt,

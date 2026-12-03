@@ -6,7 +6,6 @@ namespace Tests\Fixtures\Bus\Shop\Commands\AddItem;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Command;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 use Tests\Fixtures\Bus\Shop\Enums\ItemSize;
@@ -14,7 +13,6 @@ use Tests\Fixtures\Bus\Shop\Enums\ItemSize;
 /**
  * @extends Command<int>
  */
-#[RepeatableRead]
 #[Authorize(FixturePolicy::class, AccessType::Create)]
 final readonly class AddItemCommand extends Command
 {

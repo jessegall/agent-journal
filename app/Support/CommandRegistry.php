@@ -128,9 +128,9 @@ final readonly class CommandRegistry
         return $this->entry($command)->isExported;
     }
 
-    public function isRepeatableReadNeeded(string $command): bool
+    public function needsSnapshot(string $command): bool
     {
-        return $this->entry($command)->isRepeatableRead;
+        return $this->entry($command)->readsOneSnapshot;
     }
 
     public function effectOf(string $command): CommandEffectType

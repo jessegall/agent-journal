@@ -11,7 +11,7 @@ use App\Bus\Exceptions\CommandReplacedWithOtherClass;
 
 /**
  * One command on its way through the bus: the command as it is now, the command as the caller passed it, its owner,
- * whether it is exported, whether it needs repeatable read, and the actor running it, read once at dispatch.
+ * whether it is exported, whether it needs a snapshot, and the actor running it, read once at dispatch.
  */
 final readonly class CommandCall
 {
@@ -26,7 +26,7 @@ final readonly class CommandCall
         public Command $original,
         public string $owner,
         public bool $isExported,
-        public bool $isRepeatableRead,
+        public bool $readsOneSnapshot,
         public ActorReference|null $actor,
         public array $authorized = [],
         public array $passedMiddleware = [],
@@ -39,10 +39,10 @@ final readonly class CommandCall
         Command $command,
         string $owner,
         bool $isExported,
-        bool $isRepeatableRead,
+        bool $readsOneSnapshot,
         ActorReference|null $actor,
     ): self {
-        return new self($command, $command, $owner, $isExported, $isRepeatableRead, $actor);
+        return new self($command, $command, $owner, $isExported, $readsOneSnapshot, $actor);
     }
 
     /**
@@ -79,9 +79,9 @@ final readonly class CommandCall
         return $this->isExported;
     }
 
-    public function isRepeatableReadNeeded(): bool
+    public function needsSnapshot(): bool
     {
-        return $this->isRepeatableRead;
+        return $this->readsOneSnapshot;
     }
 
     /**
@@ -169,14 +169,14 @@ final readonly class CommandCall
             $subject,
         ];
 
-        $repeatableRead = $this->isRepeatableRead;
+        $readsOneSnapshot = $this->readsOneSnapshot;
 
         return new self(
             $this->command,
             $this->original,
             $this->owner,
             $this->isExported,
-            $repeatableRead,
+            $readsOneSnapshot,
             $this->actor,
             [$authorized],
             $this->passedMiddleware,

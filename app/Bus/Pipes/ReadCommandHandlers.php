@@ -8,7 +8,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Attributes\Effect;
 use App\Bus\Attributes\Entry;
-use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command as BaseCommand;
 use App\Bus\CommandDeclarations;
@@ -34,7 +34,7 @@ use Illuminate\Support\Str;
 final readonly class ReadCommandHandlers implements Pipe
 {
     private const array SINGLE_ATTRIBUTES = [
-        RepeatableRead::class,
+        ReadsOneSnapshot::class,
         Effect::class,
         RequiresRequestKey::class,
         RetainedActorRequestKey::class,

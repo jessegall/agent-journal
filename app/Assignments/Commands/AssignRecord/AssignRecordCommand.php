@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Effect;
-use App\Bus\Attributes\RepeatableRead;
+use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use App\States\Engine\Enums\CommandEffectType;
@@ -19,9 +19,11 @@ use App\Support\Data\RecordIdentity;
 /**
  * Gives one record to a holder, in one repeatable-read transaction.
  *
+ * Admission reads the assignable record and resolves the destination before the assignment row is locked.
+ *
  * @extends Command<AssignmentResult>
  */
-#[RepeatableRead]
+#[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Effect(CommandEffectType::AssignmentChange)]
 #[Authorize(AssignmentPolicy::class, AccessType::Create)]
