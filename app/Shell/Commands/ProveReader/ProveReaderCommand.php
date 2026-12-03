@@ -6,8 +6,8 @@ namespace App\Shell\Commands\ProveReader;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * An agent or a user asks the journal to prove a request's draft reader against the real sample runs it names; the

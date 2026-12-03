@@ -7,9 +7,9 @@ namespace App\Sharing\Commands\CreateShare;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Command;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Support\ShareSummary;
-use App\Support\Command;
 
 /**
  * The owner shares a root with the linked records a fresh preview showed, for a number of minutes; the request fills

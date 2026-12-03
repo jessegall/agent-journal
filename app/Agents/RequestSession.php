@@ -7,7 +7,6 @@ namespace App\Agents;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Exceptions\AgentContextMissing;
-use App\Support\AgentContext;
 use Closure;
 use PhpOption\Option;
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ProvenBranch;
@@ -11,7 +12,6 @@ use App\Processes\Exceptions\RevisionImmutable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Models\RuleProposalRevision;
-use App\Support\ActorReference;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;

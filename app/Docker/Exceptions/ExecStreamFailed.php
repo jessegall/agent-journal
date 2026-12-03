@@ -21,8 +21,8 @@ final class ExecStreamFailed extends RuntimeException
         return new self("The output of run {$execId} broke off before Docker closed it.");
     }
 
-    public static function refused(string $execId, string $answer): self
+    public static function refused(string $execId, string $status): self
     {
-        return new self("Docker refused to attach to run {$execId}: {$answer}");
+        return new self("Docker refused to attach to run {$execId}: {$status}");
     }
 }

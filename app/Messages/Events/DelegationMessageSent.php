@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Messages\Events;
 
+use App\Actors\ActorReference;
 use App\Http\Navigation\Contracts\AgentActivityUpdate;
-use App\Support\ActorReference;
 
 /**
  * A message of a delegated job was sent into the pair's inbox: a brief, progress or the report. It asks no ordinary

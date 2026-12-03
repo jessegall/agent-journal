@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\ShellRules;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Processes\Models\ProcessRun;
 use App\Shell\Commands\RetireShellRule\RetireShellRuleCommand;
@@ -15,7 +16,6 @@ use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellRule;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Models\ClassificationRule;
-use App\Support\ActorReference;
 use Tests\Fixtures\Processes\AcmeDeclarations;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

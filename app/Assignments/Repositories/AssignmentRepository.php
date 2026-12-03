@@ -13,8 +13,8 @@ use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Records\Models\AssignmentRecord;
 use App\Records\RecordIds;
 use App\Support\Assign\AssigneeIdentity;
-use App\Support\Exceptions\InvalidAssignmentPage;
-use App\Support\IdListPage;
+use App\Support\Exceptions\InvalidPaging;
+use App\Support\IdListPaging;
 use App\Support\RecordIdentity;
 use Illuminate\Database\Eloquent\Builder;
 use Psr\Log\LoggerInterface;
@@ -43,7 +43,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
         $this->actors->actor();
 
         if (count($records) > self::LARGEST_BATCH) {
-            throw InvalidAssignmentPage::forRecordCount(count($records));
+            throw InvalidPaging::forRecordCount(count($records));
         }
 
         $visibleIdsByType = [];
@@ -68,7 +68,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
         return new AssignmentSet(array_values($rows->map(fn (AssignmentRecord $row) => $row->to_assignment)->all()));
     }
 
-    public function recordIdsFor(string $type, AssigneeIdentity $holder, IdListPage $page): RecordIds
+    public function recordIdsFor(string $type, AssigneeIdentity $holder, IdListPaging $page): RecordIds
     {
         $this->actors->actor();
         $ids = [];
@@ -129,7 +129,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
         $afterId = null;
 
         do {
-            $page = $this->recordIdsFor($type, $holder, new IdListPage($afterId, IdListPage::LARGEST_LIMIT));
+            $page = $this->recordIdsFor($type, $holder, new IdListPaging($afterId, IdListPaging::LARGEST_LIMIT));
             array_push($ids, ...$page->ids);
             $afterId = $page->nextAfterId;
         } while ($afterId !== null);

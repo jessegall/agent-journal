@@ -6,9 +6,9 @@ namespace Domain\Tasks\Tests\Unit\Domains;
 
 use App\Bus\AvailableListener;
 use App\Bus\ListenerRegistry;
+use App\Domains\Contracts\DomainAvailability;
 use App\Providers\DomainEventServiceProvider;
 use App\States\Engine\Enums\ListenerLane;
-use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
 use Domain\Tasks\Listeners\BindTaskCheckResults;
 use Domain\Tasks\TasksDomain;
 use stdClass;

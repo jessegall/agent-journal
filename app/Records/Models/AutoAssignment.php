@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
+use App\Actors\ActorReference;
+use App\Assignments\CursorPage;
 use App\Assignments\Events\AutoAssignmentConfigured;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
 use App\Support\BoundedReadBuilder;
 use App\Support\CandidatesReference;
-use App\Support\CursorPage;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -149,7 +149,7 @@ final class AutoAssignment extends JournalModel implements ReadableModel
      * @param  BoundedReadBuilder<self>  $query
      * @return CursorPage<AutoAssignmentFact>
      */
-    private static function pageOf(BoundedReadBuilder $query, IdListPage $page): CursorPage
+    private static function pageOf(BoundedReadBuilder $query, IdListPaging $page): CursorPage
     {
         $rows = $query
             ->pageAfter($page->afterId)
@@ -182,7 +182,7 @@ final class AutoAssignment extends JournalModel implements ReadableModel
      *
      * @return CursorPage<AutoAssignmentFact>
      */
-    public static function resolveEnabledPage(IdListPage $page): CursorPage
+    public static function resolveEnabledPage(IdListPaging $page): CursorPage
     {
         return self::pageOf(self::query()->enabled(), $page);
     }
@@ -192,7 +192,7 @@ final class AutoAssignment extends JournalModel implements ReadableModel
      *
      * @return CursorPage<AutoAssignmentFact>
      */
-    public static function resolvePageFor(ActorReference $actor, IdListPage $page): CursorPage
+    public static function resolvePageFor(ActorReference $actor, IdListPaging $page): CursorPage
     {
         return self::pageOf(self::query()->ofActor($actor), $page);
     }

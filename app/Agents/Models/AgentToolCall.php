@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Actors\ActorReference;
 use App\Agents\Data\RecordedToolCall;
 use App\Agents\Events\AgentToolCallDropped;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\JournalModel;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\RevokedPatternData;
@@ -13,7 +14,6 @@ use App\Shell\Data\ShellPattern;
 use App\Shell\Data\ShellPatternSet;
 use App\Shell\Data\ShellPermissions;
 use App\Shell\Enums\ShellClass;
-use App\Support\ActorReference;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;

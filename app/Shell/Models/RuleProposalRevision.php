@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
@@ -11,7 +12,6 @@ use App\Records\Contracts\ReadableModel;
 use App\Shell\Data\ProposedRule;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\ShellRule;
-use App\Support\ActorReference;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;

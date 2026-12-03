@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
 use App\Notifications\Data\NotificationTarget;
@@ -13,7 +14,6 @@ use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationDelivery;
 use App\Notifications\NotificationScopes;
 use App\Processes\Queries\RunNotificationTargetQuery;
-use App\Support\ActorReference;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 

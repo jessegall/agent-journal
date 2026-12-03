@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
+use App\Profiles\Concerns\PreventsRevisionUpdates;
 use App\Records\Contracts\ReadableModel;
 use App\Scripts\Data\ScriptSource;
-use App\Support\ActorReference;
-use App\Support\Eloquent\Concerns\PreventsRevisionUpdates;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 

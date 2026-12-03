@@ -6,10 +6,10 @@ namespace App\Shell\Commands\RevokeShellPermissions;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Shell\Data\ShellPattern;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Policies\ProcessAdministrationPolicy;
-use App\Support\Command;
 
 /**
  * A user takes classes or exact commands away from a permission source, such as a role; the next admission is

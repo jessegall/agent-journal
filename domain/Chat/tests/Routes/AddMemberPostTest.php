@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Actors\ActorReference;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Support\ActorReference;
 use Domain\Chat\ChatDomain;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;

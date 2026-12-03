@@ -6,8 +6,8 @@ namespace App\Drivers\Hooks;
 
 use App\Agents\Contracts\HookInput;
 use App\Agents\Events\ToolCallFinished;
+use App\Agents\Inputs\ToolFinished;
 use App\States\Data\StackTarget;
-use App\Support\Inputs\ToolFinished;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**

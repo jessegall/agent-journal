@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Problems\Commands\ReconcileProblem;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Problems\Data\ProblemSubject;
 use App\Problems\Problem\ProblemScanContext;
-use App\Support\Command;
 
 /**
  * Brings one subject's occurrence in line with what its source sees in this scan: opens it, records a change, or

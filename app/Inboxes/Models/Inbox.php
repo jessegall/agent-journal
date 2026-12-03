@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Models;
 
+use App\Actors\ActorReference;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Contracts\LabelledInbox;
 use App\Inboxes\Data\InboxMembers;
@@ -15,7 +16,6 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Records\Contracts\ReadableModel;
-use App\Support\ActorReference;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;

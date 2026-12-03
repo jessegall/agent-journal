@@ -6,7 +6,7 @@ namespace App\Drivers\Hooks;
 
 use App\Agents\Data\AgentText;
 use App\Drivers\Hooks\Contracts\HookDecider;
-use App\Support\Decisions\Decision;
+use App\States\Decisions\Decision;
 use Closure;
 
 final class ToolBudgetDecider implements HookDecider

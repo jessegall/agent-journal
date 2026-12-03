@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Messages\Message;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorRepository;
 use App\Messages\Contracts\MessageParticipants as MessageParticipantsContract;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Exceptions\MessageParticipantRefused;
-use App\Support\ActorReference;
 
 /**
  * The model behind the actor in hand, as the sender or the reader of messages; an actor that is neither is refused.

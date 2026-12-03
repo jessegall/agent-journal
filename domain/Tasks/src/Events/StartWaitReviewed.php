@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Events;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Domain\Tasks\Contracts\StartWaitEvent;
 
 /**

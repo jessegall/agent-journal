@@ -6,10 +6,10 @@ namespace App\Shell\Commands\SaveShellRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Data\ProposedRule;
 use App\Shell\Policies\ProcessAdministrationPolicy;
-use App\Support\Command;
 
 /**
  * A project owner writes a declaration and approves it in one step; both the proposal and the approval are recorded

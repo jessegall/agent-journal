@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\States\Contracts\Work;
 
+use App\Actors\ActorReference;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\FrameNotHeld;
 use App\States\References\Exceptions\ActivationRefused;
-use App\Support\ActorReference;
 
 /**
  * Pushes a state onto the calling agent's own stack, inside the caller's StackTransactionRunner, under the stack's row

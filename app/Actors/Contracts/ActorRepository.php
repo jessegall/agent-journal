@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Actors\Contracts;
 
+use App\Actors\ActorReference;
 use App\Actors\Exceptions\ActorUnavailable;
-use App\Support\ActorReference;
 
 /**
  * Finds the actor an identity names, through the provider registered for its type.

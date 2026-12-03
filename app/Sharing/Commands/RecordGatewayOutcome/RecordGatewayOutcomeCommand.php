@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\RecordGatewayOutcome;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Support\Command;
 
 /**
  * The sharing supervisor's run reports what became of an operation it claimed, under the same endpoint version and

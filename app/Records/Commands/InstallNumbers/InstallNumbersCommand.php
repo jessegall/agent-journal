@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Records\Commands\InstallNumbers;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * Creates the journal's global number group, once; running it again changes nothing.

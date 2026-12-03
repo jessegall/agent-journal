@@ -7,7 +7,7 @@ namespace App\Access\Commands\RevokeEnvironmentAccess;
 use App\Access\Policies\EnvironmentAccessPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * The owner revokes a user's grant to an environment's inboxes, and every inbox the user lost there ends for it.

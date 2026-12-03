@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Modules\Notes\Commands\QueueNotes;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 
 /**

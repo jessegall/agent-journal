@@ -6,9 +6,9 @@ namespace App\Shell\Commands\RestoreShellRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Policies\ProcessAdministrationPolicy;
-use App\Support\Command;
 
 /**
  * A project owner restores an earlier approved revision of a rule: it becomes a new proposal that still needs

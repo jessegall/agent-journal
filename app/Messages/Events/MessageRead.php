@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Messages\Events;
 
+use App\Actors\ActorReference;
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
-use App\Support\ActorReference;
 
 /**
  * An actor read a message for the first time.

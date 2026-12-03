@@ -6,8 +6,8 @@ namespace App\Shell\Commands\RetireShellRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Shell\Policies\ProcessAdministrationPolicy;
-use App\Support\Command;
 
 /**
  * A project owner retires an active rule at the revision they expect; processes already started are untouched.

@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Modules\Ledger\Commands\OpenLedger;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 use Tests\Fixtures\Modules\Ledger\Models\Ledger;
 use Tests\Fixtures\Modules\Ledger\Policies\LedgerPolicy;
 

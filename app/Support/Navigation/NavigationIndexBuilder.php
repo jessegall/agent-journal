@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Support\Navigation;
 
 use App\Http\Navigation\Contracts\NavigationChildren;
+use App\Http\Navigation\Support\ClientOwnerAvailability;
+use App\Support\ClientDeclarations;
 use App\Support\Declarations\RegisteredNavigation;
+use App\Support\VisibilityCheckRunner;
 use Illuminate\Contracts\Container\Container;
 use Psr\Log\LoggerInterface;
-use App\Support\ClientDeclarations;
-use App\Support\ClientOwnerAvailability;
-use App\Support\VisibilityCheckRunner;
 
 /**
  * Builds this request's navigation index: gates each item before its children are read, merges the declared children

@@ -9,7 +9,6 @@ use App\Agents\Exceptions\CredentialRefused;
 use App\Agents\Models\AgentSession;
 use App\Agents\Repositories\CredentialRepository;
 use App\Profiles\StartProfilePin;
-use App\Support\AgentContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

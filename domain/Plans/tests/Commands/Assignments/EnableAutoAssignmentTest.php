@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands\Assignments;
 
+use App\Actors\ActorReference;
 use App\Assignments\AutoAssignmentChange;
 use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
 use App\Assignments\Contracts\AutoAssignmentRepository;
 use App\Assignments\Exceptions\AutoAssignmentRefused;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
-use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;

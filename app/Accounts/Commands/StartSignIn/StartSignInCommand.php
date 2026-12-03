@@ -8,8 +8,8 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Bus\Contracts\TargetedCommand;
-use App\Support\Command;
 
 /**
  * The owner starts signing a new account of the driver in by the method; the answer is the sign-in.

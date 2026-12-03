@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Actors\Exceptions;
 
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandRefusal;
-use App\Support\ActorReference;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 

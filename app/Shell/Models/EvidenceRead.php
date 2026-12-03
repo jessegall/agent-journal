@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use App\Actors\ActorReference;
 use App\Agents\Data\EvidenceRange;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
@@ -11,7 +12,6 @@ use App\Processes\Models\ProcessRun;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
 use App\Shell\Enums\EvidenceSource;
-use App\Support\ActorReference;
 use App\Support\Concerns\InsertsRowSets;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;

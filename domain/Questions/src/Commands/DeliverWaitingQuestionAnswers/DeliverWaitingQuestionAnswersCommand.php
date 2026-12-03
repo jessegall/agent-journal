@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * Delivers to the agent's running session the notices of answers it has not had yet, oldest first, a bounded page at

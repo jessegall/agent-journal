@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actors;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorLabelProvider;
 use App\Actors\Contracts\ActorLabels;
@@ -23,7 +24,6 @@ use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\States\Contracts\Work\ActorStackSessionProvider;
 use App\States\Contracts\Work\ActorStackSessions;
 use App\Support\ActorNames;
-use App\Support\ActorReference;
 use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use Closure;

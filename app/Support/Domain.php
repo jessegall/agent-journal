@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Domains\Bootstrappers\DraftProducersBootstrapper;
+use App\Domains\Bootstrappers\MigrationsBootstrapper;
+use App\Domains\Bootstrappers\MorphAliasesBootstrapper;
+use App\Domains\Bootstrappers\ScriptDefinitionsBootstrapper;
+use App\Domains\Contracts\DomainBootstrapper;
 use App\Http\Navigation\Contracts\DraftProducerProvider;
 use App\Mcp\Support\McpToolDirectory;
 use App\Mcp\Tools\JournalTool;
 use App\Scripts\Contracts\ScriptKeywordProvider;
 use App\Scripts\Contracts\ScriptObjectProvider;
-use App\Support\Bootstrappers\DraftProducersBootstrapper;
-use App\Support\Bootstrappers\MigrationsBootstrapper;
-use App\Support\Bootstrappers\MorphAliasesBootstrapper;
-use App\Support\Bootstrappers\ScriptDefinitionsBootstrapper;
-use App\Support\Contracts\Domains\DomainBootstrapper;
 use App\Support\Reflection\Reflector;
 
 /**

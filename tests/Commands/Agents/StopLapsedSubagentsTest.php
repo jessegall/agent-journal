@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Actors\ActorReference;
 use App\Agents\Commands\StopLapsedSubagents\StopLapsedSubagentsCommand;
 use App\Agents\Commands\StopLapsedSubagents\StopLapsedSubagentsHandler;
 use App\Agents\Data\AdmittedSubagentPolicy;
@@ -15,7 +16,6 @@ use App\Agents\Models\SubagentJob;
 use App\Bus\Enums\CommandEntry;
 use App\Console\Commands\StopLapsedSubagentsConsoleCommand;
 use App\Profiles\Data\DelegationPolicy;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

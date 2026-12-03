@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Repositories;
 
+use App\Actors\ActorReference;
 use App\Processes\Contracts\ProcessRunRepository as ProcessRunResolverContract;
 use App\Processes\Models\ProcessRun;
-use App\Support\ActorReference;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

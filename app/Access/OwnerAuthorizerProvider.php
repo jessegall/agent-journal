@@ -10,11 +10,11 @@ use App\Access\Contracts\JournalAdmission;
 use App\Access\Data\InboxMemberAuthority;
 use App\Access\Data\OwnerAuthority;
 use App\Access\Exceptions\ActorNotAllowed;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxMemberPolicies;
-use App\Support\ActorReference;
 
 /**
  * A user's authorizer: an owner the journal's access policy admits may do anything; anyone else may do nothing. A

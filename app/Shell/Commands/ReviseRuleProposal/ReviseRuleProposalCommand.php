@@ -6,10 +6,10 @@ namespace App\Shell\Commands\ReviseRuleProposal;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Data\ProposedRule;
-use App\Support\Command;
 
 /**
  * The author of a proposal adds its next revision on top of the revision they read.

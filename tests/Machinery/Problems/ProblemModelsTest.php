@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Problems;
 
+use App\Actors\ActorReference;
 use App\Problems\Data\ProblemObservation;
 use App\Problems\Data\ProblemSubject;
 use App\Problems\Data\ProblemTransition;
@@ -16,7 +17,6 @@ use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Models\Problem;
 use App\Problems\Models\ProblemChange;
 use App\Problems\Models\ProblemIgnore;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Entries\Attributes\TestsMachinery;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
+use App\Agents\AgentContext;
 use App\Mcp\Data\ToolResult;
 use App\States\Contracts\Work\CurrentState;
 use App\States\Data\StackTarget;
 use App\States\Frames\Frame;
-use App\Support\AgentContext;
 use Illuminate\Contracts\Container\Container;
 
 /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Commands\LeaveInbox;
 
-use App\Support\ActorReference;
-use App\Support\Command;
+use App\Actors\ActorReference;
+use App\Bus\Command;
 
 /**
  * Detaches each of the actors from the inbox, in one write.

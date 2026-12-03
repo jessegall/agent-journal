@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Machinery;
 
 use App\Access\Models\User;
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;

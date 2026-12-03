@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
+use App\Bus\Pipelines\Support\PipelineRunner;
 use App\Messages\MessageSearch;
 use App\Processes\Contracts\StatementDeadlines as StatementDeadlinesContract;
 use App\Search\Contracts\MessageSearch as MessageSearchContract;
@@ -15,7 +16,6 @@ use App\Search\RecordSearch;
 use App\Search\SearchSources;
 use App\Search\StatementDeadlines;
 use App\Search\TieredSearch;
-use App\Support\Pipelines\Support\PipelineRunner;
 use App\Support\ProjectCode;
 use Illuminate\Support\ServiceProvider;
 

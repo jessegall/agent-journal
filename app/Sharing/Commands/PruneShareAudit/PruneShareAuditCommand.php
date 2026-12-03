@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\PruneShareAudit;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Support\AuditPruning;
-use App\Support\Command;
 
 /**
  * The sharing supervisor removes, oldest first, at most 100 audit rows past their retention (a public read after 30

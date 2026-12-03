@@ -6,9 +6,9 @@ namespace App\Skills\Commands\SetProfileSkillAccess;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Policies\SkillAuthoringPolicy;
-use App\Support\Command;
 
 /**
  * The owner sets what a profile's agents get of a skill: none, access, or mandatory at the start of a session. The

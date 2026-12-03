@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Routes\Assignments;
 
+use App\Actors\ActorReference;
 use App\Assignments\AssignmentOutcome;
 use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
 use App\Assignments\Enums\AssignmentOutcomeType;
-use App\Support\ActorReference;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;

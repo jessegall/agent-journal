@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssignmentRepository;
 use App\States\Contracts\Work\ActorStackSessions;
 use App\Support\Assign\AssigneeIdentity;
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use App\Support\Time\Contracts\VerificationTiming;
 use App\Support\Time\Data\TimingVerdict;
 use Domain\Plans\Enums\PlanStatus;
@@ -48,7 +48,7 @@ final readonly class PhaseTiming implements VerificationTiming
             $page = $this->assignments->recordIdsFor(
                 Plan::linkType(),
                 $holder,
-                new IdListPage($afterId, IdListPage::LARGEST_LIMIT),
+                new IdListPaging($afterId, IdListPaging::LARGEST_LIMIT),
             );
 
             $started = Plan::query()->amongIds($page->ids)->inStates([PlanStatus::Started])

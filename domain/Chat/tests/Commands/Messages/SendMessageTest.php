@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands\Messages;
 
+use App\Actors\ActorReference;
 use App\Agents\Commands\SubmitSubagentReport\SubmitSubagentReportCommand;
 use App\Agents\Enums\ActivityType;
 use App\Agents\Exceptions\SubagentMessageRefused;
@@ -20,7 +21,6 @@ use App\Messages\Models\Message;
 use App\Profiles\Data\DelegationPolicy;
 use App\Profiles\Data\ProfileBase;
 use App\Projects\Exceptions\CrossProjectEdge;
-use App\Support\ActorReference;
 use App\Support\DomainRegistry;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;

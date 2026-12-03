@@ -6,11 +6,11 @@ namespace App\Settings\Commands\SetDecimalSetting;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Settings\Data\Decimal;
 use App\Settings\Data\SettingReference;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Policies\SettingPolicy;
-use App\Support\Command;
 
 /**
  * Stores an exact decimal setting's value as the owner's next revision.

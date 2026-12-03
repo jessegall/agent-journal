@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Tasks\States\Commands\Support;
 
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * @extends Command<void>

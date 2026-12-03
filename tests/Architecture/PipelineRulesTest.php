@@ -6,10 +6,10 @@ namespace Tests\Architecture;
 
 use App\Bus\Contracts\Pipe;
 use App\Bus\Contracts\PipelineDefinition;
+use App\Bus\Pipelines\Support\PipelineRunner;
 use App\Processes\Support\PipelineAdapter;
 use App\States\Support\StateLoading\StateBuilder;
 use App\Support\Reflection\DeclaredType;
-use App\Support\Pipelines\Support\PipelineRunner;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;

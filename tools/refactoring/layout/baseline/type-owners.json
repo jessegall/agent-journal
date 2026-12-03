@@ -2640,7 +2640,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Support\\Decisions\\Enums\\SimpleAnswer",
+        "class": "App\\States\\Decisions\\Enums\\SimpleAnswer",
         "owner": "core",
         "symbol": "SimpleAnswer",
         "module": "generated/types/core/index.ts"

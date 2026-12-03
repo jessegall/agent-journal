@@ -50,7 +50,7 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'producers' => [
-            'app/Support/ViewInvalidation.php',
+            'app/Http/ViewInvalidation.php',
         ],
     ],
     RunningCommandChanged::class => [

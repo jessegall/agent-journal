@@ -6,8 +6,8 @@ namespace App\Access;
 
 use App\Access\Contracts\JournalAdmission;
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Assignments\Contracts\AutoAssignmentActivity;
-use App\Support\ActorReference;
 
 /**
  * A user may take work whenever the journal admits them; a user needs no running session.

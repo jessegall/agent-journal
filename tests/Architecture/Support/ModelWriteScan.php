@@ -35,7 +35,7 @@ final readonly class ModelWriteScan implements FileScan
      */
     public const string EVENT_SOURCE = 'App\Support\Eloquent\Contracts\EventSource';
 
-    public const string RAISES_EVENTS = 'App\Support\Eloquent\RaisesEvents';
+    public const string RAISES_EVENTS = 'App\Records\Concerns\RaisesEvents';
 
     /**
      * The trait whose insert of a model's own new row the capture of an event source sees.

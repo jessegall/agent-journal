@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 
 /**
  * An agent's proposal to share a root, which the share holds until the owner approves it or it expires: the requester

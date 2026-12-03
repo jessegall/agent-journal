@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\ClaimGatewayOperation;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Support\ClaimedGatewayOperation;
-use App\Support\Command;
 
 /**
  * The sharing supervisor's run claims a gateway operation, the one named or the oldest waiting, under a 90-second

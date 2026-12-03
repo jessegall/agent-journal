@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Access\Data;
 
+use App\Actors\ActorReference;
 use App\Processes\Data\ExecutionPlan;
 use App\Processes\Enums\RunMode;
-use App\Support\ActorReference;
 use Spatie\LaravelData\Dto;
 
 /**

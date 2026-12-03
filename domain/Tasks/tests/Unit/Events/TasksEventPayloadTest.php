@@ -83,7 +83,7 @@ final class TasksEventPayloadTest extends TestCase
             TaskStarted::class,
             [
                 'taskId' => 'string',
-                'actor' => 'App\\Support\\ActorReference',
+                'actor' => 'App\\Actors\\ActorReference',
                 'previousState' => 'Domain\\Tasks\\Enums\\TaskStatus',
                 'historyEntryId' => 'string',
             ],

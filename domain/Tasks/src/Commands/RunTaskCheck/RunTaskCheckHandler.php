@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\RunTaskCheck;
 
+use App\Actors\ActorReference;
 use App\Processes\Contracts\ProcessRunRepository;
-use App\Support\ActorReference;
 use App\Support\Exceptions\ProcessRunOfAnotherActor;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskCheckRefused;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Enums\OutputStream;
@@ -21,7 +22,6 @@ use App\Shell\Enums\ProposalStatus;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\RequestTransitionRefused;
-use App\Support\ActorReference;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;

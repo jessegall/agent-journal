@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\ReadMessage;
 
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Exceptions\InboxUnavailable;
@@ -11,7 +12,6 @@ use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
-use App\Support\ActorReference;
 use App\Support\Time\Contracts\ServerClock;
 
 /**

@@ -7,7 +7,7 @@ namespace App\Agents\Commands\AcceptTurnPrompt;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * The driver's prompt hook handed in a prompt during the session's turn: when it is exactly the turn's own, the work

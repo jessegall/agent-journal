@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\SendMessage;
 
+use App\Actors\ActorReference;
 use App\Agents\Exceptions\SubagentJobClosed;
 use App\Agents\Exceptions\SubagentMessageRefused;
 use App\Agents\Models\Agent;
@@ -17,7 +18,6 @@ use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\Message;
 use App\Projects\Contracts\ProjectEdges;
 use App\Projects\Exceptions\CrossProjectEdge;
-use App\Support\ActorReference;
 
 /**
  * Sends the message as the actor in hand, who must be attached to the inbox unless it is the journal itself; a target

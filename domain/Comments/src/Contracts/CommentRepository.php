@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Contracts;
 
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use App\Support\RecordIdentity;
 use App\Support\TextSelection;
 use Domain\Comments\Data\CommentList;
@@ -19,7 +19,7 @@ interface CommentRepository
     /**
      * One page of the record's comments.
      */
-    public function list(RecordIdentity $target, IdListPage $page): CommentList;
+    public function list(RecordIdentity $target, IdListPaging $page): CommentList;
 
     /**
      * The address a user's comment on a record is posted to.

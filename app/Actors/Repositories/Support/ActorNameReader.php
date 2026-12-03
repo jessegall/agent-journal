@@ -8,13 +8,13 @@ use App\Assignments\AssignmentSet;
 use App\Assignments\Contracts\AssigneeRepository as AssigneeResolverContract;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AssignmentRepository;
+use App\Assignments\CursorPage;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\AssignmentHolders;
-use App\Support\CursorPage;
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use App\Support\RecordIdentity;
 
 /**
@@ -50,7 +50,7 @@ final readonly class ActorNameReader implements AssigneeResolverContract
     /**
      * @return CursorPage<AssigneeName>
      */
-    public function eligible(string $type, IdListPage $page): CursorPage
+    public function eligible(string $type, IdListPaging $page): CursorPage
     {
         return $this->providers->assigneeProvider($type)->eligible($page);
     }

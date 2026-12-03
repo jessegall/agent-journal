@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Exceptions\ActorUnavailable;
 use App\Agents\Models\Agent;
-use App\Support\ActorReference;
 
 /**
  * Agents as actors: an agent that exists and is not retired.

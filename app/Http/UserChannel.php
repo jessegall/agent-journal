@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Access\Contracts\JournalAdmission;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Inboxes\Contracts\InboxEligibility;
-use App\Support\ActorReference;
 
 /**
  * The private channel of one user: only that signed-in user joins it, and only while Access lets them use the

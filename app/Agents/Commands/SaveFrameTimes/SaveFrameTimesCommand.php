@@ -6,8 +6,8 @@ namespace App\Agents\Commands\SaveFrameTimes;
 
 use App\Agents\Data\FrameSettlement;
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * Moves the timing checkpoints of a batch of settled frames, after their effects committed.

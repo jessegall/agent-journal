@@ -6,6 +6,7 @@ namespace Domain\Documents\Tests\Commands\Sharing;
 
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\RequestKeyMissing;
 use App\Bus\RequestKey;
@@ -38,7 +39,6 @@ use App\Sharing\Support\ShareLinkReader;
 use App\Sharing\Support\ShareSummary;
 use App\Shell\Models\ShellReceipt;
 use App\Skills\Exceptions\RequestKeyConflict;
-use App\Support\ActorReference;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\RecordIdentity;
 use App\Support\StackOperationDeadline;

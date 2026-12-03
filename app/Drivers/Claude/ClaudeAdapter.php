@@ -6,8 +6,16 @@ namespace App\Drivers\Claude;
 
 use App\Access\Data\Operation;
 use App\Actors\Contracts\AgentTexts;
+use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\Data\FileChange;
 use App\Agents\Inputs\Data\FileChanges;
+use App\Agents\Inputs\FileEditRequested;
+use App\Agents\Inputs\PromptSubmitted;
+use App\Agents\Inputs\SessionEnded;
+use App\Agents\Inputs\SessionStarted;
+use App\Agents\Inputs\ShellCommandRequested;
+use App\Agents\Inputs\StopRequested;
+use App\Agents\Inputs\ToolRequested;
 use App\Drivers\Claude\Enums\ClaudeTool;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverCall;
@@ -34,16 +42,8 @@ use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
 use App\States\HookAnswer;
 use App\Support\Files\Enums\FileAccess;
-use App\Support\Inputs\ContextCompacted;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
-use App\Support\Inputs\FileEditRequested;
-use App\Support\Inputs\PromptSubmitted;
-use App\Support\Inputs\SessionEnded;
-use App\Support\Inputs\SessionStarted;
-use App\Support\Inputs\ShellCommandRequested;
-use App\Support\Inputs\StopRequested;
-use App\Support\Inputs\ToolRequested;
 
 /**
  * Reads Claude Code's hook payloads into the journal's inputs and renders its answers as Claude Code replies.

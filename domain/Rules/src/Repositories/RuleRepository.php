@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Repositories;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Support\NumberedPage;
+use App\Support\NumberedPaging;
 use Domain\Rules\Contracts\RuleRepository as RuleResolverContract;
 use Domain\Rules\Data\RuleDetails;
 use Domain\Rules\Data\RuleFilters;
@@ -43,7 +43,7 @@ final readonly class RuleRepository implements RuleResolverContract
     {
         $matching = $this->matching($filters);
         $total = (clone $matching)->count();
-        $size = min(max(1, $filters->perPage), NumberedPage::LARGEST_SIZE);
+        $size = min(max(1, $filters->perPage), NumberedPaging::LARGEST_SIZE);
         $lastPage = max(1, (int) ceil($total / $size));
         $page = min(max(1, $filters->page), $lastPage);
         $rules = $matching->orderByDesc('id')->forPage($page, $size)->get();

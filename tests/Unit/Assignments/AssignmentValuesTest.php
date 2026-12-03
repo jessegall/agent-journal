@@ -15,8 +15,8 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
-use App\Support\Exceptions\InvalidAssignmentPage;
-use App\Support\IdListPage;
+use App\Support\Exceptions\InvalidPaging;
+use App\Support\IdListPaging;
 use App\Support\RecordIdentity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -98,9 +98,9 @@ final class AssignmentValuesTest extends TestCase
     #[DataProvider('invalidPages')]
     public function test_a_page_refuses_a_bad_limit_or_cursor(string|null $afterId, int $limit): void
     {
-        $this->expectException(InvalidAssignmentPage::class);
+        $this->expectException(InvalidPaging::class);
 
-        new IdListPage($afterId, $limit);
+        new IdListPaging($afterId, $limit);
     }
 
     public function test_a_set_finds_a_records_assignment_or_answers_none(): void

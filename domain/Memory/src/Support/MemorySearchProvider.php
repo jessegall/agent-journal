@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Support;
 
+use App\Actors\ActorReference;
 use App\Search\Contracts\SearchProvider;
 use App\Search\Contracts\TieredSearch;
 use App\Search\Data\RefreshCandidates;
@@ -12,7 +13,6 @@ use App\Search\Data\SearchQuery;
 use App\Search\Data\SearchResult;
 use App\Search\Data\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
-use App\Support\ActorReference;
 use App\Support\BoundedReadBuilder;
 use App\Support\RecordIdentity;
 use Domain\Memory\Models\Memory;

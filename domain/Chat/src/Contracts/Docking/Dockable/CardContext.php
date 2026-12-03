@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Contracts\Docking\Dockable;
+namespace Domain\Chat\Contracts\Docking\Dockable\Dockable;
 
 use Domain\Chat\Support\Cards\DockDestination;
 use PhpOption\Option;

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Access\Contracts\CurrentAuthorizer;
+use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Agents\Policies\AgentCleanupPolicy;
-use App\Support\ActorReference;
 use Illuminate\Database\Eloquent\Builder;
 
 /**

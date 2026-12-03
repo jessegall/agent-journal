@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Assignments\Repositories;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\AutoAssignmentChange;
 use App\Assignments\AutoAssignmentOutcome;
@@ -13,15 +14,14 @@ use App\Assignments\Contracts\AssignmentTransaction;
 use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\Contracts\AutoAssignmentRepository;
 use App\Assignments\Contracts\AutoAssignmentWriter;
+use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AutoAssignmentMissing;
 use App\Assignments\Exceptions\AutoAssignmentRevisionChanged;
 use App\Records\Models\AutoAssignment;
-use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\CursorPage;
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use App\Support\Time\Contracts\ServerClock;
 use Closure;
 use Generator;
@@ -69,7 +69,7 @@ final readonly class AutoAssignmentRepository implements AutoAssignmentRepositor
     /**
      * @return CursorPage<AutoAssignmentFact>
      */
-    public function enabled(IdListPage $page): CursorPage
+    public function enabled(IdListPaging $page): CursorPage
     {
         return AutoAssignment::resolveEnabledPage($page);
     }
@@ -77,7 +77,7 @@ final readonly class AutoAssignmentRepository implements AutoAssignmentRepositor
     /**
      * @return CursorPage<AutoAssignmentFact>
      */
-    public function listFor(ActorReference $actor, IdListPage $page): CursorPage
+    public function listFor(ActorReference $actor, IdListPaging $page): CursorPage
     {
         return AutoAssignment::resolvePageFor($actor, $page);
     }

@@ -6,9 +6,9 @@ namespace App\Processes\Commands\VerifyRestoredOutput;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Data\RestoredCaptures;
 use App\Shell\Policies\ProcessAdministrationPolicy;
-use App\Support\Command;
 
 /**
  * After an operator restored files to the output disk, a user checks a run's parts against their original chunk

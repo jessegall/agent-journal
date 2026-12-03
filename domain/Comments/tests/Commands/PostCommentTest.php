@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Commands;
 
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandBus;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Support\ActorReference;
 use App\Support\Exceptions\SubmissionKeyConflict;
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use App\Support\RecordIdentity;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;
@@ -137,7 +137,7 @@ final class PostCommentTest extends TestCase
             new PostCommentCommand($this->target(), self::QUESTION, (string) Str::uuid()),
         );
 
-        $items = $this->app->make(CommentRepository::class)->list($this->target(), new IdListPage())->comments;
+        $items = $this->app->make(CommentRepository::class)->list($this->target(), new IdListPaging())->comments;
         $location = $this->app->make(CommentRepository::class)->location($this->target(), $commentId);
 
         $this->assertInstanceOf(RecordCommentView::class, $items[0]);

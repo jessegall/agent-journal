@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Processes;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Data\CapturedChunk;
@@ -31,7 +32,6 @@ use App\Shell\Data\RecordRule;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\ShellRequest;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclarations;

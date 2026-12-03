@@ -15,9 +15,9 @@ use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
+use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
 use App\States\Exceptions\StateAnswerRefused;
-use App\Support\Decisions\Decision;
 use Closure;
 
 /**

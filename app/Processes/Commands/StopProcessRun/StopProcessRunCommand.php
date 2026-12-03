@@ -6,8 +6,8 @@ namespace App\Processes\Commands\StopProcessRun;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * A user, or the actor who runs it, stops a run: no further part starts, and what was captured stays readable.

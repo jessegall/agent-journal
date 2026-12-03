@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Messages\Message;
 
+use App\Actors\ActorReference;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
-use App\Support\ActorReference;
 
 /**
  * Whether an actor may take a message's work this way: it is attached to the message's inbox now, it read the message,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\MutationEvents;
 
-use App\Support\Eloquent\RaisesEvents;
+use App\Records\Concerns\RaisesEvents;
 use App\Support\Eloquent\Contracts\EventSource;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Fixtures\EventProducers\Events\FixtureFinished;

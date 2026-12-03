@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Contracts\Docking\Dockable;
+namespace Domain\Chat\Contracts\Docking\Dockable\Dockable;
 
 use App\Projects\Data\ProjectOwner;
 use Domain\Chat\Data\DockDefinition;

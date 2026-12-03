@@ -7,9 +7,9 @@ namespace App\Projects\Commands\EditProjectGrant;
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\ProjectAccessSetting;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Policies\ConnectionsPolicy;
-use App\Support\Command;
 
 /**
  * The owner sets an agent's access to an exported project: off, read only or writable, in its verified folder or in the

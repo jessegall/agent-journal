@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers\Membership;
 
 use App\Access\Models\User;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Support\ActorReference;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\CreateGroupInput;
 use Domain\Chat\Support\ChatDirectory;

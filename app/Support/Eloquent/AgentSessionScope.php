@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Eloquent;
 
 use App\Actors\Contracts\ActorVisibility;
-use App\Support\AgentContext;
+use App\Agents\AgentContext;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

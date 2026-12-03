@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Tasks\Policies;
 
 use App\Access\Contracts\RecordPolicy;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
 use App\Processes\Contracts\RunClaims;
-use App\Support\ActorReference;
 use Domain\Tasks\Models\Task;
 use Illuminate\Auth\Access\Response;
 

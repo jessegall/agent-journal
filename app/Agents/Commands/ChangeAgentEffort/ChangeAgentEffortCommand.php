@@ -7,7 +7,7 @@ namespace App\Agents\Commands\ChangeAgentEffort;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * The owner runs the agent's session at another effort from its next run on.

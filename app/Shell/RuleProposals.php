@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shell;
 
+use App\Actors\ActorReference;
 use App\Projects\Models\Project;
 use App\Shell\Data\ProposedRule;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
-use App\Support\ActorReference;
 
 /**
  * Opens rule proposals and adds their revisions: each revision is its own row, and the proposal then makes it current.

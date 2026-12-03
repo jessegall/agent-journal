@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Contracts\TargetAuthorizer as TargetAuthorizerContract;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorRepository;
 use App\Agents\Enums\AccessType;
-use App\Support\ActorReference;
 
 /**
  * Asks the target actor's own provider, chosen by the target's type through the registry; each evaluation stands

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Repositories\Support;
 
+use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Data\DriverKey;
@@ -16,7 +17,6 @@ use App\Skills\Data\StartProfile;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillContextUnavailable;
 use App\Skills\SkillAvailabilities;
-use App\Support\ActorReference;
 
 /**
  * Reads the facts skill conditions decide on for one agent's session: the profile revision it was started with,

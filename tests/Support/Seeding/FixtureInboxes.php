@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use App\Actors\ActorReference;
 use App\Actors\PersonalInboxProvisioner;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
@@ -11,7 +12,6 @@ use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Models\Message;
-use App\Support\ActorReference;
 use Illuminate\Contracts\Foundation\Application;
 
 /**

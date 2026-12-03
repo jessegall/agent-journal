@@ -7,7 +7,7 @@ namespace App\Assignments\Contracts;
 use App\Assignments\AssignmentSet;
 use App\Records\RecordIds;
 use App\Support\Assign\AssigneeIdentity;
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use App\Support\RecordIdentity;
 
 /**
@@ -18,7 +18,7 @@ interface AssignmentRepository
     /**
      * One page of the ids of records of one type the holder holds and the caller may see.
      */
-    public function recordIdsFor(string $type, AssigneeIdentity $holder, IdListPage $page): RecordIds;
+    public function recordIdsFor(string $type, AssigneeIdentity $holder, IdListPaging $page): RecordIds;
 
     /**
      * Every id of the records of one type the holder holds and the caller may see, page after page.

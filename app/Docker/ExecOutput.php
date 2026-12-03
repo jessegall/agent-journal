@@ -7,7 +7,7 @@ namespace App\Docker;
 use App\Docker\Exceptions\ExecStreamFailed;
 
 /**
- * The raw output of an exec started with its output attached: each read waits at most a second and answers no bytes
+ * The raw output of an exec started with its output attached: each read waits at most a second and returns no bytes
  * while the command is silent, and the output has ended once Docker closes the connection.
  */
 final readonly class ExecOutput

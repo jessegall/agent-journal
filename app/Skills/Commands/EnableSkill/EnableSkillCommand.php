@@ -6,8 +6,8 @@ namespace App\Skills\Commands\EnableSkill;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Skills\Policies\SkillAuthoringPolicy;
-use App\Support\Command;
 
 /**
  * The owner switches a switched-off skill on again.

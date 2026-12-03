@@ -7,7 +7,7 @@ namespace App\Agents\Commands\CloseSubagentAssignment;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * The owner closes the root agent's assignment: no new job starts under it, and the jobs already open finish.

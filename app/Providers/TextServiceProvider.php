@@ -6,9 +6,9 @@ namespace App\Providers;
 
 use App\Actors\Contracts\AgentTexts as AgentTextsContract;
 use App\Agents\AgentTexts;
+use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Records\Reads\Contracts\TextRepository as TextResolverContract;
 use App\Records\Repositories\TextRepository;
-use App\Support\Concerns\LoadsCoreRoutes;
 use Illuminate\Support\ServiceProvider;
 
 /**

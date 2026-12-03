@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
+use App\Actors\ActorReference;
 use App\Assignments\AssignmentRelease;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Assignments\Contracts\ResponsibilityWriter;
@@ -13,7 +14,6 @@ use App\Inboxes\Models\InboxMember;
 use App\Processes\Contracts\RunClaims as RunClaimsContract;
 use App\Processes\Exceptions\RunClaimRefused;
 use App\Records\Models\ClaimAuthorization;
-use App\Support\ActorReference;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Lifecycle\AgentLocks;

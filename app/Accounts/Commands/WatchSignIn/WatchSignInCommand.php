@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Accounts\Commands\WatchSignIn;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * The queue worker looks at a sign-in once; the answer is whether it still needs watching.

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Access\Contracts;
 
 use App\Access\Exceptions\ActorNotAllowed;
+use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
-use App\Support\ActorReference;
 
 /**
  * Authorization of another actor than the caller, such as the agent a message asks to answer: the target's own

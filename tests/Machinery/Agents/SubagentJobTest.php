@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Agents;
 
+use App\Actors\ActorReference;
 use App\Agents\Data\AdmittedSubagentPolicy;
 use App\Agents\Data\SubagentOutcome;
 use App\Agents\Enums\SubagentDeliveryStatus;
@@ -15,7 +16,6 @@ use App\Agents\Models\SubagentJob;
 use App\Agents\Models\SubagentOrigin;
 use App\Agents\Models\SubagentWait;
 use App\Profiles\Data\DelegationPolicy;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;

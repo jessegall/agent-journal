@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Support\Share;
 
 use App\Access\Contracts\SharePolicy;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
@@ -18,7 +19,6 @@ use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Models\ShareMember;
 use App\Sharing\Models\SharePreview;
-use App\Support\ActorReference;
 use App\Support\Reads\Contracts\ReadMeter;
 use Carbon\CarbonImmutable;
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Docking;
 
+use App\Actors\ActorReference;
 use App\Messages\Models\Message;
 use App\Processes\Enums\Tone;
 use App\Records\Contracts\RecordRepository;
@@ -15,7 +16,6 @@ use App\Records\Data\SummaryPage;
 use App\Records\Data\SummaryPeriod;
 use App\Records\Data\SummaryProgress;
 use App\Records\Pages\Data\RecordCard;
-use App\Support\ActorReference;
 use DateTimeImmutable;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;

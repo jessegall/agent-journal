@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages;
 
+use App\Actors\ActorReference;
 use App\Messages\Models\Message;
 use App\Search\Contracts\MessageSearch as MessageSearchContract;
 use App\Search\Data\AdmittedConstraints;
@@ -15,7 +16,6 @@ use App\Search\Data\SearchResult;
 use App\Search\Data\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
 use App\Search\TieredSearch;
-use App\Support\ActorReference;
 use App\Support\BoundedReadBuilder;
 use App\Support\RecordIdentity;
 

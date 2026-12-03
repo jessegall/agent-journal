@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandBus;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
 use App\Problems\Data\ProblemHandoffConversation;
-use App\Support\ActorReference;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Illuminate\Contracts\Routing\UrlGenerator;
 

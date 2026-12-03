@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 
 /**
  * The one place that turns an actor into the key of its notification scope; every reader and writer of

@@ -6,13 +6,13 @@ namespace App\Access\Repositories\Support;
 
 use App\Access\Contracts\AgentAuthority as AgentAuthorityContract;
 use App\Access\Contracts\TargetAuthorizer;
+use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Assignments\Exceptions\AssignmentRefused;
 use App\Assignments\Policies\AssignmentRecipientPolicy;
 use App\Records\Models\AssignmentRecord;
 use App\Sessions\Exceptions\AgentNotAvailable;
-use App\Support\ActorReference;
 use App\Support\Lifecycle\AgentLocks;
 
 /**

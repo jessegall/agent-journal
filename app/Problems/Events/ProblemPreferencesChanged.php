@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Problems\Events;
 
+use App\Actors\ActorReference;
 use App\Problems\Contracts\ProblemTransitionEvent;
 use App\Problems\Data\ProblemTransition;
 use App\Problems\Enums\ProblemTransitionType;
-use App\Support\ActorReference;
 
 /**
  * An owner ignored a problem, showed one again, or wrote an auto-fix rule.

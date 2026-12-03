@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Assignments\Contracts;
 
+use App\Actors\ActorReference;
 use App\Assignments\AutoAssignmentView;
+use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssignmentRefused;
 use App\Assignments\Exceptions\AutoAssignmentRefused;
-use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentKey;
-use App\Support\CursorPage;
-use App\Support\IdListPage;
+use App\Support\IdListPaging;
 use PhpOption\Option;
 
 /**
@@ -40,12 +40,12 @@ interface AutoAssignmentRepository
      *
      * @return CursorPage<AutoAssignmentFact>
      */
-    public function enabled(IdListPage $page): CursorPage;
+    public function enabled(IdListPaging $page): CursorPage;
 
     /**
      * One page of the actor's auto-assignments, on or off, by id.
      *
      * @return CursorPage<AutoAssignmentFact>
      */
-    public function listFor(ActorReference $actor, IdListPage $page): CursorPage;
+    public function listFor(ActorReference $actor, IdListPaging $page): CursorPage;
 }

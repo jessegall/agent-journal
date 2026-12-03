@@ -53,7 +53,9 @@ final readonly class LoggingDockerService implements DockerServiceContract
 
     public function waitForExit(string $containerId, int $seconds): int
     {
-        return $this->logged('wait for exit', $containerId, fn () => $this->docker->waitForExit($containerId, $seconds));
+        $wait = fn () => $this->docker->waitForExit($containerId, $seconds);
+
+        return $this->logged('wait for exit', $containerId, $wait);
     }
 
     public function exitCodeOf(string $containerId): int|null
@@ -87,23 +89,23 @@ final readonly class LoggingDockerService implements DockerServiceContract
     }
 
     /**
-     * @template TAnswer
+     * @template TReturned
      *
-     * @param  Closure(): TAnswer  $call
-     * @return TAnswer
+     * @param  Closure(): TReturned  $call
+     * @return TReturned
      */
     private function logged(string $operation, string $subject, Closure $call): mixed
     {
         $log = $this->logs->channel('docker');
         $started = hrtime(true);
         $log->info("{$operation} started", ['subject' => $subject]);
-        $answer = $call();
+        $returned = $call();
 
         $log->info("{$operation} done", [
             'subject' => $subject,
             'milliseconds' => intdiv(hrtime(true) - $started, 1_000_000),
         ]);
 
-        return $answer;
+        return $returned;
     }
 }

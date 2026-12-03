@@ -6,6 +6,7 @@ namespace App\Profiles\Queries;
 
 use App\Access\Data\StartProfileAuthority;
 use App\Access\Exceptions\ActorNotAllowed;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
@@ -17,7 +18,6 @@ use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Data\ProcessGrants;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Shell\Data\ShellPermissions;
-use App\Support\ActorReference;
 
 /**
  * What an actor may run, read from the profile its session was started under: the caller's own pinned profile, or a

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Queries;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
 use App\Http\Navigation\Contracts\DeclaredPages;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Data\NotificationLink;
 use App\Projects\Data\ProjectSelection;
-use App\Support\ActorReference;
 use Domain\Documents\Models\Report;
 
 /**

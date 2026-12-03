@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
+use App\Actors\ActorReference;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\Inboxes\Events\InboxLeft;
 use App\Messages\Events\MessageSent;
@@ -14,7 +15,6 @@ use App\States\AnswerMessageState;
 use App\States\Data\AnswerBudget;
 use App\States\StartPayloads\AnswerMessageStart;
 use App\States\StateBuilder;
-use App\Support\ActorReference;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\RecipientActor;
+use App\Agents\Concerns\HasProjectColumn;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Models\InboxMember;
@@ -25,14 +27,12 @@ use App\Sessions\Events\AgentRetired;
 use App\Sessions\Events\AgentRuntimeAdopted;
 use App\Sessions\Events\AgentWorkspaceLeft;
 use App\Sessions\Events\AgentWorkspaceSelected;
-use App\Support\ActorReference;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
 use App\Support\Concerns\TakesPartInMessages;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Contracts\EventSource;
-use App\Support\Eloquent\HasProjectColumn;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectScope;
 use Carbon\CarbonImmutable;

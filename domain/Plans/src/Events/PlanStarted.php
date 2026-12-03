@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Events;
 
+use App\Actors\ActorReference;
 use App\Http\Navigation\Contracts\ClientUpdate;
-use App\Support\ActorReference;
 
 /**
  * A plan started, and who started it. Raised only once the start has committed, so a listener never receives a start

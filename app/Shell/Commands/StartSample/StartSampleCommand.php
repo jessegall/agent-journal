@@ -6,8 +6,8 @@ namespace App\Shell\Commands\StartSample;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * The permitted actor starts the approved sample of a request once; the same request key returns the same run.

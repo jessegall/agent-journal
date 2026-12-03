@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Problems\Problem;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
 use App\Messages\Models\MessageReadEntry;
 use App\Problems\Contracts\ProblemConversation;
@@ -22,7 +23,6 @@ use App\Problems\Enums\ProblemStatus;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Models\Problem;
 use App\Problems\Models\ProblemChange;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;

@@ -6,7 +6,7 @@ namespace App\Messages;
 
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
-use App\Support\ReadToolSearchAccess;
+use App\Search\ReadToolSearchAccess;
 use Illuminate\Support\Str;
 
 /**

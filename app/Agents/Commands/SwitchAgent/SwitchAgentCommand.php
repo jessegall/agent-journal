@@ -7,7 +7,7 @@ namespace App\Agents\Commands\SwitchAgent;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Support\Command;
+use App\Bus\Command;
 
 /**
  * The owner moves an agent to another driver, account or model: another model keeps its session, another account or

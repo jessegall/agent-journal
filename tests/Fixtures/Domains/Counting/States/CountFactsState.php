@@ -9,8 +9,8 @@ use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\References\SubjectReference;
-use App\Support\Decisions\Decision;
-use App\Support\Inputs\StopRequested;
+use App\States\Decisions\Decision;
+use App\Agents\Inputs\StopRequested;
 use Tests\Fixtures\Domains\Counting\Events\SubjectSeen;
 use Tests\Support\TestText;
 

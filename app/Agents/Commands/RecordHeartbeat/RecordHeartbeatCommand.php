@@ -8,8 +8,8 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Effect;
+use App\Bus\Command;
 use App\States\Engine\Enums\CommandEffectType;
-use App\Support\Command;
 
 /**
  * Records a heartbeat of a running session at the database server's time; an ended, revoked or retired one is refused.

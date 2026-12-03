@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\Assignments;
 
+use App\Actors\ActorReference;
 use App\Assignments\Contracts\AssignmentCandidates;
 use App\Assignments\Contracts\AssignmentQuery;
 use App\Assignments\Contracts\AutoAssigner as AutoAssignerContract;
-use App\Support\ActorReference;
 use App\Support\OrderedRecordIds;
 use App\Support\RecordIdentity;
 use Domain\Tasks\Exceptions\TaskMissing;

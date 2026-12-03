@@ -6,6 +6,7 @@ namespace App\Profiles\Commands\ActivateProfiles;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Exceptions\GrantNotRegistered;
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Data\ActivatedProfile;
 use App\Profiles\Data\DraftExpectations;
@@ -24,7 +25,6 @@ use App\Scripts\Contracts\ScriptCompilation;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptSource;
 use App\Sessions\Contracts\ProfileRepository;
-use App\Support\ActorReference;
 
 /**
  * Resolves and checks the whole proposal before writing anything, then appends one revision per profile, every one

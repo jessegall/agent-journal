@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Middleware;
 
 use App\Access\Contracts\OperationRepository;
+use App\Actors\ActorReference;
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Bus\CommandMiddleware\RecordReceipt;
 use App\Bus\Contracts\CommandBus;
@@ -16,7 +17,6 @@ use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Exceptions\RequestKeyExpired;
 use App\Shell\Models\ShellReceipt;
 use App\Skills\Exceptions\RequestKeyConflict;
-use App\Support\ActorReference;
 use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;

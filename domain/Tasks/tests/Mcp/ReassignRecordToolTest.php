@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Mcp;
 
+use App\Actors\ActorReference;
 use App\Assignments\AssignmentOutcome;
 use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Mcp\Tools\ReassignRecordTool;
-use App\Support\ActorReference;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\RecordIdentity;

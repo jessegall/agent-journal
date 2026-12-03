@@ -6,8 +6,8 @@ namespace App\Notifications\Commands\MarkTargetNotificationRead;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
-use App\Support\Command;
 
 /**
  * The acting actor marks read its own receipt that leads to one target, such as report 12, after the target's page

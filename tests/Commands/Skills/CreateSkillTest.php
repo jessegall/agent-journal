@@ -6,6 +6,7 @@ namespace Tests\Commands\Skills;
 
 use App\Access\AccessSettings;
 use App\Access\Exceptions\ActorNotAllowed;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Assignments\Policies\AssignmentRecipientPolicy;
 use App\Bus\Contracts\Command;
@@ -20,7 +21,6 @@ use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillRequestReused;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
-use App\Support\ActorReference;
 use App\Support\DomainRegistry;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;

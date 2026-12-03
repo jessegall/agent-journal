@@ -7,9 +7,9 @@ namespace App\Sharing\Commands\RetryShare;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Command;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Support\ShareSummary;
-use App\Support\Command;
 
 /**
  * The owner asks the gateway to open a pending or failed share again, before its deadline, which stays the same.

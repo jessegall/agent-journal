@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Projects\Commands\ProvisionLocalProject;
 
 use App\Bus\Attributes\Entry;
+use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Command;
 
 /**
  * Makes the installation's own project, its Main environment and the owner's grants on it, run as the journal when the

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Processes;
 
 use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
+use App\Bus\Pipelines\Support\PipelineRunner;
 use App\Processes\Data\ProgramIdentity;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Data\ArgumentGrammar;
@@ -19,7 +20,6 @@ use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\UnresolvedType;
 use App\Shell\Exceptions\ShellRuleConflict;
 use App\Shell\ShellRuleRegistry;
-use App\Support\Pipelines\Support\PipelineRunner;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Syntax\TreeParser;

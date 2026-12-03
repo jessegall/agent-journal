@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Log\Data;
 
+use App\Actors\ActorReference;
 use App\Http\Requests\Log\RequestMask;
 use App\Shell\Attributes\DecodesAnyJson;
-use App\Support\ActorReference;
 use App\Support\Reads\Data\ReadCounts;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;

@@ -6,8 +6,8 @@ namespace App\Shell\Commands\IssueEvidencePermit;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Shell\Policies\ProcessAdministrationPolicy;
-use App\Support\Command;
 
 /**
  * A project owner lets one actor run one exact, fully known command line once, as an evidence-only sample.

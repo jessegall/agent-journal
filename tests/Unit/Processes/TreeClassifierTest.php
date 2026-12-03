@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
+use App\Bus\Classification\CommandClassifier;
+use App\Bus\Classification\RedirectFacts;
 use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
+use App\Bus\Pipelines\Support\PipelineRunner;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Data\ArgumentGrammar;
@@ -20,9 +23,6 @@ use App\Shell\PackageScripts;
 use App\Shell\ProgramClassifiers;
 use App\Shell\ProgramNames;
 use App\Shell\ShellRuleRegistry;
-use App\Support\Classification\CommandClassifier;
-use App\Support\Classification\RedirectFacts;
-use App\Support\Pipelines\Support\PipelineRunner;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Rules\WrapperRules;

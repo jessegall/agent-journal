@@ -6,8 +6,8 @@ namespace Tests\Reads\Drafts;
 
 use App\Http\Drafts\Data\DraftQuestionsInput;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
+use App\Http\Navigation\Support\DraftProducers;
 use App\Messages\Data\DraftQuestionsData;
-use App\Support\DraftProducers;
 use App\Support\Exceptions\DraftProducerMissing;
 use Tests\Fixtures\ClientDeclarations\StubDraftProducer;
 use Tests\Support\Entries\Attributes\TestsRead;

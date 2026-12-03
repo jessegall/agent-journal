@@ -6,8 +6,8 @@ namespace App\Processes\Commands\ReadPartLive;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Support\Command;
 
 /**
  * Reads a part's newly committed output with its approved reader from the reader's last position; the result is

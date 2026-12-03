@@ -6,8 +6,17 @@ namespace Tests\Fixtures\Hooks;
 
 use App\Agents\Contracts\HookInput;
 use App\Agents\Data\CommandPart;
+use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\Data\FileChange;
 use App\Agents\Inputs\Data\FileChanges;
+use App\Agents\Inputs\FileEditRequested;
+use App\Agents\Inputs\PromptSubmitted;
+use App\Agents\Inputs\SessionEnded;
+use App\Agents\Inputs\SessionStarted;
+use App\Agents\Inputs\ShellCommandRequested;
+use App\Agents\Inputs\StopRequested;
+use App\Agents\Inputs\ToolFinished;
+use App\Agents\Inputs\ToolRequested;
 use App\Drivers\Claude\Enums\ClaudeTool;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ToolOutcome;
@@ -23,18 +32,9 @@ use App\Shell\Enums\ParseOutcome;
 use App\Shell\Enums\ShellEffect;
 use App\Shell\Enums\ShellType;
 use App\Support\Files\Enums\FileOperation;
-use App\Support\Inputs\ContextCompacted;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
 use App\Support\Inputs\Data\ToolResult;
-use App\Support\Inputs\FileEditRequested;
-use App\Support\Inputs\PromptSubmitted;
-use App\Support\Inputs\SessionEnded;
-use App\Support\Inputs\SessionStarted;
-use App\Support\Inputs\ShellCommandRequested;
-use App\Support\Inputs\StopRequested;
-use App\Support\Inputs\ToolFinished;
-use App\Support\Inputs\ToolRequested;
 
 /**
  * One input of every hook, for tests that must cover them all.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Problems;
 
 use App\Access\Contracts\JournalAdmission;
+use App\Actors\ActorReference;
 use App\Http\Events\PageChanged;
 use App\Messages\Events\MessageRead;
 use App\Problems\Data\ProblemObservation;
@@ -18,7 +19,6 @@ use App\Problems\Events\ProblemPreferencesChanged;
 use App\Problems\Listeners\NotifyProblemHandoffRead;
 use App\Problems\Listeners\NotifyProblemOwner;
 use App\Problems\Models\Problem;
-use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsMachinery;

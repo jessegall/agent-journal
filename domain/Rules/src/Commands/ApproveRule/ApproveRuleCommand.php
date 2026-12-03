@@ -6,9 +6,9 @@ namespace Domain\Rules\Commands\ApproveRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Projects\Contracts\ProjectCommand;
 use App\Projects\Data\ProjectOwner;
-use App\Support\Command;
 use Domain\Rules\Policies\RulePolicy;
 
 /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications\Repositories\Support;
 
+use App\Actors\ActorReference;
 use App\Notifications\Data\NotificationChangeItem;
 use App\Notifications\Data\NotificationChangePage;
 use App\Notifications\Enums\NotificationMutationType;
@@ -13,7 +14,6 @@ use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationChangeCursor;
 use App\Notifications\NotificationScopes;
-use App\Support\ActorReference;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 

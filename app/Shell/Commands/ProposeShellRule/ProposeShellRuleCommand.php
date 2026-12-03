@@ -6,10 +6,10 @@ namespace App\Shell\Commands\ProposeShellRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Data\ProposedRule;
-use App\Support\Command;
 
 /**
  * An agent, or a user, proposes a declaration for the command request it opened: the validated rule with its contract,

@@ -6,9 +6,9 @@ namespace App\Shell\Commands\ImportRuleProposals;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ImportedProposals;
-use App\Support\Command;
 
 /**
  * An agent or a user imports a repository's declaration file: its text becomes proposals awaiting review, never

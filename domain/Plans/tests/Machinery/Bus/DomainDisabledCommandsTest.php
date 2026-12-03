@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandRefused;
 use App\Bus\Exceptions\DomainDisabled;
 use App\Bus\MiddlewareDeclaration;
-use App\Support\Bootstrap\Contracts\Domains\DomainAvailability;
+use App\Domains\Contracts\DomainAvailability;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanHandler;
 use Domain\Plans\PlansDomain;

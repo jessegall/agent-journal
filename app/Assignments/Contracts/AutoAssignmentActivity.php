@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Assignments\Contracts;
 
-use App\Support\ActorReference;
+use App\Actors\ActorReference;
 
 /**
  * Whether an actor of one type may be given work automatically now. Its owner answers it; a failure to find out is an

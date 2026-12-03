@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent\Project;
 
+use App\Agents\Concerns\HasProjectColumn;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Data\ProjectOwner;
 use App\Projects\Data\ProjectSelection;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use App\Support\Eloquent\HasProjectColumn;
 
 /**
  * For a model whose every row belongs to one project: a query sees only the rows of the current project selection.
