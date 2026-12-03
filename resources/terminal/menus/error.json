@@ -1,0 +1,10 @@
+{
+  "id": "error",
+  "panel": { "width": 64, "height": 10, "at": { "from": "center" }, "title": "{state.title}" },
+  "components": [
+    { "type": "text", "id": "error", "at": { "from": "top-left", "x": 2, "y": 2 }, "text": "✗ {state.error}", "tone": "error" },
+    { "type": "text", "id": "detail", "at": { "from": "top-left", "x": 2, "y": 3 }, "text": "{state.detail}" },
+    { "type": "button", "id": "close", "at": { "from": "bottom-left", "x": 24, "y": -2 }, "text": "Close", "selectable": true },
+    { "type": "hints", "id": "keys", "actions": ["pick", "leave"] }
+  ]
+}

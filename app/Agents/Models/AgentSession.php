@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Sessions\Events\TerminalSessionRegistered;
 use App\Actors\PresenceWindow;
 use App\Agents\Events\SessionDepartureRequested;
 use App\Agents\Resources\AgentSessionResource;
@@ -16,10 +15,12 @@ use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\AgentSessionHeartbeatRecorded;
+use App\Sessions\Events\SessionClosed;
 use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
 use App\Sessions\Events\SessionTurnChanged;
+use App\Sessions\Events\TerminalSessionRegistered;
 use App\Sessions\Models\SessionToken;
 use App\Skills\Data\StartProfile;
 use App\Skills\Models\SkillGeneration;
@@ -268,6 +269,7 @@ final class AgentSession extends JournalModel implements ReadableModel
         $this->ended_at = $time;
         $this->saveAndAssert();
         $this->raise(new AgentSessionEnded($this->id));
+        $this->raise(new SessionClosed($this->agent_id, $this->id));
     }
 
     /**
@@ -296,6 +298,11 @@ final class AgentSession extends JournalModel implements ReadableModel
         $lastSign = $this->last_heartbeat_at ?? $this->created_at;
 
         return $this->hasEnded() || ($lastSign instanceof CarbonImmutable && $lastSign->lessThan($moment));
+    }
+
+    public function isDeparting(): bool
+    {
+        return $this->isActive() && $this->departure_requested_at !== null;
     }
 
     public function isActive(): bool
@@ -429,6 +436,14 @@ final class AgentSession extends JournalModel implements ReadableModel
         return self::query()->whereKey($sessionId)->firstOrFail();
     }
 
+    /** @return list<string> */
+    public static function resolveDepartingIds(): array
+    {
+        $ids = self::query()->running()->departing()->limit(100)->pluck('id');
+
+        return array_values($ids->all());
+    }
+
     /**
      * The agent's most recent running session, or null when none runs.
      */
@@ -537,6 +552,15 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function departing(Builder $query): void
+    {
+        $query->whereNotNull('departure_requested_at')->orderBy('departure_requested_at');
+    }
 
     /**
      * @param  Builder<self>  $query

@@ -1,0 +1,272 @@
+import { ProfileResource, SessionActivityStatus, StatusActionType, AgentPresence, AgentAction, UploadResource, RunningCommandData } from '../core';
+import { DockCardEnvelope } from '../shared';
+export type AgentInput = {
+readonly agentId: string,
+};
+export type AgentLogLineData = {
+readonly id: string,
+readonly at: string,
+readonly type: AgentLogLineType,
+readonly title: string,
+readonly detail: string,
+readonly isFailure: boolean,
+readonly reason: string | null,
+readonly evidence: string | null,
+readonly retryAt: string | null,
+};
+export type AgentLogLineType = 'start-asked' | 'start-refused' | 'start-ended' | 'process-started' | 'process-ended' | 'process-failed' | 'turn-requested' | 'turn-request-failed' | 'turn-opened' | 'turn-failed' | 'turn-interrupted' | 'retrying' | 'abandoned';
+export type AgentOptionData = {
+readonly id: string,
+readonly name: string,
+readonly profileKey: string,
+readonly isRetired: boolean,
+readonly presence: AgentPresence,
+readonly presenceLabel: string,
+readonly sessionId: string | null,
+readonly actions: AgentAction[],
+readonly status: AgentStatusData,
+readonly sessionDriver: string | null,
+readonly sessionDriverLabel: string | null,
+readonly sessionModel: string | null,
+readonly sessionEffort: string | null,
+readonly inboxId: string | null,
+readonly unreadCount: number,
+readonly lastActiveAt: string | null,
+readonly waitsOnYou: boolean,
+readonly scratchFolderDescription: string,
+};
+export type AgentPageCursorData = {
+readonly afterAgentId: string,
+readonly afterActiveAt: string | null,
+};
+export type AgentPageData = {
+readonly agents: AgentOptionData[],
+readonly next: AgentPageCursorData | null,
+};
+export type AgentStatusData = {
+readonly sessionStatus: SessionActivityStatus,
+readonly isStartRefused: boolean,
+readonly label: string,
+readonly reason: string | null,
+readonly remedy: string | null,
+readonly operation?: StatusOperationData,
+readonly commandOutcome: string | null,
+readonly observationAgeSeconds: number | null,
+readonly actions: StatusActionData[],
+readonly isProcessConfirmed: boolean,
+};
+export type ChatCandidatesData = {
+readonly candidates: ParticipantData[],
+};
+export type ChatCapabilitiesData = {
+readonly canAdd: boolean,
+readonly canRemove: boolean,
+readonly canTransfer: boolean,
+readonly canLeave: boolean,
+readonly canClose: boolean,
+};
+export type ChatData = {
+readonly agents: AgentOptionData[],
+readonly selectedAgentId?: string,
+readonly conversation?: ConversationData,
+readonly chats: ChatSummaryData[],
+readonly canCreateChats: boolean,
+readonly selectedInboxId?: string,
+readonly addAccountAddress?: string,
+readonly nextAgents: AgentPageCursorData | null,
+};
+export type ChatEntryData = {
+readonly id: string,
+readonly type: ChatMessageType,
+readonly groupNumber: number,
+readonly author: string,
+readonly authorLabel: string | null,
+readonly createdAt: string,
+readonly message?: MessageEntryData,
+readonly question?: QuestionEntryData,
+readonly event?: DockCardEnvelope,
+};
+export type ChatInput = {
+readonly inboxId: string,
+};
+export type ChatMessageResource = {
+readonly id: string,
+readonly inboxId: string,
+readonly sourceType: string,
+readonly sourceId: string,
+readonly type: ChatMessageType,
+readonly groupNumber: number,
+readonly authorType: string,
+readonly authorId: string,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type ChatMessageType = 'message' | 'reaction' | 'question' | 'event';
+export type ChatRowsInput = {
+readonly inboxId: string,
+readonly beforeId: string | null,
+};
+export type ChatRowsPageData = {
+readonly entries: ChatEntryData[],
+readonly hasOlder: boolean,
+};
+export type ChatSummaryData = {
+readonly inboxId: string,
+readonly label: string,
+readonly unread: number,
+};
+export type ChatWindowData = {
+readonly agents: AgentOptionData[],
+readonly selectedAgentId?: string,
+readonly conversation?: ConversationData,
+readonly chats: ChatSummaryData[],
+readonly canCreateChats: boolean,
+readonly selectedInboxId?: string,
+readonly addAccountAddress?: string,
+readonly nextAgents: AgentPageCursorData | null,
+};
+export type ConsoleStream = 'stdout' | 'stderr' | 'combined';
+export type ConversationData = {
+readonly inboxId: string,
+readonly label: string,
+readonly agentId: string | null,
+readonly sessionId: string | null,
+readonly viewer: string,
+readonly participants: ParticipantData[],
+readonly canManageParticipants: boolean,
+readonly capabilities: ChatCapabilitiesData,
+readonly unreadCount: number,
+readonly hasOlder: boolean,
+readonly entries: ChatEntryData[],
+readonly dock: DockPageData,
+readonly runningCommand: RunningCommandData | null,
+readonly debugLines: AgentLogLineData[],
+};
+export type CreateGroupInput = {
+readonly title: string,
+readonly userIds: string[],
+};
+export type DeliveryStatus = 'sent' | 'arrived' | 'read' | 'failed';
+export type DockInput = {
+readonly inboxId: string,
+readonly type: string,
+readonly id: string,
+readonly presentation: string,
+};
+export type DockOutcome = 'added' | 'present' | 'removed' | 'unavailable';
+export type DockPageData = {
+readonly cards: DockCardEnvelope[],
+readonly more: string,
+};
+export type DockPlacementResource = {
+readonly id: string,
+readonly projectId: string | null,
+readonly inboxId: string,
+readonly dockableType: string,
+readonly dockableId: string,
+readonly presentation: string,
+readonly assignedByType: string,
+readonly assignedById: string,
+readonly assignedAt: string,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type DockReplyData = {
+readonly outcome: DockOutcome,
+readonly placementId: string | null,
+};
+export type DockedStatus = 'shown' | 'unavailable';
+export type MessageEntryData = {
+readonly id: string,
+readonly number: number,
+readonly body: string,
+readonly bodyHtml: string,
+readonly targetMessageId: string | null,
+readonly targetNumber: number | null,
+readonly isReadByViewer: boolean,
+readonly delivery: DeliveryStatus,
+readonly deliveryFailure: string | null,
+readonly driverKey: string | null,
+readonly attachments: UploadResource[],
+};
+export type MessageInput = {
+readonly body: string,
+readonly inboxId: string,
+readonly agent: string | null,
+readonly expectedSessionId: string | null,
+readonly targetMessageNumber: number | null,
+readonly attachments: File[],
+};
+export type MessagePinResource = {
+readonly id: string,
+readonly actorType: string,
+readonly actorId: string,
+readonly inboxId: string,
+readonly messageId: string,
+readonly pinnedAt: string,
+readonly createdAt: string | null,
+readonly updatedAt: string | null,
+};
+export type NewChatPage = {
+readonly profiles: ProfileResource[],
+readonly selectedProfileKey: string,
+};
+export type PartType = 'stack' | 'row' | 'group' | 'disclosure' | 'title' | 'subtitle' | 'state-label' | 'counted-progress' | 'indeterminate-progress' | 'duration' | 'console-output' | 'messages-excerpt' | 'button';
+export type ParticipantData = {
+readonly actor: string,
+readonly label: string,
+readonly driver: string | null,
+};
+export type ParticipantInput = {
+readonly inboxId: string,
+readonly participant: string,
+};
+export type QuestionEntryData = {
+readonly id: string,
+readonly text: string,
+readonly type: string,
+readonly options: string[],
+readonly target: string,
+readonly answer: string | null,
+readonly canAnswer: boolean,
+};
+export type ReactInput = {
+readonly inboxId: string,
+readonly messageId: string,
+readonly emoji: string,
+};
+export type ReadShownInput = {
+readonly inboxId: string,
+readonly messageIds: string[],
+readonly agent: string | null,
+};
+export type StartPairInput = {
+readonly agentId: string,
+};
+export type StateMark = 'busy' | 'done' | 'failed';
+export type StatusActionData = {
+readonly type: StatusActionType,
+readonly label: string,
+};
+export type StatusOperationData = {
+readonly id: string,
+readonly type: string,
+readonly stage: string,
+readonly version: number,
+};
+export type SubagentData = {
+readonly id: string,
+readonly name: string,
+readonly status: AgentStatusData,
+readonly sessionDriver: string | null,
+readonly childCount: number,
+};
+export type SubagentsData = {
+readonly children: SubagentData[],
+};
+export type UndockInput = {
+readonly inboxId: string,
+readonly placementId: string,
+readonly type: string,
+readonly id: string,
+};

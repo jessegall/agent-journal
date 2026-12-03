@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Controllers;
 
 use App\Http\Contracts\LivePageProps;
-use Domain\Integrations\Http\View\IntegrationsPage;
+use Domain\Integrations\Http\Pages\Integrations\IntegrationsPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

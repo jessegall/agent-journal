@@ -42,6 +42,8 @@ final class NotificationScope extends JournalModel implements ReadableModel
     use BoundedReads;
     use Linkable;
 
+    private const int PENDING_MARK_ALL_LIMIT = 100;
+
     /**
      * @return array<string, mixed>
      */
@@ -210,7 +212,26 @@ final class NotificationScope extends JournalModel implements ReadableModel
         return self::query()->ofRecipient($key, $recipient)->lockForUpdate()->firstOrFail();
     }
 
+    /** @return list<string> */
+    public static function resolvePendingMarkAllIds(): array
+    {
+        $ids = self::query()->pendingMarkAll()
+            ->limit(self::PENDING_MARK_ALL_LIMIT)
+            ->pluck('id');
+
+        return array_values($ids->all());
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function pendingMarkAll(Builder $query): void
+    {
+        $query->whereNotNull('mark_all_through')->orderBy('updated_at')->orderBy('id');
+    }
 
     /**
      * @param  Builder<self>  $query

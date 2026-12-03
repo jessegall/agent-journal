@@ -9,7 +9,7 @@ use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\View\Projects\ProjectsPage;
+use App\Http\Pages\Projects\ProjectsPage;
 use App\Projects\ConnectionsOwnerCheck;
 use App\Projects\Data\CloneProgressData;
 use App\Projects\Data\FolderSearchData;

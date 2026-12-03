@@ -22,6 +22,8 @@ use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCo
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Lifecycle\AgentLocks;
+use App\Sessions\AgentSessions;
+use App\Sessions\Models\SessionSwitch;
 use Carbon\CarbonImmutable;
 use Generator;
 
@@ -36,6 +38,7 @@ final readonly class RetireAgentHandler implements CommandHandler
         private CurrentAuthorizer $authorizer,
         private AgentLocks $lifecycle,
         private AgentStopService $stops,
+        private AgentSessions $sessions,
         private AssignmentStorage $store,
     ) {}
 
@@ -53,6 +56,7 @@ final readonly class RetireAgentHandler implements CommandHandler
             return new AssignmentResult([], []);
         }
 
+        $this->sessions->holdChangeLock($target->id);
         $target->retireAt(CarbonImmutable::now());
         $this->endSessionsOf($target);
 
@@ -91,7 +95,8 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         // Each session leaves as a stopped one does: its departure first, its container and live turn, then its row.
         foreach ($sessions->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
-            $this->stops->stop($session);
+            SessionSwitch::findFor($session)?->delete();
+            $this->stops->stop(AgentSession::findLockedForUpdate($session->id));
         }
     }
 }

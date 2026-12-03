@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Jobs;
 
+use App\Accounts\AccountSignInService;
 use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
@@ -26,16 +27,26 @@ final class WatchSignIn implements ShouldQueueAfterCommit
 
     public function __construct(public readonly string $attemptId) {}
 
-    public function handle(JournalCommands $commands, Dispatcher $jobs): void
+    public function handle(AccountSignInService $accounts, JournalCommands $commands, Dispatcher $jobs): void
     {
-        $isRunning = $commands->runAsJournal(
-            CommandEntry::DriverWorker,
-            'sign-in watch',
-            new WatchSignInCommand($this->attemptId),
+        $isRunning = $accounts->withinAttempt(
+            $this->attemptId,
+            fn () => $this->observe($accounts, $commands),
         );
 
         if ($isRunning) {
             $jobs->dispatch(new self($this->attemptId)->delay(self::SECOND_INTERVAL));
         }
+    }
+
+    private function observe(AccountSignInService $accounts, JournalCommands $commands): bool
+    {
+        $started = $accounts->prepareContainer($this->attemptId);
+
+        return $commands->runAsJournal(
+            CommandEntry::DriverWorker,
+            'sign-in watch',
+            new WatchSignInCommand($this->attemptId, $started),
+        );
     }
 }

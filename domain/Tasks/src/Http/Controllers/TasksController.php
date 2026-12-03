@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Controllers;
 
 use Domain\Tasks\Http\Requests\TaskRequest;
-use Domain\Tasks\Http\View\TasksPage;
+use Domain\Tasks\Http\Pages\Tasks\TasksPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

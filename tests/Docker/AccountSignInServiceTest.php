@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Tests\Docker;
 
 use App\Accounts\AccountLoginService;
+use App\Accounts\AccountSignInService;
 use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
+use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
-use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverService;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
@@ -41,7 +42,7 @@ final class AccountSignInServiceTest extends TestCase
      */
     private const int LOOK_LIMIT = 300;
 
-    private string|null $accountId = null;
+    private string|null $attemptId = null;
 
     protected function setUp(): void
     {
@@ -56,8 +57,8 @@ final class AccountSignInServiceTest extends TestCase
 
     protected function tearDown(): void
     {
-        if ($this->accountId !== null) {
-            $this->app->make(AccountLoginService::class)->remove($this->accountId);
+        if ($this->attemptId !== null) {
+            $this->app->make(AccountLoginService::class)->discardGeneration($this->attemptId);
         }
 
         parent::tearDown();
@@ -71,6 +72,13 @@ final class AccountSignInServiceTest extends TestCase
             $this->journal->asOwner(new StartSignInCommand('test-driver', SignInMethod::OAuth)),
         );
 
+        $signIns = $this->app->make(AccountSignInService::class);
+        $container = $signIns->prepareContainer($attempt->id);
+        $this->assertNotNull($container);
+        $this->assertSame($container, $signIns->prepareContainer($attempt->id));
+        $this->journal->asSystem(new WatchSignInCommand($attempt->id, $container));
+        $attempt->refresh();
+
         $this->watchWhile($attempt, fn () => $attempt->status === SignInStatus::Starting);
         $this->assertSame([TestBrowserSignIn::ADDRESS, TestBrowserSignIn::CODE], [$attempt->address, $attempt->code]);
 
@@ -78,9 +86,12 @@ final class AccountSignInServiceTest extends TestCase
         $this->watchWhile($attempt, fn () => $attempt->refresh()->isLive());
 
         $this->assertSame(SignInStatus::Complete, $attempt->status);
-        $this->accountId = $attempt->result_account_id;
-        $login = FilePath::in(Place::Accounts, "{$this->accountId}/".basename($this->app->make(TestDriver::class)->credentialsFile()));
-        $this->assertSame(self::LOGIN, $this->app->make(Files::class)->read($login));
+        $this->attemptId = $attempt->id;
+        $account = Account::query()->findOrFail($attempt->result_account_id);
+        $directory = FilePath::in(Place::Accounts, $account->login_folder);
+        $file = basename($this->app->make(TestDriver::class)->credentialsFile());
+        $this->assertSame(self::LOGIN, $this->app->make(Files::class)->read($directory->child($file)));
+        $this->app->make(AccountSignInService::class)->cleanup($attempt->id);
     }
 
     /**
@@ -91,7 +102,8 @@ final class AccountSignInServiceTest extends TestCase
     private function watchWhile(SignInAttempt $attempt, callable $holds): void
     {
         for ($look = 0; $look < self::LOOK_LIMIT && $holds(); $look++) {
-            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'sign-in watch', new WatchSignInCommand($attempt->id));
+            $login = $this->app->make(AccountSignInService::class)->prepareContainer($attempt->id);
+            $this->journal->asSystem(new WatchSignInCommand($attempt->id, $login));
             $attempt->refresh();
             usleep(200_000);
         }

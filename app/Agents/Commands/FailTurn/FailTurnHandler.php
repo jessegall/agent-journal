@@ -5,21 +5,33 @@ declare(strict_types=1);
 namespace App\Agents\Commands\FailTurn;
 
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Sessions\Enums\SessionTurnStatus;
+use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
 use App\Sessions\Models\SessionTurn;
+use Generator;
 
+#[AtomicChildren('A failed reservation and its waiting deliveries settle together.')]
 final readonly class FailTurnHandler implements CommandHandler
 {
-    public function handle(FailTurnCommand $command): void
+    /** @return Generator<int, FailDeliveriesCommand, null, void> */
+    public function handle(FailTurnCommand $command): Generator
     {
         $turn = SessionTurn::findOfRequest($command->turnId);
 
-        if ($turn === null || $turn->status !== SessionTurnStatus::Reserved) {
+        if ($turn === null) {
             return;
         }
 
-        $turn->fail();
-        AgentSession::endTurnOf($turn->session_id, false);
+        $session = AgentSession::findLockedForUpdate($turn->session_id);
+        $locked = SessionTurn::findLockedReservation($turn->id);
+
+        if ($locked === null || $session->isDeparting()) {
+            return;
+        }
+
+        yield new FailDeliveriesCommand($session->agent_id, $locked->id);
+        $locked->fail();
+        AgentSession::endTurnOf($session->id, false);
     }
 }

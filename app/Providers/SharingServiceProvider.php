@@ -15,7 +15,7 @@ use App\Sharing\Contracts\ShareStatusQuery as ShareStatusResolverContract;
 use App\Sharing\Policies\ShareRequestPolicy;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Queries\ShareStatusQuery;
-use App\Sharing\Resolvers\ShareResolver;
+use App\Http\Pages\Resolvers\ShareResolver;
 use App\Sharing\Support\Gateways\NgrokGateway;
 use App\Sharing\Support\Gateways\TunlerGateway;
 use App\Sharing\Support\OwnerSharePolicy;

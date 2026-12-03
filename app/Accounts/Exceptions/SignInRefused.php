@@ -28,6 +28,21 @@ final class SignInRefused extends RuntimeException implements CodedRefusal, Comm
         return new self("Sign-in {$attemptId} waits for no answer now.");
     }
 
+    public static function anotherMethod(string $attemptId): self
+    {
+        return new self("Sign-in {$attemptId} is already waiting. Finish or cancel it first.");
+    }
+
+    public static function containerDoesNotMatch(string $attemptId): self
+    {
+        return new self("The sign-in container for {$attemptId} belongs to another operation.");
+    }
+
+    public static function changedReply(string $attemptId): self
+    {
+        return new self("Sign-in {$attemptId} already has a different reply. Cancel it and start again.");
+    }
+
     protected function status(): int
     {
         return 409;

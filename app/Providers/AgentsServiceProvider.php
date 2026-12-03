@@ -16,6 +16,9 @@ use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorAttention;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\ActorProviderRegistration;
+use App\Accounts\AccountSignInService;
+use App\Agents\AgentStopService;
+use App\Agents\TurnLaunchService;
 use App\Agents\Activity\Contracts\ActivityLog as ActivityLogContract;
 use App\Agents\ActivityLog;
 use App\Agents\ActivityRetention;
@@ -196,6 +199,9 @@ final class AgentsServiceProvider extends ServiceProvider
 
     private function scheduleActivityPruning(Schedule $schedule): void
     {
+        $schedule->call(fn (AccountSignInService $signIns) => $signIns->queuePending())->everyMinute();
+        $schedule->call(fn (TurnLaunchService $launches) => $launches->queuePending())->everyMinute();
+        $schedule->call(fn (AgentStopService $stops) => $stops->queueDeparting())->everyMinute();
         $schedule->call(fn (ActivityRetention $pruning) => $pruning->prune())->hourly();
     }
 }

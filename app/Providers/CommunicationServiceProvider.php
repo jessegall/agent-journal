@@ -46,6 +46,7 @@ use App\Notifications\Contracts\NotificationService as NotificationServiceContra
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Notifications\NotificationChangeRetention;
 use App\Notifications\NotificationDelivery;
+use App\Notifications\NotificationReceiptService;
 use App\Notifications\NotificationService;
 use App\Notifications\NotificationTargetRegistry;
 use App\Processes\Contracts\RunClaims as RunClaimsContract;
@@ -134,14 +135,15 @@ final class CommunicationServiceProvider extends ServiceProvider
 
         $assignments->registerAssignees(new AssigneeDefinition(Inbox::ASSIGNEE_TYPE, InboxAssignees::class));
 
-        $this->callAfterResolving(Schedule::class, $this->scheduleNotificationChangePruning(...));
+        $this->callAfterResolving(Schedule::class, $this->scheduleNotificationMaintenance(...));
 
         $this->loadCoreRoutes('communication/communication.php');
         $records->register(Message::linkType(), MessageLinkRecords::class);
     }
 
-    private function scheduleNotificationChangePruning(Schedule $schedule): void
+    private function scheduleNotificationMaintenance(Schedule $schedule): void
     {
+        $schedule->call(fn (NotificationReceiptService $receipts) => $receipts->queuePendingMarkAll())->everyMinute();
         $schedule->call(fn (NotificationChangeRetention $pruning) => $pruning->prune(CarbonImmutable::now()))->hourly();
     }
 }

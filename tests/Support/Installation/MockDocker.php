@@ -80,6 +80,19 @@ final readonly class MockDocker
         File::put("{$this->folder}/cached", '');
     }
 
+    public function cacheImages(string ...$images): void
+    {
+        File::put("{$this->folder}/cached-images", implode("\n", $images)."\n");
+    }
+
+    public function buildsOf(string $image): int
+    {
+        $key = str_replace([':', '/'], '-', $image);
+        $file = "{$this->folder}/builds-{$key}";
+
+        return File::exists($file) ? (int) File::get($file) : 0;
+    }
+
     /**
      * Makes the accounts container hold the file of its first Claude Code account with the content given.
      */

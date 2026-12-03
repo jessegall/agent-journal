@@ -6,7 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Contracts\LivePageProps;
 use App\Http\Enums\PageData;
-use App\Http\View\Settings\SettingsPage;
+use App\Http\Pages\Settings\SettingsPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

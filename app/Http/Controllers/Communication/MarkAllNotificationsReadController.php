@@ -11,10 +11,7 @@ use App\Http\Responses\PageActionResponses;
 use App\Notifications\Commands\MarkAllNotificationsRead\MarkAllNotificationsReadCommand;
 use Illuminate\Http\RedirectResponse;
 
-/**
- * Marks every unread receipt up to the watermark the reader saw, one batch per command so each holds its scope's
- * lock only briefly, and goes back to the page once all are done, which reloads its notifications.
- */
+/** Marks the first batch and returns while the remaining receipts are marked. */
 final readonly class MarkAllNotificationsReadController
 {
     #[Dispatches(MarkAllNotificationsReadCommand::class)]
@@ -23,9 +20,7 @@ final readonly class MarkAllNotificationsReadController
         CommandBus $commands,
         PageActionResponses $responses,
     ): RedirectResponse {
-        do {
-            $isDone = $commands->run($request->command());
-        } while (! $isDone);
+        $commands->run($request->command());
 
         return $responses->back();
     }

@@ -8,9 +8,6 @@
 /public/storage
 /storage/*.key
 /storage/pail
-/resources/js/actions
-/resources/js/routes
-/resources/js/wayfinder
 /vendor
 .DS_Store
 .env
@@ -48,14 +45,8 @@ yarn-error.log
 frankenphp
 frankenphp-worker.php
 
-# Generated from PHP Data by php artisan typescript:transform
-/resources/js/types/generated/*
-!/resources/js/types/generated/.gitkeep
-
 # Browser check screenshots and snapshots
 /.playwright-mcp
-/resources/css/generated
-/resources/js/generated
 /resources/js/typescript-transformer-manifest.json
 
 # code-commandments skill library (regenerated on composer update)
@@ -101,3 +92,4 @@ secrets/*
 compose.exports.yaml
 # The folders the updater makes for the projects the journal manages, such as repository clones
 /project-checkouts
+/resources/js/types/generated/typescript-transformer-manifest.json

@@ -16,5 +16,5 @@ use App\Bus\Enums\CommandEntry;
 #[Entry(CommandEntry::DriverWorker)]
 final readonly class WatchSignInCommand extends Command
 {
-    public function __construct(public string $attemptId) {}
+    public function __construct(public string $attemptId, public string|null $containerId = null) {}
 }

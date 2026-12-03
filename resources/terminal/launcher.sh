@@ -3,27 +3,105 @@
 # program with the journal's hooks and tools. The stub passes JOURNAL_ORIGIN_FOLDER, JOURNAL_LINK_FOLDER, JOURNAL_BUNDLE.
 set -u
 
+. "$JOURNAL_BUNDLE/menu.sh"
+
 main() {
-    local origin key program token session config
+    local origin key program token session config name model effort fixed_model fixed_effort values
     origin=$(cat "$JOURNAL_ORIGIN_FOLDER/origin")
     key=$(cat "$JOURNAL_LINK_FOLDER/key")
-    program=$(choose_program "${1:-}")
+    program=$(choose_program "$origin" "${1:-}") || exit $?
     [ "$#" -eq 0 ] || shift
+
+    name="$(basename "$PWD") $(date '+%d %b %H:%M')"
+    fixed_model=$(option_value --model "$@")
+    fixed_effort=$(option_value --effort "$@")
+    values=$(choose_chat "$origin" "$program" "$name" "$fixed_model" "$fixed_effort" "$@") || exit $?
+    name=$(menu_value "$values" name)
+    model=$(menu_value "$values" model)
+    effort=$(menu_value "$values" effort)
+
     token=$(make_secret)
-    session=$(register_chat "$origin" "$key" "$program" "$token") || stop_unregistered
+    session=$(register_chat "$origin" "$key" "$program" "$token" "$name" "$model" "$effort") || stop_unregistered
+    [ -n "$session" ] || stop_unregistered
+    if menu_has_terminal && ! has_continue "$@"; then
+        if [ -z "$fixed_model" ]; then set -- --model "$model" "$@"; fi
+        if [ -z "$fixed_effort" ]; then set -- --effort "$effort" "$@"; fi
+    fi
+
     config=$(write_chat_config "$origin" "$session" "$program")
     run_program "$program" "$config" "$token" "$@"
 }
 
-# The first release starts Claude Code chats; the boot menu and Codex come with the next.
 choose_program() {
-    case "$1" in
+    local origin=$1 requested=$2 values name
+    case "$requested" in
         claude) printf 'claude\n' ;;
+        '')
+            if ! menu_has_terminal; then
+                printf 'claude\n'
+                return
+            fi
+            name="$(basename "$PWD")"
+            values=$(show_chat_menu program "$origin" claude "$name" '' '') || return $?
+            menu_value "$values" program
+            ;;
         *)
             printf 'journal: start a chat here with: journal claude\n' >&2
-            exit 2
+            return 2
             ;;
     esac
+}
+
+choose_chat() {
+    local origin=$1 program=$2 name=$3 model=$4 effort=$5
+    shift 5
+    if menu_has_terminal && ! has_continue "$@"; then
+        show_chat_menu new-chat "$origin" "$program" "$name" "$model" "$effort"
+        return $?
+    fi
+
+    chat_state "$origin" "$program" "$name" "$model" "$effort" |
+        jq -r 'to_entries[] | select(.key == "defaultName" or .key == "model" or .key == "effort")
+               | (if .key == "defaultName" then "name" else .key end) + "=" + (.value | tojson)'
+}
+
+has_continue() {
+    local argument
+    for argument do
+        [ "$argument" != --continue ] || return 0
+    done
+    return 1
+}
+
+option_value() {
+    local option=$1 argument
+    shift
+    while [ "$#" -gt 0 ]; do
+        argument=$1
+        shift
+        case "$argument" in
+            "$option") printf '%s' "${1:-}"; return ;;
+            "$option"=*) printf '%s' "${argument#*=}"; return ;;
+        esac
+    done
+}
+
+show_chat_menu() (
+    local menu=$1 state
+    shift
+    state=$(mktemp "${TMPDIR:-/tmp}/journal-menu-state.XXXXXXXX") || return 1
+    trap 'rm -f -- "$state"' 0
+    chat_state "$@" > "$state" || return 1
+    menu_run "$JOURNAL_BUNDLE/menus/$menu.json" "$state"
+)
+
+chat_state() {
+    local project folder
+    project=$(basename "$PWD")
+    folder="$JOURNAL_LINK_FOLDER/folder.json"
+    if [ ! -r "$folder" ]; then folder=/dev/null; fi
+    jq -n --arg journal "$1" --arg program "$2" --arg name "$3" --arg model "$4" --arg effort "$5" \
+        --arg path "$PWD" --arg project "$project" --slurpfile folders "$folder" -f "$JOURNAL_BUNDLE/launcher-state.jq"
 }
 
 make_secret() {
@@ -40,18 +118,21 @@ sha256_of() {
 
 # The folder key reaches curl on its standard input and the journal keeps only the token's digest.
 register_chat() {
-    local digest name terminal reply
+    local digest name=$5 model=$6 effort=$7 terminal reply
     digest=$(printf '%s' "$4" | sha256_of)
-    name="$(basename "$PWD") $(date '+%d %b %H:%M')"
     terminal="tty-$(make_secret | cut -c1-8)"
     reply=$(printf 'header = "Authorization: Bearer %s"\n' "$2" | curl -q --config - --silent --fail --max-time 20 \
         --data-urlencode "command=$3" --data-urlencode "name=$name" --data-urlencode "terminal=$terminal" \
-        --data-urlencode "token_digest=$digest" --data-urlencode 'model=sonnet' --data-urlencode 'effort=medium' \
+        --data-urlencode "token_digest=$digest" --data-urlencode "model=$model" --data-urlencode "effort=$effort" \
         --header 'Accept: application/json' "$1/terminal/sessions") || return 1
     printf '%s' "$reply" | sed -n 's/.*"session":"\([0-9a-z]*\)".*/\1/p'
 }
 
 stop_unregistered() {
+    if menu_has_terminal; then
+        menu_run "$JOURNAL_BUNDLE/menus/error.json" "$JOURNAL_BUNDLE/menus/registration-error.json" || :
+    fi
+
     printf 'journal: the journal did not register this chat; nothing was started.\n' >&2
     exit 1
 }

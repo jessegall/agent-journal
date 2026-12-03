@@ -56,5 +56,11 @@ jobs:
             - name: Setup Application
               run: composer setup
 
+            - name: Check committed frontend definitions
+              run: |
+                  npm run types:generate
+                  git status --porcelain -- resources/js/actions resources/js/routes resources/js/wayfinder resources/js/types/generated resources/js/generated resources/css/generated vite.domains.ts tsconfig.domains.json
+                  test -z "$(git status --porcelain -- resources/js/actions resources/js/routes resources/js/wayfinder resources/js/types/generated resources/js/generated resources/css/generated vite.domains.ts tsconfig.domains.json)"
+
             - name: Run CI Checks
               run: composer ci:check

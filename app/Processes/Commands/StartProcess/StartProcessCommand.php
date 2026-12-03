@@ -8,6 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
+use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Policies\ProcessPolicy;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
@@ -16,7 +17,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * shell admission, the run is bound to the agent's session and container, and its output number comes back at once.
  * The same request key answers the same number.
  *
- * @extends Command<int>
+ * @extends Command<int|ProcessRefusalData>
  */
 #[RetainedActorRequestKey]
 #[Authorize(ProcessPolicy::class, AccessType::Execute)]

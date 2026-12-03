@@ -11,7 +11,7 @@ use App\Accounts\Data\EligibleAccountsData;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\CurrentUser;
-use App\Actors\Resolvers\CurrentUserResolver;
+use App\Http\Pages\Resolvers\CurrentUserResolver;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Data\DriverLookData;
 use App\Drivers\DriverService;

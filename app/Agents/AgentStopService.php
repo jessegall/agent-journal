@@ -5,53 +5,56 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Models\AgentSession;
+use App\Bus\Contracts\JournalCommands;
+use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverService;
-use App\Projects\Project\ProjectService;
-use App\Sessions\AgentSessions;
-use App\Sessions\Models\SessionTurn;
-use App\Sessions\SessionTokenService;
+use App\Sessions\Commands\FinishSessionStop\FinishSessionStopCommand;
+use App\Sessions\Jobs\StopDepartingSession;
+use App\Sessions\SessionDriverLock;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Bus\Dispatcher;
 
-/**
- * Ends an agent's session: the run of it that still goes stops, the session ends and its token no longer admits calls.
- */
+/** Records a session's departure and reconciles the driver's stop after commit. */
 final readonly class AgentStopService
 {
     public function __construct(
         private DriverService $drivers,
-        private AgentSessions $sessions,
-        private SessionTokenService $tokens,
-        private ProjectService $projects,
+        private JournalCommands $commands,
+        private Dispatcher $jobs,
+        private SessionDriverLock $locks,
     ) {}
 
-    /**
-     * Records the session's departure first, so no new turn is admitted, then stops its run and settles its live
-     * turn before the session ends.
-     */
     public function stop(AgentSession $session): void
     {
         $session->requestDeparture(CarbonImmutable::now());
+        $this->jobs->dispatch(new StopDepartingSession($session->id));
+    }
 
-        $this->drivers->get($session->driver_key)->stop($session);
+    public function finish(string $sessionId): void
+    {
+        $this->locks->within($sessionId, fn () => $this->stopDriver($sessionId));
+    }
 
-        $this->settleLiveTurnOf($session);
-
-        // The container is confirmed gone, so the session no longer holds its project; the stack still runs to take it.
-        $this->projects->release($session);
-        $this->sessions->end($session);
-
-        // A session that never ran was never given a token, so it has none to revoke.
-        if ($session->loadMissing('sessionToken')->sessionToken !== null) {
-            $this->tokens->revoke($session);
+    public function queueDeparting(): void
+    {
+        foreach (AgentSession::resolveDepartingIds() as $sessionId) {
+            $this->jobs->dispatch(new StopDepartingSession($sessionId));
         }
     }
 
-    private function settleLiveTurnOf(AgentSession $session): void
+    private function stopDriver(string $sessionId): void
     {
-        $turn = SessionTurn::findLiveOf($session->id);
+        $session = AgentSession::findById($sessionId);
 
-        if ($turn !== null) {
-            $turn->exit();
+        if (! $session->isDeparting()) {
+            return;
         }
+
+        $this->drivers->get($session->driver_key)->stop($session);
+        $this->commands->runAsJournal(
+            CommandEntry::DriverWorker,
+            'finish session stop',
+            new FinishSessionStopCommand($sessionId),
+        );
     }
 }

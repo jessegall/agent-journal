@@ -31,6 +31,8 @@ final readonly class WatchTurnHandler implements CommandHandler
         $exit = $this->drivers->get($session->driver_key)->exitOf($turn);
 
         if ($exit->isEmpty()) {
+            $turn->recordWatch();
+
             return true;
         }
 
