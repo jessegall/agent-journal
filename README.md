@@ -12,7 +12,9 @@ It downloads the `version-6` branch into `~/agent-journal` (set `JOURNAL_FOLDER`
 installation already there is removed with its containers and volumes when you answer yes), writes a
 `.env` with fresh keys and an owner password, and starts the updater, which builds the images, runs the migrations,
 makes the owner account and starts every service. The first build takes a while. When it is done it prints the address
-and the owner's sign-in. Agents run in the journal's own Docker daemon (`AGENTS_ARRANGEMENT=contained`). On Ubuntu
+and the owner's sign-in. A server names its own settings in the same line, such as
+`curl -fsSL .../install.sh | APP_URL=https://journal.example.com AGENT_DAEMON_RUNTIME=sysbox-runc sh`: the address,
+the Reverb and daemon settings and `AGENT_DAEMON_APPARMOR` are taken this way. Agents run in the journal's own Docker daemon (`AGENTS_ARRANGEMENT=contained`). On Ubuntu
 24.04 and later, load `.docker/helper/apparmor-agent-daemon` and set `AGENT_DAEMON_APPARMOR=journal-agent-daemon` first.
 
 ## Updating automatically

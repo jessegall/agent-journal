@@ -17,6 +17,7 @@ main() {
     cd "$folder"
     . scripts/lib/settings.sh
     write_settings "$folder" "$branch" "$repository" "$email" "$password"
+    take_given_settings
     start_updater
     wait_for_install
     print_sign_in "$(read_setting APP_URL)" "$email" "$password"
@@ -75,6 +76,16 @@ write_settings() {
     set_setting REVERB_APP_KEY "$(make_password)"
     set_setting VITE_REVERB_APP_KEY "$(read_setting REVERB_APP_KEY)"
     set_setting REVERB_APP_SECRET "$(make_password)"
+}
+
+# A server names its own address, daemon and proxy settings the same way in the environment of the install.
+take_given_settings() {
+    local name value
+    for name in APP_URL APP_ENV APP_DEBUG REVERB_ALLOWED_ORIGINS VITE_REVERB_HOST VITE_REVERB_PORT VITE_REVERB_SCHEME \
+        AGENT_DAEMON_IMAGE AGENT_DAEMON_RUNTIME AGENT_DAEMON_DATA AGENT_DAEMON_SOCKET_GROUP AGENT_DAEMON_APPARMOR; do
+        value=$(printenv "$name" || true)
+        [ -z "$value" ] || set_setting "$name" "$value"
+    done
 }
 
 # The updater builds, migrates, makes the owner and starts every service, as it does for each later commit.
