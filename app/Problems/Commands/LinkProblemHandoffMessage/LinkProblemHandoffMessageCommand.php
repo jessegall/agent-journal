@@ -6,6 +6,7 @@ namespace App\Problems\Commands\LinkProblemHandoffMessage;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\RepeatableRead;
 use App\Bus\Command;
 use App\Problems\Policies\ProblemPolicy;
 
@@ -14,6 +15,7 @@ use App\Problems\Policies\ProblemPolicy;
  *
  * @extends Command<null>
  */
+#[RepeatableRead]
 #[Authorize(ProblemPolicy::class, AccessType::Edit)]
 final readonly class LinkProblemHandoffMessageCommand extends Command
 {

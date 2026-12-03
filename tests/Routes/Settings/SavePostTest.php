@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Settings;
 
-use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\Data\SettingsChange;
-use App\Settings\Dtos\SettingReference;
-use App\Settings\Enums\SettingsOutcome;
+use App\Settings\Commands\SaveSettings\SaveSettingsCommand;
+use App\Settings\Dtos\SubmittedSetting;
 use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner saves the connected projects group: the one setting that changed is set, at the revision the page holds;
- * a save that changes nothing sends nothing.
+ * The owner saves the settings page of one owner as one action, with the values the form sent and the revision the
+ * page holds.
  */
 #[TestsRoute('POST', 'settings.save')]
 final class SavePostTest extends GuardedRouteEntryTestCase
@@ -26,24 +23,11 @@ final class SavePostTest extends GuardedRouteEntryTestCase
         $journal->owner();
 
         return RouteCall::recorded('settings-save', [])
-            ->reply(SetStringSettingCommand::class, new SettingsChange('Core', 1, SettingsOutcome::Changed))
-            ->expects(SetStringSettingCommand::class, [
-                'setting' => new SettingReference('Core', 'display_name'),
-                'settingText' => 'Renamed',
+            ->reply(SaveSettingsCommand::class, 1)
+            ->expects(SaveSettingsCommand::class, [
+                'owner' => 'Core',
+                'settings' => [new SubmittedSetting('display_name', 'Renamed')],
                 'expectedRevision' => 0,
             ]);
-    }
-
-    public function test_a_save_that_changes_nothing_sends_nothing(): void
-    {
-        $call = RouteCall::as(Caller::User)->payload([
-            'owner' => 'Core',
-            'group' => 'general',
-            'revision' => 0,
-            'display_name' => 'Journal',
-        ]);
-        $this->journal->owner();
-
-        $this->assertReachedAndDispatchesItsCommands($call);
     }
 }

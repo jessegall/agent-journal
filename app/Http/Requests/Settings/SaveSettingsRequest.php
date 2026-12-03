@@ -48,12 +48,12 @@ final class SaveSettingsRequest extends FormRequest
     }
 
     /**
-     * The new values by setting key, as text.
+     * The new values by setting key, as the page sent them.
      *
-     * @return array<string, string>
+     * @return array<array-key, mixed>
      */
     public function values(): array
     {
-        return array_map(strval(...), array_diff_key($this->except(self::RESERVED), ['_token' => true]));
+        return array_diff_key($this->except(self::RESERVED), ['_token' => true]);
     }
 }

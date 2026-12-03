@@ -42,6 +42,25 @@ final class RecordIdentity extends Data
     }
 
     /**
+     * The records once each, ordered by their reference, so writers that lock them take the same order.
+     *
+     * @param  list<self>  $records
+     * @return list<self>
+     */
+    public static function distinctInOrder(array $records): array
+    {
+        $byReference = [];
+
+        foreach ($records as $record) {
+            $byReference[$record->reference()] = $record;
+        }
+
+        ksort($byReference);
+
+        return array_values($byReference);
+    }
+
+    /**
      * The records whose id is among the found ones, in their own order.
      *
      * @param  list<self>  $records

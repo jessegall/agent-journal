@@ -8,7 +8,6 @@ use App\Bus\Exceptions\CommandTransactionMissing;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Exceptions\UnknownLinkType;
 use App\Support\Data\RecordIdentity;
-use Illuminate\Database\Eloquent\Model;
 
 /**
  * Links and unlinks records inside the running bus command: the source must be the actor's to change and each target
@@ -17,13 +16,12 @@ use Illuminate\Database\Eloquent\Model;
 interface RecordLinker
 {
     /**
-     * Links a record the caller already holds to each target; a link that exists is left as it is.
-     *
-     * @param  list<RecordIdentity>  $targets
+     * Links a record the caller just published, and may read, to a target they may read; a link that exists is left as
+     * it is. The publication itself admitted the source, so it needs no right to change it.
      *
      * @throws CommandTransactionMissing|UnknownLinkType|RecordUnavailable
      */
-    public function linkFrom(Model $source, array $targets): void;
+    public function linkPublished(RecordIdentity $source, RecordIdentity $target): void;
 
     /**
      * @throws CommandTransactionMissing|UnknownLinkType|RecordUnavailable

@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Actors\ActorReference;
 use App\Problems\Enums\ProblemTransitionType;
 use App\Problems\Events\ProblemChanged;
-use App\Problems\Events\ProblemHandoffAccepted;
 use App\Problems\Events\ProblemPreferencesChanged;
 use Tests\Architecture\Support\EventRole;
 
@@ -28,12 +27,5 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProblemPreferencesChanged(ActorReference::forUser('01JOWNER000000000000000000')),
-    ],
-    ProblemHandoffAccepted::class => [
-        'role' => EventRole::CommandFact,
-        'migrated' => false,
-        'producers' => [
-            'app/Problems/Commands/AskAboutProblem/AskAboutProblemHandler.php',
-        ],
     ],
 ];

@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Commands;
+
+use App\Actors\ActorReference;
+use App\Agents\Dtos\AgentStart;
+use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\Agent;
+use App\Inboxes\Models\Inbox;
+use App\Inboxes\Models\InboxMember;
+use App\Profiles\Data\ProfileBase;
+use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
+use Domain\Chat\Tests\TestCase;
+use Illuminate\Support\Str;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsCommand;
+
+/**
+ * The owner starts an agent and its chat in one action: the chat holds the owner and the new agent, a replay returns
+ * the same chat with one agent, and a refused start leaves neither an agent nor a chat.
+ */
+#[TestsCommand(StartAgentChatCommand::class)]
+final class StartAgentChatTest extends TestCase
+{
+    use CommitsHookRows;
+
+    private const array TABLES = ['agent_stacks', 'shell_receipts', 'agent_stops'];
+
+    public function test_the_chat_holds_the_owner_and_the_new_agent_and_a_replay_starts_nothing_more(): void
+    {
+        $account = $this->journal->owner()->installProfiles()->createAccount('Work');
+        $start = $this->start($account->id, ProfileBase::agent()->key);
+        $key = strtolower((string) Str::ulid());
+
+        $inboxId = $this->journal->asOwnerReading(fn () => $this->journal->run($start, $key));
+        $again = $this->journal->asOwnerReading(fn () => $this->journal->run($start, $key));
+
+        $agent = Agent::query()->where('name', 'Writer')->sole();
+        $this->assertSame($inboxId, $again);
+        $this->assertTrue(InboxMember::isAttached($inboxId, ActorReference::forAgent($agent->id)));
+        $this->assertTrue(InboxMember::isAttached($inboxId, $this->journal->actorCalled('Owner')));
+    }
+
+    public function test_a_refused_start_opens_no_chat(): void
+    {
+        $account = $this->journal->owner()->installProfiles()->createAccount('Work');
+        $inboxes = Inbox::query()->count();
+
+        $this->assertThrows(
+            fn () => $this->journal->asOwner($this->start($account->id, ProfileBase::readOnlySubagent()->key)),
+            StartRefused::class,
+        );
+
+        $this->assertSame($inboxes, Inbox::query()->count());
+        $this->assertSame(0, Agent::query()->where('name', 'Writer')->count());
+    }
+
+    private function start(string $accountId, string $profileKey): StartAgentChatCommand
+    {
+        return new StartAgentChatCommand(new AgentStart('Writer', 'claude', $accountId, 'haiku', 'low', $profileKey));
+    }
+}

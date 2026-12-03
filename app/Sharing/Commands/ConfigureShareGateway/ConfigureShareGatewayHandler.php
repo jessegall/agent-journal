@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\ConfigureShareGateway;
 
 use App\Access\Contracts\SharePolicy;
+use App\Bus\Attributes\AtomicChildren;
+use App\Sharing\Commands\SetDefaultShareGateway\SetDefaultShareGatewayCommand;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
-use App\Sharing\Exceptions\GatewayNotSetUp;
 use App\Sharing\Exceptions\GatewaySecretRefused;
 use App\Sharing\Exceptions\UnknownShareGateway;
 use App\Sharing\Models\ShareAudit;
@@ -17,12 +18,14 @@ use App\Sharing\Support\Gateways\Data\GatewaySettings;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewaySecrets;
 use App\Sharing\Support\ShareGatewayRegistry;
+use Generator;
 
 /**
  * Checks the owner, the registered gateway and that every named secret is stored, then under the installation lock
  * writes the gateway's next settings revision and audits the change. Making it the default asks the gateway whether
  * it is ready, a read only, and refuses when it is not.
  */
+#[AtomicChildren('Selecting the default and its audit commit together.')]
 final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 {
     public function __construct(
@@ -31,7 +34,10 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         private GatewaySecrets $secrets,
     ) {}
 
-    public function handle(ConfigureShareGatewayCommand $command): GatewayConfiguration
+    /**
+     * @return Generator<int, SetDefaultShareGatewayCommand, null, GatewayConfiguration>
+     */
+    public function handle(ConfigureShareGatewayCommand $command): Generator
     {
         $owner = $command->dispatchedBy();
         $this->policy->assertManager($owner);
@@ -59,21 +65,8 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         $configuration = ShareGatewayConfiguration::create($settings);
 
         if ($command->makesDefault) {
-            $setupCheck = $this->gateways->setupCheckOf($configuration);
-
-            if (! $setupCheck->isComplete()) {
-                throw GatewayNotSetUp::forDefault($command->gatewayKey, $setupCheck->problems);
-            }
-
-            ShareGatewayConfiguration::query()->markedDefault()->whereKeyNot(
-                $configuration->id,
-            )->lockForUpdate()->get();
-
-            ShareGatewayConfiguration::query()->markedDefault()->whereKeyNot($configuration->id)->update(
-                ['is_default' => false],
-            );
-
-            $configuration->makeDefault();
+            yield new SetDefaultShareGatewayCommand($configuration->id);
+            $configuration->refresh();
         }
 
         ShareAudit::create(null, ShareAuditType::GatewayChanged, $owner, 'configured');

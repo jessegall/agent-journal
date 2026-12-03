@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes;
 
-use Domain\Documents\Commands\ChangeDocumentDetails\ChangeDocumentDetailsCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
-use Domain\Documents\Commands\ReplaceDocumentBody\ReplaceDocumentBodyCommand;
+use Domain\Documents\Commands\SaveDocumentDraft\SaveDocumentDraftCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Dtos\DraftTarget;
 use Tests\Support\DomainBoot;
@@ -19,7 +18,7 @@ use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
 
 /**
- * The owner saves the draft's details and body.
+ * The owner saves the draft's details and body as one action.
  */
 #[TestsRoute('POST', 'documents.save-draft')]
 final class SaveDraftPostTest extends GuardedRouteEntryTestCase
@@ -48,15 +47,11 @@ final class SaveDraftPostTest extends GuardedRouteEntryTestCase
                 'abstract' => 'The plan, revised.',
                 'body' => "# Design\nNew text.",
             ])
-            ->reply(ChangeDocumentDetailsCommand::class, $opened)
-            ->reply(ReplaceDocumentBodyCommand::class, $opened)
-            ->expects(ChangeDocumentDetailsCommand::class, [
+            ->reply(SaveDocumentDraftCommand::class, $opened)
+            ->expects(SaveDocumentDraftCommand::class, [
                 'draft' => new DraftTarget((string) $document->number, $opened->token, $opened->version),
                 'title' => 'Design',
                 'abstract' => 'The plan, revised.',
-            ])
-            ->expects(ReplaceDocumentBodyCommand::class, [
-                'draft' => $opened->target(),
                 'body' => "# Design\nNew text.",
             ]);
     }

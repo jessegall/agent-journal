@@ -4,30 +4,27 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Settings;
 
-use App\Settings\Commands\ResetSetting\ResetSettingCommand;
-use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\Data\SettingsChange;
-use App\Settings\Dtos\SettingReference;
-use App\Settings\Enums\SettingsOutcome;
+use App\Settings\Commands\ResetSettingsOverrides\ResetSettingsOverridesCommand;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner resets the connected projects group: the setting changed from its default is reset.
+ * The owner resets one group of the settings page as one action, at the revision the page holds.
  */
 #[TestsRoute('POST', 'settings.reset')]
 final class ResetPostTest extends GuardedRouteEntryTestCase
 {
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->run(new SetStringSettingCommand(new SettingReference('Core', 'display_name'), 'Renamed', 0));
+        $journal->owner();
 
         return RouteCall::recorded('settings-reset', [])
-            ->reply(ResetSettingCommand::class, new SettingsChange('Core', 2, SettingsOutcome::Changed))
-            ->expects(ResetSettingCommand::class, [
-                'setting' => new SettingReference('Core', 'display_name'),
+            ->reply(ResetSettingsOverridesCommand::class, 1)
+            ->expects(ResetSettingsOverridesCommand::class, [
+                'owner' => 'Core',
+                'group' => 'general',
                 'expectedRevision' => 0,
             ]);
     }

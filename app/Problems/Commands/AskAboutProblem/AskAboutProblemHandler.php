@@ -4,20 +4,23 @@ declare(strict_types=1);
 
 namespace App\Problems\Commands\AskAboutProblem;
 
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
-use App\Bus\Results\AfterCommit;
+use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Problems\Commands\LinkProblemHandoffMessage\LinkProblemHandoffMessageCommand;
 use App\Problems\Contracts\ProblemConversation;
-use App\Problems\Events\ProblemHandoffAccepted;
 use App\Problems\Models\Problem;
 use App\Problems\Problem\ProblemHelp;
 use Generator;
 
 /**
- * Opens the owner's pair conversation with the chosen agent, readies the agent and links the problem to it in one
- * transaction, so a refusal anywhere leaves no agent; the one problem message goes out once it commits. A retry of the
- * handoff, or a second tab acting on the same version, gets the conversation it already went to.
+ * Opens the owner's pair inbox with the chosen agent, hands the problem off, sends its note and links the problem to
+ * that message in one transaction, so a refusal anywhere leaves nothing behind. A retry of the handoff, or a second tab
+ * acting on the same version, gets the conversation it already went to.
  */
+#[AtomicChildren('The note and its problem link commit with the handoff.')]
 final readonly class AskAboutProblemHandler implements CommandHandler
 {
     public function __construct(
@@ -27,7 +30,7 @@ final readonly class AskAboutProblemHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AfterCommit, null, string>
+     * @return Generator<int, OpenInboxCommand|SendMessageCommand|LinkProblemHandoffMessageCommand, mixed, string>
      */
     public function handle(AskAboutProblemCommand $command): Generator
     {
@@ -42,14 +45,13 @@ final readonly class AskAboutProblemHandler implements CommandHandler
 
         $problem->assertCurrent($command->problem->version);
         $recipient = $this->help->recipient($command->recipient);
-        $pair = $this->conversation->pairWith($recipient->actor);
-
-        $problem->handOff($recipient->actor, $pair->inboxId, $key);
-        // A message numbers itself in a transaction of its own, so it goes out once this handoff commits.
+        $inboxId = yield new OpenInboxCommand([$command->dispatchedBy(), $recipient->actor]);
+        $problem->handOff($recipient->actor, $inboxId, $key);
         $text = $this->help->text($problem, $command->note);
+        $messageId = yield new SendMessageCommand($inboxId, $text);
 
-        yield new AfterCommit(new ProblemHandoffAccepted($problem->id, $pair->inboxId, $text));
+        yield new LinkProblemHandoffMessageCommand($problem->id, $messageId);
 
-        return $pair->url;
+        return $this->conversation->authorizedUrl($inboxId);
     }
 }

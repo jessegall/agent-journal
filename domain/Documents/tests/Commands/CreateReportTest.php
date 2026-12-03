@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
+use App\Records\Exceptions\RecordUnavailable;
+use App\Records\Models\Link;
+use App\Support\Data\RecordIdentity;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
@@ -15,12 +18,14 @@ use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Tests\TestCase;
+use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestProjects;
 
 /**
- * A report is filed under its own numbers, and a document number never selects it.
+ * A report is filed under its own numbers, and a document number never selects it; it is linked once to each record it
+ * is about, and a record its author may not read leaves no report.
  */
 #[TestsCommand(CreateReportCommand::class)]
 final class CreateReportTest extends TestCase
@@ -35,6 +40,7 @@ final class CreateReportTest extends TestCase
      * The bus commits these commands for real, so these tables are emptied around each test.
      */
     private const array TABLES = [
+        'links',
         'reports',
         'document_revisions',
         'documents',
@@ -64,6 +70,39 @@ final class CreateReportTest extends TestCase
         $this->assertCount(1, $this->app->make(DocumentRepository::class)->list(new DocumentFilters())->rows);
         $this->expectException(ReportMissing::class);
         $this->app->make(ReportRepository::class)->show(2);
+    }
+
+    public function test_a_related_record_named_twice_is_linked_once(): void
+    {
+        $localId = TestProjects::local()->id;
+        $document = $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId));
+        $target = new RecordIdentity(Document::linkType(), $document->id);
+
+        $report = $this->bus()->run(new CreateReportCommand(
+            'Check',
+            'What we found',
+            self::GOOD_REPORT,
+            TestProjects::local()->id,
+            [$target, $target],
+        ));
+
+        $source = Report::query()->findOrFail($report->id);
+        $this->assertSame(1, Link::query()->where('source_id', $source->id)->count());
+    }
+
+    public function test_a_related_record_the_author_cannot_read_leaves_no_report(): void
+    {
+        $missing = new RecordIdentity(Document::linkType(), strtolower((string) Str::ulid()));
+
+        $this->assertThrows(fn () => $this->bus()->run(new CreateReportCommand(
+            'Check',
+            'What we found',
+            self::GOOD_REPORT,
+            TestProjects::local()->id,
+            [$missing],
+        )), RecordUnavailable::class);
+
+        $this->assertSame(0, Report::query()->count());
     }
 
     public function test_markdown_that_cannot_be_published_is_refused(): void

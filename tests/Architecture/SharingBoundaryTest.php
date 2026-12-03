@@ -10,6 +10,7 @@ use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand;
 use App\Sharing\Commands\CreateShare\CreateShareCommand;
 use App\Sharing\Commands\DisableShareGateway\DisableShareGatewayCommand;
 use App\Sharing\Commands\ExpireShares\ExpireSharesCommand;
+use App\Sharing\Commands\MakeShareGatewayDefault\MakeShareGatewayDefaultCommand;
 use App\Sharing\Commands\PruneShareAudit\PruneShareAuditCommand;
 use App\Sharing\Commands\ReadShare\ReadShareCommand;
 use App\Sharing\Commands\RecordGatewayHealth\RecordGatewayHealthCommand;
@@ -20,6 +21,7 @@ use App\Sharing\Commands\RequestShare\RequestShareCommand;
 use App\Sharing\Commands\RetryShare\RetryShareCommand;
 use App\Sharing\Commands\RevokeShare\RevokeShareCommand;
 use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;
+use App\Sharing\Commands\SetDefaultShareGateway\SetDefaultShareGatewayCommand;
 use App\Support\CommandRegistry;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -43,6 +45,8 @@ final class SharingBoundaryTest extends TestCase
         RefreshShareScopeCommand::class,
         RetryShareCommand::class,
         ConfigureShareGatewayCommand::class,
+        MakeShareGatewayDefaultCommand::class,
+        SetDefaultShareGatewayCommand::class,
         DisableShareGatewayCommand::class,
     ];
 

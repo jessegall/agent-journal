@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Domain\Chat\Events\ChatMessageChanged;
-use Domain\Chat\Events\ChatStarted;
 use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Events\DockedSourceChanged;
 use Tests\Architecture\Support\EventRole;
@@ -14,13 +13,6 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
-    ChatStarted::class => [
-        'role' => EventRole::CommandFact,
-        'migrated' => false,
-        'producers' => [
-            'domain/Chat/src/Commands/StartChat/StartChatHandler.php',
-        ],
-    ],
     ChatMessageChanged::class => [
         'role' => EventRole::RowFact,
         'owner' => ['ChatMessage::create', 'ChatMessage::reload'],

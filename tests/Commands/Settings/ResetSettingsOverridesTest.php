@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Settings;
+
+use App\Settings\Commands\ResetSettingsOverrides\ResetSettingsOverridesCommand;
+use App\Settings\Commands\SaveSettings\SaveSettingsCommand;
+use App\Settings\Contracts\SettingsCatalogue;
+use App\Settings\Dtos\SubmittedSetting;
+use App\Settings\Enums\SettingSource;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * The owner resets one group as one action: each changed setting takes its default again and the new revision is
+ * returned, and a group with nothing changed keeps the revision given.
+ */
+#[TestsCommand(ResetSettingsOverridesCommand::class)]
+final class ResetSettingsOverridesTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_a_changed_setting_takes_its_default_again(): void
+    {
+        $this->journal->owner();
+        $renamed = [new SubmittedSetting('display_name', 'Renamed')];
+        $saved = $this->journal->asOwner(new SaveSettingsCommand('Core', $renamed, 0));
+
+        $revision = $this->journal->asOwner(new ResetSettingsOverridesCommand('Core', 'general', $saved));
+
+        $this->assertSame($saved + 1, $revision);
+        $this->assertSame(SettingSource::Default, $this->displayNameSource());
+    }
+
+    public function test_a_group_with_nothing_changed_keeps_the_revision(): void
+    {
+        $this->journal->owner();
+
+        $this->assertSame(0, $this->journal->asOwner(new ResetSettingsOverridesCommand('Core', 'general', 0)));
+    }
+
+    private function displayNameSource(): SettingSource
+    {
+        return $this->journal->asOwnerReading(
+            fn () => $this->app->make(SettingsCatalogue::class)->owner('Core')->groups[0]->settings[0]->source,
+        );
+    }
+}

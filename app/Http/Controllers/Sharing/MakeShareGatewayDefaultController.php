@@ -7,37 +7,22 @@ namespace App\Http\Controllers\Sharing;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Sharing\GatewayActionRequest;
-use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand;
-use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Commands\MakeShareGatewayDefault\MakeShareGatewayDefaultCommand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
 /**
- * Makes a gateway the default by writing its next revision with the same settings as the one the owner picked, once
- * the gateway is ready; earlier shares keep the revisions they pinned.
+ * Makes the gateway revision the owner picked the default, once the gateway is ready, and returns to the page.
  */
 final readonly class MakeShareGatewayDefaultController
 {
-    #[Dispatches(ConfigureShareGatewayCommand::class)]
+    #[Dispatches(MakeShareGatewayDefaultCommand::class)]
     public function __invoke(
         GatewayActionRequest $request,
         CommandBus $commands,
         Redirector $redirect,
     ): RedirectResponse {
-        $settings = ShareGatewayConfiguration::findUsable($request->configurationId())->settings;
-
-        $commands->run(
-            new ConfigureShareGatewayCommand(
-                $settings->gatewayKey,
-                $settings->executableVersion,
-                $settings->providerHost,
-                $settings->publicOrigin,
-                $settings->listenerPort,
-                $settings->secretReferences,
-                true,
-                $request->requestKey(),
-            ),
-        );
+        $commands->run(new MakeShareGatewayDefaultCommand($request->configurationId(), $request->requestKey()));
 
         return $redirect->back(303);
     }

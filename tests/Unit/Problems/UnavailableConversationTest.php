@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Problems;
 
-use App\Actors\ActorReference;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\UnavailableConversation;
 use Tests\TestCase;
@@ -22,10 +21,6 @@ final class UnavailableConversationTest extends TestCase
         $this->assertFalse($conversation->isAvailable());
 
         $this->assertThrows(fn () => $conversation->assertAvailable(), ProblemRefused::class);
-        $this->assertThrows(
-            fn () => $conversation->pairWith(ActorReference::forAgent('01JAGENT000000000000000001')),
-            ProblemRefused::class,
-        );
         $this->assertThrows(fn () => $conversation->authorizedUrl('01JINBOX000000000000000001'), ProblemRefused::class);
     }
 }

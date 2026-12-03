@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes\Sharing;
 
-use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand;
+use App\Sharing\Commands\MakeShareGatewayDefault\MakeShareGatewayDefaultCommand;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use Domain\Documents\DocumentsDomain;
 use Tests\Support\DomainBoot;
@@ -34,7 +34,10 @@ final class MakeShareGatewayDefaultPostTest extends GuardedRouteEntryTestCase
         return RouteCall::as(Caller::User)
             ->parameters(['configuration' => $configuration->id])
             ->headers(['Idempotency-Key' => 'gateway-1'])
-            ->reply(ConfigureShareGatewayCommand::class, $configuration->to_configuration)
-            ->expects(ConfigureShareGatewayCommand::class, ['makesDefault' => true, 'requestKey' => 'gateway-1']);
+            ->reply(MakeShareGatewayDefaultCommand::class, null)
+            ->expects(MakeShareGatewayDefaultCommand::class, [
+                'configurationId' => $configuration->id,
+                'requestKey' => 'gateway-1',
+            ]);
     }
 }

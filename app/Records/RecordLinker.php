@@ -19,13 +19,11 @@ final readonly class RecordLinker implements RecordLinkerContract
         private LinkRemoval $removal,
     ) {}
 
-    public function linkFrom(Model $source, array $targets): void
+    public function linkPublished(RecordIdentity $source, RecordIdentity $target): void
     {
-        $this->transaction->assertRunning($source->getConnection());
-
-        foreach ($targets as $target) {
-            Link::createForModels($source, $this->records->requireReadable($target));
-        }
+        $from = $this->records->requireReadable($source);
+        $this->transaction->assertRunning($from->getConnection());
+        Link::createForModels($from, $this->records->requireReadable($target));
     }
 
     public function link(RecordIdentity $source, RecordIdentity $target): void

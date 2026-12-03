@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Problems;
 
-use App\Actors\ActorReference;
 use App\Problems\Contracts\ProblemConversation;
-use App\Problems\Dtos\ProblemHandoffConversation;
 use App\Problems\Exceptions\ProblemRefused;
 
 /**
@@ -20,11 +18,6 @@ final readonly class UnavailableConversation implements ProblemConversation
     }
 
     public function assertAvailable(): void
-    {
-        throw ProblemRefused::withoutConversation();
-    }
-
-    public function pairWith(ActorReference $recipient): ProblemHandoffConversation
     {
         throw ProblemRefused::withoutConversation();
     }
