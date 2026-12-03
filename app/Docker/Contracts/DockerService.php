@@ -47,7 +47,7 @@ interface DockerService
     public function outputOf(string $containerId): string;
 
     /**
-     * Waits until the container's command ends, at most the seconds given, and answers its exit code.
+     * Waits until the container's command ends, at most the seconds given, and returns its exit code.
      */
     public function waitForExit(string $containerId, int $seconds): int;
 
@@ -62,13 +62,13 @@ interface DockerService
     public function removeContainer(string $containerId): void;
 
     /**
-     * Prepares a command to run inside the running container, and answers the run's id.
+     * Prepares a command to run inside the running container, and returns the run's id.
      */
     public function createExec(string $containerId, ExecStart $start): string;
 
     /**
-     * Starts the prepared run with its output attached, and answers the raw stream: frames of an eight-byte header
-     * (the stream, then the length) and that many bytes. A read waits at most a second, so it may answer no bytes
+     * Starts the prepared run with its output attached, and returns the raw stream: frames of an eight-byte header
+     * (the stream, then the length) and that many bytes. A read waits at most a second, so it may return no bytes
      * while the run is silent; the stream ends when the run does.
      *
      * @throws ExecStreamFailed

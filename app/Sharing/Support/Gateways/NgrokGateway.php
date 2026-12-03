@@ -15,6 +15,7 @@ use App\Support\Files\Enums\PlaceExemption;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpClient;
+use Illuminate\Http\Client\Response;
 use Illuminate\Process\Factory as Processes;
 use Illuminate\Support\Arr;
 
@@ -28,6 +29,8 @@ final readonly class NgrokGateway implements ShareGateway
     public const string KEY = 'ngrok';
 
     private const int VERSION_SECONDS = 10;
+
+    private const int CONTROL_SECONDS = 2;
 
     public function __construct(
         private Processes $processes,
@@ -134,14 +137,12 @@ final readonly class NgrokGateway implements ShareGateway
     private function endpointFor(string $upstream, string $publicOrigin): GatewayAddressCheck
     {
         try {
-            $tunnels = $this->http->timeout(2)->get(
-                "http://127.0.0.1:{$this->controlPort}/api/tunnels",
-            )->collect('tunnels');
+            $response = $this->fetchTunnels();
         } catch (ConnectionException) {
             return GatewayAddressCheck::Waiting;
         }
 
-        foreach ($tunnels as $tunnel) {
+        foreach ($response->collect('tunnels') as $tunnel) {
             $forwardsHere = self::isUpstream(Arr::string($tunnel, 'config.addr'), $upstream);
             $claimsOrigin = $this->origins->accepts(Arr::string($tunnel, 'public_url'), $publicOrigin);
 
@@ -157,6 +158,16 @@ final readonly class NgrokGateway implements ShareGateway
         }
 
         return GatewayAddressCheck::Waiting;
+    }
+
+    /**
+     * The tunnels the control API lists.
+     *
+     * @throws ConnectionException
+     */
+    private function fetchTunnels(): Response
+    {
+        return $this->http->timeout(self::CONTROL_SECONDS)->get("http://127.0.0.1:{$this->controlPort}/api/tunnels");
     }
 
     private static function isUpstream(string $address, string $upstream): bool
