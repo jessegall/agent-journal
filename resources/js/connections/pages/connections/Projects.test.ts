@@ -22,6 +22,7 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => pageState,
     usePoll: () => ({ start: () => undefined, stop: () => undefined, polling: false }),
     useHttp: (data: object) => ({ ...data, post: () => Promise.resolve() }),
+    useForm: (data: object) => ({ ...data, errors: {}, processing: false, post: () => undefined, reset: () => undefined }),
 }));
 
 
@@ -169,14 +170,14 @@ describe("the Projects page", () => {
     });
 
     it("opens GitHub on its own screen: the way to connect it, or the connected login", async () => {
-        const unconnected = { isConnected: false, connectHref: "/integrations" };
+        const unconnected = { isConnected: false, connectHref: "/integrations", tokenAddress: "/integrations/github/token" };
         const view = mount(Projects, {
             props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount: unconnected },
             global: DIALOG_INLINE,
         });
         await view.get("[data-add-project]").trigger("click");
         await view.get("[data-option='repository']").trigger("click");
-        expect(view.get("[data-github-connect]").attributes("href")).toBe("/integrations");
+        expect(view.find("[data-github-way] [data-secret-token-form] input[type='password']").exists()).toBe(true);
 
         const connected = { isConnected: true, login: "octo-owner", connectHref: "/integrations" };
         const linked = mount(Projects, {

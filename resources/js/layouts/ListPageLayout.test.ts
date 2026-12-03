@@ -67,7 +67,8 @@ describe("ListPageLayout", () => {
     });
 
     it("draws only the centered empty state, with its one primary action, while the list holds nothing at all", () => {
-        const primary = { label: "Add profile", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null };
+        const option = { label: "Write it yourself", icon: null, href: "/profiles/new", dialog: null, options: [], isDrafted: false, optionsLabel: null };
+        const primary = { label: "Add profile", icon: null, href: "/profiles/new", dialog: null, options: [option], isDrafted: false, optionsLabel: "More ways" };
         const actions = { primary, secondary: [], menu: [], menuLabel: "More actions" };
         const filters = [{ label: "Mine", href: "/profiles?filter=mine", isCurrent: true }];
         const view = mount(ListPage, { props: { layout: listPageLayout({ ...notices, actions, filters, isBlank: true }) } });
@@ -75,6 +76,7 @@ describe("ListPageLayout", () => {
         expect(view.find("[data-list-page-blank] [data-list-page-empty]").exists()).toBe(true);
         expect(view.findAll("[data-page-primary]")).toHaveLength(1);
         expect(view.get("[data-page-primary]").classes()).toContain("bg-brand");
+        expect(view.find("[data-page-primary-options]").exists()).toBe(false);
         expect(view.find("[data-page-filters]").exists()).toBe(false);
         expect(view.find("[data-reader-start]").exists()).toBe(false);
     });

@@ -3,7 +3,7 @@ import { Deferred, router, setLayoutProps, useForm } from "@inertiajs/vue3";
 import SkeletonLines from "@library/SkeletonLines";
 import Button from "@library/Button";
 import Card from "@library/Card";
-import Field from "@library/Field";
+import SecretTokenForm from "@library/SecretTokenForm";
 import PageHeader from "@library/PageHeader";
 import TextLink from "@library/TextLink";
 import { githubDisconnect, githubToken } from "@generated/routes/integrations";
@@ -18,12 +18,7 @@ defineProps<IntegrationsPage>();
 
 setLayoutProps({ title: "Integrations" });
 
-const tokenForm = useForm({ token: "" });
 const disconnectForm = useForm({});
-
-function connect(): void {
-    tokenForm.submit(githubToken(), { preserveScroll: true, onFinish: () => tokenForm.reset("token") });
-}
 
 /** Reads the repositories again: another page of GitHub's list, or the first page narrowed to the words. */
 function readRepositories(page: number, words: string): void {
@@ -66,18 +61,11 @@ function disconnect(): void {
                             <code>gh auth token</code> on a computer where the GitHub CLI is signed in and paste what it
                             prints.
                         </p>
-                        <form class="space-y-3" data-github-token-form @submit.prevent="connect">
-                            <Field v-model="tokenForm.token" label="GitHub token" secret autocomplete="off"
-                                :error="tokenForm.errors.token" />
-                            <div class="flex items-center gap-3">
-                                <Button type="submit" variant="primary" size="small" :pending="tokenForm.processing">
-                                    Connect GitHub
-                                </Button>
-                                <TextLink href="https://github.com/settings/tokens" target="_blank" rel="noreferrer">
-                                    GitHub token settings
-                                </TextLink>
-                            </div>
-                        </form>
+                        <SecretTokenForm :address="githubToken().url" label="GitHub token" send-label="Connect GitHub">
+                            <TextLink href="https://github.com/settings/tokens" target="_blank" rel="noreferrer">
+                                GitHub token settings
+                            </TextLink>
+                        </SecretTokenForm>
                     </template>
                 </div>
             </Card>

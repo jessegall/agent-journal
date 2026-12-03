@@ -20,7 +20,9 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
         $connectHref = route('integrations.list', absolute: false);
 
         if ($account === null) {
-            return RepositoryAccountData::unconnected($connectHref);
+            $tokenAddress = route('integrations.github-token', absolute: false);
+
+            return RepositoryAccountData::unconnected($connectHref, $tokenAddress);
         }
 
         return RepositoryAccountData::connectedAs($account->login, $connectHref);

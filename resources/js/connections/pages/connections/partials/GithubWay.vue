@@ -4,6 +4,7 @@ import CenteredState from "@library/CenteredState";
 import Icon from "@library/Icon";
 import OutcomeMark from "@library/OutcomeMark";
 import OutcomeText from "@library/OutcomeText";
+import SecretTokenForm from "@library/SecretTokenForm";
 import type { RepositoryAccountData } from "@library/CoreTypes";
 
 /**
@@ -24,12 +25,12 @@ defineProps<{ account: RepositoryAccountData }>();
                 <Button :href="account.connectHref" data-github-repositories-link>See its repositories</Button>
             </template>
         </template>
-        <template v-else-if="account.connectHref">
+        <template v-else-if="account.tokenAddress">
             <h3 class="font-semibold">Connect GitHub</h3>
             <OutcomeText>
                 Paste a GitHub token, or what gh auth token prints on a computer where the GitHub CLI is signed in.
             </OutcomeText>
-            <Button variant="primary" :href="account.connectHref" data-github-connect>Connect GitHub</Button>
+            <SecretTokenForm :address="account.tokenAddress" label="GitHub token" send-label="Connect GitHub" />
         </template>
         <template v-else>
             <h3 class="font-semibold">GitHub is not available</h3>

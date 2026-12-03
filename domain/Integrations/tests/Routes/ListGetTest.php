@@ -64,13 +64,16 @@ final class ListGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
             fn (AssertableInertia $page) => $page->where('githubAccount.isConnected', false)
                 ->where('githubAccount.connectHref', route('integrations.list', absolute: false))
+                ->where('githubAccount.tokenAddress', route('integrations.github-token', absolute: false))
                 ->etc(),
         );
 
         $journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner', 'octo-owner');
 
         $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('githubAccount.login', 'octo-owner')->etc(),
+            fn (AssertableInertia $page) => $page->where('githubAccount.login', 'octo-owner')
+                ->missing('githubAccount.tokenAddress')
+                ->etc(),
         );
     }
 

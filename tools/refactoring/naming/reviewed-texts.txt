@@ -188,6 +188,7 @@ Gateway runtime
 General work
 GitHub is connected as {{ account.login }}
 GitHub is not available
+GitHub token
 Give folder
 Global
 Headers

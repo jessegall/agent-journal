@@ -49,7 +49,12 @@ const rowComponent = computed(() => {
 });
 const isSearched = computed(() => (listSearch.value?.words ?? "").trim() !== "");
 const hasReader = computed(() => start.value !== undefined || slots.reader !== undefined);
-const primaryOnly = computed(() => ({ primary: primary.value, secondary: [], menu: [], menuLabel: "" }));
+/** The empty state's one call to action: the primary action alone, as a single button without its options. */
+const primaryOnly = computed(() => ({ primary: withoutOptions(primary.value), secondary: [], menu: [], menuLabel: "" }));
+
+function withoutOptions(action: PageActionData | null | undefined): PageActionData | undefined {
+    return action ? { ...action, options: [], optionsLabel: null } : undefined;
+}
 
 const forms = ref<Record<string, CreationDialogHandle | null>>({});
 

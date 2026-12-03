@@ -14,7 +14,7 @@ describe("the Integrations page", () => {
     it("offers a token field to connect GitHub while it is not connected", () => {
         const view = mount(Index, { props: { github: undefined, repositories: undefined } });
 
-        expect(view.find("[data-github-token-form] input[type='password']").exists()).toBe(true);
+        expect(view.find("[data-secret-token-form] input[type='password']").exists()).toBe(true);
         expect(view.find("[data-github-connected]").exists()).toBe(false);
     });
 
@@ -23,6 +23,6 @@ describe("the Integrations page", () => {
 
         expect(view.get("[data-github-connected]").text()).toContain("octo-owner");
         expect(view.find("[data-github-disconnect]").exists()).toBe(true);
-        expect(view.find("[data-github-token-form]").exists()).toBe(false);
+        expect(view.find("[data-secret-token-form]").exists()).toBe(false);
     });
 });
