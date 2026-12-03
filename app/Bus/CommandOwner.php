@@ -36,6 +36,14 @@ final readonly class CommandOwner
         public Exports $exports,
     ) {}
 
+    /**
+     * Whether the class is one of the owner's own, under its namespace.
+     */
+    public function owns(string $class): bool
+    {
+        return str_starts_with($class, $this->namespace.'\\');
+    }
+
     public function exportsClass(string $class): bool
     {
         return $this->exports->has($class);
