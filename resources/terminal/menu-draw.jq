@@ -99,10 +99,10 @@ def draw_hints($part; $panel; $y; $x):
     height: ([$menu.panel.height, $height - 2] | min)
   } as $size
 | ($size + {
-    x: origin(($menu.panel.at.from // "center"); $width; $size.width; "left"; "right")
-       + ($menu.panel.at.x // 0),
-    y: origin(($menu.panel.at.from // "center"); $height; $size.height; "top"; "bottom")
-       + ($menu.panel.at.y // 0)
+    x: (origin(($menu.panel.at.from // "center"); $width; $size.width; "left"; "right")
+        + ($menu.panel.at.x // 0)),
+    y: (origin(($menu.panel.at.from // "center"); $height; $size.height; "top"; "bottom")
+        + ($menu.panel.at.y // 0))
   }) as $panel
 | if $panel.width < 14 or $panel.height < 9 then error("The terminal is too small to draw this menu")
   else

@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Records\Contracts\ReadableModel;
+use App\Skills\Resources\SkillRefreshRequestResource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @property string $id
@@ -15,8 +21,11 @@ use Carbon\CarbonImmutable;
  *
  * @mixin \Eloquent
  */
-final class SkillRefreshRequest extends JournalModel
+final class SkillRefreshRequest extends JournalModel implements ReadableModel
 {
+    use BoundedReads;
+    use Linkable;
+
     private const int PUBLICATION_BATCH_LIMIT = 500;
 
     /** @return array<string, string> */
@@ -25,39 +34,69 @@ final class SkillRefreshRequest extends JournalModel
         return ['is_retirement' => 'boolean', 'published_at' => 'immutable_datetime'];
     }
 
-    public static function forRevision(SkillRevision $revision): void
+    // ----------[ Constructors ]----------
+
+    public static function createForRevision(SkillRevision $revision): void
     {
         self::record($revision, false);
     }
 
-    public static function forRetirement(SkillRevision $revision): void
+    public static function createForRetirement(SkillRevision $revision): void
     {
         self::record($revision, true);
     }
 
     private static function record(SkillRevision $revision, bool $isRetirement): void
     {
-        $request = new self;
+        $request = new self();
         $request->skill_revision_id = $revision->id;
         $request->is_retirement = $isRetirement;
         $request->saveAndAssert();
     }
 
-    /** @param list<string> $requestIds */
-    public static function publish(array $requestIds, CarbonImmutable $at): void
+    // ----------[ Mutations ]----------
+
+    /**
+     * Records that the catalogue includes this change.
+     */
+    public function publish(CarbonImmutable $at): void
     {
-        self::query()->whereKey($requestIds)->whereNull('published_at')->update(['published_at' => $at]);
+        $this->published_at = $at;
+        $this->saveAndAssert();
     }
 
-    /** @return list<string> */
-    public static function pendingIds(): array
-    {
-        $ids = self::query()
-            ->whereNull('published_at')
-            ->orderBy('id')
-            ->limit(self::PUBLICATION_BATCH_LIMIT)
-            ->pluck('id');
+    // ----------[ Transformers ]----------
 
-        return array_values($ids->all());
+    public function asResource(): SkillRefreshRequestResource
+    {
+        return SkillRefreshRequestResource::from($this);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * @return list<self>
+     */
+    public static function findPending(): array
+    {
+        $requests = self::query()->pending()->limit(self::PUBLICATION_BATCH_LIMIT)->get();
+
+        return array_values($requests->all());
+    }
+
+    public static function hasPending(): bool
+    {
+        return self::query()->pending()->exists();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function pending(Builder $query): void
+    {
+        $query->whereNull('published_at')->orderBy('id');
     }
 }

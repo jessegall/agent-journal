@@ -7,7 +7,6 @@ namespace App\Sessions;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
-use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Bus\AdvisoryLock;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
@@ -19,6 +18,7 @@ use App\Sessions\Exceptions\AgentBusy;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Sessions\Models\SessionPolicy;
 use App\Sessions\Models\SessionProject;
+use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Support\Lifecycle\AgentLocks;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -88,6 +88,20 @@ final readonly class AgentSessions
         string $model,
         string $effort,
     ): AgentSession {
+        $session = $this->reserve($agent, $driver, $accountId, $model, $effort);
+        $this->states->open($session->target);
+
+        return $session;
+    }
+
+    /** Opens the session with its frozen policy before its stack becomes available. */
+    public function reserve(
+        Agent $agent,
+        string $driver,
+        string $accountId,
+        string $model,
+        string $effort,
+    ): AgentSession {
         $profile = Profile::findByKey(ProfileKey::fromString($agent->profile_key));
         $revision = ProfileRevision::findCurrentOf($profile);
 
@@ -129,7 +143,6 @@ final readonly class AgentSessions
             SessionProject::create($session, $workspace, $index === 0);
         }
 
-        $this->states->open($session->target);
         $agent->adoptRuntime($session);
 
         return $session;

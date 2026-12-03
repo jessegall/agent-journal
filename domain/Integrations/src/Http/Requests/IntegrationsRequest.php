@@ -13,7 +13,11 @@ final class IntegrationsRequest extends FormRequest
     {
         $chosen = $this->route('integration');
 
-        return is_string($chosen) ? IntegrationProvider::tryFrom($chosen) : null;
+        if (! is_string($chosen)) {
+            return null;
+        }
+
+        return IntegrationProvider::tryFrom($chosen);
     }
 
     public function pageNumber(): int

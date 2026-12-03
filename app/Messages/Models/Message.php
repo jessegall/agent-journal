@@ -354,31 +354,36 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         return self::query()->inInbox($inboxId)->unreadBy($reader)->limit($limit)->get();
     }
 
-    /** @return \Illuminate\Database\Eloquent\Collection<int, self> */
-    public static function awaitingFor(
+    /**
+     * @return Collection<int, self>
+     */
+    public static function findAwaitingFor(
         MessageParticipant $reader,
-        string|null $turnId,
+        string $turnId,
         int $limit,
-    ): \Illuminate\Database\Eloquent\Collection
-    {
-        $messages = self::query()->unreadBy($reader)->awaitingDelivery();
-
-        if ($turnId !== null) {
-            $prefix = 'attention:'.AttentionOrigin::MESSAGE.':';
-            $suffix = ":{$reader->participantType()}:{$reader->participantId()}";
-
-            $messages->whereExists(function ($origins) use ($turnId, $prefix, $suffix): void {
-                $origins->select('id')->from('turn_origin_receipts')->where('turn_id', $turnId)->whereRaw(
-                    "origin_key = encode(sha256(convert_to(concat(?, messages.id, ?), 'UTF8')), 'hex')",
-                    [$prefix, $suffix],
-                );
-            });
-        }
-
-        return $messages->limit($limit)->lockForUpdate()->get();
+    ): Collection {
+        return self::query()->unreadBy($reader)->awaitingDelivery()
+            ->ofTurnOrigins($reader, $turnId)->limit($limit)->lockForUpdate()->get();
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofTurnOrigins(Builder $query, MessageParticipant $reader, string $turnId): void
+    {
+        $prefix = 'attention:'.AttentionOrigin::MESSAGE.':';
+        $suffix = ":{$reader->participantType()}:{$reader->participantId()}";
+
+        $query->whereExists(function ($origins) use ($turnId, $prefix, $suffix): void {
+            $origins->select('id')->from('turn_origin_receipts')->where('turn_id', $turnId)->whereRaw(
+                "origin_key = encode(sha256(convert_to(concat(?::text, messages.id, ?::text), 'UTF8')), 'hex')",
+                [$prefix, $suffix],
+            );
+        });
+    }
 
     /**
      * Messages neither delivered to their agent nor given up on yet.

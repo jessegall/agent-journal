@@ -15,8 +15,8 @@ final class CleanSignIn implements ShouldQueueAfterCommit
 
     public function __construct(public readonly string $attemptId) {}
 
-    public function handle(AccountSignInService $signIns): void
+    public function handle(AccountSignInService $accounts): void
     {
-        $signIns->cleanup($this->attemptId);
+        $accounts->cleanup($this->attemptId);
     }
 }

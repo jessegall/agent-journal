@@ -14,15 +14,13 @@ use App\Agents\Jobs\WatchTurn;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
-use App\Docker\Exceptions\ImageBuildFailed;
-use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\DriverService;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use Illuminate\Contracts\Bus\Dispatcher;
 
-/** Carries the turn's durable identity through driver launch and settlement. */
+/** Starts and settles a turn using its reserved identity. */
 final readonly class TurnLaunchService
 {
     public function __construct(
@@ -43,11 +41,11 @@ final readonly class TurnLaunchService
 
     public function queuePending(): void
     {
-        foreach (SessionTurn::findReservedIds() as $turnId) {
+        foreach (SessionTurn::resolveReservedIds() as $turnId) {
             $this->jobs->dispatch(new LaunchReservedTurn($turnId));
         }
 
-        foreach (SessionTurn::findUnwatchedIds() as $turnId) {
+        foreach (SessionTurn::resolveUnwatchedIds() as $turnId) {
             $this->jobs->dispatch(new WatchTurn($turnId));
         }
     }
@@ -68,7 +66,7 @@ final readonly class TurnLaunchService
             $turn = SessionTurn::findById($turnId);
             $session = AgentSession::findById($turn->session_id);
             $containerId = $this->drivers->get($session->driver_key)->start($session, $turn);
-        } catch (ProfileRefused|StartRefused|TerminalStartRefused|ImageBuildFailed|MountsRefused $refusal) {
+        } catch (ProfileRefused|StartRefused|TerminalStartRefused $refusal) {
             $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turnId));
 
             return;

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\SwitchAgent;
 
-use App\Bus\Contracts\CommandRefusal;
 use App\Accounts\Models\Account;
 use App\Agents\AgentStopService;
 use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
@@ -13,6 +12,7 @@ use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverService;
 use App\Sessions\AgentSessions;
 use App\Sessions\Models\SessionSwitch;
@@ -57,7 +57,8 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $session = AgentSession::findLiveOf($agent->id);
         $this->assertChangeable($session);
 
-        if ($session !== null && $session->driver_key === $driver->key() && $session->account_id === $account->id) {
+        if ($session !== null && ! $session->isDeparting()
+            && $session->driver_key === $driver->key() && $session->account_id === $account->id) {
             yield new ChangeAgentModelCommand($agent->id, $session->id, $command->model);
 
             return;

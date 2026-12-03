@@ -36,10 +36,10 @@ readonly createdAt: string,
 readonly updatedAt: string,
 };
 export type AccountsPage = {
-addForm: AccountListData | null,
 readonly chosen: string | null,
 readonly back: string | null,
 readonly reader?: AccountReader,
+readonly addForm: AccountListData | null,
 layout: ListPageLayoutData,
 };
 export type ActionMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -252,6 +252,7 @@ readonly updatedAt: string | null,
 };
 export type DisclosureStatus = 'open' | 'closed';
 export type DiscoveryProfile = 'agent' | 'writing-helper' | 'read-only-helper';
+export type DispatchSetting = 'journal' | 'native';
 export type DraftQuestionData = {
 readonly prompt: string,
 readonly suggestions: string[],

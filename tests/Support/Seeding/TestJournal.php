@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Support\Handover\OneTimeCode;
 use App\Access\AccessSettings;
 use App\Access\Models\User;
 use App\Accounts\Enums\SignInMethod;
@@ -42,6 +41,7 @@ use App\States\Data\StackTarget;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
+use App\Support\Handover\OneTimeCode;
 use App\Support\Time\Contracts\ServerClock;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
@@ -400,7 +400,7 @@ final class TestJournal
         $this->installBuiltInProfiles();
         $account = $this->testAccountOf($driver);
         $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
-            $session = $this->app->make(AgentSessions::class)->start($model, $driver, $account->id, 'haiku', 'low');
+            $session = $this->app->make(AgentSessions::class)->reserve($model, $driver, $account->id, 'haiku', 'low');
 
             return new StartedSession($session, $this->app->make(SessionTokenService::class)->newTokenFor($session));
         });

@@ -18,7 +18,7 @@ final class PublishSkillCatalogue implements ShouldQueueAfterCommit
 
     public function handle(JournalCommands $commands): void
     {
-        if (SkillRefreshRequest::pendingIds() === []) {
+        if (! SkillRefreshRequest::hasPending()) {
             return;
         }
 

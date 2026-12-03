@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RetryProcessRun;
 
-use App\Access\Dtos\Admission;
-use App\Access\Dtos\AdmissionRefusal;
-use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Data\ProcessRefusalData;
-use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Data\RecordedProcessRunData;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Models\ProcessRun;
@@ -23,11 +20,10 @@ final readonly class RetryProcessRunHandler implements CommandHandler
 {
     public function __construct(
         private ProcessAdministration $administration,
-        private AgentTextRenderer $texts,
     ) {}
 
     /**
-     * @return Generator<int, RecordProcessRunCommand, Admission, string|ProcessRefusalData>
+     * @return Generator<int, RecordProcessRunCommand, RecordedProcessRunData, string|ProcessRefusalData>
      *
      * @throws RetryRefused
      */
@@ -48,14 +44,15 @@ final readonly class RetryProcessRunHandler implements CommandHandler
             throw RetryRefused::otherLine($lost->id);
         }
 
-        $context = new ExecutionContext($lost->dialect, $lost->working_folder, $lost->working_folder);
-        $admission = yield new RecordProcessRunCommand($command->line, $context, $command->requestKey);
-        $refusal = $admission->decision;
+        $result = yield new RecordProcessRunCommand(
+            $command->line,
+            $lost->dialect,
+            $lost->working_folder,
+            $command->requestKey,
+        );
 
-        if ($refusal instanceof AdmissionRefusal) {
-            return ProcessRefusalData::fromAdmissionRefusal($refusal, $this->texts);
-        }
+        $outcome = $result->outcome;
 
-        return $admission->runId();
+        return $outcome instanceof ProcessRefusalData ? $outcome : $outcome->runId;
     }
 }

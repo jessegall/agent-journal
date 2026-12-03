@@ -72,6 +72,13 @@ final class AccountSignInServiceTest extends TestCase
             $this->journal->asOwner(new StartSignInCommand('test-driver', SignInMethod::OAuth)),
         );
 
+        $signIns = $this->app->make(AccountSignInService::class);
+        $container = $signIns->prepareContainer($attempt->id);
+        $this->assertNotNull($container);
+        $this->assertSame($container, $signIns->prepareContainer($attempt->id));
+        $this->journal->asSystem(new WatchSignInCommand($attempt->id, $container));
+        $attempt->refresh();
+
         $this->watchWhile($attempt, fn () => $attempt->status === SignInStatus::Starting);
         $this->assertSame([TestBrowserSignIn::ADDRESS, TestBrowserSignIn::CODE], [$attempt->address, $attempt->code]);
 
@@ -81,7 +88,7 @@ final class AccountSignInServiceTest extends TestCase
         $this->assertSame(SignInStatus::Complete, $attempt->status);
         $this->attemptId = $attempt->id;
         $account = Account::query()->findOrFail($attempt->result_account_id);
-        $directory = FilePath::in(Place::Accounts, $account->loginFolder());
+        $directory = FilePath::in(Place::Accounts, $account->login_folder);
         $file = basename($this->app->make(TestDriver::class)->credentialsFile());
         $this->assertSame(self::LOGIN, $this->app->make(Files::class)->read($directory->child($file)));
         $this->app->make(AccountSignInService::class)->cleanup($attempt->id);

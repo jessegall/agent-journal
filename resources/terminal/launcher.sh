@@ -6,16 +6,16 @@ set -u
 . "$JOURNAL_BUNDLE/menu.sh"
 
 main() {
-    local origin key program token session config name model effort values
+    local origin key program token session config name model effort fixed_model fixed_effort values
     origin=$(cat "$JOURNAL_ORIGIN_FOLDER/origin")
     key=$(cat "$JOURNAL_LINK_FOLDER/key")
     program=$(choose_program "$origin" "${1:-}") || exit $?
     [ "$#" -eq 0 ] || shift
 
     name="$(basename "$PWD") $(date '+%d %b %H:%M')"
-    model=$(option_value --model "$@")
-    effort=$(option_value --effort "$@")
-    values=$(choose_chat "$origin" "$program" "$name" "$model" "$effort" "$@") || exit $?
+    fixed_model=$(option_value --model "$@")
+    fixed_effort=$(option_value --effort "$@")
+    values=$(choose_chat "$origin" "$program" "$name" "$fixed_model" "$fixed_effort" "$@") || exit $?
     name=$(menu_value "$values" name)
     model=$(menu_value "$values" model)
     effort=$(menu_value "$values" effort)
@@ -23,6 +23,11 @@ main() {
     token=$(make_secret)
     session=$(register_chat "$origin" "$key" "$program" "$token" "$name" "$model" "$effort") || stop_unregistered
     [ -n "$session" ] || stop_unregistered
+    if menu_has_terminal && ! has_continue "$@"; then
+        if [ -z "$fixed_model" ]; then set -- --model "$model" "$@"; fi
+        if [ -z "$fixed_effort" ]; then set -- --effort "$effort" "$@"; fi
+    fi
+
     config=$(write_chat_config "$origin" "$session" "$program")
     run_program "$program" "$config" "$token" "$@"
 }
@@ -124,6 +129,10 @@ register_chat() {
 }
 
 stop_unregistered() {
+    if menu_has_terminal; then
+        menu_run "$JOURNAL_BUNDLE/menus/error.json" "$JOURNAL_BUNDLE/menus/registration-error.json" || :
+    fi
+
     printf 'journal: the journal did not register this chat; nothing was started.\n' >&2
     exit 1
 }

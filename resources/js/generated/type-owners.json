@@ -210,6 +210,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Agents\\Enums\\DispatchSetting",
+        "owner": "core",
+        "symbol": "DispatchSetting",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Agents\\Enums\\ExecutionModeType",
         "owner": "core",
         "symbol": "ExecutionModeType",
@@ -1065,12 +1071,6 @@
         "class": "App\\Http\\View\\Skills\\SkillRow",
         "owner": "core",
         "symbol": "SkillRow",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\View\\Skills\\SkillStateFilter",
-        "owner": "core",
-        "symbol": "SkillStateFilter",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2976,6 +2976,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Skills\\Enums\\SkillStateFilter",
+        "owner": "core",
+        "symbol": "SkillStateFilter",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Skills\\Resources\\DisabledSkillResource",
         "owner": "core",
         "symbol": "DisabledSkillResource",
@@ -4266,6 +4272,12 @@
         "module": "generated/types/tasks/index.ts"
     },
     {
+        "class": "Domain\\Tasks\\Enums\\TaskListFilter",
+        "owner": "tasks",
+        "symbol": "TaskListFilter",
+        "module": "generated/types/tasks/index.ts"
+    },
+    {
         "class": "Domain\\Tasks\\Enums\\TaskRunStatus",
         "owner": "tasks",
         "symbol": "TaskRunStatus",
@@ -4323,12 +4335,6 @@
         "class": "Domain\\Tasks\\Http\\View\\TaskBriefExcerpt",
         "owner": "tasks",
         "symbol": "TaskBriefExcerpt",
-        "module": "generated/types/tasks/index.ts"
-    },
-    {
-        "class": "Domain\\Tasks\\Http\\View\\TaskListFilter",
-        "owner": "tasks",
-        "symbol": "TaskListFilter",
         "module": "generated/types/tasks/index.ts"
     },
     {

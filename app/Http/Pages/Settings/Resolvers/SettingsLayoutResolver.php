@@ -10,9 +10,9 @@ use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\Resolver;
+use App\Http\Pages\Settings\SettingsPage;
 use App\Http\View\Settings\SettingRowView;
 use App\Http\View\Settings\SettingsGroupView;
-use App\Http\Pages\Settings\SettingsPage;
 use App\Settings\Setting\SettingRegistry;
 
 /** @extends Resolver<ListPageLayoutData> */
@@ -72,8 +72,13 @@ final class SettingsLayoutResolver extends Resolver
         return $this->row($group->key, $group->label, $line, $heading, $mark);
     }
 
-    private function row(string $key, string $label, string|null $line, string $heading, string|null $mark = null): ListPageRowData
-    {
+    private function row(
+        string $key,
+        string $label,
+        string|null $line,
+        string $heading,
+        string|null $mark = null,
+    ): ListPageRowData {
         $href = route(SettingsPage::ROUTE, ['section' => $key], false);
 
         return new ListPageRowData(

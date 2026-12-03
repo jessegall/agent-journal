@@ -16,10 +16,12 @@ use App\Http\Pages\ListPage\ListPage;
 use App\Http\Pages\ListPage\Search\TitleSearch;
 use App\Projects\Contracts\ProjectRowLabel;
 use Domain\Tasks\Dtos\TaskCard;
-use Domain\Tasks\Models\Task;
-use Domain\Tasks\Repositories\TaskRepository;
+use Domain\Tasks\Enums\TaskListFilter;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskDraftOfferResolver;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskReaderResolver;
+use Domain\Tasks\Http\View\TaskReaderView;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Repositories\TaskRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -27,8 +29,6 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Tasks\Http\View\TaskListFilter;
-use Domain\Tasks\Http\View\TaskReaderView;
 
 /**
  * The Tasks page: every task, searched, filtered by whether it is open or done and paged, what a new task may be, and

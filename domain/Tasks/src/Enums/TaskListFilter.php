@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Http\View;
+namespace Domain\Tasks\Enums;
 
 use App\Http\Pages\ListPage\Contracts\ListFilter;
-use Domain\Tasks\Enums\TaskStateGroup;
 use Illuminate\Database\Eloquent\Builder;
 
 /**

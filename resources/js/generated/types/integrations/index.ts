@@ -45,7 +45,7 @@ readonly updatedAt: string | null,
 };
 export type IntegrationProvider = 'github';
 export type IntegrationsPage = {
-github?: GithubConnectionData,
-repositories?: RepositoryPageData,
+readonly github?: GithubConnectionData,
+readonly repositories?: RepositoryPageData,
 layout: ListPageLayoutData,
 };

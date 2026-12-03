@@ -20,7 +20,7 @@ menu_run() (
 )
 
 menu_enter() {
-    stty -icanon -echo -isig min 0 time 1 < /dev/tty || return 1
+    stty -icanon -echo -isig -ixon -icrnl min 0 time 1 < /dev/tty || return 1
     printf '\033[?1049h\033[?25l' > /dev/tty
 }
 
@@ -48,7 +48,7 @@ menu_loop() {
         if [ "$width" -eq 0 ]; then width=80; fi
 
         if [ "$dirty" = yes ] || [ "$size" != "$drawn_size" ]; then
-            printf '%s\n' "$controls" | jq -e -r --argjson height "$height" --argjson width "$width" \
+            printf '%s\n' "$controls" | jq -e -j --argjson height "$height" --argjson width "$width" \
                 --arg colors "$colors" -f "$JOURNAL_BUNDLE/menu-draw.jq" > /dev/tty || return 1
             drawn_size=$size
             dirty=no
@@ -87,8 +87,30 @@ menu_read_key() {
 .') printf 'enter' ;;
         "$(printf '\177')."|"$(printf '\010').") printf 'backspace' ;;
         ' .') printf 'space' ;;
-        *) printf 'text:%s' "${byte%.}" ;;
+        *) menu_read_text "${byte%.}" ;;
     esac
+}
+
+menu_read_text() {
+    local byte=$1 code more=0 rest
+    code=$(LC_ALL=C printf '%d' "'$byte")
+    case "$code" in
+        19[2-9]|2[01][0-9]|22[0-3]) more=1 ;;
+        22[4-9]|23[0-9]) more=2 ;;
+        24[0-4]) more=3 ;;
+    esac
+
+    if [ "$more" -gt 0 ]; then
+        rest=$(dd bs=1 count="$more" < /dev/tty 2>/dev/null) || return 1
+        byte="$byte$rest"
+    fi
+
+    if [ "$code" -lt 32 ]; then
+        printf 'idle'
+        return
+    fi
+
+    printf 'text:%s' "$byte"
 }
 
 menu_read_escape() {

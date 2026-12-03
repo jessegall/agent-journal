@@ -163,6 +163,24 @@ final class UpdateTest extends TestCase
         $this->assertTrue($this->installation->docker->wasAsked('stop app-1'));
     }
 
+    public function test_a_php_change_rolls_app_while_the_web_image_stays_cached(): void
+    {
+        $this->installation->update();
+        $docker = $this->installation->docker;
+        $firstApp = $docker->buildsOf('journal-app');
+        $firstWeb = $docker->buildsOf('journal-web');
+        $docker->cacheImages('journal-web');
+        $docker->forgetCalls();
+        $this->installation->push(['app/PhpChange.php' => '<?php']);
+
+        $update = $this->installation->update();
+
+        $this->assertSame(0, $update->getExitCode(), $update->getOutput().$update->getErrorOutput());
+        $this->assertSame($firstApp + 1, $docker->buildsOf('journal-app'));
+        $this->assertSame($firstWeb, $docker->buildsOf('journal-web'));
+        $this->assertTrue($docker->wasAsked(self::ROLL));
+    }
+
     /**
      * A change to the agent's sources that leaves its image the same, such as a test file, costs a cached
      * build and nothing more: no check runs in the image and no archive is written.

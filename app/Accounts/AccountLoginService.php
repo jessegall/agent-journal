@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts;
 
+use App\Accounts\Exceptions\SignInRefused;
 use App\Drivers\Contracts\PastedSignIn;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Dtos\Depth;
@@ -37,29 +38,30 @@ final readonly class AccountLoginService
         $this->writeFiles($folder, $signIn->loginFilesOf($secret));
     }
 
-    /** @param array<string, string> $loginFiles */
-    private function writeFiles(FilePath $folder, #[SensitiveParameter] array $loginFiles): void
+    /** @param array<string, string> $files */
+    private function writeFiles(FilePath $folder, #[SensitiveParameter] array $files): void
     {
         $owner = $this->agentUser->onVolume();
         $this->files->makeFolder($folder, Permissions::OwnerOnly);
         $this->files->changeOwner($folder, $owner);
 
-        foreach ($loginFiles as $name => $bytes) {
+        foreach ($files as $name => $bytes) {
             $file = $folder->child($name);
             $this->files->write($file, $bytes, Permissions::OwnerOnly);
             $this->files->changeOwner($file, $owner);
         }
     }
 
-    /** @param array<string, string> $loginFiles */
-    public function stage(string $attemptId, #[SensitiveParameter] array $loginFiles): void
+    /** @param array<string, string> $files */
+    public function stage(string $attemptId, #[SensitiveParameter] array $files): void
     {
         $root = FilePath::in(Place::Accounts, self::GENERATIONS);
         $this->files->makeFolder($root, Permissions::PassThrough);
 
+        $lock = $root->child($attemptId.'.lock');
         $this->files->locked(
-            $root->child($attemptId.'.lock'),
-            fn () => $this->writeGeneration($root, $attemptId, $loginFiles),
+            $lock,
+            fn () => $this->writeGeneration($root, $attemptId, $files),
         );
     }
 
@@ -67,27 +69,56 @@ final readonly class AccountLoginService
     {
         $root = FilePath::in(Place::Accounts, self::GENERATIONS);
         $this->files->makeFolder($root, Permissions::PassThrough);
-        $this->files->locked($root->child($attemptId.'.lock'), function () use ($root, $attemptId): void {
-            $this->files->deleteFolder($root->child($attemptId), Depth::levels(Depth::LEVEL_LIMIT));
-            $this->files->deleteFolder($root->child($attemptId.'.writing'), Depth::levels(Depth::LEVEL_LIMIT));
-        });
+        $lock = $root->child($attemptId.'.lock');
+        $this->files->locked($lock, fn () => $this->deleteGeneration($root, $attemptId));
+    }
+
+    private function deleteGeneration(FilePath $root, string $attemptId): void
+    {
+        $depth = Depth::levels(Depth::LEVEL_LIMIT);
+        $ready = $root->child($attemptId);
+        $draft = $root->child($attemptId.'.writing');
+        $this->files->deleteFolder($ready, $depth);
+        $this->files->deleteFolder($draft, $depth);
     }
 
     private function writeGeneration(
         FilePath $root,
         string $attemptId,
-        #[SensitiveParameter] array $loginFiles,
+        #[SensitiveParameter]
+        array $files,
     ): void {
         $ready = $root->child($attemptId);
 
         if ($this->files->isFolder($ready)) {
+            $this->assertSameCredential($ready, $attemptId, $files);
+
             return;
         }
 
         $draft = $root->child($attemptId.'.writing');
         $this->files->deleteFolder($draft, Depth::levels(Depth::LEVEL_LIMIT));
-        $this->writeFiles($draft, $loginFiles);
+        $this->writeFiles($draft, $files);
         $this->files->move($draft, $ready);
+    }
+
+    /**
+     * @param  array<string, string>  $files
+     */
+    private function assertSameCredential(
+        FilePath $folder,
+        string $attemptId,
+        #[SensitiveParameter]
+        array $files,
+    ): void {
+        foreach ($files as $name => $bytes) {
+            $path = $folder->child($name);
+            $staged = $this->files->readWhenPresent($path);
+
+            if ($staged->isEmpty() || ! hash_equals($staged->get(), $bytes)) {
+                throw SignInRefused::changedReply($attemptId);
+            }
+        }
     }
 
     /**

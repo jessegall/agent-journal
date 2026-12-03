@@ -37,7 +37,11 @@ final readonly class Resolver implements InjectsPropertyValue
     ): mixed {
         $read = fn () => Container::getInstance()->make($this->resolver)->resolve();
 
-        return $this->lazy ? Lazy::closure($read) : $read();
+        if ($this->lazy) {
+            return Lazy::closure($read);
+        }
+
+        return $read();
     }
 
     public function shouldBeReplacedWhenPresentInPayload(): bool

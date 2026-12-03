@@ -144,7 +144,8 @@ final readonly class AccountList
 
     private function methodOf(Account $account): SignInMethodData
     {
-        $protocol = $this->drivers->signInProtocolOf($account->driver, $account->sign_in_method);
+        $identity = $account->asResource();
+        $protocol = $this->drivers->signInProtocolOf($identity->driver, $identity->signInMethod);
 
         return SignInMethodData::from($protocol);
     }
@@ -153,7 +154,7 @@ final readonly class AccountList
     {
         $file = basename($this->drivers->containerDriver($account->driver)->credentialsFile());
 
-        $folder = FilePath::in(Place::Accounts, $account->loginFolder());
+        $folder = FilePath::in(Place::Accounts, $account->asResource()->loginFolder);
         $in = $folder->child($file);
 
         return $this->files->exists($in);

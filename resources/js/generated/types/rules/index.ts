@@ -30,7 +30,7 @@ readonly status: RuleStatus,
 readonly canReview: boolean,
 };
 export type RulesPage = {
-selected: RuleView | null,
-missing: PageNoticeData | null,
+readonly selected: RuleView | null,
+readonly missing: PageNoticeData | null,
 layout: ListPageLayoutData,
 };

@@ -14,16 +14,16 @@ use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ItemQuery;
 use App\Http\Pages\ListPage\ListPage;
 use App\Http\Pages\Skills\Resolvers\SkillReaderResolver;
+use App\Http\View\Skills\SkillReader;
+use App\Http\View\Skills\SkillRow;
+use App\Http\View\Skills\SkillRows;
+use App\Http\View\Skills\SkillSearch;
+use App\Skills\Enums\SkillStateFilter;
 use App\Skills\Shipped\JournalSkill;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Http\View\Skills\SkillReader;
-use App\Http\View\Skills\SkillRow;
-use App\Http\View\Skills\SkillRows;
-use App\Http\View\Skills\SkillSearch;
-use App\Http\View\Skills\SkillStateFilter;
 
 /**
  * The Skills page: every skill, on or off, searched and filtered, and the one chosen read beside the list, where it is

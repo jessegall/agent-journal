@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\View\Skills;
+namespace App\Skills\Enums;
 
 use App\Http\Pages\ListPage\Contracts\ItemFilter;
 

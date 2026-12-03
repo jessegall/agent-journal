@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Drivers\Exceptions\TerminalStartRefused;
-use App\Drivers\Exceptions\TerminalDriverFixed;
 use App\Agents\Commands\SwitchAgent\SwitchAgentCommand;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
+use App\Drivers\Exceptions\TerminalDriverFixed;
+use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Sessions\Commands\FinishSessionStop\FinishSessionStopCommand;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -42,6 +43,7 @@ final class SwitchAgentTest extends TestCase
 
     public function test_another_account_ends_the_session_and_starts_one_at_the_same_effort(): void
     {
+        Queue::fake();
         $session = $this->journal->sessionOf('Main');
         $home = $this->journal->createAccount('Home');
 

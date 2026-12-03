@@ -5,7 +5,13 @@ declare(strict_types=1);
 namespace App\Sessions\Models;
 
 use App\Agents\Models\AgentSession;
+use App\Mcp\Concerns\BoundedReads;
+use App\Mcp\Concerns\Linkable;
+use App\Records\Contracts\ReadableModel;
+use App\Sessions\Resources\SessionSwitchResource;
 use App\Support\Eloquent\JournalModel;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @property string $session_id
@@ -16,8 +22,13 @@ use App\Support\Eloquent\JournalModel;
  *
  * @mixin \Eloquent
  */
-final class SessionSwitch extends JournalModel
+final class SessionSwitch extends JournalModel implements ReadableModel
 {
+    use BoundedReads;
+    use Linkable;
+
+    // ----------[ Mutations ]----------
+
     public static function remember(
         AgentSession $session,
         string $driver,
@@ -25,7 +36,7 @@ final class SessionSwitch extends JournalModel
         string $model,
         string $effort,
     ): void {
-        $switch = self::findFor($session) ?? new self;
+        $switch = self::findFor($session) ?? new self();
         $switch->session_id = $session->id;
         $switch->driver = $driver;
         $switch->account_id = $accountId;
@@ -34,8 +45,28 @@ final class SessionSwitch extends JournalModel
         $switch->saveAndAssert();
     }
 
+    // ----------[ Transformers ]----------
+
+    public function asResource(): SessionSwitchResource
+    {
+        return SessionSwitchResource::from($this);
+    }
+
+    // ----------[ Queries ]----------
+
     public static function findFor(AgentSession $session): self|null
     {
-        return self::query()->where('session_id', $session->id)->first();
+        return self::query()->ofSession($session->id)->first();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofSession(Builder $query, string $sessionId): void
+    {
+        $query->where('session_id', $sessionId);
     }
 }

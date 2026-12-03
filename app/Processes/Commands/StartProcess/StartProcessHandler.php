@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\StartProcess;
 
-use App\Access\Dtos\Admission;
-use App\Access\Dtos\AdmissionRefusal;
 use App\Agents\Models\AgentSession;
-use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Data\ProcessRefusalData;
-use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Data\RecordedProcessRunData;
+use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\StartProcessRefused;
 use App\Processes\Models\ProcessOutput;
 use App\Processes\Models\ProcessRun;
@@ -31,11 +29,10 @@ final readonly class StartProcessHandler implements CommandHandler
     public function __construct(
         private CurrentSession $session,
         private RequestKey $requestKey,
-        private AgentTextRenderer $texts,
     ) {}
 
     /**
-     * @return Generator<int, RecordProcessRunCommand, Admission, int|ProcessRefusalData>
+     * @return Generator<int, RecordProcessRunCommand, RecordedProcessRunData, int|ProcessRefusalData>
      *
      * @throws StartProcessRefused
      */
@@ -48,19 +45,18 @@ final readonly class StartProcessHandler implements CommandHandler
         }
 
         $folder = $command->folder ?? '.';
-        $context = ExecutionContext::inFolder($folder);
 
         $requestKey = $this->requestKey->requireFor(StartProcessCommand::class);
 
-        $admission = yield new RecordProcessRunCommand($command->line, $context, $requestKey);
+        $result = yield new RecordProcessRunCommand($command->line, ShellDialect::Bash, $folder, $requestKey);
 
-        $refusal = $admission->decision;
+        $outcome = $result->outcome;
 
-        if ($refusal instanceof AdmissionRefusal) {
-            return ProcessRefusalData::fromAdmissionRefusal($refusal, $this->texts);
+        if ($outcome instanceof ProcessRefusalData) {
+            return $outcome;
         }
 
-        $run = ProcessRun::findForAnyActor($admission->runId());
+        $run = ProcessRun::findForAnyActor($outcome->runId);
         // The run executes its words itself, with no shell, so a line it cannot run that way is refused before it is kept.
         $run->plan->watchedArguments();
         $run->watchIn($session->id, $session->container_id, CarbonImmutable::now());

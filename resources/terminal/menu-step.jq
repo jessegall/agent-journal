@@ -15,7 +15,7 @@ def reading_order:
 def nearest($focus; $direction):
     .panel as $panel | (.components[$focus] | row($panel)) as $row
     | [.components | to_entries[] | select(.value | selectable)
-        | ((.value | row($panel)) - $row) * $direction as $distance
+        | (((.value | row($panel)) - $row) * $direction) as $distance
         | select($distance > 0) | {index: .key, distance: $distance, x: .value.at.x}]
     | sort_by(.distance, .x)
     | first.index // $focus;
@@ -39,7 +39,8 @@ def choose($index):
 
 def next_focus:
     .focus as $focus | reading_order as $order
-    | .focus = ($order[((($order | index($focus)) // -1) + 1) % ($order | length)] // $focus);
+    | (($order | index($focus)) // -1) as $position
+    | .focus = ($order[(($position + 1) % ($order | length))] // $focus);
 
 def move($focus; $direction):
     .components[$focus] as $component
@@ -77,8 +78,7 @@ if $key == "init" then start
 elif $key == "values" then results
 elif $key == "back" and any(.components[]; .type == "hints" and any(.actions[]; . == "back")) then
     .result = "back"
-elif .focus == null then
-    if $key == "enter" then .result = "submit" else . end
+elif .focus == null then .
 else
     .focus as $focus
     | .components[$focus].type as $type

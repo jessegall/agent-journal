@@ -6,6 +6,7 @@ namespace App\Accounts\Resources;
 
 use App\Accounts\Enums\SignInMethod;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -28,5 +29,7 @@ final class AccountResource extends Resource
         public readonly bool $isStartDefault,
         public readonly CarbonImmutable $createdAt,
         public readonly CarbonImmutable $updatedAt,
+        #[Hidden]
+        public readonly string $loginFolder,
     ) {}
 }

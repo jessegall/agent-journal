@@ -213,12 +213,9 @@ final class NotificationScope extends JournalModel implements ReadableModel
     }
 
     /** @return list<string> */
-    public static function findPendingMarkAllIds(): array
+    public static function resolvePendingMarkAllIds(): array
     {
-        $ids = self::query()
-            ->whereNotNull('mark_all_through')
-            ->orderBy('updated_at')
-            ->orderBy('id')
+        $ids = self::query()->pendingMarkAll()
             ->limit(self::PENDING_MARK_ALL_LIMIT)
             ->pluck('id');
 
@@ -226,6 +223,15 @@ final class NotificationScope extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function pendingMarkAll(Builder $query): void
+    {
+        $query->whereNotNull('mark_all_through')->orderBy('updated_at')->orderBy('id');
+    }
 
     /**
      * @param  Builder<self>  $query

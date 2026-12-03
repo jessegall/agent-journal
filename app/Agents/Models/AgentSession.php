@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Sessions\Events\TerminalSessionRegistered;
 use App\Actors\PresenceWindow;
 use App\Agents\Events\SessionDepartureRequested;
 use App\Agents\Resources\AgentSessionResource;
@@ -21,6 +20,7 @@ use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
 use App\Sessions\Events\SessionTurnChanged;
+use App\Sessions\Events\TerminalSessionRegistered;
 use App\Sessions\Models\SessionToken;
 use App\Skills\Data\StartProfile;
 use App\Skills\Models\SkillGeneration;
@@ -437,10 +437,9 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /** @return list<string> */
-    public static function findDepartingIds(): array
+    public static function resolveDepartingIds(): array
     {
-        $ids = self::query()->running()->whereNotNull('departure_requested_at')
-            ->orderBy('departure_requested_at')->limit(100)->pluck('id');
+        $ids = self::query()->running()->departing()->limit(100)->pluck('id');
 
         return array_values($ids->all());
     }
@@ -553,6 +552,15 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function departing(Builder $query): void
+    {
+        $query->whereNotNull('departure_requested_at')->orderBy('departure_requested_at');
+    }
 
     /**
      * @param  Builder<self>  $query

@@ -37,7 +37,7 @@ final readonly class AgentStopService
 
     public function queueDeparting(): void
     {
-        foreach (AgentSession::findDepartingIds() as $sessionId) {
+        foreach (AgentSession::resolveDepartingIds() as $sessionId) {
             $this->jobs->dispatch(new StopDepartingSession($sessionId));
         }
     }

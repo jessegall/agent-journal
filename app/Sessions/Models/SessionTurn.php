@@ -100,6 +100,9 @@ final class SessionTurn extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * Keeps the credential folder selected for this reservation's first start.
+     */
     public function claimLaunch(string $credentialFolder): void
     {
         if ($this->launch_claimed_at !== null) {
@@ -111,6 +114,9 @@ final class SessionTurn extends JournalModel implements ReadableModel
         $this->saveAndAssert();
     }
 
+    /**
+     * Keeps the observation time so the sweep can find turns no worker watches.
+     */
     public function recordWatch(): void
     {
         $this->last_watched_at = CarbonImmutable::now();
@@ -235,24 +241,22 @@ final class SessionTurn extends JournalModel implements ReadableModel
 
     public static function findLockedReservation(string $turnId): self|null
     {
-        return self::query()->whereKey($turnId)->where('status', SessionTurnStatus::Reserved)->lockForUpdate()->first();
+        return self::query()->whereKey($turnId)->reserved()->lockForUpdate()->first();
     }
 
     /** @return list<string> */
-    public static function findReservedIds(): array
+    public static function resolveReservedIds(): array
     {
-        $ids = self::query()->where('status', SessionTurnStatus::Reserved)->orderBy('id')->limit(100)->pluck('id');
+        $ids = self::query()->reserved()->oldestFirst()->limit(100)->pluck('id');
 
         return array_values($ids->all());
     }
 
     /** @return list<string> */
-    public static function findUnwatchedIds(): array
+    public static function resolveUnwatchedIds(): array
     {
         $before = CarbonImmutable::now()->subMinute();
-        $ids = self::query()->where('status', SessionTurnStatus::Running)->whereNotNull('container_id')
-            ->where(fn (Builder $query) => $query->whereNull('last_watched_at')->orWhere('last_watched_at', '<', $before))
-            ->orderBy('id')->limit(100)->pluck('id');
+        $ids = self::query()->unwatchedSince($before)->oldestFirst()->limit(100)->pluck('id');
 
         return array_values($ids->all());
     }
@@ -302,6 +306,26 @@ final class SessionTurn extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function reserved(Builder $query): void
+    {
+        $query->where('status', SessionTurnStatus::Reserved);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unwatchedSince(Builder $query, CarbonImmutable $before): void
+    {
+        $query->where('status', SessionTurnStatus::Running)
+            ->whereNotNull('container_id')
+            ->where(fn (Builder $watch) => $watch->whereNull('last_watched_at')->orWhere('last_watched_at', '<', $before));
+    }
 
     /**
      * @param  Builder<self>  $query

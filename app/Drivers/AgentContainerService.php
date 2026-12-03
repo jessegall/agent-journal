@@ -108,7 +108,7 @@ final readonly class AgentContainerService
     {
         $turn = SessionTurn::findLiveOf($session->id);
 
-        if ($turn !== null && $turn->container_id === null) {
+        if ($turn !== null && $turn->launch_claimed_at !== null && $turn->container_id === null) {
             $found = $this->docker->inspectNamed($turn->container_name);
 
             if ($found !== null && $found->hasLabel(self::TURN_LABEL, $turn->id)) {

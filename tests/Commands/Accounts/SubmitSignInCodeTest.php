@@ -61,7 +61,7 @@ final class SubmitSignInCodeTest extends TestCase
 
         $this->assertSame($account->id, SignInAttempt::findById($attemptId)->result_account_id);
         $this->assertSame(1, Account::query()->count());
-        $this->assertTrue($this->hasLogin($account));
+        $this->assertTrue($this->hasLogin($account->refresh()));
     }
 
     public function test_an_reply_to_a_sign_in_that_no_longer_waits_is_refused(): void
@@ -78,6 +78,8 @@ final class SubmitSignInCodeTest extends TestCase
     {
         $file = basename($this->app->make(DriverService::class)->get($account->driver)->credentialsFile());
 
-        return $this->app->make(Files::class)->exists(FilePath::in(Place::Accounts, "{$account->id}/{$file}"));
+        $folder = FilePath::in(Place::Accounts, $account->login_folder);
+
+        return $this->app->make(Files::class)->exists($folder->child($file));
     }
 }

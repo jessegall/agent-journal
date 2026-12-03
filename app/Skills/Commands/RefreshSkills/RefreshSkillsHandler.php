@@ -40,7 +40,7 @@ final readonly class RefreshSkillsHandler implements CommandHandler
 
     private function refresh(): RefreshResult
     {
-        $requests = SkillRefreshRequest::pendingIds();
+        $requests = SkillRefreshRequest::findPending();
         $registrationDigest = $this->registry->digest();
 
         try {
@@ -70,7 +70,11 @@ final readonly class RefreshSkillsHandler implements CommandHandler
 
         $generation = $this->generation($reused, $previous, $registrationDigest, $catalogueDigest, $skillEntries);
 
-        SkillRefreshRequest::publish($requests, CarbonImmutable::now());
+        $publishedAt = CarbonImmutable::now();
+
+        foreach ($requests as $request) {
+            $request->publish($publishedAt);
+        }
 
         return new RefreshResult($generation->id, $reused, null);
     }

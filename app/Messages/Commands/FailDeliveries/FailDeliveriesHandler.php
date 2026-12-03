@@ -23,7 +23,7 @@ final readonly class FailDeliveriesHandler implements CommandHandler
         $reason = StartRefusalType::ContainerUnavailable->explanation();
         $at = CarbonImmutable::now();
 
-        Message::awaitingFor($agent, $command->turnId, self::MESSAGE_LIMIT)
+        Message::findAwaitingFor($agent, $command->turnId, self::MESSAGE_LIMIT)
             ->each(fn (Message $message) => $message->failDelivery($reason, $at));
     }
 }

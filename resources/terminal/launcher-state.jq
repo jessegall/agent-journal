@@ -6,7 +6,7 @@
     programLabel: "Claude Code",
     programs: [{label: "Claude Code", value: "claude"}],
     defaultName: $name,
-    profiles: [],
+    profiles: [{label: "Default profile", value: null}],
     models: [
         {label: "Haiku", value: "haiku"},
         {label: "Sonnet", value: "sonnet"},
@@ -14,7 +14,7 @@
     ],
     efforts: (
         [{label: "Low", value: "low"}, {label: "Medium", value: "medium"}, {label: "High", value: "high"}]
-        | {haiku: ., sonnet: ., opus: . + [{label: "Max", value: "max"}]}
+        | {haiku: ., sonnet: ., opus: (. + [{label: "Max", value: "max"}])}
     ),
     model: (if $model == "" then "sonnet" else $model end),
     effort: (if $effort == "" then "medium" else $effort end),

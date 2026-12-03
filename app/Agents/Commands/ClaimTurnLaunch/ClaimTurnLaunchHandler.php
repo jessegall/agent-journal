@@ -41,7 +41,7 @@ final readonly class ClaimTurnLaunchHandler implements CommandHandler
 
         $this->skills->hand($session);
         $account = Account::query()->findOrFail($session->account_id);
-        $locked->claimLaunch($account->loginFolder());
+        $locked->claimLaunch($account->login_folder);
 
         return true;
     }

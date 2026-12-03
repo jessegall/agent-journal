@@ -27,11 +27,11 @@ final class WatchSignIn implements ShouldQueueAfterCommit
 
     public function __construct(public readonly string $attemptId) {}
 
-    public function handle(AccountSignInService $signIns, JournalCommands $commands, Dispatcher $jobs): void
+    public function handle(AccountSignInService $accounts, JournalCommands $commands, Dispatcher $jobs): void
     {
-        $isRunning = $signIns->withinAttempt(
+        $isRunning = $accounts->withinAttempt(
             $this->attemptId,
-            fn () => $this->observe($signIns, $commands),
+            fn () => $this->observe($accounts, $commands),
         );
 
         if ($isRunning) {
@@ -39,11 +39,11 @@ final class WatchSignIn implements ShouldQueueAfterCommit
         }
     }
 
-    private function observe(AccountSignInService $signIns, JournalCommands $commands): bool
+    private function observe(AccountSignInService $accounts, JournalCommands $commands): bool
     {
-        $started = $signIns->prepareContainer($this->attemptId);
+        $started = $accounts->prepareContainer($this->attemptId);
 
-        return = $commands->runAsJournal(
+        return $commands->runAsJournal(
             CommandEntry::DriverWorker,
             'sign-in watch',
             new WatchSignInCommand($this->attemptId, $started),

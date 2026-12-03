@@ -76,9 +76,7 @@ final readonly class AccountSignInService
 
     private function openAttempt(string $driver, SignInMethod $method, string|null $accountId): SignInAttempt
     {
-        $running = $accountId === null
-            ? SignInAttempt::findLiveFor($driver, $method, null)
-            : SignInAttempt::findLiveOfAccount($accountId);
+        $running = $this->liveAttempt($driver, $method, $accountId);
 
         if ($running !== null) {
             if ($running->method !== $method) {
@@ -95,6 +93,15 @@ final readonly class AccountSignInService
         }
 
         return $attempt;
+    }
+
+    private function liveAttempt(string $driver, SignInMethod $method, string|null $accountId): SignInAttempt|null
+    {
+        if ($accountId === null) {
+            return SignInAttempt::findLiveFor($driver, $method, null);
+        }
+
+        return SignInAttempt::findLiveOfAccount($accountId);
     }
 
     /**
@@ -127,11 +134,11 @@ final readonly class AccountSignInService
 
     public function queuePending(): void
     {
-        foreach (SignInAttempt::findWatchIds() as $attemptId) {
+        foreach (SignInAttempt::resolveWatchIds() as $attemptId) {
             $this->jobs->dispatch(new WatchSignIn($attemptId));
         }
 
-        foreach ([...SignInAttempt::findCleanupIds(), ...SignInAttempt::findOrphanedGenerations()] as $attemptId) {
+        foreach ([...SignInAttempt::resolveCleanupIds(), ...SignInAttempt::resolveOrphanedGenerationIds()] as $attemptId) {
             $this->jobs->dispatch(new CleanSignIn($attemptId));
         }
     }
@@ -179,6 +186,7 @@ final readonly class AccountSignInService
     public function submit(SignInAttempt $attempt, #[SensitiveParameter] string $reply): void
     {
         $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
+
         if ($attempt->hasExpired(CarbonImmutable::now())) {
             throw SignInRefused::notWaiting($attempt->id);
         }
@@ -243,6 +251,8 @@ final readonly class AccountSignInService
         $exitCode = $this->docker->exitCodeOf($attempt->container_id);
 
         if ($exitCode === null) {
+            $attempt->touch();
+
             return true;
         }
 
