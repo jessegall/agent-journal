@@ -160,16 +160,16 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
     }
 
     /**
-     * @param  list<string>  $agentIds
+     * @param  list<string>  $ids
      * @return array<string, self>
      */
-    public static function findOpenOfAgents(array $agentIds): array
+    public static function findOpenOfAgents(array $ids): array
     {
-        if ($agentIds === []) {
+        if ($ids === []) {
             return [];
         }
 
-        return self::query()->ofAgents($agentIds)->open()->limit(count($agentIds))->get()->keyBy('agent_id')->all();
+        return self::query()->ofAgents($ids)->open()->limit(count($ids))->get()->keyBy('agent_id')->all();
     }
 
     /**

@@ -159,7 +159,7 @@ final readonly class AgentList
             );
 
             $settings = $restarts[$agent->agentId]->settings ?? null;
-            $pending = $settings === null ? [] : array_values($settings->all());
+            $pending = array_values($settings?->all() ?? []);
 
             return AgentOptionData::fromAgentOption($agent, $activity, $scratchFolder, $isOwner, $canEditProjects, $pending);
         }, $agents);

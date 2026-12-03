@@ -34,7 +34,7 @@ final class AgentProjectChangeRefused extends RuntimeException implements CodedR
 
     public static function terminalFolderIsFixed(): self
     {
-        return new self('This chat runs in a terminal on a host machine. Its folder cannot be changed here.');
+        return new self('This agent runs in a terminal on a host machine. Its folder cannot be changed here.');
     }
 
     public function refusalCode(): RefusalCode

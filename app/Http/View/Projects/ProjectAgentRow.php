@@ -43,7 +43,7 @@ final class ProjectAgentRow extends Data
         $mode = $agent->modeIn($projectId);
         $line = $mode?->workLine() ?? self::SCRATCH_LINE;
 
-        return new self($agentResource->id, $agentResource->name, $line, true, $mode, $agent->project_id === $projectId);
+        return new self($agentResource->id, $agentResource->name, $line, true, $mode, $agentResource->projectId === $projectId);
     }
 
     /**
@@ -53,7 +53,7 @@ final class ProjectAgentRow extends Data
     {
         $agentResource = $agent->asResource();
 
-        $line = $agent->project_id === null ? self::SCRATCH_LINE : 'Works in another project';
+        $line = $agentResource->projectId === null ? self::SCRATCH_LINE : 'Works in another project';
 
         return new self($agentResource->id, $agentResource->name, $line, false, null, false);
     }

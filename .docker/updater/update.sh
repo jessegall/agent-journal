@@ -214,47 +214,33 @@ bind_asked_exports() {
     create_managed_exports 2> project-exports/refusal.txt || return 0
     [ -f project-exports/asked.list ] || return 0
     ! cmp -s project-exports/asked.list project-exports/bound.list || return 0
+    [ -f .docker/updater/php/with-export-fence.php ] || return 0
     with_export_fence bind
 }
 
 # Hold the same file the worker shares from mount resolution until Docker starts the turn.
 with_export_fence() {
     mkdir -p project-exports || return 1
-    php -r '
-        $file = "project-exports/start.lock";
-        $lock = fopen($file, is_file($file) ? "rb" : "cb");
-        if ($lock === false) {
-            exit(1);
-        }
-
-        $waiting = false;
-        $mode = $argv[2] === "bind" ? LOCK_EX | LOCK_NB : LOCK_EX;
-        if (!flock($lock, $mode, $waiting)) {
-            exit($waiting ? 0 : 1);
-        }
-
-        $command = "sh ".escapeshellarg($argv[1])." export-change ".escapeshellarg($argv[2]);
-        passthru($command, $status);
-        fclose($lock);
-        exit($status);
-    ' -- "$0" "$1"
+    php .docker/updater/php/with-export-fence.php "$0" "$1"
 }
 
 change_exports() {
+    local profiles snapshot PROJECT_EXPORTS_LIST
     . scripts/lib/settings.sh
     profiles=$(compose_profiles)
     if [ "$1" = bind ]; then
-        exports_are_idle || return 0
+        can_rebind_exports || return 0
     else
         create_managed_exports || return 1
     fi
 
     snapshot=$(mktemp project-exports/exports.XXXXXX) || return 1
-    trap 'rm -f -- "$snapshot"' 0
+    trap "rm -f -- '$snapshot'" 0
     if [ -f project-exports/asked.list ]; then
         cp project-exports/asked.list "$snapshot" || return 1
     fi
-    export PROJECT_EXPORTS_LIST="$snapshot"
+    PROJECT_EXPORTS_LIST=$snapshot
+    export PROJECT_EXPORTS_LIST
 
     if [ "$1" = install ]; then
         write_project_exports &&
@@ -268,7 +254,7 @@ change_exports() {
     fi
 }
 
-exports_are_idle() {
+can_rebind_exports() {
     local daemon runs
     daemon=$(docker compose $profiles ps -q agent-docker) || return 1
     [ -n "$daemon" ] || return 0

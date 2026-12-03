@@ -32,7 +32,7 @@ final class NewChatPage extends Data
         public readonly string $selectedProfileKey,
         #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class)]
         public readonly array $projectChoices,
-        #[Resolver(SelectedStartProjectResolver::class)]
+        #[Resolver(StartProjectIdResolver::class)]
         public readonly string|null $selectedProjectId,
     ) {}
 }

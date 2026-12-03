@@ -210,6 +210,13 @@ final class SessionTurn extends JournalModel implements ReadableModel
 
     // ----------[ Asserts ]----------
 
+    public function assertContainerStart(string $digest): void
+    {
+        if ($this->container_start_digest !== $digest) {
+            throw StartRefused::changedContainer($this->container_name);
+        }
+    }
+
     /**
      * @throws StartRefused when the session started before its policy was frozen, so it must be started fresh
      */
@@ -238,13 +245,6 @@ final class SessionTurn extends JournalModel implements ReadableModel
         $this->status = $status;
         $this->saveAndAssert();
         $this->raise(new SessionTurnRecorded($this->id, $this->session_id, $status));
-    }
-
-    public function assertContainerStart(string $digest): void
-    {
-        if ($this->container_start_digest !== $digest) {
-            throw StartRefused::changedContainer($this->container_name);
-        }
     }
 
     // ----------[ Queries ]----------

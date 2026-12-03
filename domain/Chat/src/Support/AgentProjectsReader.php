@@ -26,7 +26,10 @@ final readonly class AgentProjectsReader
         $session = AgentSession::findLatestOf($agent->id);
         $folderId = $session?->host_machine_folder_id;
         $assigned = AgentProject::findOfAgent($agent->id);
-        $folder = $folderId === null ? null : HostMachineFolder::findLinkedWithId($folderId);
+        $folder = null;
+        if ($folderId !== null) {
+            $folder = HostMachineFolder::findLinkedWithId($folderId);
+        }
 
         return AgentProjectsData::from([
             'agentId' => $agent->id,
