@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Commands\Processes;
 
 use App\Access\Contracts\ShellAdmission;
-use App\Access\Data\OwnerAuthority;
+use App\Access\Dtos\OwnerAuthority;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RetryProcessRun\RetryProcessRunCommand;
 use App\Processes\Commands\StopLeftoverProcesses\StopLeftoverProcessesCommand;
-use App\Processes\Data\ExecutionContext;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\RetryRefused;

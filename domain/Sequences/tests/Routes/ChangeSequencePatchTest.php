@@ -6,7 +6,7 @@ namespace Domain\Sequences\Tests\Routes;
 
 use Domain\Sequences\Commands\ChangeSequence\ChangeSequenceCommand;
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
-use Domain\Sequences\Data\SequenceStep;
+use Domain\Sequences\Dtos\SequenceStep;
 use Domain\Sequences\SequencesDomain;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;

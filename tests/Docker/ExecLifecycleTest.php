@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Docker\Data\ContainerStart;
-use App\Docker\Data\ExecStart;
+use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\ExecStart;
 use App\Docker\Enums\GroupSignal;
 use App\Docker\ExecOutput;
 use App\Drivers\AgentImageService;
-use App\Processes\Support\Docker\Data\ExecFrame;
+use App\Processes\Support\Docker\Dtos\ExecFrame;
 use App\Processes\Support\Docker\ExecFrames;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;

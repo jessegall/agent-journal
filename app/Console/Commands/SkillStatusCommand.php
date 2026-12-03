@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\Exceptions\ConsoleOwnerMissing;
-use App\Skills\Data\GenerationReport;
-use App\Skills\Data\HandedSkillsReport;
-use App\Skills\Data\SessionSkillStatus;
-use App\Skills\Data\SkillStatus;
+use App\Skills\Dtos\GenerationReport;
+use App\Skills\Dtos\HandedSkillsReport;
+use App\Skills\Dtos\SessionSkillStatus;
+use App\Skills\Dtos\SkillStatus;
 use App\Skills\Exceptions\SkillSessionHidden;
 use App\Skills\Repositories\Support\SessionSkillStatusReader;
 use App\Skills\SkillAuthoringService;

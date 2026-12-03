@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Bus\Data\TransactionOptions;
+use App\Bus\Dtos\TransactionOptions;
 use App\Bus\Transaction;
 use App\Processes\Contracts\StatementDeadlines as StatementDeadlinesContract;
 use App\Search\Exceptions\StatementTimedOut;

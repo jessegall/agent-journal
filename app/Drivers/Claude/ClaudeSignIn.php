@@ -6,8 +6,8 @@ namespace App\Drivers\Claude;
 
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\Contracts\ContainerSignIn;
-use App\Drivers\Data\SignInCard;
-use App\Drivers\Data\SignInChallenge;
+use App\Drivers\Dtos\SignInCard;
+use App\Drivers\Dtos\SignInChallenge;
 
 /**
  * Signs in with Claude: Claude Code's own login prints the address of Claude's sign-in page and takes back the code

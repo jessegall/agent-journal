@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Search\Contracts;
 
-use App\Search\Data\DeclaredSearchable;
-use App\Search\Data\DiscoveryPage;
-use App\Search\Data\SearchReader;
+use App\Search\Dtos\DeclaredSearchable;
+use App\Search\Dtos\DiscoveryPage;
+use App\Search\Dtos\SearchReader;
 use App\Search\Exceptions\SearchableMissing;
 use App\Search\Exceptions\SearchValueInvalid;
 

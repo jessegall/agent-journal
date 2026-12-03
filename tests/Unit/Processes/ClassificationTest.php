@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Access\Data\ClassFact;
+use App\Access\Dtos\ClassFact;
 use App\Agents\Data\AgentText;
-use App\Processes\Data\RuleOrigin;
-use App\Processes\Data\SyntaxOrigin;
-use App\Shell\Data\Classification;
-use App\Shell\Data\PartClassification;
+use App\Processes\Dtos\RuleOrigin;
+use App\Processes\Dtos\SyntaxOrigin;
+use App\Shell\Dtos\Classification;
+use App\Shell\Dtos\PartClassification;
 use App\Shell\Data\ShellClassSet;
-use App\Shell\Data\UnresolvedFact;
+use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\ShellType;

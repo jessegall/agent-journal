@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Commands\ShellRules;
 
 use App\Actors\ActorReference;
-use App\Agents\Data\EvidenceRange;
+use App\Agents\Dtos\EvidenceRange;
 use App\Agents\Models\Agent;
-use App\Processes\Data\CapturedChunk;
-use App\Processes\Data\PartEnd;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\CapturedChunk;
+use App\Processes\Dtos\PartEnd;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunMode;
 use App\Processes\Models\PartRun;

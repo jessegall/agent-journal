@@ -8,7 +8,7 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Notifications\Contracts\Notifications;
-use App\Notifications\Data\NotificationTarget;
+use App\Notifications\Dtos\NotificationTarget;
 use App\Processes\Exceptions\RunOutcomeAccessRefused;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Queries\RunNotificationTargetQuery;

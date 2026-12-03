@@ -6,7 +6,7 @@ namespace Tests\Machinery\Sessions;
 
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
-use App\Sessions\Data\TurnRequest;
+use App\Sessions\Resources\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionPolicy;
 use App\Sessions\Models\SessionTurn;

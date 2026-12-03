@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ReadSubagentResult;
 
-use App\Agents\Data\SubagentResultData;
+use App\Agents\Resources\SubagentResultData;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;

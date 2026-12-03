@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Access\Exceptions\GrantNotRegistered;
 use App\Access\Exceptions\PolicyDefinitionConflict;
 use App\Agents\Enums\AccessType;

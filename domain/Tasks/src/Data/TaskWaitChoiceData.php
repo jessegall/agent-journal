@@ -7,6 +7,7 @@ namespace Domain\Tasks\Data;
 use Domain\Tasks\Enums\TaskStatus;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Tasks\Dtos\TaskCard;
 
 /**
  * A task a prerequisite search found: its number, title and state.

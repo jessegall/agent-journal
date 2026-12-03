@@ -7,7 +7,7 @@ namespace App\Skills\Commands\DisableSkill;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandHandler;
 use App\Skills\Contracts\SkillRepository;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\DisabledSkill;
 use App\Skills\SkillSwitches;
 

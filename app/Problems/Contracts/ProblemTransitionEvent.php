@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Problems\Contracts;
 
-use App\Problems\Data\ProblemTransition;
+use App\Problems\Dtos\ProblemTransition;
 use App\Problems\Events\ProblemEvent;
 
 /**

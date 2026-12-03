@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Responses;
 
-use App\Access\Data\InboxMemberAuthority;
+use App\Access\Dtos\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandRefusal;
-use App\Http\Data\LoaderInput;
+use App\Http\Dtos\LoaderInput;
 use App\Http\Data\LoaderReplyData;
 use App\Http\Exceptions\LoaderInputUnreadable;
 use App\Http\Navigation\Contracts\ClientOwnerAvailability;

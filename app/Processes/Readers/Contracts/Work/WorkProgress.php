@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Readers\Contracts\Work;
 
 use App\Actors\ActorReference;
-use App\States\Data\WorkReference;
+use App\States\Dtos\WorkReference;
 use Carbon\CarbonImmutable;
 
 interface WorkProgress

@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Reads\Dtos;
+
+use App\Support\Reads\ReadSettings;
+use Illuminate\Container\Container;
+use Illuminate\Validation\ValidationException;
+use Spatie\LaravelData\Dto;
+
+/**
+ * The number of rows a list page shows: 50 unless asked, never above reads.page_max, refused before any query.
+ */
+final class PageSize extends Dto
+{
+    private function __construct(public readonly int $rows) {}
+
+    /**
+     * @throws ValidationException
+     */
+    public static function of(int|null $rows): self
+    {
+        $settings = Container::getInstance()->make(ReadSettings::class);
+        $requested = $rows ?? $settings->defaultLimit;
+        $maximum = $settings->pageMax;
+
+        if ($requested < 1 || $requested > $maximum) {
+            throw ValidationException::withMessages(
+                ['per_page' => "A page shows 1 to {$maximum} rows, not {$requested}."],
+            );
+        }
+
+        return new self($requested);
+    }
+}

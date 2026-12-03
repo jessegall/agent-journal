@@ -10,7 +10,7 @@ use App\Profiles\Enums\ModelTier;
 use App\Profiles\PolicyOverride;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProposedProfile;
-use App\Profiles\Data\RefusedGrant;
+use App\Profiles\Dtos\RefusedGrant;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
 

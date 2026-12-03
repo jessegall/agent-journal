@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Problems\Events;
 
 use App\Problems\Contracts\ProblemTransitionEvent;
-use App\Problems\Data\ProblemTransition;
+use App\Problems\Dtos\ProblemTransition;
 use App\Problems\Enums\ProblemTransitionType;
 
 /**

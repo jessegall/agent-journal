@@ -6,7 +6,7 @@ namespace App\Providers;
 
 use App\Access\Contracts\FileAccessPolicy as FileAccessPolicyContract;
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Access\AccessSettings;
-use App\Access\Data\OwnerAuthority;
+use App\Access\Dtos\OwnerAuthority;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Contracts\CurrentActorSetter;
@@ -14,7 +14,7 @@ use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\ShownMessage;
 use App\Projects\CurrentProject;
-use App\Projects\Data\ProjectSelection;
+use App\Projects\Dtos\ProjectSelection;
 use App\States\Data\StackTarget;
 use App\Support\CommandRegistry;
 use Tests\Support\CommitsHookRows;

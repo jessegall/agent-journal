@@ -6,7 +6,7 @@ namespace App\Agents;
 
 use App\Actors\ActorReference;
 use App\Agents\Contracts\SubagentReportService as SubagentReportServiceContract;
-use App\Agents\Data\SubagentOutcome;
+use App\Agents\Dtos\SubagentOutcome;
 use App\Agents\Enums\SubagentOriginType;
 use App\Agents\Exceptions\SubagentJobClosed;
 use App\Agents\Exceptions\SubagentMessageRefused;

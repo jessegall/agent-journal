@@ -7,8 +7,8 @@ namespace App\Shell\Commands\ApproveRuleProposal;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Shell\Data\ApprovalReceipt;
-use App\Shell\Data\OwnerApproval;
+use App\Shell\Resources\ApprovalReceipt;
+use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Policies\ProcessAdministrationPolicy;
 
 /**

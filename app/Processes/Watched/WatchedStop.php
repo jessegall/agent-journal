@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Watched;
 
 use App\Docker\Contracts\DockerService as Docker;
-use App\Docker\Data\ExecStart;
+use App\Docker\Dtos\ExecStart;
 use App\Docker\Enums\GroupSignal;
 use App\Processes\Models\ProcessRun;
 

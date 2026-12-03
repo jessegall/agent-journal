@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Repositories\Support;
 
 use App\Bus\Contracts\ResultReceipts;
-use App\Processes\Data\PartSnapshotData;
+use App\Processes\Resources\PartSnapshotData;
 use App\Processes\Data\RunSnapshotData;
 use App\Processes\Enums\PositionPurpose;
 use App\Processes\Models\OutputAssessment;

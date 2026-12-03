@@ -8,7 +8,7 @@ use App\Access\Contracts\ReadAdmission;
 use App\Access\Contracts\ReadGrant as ReadGrantContract;
 use App\Access\Exceptions\ReadGrantRefused;
 use App\Actors\Contracts\AgentTexts;
-use App\Shell\Data\AllowedNames;
+use App\Shell\Dtos\AllowedNames;
 use App\Support\Reads\Data\ReadRequest;
 
 final readonly class ReadGrant implements ReadGrantContract

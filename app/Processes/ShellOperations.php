@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Access\Data\ClassFact;
-use App\Access\Data\Operation;
+use App\Access\Dtos\ClassFact;
+use App\Access\Dtos\Operation;
 use App\Access\Data\ResourceRequest;
-use App\Access\Data\ShellNode;
+use App\Access\Dtos\ShellNode;
 use App\Agents\Enums\AccessType;
-use App\Http\Data\Redirect;
-use App\Processes\Data\RuleOrigin;
-use App\Processes\Data\SyntaxOrigin;
-use App\Processes\Data\Word;
-use App\Shell\Data\Classification;
-use App\Shell\Data\PartClassification;
+use App\Http\Dtos\Redirect;
+use App\Processes\Dtos\RuleOrigin;
+use App\Processes\Dtos\SyntaxOrigin;
+use App\Processes\Dtos\Word;
+use App\Shell\Dtos\Classification;
+use App\Shell\Dtos\PartClassification;
 use App\Shell\Enums\RedirectType;
 
 /**

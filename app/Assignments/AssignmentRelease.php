@@ -6,7 +6,7 @@ namespace App\Assignments;
 
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AssignmentStorage;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Assign\AssigneeIdentity;

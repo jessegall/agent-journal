@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Requests\Problems;
 
 use App\Problems\Commands\AskAboutProblem\AskAboutProblemCommand;
-use App\Problems\Data\ProblemHelpRecipient;
-use App\Problems\Data\ProblemVersion;
+use App\Problems\Dtos\ProblemHelpRecipient;
+use App\Problems\Dtos\ProblemVersion;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**

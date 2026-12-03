@@ -9,7 +9,7 @@ use App\Agents\Commands\ReadSubagentResult\ReadSubagentResultCommand;
 use App\Agents\Commands\StartSubagent\StartSubagentCommand;
 use App\Agents\Commands\StopSubagent\StopSubagentCommand;
 use App\Agents\Commands\SubmitSubagentReport\SubmitSubagentReportCommand;
-use App\Agents\Data\StartedSubagentData;
+use App\Agents\Resources\StartedSubagentData;
 use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Exceptions\SubagentStartRefused;
 use App\Agents\Jobs\OpenSubagentSession;

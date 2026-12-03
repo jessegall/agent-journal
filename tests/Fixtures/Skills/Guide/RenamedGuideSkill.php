@@ -8,7 +8,7 @@ use App\Skills\Support\Reads\Data\MarkdownPart;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Data\SkillSections;
+use App\Skills\Dtos\SkillSections;
 use App\Skills\Data\SkillSection;
 
 /**

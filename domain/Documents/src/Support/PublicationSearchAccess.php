@@ -7,7 +7,7 @@ namespace Domain\Documents\Support;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
 use App\Search\ReadToolSearchAccess;
-use Domain\Documents\Data\PublicationLocation;
+use Domain\Documents\Dtos\PublicationLocation;
 
 /**
  * Who may search a published text, a document or a report, through its read tool: a hit opens through that tool,

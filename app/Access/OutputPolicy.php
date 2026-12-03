@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Access;
 
-use App\Access\Data\HiddenOutput;
-use App\Access\Data\OutputVerdict;
-use App\Access\Data\ShellNode;
-use App\Http\Data\Redirect;
+use App\Access\Dtos\HiddenOutput;
+use App\Access\Dtos\OutputVerdict;
+use App\Access\Dtos\ShellNode;
+use App\Http\Dtos\Redirect;
 use App\Processes\Data\ShellTree;
-use App\Shell\Data\Classification;
-use App\Shell\Data\PartClassification;
+use App\Shell\Dtos\Classification;
+use App\Shell\Dtos\PartClassification;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\RedirectType;

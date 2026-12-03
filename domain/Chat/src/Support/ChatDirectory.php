@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxRepository;
-use App\Inboxes\Data\InboxMembers;
+use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Enums\InboxPermission;

@@ -6,10 +6,10 @@ namespace App\Docker;
 
 use App\Docker\Contracts\DockerImage;
 use App\Docker\Contracts\DockerService as DockerServiceContract;
-use App\Docker\Data\Container;
-use App\Docker\Data\ContainerStart;
-use App\Docker\Data\ExecStart;
-use App\Docker\Data\ExecStateData;
+use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\ExecStart;
+use App\Docker\Dtos\ExecState;
 use Closure;
 use Illuminate\Log\LogManager;
 
@@ -83,7 +83,7 @@ final readonly class LoggingDockerService implements DockerServiceContract
         $this->logged('run detached exec', $execId, fn () => $this->docker->runDetachedExec($execId));
     }
 
-    public function execState(string $execId): ExecStateData
+    public function execState(string $execId): ExecState
     {
         return $this->logged('inspect exec', $execId, fn () => $this->docker->execState($execId));
     }

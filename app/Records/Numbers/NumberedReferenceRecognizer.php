@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Records\Numbers;
 
 use App\Records\Contracts\ReferenceRecognizer;
-use App\Records\Data\RecognizedReference;
-use App\Search\Data\SearchWords;
+use App\Records\Dtos\RecognizedReference;
+use App\Search\Dtos\SearchWords;
 
 /**
  * Recognizes a whole input that is a numbered record's reference as the journal writes it, such as task 2241 or

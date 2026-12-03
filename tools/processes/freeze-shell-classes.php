@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 use App\Bus\Contracts\CommandClassifier;
 use App\Processes\Contracts\AliasReader;
-use App\Processes\Data\ExecutionContext;
+use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Support\Syntax\TreeParser;
 use Illuminate\Contracts\Console\Kernel;

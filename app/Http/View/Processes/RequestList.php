@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Processes;
 
-use App\Processes\Data\RequestRowData;
+use App\Processes\Resources\RequestRowData;
 use App\Shell\Enums\RequestStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

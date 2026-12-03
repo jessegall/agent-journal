@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Inputs;
 
-use App\Access\Data\Operation;
+use App\Access\Dtos\Operation;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Contracts\RunningTools;
-use App\Agents\Data\ToolLine;
+use App\Agents\Dtos\ToolLine;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\AnswerType;
 use App\States\AgentState;
@@ -16,7 +16,7 @@ use App\States\Data\StackTarget;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\States\Decisions\Decision;
 use App\States\Inputs\Contracts\HookHandler;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Dtos\HookIdentity;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;

@@ -6,10 +6,10 @@ namespace Domain\Tasks\Tests\Measurements;
 
 use App\Actors\ActorReference;
 use App\Mcp\Support\ToolArguments;
-use App\Search\Data\SearchAnswer;
-use App\Search\Data\SearchOwner;
-use App\Search\Data\SearchReader;
-use App\Search\Data\SearchRequest;
+use App\Search\Dtos\SearchAnswer;
+use App\Search\Dtos\SearchOwner;
+use App\Search\Dtos\SearchReader;
+use App\Search\Dtos\SearchRequest;
 use App\Search\Enums\SearchStatus;
 use App\Search\Enums\SearchSurface;
 use App\Search\RecordSearch;

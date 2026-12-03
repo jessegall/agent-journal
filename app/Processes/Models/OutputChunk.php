@@ -6,7 +6,7 @@ namespace App\Processes\Models;
 
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Processes\Data\CapturedChunk;
+use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Enums\OutputStream;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;

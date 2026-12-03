@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Shell\Data;
 
 use App\Shell\Enums\RequestStatus;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * Where a request stands after its sample run ended: awaiting proof with the run, or back to the owner's approval,
  * and the exit statuses of its contract that still lack a sample.
  */
-final class SampleOutcome extends Dto
+final class SampleOutcome extends Data
 {
     /**
      * @param  list<int>  $unsampledStatuses

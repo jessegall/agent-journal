@@ -7,7 +7,7 @@ namespace Domain\Documents\Commands\RecoverDraft;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Data\DraftReference;
-use Domain\Documents\Data\DraftTarget;
+use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;

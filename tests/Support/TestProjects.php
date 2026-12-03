@@ -6,8 +6,8 @@ namespace Tests\Support;
 
 use App\Actors\Contracts\Actor;
 use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Data\ProjectOwner;
-use App\Projects\Data\ProjectWorkspace;
+use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Models\Environment;
 use App\Projects\Models\Project;
 

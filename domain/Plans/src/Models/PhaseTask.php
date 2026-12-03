@@ -8,7 +8,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Concerns\CountsPivotLoads;
 use App\Records\Contracts\ReadableModel;
-use App\Records\Data\ReadOrder;
+use App\Records\Dtos\ReadOrder;
 use App\Support\Eloquent\HasUlidKey;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;

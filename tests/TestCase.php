@@ -14,7 +14,7 @@ use App\Bus\OutsideCommandAllowance;
 use App\Domains\Domain;
 use App\Domains\DomainRegistry;
 use App\Processes\OutputRecorder;
-use App\Projects\Data\ProjectWorkspace;
+use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Models\Project;
 use App\Support\Files\Contracts\Files;
 use App\Support\Files\Enums\Place;

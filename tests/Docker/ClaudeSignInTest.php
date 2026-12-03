@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Docker\Data\Container;
-use App\Docker\Data\ContainerStart;
-use App\Docker\Data\Mount;
+use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\Mount;
 use App\Drivers\AgentImageService;
 use App\Drivers\Claude\ClaudeDriver;
 use App\Drivers\Claude\ClaudeSignIn;
 use App\Drivers\Contracts\ContainerSignIn;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\Depth;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\Depth;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\Place;
 use Illuminate\Support\Str;

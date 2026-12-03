@@ -6,7 +6,7 @@ namespace Tests\Routes\Settings;
 
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
 use App\Settings\Commands\EnableSettingGroup\EnableSettingGroupCommand;
-use App\Settings\Data\GroupReference;
+use App\Settings\Dtos\GroupReference;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Enums\SettingsOutcome;
 use Tests\Support\Entries\Attributes\TestsRoute;

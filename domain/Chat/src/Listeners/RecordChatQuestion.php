@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
-use Domain\Questions\Data\QuestionNotificationKeys;
+use Domain\Questions\Dtos\QuestionNotificationKeys;
 use Domain\Questions\Events\QuestionAsked;
 
 /**

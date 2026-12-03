@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Docker;
 
 use App\Docker\Contracts\DockerImage;
-use App\Docker\Data\BuildStepData;
-use App\Docker\Data\ContainerInspectionData;
-use App\Docker\Data\ContainerStart;
-use App\Docker\Data\ExecStart;
-use App\Docker\Data\ExecStateData;
-use App\Docker\Data\Mount;
+use App\Docker\Dtos\BuildStep;
+use App\Docker\Dtos\ContainerInspection;
+use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\ExecStart;
+use App\Docker\Dtos\ExecState;
+use App\Docker\Dtos\Mount;
 use App\Docker\Exceptions\ExecStreamFailed;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
@@ -50,7 +50,7 @@ final readonly class DockerClient
     /**
      * Builds the image from its Dockerfile with the Dockerfile's folder as the context, and returns each step of it.
      *
-     * @return array<int, BuildStepData>
+     * @return array<int, BuildStep>
      */
     public function buildImage(DockerImage $image): array
     {
@@ -71,7 +71,7 @@ final readonly class DockerClient
         // The build responds with one JSON line per step; a failed step says so in its error field.
         $lines = implode(',', explode("\n", trim($response->body())));
 
-        return BuildStepData::collect(json_decode("[{$lines}]", true, flags: JSON_THROW_ON_ERROR));
+        return BuildStep::collect(json_decode("[{$lines}]", true, flags: JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -106,17 +106,17 @@ final readonly class DockerClient
         $this->engine()->post("/containers/{$containerId}/start")->throw();
     }
 
-    public function inspectContainer(string $containerId): ContainerInspectionData
+    public function inspectContainer(string $containerId): ContainerInspection
     {
         $response = $this->engine()->get("/containers/{$containerId}/json")->throw();
 
-        return ContainerInspectionData::from($response->json());
+        return ContainerInspection::from($response->json());
     }
 
     /**
      * The container under the name, running or not, if Docker holds one.
      */
-    public function findContainer(string $name): ContainerInspectionData|null
+    public function findContainer(string $name): ContainerInspection|null
     {
         $response = $this->engine()->get("/containers/{$name}/json");
 
@@ -124,7 +124,7 @@ final readonly class DockerClient
             return null;
         }
 
-        return ContainerInspectionData::from($response->throw()->json());
+        return ContainerInspection::from($response->throw()->json());
     }
 
     public function stopContainer(string $containerId): void
@@ -228,11 +228,11 @@ final readonly class DockerClient
         $this->engine()->post("/exec/{$execId}/start", ['Detach' => true, 'Tty' => false])->throw();
     }
 
-    public function inspectExec(string $execId): ExecStateData
+    public function inspectExec(string $execId): ExecState
     {
         $response = $this->engine()->get("/exec/{$execId}/json")->throw();
 
-        return ExecStateData::from($response->json());
+        return ExecState::from($response->json());
     }
 
     /**

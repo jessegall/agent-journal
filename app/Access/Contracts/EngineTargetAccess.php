@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Access\Data\FrameGrant;
+use App\Access\Dtos\FrameGrant;
 use App\Actors\Contracts\Actor;
 use App\States\Data\StackTarget;
 use Closure;

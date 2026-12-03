@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Data\OutputTail;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessOutput;

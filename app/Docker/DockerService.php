@@ -6,11 +6,11 @@ namespace App\Docker;
 
 use App\Docker\Contracts\DockerImage;
 use App\Docker\Contracts\DockerService as DockerServiceContract;
-use App\Docker\Data\Container;
-use App\Docker\Data\ContainerStart;
-use App\Docker\Data\ExecStart;
-use App\Docker\Data\ExecStateData;
-use App\Docker\Data\Mount;
+use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\ExecStart;
+use App\Docker\Dtos\ExecState;
+use App\Docker\Dtos\Mount;
 use App\Docker\Exceptions\ExecStreamFailed;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Docker\Exceptions\MountsRefused;
@@ -100,7 +100,7 @@ final readonly class DockerService implements DockerServiceContract
         $this->client->startDetachedExec($execId);
     }
 
-    public function execState(string $execId): ExecStateData
+    public function execState(string $execId): ExecState
     {
         return $this->client->inspectExec($execId);
     }

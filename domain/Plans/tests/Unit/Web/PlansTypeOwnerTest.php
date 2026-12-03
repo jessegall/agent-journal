@@ -7,7 +7,7 @@ namespace Domain\Plans\Tests\Unit\Web;
 use App\Domains\DomainRegistry;
 use App\Support\ClientDeclarations;
 use App\Support\Types\TypeOwners;
-use Domain\Plans\Data\AssignedPlanListData;
+use Domain\Plans\Dtos\AssignedPlanListData;
 use Domain\Plans\Tests\TestCase;
 
 /**

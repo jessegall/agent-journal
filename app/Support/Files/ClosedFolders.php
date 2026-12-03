@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Files;
 
 use App\Skills\Navigation\Exceptions\FolderClosed;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 
 /**

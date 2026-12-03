@@ -7,7 +7,7 @@ namespace App\Inboxes;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorLabels;
 use App\Inboxes\Contracts\InboxRepository;
-use App\Inboxes\Data\InboxMembers;
+use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Inboxes\Models\InboxMemberSet;

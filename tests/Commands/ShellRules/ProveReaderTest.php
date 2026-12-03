@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\ShellRules;
 
-use App\Agents\Data\EvidenceRange;
+use App\Agents\Dtos\EvidenceRange;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\RevisionImmutable;

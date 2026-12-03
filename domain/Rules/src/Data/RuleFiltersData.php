@@ -9,6 +9,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Rules\Dtos\RuleFilters;
 
 /**
  * The accepted filters of the rules page as the browser keeps them in the query string: search words, page and the

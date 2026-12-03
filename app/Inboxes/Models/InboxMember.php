@@ -6,7 +6,7 @@ namespace App\Inboxes\Models;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\StoredActor;
-use App\Inboxes\Data\InboxMembers;
+use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Events\InboxJoined;
 use App\Inboxes\Events\InboxLeft;
 use App\Mcp\Concerns\BoundedReads;

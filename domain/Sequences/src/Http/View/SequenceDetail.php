@@ -7,14 +7,14 @@ namespace Domain\Sequences\Http\View;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Models\Sequence;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One sequence read in full: its name, what it is about and its steps in order.
  */
 #[TypeScript]
-final class SequenceDetail extends Data
+final class SequenceDetail extends Resource
 {
     /**
      * @param  list<SequenceStepData>  $steps

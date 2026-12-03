@@ -6,7 +6,7 @@ namespace Tests\Docker;
 
 use App\Accounts\AccountLoginService;
 use App\Drivers\AgentContainerService;
-use App\Drivers\Data\AgentRun;
+use App\Drivers\Dtos\AgentRun;
 use Illuminate\Support\Str;
 use PhpOption\None;
 use PHPUnit\Framework\Attributes\Test;

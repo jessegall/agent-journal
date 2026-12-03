@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Skills\Data\SkillConditionDefinition;
+use App\Skills\Dtos\SkillConditionDefinition;
 use App\Skills\Exceptions\SkillConditionConflict;
 
 /**

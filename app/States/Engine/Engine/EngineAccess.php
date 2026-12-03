@@ -7,7 +7,7 @@ namespace App\States\Engine\Engine;
 use App\Access\Contracts\CleanupAdmission;
 use App\Access\Contracts\EngineGrant;
 use App\Access\Contracts\EngineTargetAccess;
-use App\Access\Data\FrameGrant;
+use App\Access\Dtos\FrameGrant;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\SystemActor;

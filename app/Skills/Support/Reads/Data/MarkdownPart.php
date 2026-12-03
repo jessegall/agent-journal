@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Skills\Support\Reads\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * Markdown taken from a file in the owner's resources/skills folder: the whole body, or the subtree under one exact
  * heading path such as ["Failure", "Retry"].
  */
-final class MarkdownPart extends Dto
+final class MarkdownPart extends Data
 {
     /**
      * @param  list<string>  $headingPath

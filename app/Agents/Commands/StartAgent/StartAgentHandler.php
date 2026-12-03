@@ -8,7 +8,7 @@ use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\PersonalInboxProvisioner;
 use App\Agents\AgentCreation;
-use App\Agents\Data\NoProject;
+use App\Agents\Dtos\NoProject;
 use App\Agents\Exceptions\StartRefused;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;

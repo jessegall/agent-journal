@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Web;
 
-use App\Http\Data\LoaderInput;
+use App\Http\Dtos\LoaderInput;
 use App\Http\Exceptions\LoaderInputUnreadable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;

@@ -6,7 +6,7 @@ namespace App\Skills\Conditions;
 
 use App\Profiles\Data\ProfileBase;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Data\ConditionResult;
+use App\Skills\Dtos\ConditionResult;
 use App\Skills\Data\SkillContext;
 
 /**

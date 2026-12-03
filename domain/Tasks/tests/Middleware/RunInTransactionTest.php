@@ -9,7 +9,7 @@ use App\Bus\CommandMiddleware\RunInTransaction;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailures;
-use App\Bus\Data\TransactionOptions;
+use App\Bus\Dtos\TransactionOptions;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnit;
 use App\Bus\EventUnitLifecycle;

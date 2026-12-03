@@ -6,7 +6,7 @@ namespace Tests\Machinery\Agents;
 
 use App\Actors\ActorReference;
 use App\Agents\Data\AdmittedSubagentPolicy;
-use App\Agents\Data\SubagentOutcome;
+use App\Agents\Dtos\SubagentOutcome;
 use App\Agents\Enums\SubagentDeliveryStatus;
 use App\Agents\Enums\SubagentOriginType;
 use App\Agents\Exceptions\SubagentJobClosed;

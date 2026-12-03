@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Sharing;
 
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Models\Link;
 use App\Sharing\Exceptions\UnknownShareRecordType;

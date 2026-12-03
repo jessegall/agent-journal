@@ -10,7 +10,7 @@ use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\RequestKeyMissing;
 use App\Bus\RequestKey;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Records\Models\Link;
 use App\Sharing\Commands\CreateShare\CreateShareCommand;
 use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;

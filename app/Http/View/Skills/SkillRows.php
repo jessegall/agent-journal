@@ -6,7 +6,7 @@ namespace App\Http\View\Skills;
 
 use App\Profiles\Models\Profile;
 use App\Skills\Contracts\SkillRepository;
-use App\Skills\Data\SkillEntry;
+use App\Skills\Dtos\SkillEntry;
 use App\Skills\Enums\SkillOrigin;
 use App\Skills\Models\DisabledSkill;
 use App\Skills\Models\ProfileSkill;

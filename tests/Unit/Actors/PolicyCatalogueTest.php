@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Actors;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Access\Exceptions\GrantNotRegistered;
 use App\Access\Exceptions\PolicyDefinitionConflict;

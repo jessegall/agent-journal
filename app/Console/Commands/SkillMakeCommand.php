@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Console\Concerns\PrintsSkillRefusals;
 use App\Console\Concerns\ReadsAudienceOptions;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
-use App\Skills\Data\SkillDraft;
+use App\Skills\Dtos\SkillDraft;
 use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;

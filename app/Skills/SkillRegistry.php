@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Skills\Data\SkillOwner;
+use App\Skills\Dtos\SkillOwner;
 
 /**
  * Every owner of skills by name, Core's first and then the domains and modules in registration order: class names and

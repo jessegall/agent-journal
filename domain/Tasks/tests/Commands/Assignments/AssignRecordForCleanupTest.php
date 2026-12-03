@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands\Assignments;
 
-use App\Access\Data\TrustedEntryAuthority;
+use App\Access\Dtos\TrustedEntryAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
 use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;

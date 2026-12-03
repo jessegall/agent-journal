@@ -6,12 +6,12 @@ namespace App\States\Data;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * The agent and journal session one stack belongs to.
  */
-final class StackTarget extends Dto
+final class StackTarget extends Data
 {
     public function __construct(
         public readonly string $agentId,

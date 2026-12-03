@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Support\Share;
 
 use App\Projects\CurrentProject;
-use App\Projects\Data\ProjectSelection;
+use App\Projects\Dtos\ProjectSelection;
 use App\Records\Contracts\ShareRecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Exceptions\ShareBudgetExceeded;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
-use App\Processes\Grammar\Data\SourceRange;
+use App\Processes\Grammar\Dtos\SourceRange;
 use App\Shell\Enums\NodeType;
 
 /**

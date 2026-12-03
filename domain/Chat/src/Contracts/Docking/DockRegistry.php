@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts\Docking;
 
-use Domain\Chat\Data\DockDefinition;
+use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;
 
 /**

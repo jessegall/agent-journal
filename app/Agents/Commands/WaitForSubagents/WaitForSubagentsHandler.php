@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\WaitForSubagents;
 
-use App\Agents\Data\SubagentResultData;
+use App\Agents\Resources\SubagentResultData;
 use App\Agents\Data\SubagentResultsData;
 use App\Agents\Exceptions\SubagentMessageRefused;
 use App\Agents\Models\SubagentJob;

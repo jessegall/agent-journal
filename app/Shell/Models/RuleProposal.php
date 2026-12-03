@@ -14,7 +14,7 @@ use App\Processes\Events\RuleProposalRefusedByOwner;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Records\Contracts\ReadableModel;
-use App\Shell\Data\ProposedRule;
+use App\Shell\Dtos\ProposedRule;
 use App\Shell\Data\RuleReference;
 use App\Shell\Data\RuleScope;
 use App\Shell\Enums\ProposalStatus;

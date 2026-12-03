@@ -12,9 +12,9 @@ use App\Records\Exceptions\TextSelectionRefused;
 use App\Records\Reads\Contracts\TextContent;
 use App\Records\Reads\Contracts\TextRepository as TextResolverContract;
 use App\Support\MarkdownText;
-use App\Support\Reads\Data\PageSize;
+use App\Support\Reads\Dtos\PageSize;
 use App\Support\RecordIdentity;
-use App\Support\Text\Data\TextVersion;
+use App\Support\Text\Dtos\TextVersion;
 use App\Support\TextPart;
 use App\Support\TextSelection;
 

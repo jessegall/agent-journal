@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Processes;
 
 use App\Actors\ActorReference;
-use App\Processes\Data\CapturedChunk;
-use App\Processes\Data\PartEnd;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\CapturedChunk;
+use App\Processes\Dtos\PartEnd;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\OutputStorageFailed;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Access\Contracts\JournalAdmission;
-use App\Access\Data\OwnerAuthority;
+use App\Access\Dtos\OwnerAuthority;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Exceptions\ConsoleOwnerMissing;

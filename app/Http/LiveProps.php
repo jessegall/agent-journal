@@ -7,7 +7,7 @@ namespace App\Http;
 use App\Actors\CurrentUser;
 use App\Actors\Resolvers\CurrentUserResolver;
 use App\Http\Attributes\Live;
-use App\Http\Data\LiveListeners;
+use App\Http\Dtos\LiveListeners;
 use Closure;
 use Inertia\LiveProp;
 use Inertia\ResponseFactory;

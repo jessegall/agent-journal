@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions;
 
 use App\Sessions\Contracts\SessionPolicyReader as SessionPolicyReaderContract;
-use App\Sessions\Data\StartPolicy;
+use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Models\SessionPolicy;
 
 /**

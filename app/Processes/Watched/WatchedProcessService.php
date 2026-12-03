@@ -6,14 +6,14 @@ namespace App\Processes\Watched;
 
 use App\Bus\JournalCommands;
 use App\Docker\Contracts\DockerService as Docker;
-use App\Docker\Data\ExecStart;
-use App\Docker\Data\ExecStateData;
+use App\Docker\Dtos\ExecStart;
+use App\Docker\Dtos\ExecState;
 use App\Docker\Exceptions\ExecStreamFailed;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\WatchedStartFailed;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Support\Docker\Data\ExecFrame;
+use App\Processes\Support\Docker\Dtos\ExecFrame;
 use App\Processes\Support\Docker\ExecFrames;
 use App\States\StackTransaction;
 use Illuminate\Container\Attributes\Config;

@@ -9,7 +9,7 @@ use App\Domains\DomainRegistry;
 use App\Domains\Exceptions\SkillDeclarationRefused;
 use App\Skills\Contracts\Skill;
 use App\Skills\CoreSkills;
-use App\Skills\Data\SkillOwner;
+use App\Skills\Dtos\SkillOwner;
 use Tests\Fixtures\Domains\FalseSkills\FalseSkillsDomain;
 use Tests\Fixtures\Domains\StraySkills\StraySkillsDomain;
 use Tests\Fixtures\Modules\Cards\CardsDomain;

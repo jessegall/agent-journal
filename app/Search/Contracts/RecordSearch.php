@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Search\Contracts;
 
-use App\Search\Data\SearchAnswer;
-use App\Search\Data\SearchOwner;
-use App\Search\Data\SearchReader;
-use App\Search\Data\SearchRequest;
+use App\Search\Dtos\SearchAnswer;
+use App\Search\Dtos\SearchOwner;
+use App\Search\Dtos\SearchReader;
+use App\Search\Dtos\SearchRequest;
 
 /**
  * One search across every declared source the reader may search: a fresh search, its continuation or a discovery.

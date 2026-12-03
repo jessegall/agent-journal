@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Support\Storage;
 
 use App\Drivers\Hooks\Enums\AnswerType;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 
 /**
  * A frame the walk asked, the method it asked and the decision it returned.
  */
-final class WalkStep extends Data
+final class WalkStep extends Dto
 {
     public function __construct(
         public readonly string $frameId,

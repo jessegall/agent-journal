@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Support;
 
 use App\Access\Contracts\ReadGrant;
-use App\Access\Data\StartProfileAuthority;
+use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Dispatches;

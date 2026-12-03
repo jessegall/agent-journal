@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
 use App\Bus\Command;
-use Domain\Tasks\Data\TaskWaitPair;
+use Domain\Tasks\Dtos\TaskWaitPair;
 use Domain\Tasks\Policies\TaskPolicy;
 
 /**

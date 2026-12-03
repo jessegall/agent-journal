@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Web;
 
-use App\Access\Data\InboxMemberAuthority;
+use App\Access\Dtos\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Exceptions\ProjectUnavailable;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\CurrentProject;
-use App\Projects\Data\ProjectSelection;
+use App\Projects\Dtos\ProjectSelection;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

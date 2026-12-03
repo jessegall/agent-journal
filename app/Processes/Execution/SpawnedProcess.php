@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Execution;
 
 use App\Processes\Contracts\StopSignal as StopSignalContract;
-use App\Processes\Data\PartEnd;
+use App\Processes\Dtos\PartEnd;
 use App\Processes\Enums\OutputStream;
 
 /**

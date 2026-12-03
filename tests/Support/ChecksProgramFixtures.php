@@ -8,7 +8,7 @@ use App\Agents\Contracts\HookInput;
 use App\Drivers\Contracts\DriverCall;
 use App\Drivers\Hooks\HookPayload;
 use App\Drivers\Hooks\JudgedCall;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Dtos\HookIdentity;
 
 /**
  * What the adapter tests of every driver share: its recorded fixture, its mapping as a data provider, and reading a

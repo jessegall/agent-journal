@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\Data\SettingReference;
+use App\Settings\Dtos\SettingReference;
 use App\Settings\Setting\SettingRegistry;
 use App\Shell\Enums\ReceiptStatus;
 use Tests\Support\Entries\Attributes\TestsMachinery;

@@ -13,7 +13,7 @@ use App\States\Contracts\Events\Event;
 use App\Support\Bootstrap\ExportBuilder;
 use App\Support\Exports as DeclaredExports;
 use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
-use Domain\Tasks\Data\TaskSummary;
+use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Repositories\Support\TaskVisibility;

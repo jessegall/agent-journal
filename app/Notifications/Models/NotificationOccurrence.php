@@ -6,7 +6,7 @@ namespace App\Notifications\Models;
 
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Notifications\Data\NotificationTarget;
+use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;

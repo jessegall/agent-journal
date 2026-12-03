@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support\Share;
 
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Shareable;
 use App\Records\Contracts\ShareRecordProvider;
-use App\Records\Data\ShareRecordDefinition;
-use App\Records\Data\ShareRelation;
-use App\Records\Data\ShareRelationSet;
+use App\Records\Dtos\ShareRecordDefinition;
+use App\Records\Dtos\ShareRelation;
+use App\Records\Dtos\ShareRelationSet;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Sharing\Exceptions\InvalidRecordIdentity;
 use App\Sharing\Exceptions\ShareRecordInvalid;

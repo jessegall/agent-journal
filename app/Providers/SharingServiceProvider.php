@@ -6,7 +6,7 @@ namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\SharePolicy;
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Domains\DomainRegistry;
 use App\Providers\Concerns\LoadsCoreRoutes;

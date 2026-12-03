@@ -8,8 +8,8 @@ use App\Mcp\Data\ToolResult;
 use App\Shell\Enums\ReadView;
 use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Contracts\TaskRepository;
-use Domain\Tasks\Data\TaskLogLine;
-use Domain\Tasks\Data\TaskLogLocation;
+use Domain\Tasks\Dtos\TaskLogLine;
+use Domain\Tasks\Dtos\TaskLogLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Models\TaskLogEntry;
 

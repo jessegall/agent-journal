@@ -12,7 +12,7 @@ use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Contracts\CommandRefusal;
 use App\Bus\RequestKey;
 use App\Support\CommandRegistry;
-use App\Support\Reads\Data\ReadCounts;
+use App\Support\Reads\Dtos\ReadCounts;
 use App\Support\Reads\ReadMeter;
 use Closure;
 use Psr\Log\LoggerInterface;

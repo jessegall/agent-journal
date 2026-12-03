@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
-use App\Agents\Data\FrameSettlement;
+use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Models\AgentStackRow;
 use App\Agents\Models\EngineFrameTime;
 use App\Bus\Contracts\CommandBus;

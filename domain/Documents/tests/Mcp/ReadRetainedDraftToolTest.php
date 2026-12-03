@@ -9,7 +9,7 @@ use App\States\StackTransaction;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
-use Domain\Documents\Data\DraftTarget;
+use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Listeners\CloseEndedSessionDraft;
 use Domain\Documents\Mcp\Tools\ReadRetainedDraftTool;

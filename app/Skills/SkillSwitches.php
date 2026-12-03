@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Skills\Contracts\SkillRepository;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Exceptions\SkillAlwaysOn;
 use App\Skills\Shipped\JournalSkill;
 

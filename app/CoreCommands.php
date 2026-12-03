@@ -8,7 +8,7 @@ use App\Bus\CommandMiddleware\GuardTickOrigin;
 use App\Bus\CommandOwner;
 use App\Bus\CommandScope;
 use App\Bus\Contracts\Command;
-use App\Bus\Data\TrustedChildEdge;
+use App\Bus\Dtos\TrustedChildEdge;
 use App\Bus\MiddlewareDeclaration;
 use App\Support\Exports;
 use App\Support\ProjectCode;

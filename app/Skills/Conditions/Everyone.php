@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Conditions;
 
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Data\ConditionResult;
+use App\Skills\Dtos\ConditionResult;
 use App\Skills\Data\SkillContext;
 
 /**

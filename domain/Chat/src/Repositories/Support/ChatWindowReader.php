@@ -12,7 +12,7 @@ use App\Agents\Contracts\AgentDrivers;
 use App\Agents\Contracts\SubagentReportService;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRunningTool;
-use App\Http\Data\RunningCommandData;
+use App\Http\Resources\RunningCommandData;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;

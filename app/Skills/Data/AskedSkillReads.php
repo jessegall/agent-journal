@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * What asking a session to read skills answers: the keys it is now asked to read.
  */
-final class AskedSkillReads extends Dto
+final class AskedSkillReads extends Data
 {
     /**
      * @param  list<string>  $skillKeys

@@ -6,7 +6,7 @@ namespace Tests\Machinery\Bus;
 
 use App\Bus\Answers\AfterCommit;
 use App\Bus\Answers\AnswerFrames;
-use App\Bus\Data\TransactionOptions;
+use App\Bus\Dtos\TransactionOptions;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\ListenerRegistry;

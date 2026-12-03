@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Problems\Contracts;
 
 use App\Actors\ActorReference;
-use App\Problems\Data\ProblemHandoffConversation;
+use App\Problems\Dtos\ProblemHandoffConversation;
 
 /**
  * The current owner's pair conversation with the agent a problem is handed to, as Core sees it: the conversation domain binds the real one, and

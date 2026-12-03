@@ -6,7 +6,7 @@ namespace App\Bus\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\Bus\Data\CommandOutcome;
-use App\Bus\Data\CommandTransactionRun;
+use App\Bus\Dtos\CommandTransactionRun;
 
 /**
  * Runs the command itself, at the end of its transaction's steps.

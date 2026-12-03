@@ -7,7 +7,7 @@ namespace App\Bus;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\GuardedCommandBus;
-use App\Bus\Data\GuardedReply;
+use App\Bus\Dtos\GuardedReply;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\States\Engine\Enums\CommandOriginStatus;
 use App\Support\CommandRegistry;

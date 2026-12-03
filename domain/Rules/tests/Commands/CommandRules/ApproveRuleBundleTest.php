@@ -6,10 +6,10 @@ namespace Domain\Rules\Tests\Commands\CommandRules;
 
 use App\Bus\Contracts\CommandClassifier;
 use App\Domains\DomainEntry;
-use App\Processes\Data\ExecutionContext;
+use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Commands\ApproveRuleBundle\ApproveRuleBundleCommand;
-use App\Shell\Data\RuleBundle;
+use App\Shell\Dtos\RuleBundle;
 use App\Shell\Data\ShellRule;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\ShellRuleRegistry;

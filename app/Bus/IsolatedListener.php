@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Contracts\Events\AnsweredAtOnce;
-use App\Bus\Data\ListenerRun;
+use App\Bus\Dtos\ListenerRun;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\States\Contracts\Events\Event;
 use App\Support\Reflection\Reflector;

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Search\Data;
 
 use App\Search\Exceptions\SearchValueInvalid;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * One excerpt inside a record: an id its owner never changes, such as a log entry's id, and the label the user
  * reads, such as Run 2, line 7. A mutable offset is never a location id.
  */
-final class RecordLocation extends Dto
+final class RecordLocation extends Data
 {
     public const int ID_BYTE_LIMIT = 64;
 

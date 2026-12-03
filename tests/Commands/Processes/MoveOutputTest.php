@@ -6,7 +6,7 @@ namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\MoveOutput\MoveOutputCommand;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Exceptions\MoveRefused;
 use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessOutput;

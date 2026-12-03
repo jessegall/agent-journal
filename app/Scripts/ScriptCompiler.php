@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Scripts\Data\CompiledScript;
-use App\Scripts\Data\ParsedHandler;
+use App\Scripts\Dtos\ParsedHandler;
 use App\Scripts\Data\ScriptHandler;
 use App\Scripts\Data\ScriptSource;
 

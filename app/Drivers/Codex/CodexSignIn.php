@@ -6,8 +6,8 @@ namespace App\Drivers\Codex;
 
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\Contracts\ContainerSignIn;
-use App\Drivers\Data\SignInCard;
-use App\Drivers\Data\SignInChallenge;
+use App\Drivers\Dtos\SignInCard;
+use App\Drivers\Dtos\SignInChallenge;
 
 /**
  * Signs in with ChatGPT: Codex's device login prints the address of OpenAI's page and a one-time code to enter there,

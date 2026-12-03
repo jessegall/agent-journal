@@ -12,7 +12,7 @@ use App\Bus\Contracts\CommandEnd;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\Data\SettingReference;
+use App\Settings\Dtos\SettingReference;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Setting\SettingRegistry;

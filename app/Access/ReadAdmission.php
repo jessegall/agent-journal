@@ -6,15 +6,15 @@ namespace App\Access;
 
 use App\Access\Contracts\ReadAdmission as ReadAdmissionContract;
 use App\Access\Contracts\ReadEntitlements;
-use App\Access\Data\AccessDecision;
-use App\Access\Data\StartProfileAuthority;
+use App\Access\Dtos\AccessDecision;
+use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Data\AgentText;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\ReadEntitlementType;
-use App\Shell\Data\AllowedNames;
+use App\Shell\Dtos\AllowedNames;
 use App\Support\Reads\Data\ReadRequest;
 
 /**

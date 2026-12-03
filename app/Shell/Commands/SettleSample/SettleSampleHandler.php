@@ -6,7 +6,7 @@ namespace App\Shell\Commands\SettleSample;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ProcessRun;
-use App\Shell\Data\ExitBranch;
+use App\Shell\Dtos\ExitBranch;
 use App\Shell\Data\SampleOutcome;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\RequestTransitionRefused;

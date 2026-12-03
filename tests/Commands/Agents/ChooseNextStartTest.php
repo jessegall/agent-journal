@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\ChooseNextStart\ChooseNextStartCommand;
-use App\Agents\Data\ChosenAccount;
+use App\Agents\Dtos\ChosenAccount;
 use App\Agents\Models\AgentStartChoice;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Entries\Attributes\TestsCommand;

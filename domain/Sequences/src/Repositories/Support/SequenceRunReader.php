@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\States\Data\StackTarget;
 use App\Support\NumberedPage;
-use Domain\Sequences\Data\SequenceRunPage;
+use Domain\Sequences\Dtos\SequenceRunPage;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Models\SequenceRun;
 

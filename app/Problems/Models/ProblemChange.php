@@ -6,7 +6,7 @@ namespace App\Problems\Models;
 
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Problems\Data\ProblemTransition;
+use App\Problems\Dtos\ProblemTransition;
 use App\Problems\Enums\ProblemTransitionType;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\JournalModel;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Data;
 
 use Spatie\LaravelData\Data;
+use App\Processes\Dtos\PartKey;
 
 /**
  * One part of a run as it travels on the wire and in the spool: its syntax node, its attempt and its operation.

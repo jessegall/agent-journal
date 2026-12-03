@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Search;
 
 use App\Search\Contracts\SearchAccess;
-use App\Search\Data\AdmittedConstraints;
+use App\Search\Dtos\AdmittedConstraints;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
-use App\Search\Data\SearchReader;
+use App\Search\Dtos\SearchReader;
 use App\Actors\ActorReference;
 use App\Support\Reads\Data\ReadRequest;
 

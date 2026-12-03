@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\Binders;
 
 use App\Records\Contracts\Shareable;
-use App\Records\Data\ShareRelationSet;
+use App\Records\Dtos\ShareRelationSet;
 use App\Support\RecordIdentity;
 
 final class Binder implements Shareable

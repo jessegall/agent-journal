@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Skills\Contracts\SkillRepository;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyInvalid;

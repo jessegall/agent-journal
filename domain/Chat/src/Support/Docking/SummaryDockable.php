@@ -6,13 +6,13 @@ namespace Domain\Chat\Support\Docking;
 
 use App\Http\Enums\Alignment;
 use App\Http\Enums\Emphasis;
-use App\Records\Data\RecordStanding;
-use App\Records\Data\RecordSummary;
-use App\Records\Data\SummaryLine;
+use App\Records\Dtos\RecordStanding;
+use App\Records\Dtos\RecordSummary;
+use App\Records\Dtos\SummaryLine;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockPart;
-use Domain\Chat\Data\DockDefinition;
+use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Support\Cards\Button;
 use Domain\Chat\Support\Cards\CountedProgress;
 use Domain\Chat\Support\Cards\DestinationArgument;

@@ -6,8 +6,8 @@ namespace App\Settings;
 
 use App\Settings\Contracts\CatalogueConstraints;
 use App\Settings\Contracts\CatalogueValue;
-use App\Settings\Data\Choice;
-use App\Settings\Data\Decimal;
+use App\Settings\Dtos\Choice;
+use App\Settings\Dtos\Decimal;
 use App\Settings\Data\IntegerChoiceConstraintsData;
 use App\Settings\Data\IntegerChoiceOptionData;
 use App\Settings\Data\IntegerChoiceValueData;

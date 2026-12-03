@@ -7,7 +7,7 @@ namespace App\Agents\Commands\StartTurn;
 use App\Bus\Attributes\Entry;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Sessions\Data\TurnRequest;
+use App\Sessions\Resources\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
 
 /**

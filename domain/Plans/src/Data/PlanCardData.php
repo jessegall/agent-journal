@@ -10,6 +10,7 @@ use Domain\Plans\Enums\PlanType;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Plans\Dtos\PlanCard;
 
 /**
  * One plan card, with its task counts, whether a started plan has no unfinished task left (Ready to

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Problems;
 
 use App\Problems\Commands\ChangeProblem\ChangeProblemCommand;
-use App\Problems\Data\ProblemRowAction;
-use App\Problems\Data\ProblemVersion;
+use App\Problems\Dtos\ProblemRowAction;
+use App\Problems\Dtos\ProblemVersion;
 use App\Problems\Enums\ProblemRowActionType;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;

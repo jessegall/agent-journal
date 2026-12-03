@@ -6,8 +6,8 @@ namespace Tests\Unit\Processes;
 
 use App\Sessions\Data\ProcessGrants;
 use App\Shell\Data\ShellClassSet;
-use App\Shell\Data\ShellPattern;
-use App\Shell\Data\ShellPermissions;
+use App\Shell\Dtos\ShellPattern;
+use App\Shell\Dtos\ShellPermissions;
 use App\Shell\Enums\ShellClass;
 use Tests\TestCase;
 

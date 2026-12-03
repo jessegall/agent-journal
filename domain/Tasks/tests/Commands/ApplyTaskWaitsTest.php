@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Commands;
 use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
-use Domain\Tasks\Data\TaskWaitPair;
+use Domain\Tasks\Dtos\TaskWaitPair;
 use Domain\Tasks\Exceptions\TaskGraphChanged;
 use Domain\Tasks\Exceptions\TaskWaitRefused;
 use Domain\Tasks\Models\Task;

@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use Domain\Documents\Data\CloseResult;
-use Domain\Documents\Data\DraftTarget;
+use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Policies\DocumentAdministrationPolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;

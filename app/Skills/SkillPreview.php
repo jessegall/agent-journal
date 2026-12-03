@@ -6,9 +6,9 @@ namespace App\Skills;
 
 use App\Agents\Models\Agent;
 use App\Skills\Conditions\Everyone;
-use App\Skills\Data\ExcludedSkill;
+use App\Skills\Dtos\ExcludedSkill;
 use App\Skills\Data\SkillAgentSelection;
-use App\Skills\Data\SkillEntry;
+use App\Skills\Dtos\SkillEntry;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillContextUnavailable;
 use App\Skills\Repositories\Support\SkillContextReader;

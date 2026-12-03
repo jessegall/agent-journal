@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Support\Reads;
 
 use App\Support\Reads\Contracts\ReadMeter as ReadMeterContract;
-use App\Support\Reads\Data\Measurement;
-use App\Support\Reads\Data\ReadCounts;
+use App\Support\Reads\Dtos\Measurement;
+use App\Support\Reads\Dtos\ReadCounts;
 use App\Support\Reads\Exceptions\QueryInValueRead;
 use Illuminate\Container\Container;
 

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Projects\Project;
 
 use App\Docker\Contracts\DockerService;
-use App\Docker\Data\ContainerStart;
-use App\Docker\Data\DockerfileImage;
-use App\Docker\Data\Mount;
+use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\DockerfileImage;
+use App\Docker\Dtos\Mount;
 use App\Projects\Data\ProjectFolderReceiptData;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;

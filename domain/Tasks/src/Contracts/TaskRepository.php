@@ -7,9 +7,9 @@ namespace Domain\Tasks\Contracts;
 use App\Shell\Enums\ReadView;
 use App\Support\Exceptions\AgentActorRequired;
 use Domain\Tasks\Data\TaskDetails;
-use Domain\Tasks\Data\TaskFilters;
-use Domain\Tasks\Data\TaskList;
-use Domain\Tasks\Data\TaskSummary;
+use Domain\Tasks\Dtos\TaskFilters;
+use Domain\Tasks\Dtos\TaskList;
+use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Exceptions\TaskMissing;
 use PhpOption\Option;
 

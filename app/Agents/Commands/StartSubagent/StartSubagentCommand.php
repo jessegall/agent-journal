@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartSubagent;
 
-use App\Agents\Data\StartedSubagentData;
+use App\Agents\Resources\StartedSubagentData;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;

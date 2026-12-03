@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Shell\Declarations;
 
-use App\Shell\Data\DeclaredProposal;
-use App\Shell\Data\ProposedRule;
+use App\Shell\Dtos\DeclaredProposal;
+use App\Shell\Dtos\ProposedRule;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\ShellRule;
 use Spatie\LaravelData\Attributes\MapName;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -17,7 +17,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * and the rule, each still in the stored shape its own value reads.
  */
 #[MapName(SnakeCaseMapper::class)]
-final class RuleDeclaration extends Data
+final class RuleDeclaration extends Dto
 {
     /**
      * @param  list<array<string, mixed>>  $examples

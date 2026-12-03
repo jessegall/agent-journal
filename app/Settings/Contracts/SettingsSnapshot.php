@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Contracts;
 
-use App\Settings\Data\Decimal;
+use App\Settings\Dtos\Decimal;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;

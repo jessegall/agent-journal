@@ -13,7 +13,7 @@ use App\Http\Navigation\Declarations\Loader;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Requests\Log\Data\RequestHeaderData;
-use App\Http\Requests\Log\Data\RequestLogEntryData;
+use App\Http\Requests\Log\Resources\RequestLogEntryData;
 use App\Http\Requests\Log\Data\RequestLogEntryInput;
 use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;

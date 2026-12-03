@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
-use App\Projects\Data\ProjectOwner;
-use App\Records\Data\RecordSummary;
+use App\Projects\Dtos\ProjectOwner;
+use App\Records\Dtos\RecordSummary;
 use App\Records\Exceptions\RecordUnavailable;
 
 /**

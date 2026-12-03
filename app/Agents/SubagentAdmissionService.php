@@ -17,7 +17,7 @@ use App\Agents\Models\SubagentAssignment;
 use App\Agents\Models\SubagentJob;
 use App\Agents\Models\SubagentOrigin;
 use App\Agents\Models\SubagentProfileReservation;
-use App\Inboxes\Data\InboxMembers;
+use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\InboxAddresses;
 use App\Messages\Models\Message;
 use App\Profiles\Data\DelegationPolicy;

@@ -10,7 +10,7 @@ use App\Profiles\Data\Flows\FlowGraphData;
 use App\Profiles\Data\Flows\FlowNodeData;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Data\ProfileLanguageData;
-use App\Profiles\Data\ProfileRunData;
+use App\Profiles\Resources\ProfileRunData;
 use App\Profiles\Data\ProfileScriptData;
 use App\Profiles\Data\ScriptKeywordData;
 use App\Profiles\Data\ScriptObjectData;

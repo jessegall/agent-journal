@@ -12,7 +12,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Contracts\JournalCommands;
-use App\Bus\Data\ChildScope;
+use App\Bus\Dtos\ChildScope;
 use App\Bus\Exceptions\DroppedAnswerOrigin;
 use App\Bus\TrustedChildren;
 use App\Sessions\Contracts\AgentCallContext;

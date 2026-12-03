@@ -11,7 +11,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\ToolArguments;
 use App\Shell\Commands\ProposeRuleDeclaration\ProposeRuleDeclarationCommand;
-use App\Shell\Data\ProposalReceipt;
+use App\Shell\Resources\ProposalReceipt;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;

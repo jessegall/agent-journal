@@ -6,7 +6,7 @@ namespace Domain\Tasks\Repositories\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use Domain\Tasks\Contracts\TaskProgressCounter as TaskProgressCounterContract;
-use Domain\Tasks\Data\TaskProgress;
+use Domain\Tasks\Dtos\TaskProgress;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Illuminate\Container\Attributes\Scoped;

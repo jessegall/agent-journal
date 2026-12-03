@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Shell;
 
-use App\Processes\Data\Word;
+use App\Processes\Dtos\Word;
 use App\Shell\Attributes\OutsideThePlaces;
-use App\Shell\Data\Images\PackageFileData;
+use App\Shell\Dtos\Images\PackageFile;
 use App\Shell\Data\ScriptBinding;
-use App\Shell\Data\ScriptBody;
+use App\Shell\Dtos\ScriptBody;
 use App\Support\Files\Enums\PlaceExemption;
 use JsonException;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
@@ -118,12 +118,12 @@ final readonly class PackageScripts
     /**
      * The package file its text reads as, with no scripts when it is not a JSON object of that shape.
      */
-    private static function packageOf(string $text): PackageFileData
+    private static function packageOf(string $text): PackageFile
     {
         try {
-            return PackageFileData::from(json_decode($text, true, 512, JSON_THROW_ON_ERROR));
+            return PackageFile::from(json_decode($text, true, 512, JSON_THROW_ON_ERROR));
         } catch (JsonException|CannotCreateData|TypeError) {
-            return new PackageFileData();
+            return new PackageFile();
         }
     }
 }

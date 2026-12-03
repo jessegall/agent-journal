@@ -7,7 +7,7 @@ namespace App\Agents\Commands\RetireAgent;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\ActorReference;
 use App\Agents\AgentStopService;
-use App\Agents\Data\SubagentOutcome;
+use App\Agents\Dtos\SubagentOutcome;
 use App\Agents\Enums\AccessType;
 use App\Agents\Exceptions\AgentRetirementRefused;
 use App\Agents\Models\Agent;

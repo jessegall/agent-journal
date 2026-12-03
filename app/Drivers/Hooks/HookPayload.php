@@ -13,7 +13,7 @@ use App\Sessions\Enums\SessionEndReason;
 use App\Support\Inputs\Data\DriverToolInput;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Optional;
 
@@ -22,7 +22,7 @@ use Spatie\LaravelData\Optional;
  * and reading one that is missing refuses the call by name instead of guessing a value.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class HookPayload extends Data
+final class HookPayload extends Dto
 {
     /**
      * @param  array<string, mixed>|Optional  $toolInput

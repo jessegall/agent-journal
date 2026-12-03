@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Search\Stored;
 
-use App\Search\Data\BufferedHit;
+use App\Search\Dtos\BufferedHit;
 use App\Search\Data\EmittedHit;
-use App\Search\Data\SearchAnswer;
+use App\Search\Dtos\SearchAnswer;
 use App\Search\Enums\SearchStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

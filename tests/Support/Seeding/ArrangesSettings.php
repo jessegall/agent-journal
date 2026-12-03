@@ -8,7 +8,7 @@ use App\Records\Models\SettingsRecord;
 use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingCommands;
 use App\Settings\Contracts\SettingsRepository;
-use App\Settings\Data\Decimal;
+use App\Settings\Dtos\Decimal;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\DecimalSetting;
 use App\Settings\Declarations\IntegerSetting;

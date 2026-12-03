@@ -7,7 +7,7 @@ namespace App\Projects;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Enums\ProjectSelectionType;
 
 /**

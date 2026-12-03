@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Profiles;
 
-use App\Accounts\Data\SignInVerification;
+use App\Accounts\Dtos\SignInVerification;
 use PHPUnit\Framework\TestCase;
 
 final class SignInVerificationTest extends TestCase

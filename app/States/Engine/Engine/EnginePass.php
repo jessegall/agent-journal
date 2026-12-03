@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Engine\Engine;
 
-use App\Access\Data\TrustedEntryAuthority;
+use App\Access\Dtos\TrustedEntryAuthority;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;

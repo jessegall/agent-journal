@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Processes\Commands\StartProcess;
 
 use App\Access\Contracts\ShellAdmission;
-use App\Access\Data\AdmissionRefusal;
+use App\Access\Dtos\AdmissionRefusal;
 use App\Agents\AgentTexts;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
-use App\Processes\Data\ExecutionContext;
+use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\StartProcessRefused;
 use App\Processes\Models\ProcessOutput;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Contracts\Drafts;
 
-use Domain\Documents\Data\RetainedDraftView;
+use Domain\Documents\Dtos\RetainedDraftView;
 
 interface DraftReader
 {

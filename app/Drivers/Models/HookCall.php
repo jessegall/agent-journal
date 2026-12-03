@@ -15,7 +15,7 @@ use App\Records\Contracts\ReadableModel;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Dtos\HookIdentity;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

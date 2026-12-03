@@ -6,7 +6,7 @@ namespace App\Scripts\Contracts;
 
 use App\Scripts\Data\BooleanOperand;
 use App\Scripts\Data\NamedCommand;
-use App\States\Engine\Data\StepOutcome;
+use App\States\Engine\Dtos\StepOutcome;
 
 interface ScriptExecution
 {

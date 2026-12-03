@@ -8,7 +8,7 @@ use App\Mcp\Tools\OutputsReadTool;
 use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
 use App\Processes\Data\NumberedOutputRead;
 use App\Processes\Data\OutputTail;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessOutput;
 use Tests\Support\Entries\Attributes\TestsMcpTool;

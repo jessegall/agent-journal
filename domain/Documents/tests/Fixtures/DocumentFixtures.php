@@ -12,7 +12,7 @@ use Domain\Documents\Commands\ReplaceDocumentBody\ReplaceDocumentBodyCommand;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
-use Domain\Documents\Data\DraftTarget;
+use Domain\Documents\Dtos\DraftTarget;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\FixtureAliases;
 use Tests\Support\Seeding\TestJournal;

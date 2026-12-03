@@ -6,7 +6,7 @@ namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ShellAdmission as ShellAdmissionContract;
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Access\ShellAdmission;
 use App\Access\System\SystemEntryPolicies;
 use App\Agents\Enums\AccessType;

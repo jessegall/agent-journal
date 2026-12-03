@@ -15,7 +15,7 @@ use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Contracts\Drafts\DraftRepository;
-use Domain\Documents\Data\DraftTarget;
+use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;

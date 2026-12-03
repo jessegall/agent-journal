@@ -9,6 +9,7 @@ use App\Shell\Exceptions\VerificationContractInvalid;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use App\Shell\Dtos\ExitBranch;
 
 /**
  * The exit statuses a check is known to end with, each with its meaning and evidence. Any status outside the list is

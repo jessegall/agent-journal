@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
-use App\Profiles\Data\DraftExpectations;
+use App\Profiles\Dtos\DraftExpectations;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Enums\CommandDirectory;
 use App\Profiles\Exceptions\ProfileDraftRefused;

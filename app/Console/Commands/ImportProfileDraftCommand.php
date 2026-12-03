@@ -7,7 +7,7 @@ namespace App\Console\Commands;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
-use App\Profiles\Data\DraftExpectations;
+use App\Profiles\Dtos\DraftExpectations;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Scripts\Data\ScriptSource;

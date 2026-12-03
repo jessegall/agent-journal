@@ -6,7 +6,7 @@ namespace Domain\Tasks\Contracts;
 
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Exceptions\CrossProjectEdge;
-use Domain\Tasks\Data\TaskSummary;
+use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Exceptions\TaskMissing;
 
 /**

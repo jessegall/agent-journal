@@ -6,9 +6,9 @@ namespace App\Support\Objects;
 
 use App\Scripts\Attributes\ScriptMember;
 use App\Scripts\Attributes\ScriptObject;
-use App\Scripts\Data\ScriptContext;
+use App\Scripts\Dtos\ScriptContext;
 use App\Support\Files\Contracts\WorkspaceReader;
-use App\Support\Files\Data\WorkspaceFacts;
+use App\Support\Files\Dtos\WorkspaceFacts;
 
 #[ScriptObject('workspace')]
 final class WorkspaceScriptObject

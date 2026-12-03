@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States\Engine;
 
 use App\States\Contracts\StateTypes;
-use App\States\Engine\Data\WorkLockSet;
+use App\States\Engine\Dtos\WorkLockSet;
 use App\States\Engine\Exceptions\TickSubjectUndeclared;
 use App\States\Engine\References\Exceptions\WorkOccurrenceStale;
 use Closure;

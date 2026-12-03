@@ -6,8 +6,8 @@ namespace App\Http\Middleware;
 
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Contracts\JournalAdmission;
-use App\Access\Data\InboxMemberAuthority;
-use App\Access\Data\OwnerAuthority;
+use App\Access\Dtos\InboxMemberAuthority;
+use App\Access\Dtos\OwnerAuthority;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActorSetter;

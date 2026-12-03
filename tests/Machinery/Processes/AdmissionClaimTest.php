@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Processes;
 
 use App\Access\Contracts\ShellAdmission;
-use App\Access\Data\Admission;
-use App\Access\Data\AdmissionRefusal;
-use App\Processes\Data\ExecutionContext;
+use App\Access\Dtos\Admission;
+use App\Access\Dtos\AdmissionRefusal;
+use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Models\ProcessRun;
 use Tests\Fixtures\Agents\TestStart;

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Search\Contracts;
 
 use App\Records\Contracts\ReferenceRecognizer;
-use App\Search\Data\RefreshCandidates;
-use App\Search\Data\SearchBatch;
-use App\Search\Data\SearchQuery;
-use App\Search\Data\SearchResult;
-use App\Search\Data\TieredSearchSource;
+use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\SearchBatch;
+use App\Search\Dtos\SearchQuery;
+use App\Search\Dtos\SearchResult;
+use App\Search\Dtos\TieredSearchSource;
 use App\Search\Exceptions\StatementTimedOut;
 use App\Search\Exceptions\WorkBudgetSpent;
 use Illuminate\Database\Eloquent\Model;

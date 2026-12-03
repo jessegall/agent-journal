@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Docker\Contracts\DockerService as Docker;
-use App\Docker\Data\Container;
-use App\Docker\Data\ContainerStart;
-use App\Docker\Data\Mount;
+use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\Mount;
 use App\Drivers\Contracts\AgentDriver;
-use App\Drivers\Data\AgentRun;
-use App\Projects\Data\ProjectMounts;
+use App\Drivers\Dtos\AgentRun;
+use App\Projects\Dtos\ProjectMounts;
 use App\Sessions\Data\ExecutionPolicy;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\Option;

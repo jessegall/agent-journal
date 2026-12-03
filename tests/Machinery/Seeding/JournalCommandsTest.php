@@ -13,7 +13,7 @@ use App\Bus\RequestKey;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Models\Inbox;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\Data\SettingReference;
+use App\Settings\Dtos\SettingReference;
 use App\Settings\Setting\SettingRegistry;
 use App\Support\CommandRegistry;
 use LogicException;

@@ -6,9 +6,9 @@ namespace Tests\Fixtures\Modules\Notes\Support;
 
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Contracts\SummaryProvider;
-use App\Records\Data\RecordSummary;
-use App\Records\Data\SummaryLine;
-use App\Projects\Data\ProjectOwner;
+use App\Records\Dtos\RecordSummary;
+use App\Records\Dtos\SummaryLine;
+use App\Projects\Dtos\ProjectOwner;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 
 /**

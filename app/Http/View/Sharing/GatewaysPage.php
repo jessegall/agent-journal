@@ -6,7 +6,7 @@ namespace App\Http\View\Sharing;
 
 use App\Http\Pages\Attributes\Resolver;
 use App\Sharing\Data\GatewayConfigurePartData;
-use App\Sharing\Data\GatewayRevisionData;
+use App\Sharing\Resources\GatewayRevisionData;
 use App\Sharing\Resolvers\GatewayConfigureResolver;
 use App\Sharing\Resolvers\GatewayRevisionsResolver;
 use App\Sharing\Resolvers\SharingRunningResolver;

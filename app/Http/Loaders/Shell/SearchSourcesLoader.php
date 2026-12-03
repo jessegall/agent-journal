@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Palette\PaletteSourcesData;
 use App\Http\Palette\SearchSourcesInput;
 use App\Search\Contracts\SearchSources;
-use App\Search\Data\SearchReader;
+use App\Search\Dtos\SearchReader;
 use App\Search\Enums\SearchSurface;
 
 /**

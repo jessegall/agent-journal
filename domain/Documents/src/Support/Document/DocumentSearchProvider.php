@@ -6,20 +6,20 @@ namespace Domain\Documents\Support\Document;
 
 use App\Search\Contracts\SearchProvider;
 use App\Search\Contracts\TieredSearch;
-use App\Search\Data\AdmittedConstraints;
-use App\Search\Data\BodyMatch;
-use App\Search\Data\HitIdentity;
-use App\Search\Data\RefreshCandidates;
-use App\Search\Data\SearchableBody;
-use App\Search\Data\SearchBatch;
-use App\Search\Data\SearchQuery;
-use App\Search\Data\SearchResult;
-use App\Search\Data\SearchWords;
-use App\Search\Data\TieredSearchSource;
+use App\Search\Dtos\AdmittedConstraints;
+use App\Search\Dtos\BodyMatch;
+use App\Search\Dtos\HitIdentity;
+use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\SearchableBody;
+use App\Search\Dtos\SearchBatch;
+use App\Search\Dtos\SearchQuery;
+use App\Search\Dtos\SearchResult;
+use App\Search\Dtos\SearchWords;
+use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
 use App\Support\BoundedReadBuilder;
 use App\Support\RecordIdentity;
-use Domain\Documents\Data\PublicationLocation;
+use Domain\Documents\Dtos\PublicationLocation;
 use Domain\Documents\Models\Document;
 
 /**

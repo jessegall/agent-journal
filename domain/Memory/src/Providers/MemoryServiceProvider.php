@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
-use App\Access\Data\ReadEntitlement;
+use App\Access\Dtos\ReadEntitlement;
 use Domain\Memory\Contracts\MemoryRepository as MemoryResolverContract;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Policies\MemoryPolicy;

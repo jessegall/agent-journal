@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Agents\Data\ProjectAccessEdit;
+use App\Agents\Dtos\ProjectAccessEdit;
 use App\Agents\Enums\AgentProjectChangeStage;
 use App\Agents\Enums\ProjectAccessSetting;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Projects\Data\ProjectWorkspace;
+use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Records\Contracts\ReadableModel;

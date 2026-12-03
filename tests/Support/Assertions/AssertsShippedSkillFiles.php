@@ -6,7 +6,7 @@ namespace Tests\Support\Assertions;
 
 use App\Skills\CanonicalRenderer;
 use App\Skills\Contracts\Skill;
-use App\Skills\Data\SkillOwner;
+use App\Skills\Dtos\SkillOwner;
 use App\Skills\MarkdownParts;
 
 /**

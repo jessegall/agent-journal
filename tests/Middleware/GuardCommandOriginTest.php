@@ -6,7 +6,7 @@ namespace Tests\Middleware;
 
 use App\Bus\CommandMiddleware\GuardCommandOrigin;
 use App\Bus\Contracts\GuardedCommandBus;
-use App\Bus\Data\GuardedReply;
+use App\Bus\Dtos\GuardedReply;
 use App\States\Engine\Enums\CommandOriginStatus;
 use Tests\Fixtures\Modules\Notes\Commands\ClearNotes\ClearNotesCommand;
 use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;

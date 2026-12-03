@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Processes\Data\VerifiedOutput;
+use App\Processes\Dtos\VerifiedOutput;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ResultReceipt;
 

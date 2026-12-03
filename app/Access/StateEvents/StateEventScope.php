@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\StateEvents;
 
-use App\Access\Data\FrameGrant;
+use App\Access\Dtos\FrameGrant;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentContext;
 use App\Sessions\Contracts\AgentCallContext;

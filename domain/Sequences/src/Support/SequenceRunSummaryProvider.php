@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Sequences\Support;
 
 use App\Processes\Enums\Tone;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
-use App\Records\Data\RecordStanding;
-use App\Records\Data\RecordSummary;
-use App\Records\Data\SummaryLine;
-use App\Records\Data\SummaryPeriod;
+use App\Records\Dtos\RecordStanding;
+use App\Records\Dtos\RecordSummary;
+use App\Records\Dtos\SummaryLine;
+use App\Records\Dtos\SummaryPeriod;
 use App\Records\Exceptions\RecordUnavailable;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Enums\SequenceRunStatus;

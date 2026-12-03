@@ -6,7 +6,7 @@ namespace Tests\Unit\Support;
 
 use App\Bus\Contracts\CommandBus;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\Data\SettingReference;
+use App\Settings\Dtos\SettingReference;
 use App\Settings\Setting\SettingRegistry;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Http\Client\StrayRequestException;

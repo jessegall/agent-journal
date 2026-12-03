@@ -7,7 +7,7 @@ namespace Domain\Chat\Support\Docking;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Contracts\RecordSummaries;
 use Domain\Chat\Contracts\Docking\FallbackDocks as FallbackDocksContract;
-use Domain\Chat\Data\DockDefinition;
+use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockDefinitionInvalid;
 
 /**

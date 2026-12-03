@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Machinery\Processes;
 
 use App\Bus\Contracts\CommandClassifier;
-use App\Processes\Data\ExecutionContext;
+use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
-use App\Shell\Data\Classification;
+use App\Shell\Dtos\Classification;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\ShellType;
 use App\Shell\PackageScripts;

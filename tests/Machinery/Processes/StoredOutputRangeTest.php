@@ -6,7 +6,7 @@ namespace Tests\Machinery\Processes;
 
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\PartRun;
 use App\Processes\StoredOutput;

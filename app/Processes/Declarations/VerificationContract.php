@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Declarations;
 
 use App\Processes\Data\ExecutableBinding;
-use App\Shell\Data\ExitBranch;
+use App\Shell\Dtos\ExitBranch;
 use App\Shell\Data\ExitPolicy;
 use App\Shell\Data\OutputContract;
 use App\Shell\Data\ProgressPolicy;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Support\Reads\Contracts;
 
-use App\Processes\Data\CapturedChunk;
-use App\Processes\Data\PartEnd;
+use App\Processes\Dtos\CapturedChunk;
+use App\Processes\Dtos\PartEnd;
 use App\Processes\Models\PartRun;
-use App\Processes\Support\Reads\Data\OutputPosition;
+use App\Processes\Support\Reads\Dtos\OutputPosition;
 
 /**
  * Keeps every byte a part writes, from byte zero.

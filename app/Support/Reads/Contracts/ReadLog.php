@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Reads\Contracts;
 
-use App\Support\Reads\Data\ReadCounts;
+use App\Support\Reads\Dtos\ReadCounts;
 
 /**
  * What other Core areas use of the Reads area's ReadLog.

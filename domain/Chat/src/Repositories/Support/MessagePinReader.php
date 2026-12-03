@@ -6,7 +6,7 @@ namespace Domain\Chat\Repositories\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Models\InboxMember;
-use App\Messages\Data\MessageView;
+use App\Messages\Dtos\MessageView;
 use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Support\Exceptions\MessageMissing;

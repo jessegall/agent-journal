@@ -11,7 +11,7 @@ use App\Access\AdmittedRecipients;
 use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\JournalAdmission as JournalAdmissionContract;
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Access\InboxEligibility;
 use App\Access\InboxMemberRoutes;
 use App\Access\JournalAdmission;

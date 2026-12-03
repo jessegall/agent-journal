@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Reads\Agents;
 use App\Agents\Commands\SubmitSubagentReport\SubmitSubagentReportCommand;
 use App\Agents\Data\SubagentDetailData;
 use App\Agents\Data\SubagentJobInput;
-use App\Agents\Data\SubagentMessageData;
+use App\Agents\Resources\SubagentMessageData;
 use App\Agents\Enums\SubagentStatus;
 use App\Agents\Exceptions\SubagentReadRefused;
 use App\Http\Loaders\Agents\SubagentDetailLoader;

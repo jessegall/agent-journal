@@ -11,8 +11,8 @@ use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
 use App\Shell\Enums\ReadView;
 use Domain\Plans\Contracts\PlanRepository;
-use Domain\Plans\Data\PhaseDetails;
-use Domain\Plans\Data\PlanDetails;
+use Domain\Plans\Dtos\PhaseDetails;
+use Domain\Plans\Dtos\PlanDetails;
 
 /**
  * Presents the same plan details for the tool and resource.

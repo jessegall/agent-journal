@@ -6,7 +6,7 @@ namespace App\Http\View\Projects;
 
 use App\Http\Pages\Attributes\Resolver;
 use App\Projects\Data\ProjectData;
-use App\Projects\Data\ProjectExportRowData;
+use App\Projects\Resources\ProjectExportRowData;
 use App\Projects\Resolvers\ListedProjectsResolver;
 use App\Projects\Resolvers\ProjectExportsResolver;
 use App\Projects\Resolvers\ShownProjectResolver;

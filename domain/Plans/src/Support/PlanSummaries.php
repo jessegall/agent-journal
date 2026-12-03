@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\SummaryProvider;
-use App\Records\Data\RecordSummary;
-use App\Records\Data\SummaryLine;
-use App\Records\Data\SummaryPage;
-use App\Records\Data\SummaryProgress;
+use App\Records\Dtos\RecordSummary;
+use App\Records\Dtos\SummaryLine;
+use App\Records\Dtos\SummaryPage;
+use App\Records\Dtos\SummaryProgress;
 use App\Records\Exceptions\RecordUnavailable;
-use Domain\Plans\Data\PlanCard;
+use Domain\Plans\Dtos\PlanCard;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Repositories\PlanRepository;

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Drivers\Hooks\Enums\ContextStartType;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Models\ProcessOutput;
-use App\Skills\Data\SectionDraft;
-use App\Skills\Data\SkillDraft;
+use App\Skills\Dtos\SectionDraft;
+use App\Skills\Dtos\SkillDraft;
 use App\Skills\Models\SkillGeneration;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;

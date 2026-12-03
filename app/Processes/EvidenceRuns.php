@@ -9,18 +9,18 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\CommandClassifier;
 use App\Bus\Contracts\CommandPermissionQuery;
-use App\Processes\Data\ExecutionContext;
-use App\Processes\Data\RunAdmission;
-use App\Processes\Data\WaitDecision;
+use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Dtos\RunAdmission;
+use App\Processes\Dtos\WaitDecision;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\PhaseTimingRefused;
 use App\Processes\Models\ProcessRun;
 use App\Projects\SelectedProject;
-use App\Shell\Data\Classification;
-use App\Shell\Data\PermitLimits;
-use App\Shell\Data\PermittedLine;
+use App\Shell\Dtos\Classification;
+use App\Shell\Dtos\PermitLimits;
+use App\Shell\Dtos\PermittedLine;
 use App\Shell\Data\ShellRule;
 use App\Shell\Enums\ParseOutcome;
 use App\Shell\Exceptions\EvidencePermitRefused;
@@ -29,7 +29,7 @@ use App\Shell\Models\ShellRequest;
 use App\States\StackTransaction;
 use App\Support\Syntax\TreeParser;
 use App\Support\Time\Contracts\VerificationTiming;
-use App\Support\Time\Data\TimingVerdict;
+use App\Support\Time\Dtos\TimingVerdict;
 
 /**
  * Issues evidence permits for known command lines and turns a used permit into an evidence-only run: the line is

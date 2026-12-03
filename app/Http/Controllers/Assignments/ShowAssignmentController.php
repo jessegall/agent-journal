@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Assignments;
 
 use App\Assignments\Contracts\AssigneeRepository;
-use App\Assignments\Data\RecordHolderData;
+use App\Assignments\Dtos\RecordHolder;
 use App\Http\Requests\Assignments\ShowAssignmentRequest;
 use Illuminate\Http\JsonResponse;
 
@@ -19,6 +19,6 @@ final readonly class ShowAssignmentController
         $record = $request->record();
         $holders = $assignees->holdersOfRecords([$record]);
 
-        return new JsonResponse(RecordHolderData::of($record, $holders->forRecord($record)));
+        return new JsonResponse(RecordHolder::of($record, $holders->forRecord($record)));
     }
 }

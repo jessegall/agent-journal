@@ -6,12 +6,12 @@ namespace Tests\Unit\Search;
 
 use App\Actors\ActorReference;
 use App\Domains\DomainRegistry;
-use App\Search\Data\ScopeResolution;
-use App\Search\Data\SearchBatch;
-use App\Search\Data\SearchQuery;
-use App\Search\Data\SearchReader;
-use App\Search\Data\SearchRequest;
-use App\Search\Data\SearchWords;
+use App\Search\Dtos\ScopeResolution;
+use App\Search\Dtos\SearchBatch;
+use App\Search\Dtos\SearchQuery;
+use App\Search\Dtos\SearchReader;
+use App\Search\Dtos\SearchRequest;
+use App\Search\Dtos\SearchWords;
 use App\Search\Enums\ScopeAnswer;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchRequestInvalid;

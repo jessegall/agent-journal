@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Actors;
 
-use App\Access\Data\OwnerAuthority;
+use App\Access\Dtos\OwnerAuthority;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\ActorStore;

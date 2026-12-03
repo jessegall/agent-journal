@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Contracts;
 
-use Domain\Tasks\Data\TaskHistoryPage;
-use Domain\Tasks\Data\TaskLogPage;
-use Domain\Tasks\Data\TaskProofPage;
+use Domain\Tasks\Dtos\TaskHistoryPage;
+use Domain\Tasks\Dtos\TaskLogPage;
+use Domain\Tasks\Dtos\TaskProofPage;
 use Domain\Tasks\Exceptions\TaskMissing;
 
 /**

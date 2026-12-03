@@ -7,7 +7,7 @@ namespace Tests\Commands\Processes;
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
 use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\RunLogicalResult;

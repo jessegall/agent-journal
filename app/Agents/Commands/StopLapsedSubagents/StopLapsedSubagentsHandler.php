@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\StopLapsedSubagents;
 
 use App\Agents\AgentStopService;
-use App\Agents\Data\SubagentOutcome;
+use App\Agents\Dtos\SubagentOutcome;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\SubagentJob;
 use App\Bus\Contracts\CommandHandler;

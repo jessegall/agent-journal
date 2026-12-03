@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Docker\Contracts\DockerImage;
-use App\Docker\Data\DockerfileImage;
+use App\Docker\Dtos\DockerfileImage;
 use App\Drivers\Contracts\AgentDriver;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\Depth;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\Depth;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use Illuminate\Container\Attributes\Config;
 

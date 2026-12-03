@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts\Refusals;
 
-use App\Bus\Data\MappedRefusal;
+use App\Bus\Dtos\MappedRefusal;
 use Throwable;
 
 /**

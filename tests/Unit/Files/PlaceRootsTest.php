@@ -6,7 +6,7 @@ namespace Tests\Unit\Files;
 
 use App\Skills\Navigation\Exceptions\FileOutsidePlaces;
 use App\Skills\Navigation\Exceptions\FolderClosed;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use App\Support\Files\Exceptions\PlaceUnavailable;
 use App\Support\Files\PlaceRoots;
@@ -94,7 +94,7 @@ final class PlaceRootsTest extends TestCase
     public function test_an_absolute_project_path_is_placed_in_the_project(): void
     {
         $this->assertEquals(
-            FilePath::in(Place::Project, 'app/Support/Files/Data/FilePath.php'),
+            FilePath::in(Place::Project, 'app/Support/Files/Dtos/FilePath.php'),
             $this->roots()->filePathOf(base_path('app/Http/../Support/Files/Data/FilePath.php')),
         );
         $this->assertEquals(

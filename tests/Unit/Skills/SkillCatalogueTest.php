@@ -7,7 +7,7 @@ namespace Tests\Unit\Skills;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillRepository;
-use App\Skills\Data\SkillOwner;
+use App\Skills\Dtos\SkillOwner;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\MarkdownParts;
 use App\Skills\Repositories\Support\SkillCatalogue;

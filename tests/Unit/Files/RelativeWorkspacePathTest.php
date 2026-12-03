@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Support\Files\Data\RelativeWorkspacePath;
+use App\Support\Files\Dtos\RelativeWorkspacePath;
 use App\Support\Files\Exceptions\WorkspacePathRefused;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

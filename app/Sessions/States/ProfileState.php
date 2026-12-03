@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\States;
 
-use App\Access\Data\Operation;
+use App\Access\Dtos\Operation;
 use App\Accounts\Events\ProfileRevisionRevoked;
 use App\Agents\Data\AgentText;
 use App\Agents\Enums\StopPreparationStatus;
@@ -14,15 +14,15 @@ use App\Agents\Inputs\ToolRequested;
 use App\Bus\Command;
 use App\Processes\Contracts\StopEvidence;
 use App\Processes\Contracts\StopPreparer;
-use App\Processes\Data\StopPreparation;
-use App\Processes\Data\StopPreparationRequest;
+use App\Processes\Dtos\StopPreparation;
+use App\Processes\Dtos\StopPreparationRequest;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
 use App\Sessions\Commands\HoldStop\HoldStopCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Contracts\SessionPolicyReader;
-use App\Sessions\Data\StartPolicy;
-use App\Sessions\Data\StopIdentity;
+use App\Sessions\Dtos\StartPolicy;
+use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Events\StopHoldReleased;
 use App\Sessions\Models\StopCheck;
@@ -34,12 +34,12 @@ use App\States\Contracts\Work\BaseState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Data\StackTarget;
-use App\States\Data\WorkReference;
+use App\States\Dtos\WorkReference;
 use App\States\Decisions\Decision;
 use App\States\Decisions\MessageLine;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Dtos\HookIdentity;
 use Generator;
 
 /**

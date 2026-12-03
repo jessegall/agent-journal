@@ -6,11 +6,11 @@ namespace App\Processes\Queries;
 
 use App\Http\Navigation\Contracts\DeclaredPages;
 use App\Notifications\Contracts\NotificationTargetQuery;
-use App\Notifications\Data\NotificationLink;
+use App\Notifications\Dtos\NotificationLink;
 use App\Processes\Concerns\LinksTargetsOneByOne;
 use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Repositories\Support\RunOutcomeSummaries;
-use App\Projects\Data\ProjectSelection;
+use App\Projects\Dtos\ProjectSelection;
 use PhpOption\Option;
 
 /**

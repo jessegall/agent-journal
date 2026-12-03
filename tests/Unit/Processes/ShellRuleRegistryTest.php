@@ -6,7 +6,7 @@ namespace Tests\Unit\Processes;
 
 use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
 use App\Bus\Pipelines\Support\PipelineRunner;
-use App\Processes\Data\ProgramIdentity;
+use App\Processes\Dtos\ProgramIdentity;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Data\ArgumentGrammar;
 use App\Shell\Data\ProgramSpellings;
@@ -14,7 +14,7 @@ use App\Shell\Data\RuleReference;
 use App\Shell\Data\RuleScope;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellRule;
-use App\Shell\Data\UnresolvedFact;
+use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\OperandType;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\UnresolvedType;

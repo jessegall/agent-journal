@@ -6,7 +6,7 @@ namespace App\Profiles\Data;
 
 use App\Access\Contracts\Policy;
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Data\AccessDecision;
+use App\Access\Dtos\AccessDecision;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Access\Exceptions\GrantNotRegistered;
 use App\Agents\Data\AgentText;
@@ -16,11 +16,12 @@ use App\Bus\Contracts\Command;
 use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\AuthorizationType;
 use App\Profiles\Exceptions\GrantNotRefused;
-use App\Shell\Data\AllowedNames;
+use App\Shell\Dtos\AllowedNames;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use App\Profiles\Dtos\RefusedGrant;
 
 /**
  * A profile's authorization: its strategy, the policy accesses it grants and the commands it denies outright. A pair

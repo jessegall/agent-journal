@@ -6,8 +6,8 @@ namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadEntitlements;
-use App\Access\Data\PolicyDefinition;
-use App\Access\Data\ReadEntitlement;
+use App\Access\Dtos\PolicyDefinition;
+use App\Access\Dtos\ReadEntitlement;
 use App\Actors\Repositories\Support\ActorNameReader;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AdmitPublicAssignments;

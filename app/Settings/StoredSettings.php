@@ -6,7 +6,7 @@ namespace App\Settings;
 
 use App\Settings\Contracts\EnabledSettingsGroup as EnabledSettingsGroupContract;
 use App\Settings\Contracts\Setting;
-use App\Settings\Data\Decimal;
+use App\Settings\Dtos\Decimal;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;

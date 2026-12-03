@@ -8,7 +8,7 @@ use App\Access\Contracts\StackAdmission;
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Access\StateEvents\StateEventScope;
 use App\Bus\Contracts\Work\UnitOfWork;
-use App\Bus\Data\TransactionOptions;
+use App\Bus\Dtos\TransactionOptions;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\OuterTransactionOwner;
 use App\Bus\Transaction;

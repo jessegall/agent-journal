@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Scripts\Data\ObjectRead;
-use App\Scripts\Data\ScriptContext;
+use App\Scripts\Dtos\ObjectRead;
+use App\Scripts\Dtos\ScriptContext;
 use App\Scripts\Exceptions\WorkspaceReadPending;
 use Throwable;
 

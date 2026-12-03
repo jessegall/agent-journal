@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Access\StateEvents;
 
 use App\Access\Contracts\AuthoritySource;
-use App\Access\Data\FrameGrant;
-use App\Access\Data\TrustedEntryAuthority;
+use App\Access\Dtos\FrameGrant;
+use App\Access\Dtos\TrustedEntryAuthority;
 use App\Actors\ActorReference;
 use App\Actors\SystemActor;
 use App\Agents\AgentContext;

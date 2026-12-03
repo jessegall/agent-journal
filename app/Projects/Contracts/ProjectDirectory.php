@@ -6,7 +6,7 @@ namespace App\Projects\Contracts;
 
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectLocationPageData;
-use App\Projects\Data\ProjectWorkspace;
+use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectLocationRefused;

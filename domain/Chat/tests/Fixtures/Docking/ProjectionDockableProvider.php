@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures\Docking;
 
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Support\Cards\ComposedCard;
-use Domain\Chat\Data\DockDefinition;
+use Domain\Chat\Dtos\DockDefinition;
 
 /**
  * Reads projection fixtures: a source whose id starts with hidden- is one the viewer may not read.

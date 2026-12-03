@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Contracts;
 
-use Domain\Tasks\Data\TaskWaits;
+use Domain\Tasks\Dtos\TaskWaits;
 use Domain\Tasks\Exceptions\TaskMissing;
 
 /**

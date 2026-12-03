@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Contracts;
 
-use App\Profiles\Data\ProfileDefinition;
+use App\Profiles\Dtos\ProfileDefinition;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptSource;
 

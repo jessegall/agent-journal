@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 
 /**
  * A domain whose models are decided on by its own policies, registered with Core before commands are checked.

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Processes\Data\OutputFrame;
-use App\Processes\Data\PartEnd;
+use App\Processes\Dtos\OutputFrame;
+use App\Processes\Dtos\PartEnd;
 use App\Processes\Data\ReaderCheckpoint;
-use App\Processes\Data\ReaderResult;
+use App\Processes\Dtos\ReaderResult;
 use App\Processes\DeclarativeReader;
 use App\Processes\Enums\ClaimedOutcome;
 use App\Processes\Enums\OutputStream;

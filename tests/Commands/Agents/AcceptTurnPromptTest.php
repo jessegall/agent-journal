@@ -6,7 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Sessions\Data\TurnRequest;
+use App\Sessions\Resources\TurnRequest;
 use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

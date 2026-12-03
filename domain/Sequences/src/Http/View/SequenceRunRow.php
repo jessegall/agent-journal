@@ -6,7 +6,7 @@ namespace Domain\Sequences\Http\View;
 
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Models\SequenceRun;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * the step a running run is on.
  */
 #[TypeScript]
-final class SequenceRunRow extends Data
+final class SequenceRunRow extends Resource
 {
     /**
      * @param  list<string>  $steps

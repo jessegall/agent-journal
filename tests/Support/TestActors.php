@@ -9,7 +9,7 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\States\Data\StackTarget;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Dtos\HookIdentity;
 use App\Support\RecordIdentity;
 
 /**

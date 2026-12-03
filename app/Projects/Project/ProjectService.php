@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Projects\Project;
 
-use App\Agents\Data\ProjectAccessEdit;
+use App\Agents\Dtos\ProjectAccessEdit;
 use App\Agents\Enums\ProjectAccess;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProjectChange;
 use App\Agents\Models\AgentProjectGrant;
 use App\Agents\Models\AgentSession;
 use App\Projects\Contracts\Work\StackTransaction;
-use App\Projects\Data\ProjectExport;
-use App\Projects\Data\ProjectMounts;
+use App\Projects\Dtos\ProjectExport;
+use App\Projects\Dtos\ProjectMounts;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Events\ProjectChangeRequested;
 use App\Projects\Exceptions\ProjectFolderRefused;

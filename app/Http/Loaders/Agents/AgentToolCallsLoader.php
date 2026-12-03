@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Agents;
 
 use App\Actors\ActorReference;
-use App\Agents\Data\AgentToolCallsData;
+use App\Agents\Resources\AgentToolCallsData;
 use App\Agents\Data\AgentToolCallsInput;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentToolCall;

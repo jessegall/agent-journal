@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Hooks;
 
 use App\Access\Contracts\StackAdmission;
-use App\Access\Data\FrameGrant;
-use App\Access\Data\TrustedEntryAuthority;
+use App\Access\Dtos\FrameGrant;
+use App\Access\Dtos\TrustedEntryAuthority;
 use App\Access\StateEvents\StateEventScope;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;

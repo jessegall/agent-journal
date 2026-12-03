@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Profiles\Data;
 
 use App\Access\Contracts\Policy;
-use App\Access\Data\AccessDecision;
-use App\Access\Data\Operation;
+use App\Access\Dtos\AccessDecision;
+use App\Access\Dtos\Operation;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Storage;
 
-use App\States\Data\WorkReference;
+use App\States\Dtos\WorkReference;
 use App\States\Engine\Enums\NoSubject;
 use App\States\References\SubjectReference;
 use App\Support\References\WorkOccurrence;

@@ -10,7 +10,7 @@ use App\Settings\Contracts\Setting;
 use App\Settings\Contracts\SettingsDefinition;
 use App\Settings\Contracts\SettingsRepository as SettingsResolverContract;
 use App\Settings\Contracts\SettingsSnapshot as SettingsSnapshotContract;
-use App\Settings\Data\Decimal;
+use App\Settings\Dtos\Decimal;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;

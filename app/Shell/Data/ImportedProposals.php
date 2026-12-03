@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shell\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
+use App\Shell\Resources\ProposalReceipt;
 
 /**
  * What importing a declaration file answers: one proposal receipt per declaration, in the file's order.
  */
-final class ImportedProposals extends Dto
+final class ImportedProposals extends Data
 {
     /**
      * @param  list<ProposalReceipt>  $receipts

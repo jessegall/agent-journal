@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use App\Agents\Resources\SubagentMessageData;
 
 /**
  * One delegated job as its viewer opens it: its messages, brief first, how it stands or why it ended, the time it has

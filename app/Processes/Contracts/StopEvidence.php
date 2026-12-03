@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Contracts;
 
-use App\Processes\Data\StopCheckResult;
-use App\Scripts\Data\StopCheckReference;
+use App\Processes\Dtos\StopCheckResult;
+use App\Scripts\Dtos\StopCheckReference;
 
 /**
  * What the host's results say about one stop attempt of the current session, as the ready bottoms read it; it never

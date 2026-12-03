@@ -7,11 +7,11 @@ namespace App\Search;
 use App\Access\Contracts\ReadGrant;
 use App\Actors\ActorReference;
 use App\Search\Contracts\SearchAccess;
-use App\Search\Data\AdmittedConstraints;
+use App\Search\Dtos\AdmittedConstraints;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
-use App\Search\Data\SearchReader;
-use App\Shell\Data\AllowedNames;
+use App\Search\Dtos\SearchReader;
+use App\Shell\Dtos\AllowedNames;
 use App\Support\Reads\Data\ReadRequest;
 
 /**

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * What a create command made: its id, the number users call it by, and whether it is a document or a report.
  */
-final class CreatedRecord extends Dto
+final class CreatedRecord extends Data
 {
     public function __construct(
         public readonly string $id,

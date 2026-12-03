@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Search\Data\BufferedHit;
-use App\Search\Data\HitIdentity;
-use App\Search\Data\SearchWords;
+use App\Search\Dtos\BufferedHit;
+use App\Search\Dtos\HitIdentity;
+use App\Search\Dtos\SearchWords;
 use App\Search\Exceptions\SearchWordsInvalid;
 use App\Search\Stored\StoredSearchProgress;
 

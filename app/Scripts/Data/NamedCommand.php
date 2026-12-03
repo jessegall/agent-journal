@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts\Data;
 
 use App\Agents\Enums\AccessType;
-use App\Profiles\Data\ProfileDefinition;
+use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Enums\CommandDirectory;
 use App\Profiles\Enums\ScriptOperandType;
 use App\Profiles\Exceptions\ProfileDraftRefused;

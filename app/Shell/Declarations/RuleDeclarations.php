@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Declarations;
 
-use App\Shell\Data\DeclaredProposal;
+use App\Shell\Dtos\DeclaredProposal;
 use App\Shell\Enums\BindingType;
 use App\Shell\Enums\EmptyPolicy;
 use App\Shell\Enums\EmptySelection;

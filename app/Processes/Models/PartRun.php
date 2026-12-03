@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Agents\Data\EvidenceRange;
+use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Processes\Data\PartEnd;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\PartEnd;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\OutputStream;

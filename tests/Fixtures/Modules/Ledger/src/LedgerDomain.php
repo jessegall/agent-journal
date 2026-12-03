@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Ledger;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandProvider;
 use App\Domains\Domain;

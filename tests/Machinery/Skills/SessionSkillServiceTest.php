@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Machinery\Skills;
 
 use App\Agents\Models\AgentSession;
-use App\Skills\Data\SectionDraft;
-use App\Skills\Data\SkillDraft;
+use App\Skills\Dtos\SectionDraft;
+use App\Skills\Dtos\SkillDraft;
 use App\Skills\Models\SkillGeneration;
 use App\Skills\SessionSkillService;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;

@@ -7,7 +7,7 @@ namespace App\Shell\Commands\RestoreShellRule;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Shell\Data\ProposalReceipt;
+use App\Shell\Resources\ProposalReceipt;
 use App\Shell\Policies\ProcessAdministrationPolicy;
 
 /**

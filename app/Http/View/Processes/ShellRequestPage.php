@@ -7,12 +7,12 @@ namespace App\Http\View\Processes;
 use App\Http\Pages\Data\RequestWindowData;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Data\ReaderProofData;
-use App\Processes\Data\RequestRowData;
-use App\Processes\Data\SampleData;
+use App\Processes\Resources\RequestRowData;
+use App\Processes\Resources\SampleData;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
-use App\Profiles\Data\Pages\DeclarationData;
+use App\Profiles\Resources\Pages\DeclarationData;
 use App\Profiles\Data\ProposalData;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellRule;
@@ -21,7 +21,7 @@ use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Resource;
 use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -32,7 +32,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * not found.
  */
 #[TypeScript]
-final class ShellRequestPage extends Data
+final class ShellRequestPage extends Resource
 {
     private const int PROPOSALS = 20;
 

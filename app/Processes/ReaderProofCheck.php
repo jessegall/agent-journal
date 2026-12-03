@@ -10,7 +10,7 @@ use App\Processes\Declarations\VerificationContract;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ReaderRevision;
-use App\Shell\Data\ExitBranch;
+use App\Shell\Dtos\ExitBranch;
 use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Models\ShellRequest;
 

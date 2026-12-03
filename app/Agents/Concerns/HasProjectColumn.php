@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Concerns;
 
 use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Projects\Models\Project;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

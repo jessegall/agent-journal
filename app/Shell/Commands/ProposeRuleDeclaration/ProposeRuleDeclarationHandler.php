@@ -6,7 +6,7 @@ namespace App\Shell\Commands\ProposeRuleDeclaration;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
-use App\Shell\Data\ProposalReceipt;
+use App\Shell\Resources\ProposalReceipt;
 use App\Shell\Declarations\RuleDeclarations;
 use App\Shell\Exceptions\DeclarationInvalid;
 use Generator;

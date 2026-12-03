@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Support\Syntax;
 
-use App\Access\Data\ShellNode;
+use App\Access\Dtos\ShellNode;
 use App\Bus\Contracts\PipelineRunner;
 use App\Processes\Data\ShellTree;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\ShellGrammarStopped;
-use App\Processes\Grammar\Data\SourceRange;
+use App\Processes\Grammar\Dtos\SourceRange;
 use App\Processes\Grammar\Data\TreeDiagnostic;
 use App\Processes\Grammar\Pipelines\BuildShellTreePipeline;
 use App\Shell\Enums\NodeType;

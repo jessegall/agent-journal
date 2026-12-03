@@ -6,7 +6,7 @@ namespace Domain\Comments\Tests\Fixtures;
 
 use App\Records\Enums\TextAnchorType;
 use App\Support\RecordIdentity;
-use App\Support\Text\Data\TextRange;
+use App\Support\Text\Dtos\TextRange;
 use Domain\Comments\CommentsDomain;
 use Domain\Comments\Tests\TestCase;
 use Tests\Fixtures\Modules\Notes\Models\NotePage;

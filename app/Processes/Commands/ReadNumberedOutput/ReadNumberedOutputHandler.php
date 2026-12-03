@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Data\NumberedOutputRead;
 use App\Processes\Data\OutputTail;
-use App\Processes\Data\PartSummary;
+use App\Processes\Dtos\PartSummary;
 use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;

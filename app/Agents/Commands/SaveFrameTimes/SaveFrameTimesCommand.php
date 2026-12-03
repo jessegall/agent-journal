@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\SaveFrameTimes;
 
-use App\Agents\Data\FrameSettlement;
+use App\Agents\Dtos\FrameSettlement;
 use App\Bus\Attributes\Entry;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;

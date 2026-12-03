@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Memory\Contracts;
 
 use App\Records\Exceptions\RecordUnavailable;
-use Domain\Memory\Data\MemoryCard;
-use Domain\Memory\Data\MemoryPage;
+use Domain\Memory\Dtos\MemoryCard;
+use Domain\Memory\Dtos\MemoryPage;
 
 /**
  * Reads the calling actor's own memories, 50 to a page; nobody reads another actor's.

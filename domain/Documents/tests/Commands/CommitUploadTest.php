@@ -6,7 +6,7 @@ namespace Domain\Documents\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandTransaction;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use Domain\Documents\Commands\AppendUpload\AppendUploadCommand;
 use Domain\Documents\Commands\BeginUpload\BeginUploadCommand;
 use Domain\Documents\Commands\CommitUpload\CommitUploadCommand;

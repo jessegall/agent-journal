@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Comments;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Domains\Concerns\HasLinkRecords;
 use App\Domains\Domain;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
-use App\Records\Data\ShareRecordDefinition;
+use App\Records\Dtos\ShareRecordDefinition;
 use App\Support\Exports;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;

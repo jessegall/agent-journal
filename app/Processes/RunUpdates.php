@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Processes\Data\PartProjection;
+use App\Processes\Dtos\PartProjection;
 use App\Processes\Events\RunChanged;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\PartRun;

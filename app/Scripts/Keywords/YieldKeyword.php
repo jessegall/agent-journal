@@ -6,13 +6,13 @@ namespace App\Scripts\Keywords;
 
 use App\Scripts\CompileContext;
 use App\Scripts\Contracts\ScriptStatement;
-use App\Scripts\Data\FlowShape;
+use App\Scripts\Dtos\FlowShape;
 use App\Scripts\Data\Instruction;
-use App\Scripts\Data\ParsedStatement;
-use App\Scripts\Data\RunContext;
-use App\Scripts\Data\ScriptKeywordDefinition;
+use App\Scripts\Dtos\ParsedStatement;
+use App\Scripts\Dtos\RunContext;
+use App\Scripts\Dtos\ScriptKeywordDefinition;
 use App\Shell\Enums\SyntaxForm;
-use App\States\Engine\Data\StepOutcome;
+use App\States\Engine\Dtos\StepOutcome;
 
 final readonly class YieldKeyword implements ScriptStatement
 {

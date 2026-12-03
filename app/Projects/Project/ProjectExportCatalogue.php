@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Projects\Project;
 
-use App\Projects\Data\ProjectExport;
+use App\Projects\Dtos\ProjectExport;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\None;

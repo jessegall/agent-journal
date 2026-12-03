@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Support\Reads\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * One read a caller asks for: the read's name, its real arguments and target, or no record at all for discovery.
  * The read's entitlement is declared once, by name, in ReadEntitlements.
  */
-final class ReadRequest extends Dto
+final class ReadRequest extends Data
 {
     /**
      * @param  array<string, string>  $arguments

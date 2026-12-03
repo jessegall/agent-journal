@@ -8,7 +8,7 @@ use App\Access\Contracts\AgentAuthority as AgentAuthorityContract;
 use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadGrant as ReadGrantContract;
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Access\ReadGrant;
 use App\Access\Repositories\Support\AgentAuthority;
 use App\Access\System\SystemEntryPolicies;

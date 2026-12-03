@@ -8,7 +8,7 @@ use App\Profiles\Models\PermissionRevocation;
 use App\Sessions\Data\ProcessGrants;
 use App\Shell\Commands\RevokeShellPermissions\RevokeShellPermissionsCommand;
 use App\Shell\Data\ShellClassSet;
-use App\Shell\Data\ShellPermissions;
+use App\Shell\Dtos\ShellPermissions;
 use App\Shell\Enums\ShellClass;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

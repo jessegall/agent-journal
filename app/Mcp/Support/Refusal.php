@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Bus\Data\MappedRefusal;
+use App\Bus\Dtos\MappedRefusal;
 use App\Mcp\Support\Text\TextPreview;
 use App\States\Engine\Enums\RefusalCode;
 use Laravel\Mcp\Response;

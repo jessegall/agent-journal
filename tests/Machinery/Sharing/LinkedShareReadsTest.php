@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Sharing;
 
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Records\Models\Link;
 use App\Sharing\Commands\ReadShare\ReadShareCommand;
 use App\Sharing\Enums\ShareStatus;

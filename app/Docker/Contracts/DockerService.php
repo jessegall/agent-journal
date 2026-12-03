@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Docker\Contracts;
 
-use App\Docker\Data\Container;
-use App\Docker\Data\ContainerStart;
-use App\Docker\Data\ExecStart;
-use App\Docker\Data\ExecStateData;
+use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\ExecStart;
+use App\Docker\Dtos\ExecState;
 use App\Docker\Exceptions\ExecStreamFailed;
 use App\Docker\ExecOutput;
 
@@ -83,5 +83,5 @@ interface DockerService
     /**
      * Whether the command still runs inside its container, and its exit code once it ended.
      */
-    public function execState(string $execId): ExecStateData;
+    public function execState(string $execId): ExecState;
 }

@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell\Dtos;
+
+use App\Access\Dtos\ClassFact;
+use App\Access\Dtos\ShellNode;
+use App\Processes\Dtos\ProgramIdentity;
+use App\Processes\Data\ShellTree;
+use App\Processes\Declarations\VerificationContract;
+use App\Shell\Enums\OutputRequirement;
+use App\Shell\Enums\ShellType;
+use App\Shell\Enums\WaitPolicy;
+use Spatie\LaravelData\Dto;
+use App\Shell\Data\PartSummaryData;
+use App\Shell\Data\ShellClassSet;
+
+/**
+ * What one executable part of a tree may do: its class facts, what could not be placed, and its workflow purpose.
+ */
+final class PartClassification extends Dto
+{
+    /**
+     * @param  list<ClassFact>  $facts
+     * @param  list<UnresolvedFact>  $unresolved
+     * @param  ProgramIdentity|null  $program  null for a part with no program word, or one known only at run time
+     * @param  list<VerificationContract>  $contracts  the contract of a test, check or build the part runs
+     * @param  WaitPolicy  $wait  its matched rule's, and foreground for a part no rule gave
+     */
+    public function __construct(
+        public readonly int $node,
+        public readonly array $facts,
+        public readonly array $unresolved,
+        public readonly ShellType $purpose,
+        public readonly ProgramIdentity|null $program = null,
+        public readonly array $contracts = [],
+        public readonly WaitPolicy $wait = WaitPolicy::Foreground,
+    ) {}
+
+    /**
+     * Whether the part runs a build, or a test by a test runner's own contract; a check or a custom command is neither.
+     */
+    public function isTestOrBuild(): bool
+    {
+        return $this->purpose === ShellType::Build
+            || array_any($this->contracts, fn (VerificationContract $contract) => $contract->tool->runsTests());
+    }
+
+    /**
+     * Why the part keeps its command in the foreground: the rule that gave it, or the program no rule placed.
+     */
+    public function holdReason(): string
+    {
+        if ($this->facts !== []) {
+            return $this->facts[0]->origin->reference();
+        }
+
+        if ($this->program === null) {
+            return 'part:unresolved';
+        }
+
+        return "part:{$this->program->family}";
+    }
+
+    /**
+     * The part's own node in the tree it was classified from.
+     */
+    public function nodeIn(ShellTree $tree): ShellNode
+    {
+        return $tree->node($this->node);
+    }
+
+    public function classes(): ShellClassSet
+    {
+        return ShellClassSet::of(...array_map(fn (ClassFact $fact) => $fact->class, $this->facts));
+    }
+
+    public function isKnown(): bool
+    {
+        return $this->unresolved === [];
+    }
+
+    public function outputRequirement(): OutputRequirement
+    {
+        return $this->purpose->outputRequirement();
+    }
+
+    /**
+     * The part as plain data: its program, purpose, unresolved reasons and contract tools.
+     */
+    public function summary(): PartSummaryData
+    {
+        return PartSummaryData::from([
+            'program' => $this->program?->family,
+            'purpose' => $this->purpose->value,
+            'unresolved' => array_map(fn (UnresolvedFact $fact) => $fact->type->value, $this->unresolved),
+            'tools' => array_map(
+                fn (VerificationContract $contract) => $contract->tool->value,
+                $this->contracts,
+            ),
+        ]);
+    }
+}

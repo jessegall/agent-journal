@@ -6,8 +6,8 @@ namespace App\Scripts;
 
 use App\Domains\Contracts\DomainAvailability;
 use App\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;
-use App\Scripts\Data\ObjectDefinition;
-use App\Scripts\Data\ScriptContext;
+use App\Scripts\Dtos\ObjectDefinition;
+use App\Scripts\Dtos\ScriptContext;
 use App\Scripts\Exceptions\ScriptDefinitionRefused;
 use App\Support\Registry;
 use Illuminate\Container\Container;

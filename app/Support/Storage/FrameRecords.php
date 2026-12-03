@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Storage;
 
-use App\States\Data\WorkReference;
+use App\States\Dtos\WorkReference;
 use App\States\RootState;
 use App\States\StateTypes;
 use App\Support\Storage\Exceptions\InvalidBottomState;

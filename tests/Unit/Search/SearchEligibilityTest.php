@@ -6,9 +6,9 @@ namespace Tests\Unit\Search;
 
 use App\Actors\ActorReference;
 use App\Domains\DomainRegistry;
-use App\Search\Data\DiscoveryPage;
-use App\Search\Data\ScopeResolution;
-use App\Search\Data\SearchReader;
+use App\Search\Dtos\DiscoveryPage;
+use App\Search\Dtos\ScopeResolution;
+use App\Search\Dtos\SearchReader;
 use App\Search\Enums\ScopeAnswer;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchableMissing;

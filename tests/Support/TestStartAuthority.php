@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Data\PolicyDefinition;
-use App\Access\Data\StartProfileAuthority;
+use App\Access\Dtos\PolicyDefinition;
+use App\Access\Dtos\StartProfileAuthority;
 use App\Agents\Models\Agent;
 use App\Profiles\BuiltInAuthorizations;
 use App\Profiles\Data\ProfileBase;
@@ -30,7 +30,7 @@ final class TestStartAuthority
     {
         $profileKey = Agent::query()->whereKey($agentId)->value('profile_key');
 
-        $base = array_find(ProfileBase::all(), fn (ProfileBase $base) => $base->key === $profileKey);
+        $base = array_find(ProfileBase::every(), fn (ProfileBase $base) => $base->key === $profileKey);
 
         return self::of($base ?? ProfileBase::agent());
     }

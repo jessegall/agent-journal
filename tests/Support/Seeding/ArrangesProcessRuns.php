@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Access\Contracts\ShellAdmission;
-use App\Agents\Data\NoProject;
-use App\Processes\Data\ExecutionContext;
-use App\Processes\Data\PartKey;
+use App\Agents\Dtos\NoProject;
+use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Events\ProcessRunConsumed;
 use App\Processes\Events\ProcessRunSpawned;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Search\Data\SearchOwner;
-use App\Search\Data\SearchPosition;
+use App\Search\Dtos\SearchOwner;
+use App\Search\Dtos\SearchPosition;
 use App\Search\Exceptions\SearchHandleRefused;
 use App\Search\Exceptions\SearchRestartRequired;
 use App\Search\Exceptions\SearchStateFull;

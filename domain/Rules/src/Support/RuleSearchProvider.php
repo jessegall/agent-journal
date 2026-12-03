@@ -6,12 +6,12 @@ namespace Domain\Rules\Support;
 
 use App\Search\Contracts\SearchProvider;
 use App\Search\Contracts\TieredSearch;
-use App\Search\Data\AdmittedConstraints;
-use App\Search\Data\RefreshCandidates;
-use App\Search\Data\SearchBatch;
-use App\Search\Data\SearchQuery;
-use App\Search\Data\SearchResult;
-use App\Search\Data\TieredSearchSource;
+use App\Search\Dtos\AdmittedConstraints;
+use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\SearchBatch;
+use App\Search\Dtos\SearchQuery;
+use App\Search\Dtos\SearchResult;
+use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
 use App\Support\BoundedReadBuilder;
 use App\Support\RecordIdentity;

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Sessions\Data;
 
 use App\Projects\Contracts\AgentPlacement;
-use App\Projects\Data\ProjectWorkspace;
+use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
-use App\Support\Files\Data\RelativeWorkspacePath;
+use App\Support\Files\Dtos\RelativeWorkspacePath;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;

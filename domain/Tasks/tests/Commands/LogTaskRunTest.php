@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandBus;
 use Domain\Tasks\Commands\LogTaskRun\LogTaskRunCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Contracts\TaskActivityRepository;
-use Domain\Tasks\Data\TaskLogLine;
+use Domain\Tasks\Dtos\TaskLogLine;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;

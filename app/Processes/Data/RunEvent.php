@@ -9,6 +9,8 @@ use App\Processes\Enums\PartEndType;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Exceptions\RunEventWithoutPart;
 use Spatie\LaravelData\Data;
+use App\Processes\Dtos\PartEnd;
+use App\Processes\Dtos\PartKey;
 
 /**
  * One event of a run in the order the host saw it, with the facts its type carries; it is spooled as a line and sent

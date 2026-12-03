@@ -7,7 +7,7 @@ namespace Tests\Unit\Processes;
 use App\Processes\Data\ExecutableBinding;
 use App\Processes\Declarations\VerificationContract;
 use App\Shell\Data\EmptyRunPolicy;
-use App\Shell\Data\ExitBranch;
+use App\Shell\Dtos\ExitBranch;
 use App\Shell\Data\ExitPolicy;
 use App\Shell\Data\OutputContract;
 use App\Shell\Data\ProgressPolicy;

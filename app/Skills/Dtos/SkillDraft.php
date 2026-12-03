@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Skills\Dtos;
+
+use Spatie\LaravelData\Dto;
+
+/**
+ * The content of one stored skill revision as submitted: name, description, sections of literal Markdown and the
+ * condition in its JSON wire format, checked when the revision is saved.
+ */
+final class SkillDraft extends Dto
+{
+    /**
+     * @param  list<SectionDraft>  $sections
+     */
+    public function __construct(
+        public readonly string $name,
+        public readonly string $description,
+        public readonly array $sections,
+        public readonly string $condition,
+    ) {}
+
+    /**
+     * The sha256 digest of the whole submitted content, so a retry with other content under one request id is told
+     * apart.
+     */
+    public function digest(): string
+    {
+        return hash('sha256', (string) json_encode([
+            $this->name,
+            $this->description,
+            array_map(
+                fn (SectionDraft $section) => [
+                    $section->key,
+                    $section->heading,
+                    $section->markdown,
+                ],
+                $this->sections,
+            ),
+            $this->condition,
+        ], JSON_THROW_ON_ERROR));
+    }
+}

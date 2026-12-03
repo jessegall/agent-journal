@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Support\Inputs\Data;
 
 use App\Drivers\Hooks\Enums\ToolOutcome;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
-final class ToolResult extends Dto
+final class ToolResult extends Data
 {
     public function __construct(
         public readonly string $toolName,

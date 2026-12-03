@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Sharing\Api;
 
 use App\Sharing\Data\ShareProposals;
 use App\Sharing\Data\ShareProposalStatusData;
-use App\Sharing\Data\ShareStatusPayload;
+use App\Sharing\Dtos\ShareStatusPayload;
 use App\Sharing\Support\ShareProposalReader;
 
 /**

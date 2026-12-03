@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Contracts\PolicyCatalogue as PolicyCatalogueContract;
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Access\Exceptions\GrantNotRegistered;
 use App\Access\Exceptions\PolicyDefinitionConflict;
 use App\Agents\Enums\AccessType;

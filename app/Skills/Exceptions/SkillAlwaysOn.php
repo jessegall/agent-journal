@@ -6,7 +6,7 @@ namespace App\Skills\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillKey;
 use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 

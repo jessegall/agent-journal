@@ -6,7 +6,7 @@ namespace Tests\Commands\Sharing;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Records\Models\Link;
 use App\Sharing\Commands\CreateShare\CreateShareCommand;
 use App\Sharing\Commands\RefreshShareScope\RefreshShareScopeCommand;

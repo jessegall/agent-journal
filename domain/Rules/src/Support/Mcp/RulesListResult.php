@@ -9,7 +9,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArguments;
 use Domain\Rules\Contracts\RuleRepository;
-use Domain\Rules\Data\RuleFilters;
+use Domain\Rules\Dtos\RuleFilters;
 use Domain\Rules\Enums\RuleStatus;
 
 final readonly class RulesListResult

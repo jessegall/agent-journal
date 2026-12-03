@@ -8,7 +8,7 @@ use App\Agents\Commands\ResumeAgent\ResumeAgentCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
-use App\Sessions\Data\TurnRequest;
+use App\Sessions\Resources\TurnRequest;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

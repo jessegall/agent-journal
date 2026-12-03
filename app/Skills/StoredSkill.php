@@ -6,7 +6,7 @@ namespace App\Skills;
 
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Data\SkillSections;
+use App\Skills\Dtos\SkillSections;
 use App\Skills\Models\SkillRevision;
 
 /**

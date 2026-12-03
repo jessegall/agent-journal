@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Processes\Data\OutputFrame;
+use App\Processes\Dtos\OutputFrame;
 use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\DeclarativeReader;
 use App\Processes\Enums\OutputStream;
-use App\Shell\Data\ProofSample;
-use App\Shell\Data\ShippedReader;
-use App\Shell\Data\ToolVersions;
+use App\Shell\Dtos\ProofSample;
+use App\Shell\Dtos\ShippedReader;
+use App\Shell\Dtos\ToolVersions;
 use App\Shell\Enums\Outcome;
 use App\Shell\Rules\ShippedReaders;
 use Tests\TestCase;

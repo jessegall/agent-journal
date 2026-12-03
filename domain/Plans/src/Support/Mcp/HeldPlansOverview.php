@@ -9,7 +9,7 @@ use App\Mcp\Data\NextAction;
 use App\Mcp\Data\OverviewSection;
 use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanRepository;
-use Domain\Plans\Data\AssignedPlanFilters;
+use Domain\Plans\Dtos\AssignedPlanFilters;
 use Domain\Plans\Enums\PlanStatus;
 
 /**

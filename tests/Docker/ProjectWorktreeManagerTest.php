@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Docker\Data\ContainerStart;
-use App\Docker\Data\Mount;
+use App\Docker\Dtos\ContainerStart;
+use App\Docker\Dtos\Mount;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Project\ProjectFolderService;

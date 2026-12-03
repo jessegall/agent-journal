@@ -9,7 +9,7 @@ use App\Bus\Answers\AnswerWork;
 use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\StatePushes;
 use App\Bus\Contracts\Work\UnitOfWork;
-use App\Bus\Data\TransactionOptions;
+use App\Bus\Dtos\TransactionOptions;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Support\ActiveEventUnits;
 use Closure;

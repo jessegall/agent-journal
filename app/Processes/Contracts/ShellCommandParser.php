@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Contracts;
 
-use App\Processes\Data\ShellCommand;
+use App\Processes\Dtos\ShellCommand;
 use App\Processes\Enums\ShellDialect;
 
 /**

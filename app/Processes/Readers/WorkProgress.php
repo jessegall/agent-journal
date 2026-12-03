@@ -7,7 +7,7 @@ namespace App\Processes\Readers;
 use App\Actors\ActorReference;
 use App\Agents\Models\AgentStackRow;
 use App\Processes\Readers\Contracts\Work\WorkProgress as WorkProgressContract;
-use App\States\Data\WorkReference;
+use App\States\Dtos\WorkReference;
 use Carbon\CarbonImmutable;
 
 final readonly class WorkProgress implements WorkProgressContract

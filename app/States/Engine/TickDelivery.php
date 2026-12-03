@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\States\Engine;
 
-use App\Access\Data\FrameGrant;
+use App\Access\Dtos\FrameGrant;
 use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
-use App\Agents\Data\FrameSettlement;
+use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Models\EngineFrameTime;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
-use App\States\Engine\Data\TickCandidate;
-use App\States\Engine\Data\WorkLockSet;
+use App\States\Engine\Dtos\TickCandidate;
+use App\States\Engine\Dtos\WorkLockSet;
 use App\States\Engine\Engine\EngineAccess;
 use App\States\Engine\Engine\EngineSettings;
 use App\States\Engine\References\Exceptions\WorkOccurrenceStale;

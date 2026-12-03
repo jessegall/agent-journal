@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Docker;
 
 use App\Docker\Contracts\DockerService as Docker;
-use App\Docker\Data\Container;
-use App\Docker\Data\ContainerStart;
+use App\Docker\Dtos\Container;
+use App\Docker\Dtos\ContainerStart;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\Depth;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\Depth;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\Place;
 use Illuminate\Foundation\Testing\TestCase;

@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\States\Engine\Dtos;
+
+use App\States\Data\StackTarget;
+use App\States\Engine\Contracts\Work\TickableState;
+use App\Support\References\WorkOccurrence;
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Dto;
+
+/**
+ * One frame the engine may tick this pass: its stack as stored at selection, the frame, when it entered, and its
+ * restored ticking state.
+ */
+final class TickCandidate extends Dto
+{
+    public function __construct(
+        public readonly StackTarget $target,
+        public readonly string $stackId,
+        public readonly int $stackVersion,
+        public readonly string $frameId,
+        public readonly int $position,
+        public readonly CarbonImmutable $enteredAt,
+        public readonly TickableState $state,
+        public readonly WorkOccurrence $occurrence,
+    ) {}
+}

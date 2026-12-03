@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use Illuminate\Support\Str;
 use Illuminate\View\FileViewFinder;

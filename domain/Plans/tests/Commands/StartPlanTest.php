@@ -8,7 +8,7 @@ use App\Access\Models\User;
 use App\Actors\Exceptions\ActorContextMissing;
 use App\States\StackTransaction;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
-use Domain\Plans\Data\PlanFilters;
+use Domain\Plans\Dtos\PlanFilters;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\StartRefused;

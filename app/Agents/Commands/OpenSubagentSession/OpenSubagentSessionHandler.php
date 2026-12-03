@@ -11,7 +11,7 @@ use App\Agents\Models\SubagentJob;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Models\Message;
 use App\Sessions\AgentSessions;
-use App\Sessions\Data\SubagentJobBinding;
+use App\Sessions\Dtos\SubagentJobBinding;
 use App\Sessions\Events\TurnWorkArrived;
 use Illuminate\Contracts\Events\Dispatcher;
 

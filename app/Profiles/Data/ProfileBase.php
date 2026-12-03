@@ -13,14 +13,14 @@ use App\Profiles\Exceptions\BuiltInProfileMissing;
 use App\Scripts\Data\StopCondition;
 use App\Sessions\Data\ProcessGrants;
 use App\Sessions\Enums\OfflineReplyMode;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * The built-in profile a profile starts from, as data: its access defaults, where it runs, its first stop conditions,
  * its offline reply and whether it may do what only a coordinator may. A profile's own fields only override it, and
  * no code branches on which base it is; it is told apart by its key, which is also the built-in profile's key.
  */
-final class ProfileBase extends Dto
+final class ProfileBase extends Data
 {
     /**
      * @param  list<AccessType>  $grants  the accesses its built-in profile may be granted on any policy that accepts them
@@ -116,7 +116,7 @@ final class ProfileBase extends Dto
     /**
      * @return list<self>
      */
-    public static function all(): array
+    public static function every(): array
     {
         return [
             self::agent(),
@@ -130,7 +130,7 @@ final class ProfileBase extends Dto
      */
     public static function of(string $key): self
     {
-        foreach (self::all() as $base) {
+        foreach (self::every() as $base) {
             if ($base->key === $key) {
                 return $base;
             }
@@ -199,7 +199,7 @@ final class ProfileBase extends Dto
             return DelegationPolicy::from([]);
         }
 
-        $subagents = array_filter(self::all(), fn (self $base) => ! $base->isCoordinator);
+        $subagents = array_filter(self::every(), fn (self $base) => ! $base->isCoordinator);
 
         $keys = array_map(fn (self $base) => $base->key, $subagents);
 

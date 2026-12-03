@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Assignments\Dtos;
+
+use App\Assignments\AssignmentOutcome;
+use App\Assignments\Contracts\AssigneeRepository;
+use App\Support\AssignmentHolders;
+use App\Support\AssignmentResult;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Dto;
+
+/**
+ * The answer to an assignment command: every record it covered with what happened to it, and how many changed. A
+ * single-record command changes nothing under the record.
+ */
+final class AssignmentResultData extends Dto
+{
+    /**
+     * @param  list<AssignmentOutcomeData>  $outcomes
+     */
+    public function __construct(
+        #[DataCollectionOf(AssignmentOutcomeData::class)]
+        public readonly array $outcomes,
+        public readonly int $changed,
+    ) {}
+
+    /**
+     * The change with the current holder of each record it touched.
+     */
+    public static function withHolders(AssignmentResult $change, AssigneeRepository $assignees): self
+    {
+        return self::of($change, $assignees->holdersOf($change->currentAssignments()));
+    }
+
+    public static function of(AssignmentResult $change, AssignmentHolders $holders): self
+    {
+        return new self(
+            array_map(fn (AssignmentOutcome $outcome) => self::outcomeData($outcome, $holders), $change->outcomes),
+            count($change->changes),
+        );
+    }
+
+    private static function outcomeData(AssignmentOutcome $outcome, AssignmentHolders $holders): AssignmentOutcomeData
+    {
+        $record = RecordHolder::of($outcome->record, $holders->forRecord($outcome->record));
+
+        return new AssignmentOutcomeData($record, $outcome->type);
+    }
+}

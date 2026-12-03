@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Shell\Commands\RestoreShellRule;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Shell\Data\ProposalReceipt;
-use App\Shell\Data\ProposedRule;
+use App\Shell\Resources\ProposalReceipt;
+use App\Shell\Dtos\ProposedRule;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\ClassificationRule;

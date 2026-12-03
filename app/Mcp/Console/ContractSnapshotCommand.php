@@ -7,7 +7,7 @@ namespace App\Mcp\Console;
 use App\Agents\Exceptions\FileUnwritable;
 use App\Mcp\Support\ContractSnapshot;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use Illuminate\Console\Command;
 use Symfony\Component\Console\Attribute\AsCommand;

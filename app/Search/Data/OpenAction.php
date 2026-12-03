@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Search\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * The read that opens a hit: the owner's tool and its arguments, such as tasks_read with task_id. The palette
  * follows the same record to its page.
  */
-final class OpenAction extends Dto
+final class OpenAction extends Data
 {
     /**
      * @param  array<string, string|int>  $arguments

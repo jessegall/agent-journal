@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\RecordRunChunk;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Exceptions\ChunkRefused;
 use App\Processes\Execution\RunEvents;
 use App\Processes\Models\ProcessRun;

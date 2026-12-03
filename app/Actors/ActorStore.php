@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Actors;
 
 use App\Access\Contracts\AuthoritySource;
-use App\Access\Data\StartProfileAuthority;
-use App\Access\Data\TrustedEntryAuthority;
+use App\Access\Dtos\StartProfileAuthority;
+use App\Access\Dtos\TrustedEntryAuthority;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorRunner;
 use App\Actors\Contracts\CurrentActor;

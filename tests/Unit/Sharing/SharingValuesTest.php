@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Sharing;
 
 use App\Bus\CommandGrammar;
-use App\Records\Data\ShareRecordDefinition;
-use App\Records\Data\ShareRelation;
-use App\Records\Data\ShareRelationSet;
+use App\Records\Dtos\ShareRecordDefinition;
+use App\Records\Dtos\ShareRelation;
+use App\Records\Dtos\ShareRelationSet;
 use App\Records\Enums\ShareRelationType;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;

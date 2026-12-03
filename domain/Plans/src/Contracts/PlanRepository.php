@@ -6,12 +6,12 @@ namespace Domain\Plans\Contracts;
 
 use App\Shell\Enums\ReadView;
 use App\Support\Exceptions\AgentActorRequired;
-use Domain\Plans\Data\AssignedPlanFilters;
-use Domain\Plans\Data\AssignedPlanList;
-use Domain\Plans\Data\PhaseDetails;
-use Domain\Plans\Data\PlanDetails;
-use Domain\Plans\Data\PlanFilters;
-use Domain\Plans\Data\PlanList;
+use Domain\Plans\Dtos\AssignedPlanFilters;
+use Domain\Plans\Dtos\AssignedPlanList;
+use Domain\Plans\Dtos\PhaseDetails;
+use Domain\Plans\Dtos\PlanDetails;
+use Domain\Plans\Dtos\PlanFilters;
+use Domain\Plans\Dtos\PlanList;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PlanMissing;
 

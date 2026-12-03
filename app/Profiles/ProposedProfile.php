@@ -8,7 +8,7 @@ use App\Agents\Enums\ExecutionModeType;
 use App\Profiles\Data\DelegationPolicy;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileKey;
-use App\Profiles\Data\RefusedGrant;
+use App\Profiles\Dtos\RefusedGrant;
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\ModelTier;
 use App\Scripts\Data\StopCondition;

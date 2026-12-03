@@ -8,7 +8,7 @@ use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorReference;
 use App\Problems\Data\ProblemObservation;
 use App\Problems\Data\ProblemSubject;
-use App\Problems\Data\ProblemVersion;
+use App\Problems\Dtos\ProblemVersion;
 use App\Problems\Enums\ProblemReason;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemType;

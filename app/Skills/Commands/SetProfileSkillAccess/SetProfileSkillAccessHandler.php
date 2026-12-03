@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
 use App\Skills\Contracts\SkillRepository;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
 use App\Skills\SkillSwitches;

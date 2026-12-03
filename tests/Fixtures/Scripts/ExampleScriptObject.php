@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Scripts;
 
 use App\Scripts\Attributes\ScriptMember;
 use App\Scripts\Attributes\ScriptObject;
-use App\Scripts\Data\ScriptContext;
+use App\Scripts\Dtos\ScriptContext;
 
 #[ScriptObject('example')]
 final class ExampleScriptObject

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Skills;
 
 use App\Http\Requests\Web\Concerns\ReadsRouteValue;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillKey;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**

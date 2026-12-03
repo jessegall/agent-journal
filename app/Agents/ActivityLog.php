@@ -10,7 +10,7 @@ use App\Agents\Enums\ActivityType;
 use App\Agents\Models\ActivityEntry;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\ServedEnvironment;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Sessions\Events\ActivityRecorded;
 use Illuminate\Contracts\Events\Dispatcher;
 

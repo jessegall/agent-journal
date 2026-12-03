@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Bus\Answers\AnswerFrames;
 use App\Messages\Events\NotificationsCancelled;
 use App\Notifications\Contracts\Notifications as NotificationsContract;
-use App\Notifications\Data\NotificationTarget;
+use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;

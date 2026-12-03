@@ -6,7 +6,7 @@ namespace App\Problems;
 
 use App\Actors\ActorReference;
 use App\Problems\Contracts\ProblemConversation;
-use App\Problems\Data\ProblemHandoffConversation;
+use App\Problems\Dtos\ProblemHandoffConversation;
 use App\Problems\Exceptions\ProblemRefused;
 
 /**

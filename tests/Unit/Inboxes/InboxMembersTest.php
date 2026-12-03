@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Inboxes;
 
 use App\Actors\ActorReference;
-use App\Inboxes\Data\InboxMembers;
+use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Exceptions\InvalidInboxMembers;
 use Tests\TestCase;
 

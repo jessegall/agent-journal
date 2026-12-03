@@ -8,6 +8,8 @@ use App\Processes\Models\ProcessEvent;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use App\Processes\Dtos\PartEnd;
+use App\Processes\Dtos\PartKey;
 
 /**
  * One event of a run as it is kept: its type and the facts that type stores, built only by the event it is. A

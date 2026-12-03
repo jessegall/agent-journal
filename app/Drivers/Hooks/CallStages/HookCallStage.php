@@ -13,7 +13,7 @@ use App\Drivers\Hooks\DriverReply;
 use App\States\Data\StackTarget;
 use App\States\Decisions\Decision;
 use App\States\HookAnswer;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Dtos\HookIdentity;
 use Closure;
 
 /**

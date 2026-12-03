@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Autoload;
 
 use App\Support\Bootstrap\Psr4ClassNames;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use App\Support\ProjectCode;
 use Illuminate\Console\Command;

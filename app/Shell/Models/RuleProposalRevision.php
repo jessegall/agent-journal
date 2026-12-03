@@ -9,7 +9,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
 use App\Records\Contracts\ReadableModel;
-use App\Shell\Data\ProposedRule;
+use App\Shell\Dtos\ProposedRule;
 use App\Shell\Data\RuleExample;
 use App\Shell\Data\ShellRule;
 use App\Support\Eloquent\Accessor;

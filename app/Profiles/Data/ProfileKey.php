@@ -6,13 +6,13 @@ namespace App\Profiles\Data;
 
 use App\Profiles\Exceptions\ProfileKeyInvalid;
 use App\Support\Text\StableKey;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * The stable name of a profile, such as journal-reviewer: lowercase ASCII words joined by single hyphens, 1 to 64
  * characters, independent of the profile's label and record id.
  */
-final class ProfileKey extends Dto
+final class ProfileKey extends Data
 {
     private function __construct(
         public readonly string $key,

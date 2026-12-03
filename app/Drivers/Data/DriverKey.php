@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Drivers\Data;
 
 use App\Drivers\Exceptions\DriverKeyInvalid;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * The stable name of an agent driver, such as claude-code or codex, as its registration gives it; a third-party driver
  * names its vendor first, such as acme/reader.
  */
-final class DriverKey extends Dto
+final class DriverKey extends Data
 {
     public const int CHARACTER_LIMIT = 128;
 

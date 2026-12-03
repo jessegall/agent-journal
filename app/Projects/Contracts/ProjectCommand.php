@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Contracts;
 
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 
 /**
  * A command that writes a record a project owns, so the bus can check the sender may write there.

@@ -8,7 +8,7 @@ use App\Actors\Contracts\Actor;
 use App\Sessions\Contracts\SessionProvenance;
 use Domain\Documents\Concerns\RefusesOtherDrafts;
 use Domain\Documents\Data\CloseResult;
-use Domain\Documents\Data\DraftTarget;
+use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Enums\CloseCause;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Exceptions\DraftMissing;

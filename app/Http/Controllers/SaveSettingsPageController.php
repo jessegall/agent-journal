@@ -17,7 +17,7 @@ use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Data\SettingData;
 use App\Settings\Data\SettingGroupData;
-use App\Settings\Data\SettingReference;
+use App\Settings\Dtos\SettingReference;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Data\StringChoiceValueData;
 use App\Settings\Enums\SettingType;

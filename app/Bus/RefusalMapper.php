@@ -7,7 +7,7 @@ namespace App\Bus;
 use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\Refusals\RefusalMapper as RefusalMapperContract;
 use App\Bus\Contracts\Refusals\RefusalRecovery;
-use App\Bus\Data\MappedRefusal;
+use App\Bus\Dtos\MappedRefusal;
 use App\Bus\Exceptions\ApiFailedUnexpectedly;
 use App\Processes\Data\RecoveryCall;
 use App\Sharing\Contracts\Refusals\CodedRefusal;

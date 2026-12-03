@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Support\Files;
 
 use App\Skills\Navigation\Exceptions\FilePathInvalid;
-use App\Support\Files\Data\Depth;
-use App\Support\Files\Data\FilePath;
-use App\Support\Files\Data\FileStat;
-use App\Support\Files\Data\FolderEntries;
-use App\Support\Files\Data\FolderEntry;
-use App\Support\Files\Data\WalkStep;
+use App\Support\Files\Dtos\Depth;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Dtos\FileStat;
+use App\Support\Files\Dtos\FolderEntries;
+use App\Support\Files\Dtos\FolderEntry;
+use App\Support\Files\Dtos\WalkStep;
 use App\Support\Files\Enums\EntryType;
 use App\Support\Files\Exceptions\FileUnreadable;
 use App\Support\Files\Exceptions\FolderLoop;

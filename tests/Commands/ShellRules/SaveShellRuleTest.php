@@ -6,12 +6,12 @@ namespace Tests\Commands\ShellRules;
 
 use App\Bus\Contracts\CommandClassifier;
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Processes\Data\ExecutionContext;
+use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\ActiveRules;
 use App\Shell\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
 use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
-use App\Shell\Data\ApprovalReceipt;
+use App\Shell\Resources\ApprovalReceipt;
 use App\Shell\Data\ArgumentGrammar;
 use App\Shell\Data\ProgramSpellings;
 use App\Shell\Data\RuleScope;

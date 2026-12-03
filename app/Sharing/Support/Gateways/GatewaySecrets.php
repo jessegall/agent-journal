@@ -6,7 +6,7 @@ namespace App\Sharing\Support\Gateways;
 
 use App\Sharing\Exceptions\GatewaySecretRefused;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\Place;
 

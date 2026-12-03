@@ -7,7 +7,7 @@ namespace App\Profiles;
 use App\Access\Contracts\Authorizer;
 use App\Access\Contracts\AuthorizerProvider;
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Data\StartProfileAuthority;
+use App\Access\Dtos\StartProfileAuthority;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Access\PolicyAuthorizer;
 use App\Access\UnrestrictedAuthorizer;

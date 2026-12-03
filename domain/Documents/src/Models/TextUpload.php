@@ -7,7 +7,7 @@ namespace Domain\Documents\Models;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\Eloquent\JournalModel;

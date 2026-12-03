@@ -13,7 +13,7 @@ use App\States\Data\StackTarget;
 use App\States\Decisions\Contracts\AnswerPart;
 use App\States\Decisions\Decision;
 use App\States\Inputs\Contracts\HookHandler;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Dtos\HookIdentity;
 use Generator;
 use PhpOption\Option;
 

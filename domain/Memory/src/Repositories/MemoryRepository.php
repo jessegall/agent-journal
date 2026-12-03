@@ -7,8 +7,8 @@ namespace Domain\Memory\Repositories;
 use App\Actors\Contracts\CurrentActor;
 use App\Records\Exceptions\RecordUnavailable;
 use Domain\Memory\Contracts\MemoryRepository as MemoryResolverContract;
-use Domain\Memory\Data\MemoryCard;
-use Domain\Memory\Data\MemoryPage;
+use Domain\Memory\Dtos\MemoryCard;
+use Domain\Memory\Dtos\MemoryPage;
 use Domain\Memory\Models\Memory;
 
 /**

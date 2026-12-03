@@ -7,10 +7,10 @@ namespace App\Http\View\Processes;
 use App\Http\Requests\Processes\ShellRequestsRequest;
 use App\Processes\Data\BundleListPartData;
 use App\Processes\Data\BundleRowData;
-use App\Processes\Data\ClassificationRuleRowData;
-use App\Processes\Data\RequestRowData;
+use App\Processes\Resources\ClassificationRuleRowData;
+use App\Processes\Resources\RequestRowData;
 use App\Processes\Enums\RequestSort;
-use App\Shell\Data\RuleBundle;
+use App\Shell\Dtos\RuleBundle;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\ModuleRuleBundle;
@@ -20,7 +20,7 @@ use App\Shell\ShellRuleRegistry;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Resource;
 use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -29,7 +29,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * rule bundles still waiting for approval.
  */
 #[TypeScript]
-final class ShellRequestsPage extends Data
+final class ShellRequestsPage extends Resource
 {
     private const int PAGE_SIZE = 25;
 

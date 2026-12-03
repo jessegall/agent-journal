@@ -6,7 +6,7 @@ namespace App\Projects;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProjectGrant;
-use App\Projects\Data\CataloguePage;
+use App\Projects\Dtos\CataloguePage;
 use App\Projects\Models\Project;
 
 /**

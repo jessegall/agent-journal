@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
-use App\Access\Data\OwnerAuthority;
+use App\Access\Dtos\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Domains\DomainRegistry;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\RetireSkill\RetireSkillCommand;
-use App\Skills\Data\SectionDraft;
-use App\Skills\Data\SkillDraft;
+use App\Skills\Dtos\SectionDraft;
+use App\Skills\Dtos\SkillDraft;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Exceptions\SkillOwnerRequired;
 use App\Skills\Models\Skill;

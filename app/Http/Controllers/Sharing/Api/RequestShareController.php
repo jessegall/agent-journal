@@ -8,7 +8,7 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Records\Contracts\RecordRepository;
 use App\Sharing\Commands\RequestShare\RequestShareCommand;
-use App\Sharing\Data\RequestSharePayload;
+use App\Sharing\Dtos\RequestSharePayload;
 use App\Sharing\Data\ShareProposalStatusData;
 use App\Support\RecordReference;
 

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Shell;
 
 use App\Agents\Data\AgentText;
-use App\Processes\Data\ProgramIdentity;
-use App\Processes\Data\Word;
+use App\Processes\Dtos\ProgramIdentity;
+use App\Processes\Dtos\Word;
 use App\Shell\Data\ProgramSpellings;
-use App\Shell\Data\RuleBundle;
+use App\Shell\Dtos\RuleBundle;
 use App\Shell\Data\ShellRule;
-use App\Shell\Data\UnresolvedFact;
+use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\UnresolvedType;
 use App\Shell\Exceptions\ShellRuleConflict;
 

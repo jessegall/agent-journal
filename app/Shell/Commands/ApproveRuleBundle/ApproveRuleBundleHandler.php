@@ -8,7 +8,7 @@ use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Events\BundleActivated;
 use App\Projects\SelectedProject;
-use App\Shell\Data\RuleBundle;
+use App\Shell\Dtos\RuleBundle;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\ShellRuleRegistry;

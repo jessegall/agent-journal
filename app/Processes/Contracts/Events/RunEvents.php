@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Contracts\Events;
 
-use App\Processes\Data\PartEnd;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\PartEnd;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\OutputStream;
 
 /**

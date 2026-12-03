@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Skills\Repositories;
 
 use App\Skills\Contracts\SkillRepository as SkillRepositoryContract;
-use App\Skills\Data\SkillEntry;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillEntry;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Repositories\Support\SkillCatalogue;
 use Closure;
 

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Processes\Execution;
 
 use App\Processes\Contracts\Events\RunEvents as RunEventsContract;
-use App\Processes\Data\CapturedChunk;
-use App\Processes\Data\PartEnd;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\CapturedChunk;
+use App\Processes\Dtos\PartEnd;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Data\ProcessEventFacts;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\OutputStream;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Mcp\Data\ContractSnapshotData;
+use App\Mcp\Dtos\ContractSnapshotData;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Servers\JournalServer;
 use App\States\Engine\Enums\RefusalCode;

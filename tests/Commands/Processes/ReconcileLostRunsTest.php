@@ -6,8 +6,8 @@ namespace Tests\Commands\Processes;
 
 use App\Access\Contracts\ShellAdmission;
 use App\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsCommand;
-use App\Processes\Data\ExecutionContext;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\PartEndType;

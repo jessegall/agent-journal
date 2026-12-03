@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Search;
 
 use App\Bus\Contracts\BatchOutcome;
-use App\Search\Data\BufferedHit;
-use App\Search\Data\SourcePosition;
+use App\Search\Dtos\BufferedHit;
+use App\Search\Dtos\SourcePosition;
 
 /**
  * Where one source of a search stands: the position to ask it from next, whether its range is exhausted, the

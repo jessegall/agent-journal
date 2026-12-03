@@ -7,7 +7,7 @@ namespace Tests\Middleware;
 use App\Bus\CommandMiddleware\RefuseWritesDuringReads;
 use App\Bus\Exceptions\ReadOnlyWriteRefused;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\Data\SettingReference;
+use App\Settings\Dtos\SettingReference;
 use App\Settings\Setting\SettingRegistry;
 use App\Support\Reads\ReadOnlyStretch;
 use Tests\Support\Entries\Attributes\TestsMiddleware;

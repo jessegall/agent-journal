@@ -7,9 +7,9 @@ namespace Domain\Questions\Listeners;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Notifications\Contracts\NotificationDelivery;
-use App\Notifications\Data\NotificationTarget;
+use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
-use Domain\Questions\Data\QuestionNotificationKeys;
+use Domain\Questions\Dtos\QuestionNotificationKeys;
 use Domain\Questions\Events\QuestionAsked;
 
 /**

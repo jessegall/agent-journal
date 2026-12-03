@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Contracts;
 
-use App\Settings\Data\Decimal;
+use App\Settings\Dtos\Decimal;
 use App\Settings\Enums\SettingType;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Setting\SettingCodec;

@@ -14,7 +14,7 @@ use App\Accounts\Models\SignInAttempt;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverService;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;

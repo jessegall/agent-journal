@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Machinery\Problems;
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorReference;
 use App\Problems\Contracts\ProblemConversation;
-use App\Problems\Data\ProblemPicker;
+use App\Problems\Dtos\ProblemPicker;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Problem\ProblemHelp;
 use App\Problems\UnavailableConversation;

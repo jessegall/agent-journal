@@ -20,7 +20,7 @@ final class BuiltInProfiles
      */
     public static function proposed(): array
     {
-        return array_map(self::profile(...), ProfileBase::all());
+        return array_map(self::profile(...), ProfileBase::every());
     }
 
     public static function keyFor(ProfileBase $base): ProfileKey

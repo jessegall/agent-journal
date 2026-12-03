@@ -9,7 +9,7 @@ use App\Processes\Enums\Tone;
 use App\Processes\Models\ProcessRun;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
-use Domain\Chat\Data\DockDefinition;
+use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\Duration;

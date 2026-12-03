@@ -12,7 +12,7 @@ use App\Http\Responses\PageActionAnswers;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\Data\SettingData;
-use App\Settings\Data\SettingReference;
+use App\Settings\Dtos\SettingReference;
 use App\Settings\Enums\SettingSource;
 use Illuminate\Http\RedirectResponse;
 

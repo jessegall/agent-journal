@@ -10,7 +10,7 @@ use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\Title;
-use Domain\Chat\Data\DockDefinition;
+use Domain\Chat\Dtos\DockDefinition;
 
 /**
  * A source an owner composes its own card for, standing in for a rich owner in the registry's tests.

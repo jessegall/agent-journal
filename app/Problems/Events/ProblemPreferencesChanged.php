@@ -6,7 +6,7 @@ namespace App\Problems\Events;
 
 use App\Actors\ActorReference;
 use App\Problems\Contracts\ProblemTransitionEvent;
-use App\Problems\Data\ProblemTransition;
+use App\Problems\Dtos\ProblemTransition;
 use App\Problems\Enums\ProblemTransitionType;
 
 /**

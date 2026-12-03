@@ -7,7 +7,7 @@ namespace Tests\Support\Seeding;
 use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
-use App\Notifications\Data\NotificationTarget;
+use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;

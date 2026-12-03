@@ -7,7 +7,7 @@ namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 use App\Actors\ActorReference;
 use App\Notifications\Contracts\Notifications;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
-use Domain\Questions\Data\QuestionNotificationKeys;
+use Domain\Questions\Dtos\QuestionNotificationKeys;
 use Domain\Questions\Models\Question;
 
 final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHandler

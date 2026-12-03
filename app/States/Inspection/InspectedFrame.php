@@ -8,12 +8,12 @@ use App\States\Engine\Enums\FrameLiveness;
 use App\States\Frames\Frame;
 use App\States\References\SubjectReference;
 use App\States\StateLoading\StateValues;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 
 /**
  * One frame as the inspector shows it, with the values its state saves; a frame about no subject shows a null subject.
  */
-final class InspectedFrame extends Data
+final class InspectedFrame extends Dto
 {
     /**
      * @param  array<string, mixed>  $values

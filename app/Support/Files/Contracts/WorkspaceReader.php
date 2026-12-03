@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Support\Files\Contracts;
 
 use App\Actors\ActorReference;
-use App\Scripts\Data\WorkspaceReadReference;
-use App\States\Data\WorkReference;
-use App\Support\Files\Data\WorkspaceFacts;
+use App\Scripts\Dtos\WorkspaceReadReference;
+use App\States\Dtos\WorkReference;
+use App\Support\Files\Dtos\WorkspaceFacts;
 
 interface WorkspaceReader
 {

@@ -15,7 +15,7 @@ use App\Profiles\Models\ProfileRevision;
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\StartProfilePin;
 use App\Sessions\Data\FrozenWorkspace;
-use App\Sessions\Data\SubagentJobBinding;
+use App\Sessions\Dtos\SubagentJobBinding;
 use App\Sessions\Exceptions\AgentBusy;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Sessions\Models\SessionPolicy;

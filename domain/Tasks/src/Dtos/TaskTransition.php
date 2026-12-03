@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Dtos;
+
+use Carbon\CarbonImmutable;
+use Domain\Tasks\Enums\TaskStatus;
+use Spatie\LaravelData\Dto;
+
+/**
+ * One committed change of a task, as its history keeps it for good: the run it belonged to (none for a change outside
+ * a run), who made it, the state it left and the one it entered, the exact reason or note, its place in the task's
+ * order, and when.
+ */
+final class TaskTransition extends Dto
+{
+    public function __construct(
+        public readonly string $id,
+        public readonly int|null $runNumber,
+        public readonly string $actorType,
+        public readonly string $actorId,
+        public readonly TaskStatus $fromState,
+        public readonly TaskStatus $toState,
+        public readonly string|null $text,
+        public readonly int $sequence,
+        public readonly CarbonImmutable $at,
+    ) {}
+}

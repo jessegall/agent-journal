@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Projects\Resolvers;
 
 use App\Http\Pages\Resolver;
-use App\Projects\Data\ProjectExport;
-use App\Projects\Data\ProjectExportRowData;
+use App\Projects\Dtos\ProjectExport;
+use App\Projects\Resources\ProjectExportRowData;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\ProjectExportCatalogue;
 

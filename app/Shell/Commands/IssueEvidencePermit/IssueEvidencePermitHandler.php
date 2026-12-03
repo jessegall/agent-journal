@@ -7,7 +7,7 @@ namespace App\Shell\Commands\IssueEvidencePermit;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRuns;
-use App\Shell\Data\PermitLimits;
+use App\Shell\Dtos\PermitLimits;
 
 final readonly class IssueEvidencePermitHandler implements CommandHandler
 {

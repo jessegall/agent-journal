@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Processes\Data\ExecutableBinding;
-use App\Processes\Data\ExecutableVerdict;
-use App\Processes\Data\ExecutionContext;
-use App\Processes\Data\ProgramIdentity;
+use App\Processes\Dtos\ExecutableVerdict;
+use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Dtos\ProgramIdentity;
 use App\Shell\Attributes\OutsideThePlaces;
 use App\Support\Files\Enums\PlaceExemption;
 

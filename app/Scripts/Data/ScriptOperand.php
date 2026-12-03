@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Data;
 
-use App\Profiles\Data\ProfileDefinition;
+use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Enums\ScriptOperandType;
 use App\Scripts\Contracts\InstructionRefusals;
 use Spatie\LaravelData\Attributes\PropertyForMorph;

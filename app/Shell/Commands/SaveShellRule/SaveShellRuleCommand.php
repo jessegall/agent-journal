@@ -7,8 +7,8 @@ namespace App\Shell\Commands\SaveShellRule;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Shell\Data\ApprovalReceipt;
-use App\Shell\Data\ProposedRule;
+use App\Shell\Resources\ApprovalReceipt;
+use App\Shell\Dtos\ProposedRule;
 use App\Shell\Policies\ProcessAdministrationPolicy;
 
 /**

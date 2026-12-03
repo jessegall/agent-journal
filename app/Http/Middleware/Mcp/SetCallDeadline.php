@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Mcp;
 
-use App\Mcp\Data\JsonRpcIdData;
+use App\Mcp\Dtos\JsonRpcId;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Exceptions\AgentContextMissing;
 use App\States\Engine\Enums\RefusalCode;
@@ -54,7 +54,7 @@ final readonly class SetCallDeadline
     {
         return new JsonResponse([
             'jsonrpc' => '2.0',
-            'id' => JsonRpcIdData::idIn($request->getContent()),
+            'id' => JsonRpcId::idIn($request->getContent()),
             'error' => [
                 'code' => self::SERVER_ERROR,
                 'message' => 'The call reached the journal after its deadline and was not run; send it again.',

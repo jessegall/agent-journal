@@ -8,7 +8,7 @@ use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\CompoundParts;
-use App\Processes\Grammar\Data\SourceRange;
+use App\Processes\Grammar\Dtos\SourceRange;
 
 /**
  * Steps past the ) or } that closes a subshell or group; a missing one makes the line invalid.

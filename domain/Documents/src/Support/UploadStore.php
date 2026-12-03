@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Support;
 
 use App\Bus\Contracts\CommandTransaction;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Sessions\Contracts\SessionProvenance;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Enums\UploadType;

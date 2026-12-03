@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes\Commands\OpenInbox;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Inboxes\Data\InboxMembers;
+use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\InboxAccess;
 use App\Inboxes\InboxAddresses;
 

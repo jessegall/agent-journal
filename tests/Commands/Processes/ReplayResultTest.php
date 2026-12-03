@@ -6,7 +6,7 @@ namespace Tests\Commands\Processes;
 
 use App\Processes\Commands\AssessPartOutput\AssessPartOutputCommand;
 use App\Processes\Commands\ReplayResult\ReplayResultCommand;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\RunMode;
 use App\Processes\Exceptions\ReplayRefused;
 use App\Processes\Models\OutputAssessment;

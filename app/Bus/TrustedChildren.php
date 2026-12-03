@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Data\TrustedChild;
-use App\Bus\Data\TrustedChildEdge;
+use App\Bus\Dtos\TrustedChild;
+use App\Bus\Dtos\TrustedChildEdge;
 use App\Bus\Exceptions\TrustedChildInvalid;
 use App\Support\CommandRegistry;
 

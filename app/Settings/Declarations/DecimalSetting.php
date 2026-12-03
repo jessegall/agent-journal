@@ -7,7 +7,7 @@ namespace App\Settings\Declarations;
 use App\Settings\Contracts\CatalogueConstraints;
 use App\Settings\Contracts\CatalogueValue;
 use App\Settings\Contracts\Setting;
-use App\Settings\Data\Decimal;
+use App\Settings\Dtos\Decimal;
 use App\Settings\Data\DecimalConstraintsData;
 use App\Settings\Data\DecimalValueData;
 use App\Settings\Enums\SettingType;

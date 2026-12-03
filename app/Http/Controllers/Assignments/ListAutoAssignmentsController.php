@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Assignments;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\Contracts\AutoAssignmentRepository;
-use App\Assignments\Data\AutoAssignmentPageData;
+use App\Assignments\Dtos\AutoAssignmentPage;
 use App\Http\Requests\Assignments\ListAutoAssignmentsRequest;
 use Illuminate\Http\JsonResponse;
 
@@ -25,6 +25,6 @@ final readonly class ListAutoAssignmentsController
         $actor = $request->actor();
         $access->assertCanRead($actors->actor(), $actor);
 
-        return new JsonResponse(AutoAssignmentPageData::of($assignments->listFor($actor, $request->page())));
+        return new JsonResponse(AutoAssignmentPage::of($assignments->listFor($actor, $request->page())));
     }
 }

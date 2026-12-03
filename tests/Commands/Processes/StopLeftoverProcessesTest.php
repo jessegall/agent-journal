@@ -6,7 +6,7 @@ namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\StopLeftoverProcesses\StopLeftoverProcessesCommand;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\PartKey;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;

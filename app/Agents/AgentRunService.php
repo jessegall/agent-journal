@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Models\AgentSession;
-use App\Docker\Data\Container;
+use App\Docker\Dtos\Container;
 use App\Drivers\AgentContainerService;
-use App\Drivers\Data\AgentRun;
+use App\Drivers\Dtos\AgentRun;
 use App\Drivers\DriverService;
 use App\Projects\Project\ProjectService;
 use App\Sessions\Models\SessionTurn;

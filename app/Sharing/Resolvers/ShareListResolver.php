@@ -7,7 +7,7 @@ namespace App\Sharing\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\ShareListRequest;
 use App\Http\View\Sharing\ShareList;
-use App\Sharing\Data\ShareRowData;
+use App\Sharing\Resources\ShareRowData;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
 

@@ -8,7 +8,7 @@ use App\Processes\Enums\CaptureStatus;
 use App\Processes\Models\OutputChunk;
 use App\Processes\Models\PartRun;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use Illuminate\Support\Collection;
 

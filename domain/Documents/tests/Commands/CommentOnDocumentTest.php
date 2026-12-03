@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Commands;
 
-use App\Access\Data\OwnerAuthority;
+use App\Access\Dtos\OwnerAuthority;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\Models\Agent;
@@ -13,7 +13,7 @@ use App\Records\Contracts\RecordRepository;
 use App\Support\IdListPage;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
-use App\Support\Text\Data\TextRange;
+use App\Support\Text\Dtos\TextRange;
 use App\Support\Text\Exceptions\AnchorMismatch;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;

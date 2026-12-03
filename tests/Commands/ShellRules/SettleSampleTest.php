@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\ShellRules;
 
-use App\Processes\Data\CapturedChunk;
-use App\Processes\Data\PartEnd;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\CapturedChunk;
+use App\Processes\Dtos\PartEnd;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;

@@ -6,7 +6,7 @@ namespace App\Skills\Conditions;
 
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Contracts\SkillConditionEvaluator;
-use App\Skills\Data\ConditionResult;
+use App\Skills\Dtos\ConditionResult;
 use App\Skills\Data\SkillContext;
 use App\Support\Reads\ReadOnlyStretch;
 use Illuminate\Contracts\Debug\ExceptionHandler;

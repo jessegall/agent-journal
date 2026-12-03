@@ -17,7 +17,7 @@ use App\Accounts\Data\AccountUsageWindowData;
 use App\Accounts\Data\DriverMethodsData;
 use App\Accounts\Data\EligibleAccountData;
 use App\Accounts\Data\EligibleAccountsData;
-use App\Accounts\Data\SignInAttemptData;
+use App\Accounts\Resources\SignInAttemptData;
 use App\Accounts\Data\SignInMethodData;
 use App\Accounts\Data\SignInReceiptData;
 use App\Accounts\Data\SignInReceiptInput;

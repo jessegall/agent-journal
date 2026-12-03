@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Contracts\RunningTools as RunningToolsContract;
-use App\Agents\Data\ToolLine;
+use App\Agents\Dtos\ToolLine;
 use App\Agents\Models\AgentRunningTool;
 use App\States\Data\StackTarget;
 

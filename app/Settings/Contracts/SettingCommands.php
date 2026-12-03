@@ -14,7 +14,7 @@ use App\Settings\Commands\SetIntegerChoice\SetIntegerChoiceCommand;
 use App\Settings\Commands\SetIntegerSetting\SetIntegerSettingCommand;
 use App\Settings\Commands\SetStringChoice\SetStringChoiceCommand;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\Data\Decimal;
+use App\Settings\Dtos\Decimal;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;

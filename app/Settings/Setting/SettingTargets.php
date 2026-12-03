@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Settings\Setting;
 
 use App\Settings\Contracts\Setting;
-use App\Settings\Data\GroupReference;
-use App\Settings\Data\SettingReference;
+use App\Settings\Dtos\GroupReference;
+use App\Settings\Dtos\SettingReference;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Enums\SettingType;
 use App\Settings\Exceptions\SettingsAccessRefused;

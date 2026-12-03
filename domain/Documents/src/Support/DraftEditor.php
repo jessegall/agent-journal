@@ -6,7 +6,7 @@ namespace Domain\Documents\Support;
 
 use Domain\Documents\Concerns\RefusesOtherDrafts;
 use Domain\Documents\Data\DraftReference;
-use Domain\Documents\Data\DraftTarget;
+use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;

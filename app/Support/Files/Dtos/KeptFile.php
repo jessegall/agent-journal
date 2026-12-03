@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Files\Dtos;
+
+use Spatie\LaravelData\Dto;
+
+/**
+ * The bytes of a file kept for repeated reads, with the fingerprint they were read under and, once a read asked for
+ * it, the decoded JSON.
+ */
+final class KeptFile extends Dto
+{
+    /**
+     * @param  array<array-key, mixed>|null  $decoded
+     */
+    public function __construct(
+        public readonly FileStat $stat,
+        public readonly string $bytes,
+        public readonly array|null $decoded,
+    ) {}
+
+    public function size(): int
+    {
+        return strlen($this->bytes);
+    }
+}

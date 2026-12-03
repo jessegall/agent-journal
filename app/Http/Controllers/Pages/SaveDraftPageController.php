@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionAnswers;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
-use App\Profiles\Data\SaveProfileDraftPayload;
+use App\Profiles\Dtos\SaveProfileDraftPayload;
 use Illuminate\Http\RedirectResponse;
 
 /**

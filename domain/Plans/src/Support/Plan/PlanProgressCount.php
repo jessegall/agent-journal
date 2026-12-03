@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Plan;
 
-use Domain\Plans\Data\PlanProgress;
-use Domain\Tasks\Data\TaskProgress;
+use Domain\Plans\Dtos\PlanProgress;
+use Domain\Tasks\Dtos\TaskProgress;
 use Domain\Tasks\Enums\TaskStatus;
 
 /**

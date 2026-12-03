@@ -6,7 +6,7 @@ namespace Domain\Tasks\Support;
 
 use App\Actors\ActorReference;
 use Domain\Tasks\Contracts\TaskWaitRepository;
-use Domain\Tasks\Data\TaskWaitLink;
+use Domain\Tasks\Dtos\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;

@@ -6,6 +6,8 @@ namespace App\Sharing\Data;
 
 use App\Http\Creation\Exceptions\MissingFields;
 use Spatie\LaravelData\Optional;
+use App\Sharing\Resources\RootShareData;
+use App\Sharing\Resources\SavedSharePreviewData;
 
 final class SharePreviewDataFields
 {

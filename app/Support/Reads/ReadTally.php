@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Reads;
 
-use App\Support\Reads\Data\ReadCounts;
+use App\Support\Reads\Dtos\ReadCounts;
 
 /**
  * The running counts of one open measurement.

@@ -9,14 +9,14 @@ use App\Agents\Models\AgentProjectChange;
 use App\Agents\Models\AgentProjectGrant;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One page of agents beside a project, with the page it is and how many there are.
  */
 #[TypeScript]
-final class ProjectAgentList extends Data
+final class ProjectAgentList extends Resource
 {
     /**
      * @param  list<ProjectAgentRow>  $agents

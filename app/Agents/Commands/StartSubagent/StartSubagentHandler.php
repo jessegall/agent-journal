@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartSubagent;
 
-use App\Agents\Data\StartedSubagentData;
+use App\Agents\Resources\StartedSubagentData;
 use App\Agents\Exceptions\SubagentStartRefused;
 use App\Agents\Jobs\OpenSubagentSession;
 use App\Agents\Models\Agent;

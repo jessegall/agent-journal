@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes\Dtos;
+
+use App\Processes\Enums\ResultOutcome;
+use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Dto;
+
+/**
+ * A current result receipt as another domain reads it: the receipt and run ids, the part's operation, its outcome and
+ * when it was published.
+ */
+final class PublishedResult extends Dto
+{
+    public function __construct(
+        public readonly string $receiptId,
+        public readonly string $runId,
+        public readonly string $operation,
+        public readonly ResultOutcome $outcome,
+        public readonly CarbonImmutable $publishedAt,
+    ) {}
+}

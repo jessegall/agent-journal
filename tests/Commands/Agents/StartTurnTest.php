@@ -8,7 +8,7 @@ use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Models\AgentSession;
 use App\Bus\Enums\CommandEntry;
-use App\Sessions\Data\TurnRequest;
+use App\Sessions\Resources\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Models\SessionTurn;

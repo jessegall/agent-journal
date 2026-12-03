@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Models;
 
 use App\Actors\ActorReference;
-use App\Agents\Data\RecordedToolCall;
+use App\Agents\Dtos\RecordedToolCall;
 use App\Agents\Events\AgentToolCallDropped;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;

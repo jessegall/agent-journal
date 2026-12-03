@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use Domain\Chat\Enums\DockOutcome;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * The answer of a dock or an undock, the same over the browser, the journal and MCP: its outcome and, unless nothing
  * was there to act on, the placement.
  */
-final class DockResult extends Dto
+final class DockResult extends Data
 {
     private function __construct(public readonly DockOutcome $outcome, public readonly string|null $placementId) {}
 

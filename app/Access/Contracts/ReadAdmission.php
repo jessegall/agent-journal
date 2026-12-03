@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Access\Data\AccessDecision;
-use App\Shell\Data\AllowedNames;
+use App\Access\Dtos\AccessDecision;
+use App\Shell\Dtos\AllowedNames;
 use App\Support\Reads\Data\ReadRequest;
 
 interface ReadAdmission

@@ -6,7 +6,7 @@ namespace App\Notifications;
 
 use App\Actors\ActorReference;
 use App\Notifications\Contracts\NotificationDelivery as NotificationDeliveryContract;
-use App\Notifications\Data\NotificationTarget;
+use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\NotificationChange;

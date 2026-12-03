@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Skills\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * What a stored skill write saved: the skill's id and number and the revision it appended. Publication is still
  * pending; nothing says an agent has read it.
  */
-final class SkillRevisionResult extends Dto
+final class SkillRevisionResult extends Data
 {
     public function __construct(
         public readonly string $skillId,

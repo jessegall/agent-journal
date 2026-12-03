@@ -7,6 +7,7 @@ namespace Domain\Plans\Data;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Plans\Dtos\PlanCard;
 
 /**
  * The selected plan in the resolver: its card, which carries the start when it is offered, its whole brief, whether it

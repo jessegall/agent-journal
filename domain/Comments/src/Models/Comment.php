@@ -10,7 +10,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Contracts\Shareable;
-use App\Records\Data\ShareRelationSet;
+use App\Records\Dtos\ShareRelationSet;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\RecordIdentity;

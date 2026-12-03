@@ -6,7 +6,7 @@ namespace Tests\Unit\Sharing;
 
 use App\Http\Responses\Sharing\SharingAssets;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use Carbon\CarbonImmutable;
 use Tests\Commands\Sharing\SharingTestCase;

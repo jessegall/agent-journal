@@ -6,7 +6,7 @@ namespace Tests\Machinery\Agents;
 
 use App\Actors\ActorReference;
 use App\Agents\AgentToolCallLogService;
-use App\Agents\Data\RecordedToolCall;
+use App\Agents\Dtos\RecordedToolCall;
 use App\Agents\Models\AgentToolCall;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

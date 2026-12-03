@@ -7,7 +7,7 @@ namespace Domain\Comments\Models;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
-use App\Records\Data\ReadOrder;
+use App\Records\Dtos\ReadOrder;
 use App\Records\Enums\TextAnchorType;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Exceptions\IncompleteTextAnchor;

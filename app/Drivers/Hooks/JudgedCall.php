@@ -10,7 +10,7 @@ use App\Agents\Inputs\ToolFinished;
 use App\Drivers\Contracts\DriverCall;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\States\HookAnswer;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Dtos\HookIdentity;
 use App\Support\Inputs\Data\ToolResult;
 use Closure;
 

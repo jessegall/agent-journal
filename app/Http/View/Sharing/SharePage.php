@@ -7,7 +7,7 @@ namespace App\Http\View\Sharing;
 use App\Http\Pages\Attributes\Resolver;
 use App\Sharing\Data\ShareAuditData;
 use App\Sharing\Data\ShareControlsPartData;
-use App\Sharing\Data\ShareRuntimeData;
+use App\Sharing\Resources\ShareRuntimeData;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Resolvers\ShareAuditResolver;
 use App\Sharing\Resolvers\ShareControlsResolver;

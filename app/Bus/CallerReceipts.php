@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Contracts\CallerReceipts as CallerReceiptsContract;
-use App\Bus\Data\ReceiptAnswer;
+use App\Bus\Dtos\ReceiptAnswer;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCallers;
 

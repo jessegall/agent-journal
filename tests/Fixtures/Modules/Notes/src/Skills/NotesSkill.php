@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Modules\Notes\Skills;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Data\SkillSections;
+use App\Skills\Dtos\SkillSections;
 use App\Skills\Data\SkillSection;
 
 /**

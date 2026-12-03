@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Search;
 
 use App\Search\Contracts\SearchProvider;
-use App\Search\Data\RefreshCandidates;
-use App\Search\Data\SearchBatch;
-use App\Search\Data\SearchQuery;
+use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\SearchBatch;
+use App\Search\Dtos\SearchQuery;
 use Closure;
 
 /**

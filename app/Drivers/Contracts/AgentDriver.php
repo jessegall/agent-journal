@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Contracts;
 
 use App\Docker\Contracts\DockerImage;
-use App\Drivers\Data\AgentRun;
+use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
 

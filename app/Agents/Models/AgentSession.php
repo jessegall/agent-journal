@@ -9,7 +9,7 @@ use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\StartProfilePin;
 use App\Records\Contracts\ReadableModel;
-use App\Sessions\Data\SubagentJobBinding;
+use App\Sessions\Dtos\SubagentJobBinding;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentSessionEnded;

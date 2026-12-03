@@ -6,13 +6,13 @@ namespace Domain\Tasks\Data;
 
 use Domain\Tasks\Enums\TaskStatus;
 use PhpOption\Option;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * Who works on a task now, apart from who holds it: the actor and its label (null when the caller may not see that
  * agent's name), the run, how that run stands, and whether it runs now: a started current run with a live claim.
  */
-final class TaskExecution extends Dto
+final class TaskExecution extends Data
 {
     /**
      * @param  Option<string>  $focusedBy  the name of the agent whose focus the task is in

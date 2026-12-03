@@ -10,10 +10,10 @@ declare(strict_types=1);
  *   php tools/processes/analyse-shell-lines.php < input.jsonl > results.jsonl
  */
 
-use App\Access\Data\ShellNode;
+use App\Access\Dtos\ShellNode;
 use App\Bus\Contracts\CommandClassifier;
 use App\Processes\Contracts\AliasReader;
-use App\Processes\Data\ExecutionContext;
+use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Enums\ParseOutcome;
 use App\Support\Syntax\TreeParser;

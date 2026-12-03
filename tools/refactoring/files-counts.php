@@ -12,8 +12,8 @@ declare(strict_types=1);
 
 use App\Support\Files;
 use App\Support\Files\ClosedFolders;
-use App\Support\Files\Data\Depth;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\Depth;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use App\Support\Files\Exceptions\DepthTooDeep;
 use App\Support\Files\FileContents;

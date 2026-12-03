@@ -10,7 +10,7 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\States\Engine\Enums\RefusalCode;
-use App\Support\Time\Data\TimingVerdict;
+use App\Support\Time\Dtos\TimingVerdict;
 use RuntimeException;
 
 /**

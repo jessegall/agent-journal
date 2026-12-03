@@ -12,7 +12,7 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
 use App\Projects\Contracts\ProjectCommand;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use Domain\Questions\Enums\QuestionType;
 use Spatie\LaravelData\Attributes\Validation\Required;
 

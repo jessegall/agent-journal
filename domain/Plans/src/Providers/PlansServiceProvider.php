@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
-use App\Access\Data\ReadEntitlement;
+use App\Access\Dtos\ReadEntitlement;
 use App\Records\Contracts\RecordHolderLabel;
 use App\Records\Contracts\RecordSummaries;
 use App\Support\ProjectCode;

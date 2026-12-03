@@ -9,7 +9,7 @@ use App\Processes\Exceptions\FileExists;
 use App\Skills\Navigation\Exceptions\FolderClosed;
 use App\Skills\Navigation\Exceptions\LinkLeavesPlace;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\Place;
 use Carbon\CarbonImmutable;

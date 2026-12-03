@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Enums;
 
 use App\Processes\Enums\Tone;
-use App\Records\Data\RecordStanding;
+use App\Records\Dtos\RecordStanding;
 
 /**
  * Where a task stands: open until an agent starts it, then started, blocked, finished or cancelled.

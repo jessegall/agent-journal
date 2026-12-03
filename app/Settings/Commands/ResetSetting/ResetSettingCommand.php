@@ -7,7 +7,7 @@ namespace App\Settings\Commands\ResetSetting;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Settings\Data\SettingReference;
+use App\Settings\Dtos\SettingReference;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Policies\SettingPolicy;
 

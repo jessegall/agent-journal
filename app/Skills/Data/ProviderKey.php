@@ -6,12 +6,12 @@ namespace App\Skills\Data;
 
 use App\Skills\Exceptions\ProviderKeyInvalid;
 use App\Support\Text\StableKey;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * The stable name of the provider family a driver runs on, such as anthropic or openai; never an account.
  */
-final class ProviderKey extends Dto
+final class ProviderKey extends Data
 {
     private function __construct(
         public readonly string $key,

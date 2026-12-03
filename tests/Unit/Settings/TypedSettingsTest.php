@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Settings;
 
 use App\Settings\ChoiceOptions;
-use App\Settings\Data\Choice;
-use App\Settings\Data\Decimal;
+use App\Settings\Dtos\Choice;
+use App\Settings\Dtos\Decimal;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;

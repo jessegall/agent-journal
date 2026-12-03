@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\EndNestedSubagents;
 
-use App\Agents\Data\SubagentOutcome;
+use App\Agents\Dtos\SubagentOutcome;
 use App\Agents\SubagentDrainService;
 use App\Bus\Contracts\CommandHandler;
 

@@ -9,7 +9,7 @@ use App\Skills\Conditions\Conditions;
 use App\Skills\Data\ProviderKey;
 use App\Skills\Data\SkillAvailability;
 use App\Skills\Data\SkillContext;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Data\SkillSection;
 use App\Skills\Data\StartProfile;
 use App\Skills\Enums\ConditionOutcome;

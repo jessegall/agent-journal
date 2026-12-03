@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReadOutputTail;
 
-use App\Agents\Data\EvidenceRange;
+use App\Agents\Dtos\EvidenceRange;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Data\OutputTail;
 use App\Processes\Models\PartRun;

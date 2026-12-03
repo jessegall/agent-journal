@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Bus;
 
-use App\Bus\Data\TransactionOptions;
+use App\Bus\Dtos\TransactionOptions;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\Transaction;
 use App\Support\StackOperationDeadline;

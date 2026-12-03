@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
-use App\Http\Data\Redirect;
+use App\Http\Dtos\Redirect;
 use App\Processes\Grammar\Pipes\ParseRedirectSubstitutions;
 use App\Processes\Grammar\Pipes\ParseRedirectTarget;
 use App\Processes\Grammar\Unparsed\UnparsedRedirect;

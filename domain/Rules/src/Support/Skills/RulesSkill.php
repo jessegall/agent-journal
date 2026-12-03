@@ -7,7 +7,7 @@ namespace Domain\Rules\Support\Skills;
 use App\Skills\Conditions\Conditions;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Data\SkillSections;
+use App\Skills\Dtos\SkillSections;
 
 /**
  * The Rules domain's skill, written in resources/skills/rules.md.

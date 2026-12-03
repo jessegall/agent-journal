@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Access\Contracts\AuthoritySource;
-use App\Access\Data\InboxMemberAuthority;
-use App\Access\Data\OwnerAuthority;
+use App\Access\Dtos\InboxMemberAuthority;
+use App\Access\Dtos\OwnerAuthority;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTexts;

@@ -13,7 +13,7 @@ use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
 use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanRepository;
-use Domain\Plans\Data\AssignedPlanFilters;
+use Domain\Plans\Dtos\AssignedPlanFilters;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Enums\PlanStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

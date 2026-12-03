@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Contracts;
 
 use App\Support\RecordIdentity;
-use Domain\Tasks\Data\TaskAssignmentCompletion;
+use Domain\Tasks\Dtos\TaskAssignmentCompletion;
 use Domain\Tasks\Exceptions\TaskMissing;
 
 /**

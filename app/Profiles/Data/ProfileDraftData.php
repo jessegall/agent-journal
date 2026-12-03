@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Data;
 
 use App\Profiles\Data\Flows\FlowGraphData;
-use App\Scripts\Data\ScriptCheck;
+use App\Scripts\Dtos\ScriptCheck;
 use App\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

@@ -6,7 +6,7 @@ namespace App\Shell;
 
 use App\Actors\ActorReference;
 use App\Projects\Models\Project;
-use App\Shell\Data\ProposedRule;
+use App\Shell\Dtos\ProposedRule;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;

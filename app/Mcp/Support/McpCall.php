@@ -7,7 +7,7 @@ namespace App\Mcp\Support;
 use App\Actors\ActorReference;
 use App\Agents\AgentContext;
 use App\Agents\AgentToolCallLogService;
-use App\Agents\Data\RecordedToolCall;
+use App\Agents\Dtos\RecordedToolCall;
 use App\Agents\Models\AgentToolCall;
 use App\Bus\Contracts\Refusals\RefusalMapper;
 use App\Mcp\Contracts\McpCall as McpCallContract;

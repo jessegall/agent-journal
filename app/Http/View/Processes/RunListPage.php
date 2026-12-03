@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\View\Processes;
 
 use App\Http\Pages\Attributes\Resolver;
-use App\Processes\Data\RunRowData;
+use App\Processes\Resources\RunRowData;
 use App\Processes\Resolvers\OwnRunsResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

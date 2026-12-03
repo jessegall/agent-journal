@@ -7,6 +7,7 @@ namespace App\Skills\Data;
 use App\Skills\Support\Reads\Contracts\MarkdownParts;
 use App\Skills\Support\Reads\Data\MarkdownPart;
 use Spatie\LaravelData\Data;
+use App\Skills\Dtos\SkillOwner;
 
 /**
  * One section of a skill: a stable key, its heading, and its Markdown written inline or taken from a Markdown part.

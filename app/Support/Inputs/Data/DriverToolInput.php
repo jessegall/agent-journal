@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Support\Inputs\Data;
 
 use App\Agents\Exceptions\UnreadablePayload;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * The tool arguments a driver sent, kept whole so a rewrite changes only the command.
  */
-final class DriverToolInput extends Dto
+final class DriverToolInput extends Data
 {
     /**
      * @param  array<string, mixed>  $arguments

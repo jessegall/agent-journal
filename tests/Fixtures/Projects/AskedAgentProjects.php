@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Projects;
 
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 
 /**
  * The agent projects of the journal, keeping the id of each agent whose project the selection was pinned to.

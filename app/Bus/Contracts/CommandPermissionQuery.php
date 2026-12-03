@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Contracts;
 
 use App\Actors\ActorReference;
-use App\Shell\Data\ShellPermissions;
+use App\Shell\Dtos\ShellPermissions;
 
 /**
  * What the current session, or a given actor, may run.

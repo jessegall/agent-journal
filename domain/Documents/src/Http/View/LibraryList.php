@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\View;
 
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectRowLabel;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;

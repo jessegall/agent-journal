@@ -6,13 +6,16 @@ namespace App\Search\Data;
 
 use App\Search\Enums\ScoreTier;
 use App\Support\RecordIdentity;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
+use App\Search\Dtos\DeclaredSearchable;
+use App\Search\Dtos\HitIdentity;
+use App\Search\Dtos\SearchResult;
 
 /**
  * One hit as the search shows it: the source's key and label, the title and excerpt, the record, the tier and the
  * read that opens it, checked for this reader when it was emitted.
  */
-final class EmittedHit extends Dto
+final class EmittedHit extends Data
 {
     public function __construct(
         public readonly string $sourceKey,

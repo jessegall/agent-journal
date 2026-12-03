@@ -6,8 +6,8 @@ namespace App\Processes\Models;
 
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Processes\Data\PublishedResult;
-use App\Processes\Data\VerifiedOutput;
+use App\Processes\Dtos\PublishedResult;
+use App\Processes\Dtos\VerifiedOutput;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Events\ResultReceiptSuperseded;
 use App\Projects\Contracts\ProjectOwned;

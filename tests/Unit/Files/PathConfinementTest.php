@@ -7,7 +7,7 @@ namespace Tests\Unit\Files;
 use App\Skills\Navigation\Exceptions\FolderClosed;
 use App\Skills\Navigation\Exceptions\LinkLeavesPlace;
 use App\Skills\Navigation\Exceptions\LinkLoop;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use App\Support\Files\Exceptions\FileMissing;
 use App\Support\Files\PathConfinement;

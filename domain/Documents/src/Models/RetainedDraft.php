@@ -11,7 +11,7 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
-use Domain\Documents\Data\RetainedDraftView;
+use Domain\Documents\Dtos\RetainedDraftView;
 use Domain\Documents\Events\DraftKept;
 use Domain\Documents\Exceptions\RecordImmutable;
 use Domain\Documents\Support\DraftText;

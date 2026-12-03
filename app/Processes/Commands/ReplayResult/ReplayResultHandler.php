@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\ReplayResult;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Data\ApprovedPair;
+use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunMode;
 use App\Processes\Exceptions\ReplayRefused;

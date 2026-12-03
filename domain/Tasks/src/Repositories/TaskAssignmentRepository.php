@@ -7,7 +7,7 @@ namespace Domain\Tasks\Repositories;
 use App\Actors\Contracts\CurrentActor;
 use App\Support\RecordIdentity;
 use Domain\Tasks\Contracts\TaskAssignmentRepository as TaskAssignmentResolverContract;
-use Domain\Tasks\Data\TaskAssignmentCompletion;
+use Domain\Tasks\Dtos\TaskAssignmentCompletion;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Data\CommandTransactionRun;
+use App\Bus\Dtos\CommandTransactionRun;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Exceptions\ExplicitTransactionInCommand;
 use Closure;

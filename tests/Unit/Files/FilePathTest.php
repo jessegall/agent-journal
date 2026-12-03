@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Files;
 
 use App\Skills\Navigation\Exceptions\FilePathInvalid;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

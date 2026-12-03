@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills;
 
 use App\Skills\Contracts\Skill;
-use App\Skills\Data\SkillOwner;
+use App\Skills\Dtos\SkillOwner;
 use App\Support\ProjectCode;
 
 /**

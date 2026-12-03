@@ -9,7 +9,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProjectChange;
 use App\Agents\Models\AgentProjectGrant;
 use App\Projects\Enums\WorkspaceMode;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * project.
  */
 #[TypeScript]
-final class ProjectAgentRow extends Data
+final class ProjectAgentRow extends Resource
 {
     public function __construct(
         public readonly string $id,

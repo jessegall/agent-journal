@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Syntax;
 
 use App\Processes\Enums\ShellDialect;
-use App\Processes\Grammar\Data\SourceRange;
-use App\Processes\Grammar\Data\WordSegment;
+use App\Processes\Grammar\Dtos\SourceRange;
+use App\Processes\Grammar\Dtos\WordSegment;
 use App\Processes\Grammar\Exceptions\ShellLineUnreadable;
 use App\Shell\Enums\WordSegmentType;
 

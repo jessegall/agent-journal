@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Data;
 
 use App\Agents\Data\AgentText;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * Where and why a line did not read as a complete tree: a byte position and a reason in plain words.
  */
-final class TreeDiagnostic extends Dto
+final class TreeDiagnostic extends Data
 {
     public function __construct(
         public readonly int $position,

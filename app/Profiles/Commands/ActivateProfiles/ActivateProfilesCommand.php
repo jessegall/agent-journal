@@ -7,7 +7,7 @@ namespace App\Profiles\Commands\ActivateProfiles;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Profiles\Data\DraftExpectations;
+use App\Profiles\Dtos\DraftExpectations;
 use App\Profiles\Data\ProfileActivation;
 use App\Profiles\Policies\ProfileAdministrationPolicy;
 use App\Profiles\ProfileProposal;

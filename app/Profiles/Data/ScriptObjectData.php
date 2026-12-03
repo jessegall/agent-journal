@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
-use App\Scripts\Data\ObjectDefinition;
+use App\Scripts\Dtos\ObjectDefinition;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use App\Profiles\Dtos\ObjectMember;
 
 /**
  * One object a script can read, with its boolean members and the read each one needs, and whether it is available.

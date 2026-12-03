@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Records\Reads\Contracts;
 
 use App\Support\Reads\Exceptions\TextVersionUnavailable;
-use App\Support\Text\Data\TextVersion;
+use App\Support\Text\Dtos\TextVersion;
 
 /**
  * A record whose text can be read in versions, so a comment or a reader can point at an exact place in one version.

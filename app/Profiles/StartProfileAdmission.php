@@ -6,7 +6,7 @@ namespace App\Profiles;
 
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Contracts\StartProfileAdmission as StartProfileAdmissionContract;
-use App\Access\Data\StartProfileAuthority;
+use App\Access\Dtos\StartProfileAuthority;
 use App\Agents\Exceptions\CredentialRefused;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileMissing;

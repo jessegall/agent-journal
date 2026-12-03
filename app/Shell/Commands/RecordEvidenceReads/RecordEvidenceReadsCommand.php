@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\RecordEvidenceReads;
 
-use App\Agents\Data\EvidenceRange;
+use App\Agents\Dtos\EvidenceRange;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;

@@ -10,6 +10,7 @@ use Domain\Tasks\Enums\TaskWaitTargetType;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Tasks\Dtos\TaskWaitLink;
 
 /**
  * The other task of one wait as the task reader lists it: a task with its number, title and state; a removed task,

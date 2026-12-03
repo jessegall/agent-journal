@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reminders;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Domains\Domain;
 use App\Http\Navigation\Contracts\NavigationProvider;

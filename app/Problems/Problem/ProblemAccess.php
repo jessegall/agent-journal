@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Problems\Problem;
 
 use App\Access\Contracts\JournalAdmission;
-use App\Access\Data\InboxMemberAuthority;
+use App\Access\Dtos\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
 
 /**

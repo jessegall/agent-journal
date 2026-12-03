@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\States\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * How many tool uses an agent may make after it was shown a message before it must answer it.
  */
-final class AnswerBudget extends Dto
+final class AnswerBudget extends Data
 {
     public function __construct(public readonly int $toolUses = 5) {}
 

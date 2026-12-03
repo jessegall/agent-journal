@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Contracts;
 
-use App\Sessions\Data\StartPolicy;
+use App\Sessions\Dtos\StartPolicy;
 
 /**
  * The policy a session was started under, as it was frozen then.

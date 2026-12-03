@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Projects\Contracts\ProjectCommand;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Support\Validation\OneLine;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;

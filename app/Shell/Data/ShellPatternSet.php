@@ -7,6 +7,7 @@ namespace App\Shell\Data;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use App\Shell\Dtos\ShellPattern;
 
 /**
  * A set of exact command patterns.

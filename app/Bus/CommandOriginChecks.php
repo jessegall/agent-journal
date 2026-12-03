@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Contracts\Command;
-use App\Bus\Data\GuardedReply;
+use App\Bus\Dtos\GuardedReply;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 

@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use Illuminate\Contracts\Console\Kernel;
 use Tools\ModelDocs\ScopeStubs;

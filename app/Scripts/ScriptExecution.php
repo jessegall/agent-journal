@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Scripts;
 
 use App\Access\Data\AccessPolicy;
-use App\Access\Data\Operation;
+use App\Access\Dtos\Operation;
 use App\Access\Data\ResourceRequest;
 use App\Actors\Contracts\AgentTexts;
 use App\Scripts\Contracts\ScriptExecution as ScriptExecutionContract;
 use App\Scripts\Data\BooleanOperand;
 use App\Scripts\Data\NamedCommand;
-use App\Scripts\Data\ObjectRead;
-use App\Scripts\Data\ScriptContext;
-use App\States\Engine\Data\StepOutcome;
+use App\Scripts\Dtos\ObjectRead;
+use App\Scripts\Dtos\ScriptContext;
+use App\States\Engine\Dtos\StepOutcome;
 
 /**
  * Takes one step of a profile run: a condition is read through the run's objects, a command waits for the host to

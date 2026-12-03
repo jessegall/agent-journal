@@ -6,8 +6,8 @@ namespace Tests\Support\Seeding;
 
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
-use App\Skills\Data\SkillDraft;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillDraft;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
 

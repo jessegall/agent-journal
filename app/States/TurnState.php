@@ -9,7 +9,7 @@ use App\Agents\Commands\MarkSubagentOriginsDelivered\MarkSubagentOriginsDelivere
 use App\Agents\Commands\QueueTurn\QueueTurnCommand;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Sessions\Contracts\SessionFact;
-use App\Sessions\Data\TurnRequest;
+use App\Sessions\Resources\TurnRequest;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\TurnWorkArrived;

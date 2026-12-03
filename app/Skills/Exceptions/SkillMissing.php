@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Skills\Exceptions;
 
 use App\Sharing\Contracts\Refusals\CodedRefusal;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillKey;
 use App\States\Engine\Enums\RefusalCode;
 use RuntimeException;
 

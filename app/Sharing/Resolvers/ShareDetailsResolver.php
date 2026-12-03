@@ -7,7 +7,7 @@ namespace App\Sharing\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Http\Requests\Sharing\ShareRequest;
 use App\Http\View\Sharing\ShareDetailsView;
-use App\Sharing\Data\ShareMemberData;
+use App\Sharing\Resources\ShareMemberData;
 use App\Sharing\Models\ShareMember;
 
 /**

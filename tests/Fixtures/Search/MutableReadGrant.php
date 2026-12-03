@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Search;
 
 use App\Access\Contracts\ReadGrant;
 use App\Access\Exceptions\ReadGrantRefused;
-use App\Shell\Data\AllowedNames;
+use App\Shell\Dtos\AllowedNames;
 use App\Support\Reads\Data\ReadRequest;
 
 /**

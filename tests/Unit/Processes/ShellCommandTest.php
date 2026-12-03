@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Agents\Data\CommandPart;
-use App\Processes\Data\ShellCommand;
+use App\Agents\Dtos\CommandPart;
+use App\Processes\Dtos\ShellCommand;
 use App\Processes\Enums\PartJoin;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Enums\ParseOutcome;

@@ -7,7 +7,7 @@ namespace Tests\Machinery\Problems;
 use App\Actors\ActorReference;
 use App\Problems\Data\ProblemObservation;
 use App\Problems\Data\ProblemSubject;
-use App\Problems\Data\ProblemTransition;
+use App\Problems\Dtos\ProblemTransition;
 use App\Problems\Enums\ProblemReason;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemStatus;

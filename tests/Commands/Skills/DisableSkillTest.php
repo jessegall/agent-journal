@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Skills;
 
 use App\Skills\Commands\DisableSkill\DisableSkillCommand;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Exceptions\SkillAlwaysOn;
 use App\Skills\Exceptions\SkillMissing;
 use App\Skills\Models\DisabledSkill;

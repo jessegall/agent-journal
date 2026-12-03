@@ -9,8 +9,8 @@ use App\Actors\Contracts\CurrentActor;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Contracts\TaskWaitRepository as TaskWaitResolverContract;
-use Domain\Tasks\Data\TaskWaitLink;
-use Domain\Tasks\Data\TaskWaits;
+use Domain\Tasks\Dtos\TaskWaitLink;
+use Domain\Tasks\Dtos\TaskWaits;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
 

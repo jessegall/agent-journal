@@ -6,8 +6,8 @@ namespace Tests\Unit\Projects;
 
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
-use App\Projects\Data\ProjectOwner;
-use App\Projects\Data\ProjectSelection;
+use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Exceptions\ProjectNotChosen;
 use App\Projects\ProjectDestination;
 use PhpOption\None;

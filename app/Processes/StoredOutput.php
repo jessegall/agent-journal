@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Processes\Contracts\StoredOutput as StoredOutputContract;
-use App\Processes\Data\OutputFrame;
+use App\Processes\Dtos\OutputFrame;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\OutputChunk;
 use App\Processes\Models\PartRun;

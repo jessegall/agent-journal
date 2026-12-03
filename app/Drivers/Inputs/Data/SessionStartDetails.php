@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Drivers\Inputs\Data;
 
 use App\Drivers\Hooks\Enums\ContextStartType;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
-final class SessionStartDetails extends Dto
+final class SessionStartDetails extends Data
 {
     public function __construct(
         public readonly string $vendorSessionId,

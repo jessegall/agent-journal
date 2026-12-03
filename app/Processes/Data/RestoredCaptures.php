@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Processes\Data;
 
 use App\Processes\Enums\CaptureStatus;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
+use App\Processes\Dtos\PartCapture;
 
 /**
  * What checking a run's restored output answers: the capture state of each of its parts.
  */
-final class RestoredCaptures extends Dto
+final class RestoredCaptures extends Data
 {
     /**
      * @param  list<PartCapture>  $parts

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Repositories;
 
 use App\Profiles\Data\ProfileKey;
-use App\Profiles\Data\ProfileScript;
+use App\Profiles\Dtos\ProfileScript;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;

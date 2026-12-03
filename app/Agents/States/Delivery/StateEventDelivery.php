@@ -14,7 +14,7 @@ use App\Agents\States\EventDelivery\StateEventResult;
 use App\Agents\States\EventDelivery\StateEventResults;
 use App\Agents\States\EventDelivery\StateEventStacks;
 use App\Bus\Contracts\Command;
-use App\Bus\Data\ListenerRun;
+use App\Bus\Dtos\ListenerRun;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\Exceptions\CommittedFactListenerFailed;

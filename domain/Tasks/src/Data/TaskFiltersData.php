@@ -12,6 +12,7 @@ use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Tasks\Dtos\TaskFilters;
 
 /**
  * The accepted filters of the tasks window as the browser keeps them in its query: search words, the open or the done

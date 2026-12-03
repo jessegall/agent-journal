@@ -11,7 +11,7 @@ use App\Scripts\Contracts\ScriptChecks as ScriptChecksContract;
 use App\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
 use App\Scripts\Contracts\ScriptKeywordRegistry as ScriptKeywordRegistryContract;
 use App\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;
-use App\Scripts\Data\ScriptKeywordDefinition;
+use App\Scripts\Dtos\ScriptKeywordDefinition;
 use App\Scripts\Keywords\CheckKeyword;
 use App\Scripts\Keywords\ConditionalKeyword;
 use App\Scripts\Keywords\RunKeyword;

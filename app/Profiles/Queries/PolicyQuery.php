@@ -12,7 +12,7 @@ use App\Agents\Enums\ExecutionModeType;
 use App\Bus\Contracts\Command;
 use App\Profiles\BuiltInAuthorizations;
 use App\Profiles\Data\HostAccess;
-use App\Profiles\Data\ProfileDefinition;
+use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Data\ProfileProvenance;
 use App\Profiles\Data\ProfileStartPolicy;

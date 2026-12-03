@@ -7,7 +7,7 @@ namespace Tests\Support;
 use App\Agents\Inputs\StopRequested;
 use App\Bus\Command;
 use App\Drivers\Hooks\Enums\AnswerType;
-use App\Drivers\Inputs\Data\StopDetails;
+use App\Drivers\Inputs\Dtos\StopDetails;
 use App\Sessions\States\ProfileState;
 use App\States\Contracts\Events\Event as JournalEvent;
 use App\States\Data\StackTarget;
@@ -17,7 +17,7 @@ use App\States\Decisions\MessageLine;
 use App\States\HookAnswerOrigin;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Dtos\HookIdentity;
 use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Agents\TestStart;
 

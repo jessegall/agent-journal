@@ -8,8 +8,8 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Shell\Data\ProposalReceipt;
-use App\Shell\Data\ProposedRule;
+use App\Shell\Resources\ProposalReceipt;
+use App\Shell\Dtos\ProposedRule;
 
 /**
  * An agent, or a user, proposes a declaration for the command request it opened: the validated rule with its contract,

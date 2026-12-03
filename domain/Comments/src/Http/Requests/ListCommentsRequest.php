@@ -6,7 +6,7 @@ namespace Domain\Comments\Http\Requests;
 
 use App\Http\Requests\RecordTargetRequest;
 use App\Support\IdListPage;
-use App\Support\Reads\Data\PageSize;
+use App\Support\Reads\Dtos\PageSize;
 
 /**
  * A page of one record's comments, after a comment id when reading on.

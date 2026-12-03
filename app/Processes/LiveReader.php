@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Processes\Data\OutputFrame;
+use App\Processes\Dtos\OutputFrame;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ReaderCheckpoint;
 use App\Processes\Enums\OutputStream;

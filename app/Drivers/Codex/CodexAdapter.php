@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Actors\Contracts\AgentTexts;
-use App\Agents\Inputs\Data\FileChanges;
+use App\Agents\Inputs\Dtos\FileChanges;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionEnded;
@@ -27,15 +27,15 @@ use App\Drivers\Hooks\HookPayload;
 use App\Drivers\Hooks\JournalToolCall;
 use App\Drivers\Hooks\JournalTools;
 use App\Drivers\Hooks\JudgedCall;
-use App\Drivers\Inputs\Data\PromptDetails;
-use App\Drivers\Inputs\Data\SessionEndDetails;
-use App\Drivers\Inputs\Data\StopDetails;
+use App\Drivers\Inputs\Dtos\PromptDetails;
+use App\Drivers\Inputs\Dtos\SessionEndDetails;
+use App\Drivers\Inputs\Dtos\StopDetails;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
 use App\States\HookAnswer;
 use App\Support\Files\Enums\FileAccess;
 use App\Support\Inputs\Data\DriverToolInput;
-use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Dtos\HookIdentity;
 
 /**
  * Reads Codex's hook payloads into the journal's inputs and renders its answers as Codex replies. Codex takes a

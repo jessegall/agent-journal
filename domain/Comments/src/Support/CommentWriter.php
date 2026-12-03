@@ -12,7 +12,7 @@ use App\Records\Reads\Contracts\TextContent;
 use App\Support\Exceptions\SubmissionKeyConflict;
 use App\Support\MarkdownText;
 use App\Support\RecordIdentity;
-use App\Support\Text\Data\TextRange;
+use App\Support\Text\Dtos\TextRange;
 use Domain\Comments\Enums\WholeRecord;
 use Domain\Comments\Exceptions\TargetNotCommentable;
 use Domain\Comments\Models\Comment;

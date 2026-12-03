@@ -9,7 +9,7 @@ use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Data\GeneratedSkillData;
 use App\Skills\Data\RefreshResult;
-use App\Skills\Data\SkillEntry;
+use App\Skills\Dtos\SkillEntry;
 use App\Skills\Enums\GenerationStatus;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillDeclarationInvalid;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use Domain\Plans\Data\PhaseHeadingData;
+use Domain\Plans\Resources\PhaseHeadingData;
 use Domain\Plans\Data\PhaseTaskData;
 use Domain\Plans\Data\PhaseTaskPageData;
 use Domain\Plans\Data\PlanOutlineData;
@@ -12,7 +12,7 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Contracts\TaskWaitRepository;
-use Domain\Tasks\Data\TaskSummary;
+use Domain\Tasks\Dtos\TaskSummary;
 use Spatie\LaravelData\Optional;
 
 /**

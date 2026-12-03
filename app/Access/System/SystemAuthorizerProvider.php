@@ -6,7 +6,7 @@ namespace App\Access\System;
 
 use App\Access\Contracts\Authorizer;
 use App\Access\Contracts\AuthorizerProvider;
-use App\Access\Data\TrustedEntryAuthority;
+use App\Access\Dtos\TrustedEntryAuthority;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Access\UnrestrictedAuthorizer;
 use App\Actors\Contracts\Actor;

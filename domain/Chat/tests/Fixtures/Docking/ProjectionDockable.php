@@ -11,7 +11,7 @@ use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\Subtitle;
 use Domain\Chat\Support\Cards\Title;
-use Domain\Chat\Data\DockDefinition;
+use Domain\Chat\Dtos\DockDefinition;
 
 /**
  * A source whose id says what its card is: a large one near the card's byte budget, one with a part that cannot be

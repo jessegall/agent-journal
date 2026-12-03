@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Events;
 
-use App\Http\Data\RunningCommandData;
+use App\Http\Resources\RunningCommandData;
 use App\Http\UserChannel;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;

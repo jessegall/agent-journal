@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Bus\Data\GuardedReply;
+use App\Bus\Dtos\GuardedReply;
 use App\States\Engine\Enums\CommandOriginStatus;
 use Closure;
 

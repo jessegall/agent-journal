@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Models;
 
 use App\Actors\ActorReference;
-use App\Agents\Data\EvidenceRange;
+use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Models\ProcessRun;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Concerns;
 
-use App\Notifications\Data\NotificationLink;
+use App\Notifications\Dtos\NotificationLink;
 use PhpOption\Option;
 
 /**

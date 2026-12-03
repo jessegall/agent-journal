@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts\Contracts;
 
 use App\Profiles\Data\ProfileKey;
-use App\Profiles\Data\ProfileScript;
+use App\Profiles\Dtos\ProfileScript;
 use App\Profiles\Exceptions\ProfileMissing;
 
 /**

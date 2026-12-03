@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\RecordIdentity;
 use App\Support\ShareContentRequest;

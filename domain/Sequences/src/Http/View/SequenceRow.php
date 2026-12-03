@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Sequences\Http\View;
 
 use Domain\Sequences\Models\Sequence;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One sequence in the list: its name, what it is about and how many steps it has.
  */
 #[TypeScript]
-final class SequenceRow extends Data
+final class SequenceRow extends Resource
 {
     public function __construct(
         public readonly string $id,

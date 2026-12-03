@@ -11,7 +11,7 @@ use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Setting\SettingRegistry;
-use App\Settings\Data\SettingReference;
+use App\Settings\Dtos\SettingReference;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\ConnectionInterface;
 use Laravel\Mcp\Server\Attributes\Description;

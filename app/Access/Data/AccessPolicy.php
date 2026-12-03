@@ -13,6 +13,8 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use App\Access\Dtos\AccessDecision;
+use App\Access\Dtos\Operation;
 
 /**
  * What one profile may do on the host: root paths and destinations with the accesses each permits, process ceilings,

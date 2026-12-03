@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Skills;
 
-use App\Skills\Data\SkillOwner;
+use App\Skills\Dtos\SkillOwner;
 use App\Skills\Data\SkillSection;
 use App\Skills\Exceptions\SkillSourceInvalid;
 use App\Skills\MarkdownParts;

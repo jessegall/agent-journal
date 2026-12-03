@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Palette;
 
-use App\Search\Data\DeclaredSearchable;
+use App\Search\Dtos\DeclaredSearchable;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\StopLapsedSubagents\StopLapsedSubagentsCommand;
 use App\Agents\Commands\StopLapsedSubagents\StopLapsedSubagentsHandler;
 use App\Agents\Data\AdmittedSubagentPolicy;
-use App\Agents\Data\SubagentOutcome;
+use App\Agents\Dtos\SubagentOutcome;
 use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Models\Agent;
 use App\Agents\Models\SubagentAssignment;

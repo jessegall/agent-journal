@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Bus\Data\ReceiptAnswer;
+use App\Bus\Dtos\ReceiptAnswer;
 
 /**
  * The current caller's own receipts, read by what a domain knows of its write: the command, the request key and the

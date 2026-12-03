@@ -8,7 +8,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Support\Exceptions\ReadLimitExceeded;
 use App\Support\Exceptions\ReadShapeUnsupported;
 use App\Support\Exceptions\RelationReadUndeclared;
-use App\Support\Reads\Data\PageSize;
+use App\Support\Reads\Dtos\PageSize;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

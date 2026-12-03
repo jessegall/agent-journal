@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Access;
 
-use App\Access\Data\AccessDecision;
-use App\Access\Data\StartProfileAuthority;
+use App\Access\Dtos\AccessDecision;
+use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\Contracts\AgentTexts;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Data\AgentText;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
-use App\Bus\Data\CommandDecision;
-use App\Bus\Data\EffectiveCommand;
+use App\Bus\Dtos\CommandDecision;
+use App\Bus\Dtos\EffectiveCommand;
 use App\Profiles\Enums\AccessRuleType;
 use App\Sessions\Contracts\CurrentSession;
 use App\States\Engine\Enums\RefusalCode;

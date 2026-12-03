@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Search\Stored;
 
-use App\Search\Data\SourcePosition;
+use App\Search\Dtos\SourcePosition;
 use App\Search\SourceProgress;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

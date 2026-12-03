@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Documents\Data;
 
 use Domain\Documents\Enums\AttentionStatus;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * Identifies a report and its state in a read result.
  */
-final class ReportReadCard extends Dto
+final class ReportReadCard extends Data
 {
     public function __construct(
         public readonly int $number,

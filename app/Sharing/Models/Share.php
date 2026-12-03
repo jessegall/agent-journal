@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
 use App\Sharing\Concerns\BelongsToOneRoot;

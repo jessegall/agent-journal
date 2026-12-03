@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Contracts;
 
-use App\Agents\Data\ToolLine;
+use App\Agents\Dtos\ToolLine;
 use App\States\Data\StackTarget;
 
 /**

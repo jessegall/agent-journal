@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Loaders\Settings;
 
 use App\Http\Models\RequestLogEntry;
-use App\Http\Requests\Log\Data\RequestLogEntryData;
+use App\Http\Requests\Log\Resources\RequestLogEntryData;
 use App\Http\Requests\Log\Data\RequestLogEntryInput;
 use App\Http\Requests\Log\RequestMask;
 

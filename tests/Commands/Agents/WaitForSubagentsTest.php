@@ -6,7 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\StopSubagent\StopSubagentCommand;
 use App\Agents\Commands\WaitForSubagents\WaitForSubagentsCommand;
-use App\Agents\Data\SubagentResultData;
+use App\Agents\Resources\SubagentResultData;
 use App\Agents\Data\SubagentResultsData;
 use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Exceptions\SubagentMessageRefused;

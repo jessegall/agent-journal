@@ -14,7 +14,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Files\Data\RelativeWorkspacePath;
+use App\Support\Files\Dtos\RelativeWorkspacePath;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

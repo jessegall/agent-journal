@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Contracts;
 
-use App\Projects\Data\ProjectWorkspace;
+use App\Projects\Dtos\ProjectWorkspace;
 use PhpOption\Option;
 
 /**

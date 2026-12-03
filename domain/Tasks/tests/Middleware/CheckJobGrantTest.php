@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Middleware;
 
 use App\Access\AccessSettings;
 use App\Access\Contracts\ReadAdmission;
-use App\Access\Data\AccessDecision;
+use App\Access\Dtos\AccessDecision;
 use App\Access\ReadGrant;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Data\AgentText;

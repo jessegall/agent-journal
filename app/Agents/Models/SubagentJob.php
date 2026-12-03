@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Models;
 
 use App\Agents\Data\AdmittedSubagentPolicy;
-use App\Agents\Data\SubagentOutcome;
-use App\Agents\Data\SubagentPosition;
+use App\Agents\Dtos\SubagentOutcome;
+use App\Agents\Dtos\SubagentPosition;
 use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Events\SubagentJobAcknowledged;
 use App\Agents\Events\SubagentJobCleanupFinished;

@@ -7,7 +7,7 @@ namespace Domain\Tasks\Repositories\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Projects\Contracts\ProjectOwned;
 use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
-use Domain\Tasks\Data\TaskSummary;
+use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Illuminate\Container\Attributes\Scoped;

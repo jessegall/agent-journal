@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles;
 
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Profiles\Data\PolicyGrant;
 use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileBase;

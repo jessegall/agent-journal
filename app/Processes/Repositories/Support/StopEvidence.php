@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Processes\Repositories\Support;
 
 use App\Processes\Contracts\StopEvidence as StopEvidenceContract;
-use App\Processes\Data\StopCheckResult;
+use App\Processes\Dtos\StopCheckResult;
 use App\Processes\Support\Exceptions\StopCheckMissing;
-use App\Scripts\Data\StopCheckReference;
+use App\Scripts\Dtos\StopCheckReference;
 use App\Sessions\Models\StopCheck;
 
 /**

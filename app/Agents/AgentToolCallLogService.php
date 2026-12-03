@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Actors\ActorReference;
-use App\Agents\Data\RecordedToolCall;
+use App\Agents\Dtos\RecordedToolCall;
 use App\Agents\Models\AgentToolCall;
 
 /**

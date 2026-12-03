@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * Identifies a published document and its revision in a read result.
  */
-final class DocumentReadCard extends Dto
+final class DocumentReadCard extends Data
 {
     public function __construct(
         public readonly int $number,

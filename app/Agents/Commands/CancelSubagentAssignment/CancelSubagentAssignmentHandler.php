@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\CancelSubagentAssignment;
 
-use App\Agents\Data\SubagentOutcome;
+use App\Agents\Dtos\SubagentOutcome;
 use App\Agents\Exceptions\SubagentAssignmentRefused;
 use App\Agents\Models\SubagentAssignment;
 use App\Agents\SubagentDrainService;

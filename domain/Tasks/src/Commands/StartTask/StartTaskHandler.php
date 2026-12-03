@@ -10,7 +10,7 @@ use App\Bus\Contracts\CommandFacts;
 use App\Processes\Contracts\RunClaims;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskWaitRepository;
-use Domain\Tasks\Data\TaskWaitLink;
+use Domain\Tasks\Dtos\TaskWaitLink;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskRunClaimed;
 use Domain\Tasks\Exceptions\TaskRestartRefused;

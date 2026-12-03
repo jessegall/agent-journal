@@ -18,7 +18,7 @@ use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\PassiveState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\WorkHold;
-use App\States\Data\ContextReceipt;
+use App\States\Dtos\ContextReceipt;
 use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\Decision;

@@ -6,11 +6,11 @@ namespace App\Processes;
 
 use App\Agents\Data\AgentText;
 use App\Processes\Contracts\ProgramClassifier as ProgramClassifierContract;
-use App\Processes\Data\ExecutionContext;
-use App\Processes\Data\ProgramIdentity;
-use App\Processes\Data\Word;
-use App\Shell\Data\PartClassification;
-use App\Shell\Data\UnresolvedFact;
+use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Dtos\ProgramIdentity;
+use App\Processes\Dtos\Word;
+use App\Shell\Dtos\PartClassification;
+use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\ShellType;
 use App\Shell\Enums\UnresolvedType;
 

@@ -6,7 +6,7 @@ namespace Tests\Unit\Problems;
 
 use App\Http\InstallationFaults;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\Place;
 use Carbon\CarbonImmutable;

@@ -14,7 +14,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\FrozenGrant;
 use App\Sessions\Data\FrozenWorkspace;
-use App\Sessions\Data\StartPolicy;
+use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Data\StopConditions;
 use App\Sessions\Exceptions\SessionPolicyFrozen;
 use App\Support\Eloquent\Accessor;

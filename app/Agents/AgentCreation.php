@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use App\Agents\Data\NoProject;
+use App\Agents\Dtos\NoProject;
 use App\Agents\Enums\ProjectAccess;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentProjectGrant;
-use App\Projects\Data\ProjectWorkspace;
+use App\Projects\Dtos\ProjectWorkspace;
 
 /**
  * Makes an agent and gives it its workspace: the agent row, a writable grant of the workspace's project and that

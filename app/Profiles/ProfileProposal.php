@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Profiles;
 
 use App\Agents\Enums\ExecutionModeType;
-use App\Profiles\Data\PolicyOverrideData;
+use App\Profiles\Dtos\PolicyOverrideData;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileConfigurationData;
+use App\Profiles\Dtos\ProfileConfiguration;
 use App\Profiles\Data\ProfileKey;
-use App\Profiles\Data\ProposedProfileData;
-use App\Profiles\Data\ProposedStopConditionData;
-use App\Profiles\Data\RefusedGrantData;
+use App\Profiles\Dtos\ProposedProfileData;
+use App\Profiles\Dtos\ProposedStopCondition;
+use App\Profiles\Dtos\RefusedGrantData;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\ProfileProposalRefused;
 use Spatie\LaravelData\Exceptions\CannotCastEnum;
@@ -54,7 +54,7 @@ final readonly class ProfileProposal
     public static function fromConfiguration(array $configuration): self
     {
         try {
-            $written = ProfileConfigurationData::from($configuration);
+            $written = ProfileConfiguration::from($configuration);
 
             $keys = array_map(strval(...), array_keys($written->profiles));
             $profiles = array_map(fn (string $key) => self::profile($key, $written->profiles[$key]), $keys);
@@ -126,7 +126,7 @@ final readonly class ProfileProposal
         $override = PolicyOverrideData::from($profile)->toPolicyOverride();
 
         $stopConditions = array_map(
-            fn (ProposedStopConditionData $condition) => $condition->toStopCondition(),
+            fn (ProposedStopCondition $condition) => $condition->toStopCondition(),
             $fields->stopConditions,
         );
 

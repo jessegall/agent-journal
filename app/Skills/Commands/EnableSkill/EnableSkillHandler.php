@@ -6,7 +6,7 @@ namespace App\Skills\Commands\EnableSkill;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Skills\Contracts\SkillRepository;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\DisabledSkill;
 
 final readonly class EnableSkillHandler implements CommandHandler

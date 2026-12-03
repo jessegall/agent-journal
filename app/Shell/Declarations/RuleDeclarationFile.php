@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Shell\Declarations;
 
-use App\Shell\Data\DeclaredProposal;
+use App\Shell\Dtos\DeclaredProposal;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 
 /**
  * A declaration file after its fields were validated: the declarations it holds, in order.
  */
-final class RuleDeclarationFile extends Data
+final class RuleDeclarationFile extends Dto
 {
     /**
      * @param  list<RuleDeclaration>  $declarations

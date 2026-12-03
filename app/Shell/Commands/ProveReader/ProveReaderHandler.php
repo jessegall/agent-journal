@@ -9,7 +9,7 @@ use App\Processes\Models\ReaderProof;
 use App\Processes\Models\ReaderRevision;
 use App\Processes\ReaderProofCheck;
 use App\Shell\ActiveRules;
-use App\Shell\Data\OwnerApproval;
+use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\ShellRule;
 use App\Shell\Exceptions\ReaderProofFailed;

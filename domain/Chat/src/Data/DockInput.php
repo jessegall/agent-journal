@@ -8,6 +8,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Chat\Dtos\DockDefinition;
 
 /**
  * A source to dock in one chat, named by its inbox: its type, its id and the presentation.

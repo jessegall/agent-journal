@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Actors\Contracts;
 
 use App\Access\Contracts\AuthoritySource;
-use App\Access\Data\StartProfileAuthority;
+use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\ActorReference;
 use App\Actors\Exceptions\ActorContextMissing;
 use PhpOption\Option;

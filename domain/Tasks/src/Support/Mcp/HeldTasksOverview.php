@@ -9,7 +9,7 @@ use App\Mcp\Data\NextAction;
 use App\Mcp\Data\OverviewSection;
 use App\Support\NumberedPage;
 use Domain\Tasks\Contracts\TaskRepository;
-use Domain\Tasks\Data\TaskFilters;
+use Domain\Tasks\Dtos\TaskFilters;
 use Domain\Tasks\Enums\TaskStatus;
 
 /**

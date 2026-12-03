@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
-use App\Shell\Data\ProposalReceipt;
+use App\Shell\Resources\ProposalReceipt;
 
 /**
  * An agent proposes a declaration for the command request it opened, sent as the JSON text of a declaration file

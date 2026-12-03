@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Data;
 
 use App\Processes\Data\ExecutableBinding;
-use App\Processes\Data\Word;
+use App\Processes\Dtos\Word;
 use App\Processes\Declarations\VerificationContract;
 use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\ScopeType;

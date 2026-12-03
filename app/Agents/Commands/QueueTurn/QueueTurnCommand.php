@@ -9,7 +9,7 @@ use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
 use App\Bus\Contracts\AgentStackCommand;
-use App\Sessions\Data\TurnRequest;
+use App\Sessions\Resources\TurnRequest;
 use App\States\Data\StackTarget;
 
 /**

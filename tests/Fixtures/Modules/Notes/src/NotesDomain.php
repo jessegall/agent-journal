@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes;
 
 use App\Access\Contracts\PolicyProvider;
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Bus\CommandScope;
@@ -29,7 +29,7 @@ use App\Shell\Data\ShellRule;
 use App\Shell\Enums\ShellClass;
 use App\Skills\Contracts\SkillConditionProvider;
 use App\Skills\Contracts\SkillProvider;
-use App\Skills\Data\SkillConditionDefinition;
+use App\Skills\Dtos\SkillConditionDefinition;
 use App\Support\Exports;
 use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Cards\CardsDomain;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Repositories\Support;
 
-use App\Processes\Data\PartActivity;
+use App\Processes\Dtos\PartActivity;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Models\OutputChunk;
 use App\Processes\Models\PartRun;

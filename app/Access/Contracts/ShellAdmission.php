@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Access\Data\Admission;
-use App\Processes\Data\ExecutionContext;
+use App\Access\Dtos\Admission;
+use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 
 /**

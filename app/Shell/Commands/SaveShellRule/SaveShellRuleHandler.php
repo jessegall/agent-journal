@@ -6,8 +6,8 @@ namespace App\Shell\Commands\SaveShellRule;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\SelectedProject;
-use App\Shell\Data\ApprovalReceipt;
-use App\Shell\Data\OwnerApproval;
+use App\Shell\Resources\ApprovalReceipt;
+use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\RuleRevision;

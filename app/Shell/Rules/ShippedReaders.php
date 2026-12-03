@@ -6,12 +6,12 @@ namespace App\Shell\Rules;
 
 use App\Records\Enums\RecordRole;
 use App\Shell\Data\EmptyRunPolicy;
-use App\Shell\Data\ExitBranch;
+use App\Shell\Dtos\ExitBranch;
 use App\Shell\Data\ExitPolicy;
 use App\Shell\Data\OutputContract;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Data\RecordRule;
-use App\Shell\Data\ShippedReader;
+use App\Shell\Dtos\ShippedReader;
 use App\Shell\Enums\EmptySelection;
 use App\Shell\Enums\FramingType;
 use App\Shell\Enums\Outcome;

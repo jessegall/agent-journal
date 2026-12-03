@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Commands\Skills;
 
 use App\Access\AccessSettings;
-use App\Access\Data\OwnerAuthority;
+use App\Access\Dtos\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Domains\DomainRegistry;
 use App\Skills\Commands\CopySkill\CopySkillCommand;
 use App\Skills\Contracts\SkillRepository;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;

@@ -6,7 +6,7 @@ namespace Domain\Sequences\Tests\Routes;
 
 use App\Http\Middleware\Web\SelectProject;
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
-use Domain\Sequences\Data\SequenceStep;
+use Domain\Sequences\Dtos\SequenceStep;
 use Domain\Sequences\Http\Requests\SaveSequenceRequest;
 use Domain\Sequences\SequencesDomain;
 use Illuminate\Support\Str;

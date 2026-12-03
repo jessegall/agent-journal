@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\ApplyTaskWaits;
 
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Data\TaskWaitPair;
+use Domain\Tasks\Dtos\TaskWaitPair;
 use Domain\Tasks\Enums\TaskWaitChange;
 use Domain\Tasks\Exceptions\TaskGraphChanged;
 use Domain\Tasks\Exceptions\TaskMissing;

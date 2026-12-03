@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
+use Domain\Documents\Dtos\DraftTarget;
 
 /**
  * An open draft as its editor holds it: the document, an opaque token, the version to edit and the base revision.
  */
-final class DraftReference extends Dto
+final class DraftReference extends Data
 {
     /**
      * @param  list<string>  $outline  each section as its number and heading

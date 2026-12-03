@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Bootstrap;
 
-use App\Support\Files\Data\FilePath;
-use App\Support\Files\Data\FolderEntry;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Dtos\FolderEntry;
 use App\Support\Files\Enums\Place;
 use App\Support\ProjectCode;
 

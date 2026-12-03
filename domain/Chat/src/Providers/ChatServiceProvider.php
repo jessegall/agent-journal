@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
-use App\Access\Data\ReadEntitlement;
+use App\Access\Dtos\ReadEntitlement;
 use App\Http\Contracts\AgentConversationAddress;
 use App\Http\Contracts\HomeDestination;
 use App\Inboxes\Contracts\InboxMemberPolicies;
@@ -21,7 +21,7 @@ use Domain\Chat\Contracts\Docking\DestinationGate as DestinationGateContract;
 use Domain\Chat\Contracts\Docking\DockedSources as DockedSourcesContract;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDocks as FallbackDocksContract;
-use Domain\Chat\Data\DockedOutput;
+use Domain\Chat\Dtos\DockedOutput;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Queries\QuestionNotificationTargetQuery;
 use Domain\Chat\Support\ChatDepartures;
@@ -38,7 +38,7 @@ use Domain\Chat\Support\ProblemConversation;
 use Domain\Chat\Support\Wire\CardEncoder;
 use Domain\Chat\Support\Wire\DockNodeTypes;
 use Domain\Chat\Support\Wire\PartMap;
-use Domain\Questions\Data\QuestionNotificationKeys;
+use Domain\Questions\Dtos\QuestionNotificationKeys;
 use Illuminate\Support\ServiceProvider;
 
 /**

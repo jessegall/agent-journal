@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
-use App\Access\Data\Operation;
+use App\Access\Dtos\Operation;
 use App\Access\Data\ResourceRequest;
 use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandClassifier;
 use App\Domains\DomainRegistry;
-use App\Processes\Data\ExecutionContext;
+use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\ShellOperations;
 use App\Support\Syntax\TreeParser;

@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Problems\Dtos;
+
+use App\Actors\ActorReference;
+use App\Problems\Enums\ProblemSection;
+use Carbon\CarbonImmutable;
+use DateTimeZone;
+use Illuminate\Http\Request;
+use Spatie\LaravelData\Dto;
+
+/**
+ * What the console asks of one collapsed group: Cleared, Fixed for you split into Today and Earlier fixes by the
+ * browser's time zone, or Ignored, with the page and the read key; an unknown zone counts as UTC.
+ */
+final class ProblemHistoryView extends Dto
+{
+    private const int READ_KEY_MAXIMUM = 64;
+
+    private const int ZONE_MAXIMUM = 64;
+
+    public function __construct(
+        public readonly ProblemSection $section,
+        public readonly bool $isOlder,
+        public readonly DateTimeZone $zone,
+        public readonly ProblemPage $page,
+        public readonly string $readKey,
+    ) {}
+
+    public static function fromRequest(Request $request, ActorReference $viewer): self
+    {
+        $section = ProblemSection::tryFrom($request->string('historySection')->toString());
+        $section = $section === null || $section === ProblemSection::Open ? ProblemSection::Cleared : $section;
+        $isOlder = $section === ProblemSection::Fixed && $request->boolean('historyOlder');
+        $zoneName = $request->string('historyZone')->limit(self::ZONE_MAXIMUM, '')->toString();
+        $isKnownZone = in_array($zoneName, DateTimeZone::listIdentifiers(), true);
+        $zone = new DateTimeZone($isKnownZone ? $zoneName : 'UTC');
+        $list = $section->value.($isOlder ? ':older' : ':today');
+
+        return new self(
+            $section,
+            $isOlder,
+            $zone,
+            ProblemPage::fromCursor($list, $request->string('historyCursor')->toString(), $viewer),
+            $request->string('historyReadKey')->limit(self::READ_KEY_MAXIMUM, '')->toString(),
+        );
+    }
+
+    /**
+     * The start of today in the browser's zone, the line between Today and Earlier fixes.
+     */
+    public function startOfToday(CarbonImmutable $now): CarbonImmutable
+    {
+        return $now->setTimezone($this->zone)->startOfDay()->utc();
+    }
+}

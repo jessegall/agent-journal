@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Machinery;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\RequestKey;
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
-use App\Problems\Data\ProblemHandoffConversation;
+use App\Problems\Dtos\ProblemHandoffConversation;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Support\ChatDirectory;
 use Domain\Chat\Support\ProblemConversation;

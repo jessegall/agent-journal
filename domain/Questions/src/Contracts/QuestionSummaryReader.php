@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Contracts;
 
-use Domain\Questions\Data\QuestionSummary;
+use Domain\Questions\Dtos\QuestionSummary;
 use Domain\Questions\Support\ShownQuestion;
 
 /**

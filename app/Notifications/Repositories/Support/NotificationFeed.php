@@ -7,7 +7,7 @@ namespace App\Notifications\Repositories\Support;
 use App\Actors\ActorReference;
 use App\Notifications\Data\NotificationDestination;
 use App\Notifications\Data\NotificationItem;
-use App\Notifications\Data\NotificationLink;
+use App\Notifications\Dtos\NotificationLink;
 use App\Notifications\Data\NotificationPage;
 use App\Notifications\Exceptions\NotificationCursorInvalid;
 use App\Notifications\Models\NotificationReceipt;

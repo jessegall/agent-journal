@@ -6,7 +6,7 @@ namespace App\Drivers\Codex;
 
 use App\Accounts\Enums\SignInMethod;
 use App\Drivers\Contracts\PastedSignIn;
-use App\Drivers\Data\SignInCard;
+use App\Drivers\Dtos\SignInCard;
 
 /**
  * Signs in with an OpenAI API key, written as the login Codex reads.

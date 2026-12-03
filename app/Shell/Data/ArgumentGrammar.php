@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Shell\Data;
 
 use App\Agents\Data\AgentText;
-use App\Processes\Data\Word;
+use App\Processes\Dtos\Word;
 use App\Shell\Enums\OperandType;
 use App\Shell\Enums\UnresolvedType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use App\Shell\Dtos\UnresolvedFact;
 
 /**
  * The words a declared command accepts after its program and subcommands: its options, its operand slots, and

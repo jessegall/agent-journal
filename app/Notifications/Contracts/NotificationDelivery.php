@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications\Contracts;
 
 use App\Actors\ActorReference;
-use App\Notifications\Data\NotificationTarget;
+use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 
 /**

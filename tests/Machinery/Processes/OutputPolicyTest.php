@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
-use App\Access\Data\OutputVerdict;
+use App\Access\Dtos\OutputVerdict;
 use App\Access\OutputPolicy;
 use App\Bus\Contracts\CommandClassifier;
-use App\Processes\Data\ExecutionContext;
+use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Support\Syntax\TreeParser;
 use Tests\Support\Entries\Attributes\TestsMachinery;

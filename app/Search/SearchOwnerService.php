@@ -7,7 +7,7 @@ namespace App\Search;
 use App\Actors\ActorReference;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ServedEnvironment;
-use App\Search\Data\SearchOwner;
+use App\Search\Dtos\SearchOwner;
 use App\Search\Enums\SearchSurface;
 
 /**

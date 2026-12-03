@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Problems;
 
-use App\Problems\Data\InstallationProblemSnapshot;
+use App\Problems\Dtos\InstallationProblemSnapshot;
 use App\Problems\Enums\InstallationFaultCode;
 use App\Problems\Enums\InstallationServiceType;
 use App\Problems\Exceptions\InvalidInstallationSnapshot;

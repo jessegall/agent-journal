@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
-use App\Records\Data\ShareRelationSet;
+use App\Records\Dtos\ShareRelationSet;
 use App\Support\RecordIdentity;
 
 /**

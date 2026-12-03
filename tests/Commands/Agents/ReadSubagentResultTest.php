@@ -7,7 +7,7 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\ReadSubagentResult\ReadSubagentResultCommand;
 use App\Agents\Commands\StopSubagent\StopSubagentCommand;
 use App\Agents\Commands\SubmitSubagentReport\SubmitSubagentReportCommand;
-use App\Agents\Data\SubagentResultData;
+use App\Agents\Resources\SubagentResultData;
 use App\Agents\Enums\SubagentOriginType;
 use App\Agents\Enums\SubagentOutcomeType;
 use App\Agents\Exceptions\SubagentMessageRefused;

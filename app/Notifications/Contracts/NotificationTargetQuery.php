@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications\Contracts;
 
-use App\Notifications\Data\NotificationLink;
+use App\Notifications\Dtos\NotificationLink;
 
 /**
  * Answers, for the signed-in actor, what one type of notification target shows: its title and address while the

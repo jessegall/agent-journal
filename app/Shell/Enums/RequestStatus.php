@@ -9,7 +9,7 @@ use App\Mcp\Tools\ShellRequestProveTool;
 use App\Mcp\Tools\ShellRequestSampleTool;
 use App\Mcp\Tools\ShellRequestShowTool;
 use App\Mcp\Tools\ShellTypeProposeTool;
-use App\Shell\Data\NextStep;
+use App\Shell\Dtos\NextStep;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

@@ -7,7 +7,7 @@ namespace App\Support\Files;
 use App\Skills\Navigation\Exceptions\FileOutsidePlaces;
 use App\Skills\Navigation\Exceptions\FilePathInvalid;
 use App\Skills\Navigation\Exceptions\FolderClosed;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use App\Support\Files\Exceptions\PlaceUnavailable;
 use SensitiveParameter;

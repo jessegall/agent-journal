@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Middleware;
 
 use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
-use App\Agents\Data\FrameSettlement;
+use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Events\StateTypesRequested;
 use App\Agents\Models\Agent;
 use App\Agents\Models\EngineFrameTime;
 use App\Bus\CommandMiddleware\GuardTickOrigin;
 use App\Projects\Contracts\CurrentProject;
-use App\Projects\Data\ProjectSelection;
+use App\Projects\Dtos\ProjectSelection;
 use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
 use App\States\Data\StackTarget;
 use App\States\Engine\Engine\EnginePass;

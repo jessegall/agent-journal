@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Agents\Data\AgentText;
-use App\Processes\Grammar\Data\SourceRange;
+use App\Processes\Grammar\Dtos\SourceRange;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipelines\ReadCompoundPipeline;
 use App\Processes\Grammar\Unparsed\UnparsedCompound;

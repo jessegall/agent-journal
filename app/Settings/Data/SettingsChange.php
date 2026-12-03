@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Settings\Data;
 
 use App\Settings\Enums\SettingsOutcome;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * The result of a settings command: the owner's revision after it, and whether it changed anything.
  */
-final class SettingsChange extends Dto
+final class SettingsChange extends Data
 {
     public function __construct(
         public readonly string $owner,

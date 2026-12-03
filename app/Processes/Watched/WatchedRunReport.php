@@ -6,10 +6,10 @@ namespace App\Processes\Watched;
 
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommands;
-use App\Docker\Data\ExecStateData;
+use App\Docker\Dtos\ExecState;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
-use App\Processes\Data\PartKey;
+use App\Processes\Dtos\PartKey;
 use App\Processes\Data\RunEventBatch;
 use App\Processes\Data\RunPart;
 use App\Processes\Enums\OutputStream;
@@ -91,7 +91,7 @@ final class WatchedRunReport
      * The part ended as Docker reports its exec, and the run with it; an exec Docker gives no exit code for ended
      * without one.
      */
-    public function ended(ExecStateData $state, bool $isDrained): void
+    public function ended(ExecState $state, bool $isDrained): void
     {
         $hasExited = $state->hasExited();
 

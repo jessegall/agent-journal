@@ -13,8 +13,8 @@ use App\Support\Assign\AssignmentData;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\NumberedPage;
 use Domain\Tasks\Data\TaskExecutionData;
-use Domain\Tasks\Data\TaskFilters;
-use Domain\Tasks\Data\TaskList;
+use Domain\Tasks\Dtos\TaskFilters;
+use Domain\Tasks\Dtos\TaskList;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 

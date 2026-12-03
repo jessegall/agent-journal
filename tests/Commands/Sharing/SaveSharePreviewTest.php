@@ -6,7 +6,7 @@ namespace Tests\Commands\Sharing;
 
 use App\Access\Exceptions\SharingNotAllowed;
 use App\Bus\Contracts\CommandBus;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use App\Records\Models\Link;
 use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;

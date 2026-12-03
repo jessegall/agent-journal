@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Data;
 
 use App\Processes\Data\ReaderProofData;
-use App\Processes\Data\RequestRowData;
-use App\Processes\Data\SampleData;
+use App\Processes\Resources\RequestRowData;
+use App\Processes\Resources\SampleData;
 use App\Profiles\Data\ProposalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

@@ -6,7 +6,7 @@ namespace App\Bus\Answers;
 
 use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\Command;
-use App\Bus\Data\ChildScope;
+use App\Bus\Dtos\ChildScope;
 use Closure;
 
 /**

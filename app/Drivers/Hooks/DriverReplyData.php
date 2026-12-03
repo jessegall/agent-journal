@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Drivers\Hooks;
 
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 
 /**
  * The body the journal answers a hook call with: the driver's standard output, standard error and exit code.
  */
-final class DriverReplyData extends Data
+final class DriverReplyData extends Dto
 {
     public function __construct(
         public readonly string $stdout,

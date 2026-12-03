@@ -6,7 +6,7 @@ namespace App\Http\View\Projects;
 
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Models\ProjectWorktree;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * project, where it stands and why it was kept.
  */
 #[TypeScript]
-final class ProjectWorktreeRow extends Data
+final class ProjectWorktreeRow extends Resource
 {
     public function __construct(
         public readonly string $id,

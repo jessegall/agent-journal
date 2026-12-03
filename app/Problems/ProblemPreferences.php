@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Problems;
 
 use App\Actors\ActorReference;
-use App\Problems\Data\ProblemVersion;
+use App\Problems\Dtos\ProblemVersion;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Models\Problem;
 use App\Problems\Models\ProblemIgnore;

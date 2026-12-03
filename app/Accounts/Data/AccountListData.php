@@ -7,6 +7,7 @@ namespace App\Accounts\Data;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use App\Accounts\Resources\SignInAttemptData;
 
 /**
  * The owner's saved accounts, by driver and name, each driver's current choice, and the recent sign-ins.

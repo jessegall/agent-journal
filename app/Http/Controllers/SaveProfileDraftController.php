@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use App\Profiles\Data\ProfileDraftData;
-use App\Profiles\Data\SaveProfileDraftPayload;
+use App\Profiles\Dtos\SaveProfileDraftPayload;
 
 /**
  * Saves the draft at the revision its writer read, kept even when it does not check, and answers what checking finds.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Settings;
 
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\Data\SettingReference;
+use App\Settings\Dtos\SettingReference;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Enums\SettingsOutcome;
 use Tests\Support\Entries\Attributes\TestsRoute;

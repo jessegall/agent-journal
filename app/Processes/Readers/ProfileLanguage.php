@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Readers;
 
-use App\Processes\Readers\Data\RegisteredKeyword;
+use App\Processes\Readers\Dtos\RegisteredKeyword;
 use App\Profiles\Data\ProfileLanguageData;
 use App\Profiles\Data\ScriptKeywordData;
 use App\Profiles\Data\ScriptObjectData;
-use App\Scripts\Data\ObjectDefinition;
-use App\Scripts\Data\ScriptKeywordDefinition;
+use App\Scripts\Dtos\ObjectDefinition;
+use App\Scripts\Dtos\ScriptKeywordDefinition;
 use App\Scripts\ScriptChecks;
 use App\Scripts\ScriptKeywordRegistry;
 use App\Scripts\ScriptObjectRegistry;

@@ -7,7 +7,7 @@ namespace App\Console\Commands;
 use App\Agents\Models\Agent;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillAgentSelection;
-use App\Skills\Data\SkillKey;
+use App\Skills\Dtos\SkillKey;
 use App\Skills\Exceptions\SkillAgentHidden;
 use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillConflict;

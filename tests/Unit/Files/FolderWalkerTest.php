@@ -6,9 +6,9 @@ namespace Tests\Unit\Files;
 
 use App\Skills\Exceptions\FolderMissing;
 use App\Skills\Navigation\Exceptions\FilePathInvalid;
-use App\Support\Files\Data\Depth;
-use App\Support\Files\Data\FilePath;
-use App\Support\Files\Data\FolderEntry;
+use App\Support\Files\Dtos\Depth;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Dtos\FolderEntry;
 use App\Support\Files\Enums\EntryType;
 use App\Support\Files\Enums\Place;
 use App\Support\Files\FolderWalker;

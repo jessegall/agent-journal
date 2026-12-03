@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Time\Contracts;
 
-use App\Support\Time\Data\TimingVerdict;
+use App\Support\Time\Dtos\TimingVerdict;
 
 /**
  * Whether the calling actor may run a test or check now: Core allows it by default, and a

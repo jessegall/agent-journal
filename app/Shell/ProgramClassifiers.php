@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell;
 
 use App\Processes\Contracts\ProgramClassifier;
-use App\Processes\Data\ProgramIdentity;
+use App\Processes\Dtos\ProgramIdentity;
 
 /**
  * The trusted program classifiers, each taking over the programs too complex for a declarative rule.

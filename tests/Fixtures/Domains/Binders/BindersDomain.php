@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\Binders;
 
 use App\Records\Contracts\ShareRecordContributor;
-use App\Records\Data\ShareRecordDefinition;
+use App\Records\Dtos\ShareRecordDefinition;
 use App\Domains\Domain;
 use App\Support\Exports;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Exceptions;
 
-use App\Scripts\Data\WorkspaceReadReference;
+use App\Scripts\Dtos\WorkspaceReadReference;
 use RuntimeException;
 
 /**

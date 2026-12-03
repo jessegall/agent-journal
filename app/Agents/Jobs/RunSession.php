@@ -11,7 +11,7 @@ use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
 use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
-use App\Sessions\Data\TurnRequest;
+use App\Sessions\Resources\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;

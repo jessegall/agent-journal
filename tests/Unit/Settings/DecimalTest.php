@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Settings;
 
-use App\Settings\Data\Decimal;
+use App\Settings\Dtos\Decimal;
 use App\Settings\Exceptions\DecimalInvalid;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;

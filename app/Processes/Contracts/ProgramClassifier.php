@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Contracts;
 
-use App\Processes\Data\ExecutionContext;
-use App\Processes\Data\ProgramIdentity;
-use App\Processes\Data\Word;
-use App\Shell\Data\PartClassification;
+use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Dtos\ProgramIdentity;
+use App\Processes\Dtos\Word;
+use App\Shell\Dtos\PartClassification;
 
 /**
  * The trusted extension seam for a program too complex for a declarative rule, such as an interpreter: it classifies

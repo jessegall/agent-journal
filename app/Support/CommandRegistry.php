@@ -10,7 +10,7 @@ use App\Bus\CommandCall;
 use App\Bus\CommandDeclarations;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
-use App\Bus\Data\EffectiveCommand;
+use App\Bus\Dtos\EffectiveCommand;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Pipes\CheckCommandHandlers;
 use App\Bus\Pipes\CheckCommandMiddleware;

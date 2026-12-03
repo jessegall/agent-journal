@@ -13,7 +13,7 @@ use App\Mcp\Support\ToolArguments;
 use App\Mcp\Tools\JournalReadTool;
 use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\PlanCardData;
-use Domain\Plans\Data\PlanFilters;
+use Domain\Plans\Dtos\PlanFilters;
 use Domain\Plans\Enums\PlanStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;

@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Projects;
 
 use App\Agents\Models\Agent;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 use Tests\Support\TestProjects;
 
 /**

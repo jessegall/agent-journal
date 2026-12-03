@@ -6,17 +6,17 @@ namespace App\Processes;
 
 use App\Agents\Exceptions\FileUnwritable;
 use App\Bus\Answers\AnswerFrames;
-use App\Processes\Data\CapturedChunk;
-use App\Processes\Data\PartEnd;
+use App\Processes\Dtos\CapturedChunk;
+use App\Processes\Dtos\PartEnd;
 use App\Processes\Events\OutputChunkCommitted;
 use App\Processes\Exceptions\FileExists;
 use App\Processes\Exceptions\OutputStorageFailed;
 use App\Processes\Models\OutputChunk;
 use App\Processes\Models\PartRun;
 use App\Processes\Support\Reads\Contracts\OutputRecorder as OutputRecorderContract;
-use App\Processes\Support\Reads\Data\OutputPosition;
+use App\Processes\Support\Reads\Dtos\OutputPosition;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\Place;
 

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Processes\Commands\RetryProcessRun;
 
 use App\Access\Contracts\ShellAdmission;
-use App\Access\Data\AdmissionRefusal;
+use App\Access\Dtos\AdmissionRefusal;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Data\ExecutionContext;
+use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Models\ProcessRun;

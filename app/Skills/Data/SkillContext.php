@@ -6,14 +6,14 @@ namespace App\Skills\Data;
 
 use App\Actors\ActorReference;
 use App\Drivers\Data\DriverKey;
-use Spatie\LaravelData\Dto;
+use Spatie\LaravelData\Data;
 
 /**
  * The facts every skill condition of one boundary reads: who acts, its session, environment, start profile with what
  * it grants, driver and provider. A driver or provider the start does not resolve is null, and the
  * conditions that need it answer unavailable. It holds no token or secret.
  */
-final class SkillContext extends Dto
+final class SkillContext extends Data
 {
     public function __construct(
         public readonly ActorReference $actor,

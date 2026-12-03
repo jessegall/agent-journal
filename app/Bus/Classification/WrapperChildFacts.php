@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Bus\Classification;
 
-use App\Access\Data\ClassFact;
-use App\Processes\Data\ProgramIdentity;
-use App\Shell\Data\PartClassification;
-use App\Shell\Data\UnresolvedFact;
+use App\Access\Dtos\ClassFact;
+use App\Processes\Dtos\ProgramIdentity;
+use App\Shell\Dtos\PartClassification;
+use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\ShellType;
 
 /**

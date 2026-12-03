@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Projects;
 
 use App\Projects\Contracts\ProjectCommand;
 use App\Bus\Command;
-use App\Projects\Data\ProjectOwner;
+use App\Projects\Dtos\ProjectOwner;
 
 /**
  * A write of a record of the owner given, as a guard test hands it to the project guard alone.

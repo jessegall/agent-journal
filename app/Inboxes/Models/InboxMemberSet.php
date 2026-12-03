@@ -8,7 +8,7 @@ use App\Inboxes\Exceptions\InboxAddressTaken;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\ReadableModel;
-use App\Records\Data\ReadOrder;
+use App\Records\Dtos\ReadOrder;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;

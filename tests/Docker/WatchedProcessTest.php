@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Docker;
 
 use App\Docker\Contracts\DockerService as Docker;
-use App\Docker\Data\ContainerStart;
+use App\Docker\Dtos\ContainerStart;
 use App\Drivers\AgentImageService;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\LifecycleStatus;

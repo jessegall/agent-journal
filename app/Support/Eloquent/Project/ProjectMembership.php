@@ -6,8 +6,8 @@ namespace App\Support\Eloquent\Project;
 
 use App\Agents\Concerns\HasProjectColumn;
 use App\Projects\Contracts\CurrentProject;
-use App\Projects\Data\ProjectOwner;
-use App\Projects\Data\ProjectSelection;
+use App\Projects\Dtos\ProjectOwner;
+use App\Projects\Dtos\ProjectSelection;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;

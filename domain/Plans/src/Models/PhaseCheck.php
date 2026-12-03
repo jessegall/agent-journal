@@ -7,7 +7,7 @@ namespace Domain\Plans\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\BoundedReads;
 use App\Mcp\Concerns\Linkable;
-use App\Processes\Data\PublishedResult;
+use App\Processes\Dtos\PublishedResult;
 use App\Records\Contracts\ReadableModel;
 use App\Support\Eloquent\Concerns\InsertsAbsentRows;
 use App\Support\Eloquent\JournalModel;

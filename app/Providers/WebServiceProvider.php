@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Data\PolicyDefinition;
+use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\OwnerAutoAssignmentAccess;
@@ -43,7 +43,7 @@ use App\Settings\OwnerSettingsAccess;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\Support\ClientDeclarations;
 use App\Support\Files\Contracts\Files;
-use App\Support\Files\Data\FilePath;
+use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Place;
 use App\Support\PageChangeBroadcastLog;
 use App\Support\PageComponents;

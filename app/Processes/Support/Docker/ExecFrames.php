@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Support\Docker;
 
-use App\Processes\Support\Docker\Data\ExecFrame;
+use App\Processes\Support\Docker\Dtos\ExecFrame;
 
 /**
  * Collects the bytes read from an exec's attached output and gives back each whole frame Docker wrote, in order; a

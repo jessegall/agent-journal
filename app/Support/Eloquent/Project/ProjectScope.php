@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent\Project;
 
-use App\Projects\Data\ProjectSelection;
+use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Enums\ProjectSelectionType;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;

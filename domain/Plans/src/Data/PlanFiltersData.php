@@ -10,6 +10,7 @@ use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Domain\Plans\Dtos\PlanFilters;
 
 /**
  * The accepted filters of the plans page as the browser keeps them in the query string: search words, page and the

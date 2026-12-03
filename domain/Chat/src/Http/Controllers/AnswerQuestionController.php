@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use Domain\Chat\Data\AnswerInput;
+use Domain\Chat\Dtos\AnswerInput;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
