@@ -15,7 +15,7 @@ main() {
 
     bind_asked_exports
     write_machine_mark
-    write_service_states
+    write_service_logs
     newest=$(find_newest_commit)
     installed=$(read_record .installed-commit)
     failed=$(read_record .failed-commit)
@@ -138,20 +138,17 @@ install() {
         check_front_door
 }
 
-# The app runs in a container and sees no Docker of the machine, so each round the updater writes what the Services
-# page shows: every service the installation must run, each one's state, and its last thousand log lines.
-write_service_states() {
-    local folder=storage/installation/services profiles service
+# The app runs in a container and sees no Docker of the machine, so each round the updater writes each service's last
+# thousand log lines for the Services page; the repair pass writes their states (storage/installation/faults.json).
+write_service_logs() {
+    local folder=storage/installation/service-logs profiles service
     [ -f .installed-commit ] || return 0
     . scripts/lib/settings.sh
     profiles="$(compose_profiles) --profile updater"
-    mkdir -p "$folder/logs"
-    write_whole "$folder/expected.txt" docker compose $profiles config --services
-    write_whole "$folder/states.json" docker compose $profiles ps --all --format json
-    for service in $(cat "$folder/expected.txt"); do
-        write_whole "$folder/logs/$service.log" docker compose $profiles logs --no-color --tail 1000 "$service"
+    mkdir -p "$folder"
+    for service in $(docker compose $profiles config --services); do
+        write_whole "$folder/$service.log" docker compose $profiles logs --no-color --tail 1000 "$service"
     done
-    date -u +%FT%TZ > "$folder/written-at.txt"
 }
 
 # A folder's command checks this mark first, so run on another computer it refuses: a random id made once, and the

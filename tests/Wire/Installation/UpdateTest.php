@@ -80,15 +80,14 @@ final class UpdateTest extends TestCase
         $this->assertTrue($this->installation->holdsFile('storage/installation/root.txt'));
     }
 
-    public function test_a_round_writes_each_service_and_its_logs_for_the_services_page(): void
+    public function test_a_round_writes_each_service_s_last_log_lines_for_the_services_page(): void
     {
         $this->installation->push(['README.md' => 'first']);
         $this->installation->update();
 
         $this->installation->update();
 
-        $this->assertTrue($this->installation->holdsFile('storage/installation/services/expected.txt'));
-        $this->assertTrue($this->installation->holdsFile('storage/installation/services/states.json'));
+        $this->assertTrue($this->installation->holdsFile('storage/installation/service-logs/app.log'));
         $this->assertTrue($this->installation->docker->wasAsked('logs --no-color --tail 1000'));
     }
 
