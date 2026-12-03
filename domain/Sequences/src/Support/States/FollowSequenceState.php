@@ -20,8 +20,6 @@ use Domain\Sequences\Contracts\SequenceRunEvent;
 use Domain\Sequences\Events\SequenceEnded;
 use Domain\Sequences\Events\SequenceStepReached;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An agent following a sequence run, one step at a time. The state keeps the run's steps and the step it is on, moves
@@ -66,12 +64,9 @@ final class FollowSequenceState extends AgentState implements DurableState, Fini
         return $this->isFollowing;
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
-        return new Some($this->stepText());
+        return $this->stepText();
     }
 
     public function listensTo(Event $event): bool

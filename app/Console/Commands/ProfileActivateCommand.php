@@ -51,6 +51,7 @@ final class ProfileActivateCommand extends Command
             $activation = $owner->within(fn (): ProfileActivation => $this->activation($commands, $profiles));
         } catch (ConsoleOwnerMissing) {
             $this->warn(self::NO_OWNER_YET);
+
             $activation = $journal->runAsJournal(
                 CommandEntry::HostControl,
                 self::TRUSTED_ENTRY,

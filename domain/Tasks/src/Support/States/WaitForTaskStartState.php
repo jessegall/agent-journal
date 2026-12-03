@@ -24,8 +24,6 @@ use Domain\Tasks\Events\TaskRunClaimed;
 use Domain\Tasks\Events\TaskWaitChanged;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An agent's refused start of a task, waiting on the task's prerequisites. Each change to the task or a prerequisite
@@ -78,12 +76,9 @@ final class WaitForTaskStartState extends AgentState implements FinishingState, 
         return ! $this->isEnded && $this->unmet === [];
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
-        return new Some(AgentText::of('tasks.start_ready', ['task' => $this->number]));
+        return AgentText::of('tasks.start_ready', ['task' => $this->number]);
     }
 
     public function listensTo(Event $event): bool

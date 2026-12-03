@@ -23,8 +23,6 @@ use Domain\Plans\Events\PlanReviewCancelled;
 use Domain\Plans\Events\PlanReviewDecided;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An agent asked to review a plan: its instruction is the review, and it may not stop until the review is decided or
@@ -65,12 +63,9 @@ final class ReviewPlanState extends AgentState implements DurableState, Finishin
         return $this->isReviewing;
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
-        return new Some($this->reviewText());
+        return $this->reviewText();
     }
 
     public function listensTo(Event $event): bool

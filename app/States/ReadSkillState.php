@@ -26,8 +26,6 @@ use App\States\Decisions\Decision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
 use Generator;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An agent asked to read skills whole. It keeps the skills still to read and its tool uses; once the budget is spent it
@@ -94,12 +92,9 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
         return $this->skillKeys !== [];
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
-        return new Some($this->mustActNow() ? $this->actNowText() : $this->readText());
+        return $this->mustActNow() ? $this->actNowText() : $this->readText();
     }
 
     public function listensTo(Event $event): bool

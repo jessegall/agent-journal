@@ -32,8 +32,6 @@ use Domain\Tasks\Events\TaskRunClaimed;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\States\StartPayloads\TaskLogStart;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An agent working on one run of a task, open until the task finishes, blocks or is cancelled, a newer run is claimed,
@@ -99,12 +97,9 @@ final class WorkOnTaskState extends AgentState implements DurableState, Finishin
         return new RecordIdentity(Task::linkType(), $this->taskId);
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
-        return new Some(AgentText::of('tasks.working_on', ['task' => $this->number, 'run' => $this->runNumber]));
+        return AgentText::of('tasks.working_on', ['task' => $this->number, 'run' => $this->runNumber]);
     }
 
     public function listensTo(Event $event): bool

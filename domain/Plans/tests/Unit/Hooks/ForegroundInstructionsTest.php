@@ -37,7 +37,7 @@ final class ForegroundInstructionsTest extends TestCase
         ])), app(StateBuilder::class));
 
         $this->assertSame(Task::linkType(), $state->stateSubject()->type);
-        $this->assertStringContainsString('12', TestText::words($state->instruction()->get()));
-        $this->assertStringContainsString('3', TestText::words($state->instruction()->get()));
+        $this->assertStringContainsString('12', TestText::words($state->instruction()));
+        $this->assertStringContainsString('3', TestText::words($state->instruction()));
     }
 }

@@ -18,8 +18,6 @@ use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\OutputStart;
 use App\Support\Data\RecordIdentity;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An agent's numbered output that went on past its wait. While it runs the state delegates; once a result is
@@ -70,17 +68,14 @@ final class OutputState extends AgentState implements DurableState, FinishingSta
         return $this->revision > $this->readRevision;
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
         $agentText = AgentText::of('core.processes.output_ended', [
             'number' => $this->number,
             'result' => $this->result,
         ]);
 
-        return new Some($agentText);
+        return $agentText;
     }
 
     // ----------[ Events ]----------

@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use App\States\Contracts\StateTypes;
+use ReflectionClass;
+use Tests\Architecture\Support\InterfaceOptionScan;
+use Tests\Support\ScanCache\ScanCache;
+
+/**
+ * A state implements a contract because it has what the contract asks for, so no state contract's method answers with
+ * an Option: an instructing state gives its instruction, never perhaps one.
+ */
+final class StateContractsGiveNoOptionTest extends TestCase
+{
+    public function test_no_state_contract_method_returns_an_option(): void
+    {
+        $contractFiles = $this->contractFilesOfStates();
+        $contractFolders = array_values(array_unique(array_map(fn (string $file) => base_path(dirname($file)), $contractFiles)));
+        $found = $this->optionMethodsIn($contractFolders);
+        $inStateContracts = array_filter($found, fn (string $line) => in_array(strtok($line, ':'), $contractFiles, true));
+
+        $this->assertNoResults(array_values($inStateContracts));
+    }
+
+    public function test_a_contract_method_that_returns_an_option_is_caught(): void
+    {
+        $found = $this->optionMethodsIn([base_path('tests/Fixtures/Architecture/InterfaceOptions')]);
+
+        $this->assertSame(['tests/Fixtures/Architecture/InterfaceOptions/GivesMaybeText.php:17 text'], $found);
+    }
+
+    /**
+     * The files of every interface an agent state implements, as paths from the project's root.
+     *
+     * @return list<string>
+     */
+    private function contractFilesOfStates(): array
+    {
+        $files = [];
+
+        foreach ($this->app->make(StateTypes::class)->registry()->types() as $type) {
+            foreach (class_implements($type->stateClass) ?: [] as $contract) {
+                $path = (string) new ReflectionClass($contract)->getFileName();
+                $files[] = substr($path, strlen(base_path()) + 1);
+            }
+        }
+
+        return array_values(array_unique($files));
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private function optionMethodsIn(array $folders): array
+    {
+        $found = [];
+
+        foreach (ScanCache::findingsInFolders(new InterfaceOptionScan(), $folders) as $path => $methods) {
+            $file = substr($path, strlen(base_path()) + 1);
+
+            foreach ($methods as $method) {
+                $found[] = "{$file}:{$method['line']} {$method['method']}";
+            }
+        }
+
+        return $found;
+    }
+}

@@ -28,8 +28,6 @@ use App\States\References\SubjectReference;
 use App\States\StartPayloads\ReplyMessageStart;
 use App\Support\Data\RecordIdentity;
 use Generator;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An agent that read one message and has not answered it. It notifies the agent to reply, or to react with an emoji when
@@ -81,12 +79,9 @@ final class ReplyMessageState extends AgentState implements DurableState, Finish
         return ! $this->isReplied;
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
-        return new Some($this->mustActNow() ? $this->actNowText() : $this->replyText());
+        return $this->mustActNow() ? $this->actNowText() : $this->replyText();
     }
 
     // ----------[ Hooks ]----------

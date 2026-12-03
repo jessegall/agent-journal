@@ -22,8 +22,6 @@ use Domain\Plans\Events\PlanFinished;
 use Domain\Plans\Events\PlanProgressChanged;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\States\StartPayloads\PlanWorkStart;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An agent working on a started plan. The plan stays open until the state receives it finished or cancelled; it keeps
@@ -69,10 +67,7 @@ final class WorkOnPlanState extends AgentState implements DurableState, Finishin
         return $this->isOpen;
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
         $agentText = AgentText::of('plans.working_on', [
             'plan' => $this->number,
@@ -80,7 +75,7 @@ final class WorkOnPlanState extends AgentState implements DurableState, Finishin
             'total' => $this->total,
         ]);
 
-        return new Some($agentText);
+        return $agentText;
     }
 
     public function listensTo(Event $event): bool

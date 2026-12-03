@@ -24,8 +24,6 @@ use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\States\StartPayloads\TaskLogStart;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The agent owes a log line on the task it works on: it may use a few more tools, and then only reads and the
@@ -73,12 +71,9 @@ final class LogDueState extends AgentState implements FinishingState, Instructin
         return ! $this->isLogged;
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
-        return new Some($this->reason());
+        return $this->reason();
     }
 
     public function listensTo(Event $event): bool

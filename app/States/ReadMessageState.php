@@ -28,8 +28,6 @@ use App\States\References\SubjectReference;
 use App\States\StartPayloads\InboxReading;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An agent attached to an inbox with messages there it has not read. It keeps the unread messages and its tool uses;
@@ -87,12 +85,9 @@ final class ReadMessageState extends AgentState implements DurableState, Finishi
         return $this->hasUnreadMessages();
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
-        return new Some($this->mustActNow() ? $this->actNowText() : $this->unreadText());
+        return $this->mustActNow() ? $this->actNowText() : $this->unreadText();
     }
 
     // ----------[ Lifecycle ]----------

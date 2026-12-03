@@ -32,6 +32,7 @@ use App\States\Frames\Frame;
 use App\Support\Storage\FrameRecords;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The immutable frame order of an agent's stack, with hook decisions collected from its live snapshot.
@@ -207,10 +208,9 @@ final readonly class AgentStack implements HookDecider
         foreach (array_reverse($this->frames) as $frame) {
             $state = $frame->state;
             $isAsked = $frame->isLive() && $state instanceof WaitingState && $state->isWaitingOnAgent();
-            $instruction = $isAsked && $state instanceof InstructingState ? $state->instruction() : None::create();
 
-            if ($instruction->isDefined()) {
-                return $instruction;
+            if ($isAsked && $state instanceof InstructingState) {
+                return Some::create($state->instruction());
             }
         }
 

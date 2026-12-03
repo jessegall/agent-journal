@@ -24,8 +24,6 @@ use Domain\Documents\Events\DocumentDraftSaved;
 use Domain\Documents\Events\DraftKept;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Support\States\StartPayloads\DocumentEditStart;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An agent's open draft of a document, followed by the draft's own id, so a fact about an older draft never ends a
@@ -65,12 +63,9 @@ final class EditDocumentState extends AgentState implements FinishingState, Inst
         return $this->isClosed;
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
-        return new Some($this->draftText());
+        return $this->draftText();
     }
 
     public function listensTo(Event $event): bool

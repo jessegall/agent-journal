@@ -19,8 +19,6 @@ use Domain\Questions\Events\QuestionAnswerRead;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Support\States\StartPayloads\QuestionAnswerStart;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * An answer to the agent's question that the agent has not read yet: it keeps asking the agent to read it, across a
@@ -58,12 +56,9 @@ final class AwaitQuestionAnswerState extends AgentState implements FinishingStat
         return ! $this->isRead;
     }
 
-    /**
-     * @return Option<AgentText>
-     */
-    public function instruction(): Option
+    public function instruction(): AgentText
     {
-        return new Some(AgentText::of('core.questions.answered', ['question' => $this->questionId]));
+        return AgentText::of('core.questions.answered', ['question' => $this->questionId]);
     }
 
     public function listensTo(Event $event): bool

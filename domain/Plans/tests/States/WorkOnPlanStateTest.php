@@ -98,7 +98,7 @@ final class WorkOnPlanStateTest extends TestCase
 
         $this->assertEquals(
             AgentText::of('plans.working_on', ['plan' => 12, 'finished' => 3, 'total' => 8]),
-            $state->instruction()->get(),
+            $state->instruction(),
         );
     }
 

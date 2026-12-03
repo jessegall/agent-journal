@@ -117,7 +117,10 @@ final readonly class ProjectExportCatalogue
             throw ProjectFolderRefused::exportAsked($id);
         }
 
-        foreach ([...$this->exportsIn($this->asked), ...$this->all()] as $known) {
+        foreach ([
+            ...$this->exportsIn($this->asked),
+            ...$this->all(),
+        ] as $known) {
             if ($known->hostPath === $hostPath) {
                 throw ProjectFolderRefused::folderLinked($known->id);
             }
