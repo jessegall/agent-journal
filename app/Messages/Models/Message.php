@@ -168,6 +168,16 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
         self::findLockedInIdOrder($messages);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the message asks its readers for an answer: a notice of the journal itself is acted on, never answered.
+     */
+    public function asksForAnswer(): bool
+    {
+        return ! $this->sender->isSameAs(ActorReference::system());
+    }
+
     // ----------[ Accessors ]----------
 
     /**

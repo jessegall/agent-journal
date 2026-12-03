@@ -134,8 +134,8 @@ return [
             .'messages_read_unread, then go on',
         'reply' => 'Answer message {message} of inbox {inbox} within {left} tool uses: reply with messages_send, or '
             .'react with messages_react when the replies already say it all',
-        'answer_now' => 'Your tool uses are spent: answer message {message} of inbox {inbox} now with messages_send, '
-            .'then go on',
+        'answer_now' => 'Your tool uses are spent: answer message {message} of inbox {inbox} now, with messages_send, or '
+            .'with messages_react when it needs nothing more, then go on',
     ],
     'access' => [
         'refused' => 'Not allowed: {reason}',

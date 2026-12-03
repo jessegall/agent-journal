@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Mcp\Tools;
 
 use App\Bus\Attributes\Dispatches;
-use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
-use App\Mcp\Tools\JournalWriteTool;
+use App\Mcp\Tools\MessageWriteTool;
 use Domain\Chat\Commands\React\ReactCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -20,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsDestructive(false)]
 #[Dispatches(ReactCommand::class)]
 #[Description('React to a message with one emoji: a reply to it whose whole body is that emoji.')]
-final class MessageReactionTool extends JournalWriteTool
+final class MessageReactionTool extends MessageWriteTool
 {
     public const string NAME = 'messages_react';
 
@@ -42,8 +41,11 @@ final class MessageReactionTool extends JournalWriteTool
         return new ReactCommand($arguments->ulid('message_id'), $arguments->text('emoji'));
     }
 
-    protected function present(mixed $messageId): ToolResult
+    /**
+     * @return array<string, mixed>
+     */
+    protected function payload(mixed $messageReply): array
     {
-        return ToolResult::succeeded(['message_id' => $messageId]);
+        return ['message_id' => $messageReply];
     }
 }

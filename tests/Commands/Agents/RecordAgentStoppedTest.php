@@ -10,7 +10,9 @@ use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
 use App\Agents\Data\AgentText;
 use App\Agents\Models\AgentSession;
 use App\Inboxes\Models\Inbox;
+use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Models\Message;
+use App\Messages\Models\MessageHandling;
 use App\States\Data\StackTarget;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -48,6 +50,16 @@ final class RecordAgentStoppedTest extends TestCase
         $this->assertCount(1, $notices);
         $this->assertSame($this->noticeFor($stop), $notices[0]->body);
         $this->assertTrue($notices[0]->sender->isSameAs(ActorReference::system()));
+    }
+
+    public function test_the_parent_reads_the_stop_notice_with_nothing_to_answer(): void
+    {
+        $this->journal->asOwner($this->stopOf($this->childId, 'turn-1'));
+
+        $this->journal->runAs('Lead', new ReadUnreadMessagesCommand());
+
+        $parent = ActorReference::of($this->journal->agentCalled('Lead'));
+        $this->assertNull(MessageHandling::findOfReader($this->parentNotices()[0]->id, $parent));
     }
 
     public function test_a_second_stop_notifies_the_parent_again(): void
