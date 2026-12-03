@@ -585,7 +585,7 @@ final class Agent extends JournalModel implements
     public static function findListedInProject(string $projectId, int $page): LengthAwarePaginator
     {
         $projects = RelationRead::complete(max: self::PROJECT_ROW_LIMIT)->constraint();
-        $query = self::query()->workingIn($projectId)->with(['projectRows' => $projects]);
+        $query = self::query()->listedWithProject($projectId)->with(['projectRows' => $projects]);
 
         return self::listedPage($query, $page);
     }
@@ -705,6 +705,18 @@ final class Agent extends JournalModel implements
     #[Scope]
     protected function outsideProject(Builder $query, string $projectId): void
     {
-        $query->whereDoesntHave('projectRows', fn (Builder $rows) => $rows->where('project_id', $projectId));
+        $listed = self::query()->listedWithProject($projectId)->select('id');
+        $query->whereNotIn('id', $listed);
+    }
+
+    /**
+     * The project page lists agents whose records belong here as well as agents assigned to work in this folder.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listedWithProject(Builder $query, string $projectId): void
+    {
+        $query->where(fn (Builder $listed) => $listed->where('project_id', $projectId)->orWhere->workingIn($projectId));
     }
 }
