@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import Button from "@library/Button";
+import { ref, watch } from "vue";
+import ListEndLoader from "@library/ListEndLoader";
 import ListRow from "@library/ListRow";
 import ListSearch from "@library/ListSearch";
 import StateBadge from "@library/StateBadge";
@@ -8,11 +9,27 @@ import type { IntegrationsPage } from "@generated/types/integrations";
 type RepositoryPageData = NonNullable<IntegrationsPage["repositories"]>;
 
 /**
- * A page of the repositories the connected account can read, with a search over their names and More for GitHub's
- * next page.
+ * The repositories the connected account can read, with a search over their names; GitHub's next page is read at the
+ * list's own bottom and added to it.
  */
-defineProps<{ page: RepositoryPageData }>();
+const props = defineProps<{ page: RepositoryPageData }>();
 const emit = defineEmits<{ read: [page: number, words: string] }>();
+
+const repositories = ref<RepositoryPageData["repositories"]>([]);
+const isLoading = ref(false);
+
+watch(() => props.page, takePage, { immediate: true });
+
+/** The first page replaces the list, a later one adds to it. */
+function takePage(page: RepositoryPageData): void {
+    repositories.value = page.page === 1 ? page.repositories : [...repositories.value, ...page.repositories];
+    isLoading.value = false;
+}
+
+function readNext(): void {
+    isLoading.value = true;
+    emit("read", props.page.page + 1, props.page.words);
+}
 </script>
 
 <template>
@@ -22,7 +39,7 @@ const emit = defineEmits<{ read: [page: number, words: string] }>();
             <ListSearch label="Search repositories" :words="page.words" @search="(words) => emit('read', 1, words)" />
         </div>
         <ul role="list" class="divide-y divide-border">
-            <template v-for="repository in page.repositories" :key="repository.id">
+            <template v-for="repository in repositories" :key="repository.id">
                 <li>
                     <ListRow static :data-github-repository="repository.fullName">
                         <template #title><span class="font-mono">{{ repository.fullName }}</span></template>
@@ -31,11 +48,11 @@ const emit = defineEmits<{ read: [page: number, words: string] }>();
                 </li>
             </template>
         </ul>
-        <template v-if="page.repositories.length === 0">
-            <p class="text-small text-text-3" data-github-no-repositories>No repository on this page matches.</p>
+        <template v-if="repositories.length === 0">
+            <p class="text-small text-text-3" data-github-no-repositories>No repository matches.</p>
         </template>
         <template v-if="page.hasNextPage">
-            <Button size="small" data-github-more @click="emit('read', page.page + 1, page.words)">More</Button>
+            <ListEndLoader :is-loading="isLoading" @load="readNext" />
         </template>
     </section>
 </template>

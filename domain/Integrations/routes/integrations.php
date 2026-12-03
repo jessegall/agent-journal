@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Accounts\AccountOwnerCheck;
 use App\Http\Navigation\DeclaredPages;
 use App\Support\Handover\OneTimeCode;
+use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenController;
 use Domain\Integrations\Http\Controllers\DisconnectGithubController;
 use Domain\Integrations\Http\Controllers\GithubHandoverScriptController;
@@ -18,6 +19,11 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Integrations']
         ->name('integrations.list')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
         ->defaults(DeclaredPages::PAGE_MARK, true);
+
+    Route::get('integrations/{integration}', IntegrationsController::class)
+        ->whereIn('integration', array_column(IntegrationProvider::cases(), 'value'))
+        ->name('integrations.integration')
+        ->middleware('journal.check:'.AccountOwnerCheck::class);
 
     Route::post('integrations/github/token', ConnectGithubTokenController::class)
         ->name('integrations.github-token')

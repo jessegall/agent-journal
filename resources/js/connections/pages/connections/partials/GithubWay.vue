@@ -8,6 +8,7 @@ import Stack from "@library/Stack";
 import type { RepositoryAccountData } from "@library/CoreTypes";
 import type { RepositoryData } from "@generated/types/connections";
 import RepositoryPicker from "./RepositoryPicker.vue";
+import HintText from "@library/HintText";
 
 /**
  * Choose a GitHub repo's screen: the repositories of the connected account to pick one from, or the two ways to
@@ -22,6 +23,11 @@ const chosen = defineModel<RepositoryData | null>({ required: true });
         <Stack gap="tight" class="min-h-0 flex-1" data-github-way>
             <p class="text-small text-text-3" data-github-connected>Connected to GitHub as {{ account.login }}</p>
             <RepositoryPicker v-model="chosen" />
+            <template v-if="chosen">
+                <HintText data-clone-coming>
+                    Cloning {{ chosen.fullName }} into a new project comes with the next update; it is being built now.
+                </HintText>
+            </template>
         </Stack>
     </template>
     <template v-else-if="account.tokenAddress && account.handoverAddress">

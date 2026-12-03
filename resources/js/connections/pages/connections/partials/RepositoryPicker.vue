@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import Button from "@library/Button";
+import ListEndLoader from "@library/ListEndLoader";
 import ListBox from "@library/ListBox";
 import ListRow from "@library/ListRow";
 import ListSearch from "@library/ListSearch";
@@ -12,7 +12,7 @@ import type { RepositoryData, RepositoryPageData } from "@generated/types/connec
 
 /**
  * The repositories of the connected GitHub account to pick one from: searched by name across all of them, private
- * ones marked, More for the next page of the unsearched list.
+ * ones marked, the next page read at the list's own bottom.
  */
 const chosen = defineModel<RepositoryData | null>({ required: true });
 
@@ -72,7 +72,10 @@ function refuse(error: Error): void {
                     </ListRow>
                 </template>
             </ListBox>
-            <template v-if="isReading">
+            <template v-if="page?.hasNextPage && repositories.length > 0">
+                <ListEndLoader :is-loading="isReading" @load="readMore" />
+            </template>
+            <template v-else-if="isReading">
                 <SkeletonLines :count="3" label="Reading your repositories" />
             </template>
             <template v-else-if="isUnreadable">
@@ -84,8 +87,5 @@ function refuse(error: Error): void {
                 <p class="p-3 text-small text-text-3" data-no-repositories>No repository matches.</p>
             </template>
         </div>
-        <template v-if="page?.hasNextPage && !isReading">
-            <div><Button size="small" variant="bare" data-repositories-more @click="readMore">More</Button></div>
-        </template>
     </Stack>
 </template>

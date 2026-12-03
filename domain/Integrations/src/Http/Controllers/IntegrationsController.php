@@ -19,7 +19,7 @@ final readonly class IntegrationsController
     /**
      * The props read again when a connected account changes, so a handover finished on a computer shows at once.
      */
-    private const array LIVE = ['github'];
+    private const array LIVE = ['layout', 'github'];
 
     public function __construct(private ResponseFactory $inertia, private LivePageProps $live) {}
 

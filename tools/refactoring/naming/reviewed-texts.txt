@@ -88,6 +88,7 @@ Claude Code
 Clear filters
 Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
+Cloning {{ chosen.fullName }} into a new project comes with the next update; it is being built now.
 Close
 Close the log
 Code from the sign-in page
@@ -231,7 +232,9 @@ Link copied.
 Linked
 Linked records
 Listener port
+Load more
 Load older
+Loading more…
 Loading notifications…
 Loads it when its work calls for it.
 Log lines

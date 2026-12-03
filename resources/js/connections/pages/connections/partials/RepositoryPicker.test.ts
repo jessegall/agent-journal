@@ -30,11 +30,11 @@ describe("RepositoryPicker", () => {
         expect(view.emitted<[{ fullName: string }]>("update:modelValue")?.[0]?.[0].fullName).toBe("octo-owner/notes");
     });
 
-    it("searches all of them from the first page, and reads on with More", async () => {
+    it("searches all of them from the first page, and reads on at the list's bottom", async () => {
         const view = mount(RepositoryPicker, { props: { modelValue: null } });
         await flushPromises();
 
-        await view.get("[data-repositories-more]").trigger("click");
+        await view.get("[data-list-end-load]").trigger("click");
         await flushPromises();
         expect(reads.at(-1)).toEqual({ page: 2, words: "" });
 

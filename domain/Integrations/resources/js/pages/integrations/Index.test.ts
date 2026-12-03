@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import Index from "./Index.vue";
+import { listPageLayout } from "@library/listPageTesting";
 
 vi.mock("@inertiajs/vue3", async (original) => ({
     ...(await original<typeof import("@inertiajs/vue3")>()),
@@ -10,19 +10,19 @@ vi.mock("@inertiajs/vue3", async (original) => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
 
+const { default: Index } = await import("./Index.vue");
+
+const githubRow = { key: "github", label: "GitHub", line: "Not connected", href: "/integrations/github", icon: "connections" as const, mark: null, markLabel: null };
+
 describe("the Integrations page", () => {
-    it("offers both ways to connect GitHub while it is not connected", () => {
-        const view = mount(Index, { props: { github: undefined, repositories: undefined } });
+    it("lists GitHub and opens its reader once it is chosen", () => {
+        const listed = mount(Index, { props: { layout: listPageLayout({ rows: [githubRow] }), github: undefined, repositories: undefined } });
+        expect(listed.get("[data-list-page-row]").text()).toContain("Not connected");
+        expect(listed.find("[data-github-integration]").exists()).toBe(false);
 
-        expect(view.findAll("[data-account-connect-choices] [data-option]")).toHaveLength(2);
-        expect(view.find("[data-github-connected]").exists()).toBe(false);
-    });
-
-    it("names the connected login and offers to disconnect", () => {
-        const view = mount(Index, { props: { github: { login: "octo-owner", source: "Pasted token" }, repositories: undefined } });
-
-        expect(view.get("[data-github-connected]").text()).toContain("octo-owner");
-        expect(view.find("[data-github-disconnect]").exists()).toBe(true);
-        expect(view.find("[data-account-connect-choices]").exists()).toBe(false);
+        const chosen = mount(Index, {
+            props: { layout: listPageLayout({ rows: [githubRow], selectedKey: "github" }), github: undefined, repositories: undefined },
+        });
+        expect(chosen.find("[data-github-integration] [data-account-connect-choices]").exists()).toBe(true);
     });
 });
