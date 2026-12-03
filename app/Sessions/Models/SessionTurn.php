@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property int $runtime_generation
  * @property int|null $folder_generation
  * @property string $container_name
+ * @property string|null $container_start_digest
  * @property string|null $live_session_claim
  * @property SessionTurnStatus $status
  * @property string $prompt
@@ -94,6 +95,13 @@ final class SessionTurn extends JournalModel implements ReadableModel
     }
 
     // ----------[ Mutations ]----------
+
+    /** Records the immutable start descriptor before the turn's container is created. */
+    public function reserveContainerStart(string $digest): void
+    {
+        $this->container_start_digest = $digest;
+        $this->saveAndAssert();
+    }
 
     /**
      * The attempt's container started under the reserved name.
@@ -201,6 +209,13 @@ final class SessionTurn extends JournalModel implements ReadableModel
         $this->status = $status;
         $this->saveAndAssert();
         $this->raise(new SessionTurnRecorded($this->id, $this->session_id, $status));
+    }
+
+    public function assertContainerStart(string $digest): void
+    {
+        if ($this->container_start_digest !== $digest) {
+            throw StartRefused::changedContainer($this->container_name);
+        }
     }
 
     // ----------[ Queries ]----------

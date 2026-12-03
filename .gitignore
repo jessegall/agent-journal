@@ -98,6 +98,7 @@ secrets/*
 
 # The installation's own project exports and the override written from them
 /project-exports/*.list
+/project-exports/start.lock
 compose.exports.yaml
 # The folders the updater makes for the projects the journal manages, such as repository clones
 /project-checkouts

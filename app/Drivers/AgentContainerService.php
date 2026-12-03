@@ -15,10 +15,14 @@ use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Dtos\RunExit;
 use App\Projects\Dtos\ProjectMounts;
+use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectService;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
+use App\Support\Files\Contracts\Files;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\Place;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\None;
 use PhpOption\Option;
@@ -53,6 +57,7 @@ final readonly class AgentContainerService
         private AgentImageService $images,
         private SessionTokenService $tokens,
         private ProjectService $projects,
+        private Files $files,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
         #[Config('journal.accounts.root')]
@@ -69,7 +74,10 @@ final readonly class AgentContainerService
      */
     public function run(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): string
     {
-        return $this->containerOf($driver, $session, $turn)->id;
+        $fence = FilePath::in(Place::Project, 'project-exports/start.lock');
+        $container = $this->files->sharedLocked($fence, fn () => $this->containerOf($driver, $session, $turn));
+
+        return $container->id;
     }
 
     /**
@@ -140,6 +148,28 @@ final readonly class AgentContainerService
         $image = $this->images->prepare($driver);
         $this->docker->buildImage($image);
 
+        $start = $this->startOf($driver, $run, $turnId, $name, $journalToken, $projects);
+
+        return $this->docker->startContainer($start);
+    }
+
+    public function startDigest(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): string
+    {
+        $fence = FilePath::in(Place::Project, 'project-exports/start.lock');
+
+        return $this->files->sharedLocked($fence, fn () => $this->plannedStart($driver, $session, $turn, '')->digest());
+    }
+
+    /** @param list<ProjectMounts> $projects */
+    private function startOf(
+        ContainerDriver $driver,
+        AgentRun $run,
+        string $turnId,
+        string $name,
+        #[SensitiveParameter]
+        string $journalToken,
+        array $projects,
+    ): ContainerStart {
         $command = $driver->command($run);
 
         $mounts = [
@@ -151,17 +181,23 @@ final readonly class AgentContainerService
         ];
 
         $workingFolder = ($projects[0] ?? null)?->workingFolder() ?? ExecutionPolicy::SCRATCH_FOLDER;
+        $labels = [self::TURN_LABEL => $turnId, self::SESSION_LABEL => $run->session];
 
-        return $this->docker->startContainer(new ContainerStart(
-            $image->name(),
+        if ($projects !== []) {
+            $placements = array_map(fn (ProjectMounts $project): string => $project->placementDigest(), $projects);
+            $labels['journal.placement'] = hash('sha256', implode(':', $placements));
+        }
+
+        return new ContainerStart(
+            $driver->name(),
             $name,
             $command,
             ['JOURNAL_URL' => self::JOURNAL_URL, 'JOURNAL_TOKEN' => $journalToken],
             [self::JOURNAL_HOST => $this->journalAddress],
             $mounts,
-            [self::TURN_LABEL => $turnId, self::SESSION_LABEL => $run->session],
+            $labels,
             $workingFolder,
-        ));
+        );
     }
 
     /**
@@ -247,15 +283,30 @@ final readonly class AgentContainerService
         AgentSession $session,
         SessionTurn $turn,
     ): Container {
-        if (! $found->hasLabel(self::TURN_LABEL, $turn->id)) {
+        if (! $found->hasLabel(self::TURN_LABEL, $turn->id)
+            || ! $found->hasLabel(self::SESSION_LABEL, $session->id)) {
             throw StartRefused::foreignContainer($turn->container_name);
         }
 
-        if (! $found->isAsStarted()) {
-            return $this->replaced($found, $driver, $session, $turn);
+        $digest = $turn->container_start_digest;
+
+        if ($digest === null || ! $found->matchesStart($digest)) {
+            $this->refuseChanged($found, $turn);
         }
 
         if ($found->state->isCreatedOnly()) {
+            try {
+                $current = $this->plannedStart($driver, $session, $turn, '')->digest();
+            } catch (ProjectFolderRefused $refusal) {
+                $this->docker->removeContainer($found->id);
+
+                throw $refusal;
+            }
+
+            if ($current !== $digest) {
+                $this->refuseChanged($found, $turn);
+            }
+
             $this->docker->startCreated($found->id);
         }
 
@@ -264,27 +315,15 @@ final readonly class AgentContainerService
         return new Container($found->id, $containerName);
     }
 
-    /**
-     * A container of this turn that is no longer what it was asked to be: one never started is removed and made
-     * again, so no prompt went out; one that ran is stopped and the turn refused, never adopted.
-     *
-     * @throws StartRefused when the changed container had started
-     */
-    private function replaced(
-        ContainerInspection $found,
-        ContainerDriver $driver,
-        AgentSession $session,
-        SessionTurn $turn,
-    ): Container {
-        if (! $found->state->isCreatedOnly()) {
+    private function refuseChanged(ContainerInspection $found, SessionTurn $turn): never
+    {
+        if ($found->state->isCreatedOnly()) {
+            $this->docker->removeContainer($found->id);
+        } else {
             $this->docker->stopContainer($found->id);
-
-            throw StartRefused::changedContainer($turn->container_name);
         }
 
-        $this->docker->removeContainer($found->id);
-
-        return $this->newRun($driver, $session, $turn);
+        throw StartRefused::changedContainer($turn->container_name);
     }
 
     /**
@@ -293,8 +332,26 @@ final readonly class AgentContainerService
      */
     private function newRun(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): Container
     {
+        $plan = $this->plannedStart($driver, $session, $turn, '');
+        $turn->assertContainerStart($plan->digest());
+
+        $image = $this->images->prepare($driver);
+        $this->docker->buildImage($image);
+
+        $token = $this->tokens->tokenForTurn($turn);
+        $start = $plan->withEnvironmentEntry('JOURNAL_TOKEN', $token);
+
+        return $this->docker->startContainer($start);
+    }
+
+    private function plannedStart(
+        ContainerDriver $driver,
+        AgentSession $session,
+        SessionTurn $turn,
+        #[SensitiveParameter]
+        string $token,
+    ): ContainerStart {
         $continues = $session->container_id !== null;
-        $token = $this->tokens->newTokenFor($session);
         $sessionResource = $session->asResource();
         $turnResource = $turn->asResource();
 
@@ -310,7 +367,7 @@ final readonly class AgentContainerService
 
         $projects = $this->projects->mountsOf($session);
 
-        return $this->start($driver, $run, $turn->id, $turn->container_name, $token, $projects);
+        return $this->startOf($driver, $run, $turn->id, $turn->container_name, $token, $projects);
     }
 
     /**

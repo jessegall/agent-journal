@@ -9,6 +9,7 @@ use App\Agents\Commands\PrepareAgentTurn\PrepareAgentTurnCommand;
 use App\Agents\Commands\RunSession\RunSessionCommand;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
+use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
@@ -30,10 +31,8 @@ final class RunSession implements ShouldQueueAfterCommit
      */
     private const int SECONDS_BEHIND_LIVE_TURN = 10;
 
-    /**
-     * A run is tried once: a retry would send the agent its prompt again, after its messages were given up on.
-     */
-    public int $tries = 1;
+    /** One retry can finish an interrupted reservation without sending the prompt twice. */
+    public int $tries = 2;
 
     public function __construct(public readonly TurnRequest $request) {}
 
@@ -60,6 +59,11 @@ final class RunSession implements ShouldQueueAfterCommit
             }
 
             if ($admission === TurnAdmission::Admitted) {
+                $commands->runAsJournal(
+                    CommandEntry::DriverWorker,
+                    'container start reservation',
+                    new ReserveContainerStartCommand($request->id),
+                );
                 $commands->runAsJournal(
                     CommandEntry::DriverWorker,
                     'session run',

@@ -35,7 +35,7 @@ final class StartRefused extends RuntimeException implements CodedRefusal, Comma
 
     public static function changedContainer(string $name): self
     {
-        $message = "The container {$name} of this turn changed since it started: it is stopped, start the turn again.";
+        $message = "The container {$name} no longer matches this turn's reserved start. Start the turn again.";
 
         return new self($message);
     }

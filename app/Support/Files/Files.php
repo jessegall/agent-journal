@@ -255,8 +255,25 @@ final class Files implements FilesContract
 
     public function locked(FilePath $lock, Closure $work): mixed
     {
+        return $this->underLock($lock, $work, LOCK_EX);
+    }
+
+    public function sharedLocked(FilePath $lock, Closure $work): mixed
+    {
+        return $this->underLock($lock, $work, LOCK_SH);
+    }
+
+    /**
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    private function underLock(FilePath $lock, Closure $work, int $operation): mixed
+    {
         $mode = Permissions::of($lock->place)->mode();
-        $handle = $this->writer->lockOpened($this->writablePath($lock), $mode, $lock->label());
+        $path = $this->writablePath($lock);
+        $handle = $this->writer->lockOpened($path, $mode, $lock->label(), $operation);
 
         try {
             return $work();

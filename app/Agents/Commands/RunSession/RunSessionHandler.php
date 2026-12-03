@@ -37,11 +37,13 @@ final readonly class RunSessionHandler implements CommandHandler
         $turn = SessionTurn::findOfRequest($command->turnId)
             ?? throw ModelMissing::for(SessionTurn::class, $command->turnId);
 
-        if ($turn->status !== SessionTurnStatus::Reserved) {
+        $session = AgentSession::findLockedForUpdate($turn->session_id);
+        $turn = SessionTurn::findLockedById($turn->id);
+
+        if ($turn->status !== SessionTurnStatus::Reserved || ! $session->isActive()
+            || $session->departure_requested_at !== null) {
             return;
         }
-
-        $session = AgentSession::findById($turn->session_id);
 
         if (ProfileRevisionRetirement::isRetired($session->profile_key, $session->profile_revision)) {
             throw ProfileRefused::retiredRevision();

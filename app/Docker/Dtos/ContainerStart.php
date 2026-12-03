@@ -32,6 +32,11 @@ final class ContainerStart extends Dto
         public readonly string|null $workingFolder = null,
     ) {}
 
+    public function digest(): string
+    {
+        return ContainerDescriptor::ofStart($this)->digest();
+    }
+
     /**
      * The same start, its labels carrying the digest of what it asks for, so a later look at the container shows
      * whether it is still that.
@@ -40,7 +45,7 @@ final class ContainerStart extends Dto
     {
         $labels = [
             ...$this->labels,
-            ContainerDescriptor::LABEL => ContainerDescriptor::ofStart($this)->digest(),
+            ContainerDescriptor::LABEL => $this->digest(),
         ];
 
         return new self(
@@ -53,6 +58,13 @@ final class ContainerStart extends Dto
             $labels,
             $this->workingFolder,
         );
+    }
+
+    public function withEnvironmentEntry(string $name, #[\SensitiveParameter] string $value): self
+    {
+        $environment = [...$this->environment, $name => $value];
+
+        return clone ($this, ['environment' => $environment]);
     }
 
     /**

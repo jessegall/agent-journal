@@ -19,7 +19,7 @@ use Tests\TestCase;
 
 /**
  * The queue worker admits a turn request once: it reserves the turn with its origins and shows the session starting;
- * a second request waits behind the live turn, the same request again is closed, and a session that ended closes it.
+ * a second request waits behind the live turn, and the same request can resume its reservation.
  */
 #[TestsCommand(StartTurnCommand::class)]
 final class StartTurnTest extends TestCase
@@ -35,7 +35,7 @@ final class StartTurnTest extends TestCase
         $again = $this->admit($request);
 
         $turn = SessionTurn::findOfRequest($request->id) ?? $this->fail('No turn was reserved.');
-        $this->assertSame([TurnAdmission::Admitted, TurnAdmission::Closed], [$first, $again]);
+        $this->assertSame([TurnAdmission::Admitted, TurnAdmission::Admitted], [$first, $again]);
         $this->assertSame(['message:1'], TurnOriginReceipt::query()->where('turn_id', $turn->id)->orderBy('id')->pluck('origin_key')->all());
         $this->assertSame(TurnStatus::Starting, $session->refresh()->turn_status);
     }

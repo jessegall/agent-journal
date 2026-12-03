@@ -129,6 +129,18 @@ final readonly class MockInstallation
         return $this->run('update.sh');
     }
 
+    public function updateDuringContainerStart(): Process
+    {
+        $lock = fopen("{$this->root()}/project-exports/start.lock", 'c');
+        flock($lock, LOCK_SH);
+
+        try {
+            return $this->update();
+        } finally {
+            fclose($lock);
+        }
+    }
+
     /**
      * Runs one round of the updater's loop: the mock sleep ends it where it would wait a minute.
      */

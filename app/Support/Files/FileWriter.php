@@ -89,15 +89,26 @@ final readonly class FileWriter
     }
 
     /**
-     * The lock file opened and locked exclusively, made with the mode when it is missing.
+     * Opens the lock file and holds it, making it with the requested mode when missing.
      *
      * @return resource
      */
-    public function lockOpened(#[SensitiveParameter] string $real, int $mode, string $label)
+    public function lockOpened(
+        #[SensitiveParameter] string $real,
+        int $mode,
+        string $label,
+        int $operation = LOCK_EX,
+    )
     {
-        $handle = $this->opened($real, 'cb', $mode, $label);
+        $openMode = 'cb';
 
-        if (! flock($handle, LOCK_EX)) {
+        if ($operation === LOCK_SH && file_exists($real)) {
+            $openMode = 'rb';
+        }
+
+        $handle = $this->opened($real, $openMode, $mode, $label);
+
+        if (! flock($handle, $operation)) {
             fclose($handle);
 
             throw FileUnwritable::at($label);

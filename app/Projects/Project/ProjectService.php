@@ -193,7 +193,13 @@ final readonly class ProjectService
         $export = $this->exports->find($folder->export_id)->getOrThrow($missing);
         $containerFolder = Project::resolveContainerFolderOf($row->project_id);
 
-        return new ProjectMounts($row->project_id, $export, $containerFolder, $folder->allows_direct_write);
+        return new ProjectMounts(
+            $row->project_id,
+            $export,
+            $containerFolder,
+            $folder->allows_direct_write,
+            folderGeneration: $folder->generation,
+        );
     }
 
     private function followedRow(
