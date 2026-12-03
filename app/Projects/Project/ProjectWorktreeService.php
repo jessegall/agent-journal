@@ -7,8 +7,11 @@ namespace App\Projects\Project;
 use App\Agents\Models\AgentSession;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Jobs\RemoveProjectCheckout;
+use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
+use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Gives an agent its own linked Git worktree of an exported project: reserved once per agent and environment, made by
@@ -20,6 +23,7 @@ final readonly class ProjectWorktreeService
     public function __construct(
         private ProjectFolderService $folders,
         private ProjectExportCatalogue $exports,
+        private Dispatcher $jobs,
     ) {}
 
     /**
@@ -30,6 +34,8 @@ final readonly class ProjectWorktreeService
     {
         $tree = ProjectWorktree::findLockedOfAgentIn($folder->project_id, $agentId)
             ?? ProjectWorktree::create($folder, $agentId);
+
+        $tree->assertNotRemoving();
 
         if ($tree->isReadyFor($folder)) {
             return $tree;
@@ -59,9 +65,25 @@ final readonly class ProjectWorktreeService
         }
 
         $tree->startRemoving();
-        $tree->settleRemoval($this->receiptOf(ProjectFolder::findLockedOfProject($tree->project_id), $tree, 'remove'));
+        if ($tree->status === ProjectWorktreeStatus::Removing) {
+            $this->jobs->dispatch(new RemoveProjectCheckout($tree->id, $tree->operation_id));
+        }
 
         return $tree;
+    }
+
+    public function removalReceipt(ProjectWorktree $tree): WorktreeReceiptData
+    {
+        $folder = ProjectFolder::findOfProject($tree->project_id);
+
+        return $this->receiptOf($folder, $tree, 'remove');
+    }
+
+    public function queuePendingRemovals(): void
+    {
+        foreach (ProjectWorktree::findPendingRemovals() as $tree) {
+            $this->jobs->dispatch(new RemoveProjectCheckout($tree->id, $tree->operation_id));
+        }
     }
 
     /**

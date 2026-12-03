@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Access;
 
-use App\Actors\Resolvers\CurrentUserResolver;
+use App\Http\Pages\Resolvers\CurrentUserResolver;
 use Tests\TestCase;
 
 /**

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Sharing;
 
 use App\Http\Requests\Sharing\ShareRequest;
-use App\Http\View\Sharing\GatewaysPage;
-use App\Http\View\Sharing\SharePage;
-use App\Http\View\Sharing\SharePreviewPage;
-use App\Http\View\Sharing\SharesPage;
+use App\Http\Pages\Gateways\GatewaysPage;
+use App\Http\Pages\Share\SharePage;
+use App\Http\Pages\SharePreview\SharePreviewPage;
+use App\Http\Pages\Shares\SharesPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

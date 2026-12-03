@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Controllers;
 
-use Domain\Rules\Http\View\RulesPage;
+use Domain\Rules\Http\Pages\Rules\RulesPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

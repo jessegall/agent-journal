@@ -123,4 +123,8 @@ final class ProjectFolderRefused extends RuntimeException implements CodedRefusa
 
         return 422;
     }
+    public static function worktreeRemovalPending(string $treeId): self
+    {
+        return new self("Worktree {$treeId} is being removed. Wait for removal before starting the agent.");
+    }
 }

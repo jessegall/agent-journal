@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Connections;
 
 use App\Http\Contracts\LivePageProps;
 use App\Http\Enums\PageData;
-use App\Http\View\Projects\ProjectsPage;
+use App\Http\Pages\Projects\ProjectsPage;
 use App\Projects\Project\LocalFolderSearch;
 use Inertia\Response;
 use Inertia\ResponseFactory;

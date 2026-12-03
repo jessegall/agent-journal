@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\View\Scripts\ProfileScriptPage;
+use App\Http\Pages\ProfileScript\ProfileScriptPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

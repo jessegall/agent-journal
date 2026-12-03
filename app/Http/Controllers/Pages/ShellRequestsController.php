@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Pages;
 
-use App\Http\View\Processes\ShellRequestPage;
-use App\Http\View\Processes\ShellRequestsPage;
+use App\Http\Pages\ShellRequest\ShellRequestPage;
+use App\Http\Pages\ShellRequests\ShellRequestsPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

@@ -6,7 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Contracts\LivePageProps;
 use App\Http\Enums\PageData;
-use App\Http\View\Accounts\AccountsPage;
+use App\Http\Pages\Accounts\AccountsPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

@@ -14,7 +14,7 @@ use App\Settings\Contracts\SettingsCatalogue as SettingsCatalogueContract;
 use App\Settings\Contracts\SettingsRepository as SettingsResolverContract;
 use App\Settings\Policies\SettingPolicy;
 use App\Settings\Repositories\SettingsRepository;
-use App\Settings\Resolvers\CurrentSettingsResolver;
+use App\Http\Pages\Resolvers\CurrentSettingsResolver;
 use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingCommands;
 use App\Settings\Setting\SettingsCatalogue;

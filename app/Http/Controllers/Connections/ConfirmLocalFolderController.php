@@ -10,7 +10,7 @@ use App\Projects\Commands\AskProjectExport\AskProjectExportCommand;
 use App\Projects\Project\ConnectFoundFolder;
 use App\Projects\Project\LocalFolderSearch;
 use App\Projects\Project\ProjectExportCatalogue;
-use App\Projects\Resolvers\InstallationIsLocalResolver;
+use App\Http\Pages\Projects\Resolvers\InstallationIsLocalResolver;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

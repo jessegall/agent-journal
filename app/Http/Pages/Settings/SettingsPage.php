@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Settings;
+
+use App\Http\Loaders\Settings\RequestLogEntryLoader;
+use App\Http\Loaders\Settings\RequestLogPageLoader;
+use App\Http\Loaders\Settings\ServiceLogLoader;
+use App\Http\Loaders\Settings\ServicesLoader;
+use App\Http\Navigation\Declarations\Loader;
+use App\Http\Pages\Attributes\Resolver;
+use App\Http\Pages\ListPage\Data\FormData;
+use App\Http\Pages\ListPage\Data\ListPageLayoutData;
+use App\Http\Pages\Settings\Resolvers\SettingsGroupsResolver;
+use App\Http\Pages\Settings\Resolvers\SettingsLayoutResolver;
+use App\Http\Pages\Settings\Resolvers\SettingsSectionResolver;
+use App\Http\Pages\Settings\Resolvers\SettingsSetupResolver;
+use App\Settings\SettingsOwnerCheck;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Lazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use App\Http\View\Settings\ServiceListLabels;
+use App\Http\View\Settings\SettingsGroupView;
+
+/**
+ * The Settings page: every owner's settings as groups in the order the page lists them, and the group asked for.
+ */
+#[TypeScript]
+final class SettingsPage extends Data
+{
+    public const string ROUTE = 'settings.settings';
+
+    public const string TITLE = 'Settings';
+
+    public readonly string $unavailableLabel;
+
+    public readonly FormData $saveForm;
+
+    public readonly FormData $switchForm;
+
+    public readonly FormData $resetForm;
+
+    public readonly ServiceListLabels $serviceLabels;
+
+    /** @param Lazy|list<SettingsGroupView> $groups */
+    public function __construct(
+        #[Resolver(SettingsSectionResolver::class)]
+        public readonly string $section,
+        #[Resolver(SettingsSetupResolver::class)]
+        public readonly bool $isSetupRequired,
+        #[DataCollectionOf(SettingsGroupView::class), Resolver(SettingsGroupsResolver::class, lazy: true)]
+        public readonly Lazy|array $groups,
+        #[Resolver(SettingsLayoutResolver::class, lazy: true)]
+        public readonly Lazy|ListPageLayoutData $layout,
+    ) {
+        $this->unavailableLabel = 'Not shown';
+        $this->saveForm = FormData::forAction('save', 'Save setting', route('settings.save', absolute: false));
+        $this->switchForm = FormData::forAction('switch', 'Switch group', route('settings.switch', absolute: false));
+        $this->resetForm = FormData::forAction('reset', 'Reset to defaults', route('settings.reset', absolute: false));
+        $this->serviceLabels = ServiceListLabels::from([
+            'engine' => 'engine services',
+            'agents' => 'agent containers',
+            'updating' => 'Updating',
+            'missing' => 'Not reporting',
+            'down' => 'down',
+            'running' => 'All running',
+        ]);
+    }
+
+    /** @return list<Loader> */
+    public static function loaders(): array
+    {
+        return [
+            Loader::make('request-log', RequestLogPageLoader::class)
+                ->visibleWhen(SettingsOwnerCheck::class)->onPage(self::ROUTE),
+            Loader::make('request-log-entry', RequestLogEntryLoader::class)
+                ->visibleWhen(SettingsOwnerCheck::class)->onPage(self::ROUTE),
+            Loader::make('services', ServicesLoader::class)
+                ->visibleWhen(SettingsOwnerCheck::class)->onPage(self::ROUTE),
+            Loader::make('service-log', ServiceLogLoader::class)
+                ->visibleWhen(SettingsOwnerCheck::class)->onPage(self::ROUTE),
+        ];
+    }
+
+    public function title(): string
+    {
+        return self::TITLE;
+    }
+
+}

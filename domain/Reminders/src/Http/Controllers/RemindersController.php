@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Http\Controllers;
 
-use Domain\Reminders\Http\View\RemindersPage;
+use Domain\Reminders\Http\Pages\Reminders\RemindersPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

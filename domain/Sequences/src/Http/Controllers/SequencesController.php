@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Controllers;
 
-use Domain\Sequences\Http\View\SequenceRunsPage;
-use Domain\Sequences\Http\View\SequencesPage;
+use Domain\Sequences\Http\Pages\SequenceRuns\SequenceRunsPage;
+use Domain\Sequences\Http\Pages\Sequences\SequencesPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 

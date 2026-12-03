@@ -6,8 +6,8 @@ namespace Domain\Sequences\Providers;
 
 use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Sequences\Models\SequenceRun;
-use Domain\Sequences\Resolvers\NamedSequenceResolver;
-use Domain\Sequences\Resolvers\SequenceRunResolver;
+use Domain\Sequences\Http\Pages\Sequences\Resolvers\NamedSequenceResolver;
+use Domain\Sequences\Http\Pages\SequenceRuns\Resolvers\SequenceRunResolver;
 use Domain\Sequences\Support\SequenceRunSummaryProvider;
 use Illuminate\Support\ServiceProvider;
 
