@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { usePoll } from "@inertiajs/vue3";
+import { router, usePoll } from "@inertiajs/vue3";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { settings } from "@generated/routes/settings";
 import Icon from "@library/Icon";
@@ -19,7 +19,21 @@ const now = ref(Date.now());
 const dismissed = ref<string | null>(null);
 const completed = ref<string | null>(null);
 
-usePoll(POLL_INTERVAL, { only: ["update"], preserveErrors: true }, { background: "pause" });
+const updateRead = { only: ["update"], preserveErrors: true, onHttpException: keepTrying, onNetworkError: keepTrying };
+usePoll(POLL_INTERVAL, updateRead, { background: "pause" });
+
+/**
+ * A read that fails while the journal restarts is tried again by the next poll, never shown as an error page: the
+ * bar keeps asking until the journal answers, then shows where the update stands.
+ */
+function keepTrying(): false {
+    return false;
+}
+
+/** The browser came back online: the update is read at once instead of at the next poll. */
+function readUpdateNow(): void {
+    router.reload(updateRead);
+}
 
 const progress = computed(() => update.value === undefined ? undefined : updateProgress[update.value.step]);
 const visible = computed(() => {
@@ -66,8 +80,12 @@ let clock: ReturnType<typeof setInterval> | undefined;
 onMounted(() => {
     dismissed.value = sessionStorage.getItem(DISMISSED_UPDATE);
     clock = setInterval(() => (now.value = Date.now()), 1_000);
+    window.addEventListener("online", readUpdateNow);
 });
-onUnmounted(() => clearInterval(clock));
+onUnmounted(() => {
+    clearInterval(clock);
+    window.removeEventListener("online", readUpdateNow);
+});
 
 watch(
     [() => update.value?.commit, () => update.value?.step],

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import Icon from "@library/Icon";
+import Icon, { type IconName } from "@library/Icon";
 
 /**
  * The icon a project row leads with, in its square tile; the row's state, when it has one, sits on its corner.
  */
-defineProps<{ name: string }>();
+defineProps<{ name: IconName }>();
 </script>
 
 <template>

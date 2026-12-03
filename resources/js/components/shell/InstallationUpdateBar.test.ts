@@ -5,7 +5,7 @@ import { reactive } from "vue";
 import type { InstallationUpdateData } from "@library/CoreTypes";
 import InstallationUpdateBar from "./InstallationUpdateBar.vue";
 
-const { usePoll } = vi.hoisted(() => ({ usePoll: vi.fn() }));
+const { usePoll, router } = vi.hoisted(() => ({ usePoll: vi.fn(), router: { reload: vi.fn() } }));
 const props = reactive<{ update?: InstallationUpdateData; viewer: { type: string } }>({
     viewer: { type: "owner" },
 });
@@ -20,6 +20,7 @@ const building = {
 
 vi.mock("@inertiajs/vue3", () => ({
     usePoll,
+    router,
     usePage: () => ({ props }),
     Link: { template: "<a><slot /></a>" },
 }));
@@ -30,6 +31,18 @@ afterEach(() => {
 });
 
 describe("InstallationUpdateBar", () => {
+    it("keeps polling through a restart without an error page, and reads at once when the browser is back online", () => {
+        props.update = building;
+        mount(InstallationUpdateBar);
+
+        const read = usePoll.mock.calls.at(-1)?.[1];
+        expect(read.onHttpException()).toBe(false);
+        expect(read.onNetworkError()).toBe(false);
+
+        window.dispatchEvent(new Event("online"));
+        expect(router.reload).toHaveBeenCalledWith(expect.objectContaining({ only: ["update"] }));
+    });
+
     it("polls only the update and retires a completed notice after ten seconds", async () => {
         vi.useFakeTimers();
         vi.setSystemTime(new Date(building.startedAt));
