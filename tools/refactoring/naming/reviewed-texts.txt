@@ -285,6 +285,7 @@ No shares yet.
 No skills yet
 No sources are available to search.
 No {{ open.severity === "error" ? "errors" : "warnings" }}. All shows the {{ total }} open.
+Not delivered
 Not filled in yet: {{ revision.missingFields.join(", ") }}
 Not reporting
 Not run yet.

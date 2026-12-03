@@ -1,0 +1,239 @@
+{
+    "$schema": "commandments:generic-rule/v2",
+    "engine": [
+        "php"
+    ],
+    "sin": {
+        "name": "array-write",
+        "aliases": [
+            "ArrayWrites"
+        ],
+        "skill": "php/laravel-idioms",
+        "description": "A model writes a row through an array instead of assigning its typed properties",
+        "rule": "A model writes a row one way: assign each column as a property and save, never through an array, so the property types check every column and no fillable list is needed.",
+        "suggestion": "Assign each column to the model property and call save()."
+    },
+    "definitions": {
+        "inModel": {
+            "args": [
+                "c"
+            ],
+            "expr": [
+                "some",
+                [
+                    "list",
+                    [
+                        "enclosing",
+                        "$c",
+                        "type"
+                    ]
+                ],
+                "t",
+                [
+                    "and",
+                    [
+                        "exists",
+                        "$t"
+                    ],
+                    [
+                        "some",
+                        "$t.bases",
+                        "b",
+                        [
+                            "assignable",
+                            "$b",
+                            "model"
+                        ]
+                    ]
+                ]
+            ]
+        },
+        "arrayFirst": {
+            "args": [
+                "c"
+            ],
+            "expr": [
+                "some",
+                "$c.arguments",
+                "a",
+                [
+                    "and",
+                    [
+                        "=",
+                        [
+                            "position",
+                            "$a"
+                        ],
+                        0
+                    ],
+                    [
+                        "=",
+                        "$a.value.kind",
+                        "collection"
+                    ]
+                ]
+            ]
+        },
+        "writes": {
+            "args": [
+                "c"
+            ],
+            "expr": [
+                "some",
+                [
+                    "list",
+                    "create",
+                    "forceCreate",
+                    "update",
+                    "fill",
+                    "forceFill"
+                ],
+                "n",
+                [
+                    "laravel.named",
+                    "$c",
+                    "$n"
+                ]
+            ]
+        },
+        "finds": {
+            "args": [
+                "c"
+            ],
+            "expr": [
+                "some",
+                [
+                    "list",
+                    "firstOrCreate",
+                    "firstOrNew",
+                    "createOrFirst",
+                    "updateOrCreate"
+                ],
+                "n",
+                [
+                    "laravel.named",
+                    "$c",
+                    "$n"
+                ]
+            ]
+        },
+        "newSelf": {
+            "args": [
+                "c"
+            ],
+            "expr": [
+                "and",
+                [
+                    "=",
+                    "$c.kind",
+                    "construction"
+                ],
+                [
+                    "in",
+                    "$c.type.name",
+                    "self",
+                    "static"
+                ],
+                [
+                    "arrayFirst",
+                    "$c"
+                ]
+            ]
+        },
+        "onRow": {
+            "args": [
+                "c"
+            ],
+            "expr": [
+                "proven",
+                [
+                    "laravel.receiverIs",
+                    "$c",
+                    "model"
+                ]
+            ]
+        },
+        "created": {
+            "args": [
+                "c"
+            ],
+            "expr": [
+                "and",
+                [
+                    "some",
+                    [
+                        "list",
+                        "create",
+                        "forceCreate"
+                    ],
+                    "n",
+                    [
+                        "laravel.named",
+                        "$c",
+                        "$n"
+                    ]
+                ],
+                [
+                    "laravel.named",
+                    "$c.callee.subject",
+                    "query"
+                ]
+            ]
+        }
+    },
+    "find": {
+        "select": [
+            "call",
+            "construction"
+        ],
+        "as": "c",
+        "where": [
+            "and",
+            [
+                "not",
+                "$c.file.test"
+            ],
+            [
+                "inModel",
+                "$c"
+            ]
+        ],
+        "having": [
+            "or",
+            [
+                "newSelf",
+                "$c"
+            ],
+            [
+                "finds",
+                "$c"
+            ],
+            [
+                "and",
+                [
+                    "arrayFirst",
+                    "$c"
+                ],
+                [
+                    "or",
+                    [
+                        "created",
+                        "$c"
+                    ],
+                    [
+                        "and",
+                        [
+                            "writes",
+                            "$c"
+                        ],
+                        [
+                            "onRow",
+                            "$c"
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "emit": "$c"
+    }
+}
