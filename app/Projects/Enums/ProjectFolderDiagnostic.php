@@ -45,7 +45,11 @@ enum ProjectFolderDiagnostic: string
 
         $diagnostic = self::tryFrom($code);
 
-        return $diagnostic === null ? "The folder manager reported {$code}." : $diagnostic->sentence();
+        if ($diagnostic === null) {
+            return "The folder manager reported {$code}.";
+        }
+
+        return $diagnostic->sentence();
     }
 
     public function sentence(): string
