@@ -31,7 +31,7 @@ final class ChatSkill implements Skill
 
     public function condition(): SkillCondition
     {
-        return Conditions::dispatchesWork();
+        return Conditions::everyone();
     }
 
     public function sections(): SkillSections

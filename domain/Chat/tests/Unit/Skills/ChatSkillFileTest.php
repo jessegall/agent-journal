@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Unit\Skills;
 
+use App\Skills\Conditions\Everyone;
 use Domain\Chat\Support\Skills\ChatSkill;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\Assertions\AssertsShippedSkillFiles;
 
 /**
  * The Messages skill names its Markdown file and renders from it: its purpose and every ## heading of the file are
- * published, in the file's order.
+ * published, in the file's order. Every agent is handed it, as a subagent's work comes through its inbox.
  */
 final class ChatSkillFileTest extends TestCase
 {
@@ -23,5 +24,10 @@ final class ChatSkillFileTest extends TestCase
             base_path('domain/Chat'),
             'domain/Chat/resources/skills/messages.md',
         );
+    }
+
+    public function test_every_agent_is_handed_it(): void
+    {
+        $this->assertInstanceOf(Everyone::class, new ChatSkill()->condition());
     }
 }
