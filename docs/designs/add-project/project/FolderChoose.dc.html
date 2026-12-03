@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose a folder</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/journal/components/bundle.css">
+<link rel="stylesheet" href="journal.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="jl" style="width: 620px; height: 640px">
+<div class="jr-dialog ap-dialog" role="dialog" aria-label="Choose a folder">
+  <div class="jr-dialog-header">
+    <h2 class="jr-dialog-title">Choose a folder</h2>
+    <button type="button" class="jr-icon-button md" aria-label="Close" title="Close"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </div>
+  <div class="ap-body">
+    <div class="ap-center">
+      <span class="ap-center-mark"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"/></svg></span>
+      <p class="ap-center-title">Choose the folder agents should work in</p>
+      <p class="ap-center-text">Your browser tells the journal the folder's name. Then you run one command in it, so the journal learns its full path on this machine.</p>
+      <div class="ap-center-action">
+        <a class="jr-button primary md" href="FolderWaiting.dc.html"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"/></svg>Open folder chooser</a>
+      </div>
+    </div>
+  </div>
+  <div class="jr-dialog-footer">
+    <a class="jr-button ghost md" href="Main.dc.html" style="margin-right: auto"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8h-9M7 4.5L3.5 8 7 11.5"/></svg>Back</a>
+    <button type="button" class="jr-button ghost md">Cancel</button>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":620,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

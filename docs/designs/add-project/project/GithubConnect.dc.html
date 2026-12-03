@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose a GitHub repo: connect GitHub</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/journal/components/bundle.css">
+<link rel="stylesheet" href="journal.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="jl" style="width: 620px; height: 640px">
+<div class="jr-dialog ap-dialog" role="dialog" aria-label="Choose a GitHub repo">
+  <div class="jr-dialog-header">
+    <h2 class="jr-dialog-title">Choose a GitHub repo</h2>
+    <button type="button" class="jr-icon-button md" aria-label="Close" title="Close"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </div>
+  <div class="ap-body">
+    <div class="ap-center">
+      <span class="ap-center-mark"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="scale(.6667)"><path vector-effect="non-scaling-stroke" d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></g></svg></span>
+      <p class="ap-center-title">Connect GitHub to see your repositories</p>
+      <p class="ap-center-text">The journal keeps the login sealed and uses it only to list and clone your repositories.</p>
+      <div class="ap-pair" style="margin-top: 18px">
+        <a class="ap-tile" href="GithubToken.dc.html">
+          <span class="ap-way-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></span>
+          <span class="ap-way-text"><span class="ap-way-title">Paste a token</span><span class="ap-way-desc">Use a personal access token you made on GitHub.</span></span>
+        </a>
+        <a class="ap-tile" href="GithubCliWaiting.dc.html">
+          <span class="ap-way-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.6 6.4 6.8 8.5 4.6 10.6M8.4 10.6h3"/></svg></span>
+          <span class="ap-way-text"><span class="ap-way-title">Use the GitHub CLI</span><span class="ap-way-desc">Run one line on a machine where gh is signed in.</span></span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="jr-dialog-footer">
+    <a class="jr-button ghost md" href="Main.dc.html" style="margin-right: auto"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8h-9M7 4.5L3.5 8 7 11.5"/></svg>Back</a>
+    <button type="button" class="jr-button ghost md">Cancel</button>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":620,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

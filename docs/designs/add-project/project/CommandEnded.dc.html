@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add project: command ended</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/journal/components/bundle.css">
+<link rel="stylesheet" href="journal.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="jl" style="width: 620px; height: 640px">
+<div class="jr-dialog ap-dialog" role="dialog" aria-label="Add project">
+  <div class="jr-dialog-header">
+    <h2 class="jr-dialog-title">Connect using CLI</h2>
+    <button type="button" class="jr-icon-button md" aria-label="Close" title="Close"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </div>
+  <div class="ap-body">
+    <div class="ap-center" role="status">
+      <span class="ap-center-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 8a5.4 5.4 0 1 0 1.6-3.8"/><path d="M2.4 2.6v2.6H5"/><path d="M8 5.2V8l1.9 1.3"/></svg></span>
+      <p class="ap-center-title">This command stopped working</p>
+      <p class="ap-center-text">A one-time command works once, for a short while. Make a new one to try again.</p>
+      <div class="ap-center-action">
+        <button type="button" class="jr-button primary md"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 7a5.6 5.6 0 0 0-9.6-2.8L2.5 6M2.5 2.5V6H6M2.5 9a5.6 5.6 0 0 0 9.6 2.8l1.4-1.8M13.5 13.5V10H10"/></svg>Make a new command</button>
+      </div>
+    </div>
+  </div>
+  <div class="jr-dialog-footer">
+    <a class="jr-button ghost md" href="Main.dc.html" style="margin-right: auto"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8h-9M7 4.5L3.5 8 7 11.5"/></svg>Back</a>
+    <button type="button" class="jr-button ghost md">Close</button>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":620,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose a GitHub repo: paste a token</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/journal/components/bundle.css">
+<link rel="stylesheet" href="journal.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="jl" style="width: 620px; height: 640px">
+<div class="jr-dialog ap-dialog" role="dialog" aria-label="Paste a GitHub token">
+  <div class="jr-dialog-header">
+    <h2 class="jr-dialog-title">Paste a GitHub token</h2>
+    <button type="button" class="jr-icon-button md" aria-label="Close" title="Close"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </div>
+  <div class="ap-body">
+    <p class="ap-lead">Make a personal access token on GitHub with read access to the repositories you want to add, then paste it here.</p>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label class="jr-field-label" for="token">GitHub token</label>
+      <input id="token" class="jr-input ap-mono" type="password" value="ghp_xxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+      <p class="ap-hint">GitHub checks the token first. The journal seals it and never shows it again.</p>
+    </div>
+    <div><a class="jr-button word" href="https://github.com/settings/tokens">Make a token on GitHub</a></div>
+  </div>
+  <div class="jr-dialog-footer">
+    <a class="jr-button ghost md" href="GithubConnect.dc.html" style="margin-right: auto"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8h-9M7 4.5L3.5 8 7 11.5"/></svg>Back</a>
+    <a class="jr-button primary md" href="RepoList.dc.html">Connect GitHub</a>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":620,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

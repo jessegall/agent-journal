@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Confirm the folder</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/journal/components/bundle.css">
+<link rel="stylesheet" href="journal.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="jl" style="width: 620px; height: 640px">
+<div class="jr-dialog ap-dialog" role="dialog" aria-label="Confirm the folder">
+  <div class="jr-dialog-header">
+    <h2 class="jr-dialog-title">Confirm the folder</h2>
+    <button type="button" class="jr-icon-button md" aria-label="Close" title="Close"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </div>
+  <div class="ap-body">
+    <p class="ap-lead">The command ran and found this folder.</p>
+    <div class="ap-card">
+      <span class="ap-center-mark good" style="width: 32px; height: 32px; margin: 0"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2h4l1.2 1.5H14v7H2z"/></svg></span>
+      <span class="ap-repo-text"><span class="ap-repo-name">agent-journal</span><span class="ap-repo-sub ap-mono">{{machine}} · /Users/octo/code/agent-journal</span></span>
+    </div>
+    <sc-if value="{{isRefused}}" hint-placeholder-val="{{false}}">
+      <p class="ap-note danger" role="alert">This folder is already the project agent-journal. Choose another folder, or close and open that project.</p>
+    </sc-if>
+    <sc-if value="{{isOpen}}" hint-placeholder-val="{{true}}">
+      <p class="ap-hint">{{hint}}</p>
+    </sc-if>
+  </div>
+  <div class="jr-dialog-footer">
+    <a class="jr-button ghost md" href="{{backTo}}" style="margin-right: auto">Wrong folder? Choose again</a>
+    <sc-if value="{{isOpen}}" hint-placeholder-val="{{true}}">
+      <button type="button" class="jr-button primary md">Confirm folder</button>
+    </sc-if>
+    <sc-if value="{{isRefused}}" hint-placeholder-val="{{false}}">
+      <button type="button" class="jr-button bordered md">Close</button>
+    </sc-if>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"remote":{"editor":"boolean","default":false},"refused":{"editor":"boolean","default":false},"$preview":{"width":620,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const isRemote = Boolean(this.props.remote);
+    const isRefused = Boolean(this.props.refused);
+    return {
+      isRefused,
+      isOpen: !isRefused,
+      machine: isRemote ? "Octo's MacBook" : 'This machine',
+      hint: isRemote
+        ? "Confirm it to add it as a project. Its files stay on Octo's MacBook, and agents work in it there."
+        : 'Confirm it and the journal adds it. Agents may pause for a moment while the journal makes the folder reachable.',
+      backTo: isRemote ? 'CliWaiting.dc.html' : 'FolderChoose.dc.html'
+    };
+  }
+}
+</script>
+</body>
+</html>

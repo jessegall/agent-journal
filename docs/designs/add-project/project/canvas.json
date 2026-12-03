@@ -1,0 +1,38 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-03T20:30:57Z"},"title":"Add project dialog","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":620,"h":640,"title":"1 · The ways (journal on this machine)","is_interactive":true},
+"WaysServer.dc.html":{"x":700,"y":0,"w":620,"h":640,"title":"1b · The ways (journal on a server)"},
+"CommandEnded.dc.html":{"x":1400,"y":0,"w":620,"h":640,"title":"1c · A one-time command ended"},
+"GithubConnect.dc.html":{"x":0,"y":980,"w":620,"h":640,"title":"2 · GitHub not connected: two big choices","is_interactive":true},
+"GithubToken.dc.html":{"x":700,"y":980,"w":620,"h":640,"title":"2a · Connect with a token"},
+"GithubCliWaiting.dc.html":{"x":1400,"y":980,"w":620,"h":640,"title":"2b · Connect with the GitHub CLI, waiting"},
+"GithubOff.dc.html":{"x":2100,"y":980,"w":620,"h":640,"title":"2c · GitHub switched off on this journal"},
+"RepoList.dc.html":{"x":0,"y":1960,"w":620,"h":640,"title":"3 · Connected: the searchable repository list"},
+"RepoLoadingMore.dc.html":{"x":700,"y":1960,"w":620,"h":640,"title":"3a · Scrolled to the bottom, loading more"},
+"RepoNothingFound.dc.html":{"x":1400,"y":1960,"w":620,"h":640,"title":"3b · Nothing found"},
+"RepoUnreadable.dc.html":{"x":2100,"y":1960,"w":620,"h":640,"title":"3c · GitHub did not answer"},
+"RepoPicked.dc.html":{"x":2800,"y":1960,"w":620,"h":640,"title":"3d · A repository picked","is_interactive":true},
+"CloneRunning.dc.html":{"x":0,"y":2940,"w":620,"h":640,"title":"4 · The clone running"},
+"CloneFailed.dc.html":{"x":700,"y":2940,"w":620,"h":640,"title":"4a · The clone failed"},
+"FolderChoose.dc.html":{"x":0,"y":3920,"w":620,"h":640,"title":"5 · Choose a folder"},
+"FolderWaiting.dc.html":{"x":700,"y":3920,"w":620,"h":640,"title":"5a · Folder chosen, waiting for its command"},
+"FolderConfirm.dc.html":{"x":1400,"y":3920,"w":620,"h":640,"title":"5b · Confirm the folder (this machine)"},
+"CliWaiting.dc.html":{"x":0,"y":4900,"w":620,"h":640,"title":"6 · Connect using CLI, waiting"},
+"CliConfirm.dc.html":{"x":700,"y":4900,"w":620,"h":640,"title":"6a · Confirm the folder (another machine)"},
+"ConfirmRefused.dc.html":{"x":1400,"y":4900,"w":620,"h":640,"title":"6b · Confirm refused: linked already"},
+"WaysDark.dc.html":{"x":0,"y":5880,"w":620,"h":640,"title":"Dark · The ways"},
+"RepoPickedDark.dc.html":{"x":700,"y":5880,"w":620,"h":640,"title":"Dark · A repository picked"},
+"CloneRunningDark.dc.html":{"x":1400,"y":5880,"w":620,"h":640,"title":"Dark · The clone running"}
+},
+"order":["Main.dc.html","WaysServer.dc.html","CommandEnded.dc.html","GithubConnect.dc.html","GithubToken.dc.html","GithubCliWaiting.dc.html","GithubOff.dc.html","RepoList.dc.html","RepoLoadingMore.dc.html","RepoNothingFound.dc.html","RepoUnreadable.dc.html","RepoPicked.dc.html","CloneRunning.dc.html","CloneFailed.dc.html","FolderChoose.dc.html","FolderWaiting.dc.html","FolderConfirm.dc.html","CliWaiting.dc.html","CliConfirm.dc.html","ConfirmRefused.dc.html","WaysDark.dc.html","RepoPickedDark.dc.html","CloneRunningDark.dc.html"],
+"notes":{
+"t1":{"x":0,"y":-300,"text":"Add project · choose a way","kind":"title1","maxW":2020},
+"t2":{"x":0,"y":680,"text":"Choose a GitHub repo · connect GitHub","kind":"title1","maxW":2720},
+"t3":{"x":0,"y":1660,"text":"Choose a GitHub repo · pick a repository","kind":"title1","maxW":3420},
+"t4":{"x":0,"y":2640,"text":"Add project · the clone","kind":"title1","maxW":1320},
+"t5":{"x":0,"y":3620,"text":"Choose a folder","kind":"title1","maxW":2020},
+"t6":{"x":0,"y":4600,"text":"Connect using CLI","kind":"title1","maxW":2020},
+"t7":{"x":0,"y":5580,"text":"Dark theme","kind":"title1","maxW":2020}
+},
+"designSystems":[{"title":"Journal","namespace":"journal","artifact":"https://claude.ai/artifact/1BgNYj1A4sBiTvJb54yfYW","version":"1796317647-196d","copiedAt":"2026-12-03T20:30:57Z"}]
+}

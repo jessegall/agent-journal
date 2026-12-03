@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose a GitHub repo: connect with the GitHub CLI</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/journal/components/bundle.css">
+<link rel="stylesheet" href="journal.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="jl" style="width: 620px; height: 640px">
+<div class="jr-dialog ap-dialog" role="dialog" aria-label="Connect with the GitHub CLI">
+  <div class="jr-dialog-header">
+    <h2 class="jr-dialog-title">Connect with the GitHub CLI</h2>
+    <button type="button" class="jr-icon-button md" aria-label="Close" title="Close"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </div>
+  <div class="ap-body">
+    <p class="ap-lead">Open a terminal on a machine where the GitHub CLI is signed in and run this line. It names the GitHub login and asks once before it connects.</p>
+    <div class="ap-term">
+      <div class="ap-term-head">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.6 6.4 6.8 8.5 4.6 10.6M8.4 10.6h3"/></svg>
+        <span class="ap-term-lang">sh</span>
+        <span class="ap-spacer"></span>
+        <button type="button" class="ap-term-btn">Show</button>
+        <button type="button" class="ap-term-btn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>Copy</button>
+      </div>
+      <div class="ap-term-line">••••••••••••••••••••••••</div>
+    </div>
+    <div class="ap-wait" role="status"><span class="ap-spin" style="color: var(--tone-work)"></span>Waiting for the line to run. It works once, until 14:45.</div>
+    <span class="ap-spacer"></span>
+    <p class="ap-hint">This screen moves on by itself as soon as GitHub is connected.</p>
+  </div>
+  <div class="jr-dialog-footer">
+    <a class="jr-button ghost md" href="GithubConnect.dc.html" style="margin-right: auto"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8h-9M7 4.5L3.5 8 7 11.5"/></svg>Back</a>
+    <button type="button" class="jr-button ghost md">Cancel</button>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":620,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
