@@ -112,8 +112,8 @@
             "@lint"
         ],
         "lint": [
-            "pint --parallel",
-            "@php -d memory_limit=1G vendor/bin/php-cs-fixer fix --quiet --config=tools/code-style/php-cs-fixer.php"
+            "@php -d memory_limit=1G vendor/bin/php-cs-fixer fix --quiet --config=tools/code-style/php-cs-fixer.php",
+            "pint --parallel"
         ],
         "lint:check": [
             "pint --parallel --test",
