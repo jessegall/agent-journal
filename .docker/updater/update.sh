@@ -10,7 +10,6 @@ main() {
     state=${JOURNAL_UPDATER_STATE:-/var/lib/journal-updater}
     running_loop=${JOURNAL_UPDATER_LOOP:-/usr/local/bin/journal-updater}
     mirror=$state/mirror.git
-    images=docs/accounts/docker-images.json
     export LC_ALL=C
     cd "$root"
 
@@ -49,11 +48,9 @@ fetch_commit() {
     git -C "$mirror" fetch --quiet --force "$repository" "refs/heads/$branch:refs/heads/$branch"
 }
 
-# The commit's files are written into the folder, never checked out there; images built here stay in the record.
+# The commit's files are written into the folder, never checked out there.
 extract_files() {
-    cp "$images" "$state/images-built-here.json" 2>/dev/null || rm -f "$state/images-built-here.json"
     git -C "$mirror" archive "$newest" | tar -x -C "$root"
-    php .docker/updater/php/keep-built-images.php "$state/images-built-here.json" "$images"
     remove_deleted_files
     remove_stray_code
     write_version_file

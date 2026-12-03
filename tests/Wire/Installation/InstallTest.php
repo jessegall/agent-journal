@@ -52,6 +52,7 @@ final class InstallTest extends TestCase
         $this->assertSame($this->folder(), $this->setting('JOURNAL_ROOT'));
         $this->assertSame('version-6', $this->setting('JOURNAL_BRANCH'));
         $this->assertSame('contained', $this->setting('AGENTS_ARRANGEMENT'));
+        $this->assertSame('compose.yaml', $this->setting('COMPOSE_FILE'));
         $this->assertStringStartsWith('base64:', $this->setting('APP_KEY'));
         $this->assertSame(32, strlen($this->setting('JOURNAL_OWNER_PASSWORD')));
         $this->assertSame($this->setting('REVERB_APP_KEY'), $this->setting('VITE_REVERB_APP_KEY'));

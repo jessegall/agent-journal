@@ -50,6 +50,7 @@ write_settings() {
     set_setting JOURNAL_BRANCH "$2"
     set_setting JOURNAL_REPOSITORY "$3.git"
     set_setting COMPOSE_PROJECT_NAME agent-journal
+    set_setting COMPOSE_FILE compose.yaml
     set_setting AGENTS_ARRANGEMENT contained
     set_setting COMPOSE_PROFILES contained
     set_setting JOURNAL_OWNER_EMAIL "$4"
@@ -66,15 +67,26 @@ start_updater() {
     docker compose --profile updater up -d --build updater
 }
 
-# The updater records the commit it installed, or the one that failed.
+# The updater records the commit it installed, or the one that failed; its log is shown while it works.
 wait_for_install() {
-    local waited=0
+    local waited=0 shown=0 lines
     until [ -f .installed-commit ] || [ -f .failed-commit ]; do
         [ "$waited" -lt 3600 ] || fail "The install is still running after an hour: follow it with docker compose logs -f updater."
+        lines=$(docker compose --profile updater logs --no-log-prefix updater 2>/dev/null | wc -l)
+        docker compose --profile updater logs --no-log-prefix updater 2>/dev/null | tail -n "+$((shown + 1))"
+        shown=$lines
+        refuse_updater_error
         sleep 10
         waited=$((waited + 10))
     done
     [ -f .installed-commit ] || fail "The install failed: read why with docker compose logs updater."
+}
+
+# An updater that stopped on an error before it recorded the commit would leave the install waiting for ever.
+refuse_updater_error() {
+    if docker compose --profile updater logs --no-log-prefix updater 2>/dev/null | grep -qE 'Fatal error|failed to install'; then
+        fail "The install stopped on an error, shown above; the whole log is in docker compose logs updater."
+    fi
 }
 
 print_sign_in() {
