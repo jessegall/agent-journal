@@ -6,9 +6,11 @@ namespace Domain\Integrations\Tests\Fixtures;
 
 use App\Support\Handover\OneTimeCode;
 use Domain\Integrations\Enums\IntegrationProvider;
+use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Models\GithubHandover;
 use Domain\Integrations\Support\IntegrationCredentialStore;
 use Domain\Integrations\Tests\TestCase;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\RefreshHookDatabase;
 
 /**
@@ -36,5 +38,17 @@ final class IntegrationFixturesTest extends TestCase
         $digest = $this->journal->service(OneTimeCode::class)->digestOf(IntegrationFixtures::HANDOVER_CODE);
 
         $this->assertTrue(GithubHandover::isWaitingFor($digest));
+    }
+
+    public function test_an_arranged_github_import_waits_and_with_a_credential_clones(): void
+    {
+        Queue::fake();
+        $integrations = $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner');
+
+        $waiting = $integrations->githubImport('Owner');
+        $cloning = $integrations->githubImport('Owner', 'octo-owner/notes', 'one-clone-credential');
+
+        $this->assertSame(GithubImportStatus::Waiting, $waiting->status);
+        $this->assertSame(hash('sha256', 'one-clone-credential'), $cloning->credential_digest);
     }
 }

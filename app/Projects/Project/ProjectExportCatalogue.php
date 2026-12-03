@@ -28,6 +28,8 @@ final readonly class ProjectExportCatalogue
         private string $asked,
         #[Config('project-exports.refusal')]
         private string $refusal,
+        #[Config('project-exports.managed')]
+        private string $managed,
         #[Config('project-exports.daemon_root')]
         private string $daemonRoot,
     ) {}
@@ -94,7 +96,7 @@ final readonly class ProjectExportCatalogue
             ...$this->all(),
         ];
 
-        $taken = array_map(fn (ProjectExport $export) => $export->id, $known);
+        $taken = [...array_map(fn (ProjectExport $export) => $export->id, $known), ...$this->managedIds()];
         $id = $base;
 
         for ($number = 2; in_array($id, $taken, true); $number++) {
@@ -127,6 +129,32 @@ final readonly class ProjectExportCatalogue
         }
 
         $this->files->append(FilePath::in(Place::Project, $this->asked), "{$id} {$hostPath}\n");
+    }
+
+    /**
+     * The ids of the folders the journal manages itself, asked for or made.
+     *
+     * @return list<string>
+     */
+    private function managedIds(): array
+    {
+        $file = FilePath::in(Place::Project, $this->managed);
+        $lines = explode("\n", $this->files->readWhenPresent($file)->getOrElse(''));
+
+        return array_values(array_filter($lines, fn (string $line) => $line !== ''));
+    }
+
+    /**
+     * Asks for an empty folder the journal manages itself under an id, which the updater makes and binds on its next
+     * round; an id asked for before is not asked again.
+     */
+    public function askManaged(string $id): void
+    {
+        if (in_array($id, $this->managedIds(), true)) {
+            return;
+        }
+
+        $this->files->append(FilePath::in(Place::Project, $this->managed), "{$id}\n");
     }
 
     /**

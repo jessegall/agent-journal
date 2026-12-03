@@ -10,6 +10,7 @@ use App\Agents\Enums\AccessType;
 use App\Projects\AgentProjectService;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
+use App\Projects\Contracts\ProjectCheckouts as ProjectCheckoutsContract;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
 use App\Projects\Contracts\ProjectDirectory as ProjectDirectoryContract;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
@@ -17,6 +18,7 @@ use App\Projects\Contracts\ProjectRowLabel as ProjectRowLabelContract;
 use App\Projects\Contracts\RepositoryAccounts;
 use App\Projects\CurrentProject;
 use App\Projects\Policies\ConnectionsPolicy;
+use App\Projects\Project\ProjectCheckouts;
 use App\Projects\ProjectDestination;
 use App\Projects\ProjectDirectory;
 use App\Projects\ProjectJoinValidator;
@@ -40,6 +42,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(ProjectDirectoryContract::class, ProjectDirectory::class);
+        $this->app->bind(ProjectCheckoutsContract::class, ProjectCheckouts::class);
         $this->app->scoped(ListedProjectsResolver::class);
         $this->app->bind(ProjectJoinValidatorContract::class, ProjectJoinValidator::class);
         $this->app->bind(CurrentProjectContract::class, CurrentProject::class);

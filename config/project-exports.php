@@ -22,6 +22,10 @@ return [
     // The folders the owner asked for, which the updater binds on its next round.
     'asked' => 'project-exports/asked.list',
 
+    // The folders the journal manages itself, such as a repository's clone, one export id a line: the updater makes each
+    // under the installation's project-checkouts and binds it like an asked folder.
+    'managed' => 'project-exports/managed.list',
+
     // Why the updater last refused the asked list; absent while it binds every folder.
     'refusal' => 'project-exports/refusal.txt',
 

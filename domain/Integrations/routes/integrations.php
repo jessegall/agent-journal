@@ -8,8 +8,10 @@ use App\Support\Handover\OneTimeCode;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenController;
 use Domain\Integrations\Http\Controllers\DisconnectGithubController;
+use Domain\Integrations\Http\Controllers\GithubCloneRelayController;
 use Domain\Integrations\Http\Controllers\GithubHandoverScriptController;
 use Domain\Integrations\Http\Controllers\HandOverGithubLoginController;
+use Domain\Integrations\Http\Controllers\ImportGithubRepositoryController;
 use Domain\Integrations\Http\Controllers\IntegrationsController;
 use Domain\Integrations\Http\Controllers\IssueGithubHandoverController;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +35,10 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Integrations']
         ->name('integrations.github-handovers')
         ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:10,1']);
 
+    Route::post('integrations/github/imports', ImportGithubRepositoryController::class)
+        ->name('integrations.github-imports')
+        ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:10,1']);
+
     Route::post('integrations/github/disconnect', DisconnectGithubController::class)
         ->name('integrations.github-disconnect')
         ->middleware('journal.check:'.AccountOwnerCheck::class);
@@ -48,3 +54,12 @@ Route::get('integrations/github/{code}.sh', GithubHandoverScriptController::clas
 Route::post('integrations/github/handover', HandOverGithubLoginController::class)
     ->name('integrations.github-handover')
     ->middleware(['journal.domain:Integrations', 'throttle:20,1']);
+
+// A clone reads its repository through the journal with its one-clone credential alone: the two Git reads, nothing else.
+Route::get('integrations/github/clones/{import}/repository.git/info/refs', [GithubCloneRelayController::class, 'advertisement'])
+    ->name('integrations.github-clone-advertisement')
+    ->middleware(['journal.domain:Integrations', 'throttle:60,1']);
+
+Route::post('integrations/github/clones/{import}/repository.git/git-upload-pack', [GithubCloneRelayController::class, 'pack'])
+    ->name('integrations.github-clone-pack')
+    ->middleware(['journal.domain:Integrations', 'throttle:60,1']);

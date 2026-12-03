@@ -22,11 +22,15 @@ final class RepositoryAccountData extends Data
         public readonly string|Optional $connectHref = new Optional(),
         public readonly string|Optional $tokenAddress = new Optional(),
         public readonly string|Optional $handoverAddress = new Optional(),
+        public readonly string|Optional $importAddress = new Optional(),
     ) {}
 
-    public static function connectedAs(string $login, string $href): self
+    /**
+     * The connected account by its login, the page it is managed on, and where a picked repository is sent to be added.
+     */
+    public static function connectedAs(string $login, string $href, string $importAddress): self
     {
-        return new self(true, $login, $href);
+        return new self(true, $login, $href, importAddress: $importAddress);
     }
 
     /**

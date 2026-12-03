@@ -30,7 +30,9 @@ final readonly class GithubRepositoryAccounts implements RepositoryAccounts
             return RepositoryAccountData::connectable($connectHref, $tokenAddress, $handoverAddress);
         }
 
-        return RepositoryAccountData::connectedAs($account->login, $connectHref);
+        $importAddress = route('integrations.github-imports', absolute: false);
+
+        return RepositoryAccountData::connectedAs($account->login, $connectHref, $importAddress);
     }
 
     public function githubRepositories(ActorReference $owner, RepositoryPageInput $input): RepositoryPageData

@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests;
 
 use App\Support\Files\Enums\Place;
 use Domain\Integrations\IntegrationsDomain;
+use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\TestCase as BaseTestCase;
@@ -23,6 +24,8 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         $this->placeInTemporaryFolder(Place::IntegrationCredentials);
+        $managed = 'storage/framework/testing/managed-'.Str::lower(Str::random(8)).'.list';
+        $this->app['config']->set('project-exports.managed', $managed);
     }
 
     protected static function bootedDomains(): array

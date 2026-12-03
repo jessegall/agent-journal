@@ -8,7 +8,9 @@ use App\Docker\Contracts\DockerService;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\DockerfileImage;
 use App\Docker\Dtos\Mount;
+use App\Drivers\AgentContainerService;
 use App\Projects\Data\GitObservationReceiptData;
+use App\Projects\Data\ProjectCloneReceiptData;
 use App\Projects\Data\ProjectFolderReceiptData;
 use App\Projects\Enums\ProjectFolderOperationType;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
@@ -45,6 +47,8 @@ final readonly class ProjectFolderService
         private string $dockerfile,
         #[Config('project-exports.manager_seconds')]
         private int $seconds,
+        #[Config('journal.docker.journal_address')]
+        private string $journalAddress,
     ) {}
 
     /**
@@ -85,6 +89,29 @@ final readonly class ProjectFolderService
         ];
 
         return $this->runManager($command, $source, self::EXPORT, $operationId, ProjectFolderReceiptData::class);
+    }
+
+    /**
+     * Clones a repository into the empty managed folder the daemon holds at the source, the clone's address, header and
+     * origin given in the environment of the manager alone.
+     *
+     * @param  array<string, string>  $environment
+     */
+    public function cloneInto(string $source, string $operationId, array $environment): ProjectCloneReceiptData
+    {
+        $command = [self::MANAGER_FOLDER.'/clone.php', $operationId];
+
+        $hosts = [AgentContainerService::JOURNAL_HOST => $this->journalAddress];
+
+        return $this->runManager(
+            $command,
+            $source,
+            self::EXPORT,
+            $operationId,
+            ProjectCloneReceiptData::class,
+            $environment,
+            $hosts,
+        );
     }
 
     /**
@@ -134,6 +161,8 @@ final readonly class ProjectFolderService
      *
      * @param  list<string>  $command
      * @param  class-string<TReceipt>  $receipt
+     * @param  array<string, string>  $environment
+     * @param  array<string, string>  $hosts
      * @return TReceipt
      *
      * @throws ProjectFolderReceiptMissing when the manager printed no receipt
@@ -144,6 +173,8 @@ final readonly class ProjectFolderService
         string $target,
         string $operationId,
         string $receipt,
+        array $environment = [],
+        array $hosts = [],
     ): Data {
         $this->buildManagerImage();
 
@@ -153,7 +184,8 @@ final readonly class ProjectFolderService
             self::MANAGER_IMAGE,
             $containerName,
             $command,
-            ['EXPORT_ROOT' => $target],
+            ['EXPORT_ROOT' => $target, ...$environment],
+            $hosts,
             mounts: [new Mount($source, $target, false)],
         ));
 

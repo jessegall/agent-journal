@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Http\Controllers;
+
+use App\Bus\Attributes\Dispatches;
+use App\Bus\Contracts\CommandBus;
+use App\Http\Responses\PageActionResponses;
+use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
+use Domain\Integrations\Http\Requests\ImportGithubRepositoryRequest;
+use Illuminate\Http\RedirectResponse;
+
+/**
+ * Adds a project from the repository the owner picked: the clone starts once the journal holds its folder.
+ */
+final readonly class ImportGithubRepositoryController
+{
+    #[Dispatches(ImportGithubRepositoryCommand::class)]
+    public function __invoke(
+        ImportGithubRepositoryRequest $request,
+        CommandBus $commands,
+        PageActionResponses $responses,
+    ): RedirectResponse {
+        $fullName = $request->fullName();
+        $commands->run(new ImportGithubRepositoryCommand($request->repositoryId(), $fullName));
+
+        return $responses->backWithNotice("Cloning {$fullName}: it shows in Projects once it is ready");
+    }
+}

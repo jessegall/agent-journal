@@ -6,7 +6,6 @@ namespace Domain\Integrations\Http\View;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\ListPage\Concerns\MakesRowsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageRowData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
 use App\Http\Pages\ListPage\ItemQuery;
@@ -17,6 +16,7 @@ use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\GithubRepositories;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -33,8 +33,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class IntegrationsPage extends ListPage
 {
-    use MakesRowsOneByOne;
-
     /**
      * The connected GitHub account, while GitHub is the integration chosen and connected.
      */
@@ -69,6 +67,11 @@ final class IntegrationsPage extends ListPage
     protected function query(): ItemQuery
     {
         return ItemQuery::of(IntegrationProvider::cases());
+    }
+
+    protected function rowsOf(Collection $items): array
+    {
+        return array_values(array_map($this->rowOf(...), $items->all()));
     }
 
     protected function emptyNotice(): PageNoticeData
@@ -107,9 +110,16 @@ final class IntegrationsPage extends ListPage
      */
     private function standingOf(IntegrationProvider $provider): string
     {
+        return match ($provider) {
+            IntegrationProvider::Github => $this->githubStanding(),
+        };
+    }
+
+    private function githubStanding(): string
+    {
         $account = IntegrationAccount::githubOf($this->actors->actor());
 
-        if ($provider !== IntegrationProvider::Github || $account === null) {
+        if ($account === null) {
             return 'Not connected';
         }
 

@@ -1,11 +1,20 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import Projects from "./Projects.vue";
 import type { ProjectReader } from "@library/CoreTypes";
 
 const pageState = vi.hoisted(() => ({ props: { errors: {} as Record<string, string> } }));
-const visits = vi.hoisted(() => ({ visit: vi.fn() }));
+const visits = vi.hoisted(() => ({ visit: vi.fn(), post: vi.fn() }));
+
+vi.mock("@library/loaders", () => ({
+    connectionsGithubRepositories: { key: "connections.github-repositories" },
+    LoaderCancelled: class extends Error {},
+    load: () => Promise.resolve({
+        status: "ok",
+        value: { repositories: [{ id: "9000", fullName: "octo-owner/shop", isPrivate: true }], words: "", page: 1, hasNextPage: false },
+    }),
+}));
 
 vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
@@ -15,6 +24,7 @@ vi.mock("@inertiajs/vue3", () => ({
     },
     router: {
         visit: visits.visit,
+        post: visits.post,
         get: () => undefined,
         reload: () => undefined,
         on: () => () => undefined,
@@ -207,6 +217,27 @@ describe("the Projects page", () => {
         expect(linked.get("[data-option='repository']").text()).toContain("octo-owner");
         await linked.get("[data-option='repository']").trigger("click");
         expect(linked.get("[data-github-connected]").text()).toContain("octo-owner");
+    });
+
+    it("adds a project from the picked repository by sending it to the account's import address", async () => {
+        const connected = { isConnected: true, login: "octo-owner", connectHref: "/integrations", importAddress: "/integrations/github/imports" };
+        const view = mount(Projects, {
+            props: { projects: [shop], shown: reader, machineFolders: [], exports: [], githubAccount: connected },
+            global: DIALOG_INLINE,
+        });
+        await view.get("[data-add-project]").trigger("click");
+        await view.get("[data-option='repository']").trigger("click");
+        await flushPromises();
+        expect(view.find("[data-add-repository]").exists()).toBe(false);
+
+        await view.get("[data-repository='octo-owner/shop']").trigger("click");
+        await view.get("[data-add-repository]").trigger("click");
+
+        expect(visits.post).toHaveBeenCalledWith(
+            "/integrations/github/imports",
+            { repositoryId: "9000", fullName: "octo-owner/shop" },
+            expect.objectContaining({ only: ["projects", "exports"] }),
+        );
     });
 
     it("offers no folder chooser on a server, opens a way on its own screen, and goes back", async () => {

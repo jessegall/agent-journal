@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Routes;
+
+use App\Support\Files\Enums\Place;
+use Domain\Integrations\IntegrationsDomain;
+use Domain\Integrations\Models\GithubImport;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use Tests\Support\DomainBoot;
+use Tests\Support\Entries\Attributes\TestsRoute;
+use Tests\Support\Entries\Caller;
+use Tests\Support\Entries\RouteCall;
+use Tests\Support\Entries\RouteEntryTestCase;
+use Tests\Support\Files\UsesTemporaryPlaces;
+use Tests\Support\Seeding\TestJournal;
+
+#[TestsRoute('GET', 'integrations.github-clone-advertisement')]
+final class GithubCloneAdvertisementGetTest extends RouteEntryTestCase
+{
+    use UsesTemporaryPlaces;
+
+    private const string CREDENTIAL = 'one-clone-credential';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->placeInTemporaryFolder(Place::IntegrationCredentials);
+        Queue::fake();
+    }
+
+    public function test_the_running_clones_credential_reads_githubs_refs_with_the_owners_token(): void
+    {
+        $import = $this->cloningImport();
+        Http::fake(['github.com/*' => Http::response('001e# service=git-upload-pack', 200)]);
+
+        $response = $this->withToken(self::CREDENTIAL)->get($this->address($import->id));
+
+        $response->assertOk();
+        $this->assertSame('001e# service=git-upload-pack', $response->streamedContent());
+        Http::assertSent(fn (Request $request) => str_starts_with($request->url(), 'https://github.com/octo-owner/shop.git/info/refs')
+            && $request->hasHeader('Authorization', 'Basic '.base64_encode('x-access-token:'.IntegrationFixtures::TOKEN)));
+    }
+
+    public function test_another_credential_reads_nothing(): void
+    {
+        $import = $this->cloningImport();
+        Http::fake();
+
+        $this->withToken('stolen')->get($this->address($import->id))->assertUnauthorized();
+
+        Http::assertNothingSent();
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(IntegrationsDomain::class);
+    }
+
+    protected function arrange(TestJournal $journal): RouteCall
+    {
+        $import = $this->cloningImport();
+        Http::fake(['github.com/*' => Http::response('', 200)]);
+
+        return RouteCall::as(Caller::Public)
+            ->headers(['Authorization' => 'Bearer '.self::CREDENTIAL])
+            ->parameters(['import' => $import->id, 'service' => 'git-upload-pack']);
+    }
+
+    private function cloningImport(): GithubImport
+    {
+        $integrations = $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner');
+
+        return $integrations->githubImport('Owner', 'octo-owner/shop', self::CREDENTIAL);
+    }
+
+    private function address(string $importId): string
+    {
+        return route('integrations.github-clone-advertisement', ['import' => $importId, 'service' => 'git-upload-pack']);
+    }
+}

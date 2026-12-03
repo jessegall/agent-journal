@@ -157,6 +157,15 @@ function showRefusal(errors: Record<string, string>): void {
     notice.value = Object.values(errors).join(" ");
 }
 
+/** Sends the picked repository to be cloned into a new project; the page lists it once the clone is ready. */
+function addRepository(): void {
+    const address = props.githubAccount.importAddress;
+    if (repository.value === null || !address) return;
+
+    const data = { repositoryId: repository.value.id, fullName: repository.value.fullName };
+    router.post(address, data, { only: ["projects", "exports"], preserveScroll: true, onSuccess: close });
+}
+
 function chooseAgain(): void {
     if (props.attempt !== null) {
         sendPageAction(cancelAttempt(props.attempt.id), {}, { only: ["exportAttempt"] });
@@ -279,6 +288,9 @@ function connectFolder(folder: ProjectExportRowData): void {
                     <Button data-way-back @click="chooseAgain">Back</Button>
                 </template>
                 <Button @click="close">Cancel</Button>
+                <template v-if="chosen === 'repository' && repository !== null && githubAccount.importAddress">
+                    <Button variant="primary" data-add-repository @click="addRepository">Add project</Button>
+                </template>
             </template>
         </template>
     </Dialog>

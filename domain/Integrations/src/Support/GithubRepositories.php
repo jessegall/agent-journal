@@ -7,11 +7,13 @@ namespace Domain\Integrations\Support;
 use App\Actors\ActorReference;
 use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Dtos\GithubRepository;
+use Domain\Integrations\Enums\GitRead;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Models\IntegrationAccount;
+use Illuminate\Http\Client\Response;
 use SensitiveParameter;
 
 /**
@@ -47,8 +49,7 @@ final readonly class GithubRepositories
      */
     public function page(ActorReference $owner, int $page, string $words): RepositoryPageData
     {
-        $account = IntegrationAccount::connectedGithubOf($owner);
-        $token = $this->credentials->open($account->credential_ref, $owner, IntegrationProvider::Github);
+        $token = $this->tokenOf($owner);
 
         if (trim($words) === '') {
             $listed = $this->github->repositoriesPage($token, $page, self::PAGE_SIZE);
@@ -57,6 +58,41 @@ final readonly class GithubRepositories
         }
 
         return $this->searchedPage($token, $words);
+    }
+
+    /**
+     * The repository the owner picked, read again from GitHub just before it is cloned, so a renamed or replaced one is
+     * never cloned in its place.
+     *
+     * @throws IntegrationNotConnected
+     * @throws CredentialUnreadable
+     * @throws GithubTokenRefused when GitHub no longer gives the account that repository under that id
+     */
+    public function picked(ActorReference $owner, string $repositoryId, string $fullName): GithubRepository
+    {
+        $repository = $this->github->repository($this->tokenOf($owner), $fullName);
+
+        if ($repository->id !== $repositoryId) {
+            throw GithubTokenRefused::badCredentials();
+        }
+
+        return $repository;
+    }
+
+    /**
+     * One Git read of the repository for the owner's clone, with the owner's token opened only for it.
+     *
+     * @throws IntegrationNotConnected
+     * @throws CredentialUnreadable
+     */
+    public function gitRead(ActorReference $owner, string $fullName, GitRead $read, string $body): Response
+    {
+        $token = $this->tokenOf($owner);
+
+        return match ($read) {
+            GitRead::Advertisement => $this->github->gitAdvertisement($token, $fullName),
+            GitRead::Pack => $this->github->gitPack($token, $fullName, $body),
+        };
     }
 
     /**
@@ -98,5 +134,12 @@ final readonly class GithubRepositories
     private function rowOf(GithubRepository $repository): array
     {
         return ['id' => $repository->id, 'fullName' => $repository->fullName, 'isPrivate' => $repository->isPrivate];
+    }
+
+    private function tokenOf(ActorReference $owner): string
+    {
+        $account = IntegrationAccount::connectedGithubOf($owner);
+
+        return $this->credentials->open($account->credential_ref, $owner, IntegrationProvider::Github);
     }
 }

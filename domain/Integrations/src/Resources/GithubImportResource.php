@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Resources;
+
+use Carbon\CarbonImmutable;
+use Domain\Integrations\Enums\GithubImportStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Resource;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A clone of a picked repository as it leaves its model: the repository, its project folder's export, where it stands
+ * and why it failed, never its credential.
+ */
+#[TypeScript]
+final class GithubImportResource extends Resource
+{
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        public readonly string $repositoryId,
+        public readonly string $fullName,
+        public readonly string $exportId,
+        public readonly GithubImportStatus $status,
+        public readonly string|null $failure,
+        public readonly CarbonImmutable|null $createdAt,
+        public readonly CarbonImmutable|null $updatedAt,
+    ) {}
+}

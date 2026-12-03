@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Fixtures;
 
+use App\Bus\Enums\CommandEntry;
 use App\Support\Handover\OneTimeCode;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
+use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
 use Domain\Integrations\Commands\IssueGithubHandover\IssueGithubHandoverCommand;
+use Domain\Integrations\Commands\StartGithubClone\StartGithubCloneCommand;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Enums\IntegrationProvider;
+use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\IntegrationCredentialStore;
+use SensitiveParameter;
 use Tests\Support\Seeding\TestJournal;
 
 /**
@@ -63,6 +68,26 @@ final readonly class IntegrationFixtures
         $this->journal->runAs($owner, new IssueGithubHandoverCommand($digest));
 
         return $this;
+    }
+
+    /**
+     * The named owner's clone of a repository, asked for as Add project asks for it; with a credential given, cloning
+     * with it as the clone worker starts it.
+     */
+    public function githubImport(
+        string $owner,
+        string $fullName = 'octo-owner/shop',
+        #[SensitiveParameter]
+        string|null $credential = null,
+    ): GithubImport {
+        $importId = $this->journal->runAs($owner, new ImportGithubRepositoryCommand('9000', $fullName));
+
+        if ($credential !== null) {
+            $start = new StartGithubCloneCommand($importId, hash('sha256', $credential));
+            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'repository clone', $start);
+        }
+
+        return GithubImport::query()->acrossActors()->whereKey($importId)->sole();
     }
 
     public function githubAccountOf(string $owner): IntegrationAccount
