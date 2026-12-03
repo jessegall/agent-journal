@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Commands;
 use App\Bus\Contracts\CommandBus;
 use Domain\Tasks\Commands\LogTaskRun\LogTaskRunCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\TaskActivityLookup;
+use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Data\TaskLogLine;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
@@ -59,7 +59,7 @@ final class LogTaskRunTest extends TestCase
             $this->runCommand(new LogTaskRunCommand($task->id, 1, "Line {$line}."));
         }
 
-        $log = $this->app->make(TaskActivityLookup::class);
+        $log = $this->app->make(TaskActivityRepository::class);
         $newest = $log->newestLog($task->id, 2);
         $older = $log->logBefore($task->id, (int) $newest->olderBefore, 2);
         $newer = $log->logAfter($task->id, 3, 10);

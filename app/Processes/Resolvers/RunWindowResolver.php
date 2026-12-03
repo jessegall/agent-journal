@@ -9,10 +9,10 @@ use App\Http\Requests\Processes\RunPageRequest;
 use App\Processes\Data\PartOutputData;
 use App\Processes\Data\ProblemData;
 use App\Processes\Data\RunWindowData;
-use App\Processes\Lookups\Support\RunSnapshotReader;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\PartRun;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Repositories\Support\RunSnapshotReader;
 use App\Processes\StoredOutput;
 
 /**

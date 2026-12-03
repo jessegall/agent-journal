@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Actors\Contracts\Actor;
-use App\Actors\Contracts\ActorInboxLookup;
+use App\Actors\Contracts\ActorInboxQuery;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Contracts\LabelledInbox;
 use App\Records\Contracts\Destinations;
@@ -18,7 +18,7 @@ final readonly class RecipientDestinations implements Destinations
      */
     private function __construct(private Assignee $holder, private Closure $readInbox) {}
 
-    public static function direct(Assignee $holder, Actor $actor, ActorInboxLookup $inboxes): self
+    public static function direct(Assignee $holder, Actor $actor, ActorInboxQuery $inboxes): self
     {
         return new self($holder, fn () => $inboxes->preferredFor($actor));
     }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Settings;
 
-use App\Settings\Contracts\SettingsLookup as SettingsResolverContract;
+use App\Settings\Contracts\SettingsRepository as SettingsResolverContract;
 use App\Settings\CoreSettings;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Exceptions\SettingHandleUnknown;
+use App\Settings\Repositories\SettingsRepository;
 use App\Settings\SettingRegistry;
-use App\Settings\SettingsLookup;
 use App\Support\DomainRegistry;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
@@ -50,11 +50,11 @@ final class SettingsResolverTest extends TestCase
     /**
      * The reader of a new request or job.
      */
-    private function resolver(): SettingsLookup
+    private function resolver(): SettingsRepository
     {
         $this->app->forgetScopedInstances();
         $resolver = $this->app->make(SettingsResolverContract::class);
-        $this->assertInstanceOf(SettingsLookup::class, $resolver);
+        $this->assertInstanceOf(SettingsRepository::class, $resolver);
 
         return $resolver;
     }

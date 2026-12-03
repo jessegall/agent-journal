@@ -6,14 +6,14 @@ namespace App\Skills\Commands\DisableSkill;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandHandler;
-use App\Skills\Contracts\SkillLookup;
+use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillKey;
 use App\Skills\Models\DisabledSkill;
 use App\Skills\SkillSwitches;
 
 final readonly class DisableSkillHandler implements CommandHandler
 {
-    public function __construct(private SkillLookup $skills, private CurrentActor $actors) {}
+    public function __construct(private SkillRepository $skills, private CurrentActor $actors) {}
 
     public function handle(DisableSkillCommand $command): void
     {

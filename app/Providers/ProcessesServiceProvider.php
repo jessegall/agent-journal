@@ -14,15 +14,15 @@ use App\Bus\Contracts\CommandClassifier as CommandClassifierContract;
 use App\Bus\Contracts\ResultReceipts as ResultReceiptsContract;
 use App\Console\Commands\ProcessReconcileCommand;
 use App\Notifications\Contracts\NotificationTargets;
-use App\Processes\Contracts\ProcessRunLookup as ProcessRunResolverContract;
+use App\Processes\Contracts\ProcessRunRepository as ProcessRunResolverContract;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\Contracts\StoredOutput as StoredOutputContract;
 use App\Processes\ForegroundDeadline;
-use App\Processes\Lookups\RunNotificationTarget;
 use App\Processes\OutputRecorder;
 use App\Processes\Policies\ProcessPolicy;
-use App\Processes\ProcessRunLookup;
+use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Processes\ReceiptPublisher;
+use App\Processes\Repositories\ProcessRunRepository;
 use App\Processes\RequiredServices;
 use App\Processes\ResultReceipts;
 use App\Processes\ShellCommandParser;
@@ -75,7 +75,7 @@ final class ProcessesServiceProvider extends ServiceProvider
         $this->app->scoped(VerificationTiming::class, OpenTiming::class);
         $this->app->scoped(ReceiptPublisher::class);
         $this->app->scoped(ResultReceiptsContract::class, ResultReceipts::class);
-        $this->app->scoped(ProcessRunResolverContract::class, ProcessRunLookup::class);
+        $this->app->scoped(ProcessRunResolverContract::class, ProcessRunRepository::class);
 
         $this->app->when(CommandClassifier::class)
             ->needs(CommandRuleRegistry::class)
@@ -95,7 +95,7 @@ final class ProcessesServiceProvider extends ServiceProvider
     ): void {
         // An out-of-range foreground setting stops the journal at start, before any admission snapshots it.
         $deadline->seconds();
-        $notificationTargets->register(RunNotificationTarget::KEY, RunNotificationTarget::class);
+        $notificationTargets->register(RunNotificationTargetQuery::KEY, RunNotificationTargetQuery::class);
 
         $policies->register('Core', new PolicyDefinition(
             ProcessPolicy::class,

@@ -9,8 +9,8 @@ use App\Access\Data\InboxMemberAuthority;
 use App\Accounts\AccountList;
 use App\Accounts\Data\EligibleAccountsData;
 use App\Actors\Contracts\CurrentActor;
-use App\Actors\Contracts\CurrentUserLookup;
 use App\Actors\CurrentUser;
+use App\Actors\Resolvers\CurrentUserResolver;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Data\DriverLookData;
 use App\Drivers\DriverService;
@@ -24,6 +24,7 @@ use App\Http\Enums\ViewerType;
 use App\Http\Navigation\Contracts\NavigationRecords;
 use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
+use App\Http\Pages\Attributes\Resolver;
 use App\Problems\Data\ProblemConsoleData;
 use App\Problems\Data\ProblemCursor;
 use App\Problems\Data\ProblemHelpData;
@@ -41,7 +42,7 @@ use App\Projects\Data\LocationQuery;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectLocationPageData;
 use App\Projects\Enums\ProjectSelectionType;
-use App\Settings\Contracts\SettingsLookup;
+use App\Settings\Contracts\SettingsRepository;
 use App\Settings\CoreSettings;
 use App\Support\ActorReference;
 use Illuminate\Http\Request;
@@ -117,8 +118,6 @@ final class AppContextData extends Data
     /**
      * @var Option<CurrentUser>
      */
-    private readonly Option $user;
-
     private readonly ViewerType $type;
 
     // What rarely changes is sent with the first page and kept by the browser, sent again once a route changed it.
@@ -135,12 +134,12 @@ final class AppContextData extends Data
 
         // ----------[ Dependencies ]----------
 
-        #[Hidden, FromContainer(SettingsLookup::class)]
-        public readonly SettingsLookup $settings,
+        #[Hidden, FromContainer(SettingsRepository::class)]
+        public readonly SettingsRepository $settings,
         #[Hidden, FromContainer(CoreSettings::class)]
         public readonly CoreSettings $core,
-        #[Hidden, FromContainer(CurrentUserLookup::class)]
-        public readonly CurrentUserLookup $users,
+        #[Hidden, Resolver(CurrentUserResolver::class)]
+        public readonly Option $user,
         #[Hidden, FromContainer(CurrentActor::class)]
         public readonly CurrentActor $actors,
         #[Hidden, FromContainer(NavigationRecords::class)]
@@ -166,7 +165,6 @@ final class AppContextData extends Data
         #[Hidden, FromContainer(ProblemHelp::class)]
         public readonly ProblemHelp $problemHelpRead,
     ) {
-        $this->user = $this->users->currentUser();
         $this->type = $this->resolveViewerType();
         $this->isStale = $this->freshness->isStale($this->request);
 

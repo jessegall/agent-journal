@@ -11,8 +11,8 @@ use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\Text\TextPreview;
 use App\Mcp\Support\ToolArguments;
-use Domain\Documents\Contracts\Documents\DocumentLookup;
-use Domain\Documents\Contracts\Reports\ReportLookup;
+use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Enums\AttentionFilter;
@@ -25,8 +25,8 @@ final readonly class PublicationLists
     private const string SELECTOR = 'publications';
 
     public function __construct(
-        private DocumentLookup $documents,
-        private ReportLookup $reports,
+        private DocumentRepository $documents,
+        private ReportRepository $reports,
         private Continuations $continuations,
     ) {}
 

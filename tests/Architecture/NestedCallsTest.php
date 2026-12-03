@@ -21,7 +21,7 @@ final class NestedCallsTest extends TestCase
         $this->assertNoResults($this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));
     }
 
-    public function test_a_nested_read_a_chained_lookup_and_a_call_on_a_row_read_are_listed_and_bound_ones_and_subqueries_are_not(): void
+    public function test_a_nested_read_a_chained_read_and_a_call_on_a_row_read_are_listed_and_bound_ones_and_subqueries_are_not(): void
     {
         preg_match_all('#NestedCalls/(\w+)\.php:(\d+)\t#', implode("\n", $this->faultsIn([base_path(self::FIXTURE)])), $found, PREG_SET_ORDER);
 

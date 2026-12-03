@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Assignments\Data;
 
 use App\Assignments\AssignmentOutcome;
-use App\Assignments\Contracts\AssigneeLookup;
+use App\Assignments\Contracts\AssigneeRepository;
 use App\Support\AssignmentHolders;
 use App\Support\AssignmentResult;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -29,7 +29,7 @@ final class AssignmentResultData extends Data
     /**
      * The change with the current holder of each record it touched.
      */
-    public static function withHolders(AssignmentResult $change, AssigneeLookup $assignees): self
+    public static function withHolders(AssignmentResult $change, AssigneeRepository $assignees): self
     {
         return self::of($change, $assignees->holdersOf($change->currentAssignments()));
     }

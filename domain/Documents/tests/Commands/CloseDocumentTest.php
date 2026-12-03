@@ -12,7 +12,7 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
-use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Enums\CloseCause;
 use Domain\Documents\Events\DocumentClosed;
 use Domain\Documents\Events\DocumentCreated;
@@ -282,9 +282,9 @@ final class CloseDocumentTest extends TestCase
         $this->assertSame(0, $documentClose);
     }
 
-    private function documents(): DocumentLookup
+    private function documents(): DocumentRepository
     {
-        return $this->app->make(DocumentLookup::class);
+        return $this->app->make(DocumentRepository::class);
     }
 
     private function bus(): CommandBus

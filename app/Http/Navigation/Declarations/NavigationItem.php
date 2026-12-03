@@ -8,7 +8,7 @@ use App\Access\Contracts\VisibilityCheck;
 use App\Http\Navigation\Contracts\NavigationChildren;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
-use App\Records\Contracts\CountLookup;
+use App\Records\Contracts\CountQuery;
 
 /**
  * An item in the sidebar, keyed within its domain: it opens a page by its route name with route and query values,
@@ -24,7 +24,7 @@ final class NavigationItem
      * @param  class-string<NavigationChildren>|null  $childrenResolver  null when the item lists no records as children
      * @param  string|null  $group  the full key of a root item's sidebar group, such as web.agents, or null for none
      * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone sees the item
-     * @param  class-string<CountLookup>|null  $count  null when the item shows no count
+     * @param  class-string<CountQuery>|null  $count  null when the item shows no count
      * @param  bool  $isInSidebar  false for a page the command palette finds but the sidebar does not draw
      */
     private function __construct(
@@ -112,7 +112,7 @@ final class NavigationItem
     }
 
     /**
-     * @param  class-string<CountLookup>  $resolver
+     * @param  class-string<CountQuery>  $resolver
      */
     public function count(string $resolver): self
     {

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Shelf;
 
-use App\Records\Contracts\CountLookup;
+use App\Records\Contracts\CountQuery;
 use Tests\Support\Exceptions\SimulatedFailure;
 
-final class BrokenCount implements CountLookup
+final class BrokenCount implements CountQuery
 {
     public function count(): int
     {

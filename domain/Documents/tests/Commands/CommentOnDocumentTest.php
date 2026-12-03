@@ -8,7 +8,7 @@ use App\Access\Data\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandBus;
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Support\ActorReference;
 use App\Support\IdListPage;
 use App\Support\RecordIdentity;
@@ -17,7 +17,7 @@ use App\Support\Text\Data\TextRange;
 use App\Support\Text\Exceptions\AnchorMismatch;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
-use Domain\Comments\Contracts\CommentLookup;
+use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\RecordCommentView;
 use Domain\Comments\Data\TextCommentLocation;
 use Domain\Comments\Data\TextCommentView;
@@ -28,7 +28,7 @@ use Domain\Documents\Commands\CommentOnDocument\CommentOnDocumentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
-use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Tests\TestCase;
@@ -235,9 +235,9 @@ final class CommentOnDocumentTest extends TestCase
         return $this->app->make(CommandBus::class);
     }
 
-    private function documents(): DocumentLookup
+    private function documents(): DocumentRepository
     {
-        return $this->app->make(DocumentLookup::class);
+        return $this->app->make(DocumentRepository::class);
     }
 
     private function document(): RecordIdentity
@@ -245,14 +245,14 @@ final class CommentOnDocumentTest extends TestCase
         return $this->documentNumbered(1);
     }
 
-    private function comments(): CommentLookup
+    private function comments(): CommentRepository
     {
-        return $this->app->make(CommentLookup::class);
+        return $this->app->make(CommentRepository::class);
     }
 
     private function documentNumbered(int $number): RecordIdentity
     {
-        return $this->app->make(RecordLookup::class)->identify(RecordReference::of('doc', $number));
+        return $this->app->make(RecordRepository::class)->identify(RecordReference::of('doc', $number));
     }
 
     private function comment(string $body, WholeRecord|TextRange $subject): void

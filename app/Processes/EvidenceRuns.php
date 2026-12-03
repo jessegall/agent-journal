@@ -7,7 +7,7 @@ namespace App\Processes;
 use App\Access\OutputPolicy;
 use App\Actors\Contracts\AgentTexts;
 use App\Bus\Contracts\CommandClassifier;
-use App\Bus\Contracts\CommandPermissionLookup;
+use App\Bus\Contracts\CommandPermissionQuery;
 use App\Processes\Data\ExecutionContext;
 use App\Processes\Data\RunAdmission;
 use App\Processes\Data\WaitDecision;
@@ -43,7 +43,7 @@ final readonly class EvidenceRuns
         private CommandClassifier $classifier,
         private ExecutionPlanner $planner,
         private OutputPolicy $outputs,
-        private CommandPermissionLookup $permissions,
+        private CommandPermissionQuery $permissions,
         private SelectedProject $projects,
         private VerificationTiming $timing,
         private AgentTexts $texts,

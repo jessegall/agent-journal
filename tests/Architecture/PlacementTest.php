@@ -8,7 +8,7 @@ use Tests\Architecture\Support\ToolCheck;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A free class (Data, Support helpers, exceptions, lookups) lives in the subject that uses it when one subject alone
+ * A free class (Data, Support helpers, exceptions, repositories, queries) lives in the subject that uses it when one subject alone
  * does; tools/refactoring/placement.php --list prints the move lines for the mover.
  */
 final class PlacementTest extends TestCase

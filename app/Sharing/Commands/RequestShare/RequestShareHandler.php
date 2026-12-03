@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RequestShare;
 
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\ShareQuotaReached;
@@ -24,7 +24,7 @@ use Carbon\CarbonImmutable;
 final readonly class RequestShareHandler extends SharingCommandHandler
 {
     public function __construct(
-        private RecordLookup $records,
+        private RecordRepository $records,
         private ShareRecordRegistry $shareable,
     ) {}
 

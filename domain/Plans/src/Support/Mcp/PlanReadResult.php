@@ -10,7 +10,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
 use App\Shell\Enums\ReadView;
-use Domain\Plans\Contracts\PlanLookup;
+use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\PhaseDetails;
 use Domain\Plans\Data\PlanDetails;
 
@@ -28,7 +28,7 @@ final readonly class PlanReadResult
     private const int INLINE_TEXT_BYTES = 600;
 
     public function __construct(
-        private PlanLookup $plans,
+        private PlanRepository $plans,
         private Continuations $continuations,
         private TextFields $fields,
     ) {}

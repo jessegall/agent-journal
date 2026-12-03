@@ -138,7 +138,7 @@ final class CommandRuleRegistryTest extends TestCase
 
     private function match(CommandRuleRegistry $registry, string $line): CommandRule
     {
-        $result = $this->lookUp($registry, $line);
+        $result = $this->matchingRule($registry, $line);
         $this->assertInstanceOf(CommandRule::class, $result);
 
         return $result;
@@ -146,13 +146,13 @@ final class CommandRuleRegistryTest extends TestCase
 
     private function refusal(CommandRuleRegistry $registry, string $line): UnresolvedFact
     {
-        $result = $this->lookUp($registry, $line);
+        $result = $this->matchingRule($registry, $line);
         $this->assertInstanceOf(UnresolvedFact::class, $result);
 
         return $result;
     }
 
-    private function lookUp(CommandRuleRegistry $registry, string $line): CommandRule|UnresolvedFact
+    private function matchingRule(CommandRuleRegistry $registry, string $line): CommandRule|UnresolvedFact
     {
         $container = new Container();
         $container->instance(PipelineRunnerContract::class, new PipelineRunner(new CatalogueReflectorFactory(), []));

@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\View;
 
 use App\Http\Navigation\Contracts\RecordMenus;
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Sessions\Contracts\AgentDirectory;
-use App\Sharing\Contracts\ShareStatusLookup;
+use App\Sharing\Contracts\ShareStatusQuery;
 use App\Support\HomeAgent;
 use App\Support\RecordReference;
-use Domain\Comments\Contracts\CommentLookup;
+use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\RecordCommentsPartData;
-use Domain\Documents\Contracts\Documents\DocumentLookup;
-use Domain\Documents\Contracts\Drafts\DraftLookup;
+use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Contracts\Drafts\DraftRepository;
 use Domain\Documents\Data\DocumentCommentsPartData;
 use Domain\Documents\Data\DocumentFeedbackPartData;
 use Domain\Documents\Data\DocumentRecipientData;
@@ -29,11 +29,11 @@ use Domain\Documents\Support\RecordPageQuery;
 final readonly class DocumentRecordRead
 {
     public function __construct(
-        private DocumentLookup $documents,
-        private DraftLookup $drafts,
-        private CommentLookup $comments,
-        private RecordLookup $records,
-        private ShareStatusLookup $shares,
+        private DocumentRepository $documents,
+        private DraftRepository $drafts,
+        private CommentRepository $comments,
+        private RecordRepository $records,
+        private ShareStatusQuery $shares,
         private RecordPageQuery $reads,
         private RecordMenus $menus,
         private AgentDirectory $agents,

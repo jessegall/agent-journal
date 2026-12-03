@@ -65159,10 +65159,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "7993568cff125877ddb5a9fe01757e4c167009fe",
-        "old_path": "app/Agents/Lookups/AgentLabels.php",
-        "old_class": "App\\Agents\\Lookups\\AgentLabels",
-        "final_path": "app/Agents/Lookups/AgentLabels.php",
-        "final_class": "App\\Agents\\Lookups\\AgentLabels",
+        "old_path": "app/Agents/Repositories/AgentRepository.php",
+        "old_class": "App\\Agents\\Repositories\\AgentRepository",
+        "final_path": "app/Agents/Repositories/AgentRepository.php",
+        "final_class": "App\\Agents\\Repositories\\AgentRepository",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -65349,10 +65349,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a869c03d203b4220be78cabad09c4f310bdfba5d",
-        "old_path": "app/Skills/Lookups/CatalogueOnFirstRead.php",
-        "old_class": "App\\Skills\\Lookups\\CatalogueOnFirstRead",
-        "final_path": "app/Skills/Lookups/CatalogueOnFirstRead.php",
-        "final_class": "App\\Skills\\Lookups\\CatalogueOnFirstRead",
+        "old_path": "app/Skills/Repositories/SkillRepository.php",
+        "old_class": "App\\Skills\\Repositories\\SkillRepository",
+        "final_path": "app/Skills/Repositories/SkillRepository.php",
+        "final_class": "App\\Skills\\Repositories\\SkillRepository",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -65615,10 +65615,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "df3cc3943b11a5f315a287b2ca2b6b6798f5b013",
-        "old_path": "app/Profiles/Lookups/ProfileRecords.php",
-        "old_class": "App\\Profiles\\Lookups\\ProfileRecords",
-        "final_path": "app/Profiles/Lookups/ProfileRecords.php",
-        "final_class": "App\\Profiles\\Lookups\\ProfileRecords",
+        "old_path": "app/Profiles/Repositories/ProfileRepository.php",
+        "old_class": "App\\Profiles\\Repositories\\ProfileRepository",
+        "final_path": "app/Profiles/Repositories/ProfileRepository.php",
+        "final_class": "App\\Profiles\\Repositories\\ProfileRepository",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -65824,10 +65824,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "2bf2dea66b1bd5f5195825932d4aff0890b69a00",
-        "old_path": "app/Processes/Lookups/RunNotificationTarget.php",
-        "old_class": "App\\Processes\\Lookups\\RunNotificationTarget",
-        "final_path": "app/Processes/Lookups/RunNotificationTarget.php",
-        "final_class": "App\\Processes\\Lookups\\RunNotificationTarget",
+        "old_path": "app/Processes/Queries/RunNotificationTargetQuery.php",
+        "old_class": "App\\Processes\\Queries\\RunNotificationTargetQuery",
+        "final_path": "app/Processes/Queries/RunNotificationTargetQuery.php",
+        "final_class": "App\\Processes\\Queries\\RunNotificationTargetQuery",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -66014,10 +66014,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "11868cda9889b8cb34a2ca8919511951b780e193",
-        "old_path": "app/Skills/Lookups/SkillCatalogue.php",
-        "old_class": "App\\Skills\\Lookups\\SkillCatalogue",
-        "final_path": "app/Skills/Lookups/SkillCatalogue.php",
-        "final_class": "App\\Skills\\Lookups\\SkillCatalogue",
+        "old_path": "app/Skills/Repositories/Support/SkillCatalogue.php",
+        "old_class": "App\\Skills\\Repositories\\Support\\SkillCatalogue",
+        "final_path": "app/Skills/Repositories/Support/SkillCatalogue.php",
+        "final_class": "App\\Skills\\Repositories\\Support\\SkillCatalogue",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -66090,10 +66090,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "a343d7bdd50ae2223a42b95075e98d90164e7ef4",
-        "old_path": "app/Processes/Lookups/Support/ActivityProjection.php",
-        "old_class": "App\\Processes\\Lookups\\Support\\ActivityProjection",
-        "final_path": "app/Processes/Lookups/Support/ActivityProjection.php",
-        "final_class": "App\\Processes\\Lookups\\Support\\ActivityProjection",
+        "old_path": "app/Processes/Repositories/Support/ActivityProjection.php",
+        "old_class": "App\\Processes\\Repositories\\Support\\ActivityProjection",
+        "final_path": "app/Processes/Repositories/Support/ActivityProjection.php",
+        "final_class": "App\\Processes\\Repositories\\Support\\ActivityProjection",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -66128,10 +66128,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "e7be09fbce12742a6a1ae3b1eb73af59b947a71c",
-        "old_path": "app/Processes/Lookups/Support/CheckpointBuilder.php",
-        "old_class": "App\\Processes\\Lookups\\Support\\CheckpointBuilder",
-        "final_path": "app/Processes/Lookups/Support/CheckpointBuilder.php",
-        "final_class": "App\\Processes\\Lookups\\Support\\CheckpointBuilder",
+        "old_path": "app/Processes/Repositories/Support/CheckpointBuilder.php",
+        "old_class": "App\\Processes\\Repositories\\Support\\CheckpointBuilder",
+        "final_path": "app/Processes/Repositories/Support/CheckpointBuilder.php",
+        "final_class": "App\\Processes\\Repositories\\Support\\CheckpointBuilder",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -66185,10 +66185,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "7be7807cb677b7733c9127a1c0ca3a20cd9e0723",
-        "old_path": "app/Processes/Lookups/Support/LineNormalizer.php",
-        "old_class": "App\\Processes\\Lookups\\Support\\LineNormalizer",
-        "final_path": "app/Processes/Lookups/Support/LineNormalizer.php",
-        "final_class": "App\\Processes\\Lookups\\Support\\LineNormalizer",
+        "old_path": "app/Processes/Repositories/Support/LineNormalizer.php",
+        "old_class": "App\\Processes\\Repositories\\Support\\LineNormalizer",
+        "final_path": "app/Processes/Repositories/Support/LineNormalizer.php",
+        "final_class": "App\\Processes\\Repositories\\Support\\LineNormalizer",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -66204,10 +66204,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "1193dab827c4e6467dcc0d18357793d57d4dc276",
-        "old_path": "app/Notifications/Lookups/Support/NotificationChanges.php",
-        "old_class": "App\\Notifications\\Lookups\\Support\\NotificationChanges",
-        "final_path": "app/Notifications/Lookups/Support/NotificationChanges.php",
-        "final_class": "App\\Notifications\\Lookups\\Support\\NotificationChanges",
+        "old_path": "app/Notifications/Repositories/Support/NotificationChanges.php",
+        "old_class": "App\\Notifications\\Repositories\\Support\\NotificationChanges",
+        "final_path": "app/Notifications/Repositories/Support/NotificationChanges.php",
+        "final_class": "App\\Notifications\\Repositories\\Support\\NotificationChanges",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -66223,10 +66223,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f4a2c025ea16d74dbf3e56836af9ae3b865a71b5",
-        "old_path": "app/Notifications/Lookups/Support/NotificationFeed.php",
-        "old_class": "App\\Notifications\\Lookups\\Support\\NotificationFeed",
-        "final_path": "app/Notifications/Lookups/Support/NotificationFeed.php",
-        "final_class": "App\\Notifications\\Lookups\\Support\\NotificationFeed",
+        "old_path": "app/Notifications/Repositories/Support/NotificationFeed.php",
+        "old_class": "App\\Notifications\\Repositories\\Support\\NotificationFeed",
+        "final_path": "app/Notifications/Repositories/Support/NotificationFeed.php",
+        "final_class": "App\\Notifications\\Repositories\\Support\\NotificationFeed",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -66261,10 +66261,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "3869ced6f54706ca302a515ad536ba03f71668d0",
-        "old_path": "app/Processes/Lookups/Support/RunOutcomeSummaries.php",
-        "old_class": "App\\Processes\\Lookups\\Support\\RunOutcomeSummaries",
-        "final_path": "app/Processes/Lookups/Support/RunOutcomeSummaries.php",
-        "final_class": "App\\Processes\\Lookups\\Support\\RunOutcomeSummaries",
+        "old_path": "app/Processes/Repositories/Support/RunOutcomeSummaries.php",
+        "old_class": "App\\Processes\\Repositories\\Support\\RunOutcomeSummaries",
+        "final_path": "app/Processes/Repositories/Support/RunOutcomeSummaries.php",
+        "final_class": "App\\Processes\\Repositories\\Support\\RunOutcomeSummaries",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -66280,10 +66280,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "576e2f53e2db464357fb845271e055ee0cb53051",
-        "old_path": "app/Processes/Lookups/Support/RunSnapshotReader.php",
-        "old_class": "App\\Processes\\Lookups\\Support\\RunSnapshotReader",
-        "final_path": "app/Processes/Lookups/Support/RunSnapshotReader.php",
-        "final_class": "App\\Processes\\Lookups\\Support\\RunSnapshotReader",
+        "old_path": "app/Processes/Repositories/Support/RunSnapshotReader.php",
+        "old_class": "App\\Processes\\Repositories\\Support\\RunSnapshotReader",
+        "final_path": "app/Processes/Repositories/Support/RunSnapshotReader.php",
+        "final_class": "App\\Processes\\Repositories\\Support\\RunSnapshotReader",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -66299,10 +66299,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "596616125d3cb398893346d1cf9ffb4bdb200746",
-        "old_path": "app/Skills/Lookups/Support/SkillContextReader.php",
-        "old_class": "App\\Skills\\Lookups\\Support\\SkillContextReader",
-        "final_path": "app/Skills/Lookups/Support/SkillContextReader.php",
-        "final_class": "App\\Skills\\Lookups\\Support\\SkillContextReader",
+        "old_path": "app/Skills/Repositories/Support/SkillContextReader.php",
+        "old_class": "App\\Skills\\Repositories\\Support\\SkillContextReader",
+        "final_path": "app/Skills/Repositories/Support/SkillContextReader.php",
+        "final_class": "App\\Skills\\Repositories\\Support\\SkillContextReader",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -66318,10 +66318,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "3883d4b75aca30721eb1cc22324fbb4de1a024eb",
-        "old_path": "app/Skills/Lookups/Support/SessionSkillStatusReader.php",
-        "old_class": "App\\Skills\\Lookups\\Support\\SessionSkillStatusReader",
-        "final_path": "app/Skills/Lookups/Support/SessionSkillStatusReader.php",
-        "final_class": "App\\Skills\\Lookups\\Support\\SessionSkillStatusReader",
+        "old_path": "app/Skills/Repositories/Support/SessionSkillStatusReader.php",
+        "old_class": "App\\Skills\\Repositories\\Support\\SessionSkillStatusReader",
+        "final_path": "app/Skills/Repositories/Support/SessionSkillStatusReader.php",
+        "final_class": "App\\Skills\\Repositories\\Support\\SessionSkillStatusReader",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -76534,10 +76534,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f1f8850519b23469b1e76eb2fa3e41a257d36169",
-        "old_path": "app/Agents/CredentialLookup.php",
-        "old_class": "App\\Agents\\CredentialLookup",
-        "final_path": "app/Agents/CredentialLookup.php",
-        "final_class": "App\\Agents\\CredentialLookup",
+        "old_path": "app/Agents/Repositories/CredentialRepository.php",
+        "old_class": "App\\Agents\\Repositories\\CredentialRepository",
+        "final_path": "app/Agents/Repositories/CredentialRepository.php",
+        "final_class": "App\\Agents\\Repositories\\CredentialRepository",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -76629,10 +76629,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "bd48c0a8c712583ae9fd12ad42a783bcc4f4539f",
-        "old_path": "app/Settings/CurrentSettingsLookup.php",
-        "old_class": "App\\Settings\\CurrentSettingsLookup",
-        "final_path": "app/Settings/CurrentSettingsLookup.php",
-        "final_class": "App\\Settings\\CurrentSettingsLookup",
+        "old_path": "app/Settings/Resolvers/CurrentSettingsResolver.php",
+        "old_class": "App\\Settings\\Resolvers\\CurrentSettingsResolver",
+        "final_path": "app/Settings/Resolvers/CurrentSettingsResolver.php",
+        "final_class": "App\\Settings\\Resolvers\\CurrentSettingsResolver",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -84970,10 +84970,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "54c897437174a598267f35d4bc5ac22fceda9f37",
-        "old_path": "app/Profiles/PolicyLookup.php",
-        "old_class": "App\\Profiles\\PolicyLookup",
-        "final_path": "app/Profiles/PolicyLookup.php",
-        "final_class": "App\\Profiles\\PolicyLookup",
+        "old_path": "app/Profiles/Queries/PolicyQuery.php",
+        "old_class": "App\\Profiles\\Queries\\PolicyQuery",
+        "final_path": "app/Profiles/Queries/PolicyQuery.php",
+        "final_class": "App\\Profiles\\Queries\\PolicyQuery",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -86528,10 +86528,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "7ffaec927c7842ae08658690fa76fb673950cd54",
-        "old_path": "app/Records/RecordProviders.php",
-        "old_class": "App\\Records\\RecordProviders",
-        "final_path": "app/Records/RecordProviders.php",
-        "final_class": "App\\Records\\RecordProviders",
+        "old_path": "app/Records/Repositories/RecordRepository.php",
+        "old_class": "App\\Records\\Repositories\\RecordRepository",
+        "final_path": "app/Records/Repositories/RecordRepository.php",
+        "final_class": "App\\Records\\Repositories\\RecordRepository",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -90062,10 +90062,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ebd40a1d3367d86bf404813710cb1216cc221194",
-        "old_path": "app/Support/SignInReceiptLookup.php",
-        "old_class": "App\\Support\\SignInReceiptLookup",
-        "final_path": "app/Support/SignInReceiptLookup.php",
-        "final_class": "App\\Support\\SignInReceiptLookup",
+        "old_path": "app/Accounts/Queries/SignInReceiptQuery.php",
+        "old_class": "App\\Accounts\\Queries\\SignInReceiptQuery",
+        "final_path": "app/Accounts/Queries/SignInReceiptQuery.php",
+        "final_class": "App\\Accounts\\Queries\\SignInReceiptQuery",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -92266,10 +92266,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "de1f570f956fd140b1cff9d34d91679d498a1c9a",
-        "old_path": "app/Assignments/Storage/DatabaseAutoAssignments.php",
-        "old_class": "App\\Assignments\\Storage\\DatabaseAutoAssignments",
-        "final_path": "app/Assignments/Storage/DatabaseAutoAssignments.php",
-        "final_class": "App\\Assignments\\Storage\\DatabaseAutoAssignments",
+        "old_path": "app/Assignments/Repositories/AutoAssignmentRepository.php",
+        "old_class": "App\\Assignments\\Repositories\\AutoAssignmentRepository",
+        "final_path": "app/Assignments/Repositories/AutoAssignmentRepository.php",
+        "final_class": "App\\Assignments\\Repositories\\AutoAssignmentRepository",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -93368,10 +93368,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "04f460053f1f72b0d29043aa623d9b6e79626873",
-        "old_path": "app/Processes/Grammar/Syntax/CommandReaders/CommandReaderLookup.php",
-        "old_class": "App\\Processes\\Grammar\\Syntax\\CommandReaders\\CommandReaderLookup",
-        "final_path": "app/Processes/Grammar/Syntax/CommandReaders/CommandReaderLookup.php",
-        "final_class": "App\\Processes\\Grammar\\Syntax\\CommandReaders\\CommandReaderLookup",
+        "old_path": "app/Processes/Grammar/Syntax/Queries/CommandReaderQuery.php",
+        "old_class": "App\\Processes\\Grammar\\Syntax\\Queries\\CommandReaderQuery",
+        "final_path": "app/Processes/Grammar/Syntax/Queries/CommandReaderQuery.php",
+        "final_class": "App\\Processes\\Grammar\\Syntax\\Queries\\CommandReaderQuery",
         "status": "stay",
         "kind": "class",
         "generator": {

@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Sharing\Api;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use App\Sharing\Commands\RequestShare\RequestShareCommand;
 use App\Sharing\Data\RequestSharePayload;
 use App\Sharing\Data\ShareProposalStatusData;
@@ -20,7 +20,7 @@ final readonly class RequestShareController
     #[Dispatches(RequestShareCommand::class)]
     public function __invoke(
         RequestSharePayload $call,
-        RecordLookup $records,
+        RecordRepository $records,
         CommandBus $commands,
     ): ShareProposalStatusData {
         $reference = RecordReference::of($call->alias, RecordReference::number($call->number));

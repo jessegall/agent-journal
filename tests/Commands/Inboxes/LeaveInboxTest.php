@@ -61,7 +61,7 @@ final class LeaveInboxTest extends TestCase
         $this->assertNotSame($left, $this->open(['Owner', 'Planner', 'Reviewer']));
     }
 
-    public function test_a_departed_actor_loses_access_and_a_lookup_never_restores_it(): void
+    public function test_a_departed_actor_loses_access_and_a_read_never_restores_it(): void
     {
         $reviewer = $this->journal->actorCalled('Reviewer');
         $inboxId = $this->open(['Owner', 'Planner', 'Reviewer']);

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Console\Commands\CheckPipelinesCommand;
+use App\Processes\Repositories\ProcessRunRepository;
+use App\Sharing\Queries\ShareStatusQuery;
 use App\Support\Reflector;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\FolderType;
@@ -134,6 +136,19 @@ final class FolderLayoutTest extends TestCase
         $this->assertNull($pairFolder->requirementNotMetBy(Reflector::of(PlantCommand::class)));
         $this->assertNotNull($adapterFolder->requirementNotMetBy(Reflector::of(PlantCommand::class)));
         $this->assertNotNull($pairFolder->requirementNotMetBy(Reflector::of(CheckPipelinesCommand::class)));
+    }
+
+    public function test_repository_and_query_folders_require_their_own_role(): void
+    {
+        $repositoryFolder = FolderType::ofFile(app_path('Processes/Repositories/ProcessRunRepository.php'));
+        $queryFolder = FolderType::ofFile(app_path('Sharing/Queries/ShareStatusQuery.php'));
+
+        $this->assertSame(FolderType::Repositories, $repositoryFolder);
+        $this->assertSame(FolderType::Queries, $queryFolder);
+        $this->assertNull($repositoryFolder->requirementNotMetBy(Reflector::of(ProcessRunRepository::class)));
+        $this->assertNull($queryFolder->requirementNotMetBy(Reflector::of(ShareStatusQuery::class)));
+        $this->assertNotNull($repositoryFolder->requirementNotMetBy(Reflector::of(ShareStatusQuery::class)));
+        $this->assertNotNull($queryFolder->requirementNotMetBy(Reflector::of(ProcessRunRepository::class)));
     }
 
     public function test_every_type_folder_holds_only_its_own_type(): void

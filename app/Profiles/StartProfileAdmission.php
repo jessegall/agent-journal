@@ -10,7 +10,7 @@ use App\Access\Data\StartProfileAuthority;
 use App\Agents\Exceptions\CredentialRefused;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Exceptions\ProfileMissing;
-use App\Sessions\Contracts\ProfileLookup;
+use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Exceptions\ProfileRetired;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  */
 final readonly class StartProfileAdmission implements StartProfileAdmissionContract
 {
-    public function __construct(private ProfileLookup $profiles) {}
+    public function __construct(private ProfileRepository $profiles) {}
 
     public function admit(string $profileKey, int $revision): AuthoritySource
     {

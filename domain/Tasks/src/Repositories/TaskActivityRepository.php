@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Repositories;
+
+use Domain\Tasks\Contracts\TaskActivityRepository as TaskActivityResolverContract;
+use Domain\Tasks\Contracts\TaskVisibility;
+use Domain\Tasks\Data\TaskHistoryPage;
+use Domain\Tasks\Data\TaskLogPage;
+use Domain\Tasks\Data\TaskProofPage;
+use Domain\Tasks\Models\TaskCheck;
+use Domain\Tasks\Models\TaskHistoryEntry;
+use Domain\Tasks\Models\TaskLogEntry;
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * Reads a task's log, history and proofs a bounded page at a time for a caller who may read the task, reading one row
+ * more than the page to know whether more remain; log lines always come oldest first, history and proofs newest first.
+ */
+final readonly class TaskActivityRepository implements TaskActivityResolverContract
+{
+    public const int LARGEST_PAGE = 100;
+
+    public function __construct(
+        private TaskVisibility $visibility,
+    ) {}
+
+    public function newestLog(string $taskId, int $limit): TaskLogPage
+    {
+        [$lines, $hasOlder] = $this->linesBefore($taskId, null, $limit);
+
+        return $this->page($lines, $hasOlder, $lines->last()?->sequence);
+    }
+
+    public function logBefore(string $taskId, int $sequence, int $limit): TaskLogPage
+    {
+        [$lines, $hasOlder] = $this->linesBefore($taskId, $sequence, $limit);
+
+        return $this->page($lines, $hasOlder, null);
+    }
+
+    public function logAfter(string $taskId, int $sequence, int $limit): TaskLogPage
+    {
+        $this->visibility->requireVisible($taskId);
+        $size = self::sizeOf($limit);
+        $lines = TaskLogEntry::findPageAfter($taskId, $sequence, $size);
+
+        return new TaskLogPage(
+            array_values($lines->map(fn (TaskLogEntry $entry) => $entry->line)->all()),
+            null,
+            $lines->isEmpty() ? $sequence : $lines->last()->sequence,
+        );
+    }
+
+    public function historyOf(string $taskId, int|null $beforeSequence, int $limit): TaskHistoryPage
+    {
+        $this->visibility->requireVisible($taskId);
+        $size = self::sizeOf($limit);
+        $entries = TaskHistoryEntry::findPageOf($taskId, $beforeSequence, $size + 1);
+        $shown = $entries->take($size);
+
+        return new TaskHistoryPage(
+            array_values($shown->map(fn (TaskHistoryEntry $entry) => $entry->transition)->all()),
+            $entries->count() > $size ? $entries[$size - 1]->sequence : null,
+        );
+    }
+
+    public function proofsOf(string $taskId, string|null $afterId, int $limit): TaskProofPage
+    {
+        $this->visibility->requireVisible($taskId);
+        $size = self::sizeOf($limit);
+        $checks = TaskCheck::findPageOf($taskId, $afterId, $size + 1);
+        $shown = $checks->take($size);
+
+        $proofs = array_values($shown->map(fn (TaskCheck $check) => $check->proof)->all());
+
+        return new TaskProofPage(
+            $proofs,
+            $checks->count() > $size ? $checks[$size - 1]->id : null,
+        );
+    }
+
+    /**
+     * The log lines before a sequence, or the newest when none is given, oldest first, and whether older lines remain.
+     *
+     * @return array{0: Collection<int, TaskLogEntry>, 1: bool}
+     */
+    private function linesBefore(string $taskId, int|null $sequence, int $limit): array
+    {
+        $this->visibility->requireVisible($taskId);
+        $size = self::sizeOf($limit);
+        $read = TaskLogEntry::findPageBefore($taskId, $sequence, $size + 1);
+
+        return [
+            $read->take($size)->reverse()->values(),
+            $read->count() > $size,
+        ];
+    }
+
+    /**
+     * @param  Collection<int, TaskLogEntry>  $lines  oldest first
+     */
+    private function page(Collection $lines, bool $hasOlder, int|null $newerAfter): TaskLogPage
+    {
+        return new TaskLogPage(
+            array_values($lines->map(fn (TaskLogEntry $entry) => $entry->line)->all()),
+            $hasOlder ? $lines->first()?->sequence : null,
+            $newerAfter,
+        );
+    }
+
+    private static function sizeOf(int $limit): int
+    {
+        return min(max(1, $limit), self::LARGEST_PAGE);
+    }
+}

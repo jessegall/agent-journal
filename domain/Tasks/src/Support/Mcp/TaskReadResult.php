@@ -13,7 +13,7 @@ use App\Shell\Enums\ReadView;
 use App\Support\AssignmentData;
 use App\Support\AssignmentHolder;
 use App\Support\Reads\Data\ReadRequest;
-use Domain\Tasks\Contracts\TaskLookup;
+use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Data\TaskBriefLocation;
 use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Data\TaskExecutionData;
@@ -32,7 +32,7 @@ final readonly class TaskReadResult
     private const int INLINE_TEXT_BYTES = 3000;
 
     public function __construct(
-        private TaskLookup $tasks,
+        private TaskRepository $tasks,
         private Continuations $continuations,
         private TextFields $fields,
     ) {}

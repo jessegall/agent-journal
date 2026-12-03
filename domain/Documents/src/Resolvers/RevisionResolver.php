@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Resolvers;
 
 use App\Http\Pages\Resolver;
-use Domain\Documents\Contracts\Documents\DocumentLookup;
+use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Data\RevisionView;
 use Domain\Documents\Http\Requests\RevisionPageRequest;
 
@@ -16,7 +16,7 @@ use Domain\Documents\Http\Requests\RevisionPageRequest;
  */
 final class RevisionResolver extends Resolver
 {
-    public function __construct(private readonly DocumentLookup $documents, private readonly RevisionPageRequest $request) {}
+    public function __construct(private readonly DocumentRepository $documents, private readonly RevisionPageRequest $request) {}
 
     public function resolve(): RevisionView
     {

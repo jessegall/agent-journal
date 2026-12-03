@@ -7,8 +7,8 @@ namespace Domain\Sequences\Resolvers;
 use App\Http\Pages\Resolver;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Http\Requests\SequenceRunsRequest;
-use Domain\Sequences\Lookups\Support\SequenceRunReader;
 use Domain\Sequences\Models\SequenceRun;
+use Domain\Sequences\Repositories\Support\SequenceRunReader;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**

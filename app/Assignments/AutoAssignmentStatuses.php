@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Assignments;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Contracts\AssignedWorkLookup;
+use App\Assignments\Contracts\AssignedWorkQuery;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\Enums\AutoAssignmentStatus;
@@ -33,7 +33,7 @@ final readonly class AutoAssignmentStatuses
         private AutoAssignmentAccess $access,
         private AssignmentProviders $providers,
         private DomainAvailability $domains,
-        private AssignedWorkLookup $work,
+        private AssignedWorkQuery $work,
         private AssignmentRoom $room,
     ) {}
 

@@ -6,7 +6,7 @@ namespace Domain\Tasks\Resolvers;
 
 use App\Http\Pages\Resolver;
 use App\Projects\ProjectRowLabel;
-use Domain\Tasks\Contracts\TaskLookup;
+use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Data\TaskCard;
 use Domain\Tasks\Http\Requests\TasksRequest;
 use Domain\Tasks\Http\View\TaskListView;
@@ -20,7 +20,7 @@ use Domain\Tasks\Http\View\TaskRow;
 final class TaskListResolver extends Resolver
 {
     public function __construct(
-        private readonly TaskLookup $tasks,
+        private readonly TaskRepository $tasks,
         private readonly ProjectRowLabel $projects,
         private readonly TasksRequest $request,
     ) {}

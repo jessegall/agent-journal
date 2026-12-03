@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Actors\Contracts\ActorInboxLookup;
-use App\Actors\Contracts\ActorLookup;
+use App\Actors\Contracts\ActorInboxQuery;
+use App\Actors\Contracts\ActorRepository;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Inboxes\Models\Inbox;
 use App\Records\Contracts\DestinationProvider;
@@ -19,8 +19,8 @@ final readonly class ActorDestinationProvider implements DestinationProvider
 {
     public function __construct(
         private AssignmentProviders $providers,
-        private ActorLookup $actors,
-        private ActorInboxLookup $inboxes,
+        private ActorRepository $actors,
+        private ActorInboxQuery $inboxes,
     ) {}
 
     public function destinationsFor(AssigneeIdentity $requested): Destinations

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inboxes;
 
-use App\Actors\Contracts\ActorLookup;
+use App\Actors\Contracts\ActorRepository;
 use App\Actors\Exceptions\ActorUnavailable;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Data\InboxMembers;
@@ -18,7 +18,7 @@ use App\Support\ActorReference;
  */
 final readonly class InboxAccess
 {
-    public function __construct(private ActorLookup $actors, private InboxEligibility $eligibility) {}
+    public function __construct(private ActorRepository $actors, private InboxEligibility $eligibility) {}
 
     /**
      * @throws InvalidInboxMembers

@@ -10,7 +10,7 @@ use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Skills\Commands\CopySkill\CopySkillCommand;
-use App\Skills\Contracts\SkillLookup;
+use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillKey;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Models\Skill;
@@ -50,7 +50,7 @@ final class CopySkillTest extends TestCase
 
     public function test_copying_journal_plans_snapshots_its_text_and_source_digest(): void
     {
-        $source = $this->app->make(SkillLookup::class)->find(SkillKey::fromString('journal-plans'));
+        $source = $this->app->make(SkillRepository::class)->find(SkillKey::fromString('journal-plans'));
         $copied = $this->as(7, new CopySkillCommand('journal-plans', 'user-plans', 'copy-1'));
         $revision = SkillRevision::findCurrentOf(Skill::query()->whereKey($copied->skillId)->firstOrFail());
 

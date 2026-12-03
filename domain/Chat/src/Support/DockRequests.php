@@ -6,7 +6,7 @@ namespace Domain\Chat\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
-use App\Inboxes\Contracts\InboxLookup;
+use App\Inboxes\Contracts\InboxRepository;
 use App\Inboxes\Data\InboxMembers;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
@@ -36,7 +36,7 @@ final readonly class DockRequests
         private DockRegistry $registry,
         private Container $container,
         private CurrentActor $actors,
-        private InboxLookup $inboxes,
+        private InboxRepository $inboxes,
     ) {}
 
     /**

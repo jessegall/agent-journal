@@ -12,9 +12,9 @@ use App\Records\Data\SummaryPage;
 use App\Records\Data\SummaryProgress;
 use App\Records\Exceptions\RecordUnavailable;
 use Domain\Plans\Data\PlanCard;
-use Domain\Plans\Lookups\PlanLookup;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Repositories\PlanRepository;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class PlanSummaries implements SummaryProvider
 {
-    public function __construct(private PlanLookup $plans) {}
+    public function __construct(private PlanRepository $plans) {}
 
     public function requireReadable(string $id): RecordSummary
     {

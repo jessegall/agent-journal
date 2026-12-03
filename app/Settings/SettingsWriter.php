@@ -17,6 +17,7 @@ use App\Settings\Events\SettingsChanged;
 use App\Settings\Exceptions\SettingDisabled;
 use App\Settings\Exceptions\SettingsConflict;
 use App\Settings\Exceptions\SettingStorageInvalid;
+use App\Settings\Repositories\SettingsRepository;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
 use App\Support\Storage\SettingsDocument;
@@ -34,7 +35,7 @@ final readonly class SettingsWriter
         private CommandTransaction $transaction,
         private SettingRegistry $registry,
         private SettingCodec $codec,
-        private SettingsLookup $resolver,
+        private SettingsRepository $resolver,
         private AnswerFrames $answers,
     ) {}
 

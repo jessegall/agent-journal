@@ -7,7 +7,7 @@ namespace Domain\Comments\Http\Controllers;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionAnswers;
-use App\Records\Contracts\RecordLookup;
+use App\Records\Contracts\RecordRepository;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
 use Domain\Comments\Http\Requests\PostCommentRequest;
@@ -29,7 +29,7 @@ final readonly class PostCommentController
     public function __invoke(
         PostCommentRequest $request,
         CommandBus $commands,
-        RecordLookup $records,
+        RecordRepository $records,
         PageActionAnswers $answers,
     ): RedirectResponse {
         return $answers->backWith(self::POSTED_COMMENT, $commands->run($request->command($records)));

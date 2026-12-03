@@ -13,7 +13,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileKey;
 use App\Sessions\AgentSessions;
-use App\Sessions\Contracts\ProfileLookup;
+use App\Sessions\Contracts\ProfileRepository;
 use App\Support\ActorReference;
 
 final readonly class StartAgentHandler implements CommandHandler
@@ -22,7 +22,7 @@ final readonly class StartAgentHandler implements CommandHandler
         private DriverService $drivers,
         private AgentSessions $sessions,
         private PersonalInboxProvisioner $inboxes,
-        private ProfileLookup $profiles,
+        private ProfileRepository $profiles,
     ) {}
 
     /**

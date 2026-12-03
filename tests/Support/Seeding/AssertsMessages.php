@@ -12,7 +12,7 @@ use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationDelivery;
 use App\Notifications\NotificationScopes;
-use App\Processes\Lookups\RunNotificationTarget;
+use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Support\ActorReference;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
@@ -74,7 +74,7 @@ trait AssertsMessages
                 $recipient,
                 "run:{$number}",
                 NotificationSourceType::RunOutcome,
-                new NotificationTarget(RunNotificationTarget::KEY, (string) $number),
+                new NotificationTarget(RunNotificationTargetQuery::KEY, (string) $number),
             );
         }
 

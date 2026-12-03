@@ -43,12 +43,12 @@ use Domain\Documents\Commands\ReplaceDocumentBody\ReplaceDocumentBodyCommand;
 use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
 use Domain\Documents\Commands\SettleDocument\SettleDocumentCommand;
 use Domain\Documents\Contracts\Attachments\AttachmentReader;
-use Domain\Documents\Contracts\Documents\DocumentLookup;
 use Domain\Documents\Contracts\Documents\DocumentReader;
-use Domain\Documents\Contracts\Drafts\DraftLookup;
+use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Contracts\Drafts\DraftReader;
-use Domain\Documents\Contracts\Reports\ReportLookup;
+use Domain\Documents\Contracts\Drafts\DraftRepository;
 use Domain\Documents\Contracts\Reports\ReportReader;
+use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Data\CloseCard;
 use Domain\Documents\Data\CloseResult;
 use Domain\Documents\Data\CreatedRecord;
@@ -160,7 +160,7 @@ final class DocumentsDomain extends Domain implements
                 DraftKept::class,
                 RecordSettled::class,
             )
-            ->contracts(DraftLookup::class, DraftReader::class, DocumentLookup::class, ReportLookup::class)
+            ->contracts(DraftRepository::class, DraftReader::class, DocumentRepository::class, ReportRepository::class)
             ->contracts(AttachmentReader::class, DocumentReader::class, ReportReader::class)
             ->values(
                 DockSuggestion::class,

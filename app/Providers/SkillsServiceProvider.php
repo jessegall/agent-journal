@@ -10,16 +10,16 @@ use App\Access\Data\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
-use App\Skills\Contracts\SkillLookup;
+use App\Skills\Contracts\SkillRepository as SkillRepositoryContract;
 use App\Skills\Data\SkillContext;
 use App\Skills\FileAccessPolicy;
-use App\Skills\Lookups\CatalogueOnFirstRead;
-use App\Skills\Lookups\SkillCatalogue;
-use App\Skills\Lookups\Support\SessionSkillStatusReader;
-use App\Skills\Lookups\Support\SkillContextReader;
 use App\Skills\MarkdownParts;
 use App\Skills\Policies\SkillAuthoringPolicy;
 use App\Skills\Policies\SkillPolicy;
+use App\Skills\Repositories\SkillRepository;
+use App\Skills\Repositories\Support\SessionSkillStatusReader;
+use App\Skills\Repositories\Support\SkillCatalogue;
+use App\Skills\Repositories\Support\SkillContextReader;
 use App\Skills\SkillRegistry;
 use App\Skills\SkillTables;
 use App\Skills\StoredSkillSource;
@@ -54,7 +54,7 @@ final class SkillsServiceProvider extends ServiceProvider
             ['skills', 'skill_revisions', 'skill_requests', 'skill_generations', 'disabled_skills', 'profile_skills'],
         ));
 
-        $this->app->scoped(SkillLookup::class, fn (Application $app) => new CatalogueOnFirstRead(
+        $this->app->scoped(SkillRepositoryContract::class, fn (Application $app) => new SkillRepository(
             fn () => SkillCatalogue::build(
                 $app->make(SkillRegistry::class),
                 $app,

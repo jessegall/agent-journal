@@ -10,7 +10,7 @@ namespace App\Notifications\Contracts;
 interface NotificationTargets
 {
     /**
-     * @param  class-string<NotificationTargetLookup>  $resolverClass
+     * @param  class-string<NotificationTargetQuery>  $resolverClass
      */
     public function register(string $key, string $resolverClass): void;
 }

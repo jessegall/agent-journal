@@ -22,8 +22,8 @@ use Domain\Chat\Contracts\Docking\DockedSources as DockedSourcesContract;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDocks as FallbackDocksContract;
 use Domain\Chat\Data\DockedOutput;
-use Domain\Chat\Lookups\QuestionNotificationTarget;
 use Domain\Chat\Policies\MessagePinPolicy;
+use Domain\Chat\Queries\QuestionNotificationTargetQuery;
 use Domain\Chat\Support\ChatDepartures;
 use Domain\Chat\Support\ChatHome;
 use Domain\Chat\Support\ChatOfAgent;
@@ -74,7 +74,7 @@ final class ChatServiceProvider extends ServiceProvider
         $docks->register(OutputDockableProvider::DOCK_TYPE, DockedOutput::class, OutputDockableProvider::class);
         $members->allow(MessagePinPolicy::class);
         $memberRoutes->open('chat.');
-        $notificationTargets->register(QuestionNotificationKeys::target(), QuestionNotificationTarget::class);
+        $notificationTargets->register(QuestionNotificationKeys::target(), QuestionNotificationTargetQuery::class);
 
         $reads->declare('dock_list', ReadEntitlement::resolver());
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');

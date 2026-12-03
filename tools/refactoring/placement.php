@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * Lists the free classes of app (Data, Support helpers, exceptions, lookups) that live away from where their users
+ * Lists the free classes of app (Data, Support helpers, exceptions, repositories, queries) that live away from where their users
  * meet: a class used by one subject alone belongs in that subject. --list prints move.php lines. --folders lists the
  * top folders that own no model: one most subjects use is a helper for Support, one only one subject uses joins it.
  *
@@ -24,7 +24,8 @@ const FREE_KINDS = [
     'Data',
     'Support',
     'Exceptions',
-    'Lookups',
+    'Repositories',
+    'Queries',
 ];
 
 // Ways in and wiring use a subject's classes without owning them.
@@ -123,7 +124,8 @@ foreach (array_keys($declared) as $class) {
     $kindAt = array_key_first(array_filter($home, fn (string $part) => in_array($part, [
         'Data',
         'Exceptions',
-        'Lookups',
+        'Repositories',
+        'Queries',
     ], true)));
     $home = $parts[1] === 'Support' && $kindAt !== null ? array_slice($home, $kindAt) : $home;
     $target = implode('\\', ['App', $subjects[0], ...$home]);
@@ -223,7 +225,8 @@ function groupsIn(string $folder, array $texts, bool $isListing, string $root): 
         'Policies',
         'Jobs',
         'States',
-        'Lookups',
+        'Repositories',
+        'Queries',
         'Resolvers',
         'Attributes',
         'Concerns',

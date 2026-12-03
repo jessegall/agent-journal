@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Actors\Contracts\CurrentUserLookup;
+use App\Actors\Contracts\CurrentUserSource;
 use App\Actors\CurrentUser;
 use App\Http\Attributes\Live;
 use App\Http\Data\LiveListeners;
@@ -21,7 +21,7 @@ use Spatie\LaravelData\Data;
  */
 final readonly class LiveProps
 {
-    public function __construct(private CurrentUserLookup $users, private ResponseFactory $inertia) {}
+    public function __construct(private CurrentUserSource $users, private ResponseFactory $inertia) {}
 
     /**
      * A prop read on every visit that does not leave it out.
@@ -72,7 +72,7 @@ final readonly class LiveProps
      */
     private function listeners(Live|null $live): Option
     {
-        return $this->users->currentUser()->map(
+        return $this->users->resolve()->map(
             fn (CurrentUser $user) => LiveListeners::pageChanges($user->id, $live->events ?? []),
         );
     }

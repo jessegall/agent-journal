@@ -9,7 +9,7 @@ use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\ProfileDetail;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
-use App\Sessions\Contracts\ProfileLookup;
+use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Contracts\ProfileRules;
 
 /**
@@ -21,7 +21,7 @@ final class ShownProfileResolver extends Resolver
 {
     public function __construct(
         private readonly ProfilesRequest $request,
-        private readonly ProfileLookup $profiles,
+        private readonly ProfileRepository $profiles,
         private readonly ProfileRules $rules,
     ) {}
 

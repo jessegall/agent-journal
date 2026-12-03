@@ -7,7 +7,7 @@ namespace App\Http\Pages\Resolvers;
 use App\Http\Pages\Resolver;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
-use App\Sessions\Contracts\ProfileLookup;
+use App\Sessions\Contracts\ProfileRepository;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final class StartableProfilesResolver extends Resolver
 {
-    public function __construct(private readonly ProfileLookup $profiles) {}
+    public function __construct(private readonly ProfileRepository $profiles) {}
 
     public function resolve(): Collection
     {

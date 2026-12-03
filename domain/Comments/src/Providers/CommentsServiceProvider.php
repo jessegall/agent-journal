@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Comments\Providers;
 
 use App\Support\ProjectCode;
-use Domain\Comments\Contracts\CommentLookup as CommentResolverContract;
-use Domain\Comments\Contracts\PublicCommentLookup as PublicCommentResolverContract;
-use Domain\Comments\Lookups\CommentLookup;
-use Domain\Comments\Lookups\PublicCommentLookup;
+use Domain\Comments\Contracts\CommentRepository as CommentResolverContract;
+use Domain\Comments\Contracts\PublicCommentRepository as PublicCommentResolverContract;
+use Domain\Comments\Repositories\CommentRepository;
+use Domain\Comments\Repositories\PublicCommentRepository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -18,8 +18,8 @@ final class CommentsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(CommentResolverContract::class, CommentLookup::class);
-        $this->app->bind(PublicCommentResolverContract::class, PublicCommentLookup::class);
+        $this->app->bind(CommentResolverContract::class, CommentRepository::class);
+        $this->app->bind(PublicCommentResolverContract::class, PublicCommentRepository::class);
     }
 
     public function boot(): void

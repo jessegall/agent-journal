@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Middleware;
 
-use App\Access\Contracts\OperationLookup;
+use App\Access\Contracts\OperationRepository;
 use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Bus\CommandMiddleware\RecordReceipt;
 use App\Bus\Contracts\CommandBus;
@@ -87,7 +87,7 @@ final class RecordReceiptTest extends TestCase
 
         $this->assertSame(
             ReceiptStatus::Completed,
-            $this->app->make(OperationLookup::class)->operation(self::KEY)->status,
+            $this->app->make(OperationRepository::class)->operation(self::KEY)->status,
         );
     }
 

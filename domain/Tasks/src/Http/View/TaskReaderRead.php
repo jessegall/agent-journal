@@ -11,10 +11,10 @@ use App\Records\Contracts\RecordHolderLabel;
 use App\Shell\Enums\ReadView;
 use App\Support\NumberedPage;
 use App\Support\RecordIdentity;
-use Domain\Comments\Contracts\CommentLookup;
-use Domain\Tasks\Contracts\TaskActivityLookup;
-use Domain\Tasks\Contracts\TaskLookup;
-use Domain\Tasks\Contracts\TaskWaitLookup;
+use Domain\Comments\Contracts\CommentRepository;
+use Domain\Tasks\Contracts\TaskActivityRepository;
+use Domain\Tasks\Contracts\TaskRepository;
+use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Data\TaskActionsData;
 use Domain\Tasks\Data\TaskCard;
 use Domain\Tasks\Data\TaskFilters;
@@ -45,12 +45,12 @@ final readonly class TaskReaderRead
     private const int CHOICES = 10;
 
     public function __construct(
-        private TaskLookup $tasks,
+        private TaskRepository $tasks,
         private RecordHolderLabel $holders,
         private TaskStream $stream,
-        private TaskActivityLookup $proofs,
-        private CommentLookup $comments,
-        private TaskWaitLookup $waits,
+        private TaskActivityRepository $proofs,
+        private CommentRepository $comments,
+        private TaskWaitRepository $waits,
         private CurrentAuthorizer $authorizer,
         private ActorLabels $labels,
     ) {}

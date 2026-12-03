@@ -9,7 +9,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\States\Contracts\StateBuilder;
 use App\States\Contracts\Work\AgentStacks;
 use Domain\Tasks\Events\TaskStarted;
-use Domain\Tasks\Lookups\Support\TaskFinder;
+use Domain\Tasks\Repositories\Support\TaskFinder;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 
 /**
