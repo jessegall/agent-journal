@@ -7,20 +7,27 @@ namespace App\Access\Commands\DisableUser;
 use App\Access\Commands\Support\AccessCommandHandler;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
-use App\Inboxes\Contracts\InboxParticipationEnding;
+use App\Bus\Attributes\AtomicChildren;
+use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
 use Carbon\CarbonImmutable;
+use Generator;
 
 /**
- * Locks the account, disables it, then ends every inbox of the user in the same transaction.
+ * Locks the account, disables it, then the user leaves every inbox it departs in the same transaction.
  */
+#[AtomicChildren('Disabling the account includes leaving its inboxes.')]
 final readonly class DisableUserHandler extends AccessCommandHandler
 {
-    public function __construct(private InboxParticipationEnding $inboxes) {}
-
-    public function handle(DisableUserCommand $command): void
+    /**
+     * @return Generator<int, EndActorInboxParticipationCommand, null, null>
+     */
+    public function handle(DisableUserCommand $command): Generator
     {
         $user = User::findLockedById($command->userId);
         $user->disable(CarbonImmutable::now());
-        $this->inboxes->endEverywhere(ActorReference::of($user));
+
+        yield new EndActorInboxParticipationCommand(ActorReference::of($user));
+
+        return null;
     }
 }

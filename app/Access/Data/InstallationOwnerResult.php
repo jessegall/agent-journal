@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Access\Data;
+
+use Spatie\LaravelData\Data;
+
+/**
+ * What ensuring the installation's owner did: the owner's id, whether the account was made, and whether its password
+ * was set.
+ */
+final class InstallationOwnerResult extends Data
+{
+    public function __construct(
+        public readonly string $userId,
+        public readonly bool $wasCreated,
+        public readonly bool $hasChangedPassword,
+    ) {}
+}

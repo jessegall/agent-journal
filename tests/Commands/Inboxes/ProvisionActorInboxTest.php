@@ -30,7 +30,7 @@ final class ProvisionActorInboxTest extends TestCase
      */
     private const array TABLES = ['agent_stacks', 'shell_receipts'];
 
-    private const string TRUSTED_ENTRY = 'desk install';
+    private const string TRUSTED_ENTRY = 'installation owner';
 
     public function test_the_actor_gets_its_personal_inbox_as_its_member(): void
     {

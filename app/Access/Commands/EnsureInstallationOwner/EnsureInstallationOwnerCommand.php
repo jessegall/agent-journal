@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Access\Commands\EnsureInstallationOwner;
+
+use App\Access\Data\InstallationOwnerResult;
+use App\Bus\Attributes\Entry;
+use App\Bus\Command;
+use App\Bus\Enums\CommandEntry;
+use SensitiveParameter;
+
+/**
+ * The installation makes its owner account from the configured email and password, or sets the configured password
+ * on the owner it has, and gives the owner its personal inbox when it has none; run as the journal.
+ *
+ * @extends Command<InstallationOwnerResult>
+ */
+#[Entry(CommandEntry::HostControl)]
+final readonly class EnsureInstallationOwnerCommand extends Command
+{
+    public function __construct(
+        public string $email,
+        #[SensitiveParameter]
+        public string $password,
+    ) {}
+}

@@ -15,9 +15,10 @@ use App\Agents\Policies\AgentPolicy;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Events\AssignmentsChanged;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
-use App\Inboxes\Contracts\InboxParticipationEnding;
+use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Lifecycle\AgentLocks;
@@ -28,6 +29,7 @@ use Generator;
  * Retires an agent for good: it ends its sessions, the delegated jobs it gave or works on and its assignments, under
  * the agent's exclusive lifecycle lock, inside the command's transaction.
  */
+#[AtomicChildren('Retiring the agent includes leaving its inboxes.')]
 final readonly class RetireAgentHandler implements CommandHandler
 {
     public function __construct(
@@ -35,11 +37,10 @@ final readonly class RetireAgentHandler implements CommandHandler
         private AgentLocks $lifecycle,
         private AgentStopService $stops,
         private AssignmentStorage $store,
-        private InboxParticipationEnding $inboxes,
     ) {}
 
     /**
-     * @return Generator<int, AfterCommit, null, AssignmentResult>
+     * @return Generator<int, EndActorInboxParticipationCommand|AfterCommit, null, AssignmentResult>
      */
     public function handle(RetireAgentCommand $command): Generator
     {
@@ -54,8 +55,9 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         $target->retireAt(CarbonImmutable::now());
         $this->endSessionsOf($target);
+
         // Under the lifecycle lock an enrollment of this agent either committed before and ends here, or is refused.
-        $this->inboxes->endForRetirement(ActorReference::of($target));
+        yield new EndActorInboxParticipationCommand(ActorReference::of($target));
 
         $assignee = AssigneeIdentity::of($target);
 

@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Access\Models\User;
-use App\Actors\ActorReference;
+use App\Access\Commands\EnsureInstallationOwner\EnsureInstallationOwnerCommand;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
-use App\Inboxes\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Contracts\Hashing\Hasher;
 
 /**
  * Makes sure the owner account the installation's settings name exists with the password they give, so its login
@@ -28,7 +25,6 @@ final class EnsureOwnerCommand extends Command
         string|null $email,
         #[Config('journal.access.owner_password')]
         string|null $password,
-        Hasher $hasher,
         JournalCommands $commands,
     ): int {
         if ($email === null || $email === '' || $password === null || $password === '') {
@@ -37,22 +33,17 @@ final class EnsureOwnerCommand extends Command
             return self::SUCCESS;
         }
 
-        $owner = User::createForInstallation('Owner', $email, $password);
+        $ensured = $commands->runAsJournal(
+            CommandEntry::HostControl,
+            'installation owner',
+            new EnsureInstallationOwnerCommand($email, $password),
+        );
 
-        if ($owner->wasRecentlyCreated) {
-            $commands->runAsJournal(
-                CommandEntry::HostControl,
-                'desk install',
-                new ProvisionActorInboxCommand(ActorReference::of($owner), $owner->name),
-            );
-
+        if ($ensured->wasCreated) {
             $this->info("Created the owner account {$email}.");
-
-            return self::SUCCESS;
         }
 
-        if (! $hasher->check($password, $owner->password)) {
-            $owner->changePassword($password);
+        if ($ensured->hasChangedPassword) {
             $this->info("Set the password of the owner account {$email}.");
         }
 

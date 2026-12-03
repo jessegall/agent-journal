@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace App\Inboxes;
 
 use App\Actors\ActorReference;
-use App\Inboxes\Contracts\InboxParticipationEnding;
+use App\Inboxes\Contracts\DepartingInboxes;
 
 /**
- * Without a domain that holds inboxes an actor leaves when its rights go, there is nothing to end.
+ * Without a domain that holds inboxes an actor leaves when its rights go, there is nothing to leave.
  */
-final readonly class KeptInboxParticipation implements InboxParticipationEnding
+final readonly class KeptInboxParticipation implements DepartingInboxes
 {
-    public function endEverywhere(ActorReference $user): void {}
-
-    public function endForRetirement(ActorReference $agent): void {}
+    public function inboxesOf(ActorReference $actor): array
+    {
+        return [];
+    }
 }

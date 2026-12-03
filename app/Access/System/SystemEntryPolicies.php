@@ -28,7 +28,7 @@ final class SystemEntryPolicies implements SystemEntryPoliciesContract
         'skill refresh' => [],
         'built-in profiles' => [],
         'number install' => [],
-        'desk install' => [],
+        'installation owner' => [],
         'driver switch' => [],
         'account reconciliation' => [],
     ];

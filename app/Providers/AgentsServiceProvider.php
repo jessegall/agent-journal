@@ -40,7 +40,7 @@ use App\Agents\RunningTools;
 use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
-use App\Inboxes\Contracts\InboxParticipationEnding;
+use App\Inboxes\Contracts\DepartingInboxes;
 use App\Inboxes\KeptInboxParticipation;
 use App\Problems\Repositories\Support\AgentDirectory;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -91,7 +91,7 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $this->app->alias(RequestSession::class, CurrentSession::class);
         $this->app->alias(RequestSession::class, AgentCallContext::class);
-        $this->app->bindIf(InboxParticipationEnding::class, KeptInboxParticipation::class);
+        $this->app->bindIf(DepartingInboxes::class, KeptInboxParticipation::class);
 
         $this->app->scoped(ActorAttentionContract::class, ActorAttention::class);
         $this->app->scoped(AgentContext::class, AgentContextMissing::throwing()->forRequest());

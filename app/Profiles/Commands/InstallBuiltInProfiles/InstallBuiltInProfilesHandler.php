@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\InstallBuiltInProfiles;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\Commands\ActivateProfiles\ActivateProfilesHandler;
+use App\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use App\Profiles\Data\ProfileActivation;
-use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\ProfileProposal;
+use Generator;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -21,18 +21,17 @@ final readonly class InstallBuiltInProfilesHandler implements CommandHandler
      * @param  array<string, mixed>  $profiles
      */
     public function __construct(
-        private ActivateProfilesHandler $activation,
         #[Config('journal.profiles')]
         private array $profiles,
     ) {}
 
     /**
-     * @throws ProfilePolicyRefused
+     * @return Generator<int, ApplyProfileProposalCommand, ProfileActivation, ProfileActivation>
      */
-    public function handle(InstallBuiltInProfilesCommand $command): ProfileActivation
+    public function handle(InstallBuiltInProfilesCommand $command): Generator
     {
         $proposal = ProfileProposal::fromConfiguration($this->profiles)->withBuiltIns();
 
-        return $this->activation->activate($proposal, $command->dispatchedBy());
+        return yield new ApplyProfileProposalCommand($proposal);
     }
 }

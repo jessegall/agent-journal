@@ -8,9 +8,9 @@ use App\Access\Contracts\ReadEntitlements;
 use App\Access\Dtos\ReadEntitlement;
 use App\Http\Contracts\AgentConversationAddress;
 use App\Http\Contracts\HomeDestination;
+use App\Inboxes\Contracts\DepartingInboxes;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\Contracts\InboxMemberRoutes;
-use App\Inboxes\Contracts\InboxParticipationEnding;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
 use App\Processes\Models\ProcessRun;
@@ -60,7 +60,7 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
         $this->app->bind(HomeDestination::class, ChatHome::class);
         $this->app->bind(AgentConversationAddress::class, ChatOfAgent::class);
-        $this->app->bind(InboxParticipationEnding::class, ChatDepartureService::class);
+        $this->app->bind(DepartingInboxes::class, ChatDepartureService::class);
     }
 
     public function boot(
