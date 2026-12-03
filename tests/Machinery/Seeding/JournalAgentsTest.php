@@ -35,6 +35,7 @@ final class JournalAgentsTest extends TestCase
         'inbox_members',
         'shell_receipts',
         'links',
+        'messages',
     ];
 
     public function test_a_made_agent_is_given_back_running_its_session(): void
@@ -43,6 +44,16 @@ final class JournalAgentsTest extends TestCase
 
         $this->assertSame('Writer', $agent->name);
         $this->assertSame($agent->id, $this->journal->sessionOf('Writer')->agent_id);
+    }
+
+    public function test_a_subagent_is_dispatched_by_its_parent_and_runs_its_own_session(): void
+    {
+        $this->journal->owner()->installProfiles()->installInboxes()->agent('Lead')->subagent('Lead', 'Reader');
+        $reader = $this->journal->agentCalled('Reader');
+
+        $this->assertTrue($reader->isSubagent());
+        $this->assertFalse($this->journal->agentCalled('Lead')->isSubagent());
+        $this->assertSame($reader->id, $this->journal->sessionOf('Reader')->agent_id);
     }
 
     public function test_a_stopped_session_ends_and_a_context_start_keeps_its_reminders(): void

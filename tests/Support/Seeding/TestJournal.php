@@ -11,7 +11,9 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Agents\AgentCreation;
+use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
+use App\Agents\Dtos\AgentDispatch;
 use App\Agents\Dtos\NoProject;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
@@ -320,6 +322,33 @@ final class TestJournal
     ): self {
         $this->idleAgent($name, $profile, $project);
         $this->startSession($name, trim($name));
+
+        return $this;
+    }
+
+    /**
+     * A child the parent agent dispatches as an agent dispatches one: started on the parent's own session account,
+     * with the inbox they share and the brief in it. The child and its start are named in the test as in the journal.
+     */
+    public function subagent(string $parent, string $name, string $brief = 'Read the code.'): self
+    {
+        $this->assertNameFree($name);
+        $accountId = $this->sessionOf($parent)->account_id;
+        $dispatch = AgentDispatch::from([
+            'name' => $name,
+            'profile_key' => 'read-only-helper',
+            'driver' => self::TEST_DRIVER,
+            'account_id' => $accountId,
+            'model' => 'haiku',
+            'effort' => 'low',
+            'brief' => $brief,
+        ]);
+        $childId = $this->runAs($parent, new DispatchSubagentCommand($dispatch))->agentId;
+        $session = AgentSession::findLatestOf($childId);
+        $token = $this->app->make(SessionTokenService::class)->newTokenFor($session);
+        $this->agents[$name] = Agent::findExisting($childId);
+        $this->starts[$name] = new StartedSession($session, $token);
+        $this->startNames[$name] = [$name];
 
         return $this;
     }

@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use App\Support\HomeAgent;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One agent another agent dispatched, as the subagent view lists it: its name, its status as every screen shows it,
+ * the driver of its session and how many children it dispatched in turn.
+ */
+#[TypeScript]
+final class SubagentData extends Data
+{
+    public function __construct(
+        public readonly string $id,
+        public readonly string $name,
+        public readonly AgentStatusData $status,
+        public readonly string|null $sessionDriver,
+        public readonly int $childCount,
+    ) {}
+
+    public static function fromHomeAgent(HomeAgent $agent, int $childCount): self
+    {
+        $status = AgentStatusData::fromAgentStatus($agent->status);
+
+        return new self($agent->agentId, $agent->name, $status, $agent->sessionDriver, $childCount);
+    }
+}

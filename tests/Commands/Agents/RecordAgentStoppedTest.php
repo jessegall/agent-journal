@@ -6,10 +6,8 @@ namespace Tests\Commands\Agents;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer as AgentTextRendererContract;
-use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
 use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
 use App\Agents\Data\AgentText;
-use App\Agents\Dtos\AgentDispatch;
 use App\Agents\Models\AgentSession;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
@@ -35,19 +33,8 @@ final class RecordAgentStoppedTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->installProfiles()->installInboxes()->agent('Lead');
-        $lead = $this->journal->agentCalled('Lead');
-        $accountId = AgentSession::findLatestOf($lead->id)->account_id;
-        $dispatch = AgentDispatch::from([
-            'name' => 'Reader',
-            'profile_key' => 'agent',
-            'driver' => 'claude',
-            'account_id' => $accountId,
-            'model' => 'haiku',
-            'effort' => 'low',
-            'brief' => 'Read the code.',
-        ]);
-        $this->childId = $this->journal->runAs('Lead', new DispatchSubagentCommand($dispatch))->agentId;
+        $this->journal->owner()->installProfiles()->installInboxes()->agent('Lead')->subagent('Lead', 'Reader');
+        $this->childId = $this->journal->agentCalled('Reader')->id;
     }
 
     public function test_a_childs_stop_notifies_its_parent_once_however_often_it_is_reported(): void

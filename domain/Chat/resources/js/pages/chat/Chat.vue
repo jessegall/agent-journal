@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AgentsAtWorkButton from "./partials/AgentsAtWorkButton.vue";
 import { setLayoutProps } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
 import type { ChatWindowData } from "@generated/types/chat";
@@ -22,6 +23,8 @@ provideHostProp("chat");
 
 const split = useChatSplit();
 
+// The panel of the agents the chosen agent dispatched: panels/AgentsAtWork.vue of this domain.
+const AGENTS_AT_WORK = "chat.agents-at-work";
 const page = useTemplateRef<HTMLElement>("page");
 const chatShare = ref(0.5);
 const share = computed({
@@ -29,8 +32,18 @@ const share = computed({
     set: (next: number) => (chatShare.value = Math.min(0.7, Math.max(0.3, next))),
 });
 
-provideSidePanel({ backLabel: null, back: split.close, close: split.close, move: { label: "Open", run: split.toPanel } });
-onBeforeUnmount(offerBeside({ label: "Beside the chat", show: (recordType, recordKey, label) => split.open({ recordType, recordKey, label }) }));
+provideSidePanel({
+    backLabel: null,
+    back: split.close,
+    close: split.close,
+    move: { label: "Open", run: split.toPanel },
+});
+onBeforeUnmount(
+    offerBeside({
+        label: "Beside the chat",
+        show: (recordType, recordKey, label) => split.open({ recordType, recordKey, label }),
+    }),
+);
 onBeforeUnmount(split.close);
 </script>
 
@@ -49,6 +62,18 @@ onBeforeUnmount(split.close);
                     :selected-agent-id="chat.selectedAgentId"
                 />
             </div>
+            <template v-if="chat.selectedAgentId">
+                <AgentsAtWorkButton
+                    :agent-id="chat.selectedAgentId"
+                    @open="
+                        split.open({
+                            recordType: AGENTS_AT_WORK,
+                            recordKey: chat.selectedAgentId,
+                            label: 'Agents at work',
+                        })
+                    "
+                />
+            </template>
         </div>
         <div ref="page" class="flex min-h-0 flex-1">
             <!-- The conversation keeps the design's reading width, 760 px, centred under the full-width tabs. -->

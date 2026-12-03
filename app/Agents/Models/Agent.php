@@ -92,6 +92,11 @@ final class Agent extends JournalModel implements
     private const int PROJECT_AGENT_LIMIT = 500;
 
     /**
+     * The most children of one agent a read lists.
+     */
+    private const int CHILD_LIMIT = 100;
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -222,6 +227,16 @@ final class Agent extends JournalModel implements
     public function isRetired(): bool
     {
         return $this->retired_at !== null;
+    }
+
+    /**
+     * Whether another agent dispatched this one, as its parent.
+     *
+     * @phpstan-assert-if-true !null $this->parent_agent_id
+     */
+    public function isSubagent(): bool
+    {
+        return $this->parent_agent_id !== null;
     }
 
     // ----------[ Transformers ]----------
@@ -405,6 +420,37 @@ final class Agent extends JournalModel implements
     }
 
     /**
+     * The agents the parent dispatched, oldest first.
+     *
+     * @return list<self>
+     */
+    public static function findChildrenOf(self $parent): array
+    {
+        $children = self::query()->childrenOf([$parent->id])->byCreatedAt()->limit(self::CHILD_LIMIT)->get();
+
+        return array_values($children->all());
+    }
+
+    /**
+     * How many children each of these agents dispatched, in one query; an agent with none counts none.
+     *
+     * @param  list<string>  $parentIds
+     * @return array<string, int>
+     */
+    public static function countChildrenAmong(array $parentIds): array
+    {
+        $counts = self::query()->childrenOf($parentIds)->groupBy('parent_agent_id')->limit(count($parentIds))
+            ->selectRaw('parent_agent_id, count(*) as child_count')->pluck('child_count', 'parent_agent_id');
+
+        $none = array_fill_keys($parentIds, 0);
+
+        return [
+            ...$none,
+            ...array_map(intval(...), $counts->all()),
+        ];
+    }
+
+    /**
      * @return LengthAwarePaginator<int, self>
      */
     public static function findListedInProject(string $projectId, int $page): LengthAwarePaginator
@@ -500,6 +546,16 @@ final class Agent extends JournalModel implements
     protected function inSelection(Builder $query, ProjectSelection $selection): void
     {
         new ProjectScope(static fn () => $selection, false)->apply($query, $query->getModel());
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $parentIds
+     */
+    #[Scope]
+    protected function childrenOf(Builder $query, array $parentIds): void
+    {
+        $query->whereIn('parent_agent_id', $parentIds);
     }
 
     /**
