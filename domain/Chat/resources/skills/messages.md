@@ -14,6 +14,9 @@ notices.
 
 - Reply with `messages_send` into the inbox the message came from, naming `target_message_number` so your reply
   answers that message.
+- Or end your turn with the reply instead: start your last words with `[reply:INBOX_ID:MESSAGE_NUMBER]` and the
+  journal sends the rest as your reply to that message. Use one way per message, never both: a tagged reply to a
+  message you already replied to is dropped.
 - React with `messages_react` and one emoji when a message needs nothing more. A reaction answers it as fully as a
   reply does.
 - Answer before you do the work a message asks for, then do the work in the same turn.

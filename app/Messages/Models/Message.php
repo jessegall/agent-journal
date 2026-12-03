@@ -264,6 +264,14 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     }
 
     /**
+     * Whether the sender already replied to the message of this number in the inbox.
+     */
+    public static function isRepliedBy(string $inboxId, int $number, MessageParticipant $sender): bool
+    {
+        return self::query()->inInbox($inboxId)->withNumber($number)->repliedToBy($sender)->exists();
+    }
+
+    /**
      * These messages by their ids alone, each row locked for update in ascending id order.
      *
      * @param  Collection<int, self>  $messages
@@ -480,6 +488,15 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     protected function whereNotRepliedBy(Builder $query, MessageParticipant $sender): void
     {
         $query->whereDoesntHave('replies', fn (Builder $reply) => $reply->whereSender($sender));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function repliedToBy(Builder $query, MessageParticipant $sender): void
+    {
+        $query->whereHas('replies', fn (Builder $reply) => $reply->whereSender($sender));
     }
 
     /**

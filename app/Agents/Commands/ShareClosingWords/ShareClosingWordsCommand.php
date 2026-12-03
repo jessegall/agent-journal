@@ -13,8 +13,9 @@ use App\Messages\Policies\MessagePolicy;
 use App\States\Data\StackTarget;
 
 /**
- * An agent asks to stop with these closing words: a subagent sends them into the inbox it shares with its parent, so
- * its answer reaches the parent even when it sent no message itself.
+ * An agent asks to stop with these closing words. Words that open with [reply:INBOX_ID:MESSAGE_NUMBER] are its reply to
+ * that message, unless it already replied through the tool; untagged, a subagent's go into the inbox it shares with
+ * its parent and a root agent's go nowhere.
  *
  * @extends Command<null>
  */
